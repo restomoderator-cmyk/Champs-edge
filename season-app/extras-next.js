@@ -28,8 +28,9 @@
   function knowSide(id) { var h = S.hab || {}, s = 0, n = 0; for (var k in h) if (+k < id) { s += h[k][0]; n++; } return n >= 3 && Math.abs(s / n) >= 0.25 ? (s > 0 ? 1 : -1) : 0; }
   // повтор и «чёрный ящик» на экране итога
   function extrasHtml() {
-    return (BEST ? '<section class="panel"><h2 class="h2">ЛУЧШИЙ ГОЛ МАТЧА · ' + BEST.per + ' ПЕРИОД · ' + BEST.score + '</h2><canvas id="rep" width="320" height="250" style="width:100%;height:auto;image-rendering:pixelated;background:#dfe9f5"></canvas></section>' : '') +
-      (BOX && BOX.hl.length > 6 ? '<section class="panel"><h2 class="h2">ТВОЯ ГОЛОВА ЗА МАТЧ</h2><canvas id="box" width="320" height="84" style="width:100%;height:auto;image-rendering:pixelated"></canvas><p class="note">Зелёное: холодная. Красное: горела. Г: твой гол. С: гол соперника. ★: суперсила.</p></section>' : '');
+    var lost = BOX && BOX.lost, bx = (BOX && BOX.hl.length > 6 ? '<section class="panel"><h2 class="h2">ТВОЯ ГОЛОВА ЗА МАТЧ</h2><canvas id="box" width="320" height="84" style="width:100%;height:auto;image-rendering:pixelated"></canvas><p class="note">Зелёное: холодная. Красное: горела. Г: твой гол. С: гол соперника. ★: суперсила.</p></section>' : '');
+    return (lost ? bx : '') + (BEST ? '<section class="panel"><h2 class="h2">ЛУЧШИЙ ГОЛ МАТЧА · ' + BEST.per + ' ПЕРИОД · ' + BEST.score + '</h2><canvas id="rep" width="320" height="250" style="width:100%;height:auto;image-rendering:pixelated;background:#dfe9f5"></canvas></section>' : '') +
+      (lost ? '' : bx);
   }
   function extrasRun() {
     var bc = document.getElementById('box');
@@ -62,3 +63,50 @@
       '<section class="panel"><h2 class="h2">БОМБАРДИРЫ · ГОЛЫ</h2><div class="stats">' + SC.map(function (q, i) { return row((i + 1) + '. ' + q[0], q[1], q[0].indexOf('№ ' + (S.num || '9')) > 0 && q[0].indexOf('«') < 0); }).join('') + '</div></section>' +
       '<p class="note">В раздевалке тебя зовут: ' + nick() + '. Причина: ' + nickWhy(nick()) + '.</p>', '<button class="btn" type="button" data-act="home">НАЗАД</button>');
   }
+  /* ---------- смысл на льду: решения поверх площадки, реплики партнёров, блокнот ---------- */
+  var ICE = null, _decideScreen = decide;
+  // решение принимается на льду: вопрос, два-три ответа, шесть секунд. Не выбрал: промолчал
+  decide = function (mid, key, q, opts, cb, tag) {
+    if (!G || SIM || !document.getElementById('rink')) return _decideScreen(mid, key, q, opts, cb, tag);
+    ICE = { mid: mid, key: key, q: q, opts: opts, cb: cb, at: Date.now(), t: 7, ph: 'ask', tag: tag || 'СКАМЕЙКА' }; view = 'ice'; G.pauseText = null; cancelAnimationFrame(raf); PL = PR = null; setTimeout(function () { cancelAnimationFrame(raf); iceLoop(); }, 0);
+  };
+  function iceRects() { var n = ICE.opts.length, h = n > 2 ? 58 : 70, y0 = 196; return ICE.opts.map(function (o, i) { return { x: 14 - EX, y: y0 + i * (h + 8), w: W - 28 + 2 * EX, h: h }; }); }
+  function icePick(i) {
+    var d = ICE, o = i >= 0 ? d.opts[i] : null, lines = o ? (o.apply() || []) : ['Ты промолчал. Ничего не изменилось.'], spirit = o ? (o.vals || []).filter(function (v) { return S.values.indexOf(v) >= 0; })[0] : null;
+    if (spirit && S.values.length) { S.core = true; if (G) G.core = true; lines.push('Суперсила готова: это по-твоему. Твоя черта: «' + spirit + '»'); }
+    if (o) { S.dec = S.dec || {}; S.dec[d.mid + ':' + d.key] = o.label; } save(); log(d.mid, 'decision', { key: d.key, choice: i, ms: Date.now() - d.at, spirit: spirit || null, ice: true });
+    d.ph = 'res'; d.t = 2.6; d.label = o ? o.label : 'ПРОМОЛЧАЛ'; d.lines = lines; d.i = i; d.spirit = !!spirit;
+  }
+  function iceTap(q) { if (!ICE) return; if (ICE.ph === 'res') { if (ICE.t < 2.2) ICE.t = 0; return; } var rs = iceRects(); for (var i = 0; i < rs.length; i++) if (q[0] > rs[i].x && q[0] < rs[i].x + rs[i].w && q[1] > rs[i].y && q[1] < rs[i].y + rs[i].h) return icePick(i); }
+  function iceLoop() {
+    if (!ICE) return; var now = performance.now(), dt = Math.min(0.05, (now - (ICE.last || now)) / 1000); ICE.last = now; ICE.t -= dt;
+    if (ICE.ph === 'ask' && ICE.t <= 0) icePick(-1);
+    if (ICE.ph === 'res' && ICE.t <= 0) { var d = ICE; ICE = null; return d.cb(Math.max(0, d.i), d.spirit); }
+    if (G && document.getElementById('rink')) { draw(); iceDraw(); } raf = requestAnimationFrame(iceLoop);
+  }
+  function iceDraw() {
+    cx.setTransform(1, 0, 0, 1, EX, 0); cx.textBaseline = 'top'; cx.fillStyle = 'rgba(14,12,24,.86)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.textAlign = 'center';
+    cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#e43b44'; cx.fillText(hands(ICE.tag), W / 2, 40);
+    if (ICE.ph === 'ask') { cx.font = '600 20px Handjet, "Arial Narrow", sans-serif'; cx.fillStyle = '#ffffff'; wrap(hands(ICE.q), W / 2, 62, W - 36 + 2 * EX, 21);
+      iceRects().forEach(function (r, i) { var o = ICE.opts[i]; R(OUT, r.x - 3, r.y - 3, r.w + 6, r.h + 6); R('#feae34', r.x, r.y, r.w, r.h); R('#fee761', r.x, r.y, r.w, 4); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = OUT; wrap(hands(o.label), W / 2, r.y + 14, r.w - 16, 13);
+        if (mineOf(o)) { cx.fillStyle = '#181425'; cx.fillText(tr('ПО-ТВОЕМУ') + ': ' + mineOf(o).toUpperCase(), W / 2, r.y + r.h - 14); } });
+      R('#262b44', 40, 176, 240, 8); R(ICE.t < 2 ? '#e43b44' : '#fee761', 40, 176, Math.max(0, 240 * ICE.t / 7), 8); }
+    else { cx.font = '10px "Press Start 2P", monospace'; cx.fillStyle = '#fee761'; wrap(hands(ICE.label), W / 2, 110, W - 40 + 2 * EX, 16); cx.font = '600 20px Handjet, "Arial Narrow", sans-serif'; cx.fillStyle = '#ffffff'; var yy = 190; ICE.lines.forEach(function (l) { wrap(hands(l), W / 2, yy, W - 40 + 2 * EX, 21); yy += 52; }); }
+    cx.textAlign = 'left';
+  }
+  // реплики партнёров поверх игры: коротко, не чаще раза в пять секунд
+  function bark(who, list) { var g = G; if (!g || SIM || M.noHints || M.blind || g.barkCd > 0 || g.so) return; g.bark = { who: who, text: list[Math.floor(Math.random() * list.length)], t: 2 }; g.barkCd = 5.5; }
+  function barkDraw(g) { if (!g.bark || g.bark.t <= 0 || g.fight) return; cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'left'; var nm = tr(g.bark.who) + ':', tx = tr(g.bark.text), w1 = cx.measureText(nm).width, w2 = cx.measureText(tx).width, bx = Math.max(8 - EX, W / 2 - (w1 + w2 + 26) / 2);
+    R(OUT, bx - 2, 392, w1 + w2 + 26, 22); R('#262b44', bx, 394, w1 + w2 + 22, 18); cx.fillStyle = '#2ce8f5'; cx.fillText(nm, bx + 6, 400); cx.fillStyle = '#ffffff'; cx.fillText(tx, bx + 12 + w1, 400); }
+  // блокнот: задания «в жизни» складываются сюда, обещаний игра не просит
+  function noteAdd(id) { var m = MATCHES[id - 1], h = m.life ? m.life.h : 'ДЕНЬ, КОГДА МАЛО ИГРАЛ', t = m.life ? m.life.t : 'Перечитай свои три черты в день, когда мало играл. Характер остаётся с тобой и на скамейке.'; S.note = S.note || []; if (!S.note.some(function (n) { return n.id === id; })) { S.note.push({ id: id, h: h, t: t }); S.noteNew = true; } S.life[id] = true; save(); log(id, 'note'); }
+  function notesHtml() { var n = S.note || []; S.noteNew = false; return '<section class="panel panel--hot"><h2 class="h2">БЛОКНОТ: ПОПРОБУЙ НА НАСТОЯЩЕМ ЛЬДУ</h2>' + (n.length ? n.map(function (q) { return '<p><span style="color:#fff">' + q.h + '.</span> ' + q.t + '</p>'; }).join('') : '<p>Пока пусто. Записи появляются после матчей.</p>') + (S.reset ? '<p><span style="color:#fff">ТВОЯ ПЕРЕЗАГРУЗКА.</span> ' + esc(S.reset.g || '') + ', выдох, «' + esc(S.reset.w || '') + '».</p>' : '') + '</section>'; }
+  // почему проиграл: одна строка, пока игрок готов слушать
+  function lossWhy(g, r) { var k = g.kc || {};
+    if (r.hot >= 8) return 'Голова горела ' + r.hot + ' с. Посмотри на полосу ниже: счёт ушёл там, где она красная.';
+    if ((k.block || 0) >= 4) return (k.block) + ' бросков попали в защитника. Красная линия прицела значит: шайба не дойдёт.';
+    if ((k.save || 0) >= 4) return (k.save) + ' бросков взял вратарь. Красный крест на воротах: там он стоит.';
+    if ((k.steal || 0) + (k.icept || 0) >= 4) return 'Шайбу отбирали ' + ((k.steal || 0) + (k.icept || 0)) + ' раз. Не стой рядом с защитником и жди пас у своей синей.';
+    return 'Игра была равной. Решила одна шайба.'; }
+  // новые сцены: кнопка на главном экране, смотреть по желанию
+  function scenesNew() { var out = [], nx = next(); for (var k in SCENE.data) { if (k === 'home' || (S.sc && S.sc[k])) continue; var id = +k.charAt(0), ok = k.charAt(1) === 'a' ? (S.done[id] || nx === id) : !!S.done[id]; if (ok && id <= LIMIT) out.push(k); } return out; }

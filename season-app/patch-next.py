@@ -50,7 +50,7 @@ rep("LOG.push(r); if (LOG.length > 3000) LOG.shift();","LOG.push(r); if (LOG.len
 # Сцены между матчами (scenes-next.js): перед матчами 1-4 и после матчей 3 и 4
 import os as _os
 rep("  function runMatch(id) {", open(_os.path.dirname(_os.path.abspath(__file__)) + '/scenes-next.js', encoding='utf-8').read() + "  function runMatch(id) {")
-rep("    var m = MATCHES[id - 1]; pick = {}; log(id, 'open');", "    if (!(id === 1 && !S.role && !S.fast1) && scnWant(id + 'a')) return playScene(id + 'a', function () { runMatch(id); });\n    var m = MATCHES[id - 1]; pick = {}; log(id, 'open');")
+
 rep("    if (id === 1 && !S.life[1]) return life(1, home);", "    if (scnWant(id + 'b')) return playScene(id + 'b', function () { after(id); });\n    if (id === 1 && !S.life[1]) return life(1, home);")
 rep("    if (a === 'savecode') return saveCode();", "    if (a === 'scn') return scnNext();\n    if (a === 'scnback') return scnBack();\n    if (a === 'scnskip') return scnEnd(true);\n    if (a === 'savecode') return saveCode();")
 rep("case 'fast_entry':", "case 'scene': x = 'сцена ' + r.k; break;\n      case 'buzzer': x = 'ГОЛ С СИРЕНОЙ: на последних секундах отрезка'; break;\n      case 'fight_prov': x = 'ПРОВОКАЦИЯ: толкнули после свистка'; break;\n      case 'shadow_on': x = 'ОПЕКУН: три гола подряд, приставили личного защитника'; break;\n      case 'shadow_off': x = 'опекуна сняли'; break;\n      case 'fight': x = r.r === 'walk' ? 'не ответил на провокацию, отъехал' : 'ответил: драка, ' + (r.r === 'win' ? 'победил' : 'проиграл') + ', попаданий ' + r.hits; break;\n      case 'scene_skip': x = 'пропустил сцену ' + r.k + ' на реплике ' + r.at; break;\n      case 'fast_entry':")
@@ -80,6 +80,16 @@ rep("(done || open ? '' : ' disabled')", "((done && !(m.once && !S.allm)) || ope
 rep("<b>' + m.id + ' · ' + m.name + (S.last", "<b>' + m.id + ' · ' + m.name + (m.once ? ' <span style=\"color:#e43b44\">· ОДИН ШАНС</span>' : '') + (S.last")
 rep("    extra += worldBrief(m);", "    if (m.once) extra += '<section class=\"panel panel--hot\"><h2 class=\"h2\">ОДИН ШАНС</h2><p>Этот матч нельзя переиграть. Каким сыграешь, таким он и останется в истории сезона.</p></section>';\n    extra += worldBrief(m);")
 rep("data-act=\"settings\">НАСТРОЙКИ</button>');", "data-act=\"settings\">НАСТРОЙКИ</button>'); homeRoom(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(homeRoom);")
+# Смысл на льду: никаких экранов перед матчем, блокнот вместо обещаний, новые сцены кнопкой на главном экране
+rep("    if (m.pre && !(S.pre && S.pre[id])) return m.pre(function () { brief(m); });\n    brief(m);", "    startMatch(id);")
+rep("log(2, 'values', { values: S.values }); return brief(MATCHES[1]); }", "log(2, 'values', { values: S.values }); return startMatch(2); }")
+rep("if (S.askRole && G) { S.askRole = false; save(); return FLOW(); } return runMatch(1); }", "if (S.askRole && G) { S.askRole = false; save(); return FLOW(); } return startMatch(1); }")
+rep("    if (id === 4 && !S.life[4]) return life(4, home);", "    if (id === 4 && !S.life[4]) noteAdd(4);")
+rep("    if (id > 4 && MATCHES[id - 1].life && !S.life[id]) return life(id, function () { after(id); });", "    if (id > 4 && MATCHES[id - 1].life && !S.life[id]) noteAdd(id);")
+rep("<p class=\"note\">Нажми на раздевалку: послушай, о чём говорят.</p>';", "<p class=\"note\">Нажми на раздевалку: послушай, о чём говорят.</p>' + scenesNew().map(function (k) { return '<button class=\"opt\" type=\"button\" data-act=\"scnplay\" data-k=\"' + k + '\"><b>▶ НОВАЯ СЦЕНА: ' + SCENE.data[k].title + '</b></button>'; }).join('');")
+rep("    if (a === 'table') return leagueTable();", "    if (a === 'scnplay') return playScene(el.getAttribute('data-k'), home);\n    if (a === 'table') return leagueTable();")
+rep("data-act=\"stars\">МОИ ЗВЁЗДЫ И РЕШЕНИЯ</button>", "data-act=\"stars\">БЛОКНОТ И ЗВЁЗДЫ' + (S.noteNew ? ' · НОВОЕ' : '') + '</button>")
+rep("case 'scene': x = 'сцена ' + r.k; break;", "case 'scene': x = 'сцена ' + r.k; break; case 'note': x = 'задание легло в блокнот'; break;")
 # Словарь игры: последним шагом, по всем текстам
 import sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import retext; s = retext.apply(s)
 assert chr(8212) not in s
