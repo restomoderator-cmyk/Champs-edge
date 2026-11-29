@@ -371,8 +371,8 @@
     if (g.bump) for (var bq = 0; bq < 5; bq++) if (g.bump[bq] > 0) g.bump[bq] -= dt;
     g.benchK = Math.max(0, Math.min(1, (g.benchK || 0) + (g.cele ? dt * 5 : -dt * 3)));
     var kk = Math.min(1, dt * (S.role === 'D' ? 6 : 9)); g.vx += (tvx - g.vx) * kk; g.vy += (tvy - g.vy) * kk;
-    var opx = g.px, opy = g.py; g.px = Math.max(34 - EX, Math.min(286 + EX, g.px + g.vx * dt)); g.py = Math.max((WH() > H && G.lesson >= 9 && !G.so ? -28 : 108), Math.min(g.strip && WH() === H ? 366 : WH() - 38, g.py + g.vy * dt));
-    if (g.py < 108 && g.py > 18 && g.px > 80 && g.px < 236) { if (opy >= 108) g.py = 108; else if (opy <= 18) g.py = 18; else g.px = opx <= 80 || g.px < 158 ? 80 : 236; }
+    var opx = g.px, opy = g.py; g.px = Math.max(34 - EX, Math.min(286 + EX, g.px + g.vx * dt)); g.py = Math.max((WH() > H && G.lesson >= 9 && !G.so ? 8 : 108), Math.min(g.strip && WH() === H ? 366 : WH() - 38, g.py + g.vy * dt));
+    if (g.py < 108 && g.py > 10 && g.px > 80 && g.px < 236) { if (opy >= 108) g.py = 108; else if (opy <= 10) g.py = 8; else g.px = opx <= 80 || g.px < 158 ? 80 : 236; }
     var spd = Math.hypot(g.px - opx, g.py - opy) / dt;
     // выдох: правый палец оттянут и держится ровно. Голова остывает только так
     if (PR && p.s === 'ready') {
@@ -495,27 +495,41 @@
   /* ---------- провокация и шуточная драка: раз за матч, начать её сам игрок не может, только ответить ---------- */
   var FB = { x: 70, y: 318, w: 180, h: 54 };
   function fightStart() { var g = G; g.fightDone = true; g.fight = { ph: 'prov', t: 3.6, calm: 0 }; g.heat = Math.max(g.heat, 0.8); g.shake = 0.5; PL = PR = null; breathSound(false); SFX.bad(); buzz([40, 30, 40]); log(M.id, 'fight_prov'); }
-  function fightAnswer() { var g = G, f = g.fight; g.fought = true; f.ph = 'brawl'; f.t = 9.5; f.beat = 0; f.n = 0; f.len = 0.66; f.fly = []; f.hMe = false; f.hHe = false; f.side = Math.random() < 0.5 ? 'L' : 'R'; f.done = false; f.hits = 0; f.miss = 0; f.win0 = f.len * (1 - 0.3 * g.heat); PL = PR = null; SFX.shot(); buzz(30); }
+  function fightAnswer() { var g = G, f = g.fight; g.fought = true; f.ph = 'brawl'; f.t = 10.5; f.beat = 0; f.n = 0; f.len = 0.7; f.fly = []; f.hMe = false; f.hHe = false; f.lr = Math.random() < 0.5 ? 'L' : 'R'; f.side = f.lr; f.done = false; f.hits = 0; f.miss = 0; f.win0 = f.len * (1 - 0.3 * g.heat); f.stag = 0; f.words = []; PL = PR = null; SFX.shot(); buzz(30); }
+  function fightWord(t, x, c) { var f = G.fight; f.words.push({ t: t, x: x, y: 150, l: 0.7, c: c }); }
+  // три действия: удар левой или правой, уклон от его замаха, захват за свитер. Жать надо ту кнопку, что горит
   function fightTap(q) { var g = G, f = g.fight;
     if (f.ph === 'prov') { if (q[0] > FB.x && q[0] < FB.x + FB.w && q[1] > FB.y && q[1] < FB.y + FB.h) { fightAnswer(); return true; } return false; }
-    if (f.ph === 'brawl') { var side = (q[0] < W / 2) ? 'L' : 'R'; if (!f.done && side === f.side && f.beat <= f.win0) { f.hits++; f.done = true; f.pop = 0.22; f.ouch = 0; SFX.post(); buzz(15); } else if (!f.done) { f.miss++; f.done = true; f.ouch = 0.22; f.pop = 0; buzz(8); } return true; }
+    if (f.ph === 'brawl' && !f.done) { var tap = q[0] < 107 ? 'L' : q[0] > 213 ? 'R' : 'C', need = f.side === 'D' || f.side === 'G' ? 'C' : f.side, ok = tap === need && f.beat <= f.win0; f.done = true;
+      if (ok && f.side === 'D') { f.hits++; f.dodge = 0.45; f.pop = 0; f.ouch = 0; fightWord('УКЛОН!', W / 2 - 60, '#2ce8f5'); SFX.pass(); buzz(10); }
+      else if (ok && f.side === 'G') { f.hits += 2; f.hood = true; f.pop = 0.4; f.stag = 0.5; g.shake = 0.25; fightWord('СВИТЕР НА ГОЛОВУ!', W / 2, '#fee761'); if (!f.hHe) { f.hHe = true; f.fly.push({ x: W / 2 + 70, y: 150, vx: 60, vy: -320, c: '#f4f4f4', s: '#3b55b8' }); } SFX.top(); buzz([20, 30, 20]); }
+      else if (ok) { f.hits++; f.pop = 0.24; f.ouch = 0; f.stag = 0.3; g.shake = 0.12; fightWord(['БАЦ!', 'ХРЯСЬ!', 'НА!', 'БУМ!'][f.hits % 4], W / 2 + 56, '#fee761'); for (var k = 0; k < 5; k++) g.parts.push({ x: W / 2 + 60, y: 160, vx: -60 + Math.random() * 160, vy: -220 + Math.random() * 120, l: 0.4, c: k % 2 ? '#fee761' : '#ffffff' }); SFX.post(); buzz(15); }
+      else { f.miss++; f.ouch = f.side === 'D' ? 0.4 : 0.24; f.pop = 0; g.shake = f.side === 'D' ? 0.2 : 0; fightWord(f.side === 'D' ? 'ОЙ!' : 'МИМО', W / 2 - 56, '#e43b44'); buzz(8); } }
     return true; }
-  function fightEnd(kind) { var g = G, f = g.fight; f.ph = 'out'; f.t = 2.6; f.res = kind; PL = PR = null;
+  function fightEnd(kind) { var g = G, f = g.fight; f.ph = 'out'; f.t = 3.6; f.res = kind; PL = PR = null;
+    if (kind !== 'walk') f.fin = kind === 'win' ? (f.hood ? 'hood' : f.hits >= (f.hits + f.miss) * 0.75 ? 'ko' : 'win') : (Math.abs(f.hits - f.miss) <= 2 ? 'laugh' : 'down');
     if (kind === 'walk') { g.heat = Math.max(0, g.heat - 0.45); g.gheat = Math.min(1, g.gheat + 0.3); S.trust = Math.min(3, (S.trust || 0) + 1); SFX.full(); }
     else { S.trust = Math.max(0, (S.trust || 0) - 1); S.room = Math.min(3, (S.room || 0) + 1); g.t = Math.min(g.segLen - 1, g.t + 6); g.press = Math.min(0.95, g.press + 0.12);
       if (kind === 'win') { g.fightWin = true; g.heat = Math.min(g.heat, 0.4); g.gheat = Math.min(1, g.gheat + 0.5); SFX.top(); } else { g.heat = 1; SFX.riv(); } }
-    save(); log(M.id, 'fight', { r: kind, hits: f.hits || 0 }); }
+    save(); log(M.id, 'fight', { r: kind, hits: f.hits || 0, fin: f.fin || null }); }
   function fightStep(dt) { var g = G, f = g.fight; g.T += dt; if (g.shake > 0) g.shake -= dt; g.parts.forEach(function (q) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 520 * dt; q.l -= dt; }); g.parts = g.parts.filter(function (q) { return q.l > 0; });
     f.t -= dt;
     if (f.ph === 'prov') { var held = PR && Math.hypot(PR.ox - PR.x, PR.oy - PR.y) >= 12; if (held) { f.calm += dt; if (!f.snd) { f.snd = true; breathSound(true); } } else { f.calm = Math.max(0, f.calm - dt * 2); if (f.snd) { f.snd = false; breathSound(false); } }
       if (f.calm >= 1.3) { breathSound(false); return fightEnd('walk'); } if (f.t <= 0) { breathSound(false); return fightEnd('walk'); } }
-    else if (f.ph === 'brawl') { f.beat += dt; if (f.pop > 0) f.pop -= dt; if (f.ouch > 0) f.ouch -= dt; f.knock = (f.knock || 0) + dt; if (f.knock >= 0.29) { f.knock = 0; SFX.pass(); }
+    else if (f.ph === 'brawl') { f.beat += dt; if (f.pop > 0) f.pop -= dt; if (f.ouch > 0) f.ouch -= dt; if (f.dodge > 0) f.dodge -= dt; if (f.stag > 0) f.stag -= dt; f.knock = (f.knock || 0) + dt; if (f.knock >= 0.29) { f.knock = 0; SFX.pass(); }
+      f.words.forEach(function (w) { w.y -= 46 * dt; w.l -= dt; }); f.words = f.words.filter(function (w) { return w.l > 0; });
       if (!f.hHe && f.hits >= 4) { f.hHe = true; f.fly.push({ x: W / 2 + 70, y: 150, vx: 46, vy: -300, c: '#f4f4f4', s: '#3b55b8' }); SFX.post(); }
       if (!f.hMe && f.miss >= 4) { f.hMe = true; f.fly.push({ x: W / 2 - 70, y: 150, vx: -46, vy: -300, c: '#f4f4f4', s: '#e43b44' }); SFX.post(); }
-      f.fly.forEach(function (h) { if (h.rest) return; h.x += h.vx * dt; h.y += h.vy * dt; h.vy += 900 * dt; if (h.y > 276) { h.y = 276; if (Math.abs(h.vy) < 120) { h.rest = true; } else { h.vy = -h.vy * 0.45; h.vx *= 0.6; } } }); if (f.beat >= f.len) { if (!f.done) { f.miss++; f.ouch = 0.22; f.pop = 0; } f.n++; f.len = Math.max(0.5, 0.66 - 0.012 * f.n); f.win0 = f.len * (1 - 0.3 * g.heat); f.beat = 0; f.done = false; if (!(f.len >= 0.55 && !f.dbl && Math.random() < 0.2)) { f.side = f.side === 'L' ? 'R' : 'L'; f.dbl = false; } else f.dbl = true; } if (f.t <= 0) return fightEnd(f.hits >= Math.ceil((f.hits + f.miss) * 0.5) && f.hits >= 5 ? 'win' : 'lose'); }
+      f.fly.forEach(function (h) { if (h.rest) return; h.x += h.vx * dt; h.y += h.vy * dt; h.vy += 900 * dt; if (h.y > 276) { h.y = 276; if (Math.abs(h.vy) < 120) { h.rest = true; } else { h.vy = -h.vy * 0.45; h.vx *= 0.6; } } });
+      if (f.beat >= f.len) { if (!f.done) { f.miss++; f.ouch = f.side === 'D' ? 0.4 : 0.24; f.pop = 0; if (f.side === 'D') { g.shake = 0.2; fightWord('ОЙ!', W / 2 - 56, '#e43b44'); } }
+        f.n++; f.len = Math.max(0.54, 0.7 - 0.012 * f.n); f.win0 = f.len * (1 - 0.3 * g.heat); f.beat = 0; f.done = false; var was = f.side, r0 = Math.random();
+        if (!f.grab && f.n >= 4 && f.hits >= 3 && f.t > 2 && r0 < 0.4) { f.side = 'G'; f.grab = true; f.len = 0.9; f.win0 = 0.9 * (1 - 0.3 * g.heat); }
+        else if (was !== 'D' && was !== 'G' && f.n >= 2 && r0 < 0.28) f.side = 'D';
+        else { if (!(was === f.lr && Math.random() < 0.2)) f.lr = f.lr === 'L' ? 'R' : 'L'; f.side = f.lr; } }
+      if (f.t <= 0) return fightEnd(f.hits >= Math.ceil((f.hits + f.miss) * 0.5) && f.hits >= 5 ? 'win' : 'lose'); }
     else if (f.t <= 0) { var r = f.res; g.fight = null; if (r !== 'walk') { g.pause = 3.6; g.pauseText = ['УДАЛЕНИЕ', 'Оба на скамейке штрафников. Команда играла без тебя: шесть секунд матча ушли, соперник давил. Доверие тренера ниже, раздевалка это запомнит.']; } } }
   // боец крупным планом: без клюшки и перчаток, одна рука держит соперника за свитер, вторая бьёт. dir: 1 смотрит вправо, -1 влево
-  function fighter(x, y, dir, col, dark, helm, punch, hurt) {
+  function fighter(x, y, dir, col, dark, helm, punch, hurt, o) { o = o || {}; if (o.duck) y += 22;
     var u = 4; function P(c, rx, ry, w, h) { R(c, dir > 0 ? x + rx * u : x - (rx + w) * u, y + ry * u, w * u, h * u); }
     var hd = hurt ? -2 : 0, lean = hurt ? -1 : 0;
     P('rgba(40,60,100,.35)', -8, 30, 16, 2);
@@ -532,48 +546,73 @@
     P(OUT, -6 + hd, -2, 11, 10);
     if (helm) { P('#f4f4f4', -5 + hd, -1, 9, 5); P(col, -5 + hd, 1, 9, 1); P('#c0cbdc', -5 + hd, 3, 4, 3); P('#f2c9a0', -1 + hd, 4, 5, 3); P(OUT, 2 + hd, 4, 1, 1); P('#2ce8f5', 0 + hd, 3, 5, 1); }
     else { P('#f2c9a0', -5 + hd, 1, 9, 6); P('#b86f50', -5 + hd, -1, 9, 3); P('#b86f50', -5 + hd, 1, 2, 3); P('#b86f50', -3 + hd, -2, 2, 1); P('#b86f50', 1 + hd, -2, 2, 1); P(OUT, 1 + hd, 3, 1, 1); P(OUT, hurt ? 1 + hd : 0 + hd, 5, hurt ? 2 : 3, 1); }
+    if (o.hood) { P(OUT, -7 + hd, -4, 13, 13); P(col, -6 + hd, -3, 11, 11); P(dark, -6 + hd, -3, 3, 11); P('#ffffff', -6 + hd, 4, 11, 2); }
+    if (o.up) { P(OUT, -11, -6, 5, 15); P(col, -10, -5, 3, 13); P('#f2c9a0', -10, -8, 3, 3); P(OUT, 6, -6, 5, 15); P(col, 7, -5, 3, 13); P('#f2c9a0', 7, -8, 3, 3); }
   }
+  // судья: полосатый, топчется рядом и в конце разнимает
+  function fightRef(x, y, dir, arms) { function P(c, rx, ry, w, h) { R(c, dir > 0 ? x + rx * 3 : x - (rx + w) * 3, y + ry * 3, w * 3, h * 3); }
+    P('rgba(40,60,100,.35)', -6, 27, 12, 2); P(OUT, -4, 17, 9, 10); P('#181425', -3, 18, 7, 8); P(OUT, -5, 6, 11, 12); for (var k = 0; k < 5; k++) P(k % 2 ? '#181425' : '#f4f4f4', -4 + k * 2, 7, 2, 10); P('#feae34', -4, 9, 2, 3);
+    if (arms) { P(OUT, 5, 6, 9, 4); P('#f4f4f4', 6, 7, 6, 2); P('#f2c9a0', 12, 7, 2, 2); } else { P(OUT, 5, 8, 4, 8); P('#f4f4f4', 6, 9, 2, 6); }
+    P(OUT, -4, -2, 9, 9); P('#f2c9a0', -3, 1, 7, 5); P('#181425', -3, -1, 7, 3); P(OUT, 2, 3, 1, 1); if (arms) { P('#c0cbdc', 4, 4, 3, 1); } }
   function fightDraw() { var g = G, f = g.fight, me = img(S.role === 'D' ? 'hero_d.png' : 'hero_f.png') || spr.me, he = img('defender.png') || spr.def;
     cx.fillStyle = 'rgba(14,12,24,.72)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.textAlign = 'center';
     function T1(t, y, c, sz) { cx.font = (sz || 14) + 'px "Press Start 2P", monospace'; cx.fillStyle = OUT; cx.fillText(t, W / 2 + 2, y + 2); cx.fillStyle = c; cx.fillText(t, W / 2, y); }
+    function arena() { cx.fillStyle = 'rgba(223,233,245,.92)'; cx.beginPath(); cx.ellipse(W / 2, 222, 132 + EX, 78, 0, 0, 6.3); cx.fill(); cx.fillStyle = 'rgba(160,185,215,.5)'; cx.beginPath(); cx.ellipse(W / 2, 262, 96, 12, 0, 0, 6.3); cx.fill();
+      [[30, 268, '#b86f50', 52, 4], [240, 276, '#b86f50', 50, 4], [34, 246, '#e43b44', 14, 11], [52, 282, '#e43b44', 14, 11], [270, 250, '#3b55b8', 14, 11], [252, 286, '#3b55b8', 14, 11]].forEach(function (o) { R(OUT, o[0] - 1, o[1] - 1, o[3] + 2, o[4] + 2); R(o[2], o[0], o[1], o[3], o[4]); });
+      // трибуна за скамейкой стоит
+      for (var ci = 0; ci < 34; ci++) { var cb = Math.floor(g.T * 6 + ci * 1.7) % 2 ? 3 : 0, ccx = 10 - EX + ci * ((300 + 2 * EX) / 34); R(['#3a4466', '#9e2835', '#2c7f8a', '#feae34', '#5a6988'][ci % 5], ccx, 104 - cb, 8, 12); R('#e8b796', ccx + 2, 100 - cb, 4, 4); if (cb) { R('#e8b796', ccx - 1, 97, 2, 5); R('#e8b796', ccx + 7, 97, 2, 5); } }
+      for (var bi2 = 0; bi2 < 5; bi2++) { var bx0 = 44 + bi2 * 54, up2 = Math.floor(g.T * 7 + bi2 * 1.3) % 2, hop = up2 ? 0 : -2;
+        R(OUT, bx0 - 1, 119 + hop, 16, 12); R('#f4f4f4', bx0, 120 + hop, 14, 6); R('#e43b44', bx0, 122 + hop, 14, 2); R('#f2c9a0', bx0 + 4, 126 + hop, 9, 4); R(OUT, bx0 + 10, 127 + hop, 2, 1);
+        R(OUT, bx0 - 3, 130 + hop, 20, 10); R('#e43b44', bx0 - 2, 131 + hop, 18, 9);
+        var sy2 = up2 ? 116 : 124; R(OUT, bx0 + 19, sy2 - 1, 5, 20); R('#b86f50', bx0 + 20, sy2, 3, 18); R(OUT, bx0 + 19, sy2 + 16, 11, 5); R('#feae34', bx0 + 20, sy2 + 17, 9, 3);
+        if (!up2) { R('#fee761', bx0 + 30, 136, 3, 2); R('#fee761', bx0 + 27, 132, 2, 3); } }
+      R(OUT, 22 - EX, 139, 276 + 2 * EX, 9); R('#ffffff', 23 - EX, 140, 274 + 2 * EX, 4); R('#fee761', 23 - EX, 144, 274 + 2 * EX, 3); }
+    function helmets() { f.fly.forEach(function (h) { R(OUT, h.x - 13, h.y - 9, 26, 18); R(h.c, h.x - 12, h.y - 8, 24, 16); R(h.s, h.x - 12, h.y - 2, 24, 4); R('#2ce8f5', h.x - 2, h.y + 4, 12, 3); }); }
+    function lying(x, y, rot, col, dark, helm, o) { cx.save(); cx.translate(x, y); cx.rotate(rot); fighter(0, -60, 1, col, dark, helm, 0, true, o); cx.restore(); }
+    function stars(x, y) { for (var k = 0; k < 3; k++) { var a = g.T * 5 + k * 2.1; R('#fee761', x + Math.cos(a) * 22 - 3, y + Math.sin(a) * 8 - 3, 6, 6); R('#ffffff', x + Math.cos(a) * 22 - 1, y + Math.sin(a) * 8 - 1, 2, 2); } }
     if (f.ph === 'prov') { var sh = Math.round(Math.sin(g.T * 30) * 2), push = Math.round(Math.abs(Math.sin(g.T * 5)) * 10);
       cx.drawImage(me, 76 - push + sh, 150, 102, 108); cx.save(); cx.translate(244 - push, 150); cx.scale(-1, 1); cx.drawImage(he, 0, 0, 102, 108); cx.restore();
       T1(tr('ПРОВОКАЦИЯ'), 96, '#e43b44'); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; cx.fillText(tr('ТЕБЯ ТОЛКНУЛИ ПОСЛЕ СВИСТКА'), W / 2, 122);
       var pk = 1 + 0.06 * Math.sin(g.T * 10), bw = FB.w * pk, bh = FB.h * pk; R(OUT, W / 2 - bw / 2 - 4, FB.y + FB.h / 2 - bh / 2 - 4, bw + 8, bh + 8); R(Math.floor(g.T * 5) % 2 ? '#e43b44' : '#f6757a', W / 2 - bw / 2, FB.y + FB.h / 2 - bh / 2, bw, bh); cx.font = '14px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; cx.fillText(tr('ОТВЕТИТЬ'), W / 2, FB.y + 20);
       R('#262b44', 60, 290, 200, 8); R('#fee761', 60, 290, Math.max(0, 200 * f.t / 3.6), 8);
       if (f.calm > 0) { cx.strokeStyle = '#2ce8f5'; cx.lineWidth = 6; cx.beginPath(); cx.arc(W / 2, 204, 74, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, f.calm / 1.3)); cx.stroke(); } }
-    else if (f.ph === 'brawl') { var sway = Math.round(Math.sin(g.T * 2.6) * 7), hit = f.pop > 0, got = f.ouch > 0, feint = Math.floor(g.T * 3) % 2;
-      // пятно света на льду, брошенные перчатки и клюшки
-      cx.fillStyle = 'rgba(223,233,245,.92)'; cx.beginPath(); cx.ellipse(W / 2, 222, 132 + EX, 78, 0, 0, 6.3); cx.fill(); cx.fillStyle = 'rgba(160,185,215,.5)'; cx.beginPath(); cx.ellipse(W / 2, 262, 96, 12, 0, 0, 6.3); cx.fill();
-      [[30, 268, '#b86f50', 52, 4], [240, 276, '#b86f50', 50, 4], [34, 246, '#e43b44', 14, 11], [52, 282, '#e43b44', 14, 11], [270, 250, '#3b55b8', 14, 11], [252, 286, '#3b55b8', 14, 11]].forEach(function (o) { R(OUT, o[0] - 1, o[1] - 1, o[3] + 2, o[4] + 2); R(o[2], o[0], o[1], o[3], o[4]); });
-      
-      // скамейка: партнёры стучат клюшками по бортику
-      for (var bi2 = 0; bi2 < 5; bi2++) { var bx0 = 44 + bi2 * 54, up2 = Math.floor(g.T * 7 + bi2 * 1.3) % 2, hop = up2 ? 0 : -2;
-        R(OUT, bx0 - 1, 119 + hop, 16, 12); R('#f4f4f4', bx0, 120 + hop, 14, 6); R('#e43b44', bx0, 122 + hop, 14, 2); R('#f2c9a0', bx0 + 4, 126 + hop, 9, 4); R(OUT, bx0 + 10, 127 + hop, 2, 1);
-        R(OUT, bx0 - 3, 130 + hop, 20, 10); R('#e43b44', bx0 - 2, 131 + hop, 18, 9);
-        var sy2 = up2 ? 116 : 124; R(OUT, bx0 + 19, sy2 - 1, 5, 20); R('#b86f50', bx0 + 20, sy2, 3, 18); R(OUT, bx0 + 19, sy2 + 16, 11, 5); R('#feae34', bx0 + 20, sy2 + 17, 9, 3);
-        if (!up2) { R('#fee761', bx0 + 30, 136, 3, 2); R('#fee761', bx0 + 27, 132, 2, 3); } }
-      R(OUT, 22 - EX, 139, 276 + 2 * EX, 9); R('#ffffff', 23 - EX, 140, 274 + 2 * EX, 4); R('#fee761', 23 - EX, 144, 274 + 2 * EX, 3);
-      fighter(W / 2 - 62 + sway + (hit ? 8 : got ? -8 : 0), 154, 1, '#e43b44', '#9e2835', !f.hMe, hit ? 2 : (!got && feint ? 1 : 0), got);
-      fighter(W / 2 + 62 + sway + (got ? -8 : hit ? 8 : 0), 154, -1, '#3b55b8', '#1b2a6b', !f.hHe, got ? 2 : (!hit && !feint ? 1 : 0), hit);
-      f.fly.forEach(function (h) { R(OUT, h.x - 13, h.y - 9, 26, 18); R(h.c, h.x - 12, h.y - 8, 24, 16); R(h.s, h.x - 12, h.y - 2, 24, 4); R('#2ce8f5', h.x - 2, h.y + 4, 12, 3); });
-      if (hit || got) { var bx = W / 2 + sway + (hit ? 34 : -34), by2 = 150; R('#fee761', bx - 9, by2 - 2, 18, 4); R('#fee761', bx - 2, by2 - 9, 4, 18); R('#ffffff', bx - 5, by2 - 5, 10, 10); R('#fee761', bx - 3, by2 - 3, 6, 6); }
-      T1(tr('ДРАКА'), 74, '#fee761'); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; cx.fillText(tr('БЕЙ ТОЙ РУКОЙ, ЧТО ГОРИТ'), W / 2, 98);
-      var act = !f.done && f.beat <= f.win0; [['L', 12 - EX, tr('ЛЕВОЙ')], ['R', W / 2 + 4, tr('ПРАВОЙ')]].forEach(function (b) { var on = f.side === b[0], bw2 = W / 2 - 16 + EX; R(OUT, b[1] - 3, 327, bw2 + 6, 86); R(on ? (act ? '#fee761' : '#8a6a2a') : '#262b44', b[1], 330, bw2, 80); cx.font = '10px "Press Start 2P", monospace'; cx.fillStyle = on ? OUT : '#5a6988'; cx.fillText(b[2], b[1] + bw2 / 2, 364); });
-      cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#63c74d'; cx.fillText(tr('ПОПАЛ') + ' ' + f.hits, 90, 300); cx.fillStyle = '#e43b44'; cx.fillText(tr('МИМО') + ' ' + f.miss, 230, 300);
-      R('#262b44', 60, 430, 200, 8); R('#fee761', 60, 430, Math.max(0, 200 * f.t / 9.5), 8); }
-    else { var r = f.res; if (r === 'walk') { cx.drawImage(me, 109, 150, 102, 108); T1(tr('НЕ ОТВЕТИЛ'), 96, '#2ce8f5'); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; cx.fillText(tr('ТРИБУНЫ СВИСТЯТ. ТРЕНЕР КИВАЕТ'), W / 2, 284); cx.fillStyle = '#63c74d'; cx.fillText(tr('ДОВЕРИЕ +1 · ИХ ВРАТАРЬ ЗАКИПАЕТ'), W / 2, 304); }
-      else { cx.drawImage(me, 60, 170, 76, 81); cx.save(); cx.translate(260, 170); cx.scale(-1, 1); cx.drawImage(he, 0, 0, 76, 81); cx.restore(); R('#b86f50', 40, 250, 240, 8); var hx2 = r === 'win' ? 222 : 98; R(OUT, hx2 - 9, 286 + Math.round(Math.sin(g.T * 8) * 2) - 1, 20, 14); R(r === 'win' ? '#f4f4f4' : '#fee761', hx2 - 8, 286 + Math.round(Math.sin(g.T * 8) * 2), 18, 12);
-        T1(tr(r === 'win' ? 'ТВОЯ ВЗЯЛА' : 'ТЕБЕ ДОСТАЛОСЬ'), 96, r === 'win' ? '#fee761' : '#e43b44'); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; cx.fillText(tr('ОБА НА СКАМЕЙКЕ ШТРАФНИКОВ'), W / 2, 124); cx.fillStyle = '#feae34'; cx.fillText(tr('РАЗДЕВАЛКА +1 · ДОВЕРИЕ −1'), W / 2, 318); } }
+    else if (f.ph === 'brawl') { var orb = g.T * 1.7, sway = Math.round(Math.sin(orb) * 14), bob = Math.round(Math.cos(orb) * 5), hit = f.pop > 0, got = f.ouch > 0, dg = f.dodge > 0, isD = f.side === 'D' && !f.done, wind = isD ? Math.min(1, f.beat / f.win0) : 0, feint = Math.floor(g.T * 3) % 2, sk = g.shake > 0 ? Math.round((Math.random() - 0.5) * 6) : 0, ending = f.t < 1.4;
+      cx.save(); cx.translate(sk, 0); arena();
+      fightRef(40 - EX / 2 + (ending ? (1.4 - f.t) * 40 : Math.round(Math.sin(g.T * 4) * 5)), 176, 1, ending || Math.floor(g.T * 2) % 2); fightRef(280 + EX / 2 - (ending ? (1.4 - f.t) * 40 : Math.round(Math.cos(g.T * 4) * 5)), 176, -1, ending || Math.floor(g.T * 2 + 1) % 2);
+      var mx = W / 2 - 62 + sway + (hit ? 10 : got ? -14 : 0), hx = W / 2 + 62 + sway + (f.stag > 0 ? 18 * Math.min(1, f.stag / 0.3) : got ? -10 : 0) - Math.round(wind * 8);
+      fighter(mx, 154 + bob, 1, '#e43b44', '#9e2835', !f.hMe, hit ? 2 : (!got && !dg && !isD && feint ? 1 : 0), got, { duck: dg });
+      fighter(hx, 154 - bob, -1, '#3b55b8', '#1b2a6b', !f.hHe, got || dg ? 2 : isD ? 1 : (!hit && !feint ? 1 : 0), hit || f.stag > 0, { hood: f.hood });
+      if (isD) { var ex = hx - 4, ey = 118 - bob; R(OUT, ex - 6, ey - 3, 12, 26); R(Math.floor(g.T * 10) % 2 ? '#e43b44' : '#fee761', ex - 4, ey - 1, 8, 14); R(Math.floor(g.T * 10) % 2 ? '#e43b44' : '#fee761', ex - 4, ey + 16, 8, 5); }
+      if (dg) { cx.fillStyle = 'rgba(255,255,255,.8)'; for (var wl = 0; wl < 3; wl++) cx.fillRect(mx - 30 + wl * 14, 158 + bob - wl * 4, 44, 3); }
+      if (f.hood) stars(hx, 142 - bob);
+      helmets();
+      if (hit || got) { var bx = W / 2 + sway + (hit ? 36 : -36), by2 = 150; R('#fee761', bx - 11, by2 - 2, 22, 4); R('#fee761', bx - 2, by2 - 11, 4, 22); R('#ffffff', bx - 6, by2 - 6, 12, 12); R('#fee761', bx - 3, by2 - 3, 6, 6); }
+      g.parts.forEach(function (q) { R(q.c, q.x, q.y, 4, 4); });
+      f.words.forEach(function (w) { cx.font = '12px "Press Start 2P", monospace'; cx.fillStyle = OUT; cx.fillText(tr(w.t), w.x + 2, w.y + 2); cx.fillStyle = w.c; cx.fillText(tr(w.t), w.x, w.y); });
+      cx.restore(); if (got && f.ouch > 0.15) { cx.fillStyle = 'rgba(228,59,68,.18)'; cx.fillRect(-EX, 0, W + 2 * EX, H); }
+      T1(tr('ДРАКА'), 58, '#fee761'); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; cx.fillText(tr('ЖМИ ТУ КНОПКУ, ЧТО ГОРИТ'), W / 2, 80);
+      var act = !f.done && f.beat <= f.win0, need = f.side === 'D' || f.side === 'G' ? 'C' : f.side;
+      [['L', 10 - EX, 96 + EX, tr('ЛЕВОЙ'), '#fee761'], ['C', 112, 96, tr(f.side === 'G' ? 'ХВАТАЙ!' : 'УКЛОН'), f.side === 'G' ? '#2ce8f5' : '#e43b44'], ['R', 214, 96 + EX, tr('ПРАВОЙ'), '#fee761']].forEach(function (b) { var on = need === b[0]; R(OUT, b[1] - 3, 327, b[2] + 6, 86); R(on ? (act ? b[4] : '#5a4a3a') : '#262b44', b[1], 330, b[2], 80); if (on && act) R('#ffffff', b[1], 330, b[2], 5); cx.font = '9px "Press Start 2P", monospace'; cx.fillStyle = on ? (b[0] === 'C' && f.side === 'D' ? '#ffffff' : OUT) : '#5a6988'; cx.fillText(b[3], b[1] + b[2] / 2, 365); });
+      cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#63c74d'; cx.fillText(tr('ТВОИ') + ' ' + f.hits, 90, 304); cx.fillStyle = '#e43b44'; cx.fillText(tr('ЕГО') + ' ' + f.miss, 230, 304);
+      R('#262b44', 60, 430, 200, 8); R('#fee761', 60, 430, Math.max(0, 200 * f.t / 10.5), 8); }
+    else { var r = f.res, fin = f.fin, el = 3.6 - f.t; if (r === 'walk') { cx.drawImage(me, 109, 150, 102, 108); T1(tr('НЕ ОТВЕТИЛ'), 96, '#2ce8f5'); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; cx.fillText(tr('ТРИБУНЫ СВИСТЯТ. ТРЕНЕР КИВАЕТ'), W / 2, 284); cx.fillStyle = '#63c74d'; cx.fillText(tr('ДОВЕРИЕ +1 · ИХ ВРАТАРЬ ЗАКИПАЕТ'), W / 2, 304); }
+      else { arena(); helmets(); var hop2 = Math.round(Math.abs(Math.sin(g.T * 7)) * 6), fall = Math.min(1, el / 0.35), rin = Math.min(1, el / 0.8);
+        if (fin === 'ko') { fighter(W / 2 - 50, 154 - hop2, 1, '#e43b44', '#9e2835', !f.hMe, 0, false, { up: true }); lying(W / 2 + 70, 268, 1.57 * fall, '#3b55b8', '#1b2a6b', false); if (fall >= 1) stars(W / 2 + 118, 236); }
+        else if (fin === 'hood') { fighter(W / 2 - 50, 154 - hop2, 1, '#e43b44', '#9e2835', !f.hMe, 0, false, { up: true }); fighter(W / 2 + 60 + Math.round(Math.sin(g.T * 9) * 12), 154, Math.floor(g.T * 3) % 2 ? 1 : -1, '#3b55b8', '#1b2a6b', false, Math.floor(g.T * 6) % 3, false, { hood: true }); stars(W / 2 + 60, 140); }
+        else if (fin === 'win') { fighter(W / 2 - 56, 154 - hop2, 1, '#e43b44', '#9e2835', !f.hMe, 0, false, { up: true }); fighter(W / 2 + 64, 154, -1, '#3b55b8', '#1b2a6b', !f.hHe, 0, true, { duck: true }); }
+        else if (fin === 'laugh') { lying(W / 2 - 74, 268, -1.57 * fall, '#e43b44', '#9e2835', false); lying(W / 2 + 74, 268, 1.57 * fall, '#3b55b8', '#1b2a6b', false); if (fall >= 1) { cx.font = '10px "Press Start 2P", monospace'; cx.fillStyle = '#fee761'; cx.fillText(tr('ХА-ХА'), W / 2 - 96, 214 - hop2); cx.fillText(tr('ХА-ХА'), W / 2 + 96, 220 - (6 - hop2)); } }
+        else { lying(W / 2 - 74, 268, -1.57 * fall, '#e43b44', '#9e2835', false); if (fall >= 1) stars(W / 2 - 122, 236); fighter(W / 2 + 60, 154 - hop2, -1, '#3b55b8', '#1b2a6b', !f.hHe, 0, false, { up: true }); }
+        fightRef(W / 2 - 150 + rin * 150, 170, 1, true); if (fin !== 'laugh') fightRef(320 + EX - rin * 60, 176, -1, true);
+        T1(tr(fin === 'ko' ? 'ЧИСТАЯ ПОБЕДА' : fin === 'hood' ? 'ОН НИЧЕГО НЕ ВИДИТ' : fin === 'win' ? 'ТВОЯ ВЗЯЛА' : fin === 'laugh' ? 'ОБА НА ЛЬДУ' : 'ТЕБЕ ДОСТАЛОСЬ'), 60, r === 'win' ? '#fee761' : fin === 'laugh' ? '#2ce8f5' : '#e43b44'); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; cx.fillText(tr(fin === 'laugh' ? 'УПАЛИ ВДВОЁМ. СУДЬЯ НЕ ОЦЕНИЛ' : 'СУДЬИ РАЗНЯЛИ. ОБА УДАЛЕНЫ'), W / 2, 84); cx.fillStyle = '#feae34'; cx.fillText(tr('РАЗДЕВАЛКА +1 · ДОВЕРИЕ −1'), W / 2, 318); } }
     cx.textAlign = 'left'; }
   function draw() {
     recFrame(G);
     var g = G, p = g.puck, sh = g.shake > 0 ? 3 : 0, nk = g.net > 0 ? Math.round(Math.sin(g.net * 40) * 2) : 0, jy = g.jump > 0 ? Math.round(Math.sin(g.jump / 0.5 * Math.PI) * 10) : 0, s = stick();
     cx.setTransform(1, 0, 0, 1, EX, 0); cx.textBaseline = 'top'; R('#181425', -EX, 0, W + 2 * EX, H);
     cx.translate(Math.round((Math.random() - 0.5) * sh), Math.round((Math.random() - 0.5) * sh));
-    var cam = 0; if (WH() > H) { var ct = Math.max(-136, Math.min(WH() - H, g.py - 320 - 50 * Math.max(0, Math.min(1, (420 - g.py) / 120)))); g.cam = g.cam == null ? ct : g.cam + (ct - g.cam) * 0.16; cam = Math.round(g.cam); cx.translate(0, -cam);
-      cx.translate(0, -78); crowd(g); cx.translate(0, 78);
-      R('#dfe9f5', 8 - EX, -70, W - 16 + 2 * EX, WH() + 62); for (var my = 300; my < WH() - 30; my += 90) { R('#c9d9ec', 40, my, 60, 2); R('#c9d9ec', 220, my + 45, 60, 2); }
+    var cam = 0; if (WH() > H) { var ct = Math.max(-94, Math.min(WH() - H, g.py - 320 - 50 * Math.max(0, Math.min(1, (420 - g.py) / 120)))); g.cam = g.cam == null ? ct : g.cam + (ct - g.cam) * 0.16; cam = Math.round(g.cam); cx.translate(0, -cam);
+      cx.translate(0, -36); crowd(g); cx.translate(0, 36);
+      R('#dfe9f5', 8 - EX, -28, W - 16 + 2 * EX, WH() + 20); for (var my = 300; my < WH() - 30; my += 90) { R('#c9d9ec', 40, my, 60, 2); R('#c9d9ec', 220, my + 45, 60, 2); }
       R('#0099db', 8 - EX, 400, W - 16 + 2 * EX, 5); R('#e43b44', 8 - EX, 560, W - 16 + 2 * EX, 5); R('#0099db', 8 - EX, 720, W - 16 + 2 * EX, 5); R('#e43b44', 156, 558, 8, 9);
       cx.strokeStyle = '#f2a0a0'; cx.lineWidth = 2; [[84, 300], [236, 300]].forEach(function (q) { cx.beginPath(); cx.arc(q[0], q[1], 32, 0, 6.3); cx.stroke(); R('#e43b44', q[0] - 3, q[1] - 3, 6, 6); });
       bench(g); }
