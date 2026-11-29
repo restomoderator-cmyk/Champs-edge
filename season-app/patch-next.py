@@ -90,6 +90,17 @@ rep("<p class=\"note\">Нажми на раздевалку: послушай, �
 rep("    if (a === 'table') return leagueTable();", "    if (a === 'scnplay') return playScene(el.getAttribute('data-k'), home);\n    if (a === 'table') return leagueTable();")
 rep("data-act=\"stars\">МОИ ЗВЁЗДЫ И РЕШЕНИЯ</button>", "data-act=\"stars\">БЛОКНОТ И ЗВЁЗДЫ' + (S.noteNew ? ' · НОВОЕ' : '') + '</button>")
 rep("case 'scene': x = 'сцена ' + r.k; break;", "case 'scene': x = 'сцена ' + r.k; break; case 'note': x = 'задание легло в блокнот'; break;")
+# Главное меню: раздевалка со значком новой сцены, одна строка игрока, одна большая кнопка и три маленькие в ряд
+_a = s.index("    if (S.role) h += '<section class=\"panel\"><div class=\"meters\"><span>ИГРОК</span>"); _b = s.index("    MATCHES.forEach(function (m) {\n      if (m.id > LIMIT) return;")
+s = s[:_a] + """    if (S.role) h += '<p class="hstrip">№' + esc(S.num) + ' · ' + (S.role === 'D' ? 'ЗАЩИТНИК' : 'НАПАДАЮЩИЙ') + ' · <span style="color:#fee761">' + nick().toUpperCase() + '</span></p><div class="hpips"><span>ДОВЕРИЕ' + pips(S.trust) + '</span><span>РАЗДЕВАЛКА' + pips(S.room) + '</span><span>РЕПУТАЦИЯ' + pips(S.rep || 0) + '</span></div>';
+    h += '<h2 class="h2" style="margin-top:6px">ВСЕ МАТЧИ</h2>';
+""" + s[_b:]
+_a = s.index("h = '<span class=\"tag\">ПУТЬ 1 · ТАЛАНТ</span><h1 class=\"h1\">СЕЗОН</h1><canvas id=\"homeroom\""); _b = s.index("    if (S.role) h += '<p class=\"hstrip\">")
+s = s[:_a] + """sn = scenesNew(), h = '<div style="position:relative"><canvas id="homeroom" width="640" height="440" data-act="roomtap" style="width:100%;height:auto;border:4px solid var(--slate);cursor:pointer;display:block" role="img" aria-label="Раздевалка. Нажми, чтобы послушать, о чём говорят"></canvas>' + (sn.length ? '<button class="hbadge" type="button" data-act="scnplay" data-k="' + sn[0] + '">▶ НОВАЯ СЦЕНА' + (sn.length > 1 ? ' · ' + sn.length : '') + '</button>' : '') + '</div>';
+""" + s[_b:]
+rep("'<button class=\"btn btn--ghost\" type=\"button\" data-act=\"table\">ТАБЛИЦА ЛИГИ</button><button class=\"btn btn--ghost\" type=\"button\" data-act=\"stars\">БЛОКНОТ И ЗВЁЗДЫ' + (S.noteNew ? ' · НОВОЕ' : '') + '</button><button class=\"btn btn--ghost\" type=\"button\" data-act=\"settings\">НАСТРОЙКИ</button>'",
+    "'<div class=\"hrow\"><button class=\"btn btn--ghost\" type=\"button\" data-act=\"table\">ТАБЛИЦА</button><button class=\"btn btn--ghost\" type=\"button\" data-act=\"stars\">БЛОКНОТ' + (S.noteNew ? ' <span style=\"color:#fee761\">●</span>' : '') + '</button><button class=\"btn btn--ghost\" type=\"button\" data-act=\"settings\">НАСТРОЙКИ</button></div>'")
+rep("</style>", ".hstrip { font-family: var(--head); font-size: 9px; line-height: 1.6; color: var(--white); margin: 8px 0 4px; }\n.hpips { display: flex; flex-wrap: wrap; gap: 6px 14px; }\n.hpips span { font-family: var(--head); font-size: 8px; color: var(--mist); display: flex; align-items: center; gap: 6px; }\n.hbadge { position: absolute; right: 10px; bottom: 10px; font-family: var(--head); font-size: 9px; line-height: 1.4; background: var(--cyan); color: var(--ink); border: 0; padding: 10px 10px; min-height: 40px; box-shadow: 0 4px 0 #0e0c18; cursor: pointer; }\n.hrow { display: flex; gap: 8px; }\n.hrow .btn { flex: 1 1 0; min-width: 0; font-size: 8px; padding: 10px 4px; min-height: 44px; }\n</style>")
 # Словарь игры: последним шагом, по всем текстам
 import sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import retext; s = retext.apply(s)
 assert chr(8212) not in s
