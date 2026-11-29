@@ -101,17 +101,17 @@
   /* ---------- раздевалка как меню: всё, что нажимается, подсвечено ---------- */
   function replayId() { var ok = function (id) { var m = MATCHES[id - 1]; return m && S.done[id] && id <= LIMIT && !(m.once && !S.allm); }; if (S.lp && ok(S.lp.id)) return S.lp.id; for (var i = Math.min(LIMIT, MATCHES.length); i >= 1; i--) if (ok(i)) return i; return 0; }
   function home() {
-    view = 'home'; var nx = next(), sn = scenesNew(), rid = nx || replayId(), W0 = 320, H0 = 336;
-    function hs(x, y, w, h, cls, attrs, label, aria) { return '<button class="hs ' + cls + '" type="button" ' + attrs + ' aria-label="' + aria + '" style="left:' + (x / W0 * 100).toFixed(2) + '%;top:' + (y / H0 * 100).toFixed(2) + '%;width:' + (w / W0 * 100).toFixed(2) + '%;height:' + (h / H0 * 100).toFixed(2) + '%"><span>' + label + '</span></button>'; }
-    var h = '<div class="hub"><canvas id="homeroom" width="640" height="672" role="img" aria-label="Раздевалка команды"></canvas>' +
-      hs(4, 64, 72, 68, '', 'data-act="table"', 'ТАБЛИЦА', 'Таблица лиги') +
-      hs(80, 62, 40, 78, S.noteNew ? 'hs--new' : '', 'data-act="stars"', S.noteNew ? 'ШКАФЧИК !' : 'ШКАФЧИК', 'Твой шкафчик: блокнот и звёзды') +
-      (sn.length ? hs(124, 92, 124, 78, 'hs--new', 'data-act="scnplay" data-k="' + sn[0] + '"', '! НОВАЯ СЦЕНА' + (sn.length > 1 ? ' · ' + sn.length : ''), 'Новая сцена сюжета') : hs(124, 92, 124, 78, 'hs--talk', 'data-act="roomtap"', 'ПОСЛУШАТЬ', 'Послушать, о чём говорят в раздевалке')) +
-      hs(250, 64, 66, 68, '', 'data-act="matches"', 'МАТЧИ', 'Все матчи') +
-      hs(13, 183, 56, 32, '', 'data-act="settings"', 'НАСТРОЙКИ', 'Настройки') +
-      (rid ? hs(34, 230, 252, 102, 'hs--door', 'data-act="match" data-m="' + rid + '"' + (nx ? '' : ' data-replay="1"'), '▶ НА ЛЁД<br>' + (nx ? '' : 'ПЕРЕИГРАТЬ ') + 'МАТЧ ' + rid + ' · ' + MATCHES[rid - 1].name, 'Выйти на лёд: матч ' + rid) : '') + '</div>';
-    if (S.role) h += '<p class="hstrip">№' + esc(S.num) + ' · ' + (S.role === 'D' ? 'ЗАЩИТНИК' : 'НАПАДАЮЩИЙ') + ' · <span style="color:#fee761">' + nick().toUpperCase() + '</span></p><div class="hpips"><span>ДОВЕРИЕ' + pips(S.trust) + '</span><span>РАЗДЕВАЛКА' + pips(S.room) + '</span><span>РЕПУТАЦИЯ' + pips(S.rep || 0) + '</span></div>';
-    if (!nx) h += '<p class="note">Все готовые матчи пройдены. Продолжение в работе.</p>';
+    view = 'home'; var nx = next(), sn = scenesNew(), rid = nx || replayId(), W0 = 320, H0 = 480;
+    function hs(x, y, w, h, cls, attrs, label, aria) { return '<button class="hs ' + cls + '" type="button" ' + attrs + ' aria-label="' + aria + '" style="left:' + (x / W0 * 100).toFixed(2) + '%;top:' + (y / H0 * 100).toFixed(2) + '%;width:' + (w / W0 * 100).toFixed(2) + '%;height:' + (h / H0 * 100).toFixed(2) + '%"><i></i><span>' + label + '</span></button>'; }
+    var h = (S.role ? '<div class="hcard"><b class="hnum">' + esc(S.num) + '</b><div class="hwho"><span class="hnick">' + nick().toUpperCase() + '</span><span class="hrole">' + (S.role === 'D' ? 'ЗАЩИТНИК' : 'НАПАДАЮЩИЙ') + ' · ' + TEAM.toUpperCase() + '</span></div><div class="hpips"><span>ДОВЕРИЕ' + pips(S.trust) + '</span><span>РАЗДЕВАЛКА' + pips(S.room) + '</span><span>РЕПУТАЦИЯ' + pips(S.rep || 0) + '</span></div></div>' : '') +
+      '<div class="hub"><canvas id="homeroom" width="640" height="960" role="img" aria-label="Раздевалка команды"></canvas>' +
+      hs(5, 70, 66, 86, '', 'data-act="table"', 'ТАБЛИЦА', 'Таблица лиги') +
+      hs(77, 64, 46, 114, S.noteNew ? 'hs--new' : '', 'data-act="stars"', S.noteNew ? 'ШКАФЧИК !' : 'ШКАФЧИК', 'Твой шкафчик: блокнот и звёзды') +
+      (sn.length ? hs(126, 124, 150, 88, 'hs--new', 'data-act="scnplay" data-k="' + sn[0] + '"', '! НОВАЯ СЦЕНА' + (sn.length > 1 ? ' · ' + sn.length : ''), 'Новая сцена сюжета') : hs(126, 124, 150, 88, 'hs--talk', 'data-act="roomtap"', 'ПОСЛУШАТЬ', 'Послушать, о чём говорят в раздевалке')) +
+      hs(266, 68, 50, 54, '', 'data-act="matches"', 'МАТЧИ', 'Все матчи') +
+      hs(15, 208, 62, 42, '', 'data-act="settings"', 'НАСТРОЙКИ', 'Настройки') +
+      (rid ? '<button class="hdoor" type="button" data-act="match" data-m="' + rid + '"' + (nx ? '' : ' data-replay="1"') + ' aria-label="Выйти на лёд: матч ' + rid + '"><b>▶ ' + (nx ? 'ИГРАТЬ' : 'ПЕРЕИГРАТЬ') + '</b><span>МАТЧ ' + rid + ' · ' + MATCHES[rid - 1].name + '</span></button>' : '') + '</div>';
+    if (!nx) h += '<p class="note" style="text-align:center">Все готовые матчи пройдены. Продолжение в работе.</p>';
     screen('СЕЗОН', h, ''); homeRoom(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(homeRoom);
   }
   // тренер кричит со скамейки: голова выезжает из-за левого края экрана, рядом облачко

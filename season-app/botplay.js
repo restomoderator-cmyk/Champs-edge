@@ -44,8 +44,8 @@ for(;;){ if(++guard>9000){console.log('GUARD');break;}
  if(await has('[data-act="life1go"]')){await click('[data-act="life1go"]');continue;}
  if(await has('[data-act="lifeyes"]')){if(await has('[data-k="gest"]')){await click('[data-k="gest"]');await click('[data-k="word"]');}await click('[data-act="lifeyes"]');continue;}
  if(await has('[data-act="rev"]')){await click('[data-act="rev"][data-i="0"]');continue;}
- if(await has('.hs--door:not([data-replay])')){await click('.hs--door');continue;}
- if(await has('.hs--door[data-replay]'))break;
+ if(await has('.hdoor:not([data-replay])')){await click('.hdoor');continue;}
+ if(await has('.hdoor[data-replay]'))break;
  if(await has('.node--open')){await click('.node--open');continue;}
  if(await has('[data-act="settings"]')&&!(await has('[data-act="tgl"]')))break;
  if(await has('[data-act="home"]')){await click('[data-act="home"]');continue;}

@@ -169,31 +169,63 @@
       return L;
     }
     function home(c, i) { DATA.home = { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [44, 102, 'sit'], bat: [128, 102, 'sit'], ded: [244, 112, 'cross'] }, lines: homeLines() }; var n = DATA.home.lines.length; draw(c, 'home', ((i % n) + n) % n); return n; }
-    // комната-меню: та же раздевалка, но с предметами, которые нажимаются, и выходом на лёд внизу
+    // комната-меню: раздевалка во весь экран. Сверху стена со шкафчиками, посередине лавка, внизу тоннель на лёд
+    function big2(c, x, y, o) { c.setTransform(4, 0, 0, 4, x * 2, y * 2); man(c, 0, 0, o); c.setTransform(2, 0, 0, 2, 0, 0); }
+    function glow(c, x, y, r, col) { var g = c.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+    function stall(c, x, mine, num) {
+      var wd = mine ? '#c98a5e' : '#8a5a44', dk = sh(wd, -0.45), jc = '#2ce8f5';
+      R(c, dk, x, 66, 44, 112); R(c, wd, x, 66, 3, 112); R(c, wd, x + 41, 66, 3, 112); R(c, sh(wd, 0.2), x, 66, 44, 3); R(c, wd, x + 3, 86, 38, 3); R(c, sh(wd, -0.3), x + 3, 89, 38, 1);
+      // шлем на полке
+      R(c, INK, x + 13, 71, 18, 15); R(c, '#f4f4f4', x + 14, 72, 16, 13); R(c, '#c0cbdc', x + 26, 72, 4, 13); R(c, jc, x + 14, 76, 16, 3); R(c, INK, x + 17, 81, 10, 3);
+      // свитер на крючке
+      R(c, '#c0cbdc', x + 20, 91, 4, 3); R(c, INK, x + 9, 94, 26, 32); R(c, jc, x + 10, 95, 24, 30); R(c, sh(jc, -0.3), x + 28, 95, 6, 30); R(c, sh(jc, 0.3), x + 10, 95, 18, 2); R(c, INK, x + 5, 96, 5, 16); R(c, jc, x + 6, 97, 4, 14); R(c, INK, x + 34, 96, 5, 16); R(c, sh(jc, -0.3), x + 34, 97, 4, 14); R(c, '#ffffff', x + 10, 118, 24, 3);
+      if (!mine) { R(c, '#ffffff', x + 17, 102, 10, 10); R(c, sh(jc, -0.3), x + 19, 104, 6, 6); }
+      // щитки и коньки внизу
+      R(c, '#feae34', x + 7, 150, 9, 18); R(c, sh('#feae34', -0.35), x + 13, 150, 3, 18); R(c, INK, x + 22, 158, 14, 11); R(c, '#c0cbdc', x + 21, 169, 16, 2);
+      if (mine) { R(c, '#fee761', x - 1, 64, 46, 2); R(c, '#fee761', x - 1, 64, 2, 114); R(c, '#fee761', x + 43, 64, 2, 114); R(c, INK, x + 8, 132, 28, 12); R(c, '#fee761', x + 9, 133, 26, 10); }
+    }
     function hub(c, i) {
-      DATA.home = { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [128, 102, 'sit'], bat: [174, 102, 'sit'], ded: [218, 112, 'cross'] }, lines: homeLines() };
-      var sc = DATA.home, n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0];
-      c.imageSmoothingEnabled = false; c.setTransform(2, 0, 0, 2, 0, 0); room(c, true);
-      // таблица лиги на стене
-      R(c, INK, 4, 64, 72, 68); R(c, '#b86f50', 5, 65, 70, 66); R(c, '#1f4d3a', 8, 68, 64, 60); for (var r = 0; r < 5; r++) { R(c, r === 1 ? '#fee761' : '#c0cbdc', 12, 74 + r * 10, 5, 5); R(c, r === 1 ? '#fee761' : '#8fbfa5', 20, 75 + r * 10, 30 - r * 3, 3); R(c, '#ffffff', 60, 75 + r * 10, 8, 3); }
-      // свой шкафчик с номером
-      R(c, '#fee761', 80, 62, 40, 2); R(c, '#fee761', 80, 62, 2, 78); R(c, '#fee761', 118, 62, 2, 78); R(c, INK, 88, 103, 24, 12); R(c, '#fee761', 89, 104, 22, 10);
-      // расписание матчей
-      R(c, INK, 250, 64, 66, 68); R(c, '#ffffff', 252, 66, 62, 64); R(c, '#e43b44', 252, 66, 62, 8); var dn = 0; for (var k in (S.done || {})) if (S.done[k]) dn++;
-      for (var q = 0; q < 12; q++) { var qx = 256 + (q % 4) * 14, qy = 80 + Math.floor(q / 4) * 16; R(c, '#c0cbdc', qx, qy, 11, 12); R(c, q < dn ? '#63c74d' : q === dn ? '#feae34' : '#ffffff', qx + 1, qy + 1, 9, 10); }
-      // партнёры и тренер
-      Object.keys(st).sort(function (a, b) { return st[a].y - st[b].y; }).filter(function (k) { return st[k].on && st[k].x != null; }).forEach(function (k) { big(c, st[k].x, st[k].y, st[k]); });
-      // сумка с настройками
-      R(c, INK, 15, 187, 52, 26); R(c, '#9e2835', 17, 189, 48, 22); R(c, '#e43b44', 17, 189, 48, 6); R(c, INK, 30, 183, 22, 5); R(c, '#9e2835', 32, 185, 18, 3); R(c, '#c0cbdc', 37, 198, 8, 8); R(c, '#9e2835', 39, 200, 4, 4);
-      // коридор и выход на лёд
-      R(c, '#1b1a2e', 0, 220, 320, 116); for (var t = 0; t < 320; t += 16) A(c, '#000000', 0.18, t, 220, 1, 116); R(c, '#0e0c18', 0, 220, 320, 4);
-      R(c, INK, 34, 230, 252, 106); var gi = c.createLinearGradient(0, 234, 0, 336); gi.addColorStop(0, '#9fc4e8'); gi.addColorStop(0.45, '#dfe9f5'); gi.addColorStop(1, '#ffffff'); c.fillStyle = gi; c.fillRect(40, 234, 240, 102);
-      R(c, '#181425', 40, 234, 240, 20); for (var d = 0; d < 26; d++) R(c, ['#e43b44', '#feae34', '#2ce8f5', '#c0cbdc', '#5a6988'][d % 5], 43 + d * 9, 238 + (d % 2) * 6, 6, 6); R(c, '#ffffff', 40, 254, 240, 4); R(c, '#fee761', 40, 258, 240, 2);
-      R(c, '#e43b44', 40, 282, 240, 3); R(c, '#0099db', 40, 312, 240, 3); c.fillStyle = 'rgba(254,231,97,.16)'; c.beginPath(); c.moveTo(40, 336); c.lineTo(0, 336); c.lineTo(34, 300); c.closePath(); c.fill(); c.beginPath(); c.moveTo(280, 336); c.lineTo(320, 336); c.lineTo(286, 300); c.closePath(); c.fill();
-      for (var w = 0; w < 4; w++) { R(c, '#b86f50', 8 + w * 6, 244, 2, 60); R(c, '#feae34', 6 + w * 6, 302, 6, 3); } R(c, '#5a6988', 4, 240, 28, 3);
-      R(c, '#2ce8f5', 296, 292, 6, 12); R(c, '#ffffff', 297, 288, 4, 4); R(c, '#2ce8f5', 306, 294, 6, 10); R(c, '#ffffff', 307, 290, 4, 4);
-      bubble(c, text('home', i), CAST[who].name, st[who].x + 13, st[who].y - 5, sc.lines[i][3]);
-      c.setTransform(1, 0, 0, 1, 0, 0); c.font = '14px "Press Start 2P", monospace'; c.textAlign = 'center'; c.fillStyle = INK; c.fillText(String(S.num || ''), 200, 211); c.textAlign = 'left'; c.setTransform(2, 0, 0, 2, 0, 0);
+      DATA.home = { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [128, 130, 'sit'], bat: [180, 130, 'sit'], ded: [234, 128, 'cross'] }, lines: homeLines() };
+      var sc = DATA.home, n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0], k, t;
+      c.imageSmoothingEnabled = false; c.setTransform(2, 0, 0, 2, 0, 0);
+      // стена
+      var wg = c.createLinearGradient(0, 0, 0, 186); wg.addColorStop(0, '#1d1b33'); wg.addColorStop(1, '#3b3352'); c.fillStyle = wg; c.fillRect(0, 0, 320, 186);
+      for (t = 0; t < 320; t += 20) A(c, '#000000', 0.1, t, 0, 1, 186); R(c, '#2ce8f5', 0, 60, 320, 2); R(c, '#0e0c18', 0, 62, 320, 2);
+      // таблица лиги: меловая доска
+      R(c, INK, 5, 70, 66, 84); R(c, '#b86f50', 6, 71, 64, 82); R(c, '#17382c', 9, 74, 58, 76); R(c, '#fee761', 12, 77, 22, 3);
+      for (k = 0; k < 6; k++) { R(c, k === 1 ? '#fee761' : '#9fd3b8', 12, 86 + k * 10, 4, 5); R(c, k === 1 ? '#fee761' : '#6fa58b', 19, 87 + k * 10, 28 - (k * 7) % 11, 3); R(c, '#ffffff', 54, 87 + k * 10, 9, 3); }
+      R(c, '#f4f4f4', 30, 153, 14, 3);
+      // расписание: листы на пробковой доске
+      R(c, INK, 266, 68, 50, 54); R(c, '#b86f50', 267, 69, 48, 52); R(c, '#d9a066', 269, 71, 44, 48); var dn = 0; for (k in (S.done || {})) if (S.done[k]) dn++;
+      for (k = 0; k < 9; k++) { var qx = 272 + (k % 3) * 13, qy = 75 + Math.floor(k / 3) * 14; R(c, sh('#d9a066', -0.3), qx + 1, qy + 1, 11, 12); R(c, k < dn ? '#63c74d' : k === dn ? '#fee761' : '#ffffff', qx, qy, 11, 12); R(c, '#e43b44', qx + 4, qy - 1, 3, 3); if (k < dn) { R(c, '#ffffff', qx + 3, qy + 6, 2, 3); R(c, '#ffffff', qx + 5, qy + 4, 4, 2); } }
+      // шкафчики: первый твой
+      for (k = 0; k < 4; k++) stall(c, 78 + k * 46, k === 0, S.num);
+      // пол
+      var fg = c.createLinearGradient(0, 186, 0, 340); fg.addColorStop(0, '#34304a'); fg.addColorStop(1, '#1c1a2e'); c.fillStyle = fg; c.fillRect(0, 186, 320, 154);
+      for (t = 0; t < 320; t += 32) A(c, '#000000', 0.16, t, 186, 1, 154); for (t = 210; t < 340; t += 26) A(c, '#000000', 0.16, 0, t, 320, 1);
+      // эмблема на полу
+      c.fillStyle = 'rgba(44,232,245,.22)'; c.beginPath(); c.ellipse(160, 268, 62, 26, 0, 0, 6.3); c.fill(); c.fillStyle = '#1c1a2e'; c.beginPath(); c.ellipse(160, 268, 52, 21, 0, 0, 6.3); c.fill();
+      c.fillStyle = 'rgba(44,232,245,.3)'; [[128, 262, 44], [140, 268, 52], [132, 274, 38]].forEach(function (q) { c.fillRect(q[0], q[1], q[2], 3); c.fillRect(q[0] + q[2], q[1] - 3, 6, 3); });
+      // лавка
+      A(c, '#000000', 0.35, 100, 208, 190, 4); R(c, INK, 98, 177, 194, 9); R(c, '#c98a5e', 99, 178, 192, 6); R(c, sh('#c98a5e', 0.3), 99, 178, 192, 1); R(c, sh('#c98a5e', -0.4), 99, 184, 192, 2); [108, 190, 276].forEach(function (lx) { R(c, sh('#c98a5e', -0.55), lx, 186, 6, 22); });
+      // свет ламп
+      [[100, 0], [220, 0]].forEach(function (l) { R(c, '#3a4466', l[0] - 16, 0, 32, 4); R(c, '#fff7d6', l[0] - 13, 4, 26, 3); glow(c, l[0], 30, 170, 'rgba(254,231,150,0.20)'); }); glow(c, 100, 120, 70, 'rgba(254,231,97,0.16)');
+      // люди
+      Object.keys(st).sort(function (a, b) { return st[a].y - st[b].y; }).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); });
+      // сумка
+      A(c, '#000000', 0.35, 18, 246, 60, 4); R(c, INK, 17, 216, 58, 32); R(c, '#9e2835', 19, 218, 54, 28); R(c, '#e43b44', 19, 218, 54, 8); R(c, sh('#9e2835', -0.35), 63, 218, 10, 28); R(c, INK, 34, 210, 24, 7); R(c, '#9e2835', 36, 212, 20, 4); R(c, '#fee761', 30, 232, 30, 2); R(c, '#ffffff', 41, 228, 8, 10); R(c, '#9e2835', 43, 231, 4, 4);
+      // клюшки у стены
+      [0, 1, 2, 3].forEach(function (w) { R(c, INK, 285 + w * 8, 196, 4, 70); R(c, ['#b86f50', '#feae34', '#b86f50', '#c0cbdc'][w], 286 + w * 8, 197, 2, 68); R(c, INK, 281 + w * 8, 264, 9, 5); R(c, '#f4f4f4', 282 + w * 8, 265, 7, 3); }); R(c, '#5a6988', 281, 214, 36, 3);
+      // тоннель на лёд
+      R(c, '#0e0c18', 0, 338, 320, 142); c.fillStyle = '#17152a'; c.beginPath(); c.moveTo(0, 338); c.lineTo(320, 338); c.lineTo(320, 480); c.lineTo(282, 480); c.lineTo(262, 356); c.lineTo(58, 356); c.lineTo(38, 480); c.lineTo(0, 480); c.closePath(); c.fill();
+      for (t = 0; t < 5; t++) { R(c, '#fee761', 6 + t * 9, 344 + t * 2, 5, 3); R(c, '#fee761', 309 - t * 9, 344 + t * 2, 5, 3); }
+      var ig = c.createLinearGradient(0, 356, 0, 480); ig.addColorStop(0, '#8fb8e0'); ig.addColorStop(0.4, '#dfe9f5'); ig.addColorStop(1, '#ffffff'); c.fillStyle = ig; c.beginPath(); c.moveTo(58, 356); c.lineTo(262, 356); c.lineTo(282, 480); c.lineTo(38, 480); c.closePath(); c.fill();
+      R(c, '#181425', 58, 356, 204, 18); for (k = 0; k < 25; k++) R(c, ['#e43b44', '#feae34', '#2ce8f5', '#c0cbdc', '#5a6988', '#9e2835'][k % 6], 61 + k * 8, 359 + (k % 2) * 6, 6, 6); R(c, '#ffffff', 57, 374, 206, 4); R(c, '#fee761', 57, 378, 206, 2);
+      R(c, '#e43b44', 53, 404, 214, 3); R(c, '#0099db', 46, 446, 228, 3); A(c, '#ffffff', 0.5, 70, 384, 60, 2); A(c, '#ffffff', 0.5, 180, 420, 70, 2);
+      c.fillStyle = 'rgba(223,233,245,.10)'; c.beginPath(); c.moveTo(58, 356); c.lineTo(262, 356); c.lineTo(300, 300); c.lineTo(20, 300); c.closePath(); c.fill();
+      R(c, INK, 96, 336, 128, 18); R(c, '#63c74d', 98, 338, 124, 14); R(c, sh('#63c74d', -0.3), 98, 350, 124, 2);
+      bubble(c, text('home', i), CAST[who].name, st[who].x + 18, st[who].y - 4, sc.lines[i][3]);
+      c.setTransform(1, 0, 0, 1, 0, 0); c.textBaseline = 'top'; c.textAlign = 'center'; c.fillStyle = INK; c.font = '16px "Press Start 2P", monospace'; c.fillText(String(S.num || ''), 202, 268); c.font = '14px "Press Start 2P", monospace'; c.fillStyle = '#0e0c18'; c.fillText('ВЫХОД НА ЛЁД', 320, 683); c.textAlign = 'left'; c.setTransform(2, 0, 0, 2, 0, 0);
       return n;
     }
     function text(key, i) { return DATA[key].lines[i][1].replace('{name}', S.name ? S.name + '.' : 'Меня зовут...'); }
