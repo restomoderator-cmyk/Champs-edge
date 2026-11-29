@@ -9,7 +9,7 @@ const move=async(id,x,y)=>{pts[id]={x:X(x),y:Y(y)};await send('touchMove')};
 const up=async(id)=>{const q=pts[id];if(!q)return;delete pts[id];await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{x:q.x,y:q.y,id:+id}]})};
 const wait=ms=>p.waitForTimeout(ms);const G=f=>p.evaluate(f);
 const done={};for(let i=1;i<=40;i++)done[i]=true;
-const base={short:true,allm:true,sound:false,firstTop:true,done,stars:{},role:'F',num:'9',values:['Смелость','Упорство','Радость игры'],core:true,trust:1,room:1,form:1,rep:1,fix:false,reset:{g:'x',w:'Здесь'},life:{},pre:{5:{heat:0},6:{heat:0},8:{heat:0},11:{focus:'cool'},22:{heat:0},23:{heat:0},24:{heat:0},25:{heat:0},26:{heat:0}},tips:{flow:1,oneT:1,mate:1,mirror:1,noise:1},taught:true};
+const base={short:true,allm:true,mirTaught:true,oneTaught:true,sound:false,firstTop:true,done,stars:{},role:'F',num:'9',values:['Смелость','Упорство','Радость игры'],core:true,trust:1,room:1,form:1,rep:1,fix:false,reset:{g:'x',w:'Здесь'},life:{},pre:{5:{heat:0},6:{heat:0},8:{heat:0},11:{focus:'cool'},22:{heat:0},23:{heat:0},24:{heat:0},25:{heat:0},26:{heat:0}},tips:{flow:1,oneT:1,mate:1,mirror:1,noise:1},taught:true};
 async function start(id,extra,seg){for(const k in pts)delete pts[k];await p.goto('file://'+D+'/'+PAGE);await p.evaluate(s=>{localStorage.removeItem('ce-season-mvp-log-2');localStorage.setItem('ce-season-mvp-2',s)},JSON.stringify(Object.assign({},base,extra||{})));await p.reload();if(seg)await p.evaluate(v=>window.__mvp.seg(v),seg);
  await p.click(`[data-act="match"][data-m="${id}"]`);await p.click('[data-act="go"]');await ready();box=await p.locator('#rink').boundingBox();}
 const ready=()=>p.waitForFunction(()=>{const g=window.__mvp.g();return g&&g.puck.s==='ready'&&g.pause<=0},null,{timeout:20000});
@@ -25,14 +25,14 @@ try{
  ck('плавный сдвиг прицела после выдоха не сбрасывает идеальный момент',await G(()=>window.__mvp.g().wasFull));await up(2);await wait(900);
  ck('идеальный бросок в свободный угол: гол',await G(()=>window.__mvp.g().tops>=1),JSON.stringify(await lastShot()));
  await ready();await freeze();await down(2,240,400);await up(2);await wait(300);ck('щелчок: быстрый тап бросает без прицела',(await lastShot()||{}).slap===true);
- await ready();await freeze();await G(()=>{const g=window.__mvp.g();g.heat=0;g.core=true;});await down(1,80,420);await up(1);await wait(80);await down(1,80,420);await up(1);await wait(200);
+ await ready();await freeze();await G(()=>{const g=window.__mvp.g();g.heat=0;g.core=true;});await down(2,262,340);await up(2);await wait(200);
  ck('стержень при холодной голове не тратится',await G(()=>window.__mvp.g().core===true));
- await G(()=>{const g=window.__mvp.g();g.heat=0.8;});await down(1,80,420);await up(1);await wait(80);await down(1,80,420);await up(1);await wait(200);
- ck('стержень: двойной тап остужает горячую голову',await G(()=>{const g=window.__mvp.g();return g.heat===0&&g.core===false}));
+ await G(()=>{const g=window.__mvp.g();g.heat=0.8;g.puck={s:'in',t:3};});await wait(120);await down(2,262,340);await up(2);await wait(200);
+ ck('суперсила: кнопка справа остужает горячую голову',await G(()=>{const g=window.__mvp.g();return g.heat===0&&g.core===false}));
  await ready();await freeze();await G(()=>{const g=window.__mvp.g();g.px=160;g.py=320;g.vx=0;g.vy=0;});await down(1,80,420);await move(1,110,420);await down(2,240,380);await move(2,240,430);await wait(700);
  const two=await G(()=>{const g=window.__mvp.g();return [g.px,!!window.__mvp.pr(),g.breath]});ck('два пальца сразу: один ведёт, другой целится',two[0]>190&&two[1],JSON.stringify(two));await up(1);await up(2);
- await start(5);await freeze();await G(()=>{const g=window.__mvp.g();g.noise=3;g.shield=0;});await down(1,80,420);await up(1);await wait(200);
- ck('своё слово: одиночный тап убирает шум',await G(()=>{const g=window.__mvp.g();return !(g.noise>0)&&g.trig===1}));
+ await start(5);await freeze();await G(()=>{const g=window.__mvp.g();g.noise=3;g.shield=0;});await down(1,80,420);await up(1);await wait(80);await down(1,80,420);await up(1);await wait(200);
+ ck('своё слово: двойное нажатие убирает шум',await G(()=>{const g=window.__mvp.g();return !(g.noise>0)&&g.trig===1}));
  await start(8);await freeze();await G(()=>{const g=window.__mvp.g();g.topRow=2;g.px=170;g.vx=0;});await aimHold(0,0);await p.waitForFunction(()=>window.__mvp.g().wasFull,null,{timeout:3000}).catch(()=>{});await G(()=>{const g=window.__mvp.g();g.px=170;g.vx=0;});await up(2);await wait(900);
  ck('поток: третий идеальный гол подряд включает поток',await G(()=>window.__mvp.g().flow>0||window.__mvp.g().flows>=1));
  await start(9);await freeze();await G(()=>{const g=window.__mvp.g();g.puck={s:'in',t:0.6};g.px=200;});await down(2,240,380);await move(2,225,430);
