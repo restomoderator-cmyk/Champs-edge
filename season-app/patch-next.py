@@ -68,6 +68,11 @@ rep(".coach b {", ".coach--low { top: auto; bottom: 34px; width: min(98%, 420px)
 # Главный экран: кнопка «следующий матч» и отметка последнего сыгранного
 rep("<b>' + m.id + ' · ' + m.name + '</b>«' + m.team", "<b>' + m.id + ' · ' + m.name + (S.last && S.last.id === m.id ? ' <span style=\"color:#2ce8f5\">◀ ИГРАЛ ПОСЛЕДНИМ</span>' : '') + '</b>«' + m.team")
 rep("screen('СЕЗОН', h, '<button class=\"btn btn--ghost\" type=\"button\" data-act=\"stars\">", "screen('СЕЗОН', h, (nx ? '<button class=\"btn\" type=\"button\" data-act=\"match\" data-m=\"' + nx + '\">▶ СЛЕДУЮЩИЙ МАТЧ: ' + nx + ' · ' + MATCHES[nx - 1].name + '</button>' : '') + '<button class=\"btn btn--ghost\" type=\"button\" data-act=\"stars\">")
+# Фишки (extras-next.js): повтор гола, чёрный ящик, прозвище, таблица
+rep("  function runMatch(id) {", open(_os.path.dirname(_os.path.abspath(__file__)) + '/extras-next.js', encoding='utf-8').read() + "  function runMatch(id) {")
+rep("    if (a === 'scn') return scnNext();", "    if (a === 'table') return leagueTable();\n    if (a === 'home') return home();\n    if (a === 'scn') return scnNext();")
+rep("'<button class=\"btn btn--ghost\" type=\"button\" data-act=\"stars\">МОИ ЗВЁЗДЫ И РЕШЕНИЯ</button>", "'<button class=\"btn btn--ghost\" type=\"button\" data-act=\"table\">ТАБЛИЦА ЛИГИ</button><button class=\"btn btn--ghost\" type=\"button\" data-act=\"stars\">МОИ ЗВЁЗДЫ И РЕШЕНИЯ</button>")
+rep("'<span>РАЗДЕВАЛКА</span>' + pips(S.room) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) +", "'<span>РАЗДЕВАЛКА</span>' + pips(S.room) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) + '<span>ПРОЗВИЩЕ</span><span style=\"color:#fee761\">' + nick().toUpperCase() + '</span>' +")
 # Словарь игры: последним шагом, по всем текстам
 import sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import retext; s = retext.apply(s)
 assert chr(8212) not in s
