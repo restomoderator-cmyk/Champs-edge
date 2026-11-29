@@ -1,5 +1,5 @@
   /* ---------- фишки: повтор лучшего гола, «чёрный ящик» головы, прозвище, таблица лиги, соперник помнит привычки ---------- */
-  var BEST = null, BOX = null, XT = 0;
+  var BEST = null, BOX = null, XT = 0, XC = null;
   // запись последних полутора секунд: каждый второй кадр
   function recFrame(g) {
     if (SIM || !g || g.fight || g.pause > 0) return; g.recN = (g.recN || 0) + 1; if (g.recN % 2) return;
@@ -40,7 +40,7 @@
       c.font = '8px "Press Start 2P", monospace'; c.textAlign = 'center'; c.textBaseline = 'top'; (BOX.ev || []).forEach(function (e) { var x = 6 + e[0] * w; c.fillStyle = e[1] === 'g' ? '#63c74d' : e[1] === 'r' ? '#e43b44' : '#2ce8f5'; c.fillRect(Math.round(x), 8, 1, 56); c.fillText(e[1] === 'g' ? 'Г' : e[1] === 'r' ? 'С' : '★', Math.max(10, Math.min(310, x)), 70); }); }
     var rc = document.getElementById('rep'); if (!rc || !BEST) return; var cx2 = rc.getContext('2d'), fr = BEST.fr, t0 = performance.now(), me = img(S.role === 'D' ? 'hero_d.png' : 'hero_f.png') || spr.me, df = img('defender.png') || spr.def; clearInterval(XT);
     XT = setInterval(function () { if (!document.getElementById('rep')) return clearInterval(XT);
-      var tt = ((performance.now() - t0) / 1000) % 5.2, k = Math.min(fr.length - 1, tt / 3.6 * (fr.length - 1)), i = Math.floor(k), a = fr[i], last = fr[fr.length - 1], cam = Math.max(-20, Math.min(330, a.py - 190));
+      var tt = ((performance.now() - t0) / 1000) % 5.2, k = Math.min(fr.length - 1, tt / 3.6 * (fr.length - 1)), i = Math.floor(k), a = fr[i], last = fr[fr.length - 1], camT = Math.max(-20, Math.min(330, (a.k && a.f ? a.k[1] : a.py) - (a.k && a.f ? 110 : 190))); if (i === 0 || XC == null) XC = camT; XC += (camT - XC) * 0.18; var cam = Math.round(XC);
       function Rr(col, x, y, w2, h2) { cx2.fillStyle = col; cx2.fillRect(Math.round(x), Math.round(y - cam), w2, h2); }
       cx2.fillStyle = '#dfe9f5'; cx2.fillRect(0, 0, 320, 250); Rr('#181425', 0, -30, 320, 38); Rr('#e43b44', 0, 80, 320, 3); Rr('#0099db', 0, 400, 320, 5); Rr('#bcd3ee', 102, 83, 116, 54); Rr('#e43b44', 102, 135, 116, 2);
       Rr('#ffffff', NET_L, 48, NET_R - NET_L, 32); Rr('#e43b44', NET_L - 4, 44, NET_R - NET_L + 8, 4); Rr('#e43b44', NET_L - 4, 44, 4, 38); Rr('#e43b44', NET_R, 44, 4, 38);
