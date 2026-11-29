@@ -73,6 +73,13 @@ rep("  function runMatch(id) {", open(_os.path.dirname(_os.path.abspath(__file__
 rep("    if (a === 'scn') return scnNext();", "    if (a === 'table') return leagueTable();\n    if (a === 'home') return home();\n    if (a === 'scn') return scnNext();")
 rep("'<button class=\"btn btn--ghost\" type=\"button\" data-act=\"stars\">МОИ ЗВЁЗДЫ И РЕШЕНИЯ</button>", "'<button class=\"btn btn--ghost\" type=\"button\" data-act=\"table\">ТАБЛИЦА ЛИГИ</button><button class=\"btn btn--ghost\" type=\"button\" data-act=\"stars\">МОИ ЗВЁЗДЫ И РЕШЕНИЯ</button>")
 rep("'<span>РАЗДЕВАЛКА</span>' + pips(S.room) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) +", "'<span>РАЗДЕВАЛКА</span>' + pips(S.room) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) + '<span>ПРОЗВИЩЕ</span><span style=\"color:#fee761\">' + nick().toUpperCase() + '</span>' +")
+# Вторая пачка фишек: живая раздевалка на главном экране, празднование, матч «один шанс»
+rep("h = '<span class=\"tag\">ПУТЬ 1 · ТАЛАНТ</span><h1 class=\"h1\">СЕЗОН</h1>';", "h = '<span class=\"tag\">ПУТЬ 1 · ТАЛАНТ</span><h1 class=\"h1\">СЕЗОН</h1><canvas id=\"homeroom\" width=\"640\" height=\"440\" data-act=\"roomtap\" style=\"width:100%;height:auto;border:4px solid var(--slate);cursor:pointer\" role=\"img\" aria-label=\"Раздевалка\"></canvas><p class=\"note\">Нажми на раздевалку: послушай, о чём говорят.</p>';")
+rep("    if (a === 'table') return leagueTable();", "    if (a === 'table') return leagueTable();\n    if (a === 'roomtap') { HOMEQ++; return homeRoom(); }\n    if (a === 'celenext') { var ci = 0; CELE.forEach(function (q, i) { if (q[0] === celeKind()) ci = i; }); S.cele = CELE[(ci + 1) % CELE.length][0]; save(); return settings(); }")
+rep("(done || open ? '' : ' disabled')", "((done && !(m.once && !S.allm)) || open ? '' : ' disabled')")
+rep("<b>' + m.id + ' · ' + m.name + (S.last", "<b>' + m.id + ' · ' + m.name + (m.once ? ' <span style=\"color:#e43b44\">· ОДИН ШАНС</span>' : '') + (S.last")
+rep("    extra += worldBrief(m);", "    if (m.once) extra += '<section class=\"panel panel--hot\"><h2 class=\"h2\">ОДИН ШАНС</h2><p>Этот матч нельзя переиграть. Каким сыграешь, таким он и останется в истории сезона.</p></section>';\n    extra += worldBrief(m);")
+rep("data-act=\"settings\">НАСТРОЙКИ</button>');", "data-act=\"settings\">НАСТРОЙКИ</button>'); homeRoom(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(homeRoom);")
 # Словарь игры: последним шагом, по всем текстам
 import sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import retext; s = retext.apply(s)
 assert chr(8212) not in s

@@ -153,10 +153,28 @@
       c.fillStyle = 'rgba(14,12,24,.38)'; c.fillRect(0, 0, 320, 220); big(c, st[who].x, st[who].y, st[who]);
       bubble(c, text(key, i), CAST[who].name, st[who].x + 13, st[who].y + (st[who].pose === 'slump' ? 3 : -5), sc.lines[i][3]);
     }
+    // раздевалка на главном экране: реплики зависят от того, как идёт сезон
+    function homeLines() {
+      var L = [], last = S.last && S.last.id, win = last && S.res && S.res[last], nk = (typeof nick === 'function') ? nick() : 'Малой';
+      if (!S.done || !S.done[1]) return [['sht', 'Новенький? Садись, не съедим. Наверное.', 'sht=joy bat=norm'], ['bat', 'Клюшку держи крюком вниз. Остальному научим.', 'bat=smirk'], ['ded', 'Меньше разговоров. Через десять минут выход.', 'ded=stern::cross', 'hard']];
+      if (last) L.push(win ? ['sht', 'Вот это мы вчера! Я, правда, опять в штангу. Но красиво.', 'sht=joy:laugh:sit+up bat=smirk'] : ['sht', 'Проиграли. Зато я нашёл, где у них в буфете пирожки.', 'sht=smirk bat=stern']);
+      if (nk !== 'Малой') L.push(['bat', 'Слышал? Тебя уже зовут ' + nk + '. Растёшь.', 'bat=smirk sht=joy']);
+      if ((S.trust || 0) >= 2) L.push(['ded', 'Концовку оставляю за тобой. Не заставь пожалеть.', 'ded=stern::cross', 'hard']); else if (!(S.trust || 0) && S.done[4]) L.push(['ded', 'Голову остуди. Потом поговорим про игровое время.', 'ded=stern::cross', 'hard']);
+      if ((S.room || 0) >= 2) L.push(['sht', 'С тобой удобно играть. Ты там, куда я отдаю.', 'sht=joy']); else if (S.done[4]) L.push(['sht', 'Ты только не убегай вперёд. Я же пас отдаю, а не открытку шлю.', 'sht=smirk bat=joy:laugh']);
+      if ((S.rep || 0) >= 2) L.push(['bat', 'Внизу пацаны автограф просили. Не у меня.', 'bat=smirk sht=wow']);
+      if (S.ag && S.ag.fights) L.push(['bat', 'Дрался красиво. Глупо, но красиво.', 'bat=smirk sht=joy:laugh']);
+      L.push(['bat', 'Я на этой лавке третий сезон. Знаю, где не дует.', 'bat=smirk sht=norm']);
+      L.push(['sht', 'Клею клюшку. Третью за неделю. Штанги, они твёрдые.', 'sht=sad:sweat bat=joy:laugh']);
+      L.push(['ded', 'Следующая игра важнее прошлой. Всегда.', 'ded=stern::cross']);
+      return L;
+    }
+    function home(c, i) { DATA.home = { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [44, 102, 'sit'], bat: [128, 102, 'sit'], ded: [244, 112, 'cross'] }, lines: homeLines() }; var n = DATA.home.lines.length; draw(c, 'home', ((i % n) + n) % n); return n; }
     function text(key, i) { return DATA[key].lines[i][1].replace('{name}', S.name ? S.name + '.' : 'Меня зовут...'); }
-    return { data: DATA, draw: draw, cast: CAST, text: text };
+    return { data: DATA, draw: draw, cast: CAST, text: text, home: home };
   })();
   var SC = null;
+  var HOMEQ = 0;
+  function homeRoom() { var c = document.getElementById('homeroom'); if (c) SCENE.home(c.getContext('2d'), HOMEQ); }
   function scnWant(key) { return !!SCENE.data[key] && !(S.sc && S.sc[key]) && !SIM && !(navigator.webdriver && !window.__scenes); }
   function scnShow() {
     var sc = SCENE.data[SC.key], last = SC.i === sc.lines.length - 1;
