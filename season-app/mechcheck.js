@@ -14,7 +14,7 @@ async function start(id,extra,seg){for(const k in pts)delete pts[k];await p.goto
  await p.click(`[data-act="match"][data-m="${id}"]`);await p.click('[data-act="go"]');await ready();box=await p.locator('#rink').boundingBox();}
 const ready=()=>p.waitForFunction(()=>{const g=window.__mvp.g();return g&&g.puck.s==='ready'&&g.pause<=0},null,{timeout:20000});
 const freeze=()=>G(()=>{const g=window.__mvp.g();g.mg=Object.assign({},g.mg,{speed:0,mirror:false});g.gx=112;g.defs=[];g.ch=null;g.clock=99;g.press=0;g.rate=0;});
-const aimHold=async(ms,dx)=>{await down(2,240,380);await move(2,240-(dx||0),430);await wait(ms)};
+const aimHold=async(ms,dx)=>{await down(2,240,380);await move(2,240+(dx||0),430);await wait(ms)};
 const lastShot=()=>G(()=>{const L=window.__mvp.log();for(let i=L.length-1;i>=0;i--)if(L[i].e==='shot')return L[i];return null});
 const misses=()=>G(()=>window.__mvp.log().filter(r=>r.e==='miss').map(r=>r.kind));
 const R=[];const ck=(n,ok,d)=>{R.push([!!ok,n,d]);};
@@ -37,7 +37,7 @@ try{
  ck('поток: третий идеальный гол подряд включает поток',await G(()=>window.__mvp.g().flow>0||window.__mvp.g().flows>=1));
  await start(9);await freeze();await G(()=>{const g=window.__mvp.g();g.puck={s:'in',t:0.6};g.px=200;});await down(2,240,380);await move(2,225,430);
  await p.waitForFunction(()=>window.__mvp.g().puck.s==='ready',null,{timeout:5000});await wait(120);await up(2);await wait(300);ck('бросок в касание: палец оттянут до паса, отпущен сразу',(await lastShot()||{}).one===true,JSON.stringify(await lastShot()));
- await start(10);await G(()=>{const g=window.__mvp.g();g.defs=[];g.ch=null;g.clock=99;g.rate=0;g.gx=112;});await down(2,240,380);await move(2,205,430);await wait(900);
+ await start(10);await G(()=>{const g=window.__mvp.g();g.defs=[];g.ch=null;g.clock=99;g.rate=0;g.gx=112;});await down(2,240,380);await move(2,275,430);await wait(900);
  const gx=await G(()=>window.__mvp.g().gx);ck('зеркало: вратарь идёт за прицелом',gx>135,'gx '+Math.round(gx));await up(2);
  await start(10);await G(()=>{const g=window.__mvp.g();g.mheat=1;g.defs=[];g.rate=0;Math.random=()=>0.01;});await down(2,240,400);await up(2);await wait(9000);
  ck('голова партнёра: горячий партнёр отдаёт неточный пас',(await misses()).includes('badpass'),(await misses()).join(','));

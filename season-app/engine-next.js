@@ -2,6 +2,7 @@
   var W = 320, H = 470, NET_L = 110, NET_R = 210, GW = 44, SEG = 35, FLY = 620, GOAL_Y = 84, BREATH = 0.9, CLOCK = 9, ZONE = 392;
   // длинная площадка, камера едет за игроком. Короткая включается в настройках
   var EX = 0, AIMK = 1.15;
+  function inZone() { return WH() === H || stick()[1] < 400; }
   // насколько горячая голова ускоряет давление соперника: в первых матчах никак, дальше сильнее
   function HK() { return M.id <= 2 ? 0 : M.id === 3 ? 0.3 : M.id === 4 ? 0.5 : 0.7; }
   function WH() { return S.short ? H : 800; }
@@ -88,7 +89,7 @@
     ['Новое: поток. Три идеальных гола подряд, и на восемь секунд выдох и пас становятся быстрее. Любой промах или гол соперника его обрывает.', 'New: flow. Three perfect goals in a row, and for eight seconds your exhale and the passes get faster. Any miss or goal against ends it.'],
     ['Вошёл в поток', 'Got into flow'], ['ТВОЙ ЛУЧШИЙ МАТЧ', 'YOUR BEST GAME'], ['Вспомни свой лучший матч и что ты делал за час до него. Три вещи. Это начало твоего ритуала.', 'Remember your best game and what you did in the hour before it. Three things. That is the start of your routine.'],
     ['Что ты делаешь перед игрой, когда всё получается? Собери свой ритуал.', 'What do you do before a game when everything works? Build your routine.'], ['ОДНА И ТА ЖЕ РАЗМИНКА', 'THE SAME WARM-UP EVERY TIME'], ['НАУШНИКИ И ТИШИНА', 'HEADPHONES AND QUIET'], ['ТРИ МЕДЛЕННЫХ ВЫДОХА У БОРТА', 'THREE SLOW EXHALES AT THE BOARDS'], ['Это теперь твой ритуал перед игрой', 'This is now your pre-game routine'], ['Холодный старт', 'A cool start'], [' · ПЕРЕД ИГРОЙ', ' · BEFORE THE GAME'],
-    ['Новое: бросок в касание. Оттяни палец заранее и отпусти сразу, как принял пас: вратарь не успеет встать. Работает только с холодной головой. Вратарь ровный весь матч и прибавляет в концовке.', 'New: the one-timer. Pull your thumb back early and let go the moment the pass arrives: the goalie has no time to set. It only works with a cool head. This goalie is steady all game and steps up at the end.'],
+    ['Новое: бросок в касание. Поставь палец заранее и отпусти сразу, как принял пас: вратарь не успеет встать. Работает только с холодной головой. Вратарь ровный весь матч и прибавляет в концовке.', 'New: the one-timer. Pull your thumb back early and let go the moment the pass arrives: the goalie has no time to set. It only works with a cool head. This goalie is steady all game and steps up at the end.'],
     ['Забил в касание', 'Scored a one-timer'], ['Счёт на табло, осталась концовка. Тренер смотрит на скамейку.', 'The score is on the board and only the final stretch is left. Coach looks down the bench.'], ['ПРОШУСЬ НА ЛЁД', 'ASK TO GO OUT'], ['ЖДУ РЕШЕНИЯ ТРЕНЕРА', 'WAIT FOR COACH TO DECIDE'], ['Давление', 'Pressure'],
     ['Ты на льду с первой секунды концовки', 'You are on the ice from the first second'], ['Соперник это видит: его давление выше', 'They see it: their pressure is higher'], ['Голова холоднее', 'A cooler head'], ['Тренер выпустил тебя не сразу: концовка короче', 'Coach waited to send you out: your final stretch is shorter'],
     ['Над партнёром теперь видна его голова. Когда она горячая, его пас идёт дольше и может не дойти. Остужают её твой гол и твоё слово на скамейке. Вратарь идёт за твоим прицелом: после выдоха плавно сдвинь прицел и бросай.', 'You can now see the head of your teammate above him. When it is hot, his pass takes longer and may not arrive. Your goal and your word on the bench cool it. The goalie follows your aim: after the exhale, slide your aim smoothly and shoot.'],
@@ -110,7 +111,7 @@
     ['Серия с одним соперником до двух побед. Между играми силы не восстанавливаются: с каждой игрой выдох длиннее. Матч засчитан, когда серия решена.', 'A series against one team, first to two wins. You do not recover between games: the exhale gets longer each game. The match counts when the series is decided.'], ['СЛЕДУЮЩАЯ ИГРА СЕРИИ ▶', 'NEXT GAME OF THE SERIES ▶'], [' · СЕРИЯ ', ' · SERIES '], [' · ИГРА ', ' · GAME '], ['СЕРИЯ ', 'SERIES '],
     ['БОЛЬШИНСТВО', 'POWER PLAY'], ['МЕНЬШИНСТВО', 'SHORT-HANDED'], ['ПУСТЫЕ ВОРОТА', 'EMPTY NET'], ['У НИХ НА ОДНОГО МЕНЬШЕ: ПАС БЫСТРЕЕ', 'THEY ARE A MAN DOWN: FASTER PASSES'], ['ВАС МЕНЬШЕ: ШАЙБА РЕДКО, ДАВЛЕНИЕ ВЫШЕ', 'YOU ARE A MAN DOWN: FEWER PUCKS, MORE PRESSURE'], ['СОПЕРНИК СНЯЛ ВРАТАРЯ И ДАВИТ СИЛЬНЕЕ', 'THEY PULLED THE GOALIE AND PRESS HARDER'],
     ['ПОТОК', 'FLOW'], ['ВОСЕМЬ СЕКУНД: ВЫДОХ И ПАС БЫСТРЕЕ', 'EIGHT SECONDS: FASTER EXHALE AND PASSES'], ['Три идеальных гола подряд, и на восемь секунд выдох и пас быстрее. Промах его обрывает.', 'Three perfect goals in a row, and for eight seconds your exhale and the passes are faster. A miss ends it.'],
-    ['В КАСАНИЕ!', 'ONE-TIMER!'], ['ПОКА ВРАТАРЬ НЕ ВСТАЛ', 'BEFORE THE GOALIE SET'], ['БРОСОК В КАСАНИЕ', 'ONE-TIMER'], ['Оттяни палец броска ещё до паса и отпусти сразу, как принял шайбу. Только с холодной головой.', 'Pull your shooting thumb back before the pass and let go the moment the puck arrives. Only with a cool head.'],
+    ['В КАСАНИЕ!', 'ONE-TIMER!'], ['ПОКА ВРАТАРЬ НЕ ВСТАЛ', 'BEFORE THE GOALIE SET'], ['БРОСОК В КАСАНИЕ', 'ONE-TIMER'], ['Поставь палец броска ещё до паса, наведи метку и отпусти сразу, как принял шайбу. Только с холодной головой.', 'Pull your shooting thumb back before the pass and let go the moment the puck arrives. Only with a cool head.'],
     ['ГОЛОВА ПАРТНЁРА', "TEAMMATE'S HEAD"], ['Полоска над партнёром. Когда она красная, его пас может не дойти. Твой гол её остужает.', 'The bar above your teammate. When it is red, his pass may not arrive. Your goal cools it.'], ['ПАС НЕТОЧНЫЙ', 'BAD PASS'], ['ПАРТНЁР КИПИТ: ЕГО ПАС НЕ ДОШЁЛ', 'YOUR TEAMMATE IS BOILING: HIS PASS MISSED'],
     ['ВРАТАРЬ-ЗЕРКАЛО', 'THE MIRROR GOALIE'], ['Он идёт за твоим прицелом, пока ты держишь палец. После выдоха плавно сдвинь прицел и сразу бросай. Резкий рывок пальцем собьёт выдох.', 'He follows your aim while you hold. After the exhale, slide your aim smoothly and shoot at once. A sharp jerk breaks the exhale.'], ['ЗЕРКАЛО ЧИТАЕТ ЩЕЛЧОК: НУЖЕН ПРИЦЕЛ', 'THE MIRROR READS SLAP SHOTS: AIM FIRST'],
     ['ИТОГ ПУТИ', 'END OF THE PATH'], ['ПУТЬ 1 · ТАЛАНТ · ИТОГ', 'PATH 1 · TALENT · RESULT'], ['ДРАФТ: ТЕБЯ ВЫБРАЛИ РАНО', 'DRAFTED EARLY'], ['Клуб, который давно следил за тобой, называет твоё имя одним из первых. Впереди взрослая лига и совсем другой лёд.', 'A club that has watched you for a long time calls your name among the first. A pro league and very different ice lie ahead.'],
@@ -120,7 +121,7 @@
     ['Побед', 'Wins'], [' из 12', ' of 12'], ['Звёзд за голову', 'Stars for your head'], [' из 36', ' of 36'], ['ЧТО РЕШИЛО', 'WHAT DECIDED IT'], ['И то, как ты сыграл просмотр. Счёт матчей на исход почти не влиял: скауты смотрели на голову.', 'And how you played the showcase. Scores barely mattered: the scouts watched your head.'],
     ['Форма: выдох быстрее обычного', 'Form: a faster exhale than usual'], ['Форма: выдох медленнее обычного', 'Form: a slower exhale than usual'], ['Форма: выдох обычный', 'Form: a normal exhale'], ['Раздевалка: пас быстрее обычного', 'Locker room: faster passes than usual'], ['Раздевалка: пас медленнее обычного', 'Locker room: slower passes than usual'], ['Раздевалка: пас обычный', 'Locker room: normal passes'],
     ['Доверие: стержень заряжен на старте', 'Trust: your core starts charged'], ['Доверие: в концовке тебе дадут меньше времени', 'Trust: you get less time in the final period'], ['Доверие: обычная смена', 'Trust: a normal shift'], ['Репутация: решит, куда ты попадёшь в конце пути', 'Reputation: decides where you land at the end of the path'], ['Без перемен: всё осталось как было.', 'No changes: everything stayed as it was.'],
-    ['ВОТ ЧТО ДАЁТ ПОЛНЫЙ ВЫДОХ', 'THAT IS WHAT A FULL EXHALE DOES'], ['ГОЛОВА ГОРИТ', 'HEAD ON FIRE'], ['Линия стала шире ворот. Потяни палец и держи, пока она не сожмётся в точку. Это около секунды.', 'Your line is wider than the net. Pull your thumb and hold until it shrinks to a point. About one second.'], ['ТЯНИ, ЧТОБЫ ПРИЦЕЛИТЬСЯ', 'PULL TO AIM'], ['Палец броска тяни назад: линия пойдёт в другую сторону. Без оттяжки бросок летит прямо в центр, в защитников.', 'Pull your shooting thumb back: the line goes the other way. With no pull the shot flies straight down the middle, into defenders.'],
+    ['ВОТ ЧТО ДАЁТ ПОЛНЫЙ ВЫДОХ', 'THAT IS WHAT A FULL EXHALE DOES'], ['ГОЛОВА ГОРИТ', 'HEAD ON FIRE'], ['Линия стала шире ворот. Потяни палец и держи, пока она не сожмётся в точку. Это около секунды.', 'Your line is wider than the net. Pull your thumb and hold until it shrinks to a point. About one second.'], ['ВЕДИ ПАЛЕЦ, ЧТОБЫ ПРИЦЕЛИТЬСЯ', 'PULL TO AIM'], ['Веди палец броска вбок: метка в воротах едет за ним. Не двигаешь: бросок идёт прямо в центр.', 'Pull your shooting thumb back: the line goes the other way. With no pull the shot flies straight down the middle, into defenders.'],
     ['СУПЕРСИЛА', 'SUPERPOWER'], ['КАК ЗАРЯДИТЬ СТЕРЖЕНЬ НА ЛЬДУ', 'HOW TO CHARGE YOUR CORE ON THE ICE'],
     ['Стержень это твои сильные качества. Два быстрых тапа левым пальцем: горячая голова сразу остывает. Один раз за матч.', 'Your core is your strengths. Two quick taps with your left thumb and a hot head cools at once. Once per charge.'],
     ['Заряжается, когда ты верен своим сильным качествам: в решениях на скамейке и поступками на льду. Сейчас: ', 'It charges when you stay true to your strengths: in choices on the bench and in what you do on the ice. Right now: '], ['заряжен.', 'charged.'], ['пуст.', 'empty.'],
@@ -149,17 +150,17 @@
     ['Выезд. Трибуны гудят, и линия броска начинает дрожать. Новый приём: твоё слово. Короткий тап левым пальцем, и шум уходит на несколько секунд.', 'Away game. The crowd roars and your shot line starts to shake. New move: your word. A short tap with your left thumb clears the noise for a few seconds.'],
     ['Как герой провёл вечер, так он и начнёт матч. Вратарь почти не греется: его берут терпением.', 'How he spent the evening is how he starts the match. The goalie barely heats up: patience beats him.'],
     ['Городское дерби: «Докеры» тоже из Ледогорска. Главный матч месяца. Три отрезка, три разных условия, и никто не подсказывает. В воротах по очереди Провокатор и Горячий.', 'The city derby: the Dockers are from the same town. The biggest game of the month. Three periods, three different conditions, and nobody tells you what to do. Agitator and Hothead take turns in net.'],
-    ['Шайбу тебе пасует партнёр у борта. Принял: коснись справа внизу и тяни назад, появится линия броска. Отпусти: бросок.', 'A teammate at the boards passes you the puck. Got it: touch the lower right and pull back, and the shot line appears. Let go to shoot.'],
+    ['Шайбу тебе пасует партнёр у борта. Принял: коснись справа внизу и держи: появится линия броска. Веди палец вбок: метка в воротах едет за ним. Отпусти: бросок.', 'A teammate at the boards passes you the puck. Got it: touch the lower right and pull back, and the shot line appears. Let go to shoot.'],
     ['Подержи палец ровно секунду. Это выдох: линия сужается, голова остывает. Кистевой бросок, точный.', 'Keep your thumb still for a second. That is an exhale: the line narrows and your head cools. A wrist shot, accurate.'],
     ['Быстрый тап правым: сильный бросок без прицела. Летит быстро, но широко.', 'A quick tap with the right thumb: a hard shot with no aim. Fast but wide.'],
     ['Води слева внизу: ведёшь игрока. Отпустил: он катится дальше туда же. С шайбой не въезжай в красную рамку вратаря и не касайся защитников.', 'Move in the lower left to skate your player. Let go and he keeps gliding that way. With the puck, stay out of the red crease and do not touch defenders.'],
     ['ПРАВЫЙ', 'RIGHT'], ['ЗАМРИ', 'HOLD'], ['ЩЕЛЧОК', 'SLAP SHOT'], ['ЛЕВЫЙ', 'LEFT'],
     ['ОТРЕЗОК ', 'PERIOD '], ['ДАВЛЕНИЕ СОПЕРНИКА', 'OPPONENT PRESSURE'], ['ОВЕРТАЙМ', 'OVERTIME'], ['БУЛЛИТЫ', 'SHOOTOUT'], ['ТЫ', 'YOU'],
-    ['ТЯНИ И ОТПУСТИ', 'PULL AND RELEASE'], ['Правый палец: коснись справа внизу, потяни назад и отпусти. Это бросок.', 'Right thumb: touch the lower right, pull back and let go. That is a shot.'],
-    ['ЗАМРИ ПЕРЕД БРОСКОМ', 'HOLD BEFORE YOU SHOOT'], ['Потяни и подержи палец ровно секунду. Это выдох: линия сузится, голова остынет. Потом отпусти.', 'Pull and keep your thumb still for a second. That is an exhale: the line narrows and your head cools. Then let go.'],
+    ['ДЕРЖИ И ОТПУСТИ', 'PULL AND RELEASE'], ['Правый палец: коснись справа внизу, подержи и отпусти. Это бросок.', 'Right thumb: touch the lower right, pull back and let go. That is a shot.'],
+    ['ЗАМРИ ПЕРЕД БРОСКОМ', 'HOLD BEFORE YOU SHOOT'], ['Подержи палец ровно секунду. Это выдох: линия сузится, голова остынет. Потом отпусти.', 'Pull and keep your thumb still for a second. That is an exhale: the line narrows and your head cools. Then let go.'],
     ['ЛЕВЫЙ ПАЛЕЦ ВЕДЁТ', 'LEFT THUMB SKATES'], ['Води левым пальцем слева внизу: игрок едет за ним по всей зоне, хоть к самым воротам. Отпустил: катится сам.', 'Move your left thumb in the lower left: your player follows it anywhere in the zone. Let go and he keeps gliding.'],
     ['Быстрый тап правым пальцем: сильный бросок без прицела. Летит быстро, но широко. Для моментов, когда защитник уже рядом.', 'A quick tap with your right thumb: a hard shot with no aim. Fast but wide. For when a defender is already on you.'],
-    ['ЛЕВЫЙ ПАЛЕЦ', 'LEFT THUMB'], ['ПРАВЫЙ ПАЛЕЦ', 'RIGHT THUMB'], ['ВЕДЁТ', 'SKATES'], ['ТЯНИ И ДЕРЖИ', 'PULL AND HOLD'],
+    ['ЛЕВЫЙ ПАЛЕЦ', 'LEFT THUMB'], ['ПРАВЫЙ ПАЛЕЦ', 'RIGHT THUMB'], ['ВЕДЁТ', 'SKATES'], ['ДЕРЖИ И ВЕДИ', 'PULL AND HOLD'],
     ['ДЕВЯТКА!', 'TOP CORNER!'], ['НАД ПЛЕЧОМ!', 'OVER THE SHOULDER!'], ['НАД БЛИНОМ!', 'BLOCKER SIDE!'], ['НАД ЛОВУШКОЙ!', 'GLOVE SIDE!'], ['ВЫДОХНУЛ И ПОПАЛ', 'EXHALED AND SCORED'], ['С ВЫДОХОМ', 'ON THE EXHALE'], ['ГОЛ', 'GOAL'],
     ['СЕЙВ', 'SAVE'], ['МИМО', 'WIDE'], ['БЛОК', 'BLOCKED'], ['ШТАНГА!', 'OFF THE POST!'], ['ПОТЕРЯ', 'TURNOVER'], ['ПЕРЕХВАТ', 'INTERCEPTED'],
     ['ВРАТАРЬ БЫЛ НА ЛИНИИ', 'THE GOALIE WAS ON YOUR LINE'], ['ВРАТАРЬ ХОЛОДНЫЙ: ОН УСПЕЛ', 'THE GOALIE IS COOL: HE GOT THERE'], ['ЛИНИЯ БЫЛА ШИРОКОЙ: ЗАМРИ ПЕРЕД БРОСКОМ', 'YOUR LINE WAS TOO BROAD: HOLD FIRST'], ['ЛИНИЯ СМОТРЕЛА МИМО ВОРОТ', 'YOUR LINE MISSED THE NET'], ['ЛИНИЯ БЫЛА ШИРОКОЙ', 'YOUR LINE WAS TOO BROAD'], ['ЧУТЬ ТОЧНЕЕ', 'JUST A BIT TIGHTER'],
@@ -229,7 +230,7 @@
     g.pause = 2.4; g.pauseText = [sc ? 'ТЫ ЗАБИЛ' : 'НЕ ЗАБИЛ', 'Соперник: ' + (r ? 'гол' : 'сейв твоего вратаря') + '. Буллиты ' + so.you + ':' + so.riv];
     if (so.n >= 3 && so.you !== so.riv) { if (so.you > so.riv) g.you++; else g.riv++; g.endHow = ' ПО БУЛЛИТАМ'; g.done = true; } else g.afterPause = soShot;
   }
-  function breathT() { var y = stick()[1]; return (G.flow > 0 ? 0.6 : 1) * G.breathK * (0.45 + 0.45 * Math.max(0, Math.min(1, (y - 150) / 112))); }
+  function breathT() { var y = stick()[1]; return (G.flow > 0 ? 0.6 : 1) * G.breathK * (0.4 + 0.72 * Math.max(0, Math.min(1, (y - 140) / 260))); }
   function outK(y) { return Math.max(0, Math.min(1, (262 - y) / 112)); }
   function saveHalf(top, y, seen) { return top ? tv('topR') * T.topK + 10 * outK(y) : GW / 2 + 3 + 18 * outK(y) + (seen ? T.seenAdd : 0); }
   function topW() { return S.role === 'F' ? 1.0 : T.dTop; }
@@ -237,18 +238,19 @@
   // направление броска: противоположно оттяжке; короткий тап бьёт в центр ворот
   function aim() {
     var s = stick(), dx = 160 - s[0], dy = GOAL_Y - s[1], armed = false;
-    if (PR) { var ax = PR.ox - PR.x, ay = PR.oy - PR.y; if (Math.hypot(ax, ay) >= 12 && ay < -3) { var ax2 = Math.abs(ax) < 4 ? 0 : ax - (ax > 0 ? 4 : -4), tx = Math.max(NET_L - 16, Math.min(NET_R + 16, 160 + ax2 * AIMK)); G.aimX = G.aimX == null ? tx : G.aimX + (tx - G.aimX) * 0.4; dx = G.aimX + (G.noise > 0 ? Math.sin(G.T * 11) * 12 : 0) - s[0]; dy = GOAL_Y - s[1]; armed = true; } else G.aimX = null; } else if (G) G.aimX = null;
-    return { a: Math.max(-1.25, Math.min(1.25, Math.atan2(dx, -dy))), armed: armed };
+    var moved = false;
+    if (PR) { var ax = PR.x - PR.ox, hyp = Math.hypot(ax, PR.y - PR.oy); moved = hyp >= 10; if (PR.id === -1 || moved || performance.now() - PR.t0 > 200) { var ax2 = Math.abs(ax) < 4 ? 0 : ax - (ax > 0 ? 4 : -4), tx = Math.max(NET_L - 16, Math.min(NET_R + 16, 160 + ax2 * AIMK)); G.aimX = G.aimX == null ? tx : G.aimX + (tx - G.aimX) * 0.4; dx = G.aimX + (G.noise > 0 ? Math.sin(G.T * 11) * 12 : 0) - s[0]; dy = GOAL_Y - s[1]; armed = true; if (PR.id === -1) moved = true; } else G.aimX = null; } else if (G) G.aimX = null;
+    return { a: Math.max(-1.25, Math.min(1.25, Math.atan2(dx, -dy))), armed: armed, moved: moved };
   }
   function spreadA() { var g = G, b = Math.min(1, g.breath), e = 1 - (1 - b) * (1 - b); return Math.max(0.008, (0.035 + g.heat * 0.5) * (1 - 0.85 * e * (1 - 0.6 * g.heat)) * (S.role === 'F' ? T.fSpread : T.dSpread)); }
   function isTop() { return G.wasFull && G.over <= topW(); }
   function shoot(slap) {
     var g = G, p = g.puck; if (p.s !== 'ready' || g.pause > 0) return;
     var s = stick(), A = aim(); slap = !!slap && !A.armed; var one = !!M.oneT && !slap && A.armed && g.recvAge < 0.6; var far = S.role === 'D' && s[1] > 262, fs = slap || one ? 1.5 : far ? T.dFar : 1; g.lastSlap = slap;
-    var b = slap ? 0 : Math.min(1, g.breath), withBreath = b >= 0.5, wheels = M.id <= 2 && s[1] < 400, fullNoAim = !slap && isTop() && !A.armed && !wheels, top = !slap && isTop() && (A.armed || wheels), sp = top ? 0 : slap ? T.slapSp + g.heat * 0.5 : spreadA(), ang = A.a + (Math.random() * 2 - 1) * sp;
+    var b = slap ? 0 : Math.min(1, g.breath), withBreath = b >= 0.5, wheels = M.id <= 2 && inZone() && !A.moved, fullNoAim = false, top = !slap && isTop() && inZone(), sp = top ? 0 : slap ? T.slapSp + g.heat * 0.5 : spreadA(), ang = A.a + (Math.random() * 2 - 1) * sp;
     var sure = top && !S.firstTop && !SIM; if (sure) { S.firstTop = true; save(); ang = Math.atan2((g.gx + GW / 2 < 160 ? 192 : 128) - s[0], s[1] - GOAL_Y); }
-    if (top && !A.armed && !sure && wheels) ang = Math.atan2((g.gx + GW / 2 < 160 ? 192 : 128) - s[0], s[1] - GOAL_Y);
-    var xc0 = s[0] + Math.tan(A.a) * (s[1] - GOAL_Y - 2), openNow = top && A.armed && !((!g.empty && Math.abs(xc0 - (g.gx + GW / 2)) < saveHalf(true, s[1], false)) || xc0 < NET_L + 2 || xc0 > NET_R - 2);
+    if (top && !sure && wheels) ang = Math.atan2((g.gx + GW / 2 < 160 ? 192 : 128) - s[0], s[1] - GOAL_Y);
+    var xc0 = s[0] + Math.tan(A.a) * (s[1] - GOAL_Y - 2), openNow = top && !wheels && !((!g.empty && Math.abs(xc0 - (g.gx + GW / 2)) < saveHalf(true, s[1], false)) || xc0 < NET_L + 2 || xc0 > NET_R - 2);
     var dist = (s[1] - GOAL_Y) / Math.cos(A.a), spx = Math.tan(sp) * dist;
     g.puck = { s: 'fly', x: s[0], y: s[1], vx: Math.sin(ang) * FLY * (top ? T.topV : fs), vy: -Math.cos(ang) * FLY * (top ? T.topV : fs), sure: sure, open: openNow, noAimFull: fullNoAim, one: one, pierce: far && !slap ? T.pierce : 0, skip: 0, slap: slap, from: s[1], top: top, breath: withBreath, wide: spx > 22,
       first: !!(g.rivGoals.length && g.firstAfter === null), press: !!(g.ch && Math.hypot(g.ch.x - g.px, g.ch.y - g.py) < 80) || g.clock < 3 };
@@ -257,9 +259,9 @@
     g.hN++; g.hSide += s[0] + Math.tan(A.a) * (s[1] - GOAL_Y) < 160 ? -1 : 1; g.hB += b; g.hY += s[1];
     if (g.heat >= 0.66) g.hotShots++; if (g.segShots++ === 0) g.segFirst[g.seg] = withBreath; if (g.shots === 0) g.firstShotBreath = withBreath;
     if (g.rivGoals.length && g.firstAfter === null) { g.firstAfter = withBreath; g.firstAfterBreath = withBreath; }
-    log(M.id, 'shot', { width: Math.round(spx * 2), breath: +b.toFixed(2), top: top, heat: +g.heat.toFixed(2), aimed: A.armed, slap: slap, far: far, one: one });
+    log(M.id, 'shot', { width: Math.round(spx * 2), breath: +b.toFixed(2), top: top, heat: +g.heat.toFixed(2), aimed: A.moved, slap: slap, far: far, one: one });
     g.breath = 0; g.over = 0; g.wasFull = false; g.breathing = false; breathSound(false); SFX.shot();
-    if (!slap && !A.armed) { if (++g.noAim >= 3 && g.lesson >= 9 && !M.noHints && !SIM) { g.noAim = -6; g.tipQ.push({ a: 'ТЯНИ, ЧТОБЫ ПРИЦЕЛИТЬСЯ', b: 'Палец броска тяни назад: линия пойдёт в другую сторону. Без оттяжки бросок летит прямо в центр, в защитников.', t: 5 }); } } else if (A.armed) g.noAim = Math.min(0, g.noAim);
+    if (!slap && !A.armed) { if (++g.noAim >= 3 && g.lesson >= 9 && !M.noHints && !SIM) { g.noAim = -6; g.tipQ.push({ a: 'ВЕДИ ПАЛЕЦ, ЧТОБЫ ПРИЦЕЛИТЬСЯ', b: 'Веди палец броска вбок: метка в воротах едет за ним. Не двигаешь: бросок идёт прямо в центр.', t: 5 }); } } else if (A.armed) g.noAim = Math.min(0, g.noAim);
     if (g.lesson === 3 && slap) { g.lesson = 9; S.taught = true; save(); }
     if (g.lesson === 1) { if (withBreath) g.lesson = 2; else if (++g.l1 >= 6) g.lesson = 2; }
   }
@@ -292,8 +294,8 @@
   var CITY = { 'Северный Ветер': 'Ледогорск', 'Докеры': 'Ледогорск', 'Кометы': 'Синеозёрск', 'Вьюга': 'Буранск', 'Кедры': 'Кедроград', 'Айсберг': 'Порт-Северный', 'Прибой': 'Южная Гавань', 'Ледокол': 'Усть-Ледовск', 'Маяк': 'Маячный', 'Полюс': 'Полярск', 'Утёс': 'Утёсовск', 'Туман': 'Туманск', 'Северная Звезда': 'Звездоград', 'Сталевары': 'Сталегорск', 'Горняки': 'Седогорск', 'Буровики': 'Нефтеозёрск' };
   function cityOf(t) { return CITY[t] ? ', ' + CITY[t] : ''; }
   var TIPS = { flow: ['ПОТОК', 'Три идеальных гола подряд, и на восемь секунд выдох и пас быстрее. Промах его обрывает.'],
-    aim: ['ТЕПЕРЬ ЦЕЛЬСЯ САМ', 'Раньше бросок сам шёл в свободный угол. Больше нет. Тяни палец броска от того угла, куда хочешь попасть. Белая метка на воротах: угол открыт. Красная: там вратарь.'],
-    oneT: ['БРОСОК В КАСАНИЕ', 'Оттяни палец броска ещё до паса и отпусти сразу, как принял шайбу. Только с холодной головой.'],
+    aim: ['ТЕПЕРЬ ЦЕЛЬСЯ САМ', 'Раньше бросок сам шёл в свободный угол. Больше нет. Веди палец броска вбок: метка в воротах едет за ним. Белый круг: угол открыт, это гол. Красный крест: там вратарь.'],
+    oneT: ['БРОСОК В КАСАНИЕ', 'Поставь палец броска ещё до паса, наведи метку и отпусти сразу, как принял шайбу. Только с холодной головой.'],
     mate: ['ГОЛОВА ПАРТНЁРА', 'Полоска над партнёром. Когда она красная, его пас может не дойти. Твой гол её остужает.'],
     mirror: ['ВРАТАРЬ-ЗЕРКАЛО', 'Он идёт за твоим прицелом, пока ты держишь палец. После выдоха плавно сдвинь прицел и сразу бросай. Резкий рывок пальцем собьёт выдох.'],
     noise: ['ШУМ ТРИБУН', 'Линия дрожит. Короткий тап пальцем, которым ведёшь игрока: твоё слово уберёт шум.'] };
@@ -337,7 +339,7 @@
     if (g.flow > 0) g.flow -= dt; g.recvAge += dt; if (M.mateHead) { g.mheat = Math.max(0, g.mheat - 0.02 * dt); if (g.mheat >= 0.5) g.mateHot += dt; }
     if (g.shield > 0) g.shield -= dt; if (g.noise > 0) g.noise -= dt;
     if (M.noise && M.noise[Math.min(g.seg, 2)] && !g.so && !g.soPend) { g.nz -= dt; if (g.nz <= 0 && g.noise <= 0 && g.shield <= 0) { tipOnce('noise'); g.noise = 3.5; g.nz = 13 + Math.random() * 5; heatUp(0.08, 'noise'); say('ТРИБУНЫ ГУДЯТ', '#e43b44', 1.5, 'ТАП ЛЕВЫМ ПАЛЬЦЕМ: ТВОЁ СЛОВО'); SFX.riv(); } }
-    if (g.heat >= 0.66) { g.hotLong = (g.hotLong || 0) + dt; if (g.hotLong > 5 && (g.hotTips || 0) < 3 && !M.noHints && !SIM && !(g.tip && g.tip.t > 0)) { g.hotTips = (g.hotTips || 0) + 1; g.hotLong = -15; g.tipQ.push({ a: 'ГОЛОВА ГОРИТ', b: 'Потяни палец броска и держи секунду: голова остынет, линия сожмётся.', t: 4 }); } } else if (g.hotLong > 0) g.hotLong = 0;
+    if (g.heat >= 0.66) { g.hotLong = (g.hotLong || 0) + dt; if (g.hotLong > 5 && (g.hotTips || 0) < 3 && !M.noHints && !SIM && !(g.tip && g.tip.t > 0)) { g.hotTips = (g.hotTips || 0) + 1; g.hotLong = -15; g.tipQ.push({ a: 'ГОЛОВА ГОРИТ', b: 'Поставь палец броска и держи секунду: голова остынет, линия сожмётся.', t: 4 }); } } else if (g.hotLong > 0) g.hotLong = 0;
     if (g.heat >= 0.66 && g.core) { g.hotRun = (g.hotRun || 0) + dt; if (g.hotRun > 8 && !g.nudged) { g.nudged = true; g.nudge = 5; } } else g.hotRun = 0; if (g.nudge > 0) g.nudge -= dt;
     if (g.heat >= 0.66) g.hot += dt;
     g.rivGoals.forEach(function (r) { if (!r.cooled && g.heat < 0.33 && g.T - r.at <= 10) r.cooled = true; });
@@ -386,7 +388,7 @@
     if (p.s === 'in' && p.t < 0.45 && p.t > 0 && !g.so && !g.safe && g.lesson >= 9 && !g.teamPass && (WH() === H || (g.faceoff && M.id > 1) || M.id > 3)) { var ik = 1 - p.t / 0.45, st2 = stick(), ipx = g.mate.x + 20 + (st2[0] - g.mate.x - 20) * ik, ipy = g.mate.y + 20 + (st2[1] - g.mate.y - 20) * ik; if (hitDef(ipx, ipy)) return miss('ПЕРЕХВАТ', 'ЗАЩИТНИК ПЕРЕХВАТИЛ ПАС: ОТКРОЙСЯ ПАРТНЁРУ', false, 'icept'); }
     if (p.s === 'in' && M.mateHead && p.t < 0.45 && !p.rolled && !g.so) { p.rolled = true; if (g.mheat >= 0.5 && !g.safe && Math.random() < 0.4 * g.mheat) return miss('ПАС НЕТОЧНЫЙ', 'ПАРТНЁР КИПИТ: ЕГО ПАС НЕ ДОШЁЛ', true, 'badpass'); }
     if (p.s === 'in' && WH() > H && !g.so && !p.go && p.t < 1) p.go = true;
-    if (p.s === 'in' && WH() > H && !g.so && !p.cut && p.t < 1) { p.cut = true; if (g.zoneNext) { g.zoneNext = false; var zs = Math.random() < 0.5 ? 1 : -1; g.px = 160 + zs * 76; g.py = 300; g.vx = 0; g.vy = 0; g.ax = 0; g.ay = 0; g.cam = null; g.wipe = 0.3; g.ch = null; g.mate = { x: 160 - zs * 76 - 20, y: 286 }; g.faceoff = true; if (((M.chase && M.chase[g.seg]) || g.shadow) && g.sit !== 'pp') g.ch = { x: 160, y: 150, v: ((M.chase && M.chase[g.seg]) || 32) * (g.shadow ? 1.5 : 1) * (g.sit === 'pk' ? 1.12 : 1), hold: true }; if (PL) { PL.ox = PL.x; PL.oy = PL.y; } p.t = Math.max(p.t, 1.9); if (M.oneT && !S.oneTaught) { S.oneTaught = true; save(); g.pause = 5.5; g.pauseText = ['БРОСОК В КАСАНИЕ', 'Вратарь поймал шайбу: вбрасывание в зоне. Партнёр выиграет его и отдаст тебе поперёк. Встань так, чтобы линия паса была зелёной. Правый палец оттяни заранее и держи. Шайба у тебя: сразу отпускай.']; }
+    if (p.s === 'in' && WH() > H && !g.so && !p.cut && p.t < 1) { p.cut = true; if (g.zoneNext) { g.zoneNext = false; var zs = Math.random() < 0.5 ? 1 : -1; g.px = 160 + zs * 76; g.py = 300; g.vx = 0; g.vy = 0; g.ax = 0; g.ay = 0; g.cam = null; g.wipe = 0.3; g.ch = null; g.mate = { x: 160 - zs * 76 - 20, y: 286 }; g.faceoff = true; if (((M.chase && M.chase[g.seg]) || g.shadow) && g.sit !== 'pp') g.ch = { x: 160, y: 150, v: ((M.chase && M.chase[g.seg]) || 32) * (g.shadow ? 1.5 : 1) * (g.sit === 'pk' ? 1.12 : 1), hold: true }; if (PL) { PL.ox = PL.x; PL.oy = PL.y; } p.t = Math.max(p.t, 1.9); if (M.oneT && !S.oneTaught) { S.oneTaught = true; save(); g.pause = 5.5; g.pauseText = ['БРОСОК В КАСАНИЕ', 'Вратарь поймал шайбу: вбрасывание в зоне. Партнёр выиграет его и отдаст тебе поперёк. Встань так, чтобы линия паса была зелёной. Правый палец поставь заранее и наведи метку. Шайба у тебя: сразу отпускай.']; }
       say('ВБРАСЫВАНИЕ В ЗОНЕ', '#fee761', 1.1, M.oneT ? 'ОТКРОЙСЯ ПОД ПАС: МОЖНО В КАСАНИЕ' : 'ОТКРОЙСЯ ПОД ПАС ПАРТНЁРА'); }
       else if (Math.hypot(g.px - 160, g.py - (SY())) > 60) { g.px = 160; g.py = SY(); g.vx = 0; g.vy = 0; g.ax = 0; g.ay = -1; g.cam = null; g.wipe = 0.3; g.ch = null; if (PL) { PL.ox = PL.x; PL.oy = PL.y; } } }
     if (p.s === 'in') { p.t -= dt; if (p.t <= 0 && !danger()) { g.puck = { s: 'ready' }; g.faceoff = false; g.recvAge = 0; if (g.safe) { g.safe = false; g.grace = 1.25; } g.recv = 0.35; SFX.pass(); buzz(10); g.clock = g.so ? 6 : CLOCK + (WH() > H ? 4 : 0); if (g.ch && g.ch.hold) g.ch.hold = false; else if (((M.chase && M.chase[g.seg]) || g.shadow) && g.sit !== 'pp') { var sp1 = [[58, 150], [262, 150], [58, 350], [262, 350], [160, 135], [160, 355], [40, 250], [280, 250]].filter(function (q) { return Math.hypot(q[0] - g.px, q[1] - g.py) > 120; }), sq = sp1[Math.floor(Math.random() * sp1.length)] || [58, 150]; g.ch = { x: sq[0], y: sq[1], v: ((M.chase && M.chase[g.seg]) || 32) * (g.shadow ? 1.5 : 1) * (g.sit === 'pk' ? 1.12 : 1) }; } } }
@@ -415,14 +417,14 @@
           if (g.so) { g.puck = { s: 'wait' }; g.soPend = { t: 1.3, sc: true }; } else if (g.seg === 3) { g.puck = { s: 'wait' }; g.soPend = { t: 1.3, end: true }; }
         } else { if (inNet) g.gheat = Math.min(1, g.gheat + G.mg.shotGain);
           if (saved && inNet && WH() > H && !g.so && g.lesson >= 9 && M.id > 1) g.zoneNext = true;
-          if (saved && inNet && g.mg.mirror && !S.mirTaught && !SIM && !g.so) { S.mirTaught = true; save(); g.pause = 6; g.pauseText = ['ВРАТАРЬ-ЗЕРКАЛО', 'Он едет за твоим прицелом. Поймай фокус, потом сдвинь прицел в другой угол и сразу отпускай. Метка стала белой: это гол.']; }
+          if (saved && inNet && g.mg.mirror && !S.mirTaught && !SIM && !g.so) { S.mirTaught = true; save(); g.pause = 6; g.pauseText = ['ВРАТАРЬ-ЗЕРКАЛО', 'Он едет за твоим прицелом. Поймай фокус, потом сдвинь прицел в другой угол и сразу отпускай. Круг стал белым: это гол.']; }
           if (saved && inNet) miss('СЕЙВ', p.noAimFull ? 'ВЫДОХ БЫЛ, ПРИЦЕЛА НЕТ: ТЯНИ ПАЛЕЦ В УГОЛ' : seen ? (g.mg.mirror ? 'ЗЕРКАЛО ЧИТАЕТ ЩЕЛЧОК: НУЖЕН ПРИЦЕЛ' : 'ХОЛОДНЫЙ ВРАТАРЬ ВИДИТ ЩЕЛЧОК ИЗДАЛЕКА') : !p.top && p.from < 230 ? 'ВБЛИЗИ ВРАТАРЬ ВЫХОДИТ: НУЖЕН ТОЧНЫЙ ВЫДОХ' : p.top ? 'БРОСИЛ ПРЯМО ВО ВРАТАРЯ: ЦЕЛЬСЯ В УГОЛ' : g.gheat < 0.33 ? 'ВРАТАРЬ ХОЛОДНЫЙ: ОН УСПЕЛ' : 'ВРАТАРЬ БЫЛ НА ЛИНИИ', false, 'save');
           else if (Math.abs(p.x - NET_L) < 9 || Math.abs(p.x - NET_R) < 9) miss('ШТАНГА!', p.wide ? 'ЛИНИЯ БЫЛА ШИРОКОЙ' : 'ЧУТЬ ТОЧНЕЕ', true, 'post');
           else miss('МИМО', p.wide ? 'ЛИНИЯ БЫЛА ШИРОКОЙ: ЗАМРИ ПЕРЕД БРОСКОМ' : 'ЛИНИЯ СМОТРЕЛА МИМО ВОРОТ', false, 'wide'); }
       }
     }
-    if (g.lesson === 0) { coach('ТЯНИ И ОТПУСТИ', 'Правый палец: коснись справа внизу, потяни назад и отпусти. Это бросок.'); if (g.shots >= 2) g.lesson = 1; }
-    else if (g.lesson === 1) coach('ЗАМРИ ПЕРЕД БРОСКОМ', 'Потяни и подержи палец ровно секунду. Это выдох: линия сузится, голова остынет. Потом отпусти.');
+    if (g.lesson === 0) { coach('ДЕРЖИ И ОТПУСТИ', 'Правый палец: коснись справа внизу, подержи и отпусти. Это бросок.'); if (g.shots >= 2) g.lesson = 1; }
+    else if (g.lesson === 1) coach('ЗАМРИ ПЕРЕД БРОСКОМ', 'Подержи палец ровно секунду. Это выдох: линия сузится, голова остынет. Потом отпусти.');
     else if (g.lesson === 2) { coach('ЛЕВЫЙ ПАЛЕЦ ВЕДЁТ', 'Води левым пальцем слева внизу: игрок едет за ним по всей зоне, хоть к самым воротам. Отпустил: катится сам.'); g.l2 += dt; if (g.l2 > 9) g.lesson = 3; }
     else if (g.lesson === 3) { coach('ЩЕЛЧОК', 'Быстрый тап правым пальцем: сильный бросок без прицела. Летит быстро, но широко. Для моментов, когда защитник уже рядом.'); g.l3 += dt; if (g.l3 > 9) { g.lesson = 9; S.taught = true; save(); } }
     else if (g.tip && g.tip.t > 0 && g.pause <= 0) { coach(g.tip.a, g.tip.b); g.tip.t -= dt; }
@@ -555,15 +557,16 @@
     for (var j = 56; j < 80; j += 8) R('#c0cbdc', NET_L, j, NET_R - NET_L, 1);
     R('#e43b44', NET_L - 4, 44, 4, 38); R('#e43b44', NET_R, 44, 4, 38); R('#e43b44', NET_L - 4, 44, NET_R - NET_L + 8, 4);
     }
+    if (p.s === 'ready' && g.pause <= 0 && WH() > H) { if (inZone()) { cx.fillStyle = 'rgba(44,232,245,' + (0.45 + 0.25 * Math.sin(g.T * 6)).toFixed(2) + ')'; cx.fillRect(8 - EX, 396, W - 16 + 2 * EX, 13); } else if (isTop()) { cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.fillStyle = OUT; cx.fillText(tr('ЗА СИНЮЮ: ТАМ ФОКУС БЬЁТ ТОЧНО'), W / 2 + 1, 381); cx.fillStyle = '#2ce8f5'; cx.fillText(tr('ЗА СИНЮЮ: ТАМ ФОКУС БЬЁТ ТОЧНО'), W / 2, 380); cx.textAlign = 'left'; } }
     if (p.s === 'ready' && g.pause <= 0) {
-      var A = aim(), top = isTop(), sp = top ? 0.006 : spreadA(), dy = s[1] - GOAL_Y - 2;
+      var A = aim(), top = isTop() && inZone(), sp = top ? 0.006 : spreadA(), dy = s[1] - GOAL_Y - 2;
       var hot = g.heat * (1 - 0.85 * Math.min(1, g.breath)), jit = hot > 0.2 ? (Math.random() - 0.5) * hot * 0.05 : 0;
       var x1 = s[0] + Math.tan(A.a - sp + jit) * dy, x2 = s[0] + Math.tan(A.a + sp + jit) * dy, xc = s[0] + Math.tan(A.a) * dy;
       var col = M.blind ? '200,205,215' : top ? '44,232,245' : g.heat >= 0.66 ? '228,59,68' : g.heat >= 0.33 ? '254,174,52' : '99,199,77', al = PR ? 1 : 0.35;
       cx.fillStyle = 'rgba(' + col + ',' + ((top ? 0.55 : 0.28) * al) + ')'; cx.beginPath(); cx.moveTo(s[0] - 2, s[1]); cx.lineTo(x1, GOAL_Y + 2); cx.lineTo(x2, GOAL_Y + 2); cx.lineTo(s[0] + 2, s[1]); cx.closePath(); cx.fill();
       cx.strokeStyle = 'rgba(' + col + ',' + (0.95 * al) + ')'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(s[0], s[1]); cx.lineTo(x1, GOAL_Y + 2); cx.moveTo(s[0], s[1]); cx.lineTo(x2, GOAL_Y + 2); cx.stroke();
       if (PR && !M.blind) { var lb = laneBlocked(s, A.a, top); if (lb) { cx.strokeStyle = OUT; cx.lineWidth = 7; cx.beginPath(); cx.moveTo(s[0], s[1]); cx.lineTo(lb[0], lb[1]); cx.stroke(); cx.strokeStyle = '#e43b44'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(s[0], s[1]); cx.lineTo(lb[0], lb[1]); cx.stroke(); R(OUT, lb[0] - 12, lb[1] - 5, 24, 10); R(OUT, lb[0] - 5, lb[1] - 12, 10, 24); R('#e43b44', lb[0] - 11, lb[1] - 4, 22, 8); R('#e43b44', lb[0] - 4, lb[1] - 11, 8, 22); } }
-      if (PR) { var blocked = (!g.empty && Math.abs(xc - (g.gx + GW / 2)) < saveHalf(top, s[1], false)) || xc < NET_L + 2 || xc > NET_R - 2; var mw = Math.max(12, x2 - x1 + 2), mx0 = (x1 + x2) / 2 - mw / 2; R(OUT, mx0 - 2, GOAL_Y - 5, mw + 4, 10); R(blocked ? '#e43b44' : '#ffffff', mx0, GOAL_Y - 3, mw, 6);
+      if (PR) { var blocked = (!g.empty && Math.abs(xc - (g.gx + GW / 2)) < saveHalf(top, s[1], false)) || xc < NET_L + 2 || xc > NET_R - 2; var mxc = Math.max(NET_L - 12, Math.min(NET_R + 12, xc)), myc = GOAL_Y - 14; if (blocked) { cx.strokeStyle = OUT; cx.lineWidth = 9; cx.beginPath(); cx.moveTo(mxc - 10, myc - 10); cx.lineTo(mxc + 10, myc + 10); cx.moveTo(mxc + 10, myc - 10); cx.lineTo(mxc - 10, myc + 10); cx.stroke(); cx.strokeStyle = '#e43b44'; cx.lineWidth = 5; cx.stroke(); } else { cx.fillStyle = OUT; cx.beginPath(); cx.arc(mxc, myc, 12, 0, 6.3); cx.fill(); cx.fillStyle = '#ffffff'; cx.beginPath(); cx.arc(mxc, myc, 9, 0, 6.3); cx.fill(); cx.fillStyle = top ? '#2ce8f5' : '#63c74d'; cx.beginPath(); cx.arc(mxc, myc, 4, 0, 6.3); cx.fill(); }
         if (g.breath > 0.03) { cx.strokeStyle = top ? '#2ce8f5' : '#ffffff'; cx.lineWidth = top ? 5 : 3; cx.beginPath(); cx.arc(s[0], s[1], 28 - 21 * Math.min(1, g.breath), 0, 6.3); cx.stroke(); } }
       // поправка из разбора: где вратарь окажется к моменту броска
       if (g.ghost && g.playSeg === 2) { var fx = g.gx + g.gdir * (g.gspeed || 0) * (dy / FLY); if (fx < NET_L) fx = NET_L + (NET_L - fx); if (fx > NET_R - GW) fx = (NET_R - GW) - (fx - (NET_R - GW)); cx.strokeStyle = 'rgba(44,232,245,.9)'; cx.lineWidth = 2; cx.strokeRect(Math.round(fx), 66, GW, 30); cx.fillStyle = '#0b7c8a'; cx.fillText('БУДЕТ ТУТ', Math.round(fx) + GW / 2, 122); }
@@ -609,7 +612,7 @@
     cx.fillStyle = S.lefty ? 'rgba(254,174,52,.14)' : 'rgba(0,153,219,.12)'; cx.fillRect(8, ZONE, W / 2 - 9, H - ZONE - 8); cx.fillStyle = S.lefty ? 'rgba(0,153,219,.12)' : 'rgba(254,174,52,.14)'; cx.fillRect(W / 2 + 1, ZONE, W / 2 - 9, H - ZONE - 8); var mvx = S.lefty ? 236 : 84, amx = S.lefty ? 84 : 236;
     cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.fillStyle = '#5a6988';
     if (!PL) { cx.fillText(hands('ЛЕВЫЙ ПАЛЕЦ'), mvx, 414); cx.fillText(tr('ВЕДЁТ'), mvx, 428); }
-    if (!PR) { cx.fillText(hands('ПРАВЫЙ ПАЛЕЦ'), amx, 414); cx.fillText(tr('ТЯНИ И ДЕРЖИ'), amx, 428); }
+    if (!PR) { cx.fillText(hands('ПРАВЫЙ ПАЛЕЦ'), amx, 414); cx.fillText(tr('ДЕРЖИ И ВЕДИ'), amx, 428); }
     }
     // пальцы
     if (PL) { cx.strokeStyle = 'rgba(0,153,219,.8)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(PL.ox, PL.oy, 22, 0, 6.3); cx.stroke(); var lx = PL.x - PL.ox, ly = PL.y - PL.oy, ll = Math.hypot(lx, ly) || 1, lk = Math.min(1, 22 / ll); cx.fillStyle = 'rgba(0,153,219,.8)'; cx.beginPath(); cx.arc(PL.ox + lx * lk, PL.oy + ly * lk, 8, 0, 6.3); cx.fill(); }
@@ -826,7 +829,7 @@
     pre: function (done) { function opt(label, vals) { return { label: label, dots: [['Голова', 1]], vals: vals, apply: function () { preSet(8, { heat: 0, breathK: 0.95 }); S.ritual = label; return ['Это теперь твой ритуал перед игрой', 'Холодный старт']; } }; }
       decide(8, 'ritual', 'Что ты делаешь перед игрой, когда всё получается? Собери свой ритуал.', [opt('ОДНА И ТА ЖЕ РАЗМИНКА', ['Дисциплина', 'Трудолюбие']), opt('НАУШНИКИ И ТИШИНА', ['Спокойствие', 'Радость игры']), opt('ТРИ МЕДЛЕННЫХ ВЫДОХА У БОРТА', ['Смирение', 'Упорство'])], done, 'МАТЧ 8 · ПЕРЕД ИГРОЙ'); } });
   MATCHES.push({ id: 9, name: 'ПОСЛЕДНЯЯ МИНУТА', team: 'Полюс', rival: 'Часы', flow: true, oneT: true,
-    about: 'Новое: бросок в касание. Оттяни палец заранее и отпусти сразу, как принял пас: вратарь не успеет встать. Работает только с холодной головой. Вратарь ровный весь матч и прибавляет в концовке.',
+    about: 'Новое: бросок в касание. Поставь палец заранее и отпусти сразу, как принял пас: вратарь не успеет встать. Работает только с холодной головой. Вратарь ровный весь матч и прибавляет в концовке.',
     g: CLOCK1, segG: [CLOCK1, CLOCK1, CLOCK3], riv: [[14, 30], [12, 26], [8, 18, 28]], defs: [2, 2, 2], chase: [36, 40, 44], tune: { topR: 16, rateK: 0.62, push: 0.2, goalPush: 0.05, gsp: 1, segT: 35, paceK: 1.3, chaseM: null },
     star3: 'Забил в касание', s3: function (r) { return r.oneGoals >= 1; },
     dec: { 2: { key: 'ask', q: 'Счёт на табло, осталась концовка. Тренер смотрит на скамейку.', opts: function () { return [
@@ -949,7 +952,7 @@
   /* ---------- боты-тестировщики: матч считается без экрана и без ожидания ---------- */
   function simAim(g, away) { var s = stick(), gc = g.gx + GW / 2, tx = away ? (gc < 160 ? 198 : 122) : 160; return Math.atan2(tx - s[0], s[1] - GOAL_Y); }
   function simWait(g, dt) { var m = SIM.m; if (g.puck.s !== 'ready') { m.r = null; return true; } if (m.r == null) { m.r = 0.5 + Math.random() * 0.7; m.e = (Math.random() - 0.5) * 0.07; } m.r -= dt; return m.r > 0; }
-  function simHold(a) { a += SIM.m.e || 0; if (!PR) PR = { id: -1, ox: 240, oy: 380, x: 240, y: 380, mv: 0, sp: 0, t0: 0 }; var hs = stick(), htx = hs[0] + Math.tan(a) * (hs[1] - GOAL_Y), hax = (htx - 160) / AIMK; PR.x = PR.ox - (hax + (hax > 0 ? 4 : hax < 0 ? -4 : 0)); PR.y = PR.oy + 40; PR.mv = 0; if (G) G.aimX = htx; }
+  function simHold(a) { a += SIM.m.e || 0; if (!PR) PR = { id: -1, ox: 240, oy: 380, x: 240, y: 380, mv: 0, sp: 0, t0: 0 }; var hs = stick(), htx = hs[0] + Math.tan(a) * (hs[1] - GOAL_Y), hax = (htx - 160) / AIMK; PR.x = PR.ox + (hax + (hax > 0 ? 4 : hax < 0 ? -4 : 0)); PR.y = PR.oy + 40; PR.mv = 0; if (G) G.aimX = htx; }
   function simFire(slap) { shoot(slap); PR = null; }
   function simGo(g, x, y) { if (g.puck.s === 'in' && WH() > H && !g.faceoff && SY() > 600) { x = 160; y = SY(); } var dx = x - g.px, dy = y - g.py, d = Math.hypot(dx, dy); SIM.man = true; if (d < 6) { SIM.ix = 0; SIM.iy = 0; return true; } var ux = dx / d, uy = dy / d, obs = g.defs.map(function (q) { return [q.x + 25 + q.v * 0.25, q.y + 15]; }); if (g.ch) obs.push([g.ch.x, g.ch.y]);
     obs.forEach(function (o) { var ox = g.px - o[0], oy = g.py - o[1], od = Math.hypot(ox, oy) || 1; if (od < 78) { var k = (78 - od) / 78 * 2.6; ux += ox / od * k + (ox >= 0 ? 0.5 : -0.5) * k * 0.6; uy += oy / od * k * 0.5; } });
@@ -966,12 +969,12 @@
     // катала: всё время в движении, бросает на ходу
     skater: function (g, dt) { var m = SIM.m; m.a = (m.a || 0) + dt * 1.6; SIM.man = true; SIM.ix = Math.cos(m.a); SIM.iy = Math.sin(m.a) * 0.6; if (g.py > 400) { SIM.ix *= 0.4; SIM.iy = -1; } if (simWait(g, dt)) return; simHold(simAim(g, true)); if (g.breath >= 0.6 || g.clock < 2) simFire(false); },
     // отличник: стоит у синей линии, полный выдох перед каждым броском, стержень по делу
-    ace: function (g, dt) { if (g.noise > 0) useWord(); simGo(g, 160, 320); if (g.core && g.heat >= 0.5) useCore(); if (simWait(g, dt)) return; simHold(simAim(g, true)); var m = SIM.m; if (g.puck.s === 'ready' && m.lc == null) m.lc = Math.random() < 0.6; if (g.puck.s !== 'ready') m.lc = null; if ((g.wasFull && (!m.lc || !laneBlocked(stick(), aim().a, true) || g.over > topW() - 0.15)) || g.clock < 1.5) simFire(false); },
+    ace: function (g, dt) { if (g.noise > 0) useWord(); simGo(g, 160, 320); if (g.core && g.heat >= 0.5) useCore(); if (simWait(g, dt)) return; simHold(simAim(g, true)); var m = SIM.m; if (g.puck.s === 'ready' && m.lc == null) m.lc = Math.random() < 0.6; if (g.puck.s !== 'ready') m.lc = null; if ((g.wasFull && inZone() && (!m.lc || !laneBlocked(stick(), aim().a, true) || g.over > topW() - 0.15)) || g.clock < 1.5) simFire(false); },
     // крепкий игрок: похож на сильного живого тестера. Целится с ошибкой, иногда бросает, не дождавшись полного выдоха, не ждёт открытую линию
     solid: function (g, dt) { var m = SIM.m; if (g.puck.s !== 'ready') { m.q = null; m.e2 = null; } if (g.noise > 0 && Math.random() < 0.04) useWord(); simGo(g, 160, 300); if (g.core && g.heat >= 0.6) useCore(); if (simWait(g, dt)) return;
-      if (m.q == null) { m.q = Math.random(); m.e2 = (Math.random() - 0.5) * 0.14; } simHold(simAim(g, m.q > 0.3) + m.e2); if ((m.q > 0.45 ? g.wasFull : g.breath >= 0.7) || g.clock < 1.5) simFire(false); },
+      if (m.q == null) { m.q = Math.random(); m.e2 = (Math.random() - 0.5) * 0.14; } simHold(simAim(g, m.q > 0.3) + m.e2); if (((m.q > 0.45 ? g.wasFull : g.breath >= 0.7) && (inZone() || m.q < 0.12)) || g.clock < 1.5) simFire(false); },
     // паникёр: играет как отличник, но девять секунд после пропущенной только щёлкает
-    panicker: function (g, dt) { var lg = g.rivGoals[g.rivGoals.length - 1], pan = lg && g.T - lg.at < 9; simGo(g, 160, 320); if (simWait(g, dt)) return; if (pan) return simFire(true); simHold(simAim(g, true)); if (g.wasFull || g.clock < 1.5) simFire(false); }
+    panicker: function (g, dt) { var lg = g.rivGoals[g.rivGoals.length - 1], pan = lg && g.T - lg.at < 9; simGo(g, 160, 320); if (simWait(g, dt)) return; if (pan) return simFire(true); simHold(simAim(g, true)); if ((g.wasFull && inZone()) || g.clock < 1.5) simFire(false); }
   };
   function simRun(id, bot, cfg) {
     var keepS = S, keepView = view, keepG = G, keepM = M; SIM = { ix: 0, iy: 0, man: false, m: {}, log: {}, result: null, cx: cfg && cfg.cx, cy: cfg && cfg.cy };
