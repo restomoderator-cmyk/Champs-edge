@@ -67,7 +67,7 @@
   var ICE = null, _decideScreen = decide;
   // решение принимается на льду: вопрос, два-три ответа, шесть секунд. Не выбрал: промолчал
   decide = function (mid, key, q, opts, cb, tag) {
-    if (!G || SIM || !document.getElementById('rink')) return _decideScreen(mid, key, q, opts, cb, tag);
+    if (key !== 'cele' || !G || SIM || !document.getElementById('rink')) return _decideScreen(mid, key, q, opts, cb, tag);
     ICE = { mid: mid, key: key, q: q, opts: opts, cb: cb, at: Date.now(), t: 7, ph: 'ask', tag: tag || 'СКАМЕЙКА' }; view = 'ice'; G.pauseText = null; cancelAnimationFrame(raf); PL = PR = null; setTimeout(function () { cancelAnimationFrame(raf); iceLoop(); }, 0);
   };
   function iceRects() { var n = ICE.opts.length, h = n > 2 ? 58 : 70, y0 = 196; return ICE.opts.map(function (o, i) { return { x: 14 - EX, y: y0 + i * (h + 8), w: W - 28 + 2 * EX, h: h }; }); }

@@ -11,7 +11,7 @@
   // откуда начинается атака: у центра; пока идёт обучение первого матча, сразу в зоне, чтобы ворота были видны
   function SY() { return WH() > H && G && G.lesson >= 9 ? (M && M.id === 1 ? 545 : WH() - 120) : 320; }
   // настройки баланса: одна таблица, по одному числу на матч там, где матчи различаются
-  var T = { botLag: [0.5, 1.0], botErr: 0.13, cleanK: 0.686, topK: 1, paceL: 1.25, rateL: 1.2, topV: 1.5, topR: [19, 17, 17, 15], rateK: [0.45, 1.1, 1.22, 1.1], push: [0.04, 0.2, 0.22, 0.2], goalPush: [0, 0.05, 0.05, 0.05], goalT: 2.0, chase: 1.7, gsp: [0.6, 1, 1, 1],
+  var T = { botLag: [0.1, 0.4], botErr: 0.14, cleanK: 0.686, topK: 1, paceL: 1.25, rateL: 1.6, topV: 1.5, topR: [19, 17, 17, 15], rateK: [0.45, 1.1, 1.22, 1.1], push: [0.04, 0.2, 0.22, 0.2], goalPush: [0, 0.05, 0.05, 0.05], goalT: 2.0, chase: 1.7, gsp: [0.6, 1, 1, 1],
     slapSp: 0.06, seenAdd: 10, dSpread: 1.0, fSpread: 0.85, dTop: 0.7, pierce: 0, dFar: 1.3, dSlap: 1, segT: [25, 35, 35, 35], paceK: [1.3, 1.25, 1.3, 1], chaseM: [null, [0, 28, 32], [26, 32, 36], null] };
   window.__seasonTune = T;
   function tv(k) { var a = T[k]; if (M.tune && k in M.tune) return M.tune[k]; return M.id - 1 < a.length ? a[M.id - 1] : a[a.length - 1]; }
@@ -256,6 +256,7 @@
     var b = slap ? 0 : Math.min(1, g.breath), withBreath = b >= 0.5, wheels = M.id <= 2 && inZone() && !A.moved, fullNoAim = false, top = !slap && isTop() && inZone(), sp = top ? 0 : slap ? T.slapSp + g.heat * 0.5 : spreadA(), ang = A.a + (Math.random() * 2 - 1) * sp;
     var sure = top && !S.firstTop && !SIM; if (sure) { S.firstTop = true; save(); ang = Math.atan2((g.gx + GW / 2 < 160 ? 192 : 128) - s[0], s[1] - GOAL_Y); }
     if (top && !sure && wheels) ang = Math.atan2((g.gx + GW / 2 < 160 ? 192 : 128) - s[0], s[1] - GOAL_Y);
+    if (top) { var xt0 = s[0] + Math.tan(ang) * (s[1] - GOAL_Y), xt1 = Math.max(NET_L + 12, Math.min(NET_R - 12, xt0)); if (xt1 !== xt0) ang = Math.atan2(xt1 - s[0], s[1] - GOAL_Y); }
     var xc0 = s[0] + Math.tan(A.a) * (s[1] - GOAL_Y - 2), openNow = top && !wheels && !((!g.empty && Math.abs(xc0 - (g.gx + GW / 2)) < saveHalf(true, s[1], false)) || xc0 < NET_L + 2 || xc0 > NET_R - 2);
     var dist = (s[1] - GOAL_Y) / Math.cos(A.a), spx = Math.tan(sp) * dist;
     g.puck = { s: 'fly', x: s[0], y: s[1], vx: Math.sin(ang) * FLY * (top ? T.topV : fs), vy: -Math.cos(ang) * FLY * (top ? T.topV : fs), sure: sure, open: openNow, noAimFull: fullNoAim, one: one, pierce: far && !slap ? T.pierce : 0, skip: 0, slap: slap, from: s[1], top: top, breath: withBreath, wide: spx > 22,
@@ -495,7 +496,7 @@
   /* ---------- провокация и шуточная драка: раз за матч, начать её сам игрок не может, только ответить ---------- */
   var FB = { x: 70, y: 318, w: 180, h: 54 };
   function fightStart() { var g = G; g.fightDone = true; g.fight = { ph: 'prov', t: 3.6, calm: 0 }; g.heat = Math.max(g.heat, 0.8); g.shake = 0.5; PL = PR = null; breathSound(false); SFX.bad(); buzz([40, 30, 40]); log(M.id, 'fight_prov'); }
-  function fightAnswer() { var g = G, f = g.fight; g.fought = true; f.ph = 'brawl'; f.t = 10.5; f.beat = 0; f.n = 0; f.len = 0.7; f.fly = []; f.hMe = false; f.hHe = false; f.lr = Math.random() < 0.5 ? 'L' : 'R'; f.side = f.lr; f.done = false; f.hits = 0; f.miss = 0; f.win0 = f.len * (1 - 0.3 * g.heat); f.stag = 0; f.words = []; PL = PR = null; SFX.shot(); buzz(30); }
+  function fightAnswer() { var g = G, f = g.fight; g.fought = true; f.ph = 'brawl'; f.t = 10.5; f.beat = 0; f.n = 0; f.len = 0.7; f.fly = []; f.hMe = false; f.hHe = false; f.lr = Math.random() < 0.5 ? 'L' : 'R'; f.side = f.lr; f.done = false; f.hits = 0; f.miss = 0; f.win0 = f.len * (0.8 - 0.3 * g.heat); f.stag = 0; f.words = []; PL = PR = null; SFX.shot(); buzz(30); }
   function fightWord(t, x, c) { var f = G.fight; f.words.push({ t: t, x: x, y: 150, l: 0.7, c: c }); }
   // три действия: удар левой или правой, уклон от его замаха, захват за свитер. Жать надо ту кнопку, что горит
   function fightTap(q) { var g = G, f = g.fight;
@@ -522,11 +523,11 @@
       if (!f.hMe && f.miss >= 4) { f.hMe = true; f.fly.push({ x: W / 2 - 70, y: 150, vx: -46, vy: -300, c: '#f4f4f4', s: '#e43b44' }); SFX.post(); }
       f.fly.forEach(function (h) { if (h.rest) return; h.x += h.vx * dt; h.y += h.vy * dt; h.vy += 900 * dt; if (h.y > 276) { h.y = 276; if (Math.abs(h.vy) < 120) { h.rest = true; } else { h.vy = -h.vy * 0.45; h.vx *= 0.6; } } });
       if (f.beat >= f.len) { if (!f.done) { f.miss++; f.ouch = f.side === 'D' ? 0.4 : 0.24; f.pop = 0; if (f.side === 'D') { g.shake = 0.2; fightWord('ОЙ!', W / 2 - 56, '#e43b44'); } }
-        f.n++; f.len = Math.max(0.54, 0.7 - 0.012 * f.n); f.win0 = f.len * (1 - 0.3 * g.heat); f.beat = 0; f.done = false; var was = f.side, r0 = Math.random();
-        if (!f.grab && f.n >= 4 && f.hits >= 3 && f.t > 2 && r0 < 0.4) { f.side = 'G'; f.grab = true; f.len = 0.9; f.win0 = 0.9 * (1 - 0.3 * g.heat); }
-        else if (was !== 'D' && was !== 'G' && f.n >= 2 && r0 < 0.28) f.side = 'D';
+        f.n++; f.len = Math.max(0.54, 0.7 - 0.012 * f.n); f.win0 = f.len * (0.8 - 0.3 * g.heat); f.beat = 0; f.done = false; var was = f.side, r0 = Math.random();
+        if (!f.grab && f.n >= 4 && f.hits >= 3 && f.t > 2 && r0 < 0.4) { f.side = 'G'; f.grab = true; f.len = 0.9; f.win0 = 0.9 * (0.8 - 0.3 * g.heat); }
+        else if (was !== 'D' && was !== 'G' && f.n >= 2 && r0 < 0.35) f.side = 'D';
         else { if (!(was === f.lr && Math.random() < 0.2)) f.lr = f.lr === 'L' ? 'R' : 'L'; f.side = f.lr; } }
-      if (f.t <= 0) return fightEnd(f.hits >= Math.ceil((f.hits + f.miss) * 0.5) && f.hits >= 5 ? 'win' : 'lose'); }
+      if (f.t <= 0) return fightEnd(f.hits >= Math.ceil((f.hits + f.miss) * 0.6) && f.hits >= 6 ? 'win' : 'lose'); }
     else if (f.t <= 0) { var r = f.res; g.fight = null; if (r !== 'walk') { g.pause = 3.6; g.pauseText = ['УДАЛЕНИЕ', 'Оба на скамейке штрафников. Команда играла без тебя: шесть секунд матча ушли, соперник давил. Доверие тренера ниже, раздевалка это запомнит.']; } } }
   // боец крупным планом: без клюшки и перчаток, одна рука держит соперника за свитер, вторая бьёт. dir: 1 смотрит вправо, -1 влево
   function fighter(x, y, dir, col, dark, helm, punch, hurt, o) { o = o || {}; if (o.duck) y += 22;
