@@ -155,7 +155,7 @@
     }
     // раздевалка на главном экране: реплики зависят от того, как идёт сезон
     function homeLines() {
-      var L = [], last = S.last && S.last.id, win = last && S.res && S.res[last], nk = (typeof nick === 'function') ? nick() : 'Малой';
+      var L = [], last = S.lp ? S.lp.id : S.last && S.last.id, win = S.lp ? S.lp.win : last && S.res && S.res[last], nk = (typeof nick === 'function') ? nick() : 'Малой';
       if (!S.done || !S.done[1]) return [['sht', 'Новенький? Садись, не съедим. Наверное.', 'sht=joy bat=norm'], ['bat', 'Клюшку держи крюком вниз. Остальному научим.', 'bat=smirk'], ['ded', 'Меньше разговоров. Через десять минут выход.', 'ded=stern::cross', 'hard']];
       if (last) L.push(win ? ['sht', 'Вот это мы вчера! Я, правда, опять в штангу. Но красиво.', 'sht=joy:laugh:sit+up bat=smirk'] : ['sht', 'Проиграли. Зато я нашёл, где у них в буфете пирожки.', 'sht=smirk bat=stern']);
       if (nk !== 'Малой') L.push(['bat', 'Слышал? Тебя уже зовут ' + nk + '. Растёшь.', 'bat=smirk sht=joy']);
@@ -169,12 +169,39 @@
       return L;
     }
     function home(c, i) { DATA.home = { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [44, 102, 'sit'], bat: [128, 102, 'sit'], ded: [244, 112, 'cross'] }, lines: homeLines() }; var n = DATA.home.lines.length; draw(c, 'home', ((i % n) + n) % n); return n; }
+    // комната-меню: та же раздевалка, но с предметами, которые нажимаются, и выходом на лёд внизу
+    function hub(c, i) {
+      DATA.home = { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [128, 102, 'sit'], bat: [174, 102, 'sit'], ded: [218, 112, 'cross'] }, lines: homeLines() };
+      var sc = DATA.home, n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0];
+      c.imageSmoothingEnabled = false; c.setTransform(2, 0, 0, 2, 0, 0); room(c, true);
+      // таблица лиги на стене
+      R(c, INK, 4, 64, 72, 68); R(c, '#b86f50', 5, 65, 70, 66); R(c, '#1f4d3a', 8, 68, 64, 60); for (var r = 0; r < 5; r++) { R(c, r === 1 ? '#fee761' : '#c0cbdc', 12, 74 + r * 10, 5, 5); R(c, r === 1 ? '#fee761' : '#8fbfa5', 20, 75 + r * 10, 30 - r * 3, 3); R(c, '#ffffff', 60, 75 + r * 10, 8, 3); }
+      // свой шкафчик с номером
+      R(c, '#fee761', 80, 62, 40, 2); R(c, '#fee761', 80, 62, 2, 78); R(c, '#fee761', 118, 62, 2, 78); R(c, INK, 88, 103, 24, 12); R(c, '#fee761', 89, 104, 22, 10);
+      // расписание матчей
+      R(c, INK, 250, 64, 66, 68); R(c, '#ffffff', 252, 66, 62, 64); R(c, '#e43b44', 252, 66, 62, 8); var dn = 0; for (var k in (S.done || {})) if (S.done[k]) dn++;
+      for (var q = 0; q < 12; q++) { var qx = 256 + (q % 4) * 14, qy = 80 + Math.floor(q / 4) * 16; R(c, '#c0cbdc', qx, qy, 11, 12); R(c, q < dn ? '#63c74d' : q === dn ? '#feae34' : '#ffffff', qx + 1, qy + 1, 9, 10); }
+      // партнёры и тренер
+      Object.keys(st).sort(function (a, b) { return st[a].y - st[b].y; }).filter(function (k) { return st[k].on && st[k].x != null; }).forEach(function (k) { big(c, st[k].x, st[k].y, st[k]); });
+      // сумка с настройками
+      R(c, INK, 15, 187, 52, 26); R(c, '#9e2835', 17, 189, 48, 22); R(c, '#e43b44', 17, 189, 48, 6); R(c, INK, 30, 183, 22, 5); R(c, '#9e2835', 32, 185, 18, 3); R(c, '#c0cbdc', 37, 198, 8, 8); R(c, '#9e2835', 39, 200, 4, 4);
+      // коридор и выход на лёд
+      R(c, '#1b1a2e', 0, 220, 320, 116); for (var t = 0; t < 320; t += 16) A(c, '#000000', 0.18, t, 220, 1, 116); R(c, '#0e0c18', 0, 220, 320, 4);
+      R(c, INK, 34, 230, 252, 106); var gi = c.createLinearGradient(0, 234, 0, 336); gi.addColorStop(0, '#9fc4e8'); gi.addColorStop(0.45, '#dfe9f5'); gi.addColorStop(1, '#ffffff'); c.fillStyle = gi; c.fillRect(40, 234, 240, 102);
+      R(c, '#181425', 40, 234, 240, 20); for (var d = 0; d < 26; d++) R(c, ['#e43b44', '#feae34', '#2ce8f5', '#c0cbdc', '#5a6988'][d % 5], 43 + d * 9, 238 + (d % 2) * 6, 6, 6); R(c, '#ffffff', 40, 254, 240, 4); R(c, '#fee761', 40, 258, 240, 2);
+      R(c, '#e43b44', 40, 282, 240, 3); R(c, '#0099db', 40, 312, 240, 3); c.fillStyle = 'rgba(254,231,97,.16)'; c.beginPath(); c.moveTo(40, 336); c.lineTo(0, 336); c.lineTo(34, 300); c.closePath(); c.fill(); c.beginPath(); c.moveTo(280, 336); c.lineTo(320, 336); c.lineTo(286, 300); c.closePath(); c.fill();
+      for (var w = 0; w < 4; w++) { R(c, '#b86f50', 8 + w * 6, 244, 2, 60); R(c, '#feae34', 6 + w * 6, 302, 6, 3); } R(c, '#5a6988', 4, 240, 28, 3);
+      R(c, '#2ce8f5', 296, 292, 6, 12); R(c, '#ffffff', 297, 288, 4, 4); R(c, '#2ce8f5', 306, 294, 6, 10); R(c, '#ffffff', 307, 290, 4, 4);
+      bubble(c, text('home', i), CAST[who].name, st[who].x + 13, st[who].y - 5, sc.lines[i][3]);
+      c.setTransform(1, 0, 0, 1, 0, 0); c.font = '14px "Press Start 2P", monospace'; c.textAlign = 'center'; c.fillStyle = INK; c.fillText(String(S.num || ''), 200, 211); c.textAlign = 'left'; c.setTransform(2, 0, 0, 2, 0, 0);
+      return n;
+    }
     function text(key, i) { return DATA[key].lines[i][1].replace('{name}', S.name ? S.name + '.' : 'Меня зовут...'); }
-    return { data: DATA, draw: draw, cast: CAST, text: text, home: home };
+    return { data: DATA, draw: draw, cast: CAST, text: text, home: home, hub: hub };
   })();
   var SC = null;
   var HOMEQ = 0;
-  function homeRoom() { var c = document.getElementById('homeroom'); if (c) SCENE.home(c.getContext('2d'), HOMEQ); }
+  function homeRoom() { var c = document.getElementById('homeroom'); if (c) SCENE.hub(c.getContext('2d'), HOMEQ); }
   function scnWant(key) { return !!SCENE.data[key] && !(S.sc && S.sc[key]) && !SIM && !(navigator.webdriver && !window.__scenes); }
   function scnShow() {
     var sc = SCENE.data[SC.key], last = SC.i === sc.lines.length - 1;

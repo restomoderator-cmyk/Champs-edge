@@ -98,6 +98,22 @@
   function bark(who, list) { var g = G; if (!g || SIM || M.noHints || M.blind || g.barkCd > 0 || g.so) return; g.bark = { who: who, text: list[Math.floor(Math.random() * list.length)], t: 2 }; g.barkCd = 5.5; }
   function barkDraw(g) { if (!g.bark || g.bark.t <= 0 || g.fight) return; if (g.bark.who === 'ДЕД') return coachDraw(g); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'left'; var nm = tr(g.bark.who) + ':', tx = tr(g.bark.text), w1 = cx.measureText(nm).width, w2 = cx.measureText(tx).width, bx = Math.max(8 - EX, W / 2 - (w1 + w2 + 26) / 2);
     R(OUT, bx - 2, 392, w1 + w2 + 26, 22); R('#262b44', bx, 394, w1 + w2 + 22, 18); cx.fillStyle = '#2ce8f5'; cx.fillText(nm, bx + 6, 400); cx.fillStyle = '#ffffff'; cx.fillText(tx, bx + 12 + w1, 400); }
+  /* ---------- раздевалка как меню: всё, что нажимается, подсвечено ---------- */
+  function replayId() { var ok = function (id) { var m = MATCHES[id - 1]; return m && S.done[id] && id <= LIMIT && !(m.once && !S.allm); }; if (S.lp && ok(S.lp.id)) return S.lp.id; for (var i = Math.min(LIMIT, MATCHES.length); i >= 1; i--) if (ok(i)) return i; return 0; }
+  function home() {
+    view = 'home'; var nx = next(), sn = scenesNew(), rid = nx || replayId(), W0 = 320, H0 = 336;
+    function hs(x, y, w, h, cls, attrs, label, aria) { return '<button class="hs ' + cls + '" type="button" ' + attrs + ' aria-label="' + aria + '" style="left:' + (x / W0 * 100).toFixed(2) + '%;top:' + (y / H0 * 100).toFixed(2) + '%;width:' + (w / W0 * 100).toFixed(2) + '%;height:' + (h / H0 * 100).toFixed(2) + '%"><span>' + label + '</span></button>'; }
+    var h = '<div class="hub"><canvas id="homeroom" width="640" height="672" role="img" aria-label="Раздевалка команды"></canvas>' +
+      hs(4, 64, 72, 68, '', 'data-act="table"', 'ТАБЛИЦА', 'Таблица лиги') +
+      hs(80, 62, 40, 78, S.noteNew ? 'hs--new' : '', 'data-act="stars"', S.noteNew ? 'ШКАФЧИК !' : 'ШКАФЧИК', 'Твой шкафчик: блокнот и звёзды') +
+      (sn.length ? hs(124, 92, 124, 78, 'hs--new', 'data-act="scnplay" data-k="' + sn[0] + '"', '! НОВАЯ СЦЕНА' + (sn.length > 1 ? ' · ' + sn.length : ''), 'Новая сцена сюжета') : hs(124, 92, 124, 78, 'hs--talk', 'data-act="roomtap"', 'ПОСЛУШАТЬ', 'Послушать, о чём говорят в раздевалке')) +
+      hs(250, 64, 66, 68, '', 'data-act="matches"', 'МАТЧИ', 'Все матчи') +
+      hs(13, 183, 56, 32, '', 'data-act="settings"', 'НАСТРОЙКИ', 'Настройки') +
+      (rid ? hs(34, 230, 252, 102, 'hs--door', 'data-act="match" data-m="' + rid + '"' + (nx ? '' : ' data-replay="1"'), '▶ НА ЛЁД<br>' + (nx ? '' : 'ПЕРЕИГРАТЬ ') + 'МАТЧ ' + rid + ' · ' + MATCHES[rid - 1].name, 'Выйти на лёд: матч ' + rid) : '') + '</div>';
+    if (S.role) h += '<p class="hstrip">№' + esc(S.num) + ' · ' + (S.role === 'D' ? 'ЗАЩИТНИК' : 'НАПАДАЮЩИЙ') + ' · <span style="color:#fee761">' + nick().toUpperCase() + '</span></p><div class="hpips"><span>ДОВЕРИЕ' + pips(S.trust) + '</span><span>РАЗДЕВАЛКА' + pips(S.room) + '</span><span>РЕПУТАЦИЯ' + pips(S.rep || 0) + '</span></div>';
+    if (!nx) h += '<p class="note">Все готовые матчи пройдены. Продолжение в работе.</p>';
+    screen('СЕЗОН', h, ''); homeRoom(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(homeRoom);
+  }
   // тренер кричит со скамейки: голова выезжает из-за левого края экрана, рядом облачко
   function coachDraw(g) { var t = g.bark.t, k = Math.min(1, (2 - t) / 0.18, t / 0.18), sl = Math.round((1 - k) * -46), x = -EX + sl, y = 300, open = Math.floor(g.T * 9) % 2, sh = Math.round(Math.sin(g.T * 30) * (t > 1.5 ? 1 : 0));
     R(OUT, x - 4, y - 4, 44, 50); R('#3a4466', x, y + 30, 36, 14); R('#e43b44', x + 14, y + 30, 6, 14); R('#e8b796', x + 4 + sh, y + 4, 30, 28); R('#c0cbdc', x + 2 + sh, y, 34, 8); R('#c0cbdc', x + 2 + sh, y + 6, 5, 10); R('#c0cbdc', x + 31 + sh, y + 6, 5, 8);
