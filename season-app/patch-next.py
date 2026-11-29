@@ -12,7 +12,7 @@ rep("Четыре матча пройдены. Дальше в полной ве
 rep(": '<span class=\"tag tag--mute\">В НАСТОЯЩЕЙ ЖИЗНИ</span><h1 class=\"h1\">ДЕНЬ, КОГДА МАЛО ИГРАЛ</h1>",": MATCHES[id - 1].life ? '<span class=\"tag tag--mute\">В НАСТОЯЩЕЙ ЖИЗНИ</span><h1 class=\"h1\">' + MATCHES[id - 1].life.h + '</h1><p class=\"lead\">' + MATCHES[id - 1].life.t + '</p>' : '<span class=\"tag tag--mute\">В НАСТОЯЩЕЙ ЖИЗНИ</span><h1 class=\"h1\">ДЕНЬ, КОГДА МАЛО ИГРАЛ</h1>")
 rep("case 'quit': x = 'вышел из матча'; break;","case 'quit': x = 'вышел из матча'; break;\n      case 'word': x = 'сказал своё слово, шум ушёл'; break;")
 rep("    screen(m.name, '<span class=\"tag\">МАТЧ","    extra += worldBrief(m);\n    screen(m.name, '<span class=\"tag\">МАТЧ")
-rep("'<span>РАЗДЕВАЛКА</span>' + pips(S.room) +","'<span>РАЗДЕВАЛКА</span>' + pips(S.room) + (S.form != null ? '<span>ФОРМА</span>' + pips(S.form) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) : '') +")
+rep("'<span>РАЗДЕВАЛКА</span>' + pips(S.room) +","'<span>РАЗДЕВАЛКА</span>' + pips(S.room) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) +")
 rep("var nb = { home: 1, decide: 1, decided: 1, quit: 1, result: 1, fix: 1 };","var nb = { home: 1, decide: 1, decided: 1, quit: 1, result: 1, fix: 1, world: 1 };")
 rep("icept: 'защитник перехватил пас' }","icept: 'защитник перехватил пас', badpass: 'пас партнёра не дошёл' }")
 rep("case 'word': x = 'сказал своё слово, шум ушёл'; break;","case 'word': x = 'сказал своё слово, шум ушёл'; break;\n      case 'path_end': x = 'ИТОГ ПУТИ, баллов ' + r.sc; break;")
@@ -68,5 +68,7 @@ rep(".coach b {", ".coach--low { top: auto; bottom: 34px; width: min(98%, 420px)
 # Главный экран: кнопка «следующий матч» и отметка последнего сыгранного
 rep("<b>' + m.id + ' · ' + m.name + '</b>«' + m.team", "<b>' + m.id + ' · ' + m.name + (S.last && S.last.id === m.id ? ' <span style=\"color:#2ce8f5\">◀ ИГРАЛ ПОСЛЕДНИМ</span>' : '') + '</b>«' + m.team")
 rep("screen('СЕЗОН', h, '<button class=\"btn btn--ghost\" type=\"button\" data-act=\"stars\">", "screen('СЕЗОН', h, (nx ? '<button class=\"btn\" type=\"button\" data-act=\"match\" data-m=\"' + nx + '\">▶ СЛЕДУЮЩИЙ МАТЧ: ' + nx + ' · ' + MATCHES[nx - 1].name + '</button>' : '') + '<button class=\"btn btn--ghost\" type=\"button\" data-act=\"stars\">")
+# Словарь игры: последним шагом, по всем текстам
+import sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import retext; s = retext.apply(s)
 assert chr(8212) not in s
 open(p,'w',encoding='utf-8').write(s)

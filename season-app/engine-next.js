@@ -31,7 +31,7 @@
     var pe = (S.pre && S.pre[id]) || {}; G.heat = pe.heat || 0; G.breathK = pe.breathK || 1;
     if (M.series && !SIM) { S.ser = S.ser || {}; var s0 = S.ser[id]; if (s0 && s0.over) { s0 = S.ser[id] = { w: (M.seriesStart || [0, 0])[0], l: (M.seriesStart || [0, 0])[1], g: 0 }; } if (s0) G.breathK *= 1 + 0.07 * (s0.g || 0); }
     if (M.tired) G.breathK *= 1.15; if (M.startHeat) G.heat = Math.max(G.heat, M.startHeat);
-    if (id > 4) { var fm = S.form == null ? 1 : S.form; G.breathK *= 1.07 - 0.07 * fm; G.passK = S.room >= 2 ? 0.85 : S.room === 0 ? 1.1 : 1; if (S.trust >= 2 && S.values.length) G.core = true; G.shortEnd = S.trust === 0; }
+    if (id > 4) { var fm = S.form == null ? 1 : S.form; G.breathK *= 1.07 - 0.07 * fm; G.passK = S.room >= 2 ? 0.85 : S.room === 0 ? 1.1 : 1; G.teamPass = S.room >= 2; G.longEnd = S.trust >= 2; G.crowd = (S.rep || 0) >= 2; G.shortEnd = S.trust === 0; }
     if (M.onlySO) { setSeg(0); G.so = { n: 0, you: 0, riv: 0 }; G.defs = []; G.puck = { s: 'wait' }; marks(); G.pause = 3.2; G.pauseText = ['БУЛЛИТЫ', 'Один бросок, одна попытка. Твой вратарь пропустит две из трёх: тебе нужны все три или серия пойдёт дальше.']; G.afterPause = soShot; return run(); }
     if (M.bench1) return benchFirst();
     setSeg(0); matchTips(); if (G.core) say('СТЕРЖЕНЬ ЗАРЯЖЕН', '#2ce8f5', 2.4, 'ДВА БЫСТРЫХ ТАПА ЛЕВЫМ ПАЛЬЦЕМ'); run();
@@ -68,7 +68,7 @@
   function setSeg(i) {
     var g = G; g.seg = i; g.t = 0; g.rivI = 0; g.mg = (M.segG && M.segG[Math.min(i, 2)]) || M.g; g.segShots = 0; g.nz = 4; g.noise = 0; g.rate = i === 3 ? 1 / 40 : (M.riv[i] || []).length / 33 * tv('rateK'); if (i === 0) g.press = M.id === 3 ? 0.85 : 0;
     var nd = M.defs[Math.min(i, 2)]; g.defs = nd === 0 ? [] : nd === 1 ? [{ x: 40, y: 196, v: 60 }] : [{ x: 40, y: 196, v: 64 }, { x: 240, y: 146, v: -78 }]; if (WH() > H && g.defs.length) g.defs.push({ x: 60, y: 440, v: 70 }, { x: 220, y: 600, v: -62 });
-    var sl = SEG === 35 ? tv('segT') : SEG; g.segLen = i === 3 ? 20 : M.id === 4 && i === 2 && !g.finalSeg ? Math.round(sl / 2) : M.id > 4 && i === 2 && g.shortEnd ? Math.round(sl * 0.75) : sl; if (WH() > H && i < 3) g.segLen = Math.round(g.segLen * T.cleanK);
+    var sl = SEG === 35 ? tv('segT') : SEG; g.segLen = i === 3 ? 20 : M.id === 4 && i === 2 && !g.finalSeg ? Math.round(sl / 2) : M.id > 4 && i === 2 && g.shortEnd ? Math.round(sl * 0.75) : M.id > 4 && i === 2 && g.longEnd ? Math.round(sl * 1.2) : sl; if (WH() > H && i < 3) g.segLen = Math.round(g.segLen * T.cleanK);
     g.sit = M.sit ? M.sit[Math.min(i, 2)] : ''; if (g.sit === 'pp') g.defs = g.defs.slice(0, Math.max(0, g.defs.length - 1)); if (g.sit === 'pk') g.rate *= 1.3;
     g.empty = !!M.emptyNet && i === 2 && g.you > g.riv; if (g.empty) g.rate *= 1.6;
     if (g.sit || g.empty) log(M.id, 'sit', { s: g.empty ? 'empty' : g.sit });
@@ -264,7 +264,7 @@
     if (g.lesson === 1) { if (withBreath) g.lesson = 2; else if (++g.l1 >= 6) g.lesson = 2; }
   }
   function miss(text, why, soft, kind) {
-    var g = G, wasFace = g.faceoff; g.faceoff = false; g.streak = 0; g.missRow++; g.topRow = 0; g.flow = 0; if (kind === 'steal' || kind === 'poke' || kind === 'late' || kind === 'icept') { g.losses++; if (g.seg >= 2) g.lossesEnd = (g.lossesEnd || 0) + 1; } if (kind === 'steal' || kind === 'poke' || kind === 'late' || kind === 'icept') g.safe = true;
+    var g = G, wasFace = g.faceoff; g.faceoff = false; if (kind === 'icept' && !wasFace) g.icOwn = (g.icOwn || 0) + 1; g.streak = 0; g.missRow++; g.topRow = 0; g.flow = 0; if (kind === 'steal' || kind === 'poke' || kind === 'late' || kind === 'icept') { g.losses++; if (g.seg >= 2) g.lossesEnd = (g.lossesEnd || 0) + 1; } if (kind === 'steal' || kind === 'poke' || kind === 'late' || kind === 'icept') g.safe = true;
     if ((kind === 'steal' || kind === 'poke' || kind === 'late' || kind === 'icept') && g.lesson >= 9 && !g.so && !(kind === 'icept' && wasFace)) g.press = Math.min(0.99, g.press + tv('push') * (M.id <= 3 ? 1 : 1.3)); heatUp(kind === 'badpass' ? 0.05 : soft || kind === 'poke' || kind === 'steal' || kind === 'icept' ? 0.1 : 0.22, kind); if (kind === 'badpass') g.safe = true; log(M.id, 'miss', { kind: kind });
     say(text, soft ? '#fee761' : '#e43b44', 1.7, why); if (soft) SFX.post(); else SFX.bad(); nextPuck(soft ? 1.6 : 1.9);
     if (M.fight && !g.fightDone && !S.nofight && !SIM && !g.so && g.seg >= 1 && g.seg < 3 && g.segLen - g.t > 8 && (kind === 'save' || kind === 'block' || kind === 'steal' || kind === 'wide')) fightStart(); if (g.so) { g.puck = { s: 'wait' }; g.soPend = { t: 1.2, sc: false }; }
@@ -338,7 +338,7 @@
     if (g.heat >= 0.66 && g.core) { g.hotRun = (g.hotRun || 0) + dt; if (g.hotRun > 8 && !g.nudged) { g.nudged = true; g.nudge = 5; } } else g.hotRun = 0; if (g.nudge > 0) g.nudge -= dt;
     if (g.heat >= 0.66) g.hot += dt;
     g.rivGoals.forEach(function (r) { if (!r.cooled && g.heat < 0.33 && g.T - r.at <= 10) r.cooled = true; });
-    g.gheat = Math.max(0, g.gheat - G.mg.cool * dt); if (g.wipe > 0) g.wipe -= dt;
+    g.gheat = Math.max(0, g.gheat - G.mg.cool * dt); if (g.wipe > 0) g.wipe -= dt; if (g.cheer > 0) g.cheer -= dt;
     // движение: левый палец или клавиши; без них игрок катится сам
     var ix = 0, iy = 0;
     if (PL) { var ldx = PL.x - PL.ox, ldy = PL.y - PL.oy, ld = Math.hypot(ldx, ldy); if (ld > 34) { PL.ox = PL.x - ldx / ld * 34; PL.oy = PL.y - ldy / ld * 34; } ix = (PL.x - PL.ox) / 34; iy = (PL.y - PL.oy) / 34; }
@@ -359,7 +359,7 @@
     // выдох: правый палец оттянут и держится ровно. Голова остывает только так
     if (PR && p.s === 'ready') {
       PR.sp = PR.sp * 0.75 + (PR.mv / dt) * 0.25; PR.mv = 0;
-      var steady = Math.max(0, Math.min(1, 1 - (PR.sp - 25) / 90)), rate = steady * (0.85 + 0.45 * Math.min(1, spd / 170));
+      var steady = Math.max(0, Math.min(1, 1 - (PR.sp - 25) / 90)), rate = steady * (0.85 + 0.45 * Math.min(1, spd / 170)) * (g.cheer > 0 ? 1.3 : 1);
       if (PR.sp > 140) { g.breath = Math.max(0, g.breath - 2 * dt); g.wasFull = false; g.over = 0; g.breathing = false; }
       else if (g.wasFull) { g.over += dt; g.breath = g.over <= topW() ? 1 : Math.max(0.5, 1 - (g.over - topW()) * 0.5); g.breathing = false; }
       else if (rate > 0.05) {
@@ -379,7 +379,7 @@
       if (cd < 24 && !(g.grace > 0)) { PR = null; breathSound(false); return miss('ПОТЕРЯ', 'ЗАЩИТНИК ОТОБРАЛ: УЕЗЖАЙ ЛЕВЫМ ПАЛЬЦЕМ', false, 'steal'); } }
     var dg = p.s === 'ready' && !teaching ? danger() : '';
     if (dg) { PR = null; breathSound(false); return dg === 'poke' ? miss('ПОТЕРЯ', 'ВРАТАРЬ ВЫБИЛ ШАЙБУ: НЕ ЛЕЗЬ В ЕГО ЗОНУ', false, 'poke') : miss('ПОТЕРЯ', 'СЛИШКОМ БЛИЗКО К ЗАЩИТНИКУ: ОБЪЕЗЖАЙ', false, 'steal'); }
-    if (p.s === 'in' && p.t < 0.45 && p.t > 0 && !g.so && !g.safe && g.lesson >= 9 && (WH() === H || g.faceoff || M.id > 1)) { var ik = 1 - p.t / 0.45, st2 = stick(), ipx = g.mate.x + 20 + (st2[0] - g.mate.x - 20) * ik, ipy = g.mate.y + 20 + (st2[1] - g.mate.y - 20) * ik; if (hitDef(ipx, ipy)) return miss('ПЕРЕХВАТ', 'ЗАЩИТНИК ПЕРЕХВАТИЛ ПАС: ОТКРОЙСЯ ПАРТНЁРУ', false, 'icept'); }
+    if (p.s === 'in' && p.t < 0.45 && p.t > 0 && !g.so && !g.safe && g.lesson >= 9 && !g.teamPass && (WH() === H || g.faceoff || M.id > 1)) { var ik = 1 - p.t / 0.45, st2 = stick(), ipx = g.mate.x + 20 + (st2[0] - g.mate.x - 20) * ik, ipy = g.mate.y + 20 + (st2[1] - g.mate.y - 20) * ik; if (hitDef(ipx, ipy)) return miss('ПЕРЕХВАТ', 'ЗАЩИТНИК ПЕРЕХВАТИЛ ПАС: ОТКРОЙСЯ ПАРТНЁРУ', false, 'icept'); }
     if (p.s === 'in' && M.mateHead && p.t < 0.45 && !p.rolled && !g.so) { p.rolled = true; if (g.mheat >= 0.5 && !g.safe && Math.random() < 0.4 * g.mheat) return miss('ПАС НЕТОЧНЫЙ', 'ПАРТНЁР КИПИТ: ЕГО ПАС НЕ ДОШЁЛ', true, 'badpass'); }
     if (p.s === 'in' && WH() > H && !g.so && !p.go && p.t < 1) p.go = true;
     if (p.s === 'in' && WH() > H && !g.so && !p.cut && p.t < 1) { p.cut = true; if (g.zoneNext) { g.zoneNext = false; var zs = Math.random() < 0.5 ? 1 : -1; g.px = 160 + zs * 76; g.py = 300; g.vx = 0; g.vy = 0; g.ax = 0; g.ay = 0; g.cam = null; g.wipe = 0.3; g.ch = null; g.mate = { x: zs > 0 ? 30 - EX : 290 + EX, y: 150 }; g.faceoff = true; if (PL) { PL.ox = PL.x; PL.oy = PL.y; } p.t = Math.max(p.t, 1.9); if (M.oneT && !S.oneTaught) { S.oneTaught = true; save(); g.pause = 5.5; g.pauseText = ['БРОСОК В КАСАНИЕ', 'Вратарь поймал шайбу: вбрасывание в зоне. Партнёр отдаст пас из угла. Встань так, чтобы линия паса была зелёной. Правый палец оттяни заранее и держи. Шайба у тебя: сразу отпускай.']; }
@@ -398,7 +398,7 @@
           if (!g.so) g.you++; g.press = Math.max(0, g.press - tv('goalPush')); g.goals++; g.streak++; if (p.breath) g.breathGoals++; g.gheat = Math.min(1, g.gheat + G.mg.gain); log(M.id, 'goal', { top: !!p.top, breath: !!p.breath });
           g.stop = p.top ? 0.16 : 0.1; g.jump = 0.5; g.net = 0.5; buzz(p.top ? [20, 30, 60] : 30);
           if (g.seg >= 2) g.goalsEnd = (g.goalsEnd || 0) + 1;
-          var buzzer = !g.so && g.seg < 3 && g.segLen - g.t <= 2;
+          var buzzer = !g.so && g.seg < 3 && g.segLen - g.t <= 2; if (buzzer) g.buzz = (g.buzz || 0) + 1; if (g.crowd) g.cheer = 6;
           if (p.top) g.topRow++; else g.topRow = 0; if (p.one) g.oneGoals++; if (M.mateHead) g.mheat = Math.max(0, g.mheat - 0.3);
           if (p.top) { g.tops++; burst(p.x, 70, 30, ['#2ce8f5', '#ffffff', '#fee761']); g.flash = 0.3; say(Math.min(p.x - NET_L, NET_R - p.x) < 18 ? 'ДЕВЯТКА!' : Math.abs(p.x - (g.gx + GW / 2)) < GW / 2 + 4 ? 'НАД ПЛЕЧОМ!' : p.x < g.gx ? 'НАД БЛИНОМ!' : 'НАД ЛОВУШКОЙ!', '#2ce8f5', 1.5, 'ВЫДОХНУЛ И ПОПАЛ'); SFX.top(); }
           else { burst(p.x, 70, 16, ['#fee761', '#feae34', '#ffffff']); say('ГОЛ', '#63c74d', 1.2, p.breath ? 'С ВЫДОХОМ' : ''); SFX.goal(g.streak); }
@@ -692,27 +692,32 @@
   /* ---------- мир между матчами: форма, доверие, раздевалка, репутация ---------- */
   // Меняется от решений и от того, как сыгран матч (только первое прохождение). Действует на матчи с пятого.
   function worldAfter(m, r, n, g) {
-    if (S.form == null) { S.form = 1; S.rep = 0; }
+    if (S.rep == null) S.rep = 0;
     var d = [], win = r.you > r.riv;
-    function ch(k, name, v, why) { var o = S[k] || 0, nv = Math.max(0, Math.min(3, o + v)); if (nv !== o) { S[k] = nv; d.push(name + (v > 0 ? ' +1: ' : ' −1: ') + why); } }
-    if (n >= 2) ch('form', 'Форма', 1, 'две звезды и больше, играл головой'); else if (n === 0) ch('form', 'Форма', -1, 'ни одной звезды за голову');
-    if (win && (n === 3 || g.endHow)) ch('rep', 'Репутация', 1, g.endHow ? 'победа в концовке, о тебе заговорили' : 'победа на три звезды'); else if (!win && n === 0) ch('rep', 'Репутация', -1, 'поражение без единой звезды');
-    if (n === 3) ch('trust', 'Доверие', 1, 'тренер видел холодную голову весь матч'); else if (r.hot >= 20) ch('trust', 'Доверие', -1, 'тренер видел, как ты кипел');
+    function ch(k, name, v, who, quote) { var o = S[k] || 0, nv = Math.max(0, Math.min(3, o + v)); if (nv !== o) { S[k] = nv; d.push(name + (v > 0 ? ' +1 · ' : ' −1 · ') + who + ': «' + quote + '»'); } }
+    // доверие: тренер смотрит на голову
+    if (r.hot >= 20) ch('trust', 'Доверие', -1, 'Дед', 'Ты кипел полматча. В концовке посидишь.');
+    else if (r.hot < 6) ch('trust', 'Доверие', 1, 'Дед', 'Голова была холодная. Концовка твоя.');
+    // раздевалка: партнёры смотрят, играешь ли ты с ними
+    var ran = g.icOwn || 0;
+    if (ran >= 3) ch('room', 'Раздевалка', -1, 'Штанга', 'Ты убегал вперёд, а пас ловили чужие. Жди нас.');
+    else if (ran === 0 && r.goals >= 3) ch('room', 'Раздевалка', 1, 'Штанга', 'С тобой удобно: ты там, где ждёшь паса.');
+    // репутация: трибуны помнят яркое
+    if (g.buzz || g.endHow && win || (g.tops || 0) >= 5) ch('rep', 'Репутация', 1, 'Трибуны', g.buzz ? 'Гол с сиреной! Запомнили номер.' : g.endHow && win ? 'Вытащил в концовке. Запомнили номер.' : 'Пять идеальных за матч. Запомнили номер.');
+    else if (r.riv - r.you >= 5) ch('rep', 'Репутация', -1, 'Трибуны', 'Крупно проиграли. Свистят.');
     S.last = { id: m.id, d: d, seen: false }; if (d.length) log(m.id, 'world', { d: d.join('; ') });
   }
   function worldLines() {
-    var fm = S.form == null ? 1 : S.form;
-    return ['Форма: выдох ' + (fm >= 2 ? 'быстрее обычного' : fm === 0 ? 'медленнее обычного' : 'обычный'),
-      'Раздевалка: пас ' + (S.room >= 2 ? 'быстрее обычного' : S.room === 0 ? 'медленнее обычного' : 'обычный'),
-      'Доверие: ' + (S.trust >= 2 ? 'стержень заряжен на старте' : S.trust === 0 ? 'в концовке тебе дадут меньше времени' : 'обычная смена'),
-      'Репутация: решит, куда ты попадёшь в конце пути'];
+    return ['Доверие: ' + (S.trust >= 2 ? 'в концовке тренер оставляет тебя на льду дольше' : !S.trust ? 'в концовке тренер меняет тебя раньше' : 'обычная смена'),
+      'Раздевалка: ' + (S.room >= 2 ? 'партнёры ищут тебя, пас быстрый и его не перехватить' : !S.room ? 'пас запаздывает' : 'пас обычный'),
+      'Репутация: ' + ((S.rep || 0) >= 2 ? 'трибуны за тебя, после твоего гола фокус быстрее' : 'трибуны пока присматриваются')];
   }
   function worldBrief(m) { var pg = m.pickG ? m.pickG() : null, sr = m.series ? (S.ser && S.ser[m.id] && !S.ser[m.id].over ? S.ser[m.id] : { w: (m.seriesStart || [0, 0])[0], l: (m.seriesStart || [0, 0])[1], g: 0 }) : null; return (sr ? '<section class="panel panel--hot"><h2 class="h2">СЕРИЯ ' + sr.w + ':' + sr.l + ' · ИГРА ' + (sr.w + sr.l + 1) + '</h2><p>' + (sr.g ? 'Силы не восстановились: выдох длиннее, чем в прошлой игре.' : 'Серия идёт до ' + m.series + ' побед.') + '</p></section>' : '') + (pg ? '<section class="panel panel--hot"><h2 class="h2">В ВОРОТАХ: ' + pg.name.toUpperCase() + '</h2><p>' + pg.why + '</p></section>' : '') + (m.id > 4 ? '<section class="panel"><h2 class="h2">С ЧЕМ ТЫ ВЫХОДИШЬ</h2>' + worldLines().slice(0, 3).map(function (l) { return '<p>' + l + '</p>'; }).join('') + '</section>' : ''); }
   function world(id) {
     view = 'world'; var d = (S.last && S.last.d) || [];
     screen('МЕЖДУ МАТЧАМИ', '<span class="tag">МЕЖДУ МАТЧАМИ</span><h1 class="h1">ЧТО ИЗМЕНИЛОСЬ</h1>' +
       (d.length ? d.map(function (l) { return '<p class="line">' + l + '</p>'; }).join('') : '<p class="lead">Без перемен: всё осталось как было.</p>') +
-      '<section class="panel"><div class="meters"><span>ФОРМА</span>' + pips(S.form == null ? 1 : S.form) + '<span>ДОВЕРИЕ</span>' + pips(S.trust || 0) + '<span>РАЗДЕВАЛКА</span>' + pips(S.room || 0) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) + '</div></section>' +
+      '<section class="panel"><div class="meters"><span>ДОВЕРИЕ</span>' + pips(S.trust || 0) + '<span>РАЗДЕВАЛКА</span>' + pips(S.room || 0) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) + '</div></section>' +
       '<section class="panel"><h2 class="h2">В СЛЕДУЮЩЕМ МАТЧЕ</h2>' + worldLines().map(function (l) { return '<p>' + l + '</p>'; }).join('') + '</section>',
       '<button class="btn" type="button" data-act="after" data-m="' + id + '">ДАЛЬШЕ ▶</button>');
   }
