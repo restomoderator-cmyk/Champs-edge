@@ -98,28 +98,55 @@
   function bark(who, list) { var g = G; if (!g || SIM || M.noHints || M.blind || g.barkCd > 0 || g.so) return; g.bark = { who: who, text: list[Math.floor(Math.random() * list.length)], t: 2 }; g.barkCd = 5.5; }
   function barkDraw(g) { if (!g.bark || g.bark.t <= 0 || g.fight) return; if (g.bark.who === 'ДЕД') return coachDraw(g); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'left'; var nm = tr(g.bark.who) + ':', tx = tr(g.bark.text), w1 = cx.measureText(nm).width, w2 = cx.measureText(tx).width, bx = Math.max(8 - EX, W / 2 - (w1 + w2 + 26) / 2);
     R(OUT, bx - 2, 392, w1 + w2 + 26, 22); R('#262b44', bx, 394, w1 + w2 + 22, 18); cx.fillStyle = '#2ce8f5'; cx.fillText(nm, bx + 6, 400); cx.fillStyle = '#ffffff'; cx.fillText(tx, bx + 12 + w1, 400); }
+  /* ---------- шкафчик: подарки со сроком службы ---------- */
+  function invHtml() { invGive(); var inv = S.inv || {}, ks = Object.keys(ITEMS).filter(function (k) { return inv[k]; }); S.invNew = false;
+    var h = '<section class="panel"><h2 class="h2">В ШКАФЧИКЕ</h2>';
+    if (!ks.length) return h + '<p class="note">Пока только своя экипировка. Вещи дарят партнёры, тренер и трибуны, когда ты это заслужил. Подарок служит ' + ITLIFE + ' матча: решай, когда его надеть.</p></section>';
+    ks.forEach(function (k) { var q = inv[k], it = ITEMS[k], dead = q.left <= 0;
+      h += '<div class="skrow' + (q.on ? ' skrow--rec' : '') + '"><div class="grow"><b>' + it[0] + '</b><span>' + it[1] + ': ' + it[2] + '</span><span style="color:' + (dead ? '#8b9bb4' : '#63c74d') + '">' + (dead ? 'Отслужила. Остаётся на память.' : 'Хватит на матчей: ' + q.left) + '</span></div>' +
+        (dead ? '' : '<button class="skbtn" type="button" style="font-size:7px;min-width:64px" data-act="invtgl" data-k="' + k + '">' + (q.on ? 'СНЯТЬ' : 'НАДЕТЬ') + '</button>') + '</div>'; });
+    return h + '<p class="note">Надетая вещь тратит один матч за игру. Своя экипировка не ломается.</p></section>'; }
+  function invTgl(k) { var q = S.inv && S.inv[k]; if (q && q.left > 0) { q.on = !q.on; save(); log(0, 'item', { k: k, on: q.on, left: q.left }); } starsScreen(); }
+  /* ---------- экран навыков: три ветки, очки развития, совет тренера ---------- */
+  function skills(msg) {
+    view = 'skills'; var pts = skPts(), rec = S.rec && ((S.sk && S.sk[S.rec.k]) || 0) < 3 ? S.rec : null;
+    var h = '<div class="skhead"><span>ОЧКИ РАЗВИТИЯ</span><b>' + pts + '</b></div>' + (msg ? '<p class="note" style="color:#63c74d">' + msg + '</p>' : '') +
+      (rec ? '<section class="panel skrec"><b>ДЕД СОВЕТУЕТ: ' + skName(rec.k).toUpperCase() + '</b><p>' + rec.why + (rec.used ? ' Ты послушал.' : ' Решать тебе: это твой путь.') + '</p></section>' : '') +
+      '<p class="note">Очко дают за матч, за вторую и третью звезду и за решение по характеру. Всё прокачать не получится: выбирай, каким хоккеистом быть.</p>';
+    SKILLS.forEach(function (b) { h += '<h2 class="h2 sk-' + b[0] + '">' + b[1] + '</h2>';
+      b[2].forEach(function (q) { var lv = (S.sk && S.sk[q[0]]) || 0, can = pts > 0 && lv < 3, isRec = rec && rec.k === q[0];
+        h += '<div class="skrow' + (isRec ? ' skrow--rec' : '') + '"><div class="grow"><b>' + q[1].toUpperCase() + (isRec ? ' <em style="color:#fee761;font-style:normal">★ СОВЕТ</em>' : '') + '</b><span>' + q[2] + '</span></div><span class="pips">' + [0, 1, 2].map(function (i) { return '<i' + (i < lv ? ' class="on"' : '') + '></i>'; }).join('') + '</span>' +
+          '<button class="skbtn" type="button" data-act="skup" data-k="' + q[0] + '"' + (can ? '' : ' disabled') + ' aria-label="Улучшить: ' + q[1] + '">' + (lv >= 3 ? 'МАКС' : '+') + '</button></div>'; }); });
+    screen('НАВЫКИ', h, '<button class="btn btn--ghost" type="button" data-act="home">◀ В РАЗДЕВАЛКУ</button>');
+  }
+  function skUp(k) { if (skPts() <= 0) return skills(); S.sk = S.sk || {}; if ((S.sk[k] || 0) >= 3) return skills(); S.sk[k] = (S.sk[k] || 0) + 1; var msg = skName(k) + ': уровень ' + S.sk[k] + '.';
+    if (S.rec && S.rec.k === k && !S.rec.used) { S.rec.used = true; S.trust = Math.min(3, (S.trust || 0) + 1); msg += ' Послушал тренера: доверие +1.'; }
+    save(); log(0, 'skill', { k: k, lv: S.sk[k] }); var st = document.getElementById('stage'), y = st ? st.scrollTop : 0; skills(msg); st = document.getElementById('stage'); if (st) st.scrollTop = y; }
   /* ---------- раздевалка как меню: всё, что нажимается, подсвечено ---------- */
   function replayId() { var ok = function (id) { var m = MATCHES[id - 1]; return m && S.done[id] && id <= LIMIT && !(m.once && !S.allm); }; if (S.lp && ok(S.lp.id)) return S.lp.id; for (var i = Math.min(LIMIT, MATCHES.length); i >= 1; i--) if (ok(i)) return i; return 0; }
   function home() {
-    view = 'home'; var nx = next(), sn = scenesNew(), rid = nx || replayId(), W0 = 320, H0 = 480;
+    invGive(); view = 'home'; var nx = next(), sn = scenesNew(), rid = nx || replayId(), W0 = 320, H0 = 480;
+
     function hs(x, y, w, h, cls, attrs, label, aria) { return '<button class="hs ' + cls + '" type="button" ' + attrs + ' aria-label="' + aria + '" style="left:' + (x / W0 * 100).toFixed(2) + '%;top:' + (y / H0 * 100).toFixed(2) + '%;width:' + (w / W0 * 100).toFixed(2) + '%;height:' + (h / H0 * 100).toFixed(2) + '%"><i></i><span>' + label + '</span></button>'; }
     var h = (S.role ? '<div class="hcard"><b class="hnum">' + esc(S.num) + '</b><div class="hwho"><span class="hnick">' + nick().toUpperCase() + '</span><span class="hrole">' + (S.role === 'D' ? 'ЗАЩИТНИК' : 'НАПАДАЮЩИЙ') + ' · ' + TEAM.toUpperCase() + '</span></div><div class="hpips"><span>ДОВЕРИЕ' + pips(S.trust) + '</span><span>РАЗДЕВАЛКА' + pips(S.room) + '</span><span>РЕПУТАЦИЯ' + pips(S.rep || 0) + '</span></div></div>' : '') +
       '<div class="hub"><canvas id="homeroom" width="640" height="960" role="img" aria-label="Раздевалка команды"></canvas>' +
       hs(5, 70, 66, 86, '', 'data-act="table"', 'ТАБЛИЦА', 'Таблица лиги') +
-      hs(77, 64, 46, 114, S.noteNew ? 'hs--new' : '', 'data-act="stars"', S.noteNew ? 'ШКАФЧИК !' : 'ШКАФЧИК', 'Твой шкафчик: блокнот и звёзды') +
+      hs(77, 64, 46, 114, S.noteNew || S.invNew ? 'hs--new' : '', 'data-act="stars"', S.invNew ? 'ШКАФЧИК · ПОДАРОК' : S.noteNew ? 'ШКАФЧИК !' : 'ШКАФЧИК', 'Твой шкафчик: блокнот и звёзды') +
       (sn.length ? hs(126, 124, 150, 88, 'hs--new', 'data-act="scnplay" data-k="' + sn[0] + '"', '! НОВАЯ СЦЕНА' + (sn.length > 1 ? ' · ' + sn.length : ''), 'Новая сцена сюжета') : hs(126, 124, 150, 88, 'hs--talk', 'data-act="roomtap"', 'ПОСЛУШАТЬ', 'Послушать, о чём говорят в раздевалке')) +
       hs(266, 68, 50, 54, '', 'data-act="matches"', 'МАТЧИ', 'Все матчи') +
       hs(15, 208, 62, 42, '', 'data-act="settings"', 'НАСТРОЙКИ', 'Настройки') +
+      hs(236, 210, 46, 54, skPts() > 0 ? 'hs--new' : '', 'data-act="skills"', skPts() > 0 ? 'НАВЫКИ · ' + skPts() : 'НАВЫКИ', 'Навыки: очков развития ' + skPts()) +
       (rid ? '<button class="hdoor" type="button" data-act="match" data-m="' + rid + '"' + (nx ? '' : ' data-replay="1"') + ' aria-label="Выйти на лёд: матч ' + rid + '"><b>▶ ' + (nx ? 'ИГРАТЬ' : 'ПЕРЕИГРАТЬ') + '</b><span>МАТЧ ' + rid + ' · ' + MATCHES[rid - 1].name + '</span></button>' : '') + '</div>';
     if (!nx) h += '<p class="note" style="text-align:center">Все готовые матчи пройдены. Продолжение в работе.</p>';
     screen('СЕЗОН', h, ''); homeRoom(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(homeRoom);
   }
   // тренер кричит со скамейки: голова выезжает из-за левого края экрана, рядом облачко
-  function coachDraw(g) { var t = g.bark.t, k = Math.min(1, (2 - t) / 0.18, t / 0.18), sl = Math.round((1 - k) * -46), x = -EX + sl, y = 300, open = Math.floor(g.T * 9) % 2, sh = Math.round(Math.sin(g.T * 30) * (t > 1.5 ? 1 : 0));
+  function coachDraw(g) { var t = g.bark.t, k = Math.min(1, (2 - Math.min(2, t)) / 0.18 + (t > 2 ? 1 : 0), t / 0.18), sl = Math.round((1 - Math.min(1, k)) * -46), x = 8 - EX + sl, y = 10, open = Math.floor(g.T * 9) % 2, sh = Math.round(Math.sin(g.T * 30) * (t > 1.5 ? 1 : 0));
     R(OUT, x - 4, y - 4, 44, 50); R('#3a4466', x, y + 30, 36, 14); R('#e43b44', x + 14, y + 30, 6, 14); R('#e8b796', x + 4 + sh, y + 4, 30, 28); R('#c0cbdc', x + 2 + sh, y, 34, 8); R('#c0cbdc', x + 2 + sh, y + 6, 5, 10); R('#c0cbdc', x + 31 + sh, y + 6, 5, 8);
     R(OUT, x + 12 + sh, y + 12, 8, 3); R(OUT, x + 24 + sh, y + 12, 8, 3); R(OUT, x + 14 + sh, y + 15, 4, 4); R(OUT, x + 26 + sh, y + 15, 4, 4); R('#c0cbdc', x + 8 + sh, y + 22, 26, 10); R(OUT, x + 16 + sh, y + 24, 12, open ? 6 : 3); if (open) R('#e43b44', x + 18 + sh, y + 26, 8, 3);
-    if (k < 1) return; cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'left'; var tx = tr(g.bark.text), w = cx.measureText(tx).width, bx = x + 50, by = y + 2;
-    R(OUT, bx - 2, by - 2, w + 20, 30); R('#ffffff', bx, by, w + 16, 26); R(OUT, bx - 8, by + 10, 8, 8); R('#ffffff', bx - 6, by + 12, 8, 4); cx.fillStyle = '#e43b44'; cx.fillText(tr('ДЕД'), bx + 8, by + 4); cx.fillStyle = OUT; cx.fillText(tx, bx + 8, by + 15); }
+    if (k < 1) return; cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'left'; var maxW = W + EX - (x + 50) - 14, ls = [], line = ''; tr(g.bark.text).split(' ').forEach(function (w) { var q = line ? line + ' ' + w : w; if (cx.measureText(q).width > maxW && line) { ls.push(line); line = w; } else line = q; }); if (line) ls.push(line);
+    var w = 0; ls.forEach(function (l) { w = Math.max(w, cx.measureText(l).width); }); var bx = x + 50, by = y + 2, bh = 16 + ls.length * 11;
+    R(OUT, bx - 2, by - 2, w + 20, bh + 4); R('#ffffff', bx, by, w + 16, bh); R(OUT, bx - 8, by + 10, 8, 8); R('#ffffff', bx - 6, by + 12, 8, 4); cx.fillStyle = '#e43b44'; cx.fillText(tr('ДЕД'), bx + 8, by + 4); cx.fillStyle = OUT; ls.forEach(function (l, i) { cx.fillText(l, bx + 8, by + 15 + i * 11); }); }
   // блокнот: задания «в жизни» складываются сюда, обещаний игра не просит
   function noteAdd(id) { var m = MATCHES[id - 1], h = m.life ? m.life.h : 'ДЕНЬ, КОГДА МАЛО ИГРАЛ', t = m.life ? m.life.t : 'Перечитай свои три черты в день, когда мало играл. Характер остаётся с тобой и на скамейке.'; S.note = S.note || []; if (!S.note.some(function (n) { return n.id === id; })) { S.note.push({ id: id, h: h, t: t }); S.noteNew = true; } S.life[id] = true; save(); log(id, 'note'); }
   function notesHtml() { var n = S.note || []; S.noteNew = false; return '<section class="panel panel--hot"><h2 class="h2">БЛОКНОТ: ПОПРОБУЙ НА НАСТОЯЩЕМ ЛЬДУ</h2>' + (n.length ? n.map(function (q) { return '<p><span style="color:#fff">' + q.h + '.</span> ' + q.t + '</p>'; }).join('') : '<p>Пока пусто. Записи появляются после матчей.</p>') + (S.reset ? '<p><span style="color:#fff">ТВОЯ ПЕРЕЗАГРУЗКА.</span> ' + esc(S.reset.g || '') + ', выдох, «' + esc(S.reset.w || '') + '».</p>' : '') + '</section>'; }
