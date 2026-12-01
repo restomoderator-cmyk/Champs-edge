@@ -11,7 +11,7 @@
   // откуда начинается атака: у центра; пока идёт обучение первого матча, сразу в зоне, чтобы ворота были видны
   function SY() { return WH() > H && G && G.lesson >= 9 ? (M && M.id === 1 ? 545 : WH() - 120) : 320; }
   // настройки баланса: одна таблица, по одному числу на матч там, где матчи различаются
-  var T = { playK: 1.35, botLag: [0.1, 0.4], botErr: 0.14, cleanK: 0.686, topK: 1, paceL: 1.25, rateL: 1.6, topV: 1.5, topR: [19, 17, 17, 15], rateK: [0.45, 1.1, 1.22, 1.1], push: [0.04, 0.2, 0.22, 0.2], goalPush: [0, 0.05, 0.05, 0.05], goalT: 2.0, chase: 1.7, gsp: [0.6, 1, 1, 1],
+  var T = { playK: 1.52, botLag: [0.1, 0.4], botErr: 0.14, cleanK: 0.686, topK: 1, paceL: 1.25, rateL: 1.6, topV: 1.5, topR: [19, 17, 17, 15], rateK: [0.45, 1.1, 1.22, 1.1], push: [0.04, 0.2, 0.22, 0.2], goalPush: [0, 0.05, 0.05, 0.05], goalT: 2.0, chase: 1.7, gsp: [0.6, 1, 1, 1],
     slapSp: 0.06, seenAdd: 10, dSpread: 0.86, fSpread: 0.85, dTop: 0.7, pierce: 0, dFar: 1.3, dSlap: 1, segT: [25, 35, 35, 35], paceK: [1.3, 1.25, 1.3, 1], chaseM: [null, [0, 28, 32], [26, 32, 36], null] };
   window.__seasonTune = T;
   function tv(k) { var a = T[k]; if (M.tune && k in M.tune) return M.tune[k]; return M.id - 1 < a.length ? a[M.id - 1] : a[a.length - 1]; }
@@ -229,7 +229,7 @@
   var SKILLS = [
     ['m', 'МЕНТАЛЬНОСТЬ', [['focus', 'Фокус', 'Прицел сужается быстрее'], ['reset', 'Перезагрузка', 'Голова меньше греется от промаха и пропущенной'], ['char', 'Характер', 'Кнопка «Характер» возвращается быстрее'], ['word', 'Своё слово', 'Шум трибун не возвращается дольше'], ['flow', 'Кураж', 'Кураж держится дольше'], ['cool', 'Хладнокровие', 'В концовке периода часы на бросок идут медленнее']]],
     ['a', 'АТЛЕТИЗМ', [['speed', 'Скорость', 'Игрок едет быстрее'], ['burst', 'Рывок', 'Легче уйти от защитника, который уже рядом'], ['stam', 'Выносливость', 'В третьем периоде не замедляешься'], ['bal', 'Равновесие', 'Шайбу труднее отобрать'], ['pow', 'Сила', 'В драке больше времени на удар']]],
-    ['t', 'ТЕХНИКА', [['shot', 'Бросок', 'Шайба летит быстрее'], ['slap', 'Щелчок', 'Быстрый бросок без фокуса точнее'], ['pass', 'Пас', 'Пас партнёра труднее перехватить'], ['recv', 'Приём', 'Бросить в касание можно дольше'], ['reb', 'Добивание', 'На отскоке больше времени доехать'], ['read', 'Чтение вратаря', 'Вратарь раньше выдаёт, кого караулит']]]
+    ['t', 'ТЕХНИКА', [['shot', 'Бросок', 'Шайба летит быстрее'], ['slap', 'Щелчок', 'Быстрый бросок без фокуса точнее'], ['pass', 'Пас', 'Пас партнёра труднее перехватить'], ['recv', 'Приём', 'Бросить в касание можно дольше'], ['reb', 'Добивание', 'На отскоке больше времени доехать'], ['read', 'Чтение вратаря', '«Зеркало» медленнее идёт за твоим прицелом']]]
   ];
   var SKORDER = ['focus', 'reset', 'speed', 'shot', 'bal', 'char', 'recv', 'burst', 'word', 'slap', 'stam', 'cool', 'pass', 'read', 'flow', 'reb', 'pow'];
   // у бота прокачка как у среднего игрока: по два с половиной очка за пройденный матч, по порядку советов тренера
@@ -267,7 +267,7 @@
   function playSet() { return M.id < 2 || M.noPlays ? [] : M.id === 2 ? ['reb'] : M.id === 3 ? ['reb', '20'] : ['reb', '20', '21']; }
   function playOn() { return playSet().length > 0 && !!G && G.lesson >= 9 && !G.so && WH() > H; }
   function playTip(k) { if (SIM) return; S.tips = S.tips || {}; if (S.tips['p' + k]) return; S.tips['p' + k] = 1; save(); G.pause = 6.5; G.pauseText = PLAYTIP[k]; }
-  function playEnd() { var g = G; if (!g) return; if (g.play) { if (g.play.seg === g.seg) g.defs = g.play.defs; g.play = null; } g.reb = null; g.rebShot = false; }
+  function playEnd() { var g = G; if (!g) return; if (g.play || g.reb || g.rebShot) g.press = Math.max(0, Math.min(g.press - 0.2, 0.7)); if (g.play) { if (g.play.seg === g.seg) g.defs = g.play.defs; g.play = null; } g.reb = null; g.rebShot = false; }
   function playPlan() { var g = G; if (!playOn()) return; g.playN = (g.playN || 0) + 1; var ps = playSet().filter(function (q) { return q !== 'reb'; }); if (ps.length && g.playN % 4 === 2) { g.playK = !g.playK; g.playNext = ps.length > 1 && !g.playK ? '21' : ps[0]; } }
   function playStart() { var g = G, k = g.playNext; if (!k || !playOn() || SY() <= 600) return; g.playNext = null;
     g.play = { k: k, defs: g.defs, seg: g.seg }; g.defs = []; g.ch = null; g.mate = { x: Math.max(44, Math.min(276, g.px < 160 ? g.px + 130 : g.px - 130)), y: g.py };
@@ -288,7 +288,7 @@
       if (g.reb.t <= 0) { g.reb = null; miss('СЕЙВ', 'ОТСКОК УШЁЛ: К ШАЙБЕ НАДО ЕХАТЬ СРАЗУ', true, 'save'); return true; } return false; }
     if (!pl) return false;
     if (!pl.pass || pl.pass.ph !== 'hold') { var mx = Math.max(44, Math.min(276, 320 - g.px)); if (Math.abs(mx - g.px) < 100) mx = g.px < 160 ? g.px + 110 : g.px - 110; var my = Math.max(170, g.py - 14); g.mate.x += (mx - g.mate.x) * Math.min(1, dt * 5); g.mate.y += (my - g.mate.y) * Math.min(1, dt * 6); }
-    if (pl.k === '20') { g.ch = null; if (!pl.gk && st[1] < skv('read', [380, 430, 480, 530])) pl.gk = Math.random() < 0.55 ? 'me' : 'mate'; if (pl.gk) pl.gx = (pl.gk === 'me' ? g.px : g.mate.x) < 160 ? NET_L : NET_R - GW; }
+    if (pl.k === '20') { g.ch = null; if (!pl.gk) pl.gk = Math.random() < 0.55 ? 'me' : 'mate'; if (pl.gk) pl.gx = (pl.gk === 'me' ? g.px : g.mate.x) < 160 ? NET_L : NET_R - GW; }
     if (pl.k === '21' && !pl.set) { pl.set = true; g.ch = { x: 160, y: Math.max(240, g.py - 250), v: 60 }; }
     if (!pl.pass) return false;
     var ps = pl.pass; ps.t -= dt;

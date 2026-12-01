@@ -75,16 +75,17 @@
       [40, 280].forEach(function (lx) { R(c, '#5a6988', lx, 60, 3, 100); R(c, '#fee761', lx - 6, 56, 15, 5); var lg = c.createRadialGradient(lx, 62, 2, lx, 120, 90); lg.addColorStop(0, 'rgba(254,231,97,0.35)'); lg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = lg; c.fillRect(0, 40, 320, 180); });
     }
     // Пузырь: крупный текст, табличка с именем говорящего, хвост тянется к его голове
-    function bubble(c, text, name, hx, hy, kind) {
-      c.setTransform(1, 0, 0, 1, 0, 0); c.font = '600 36px Handjet, "Arial Narrow", sans-serif'; c.textBaseline = 'top';
+    function bubble(c, text, name, hx, hy, kind, fs) {
+      fs = fs || 36; var FNT = '600 ' + fs + 'px Handjet, "Arial Narrow", sans-serif', lh = fs / 2;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.font = FNT; c.textBaseline = 'top';
       var ls = [], line = ''; text.split(' ').forEach(function (w) { var t = line ? line + ' ' + w : w; if (c.measureText(t).width > 572 && line) { ls.push(line); line = w; } else line = t; }); if (line) ls.push(line);
-      c.setTransform(2, 0, 0, 2, 0, 0); var bh = ls.length * 18 + 8, by = 15, col = kind === 'hard' ? '#fee761' : kind === 'low' ? '#c0cbdc' : '#ffffff', tx = Math.max(24, Math.min(296, hx));
+      c.setTransform(2, 0, 0, 2, 0, 0); var bh = ls.length * lh + 8, by = 15, col = kind === 'hard' ? '#fee761' : kind === 'low' ? '#c0cbdc' : '#ffffff', tx = Math.max(24, Math.min(296, hx));
       c.fillStyle = '#0e0c18'; c.beginPath(); c.moveTo(tx - 8, by + bh); c.lineTo(tx + 10, by + bh); c.lineTo(hx + 2, hy + 2); c.closePath(); c.fill();
       R(c, '#0e0c18', 10, by + 2, 304, bh); R(c, col, 8, by, 304, bh);
       c.fillStyle = col; c.beginPath(); c.moveTo(tx - 6, by + bh - 1); c.lineTo(tx + 6, by + bh - 1); c.lineTo(hx, hy); c.closePath(); c.fill();
       c.setTransform(1, 0, 0, 1, 0, 0); c.font = '16px "Press Start 2P", monospace'; var nw = c.measureText(name).width + 20; c.setTransform(2, 0, 0, 2, 0, 0);
       R(c, '#0e0c18', 8, 2, nw / 2 + 2, 14); R(c, '#2ce8f5', 8, 2, nw / 2, 13);
-      c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = INK; c.fillText(name, 26, 10); c.font = '600 36px Handjet, "Arial Narrow", sans-serif'; ls.forEach(function (l, n) { c.fillText(l, 30, (by + 3) * 2 + n * 36); }); c.setTransform(2, 0, 0, 2, 0, 0);
+      c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = INK; c.fillText(name, 26, 10); c.font = FNT; ls.forEach(function (l, n) { c.fillText(l, 30, (by + 3) * 2 + n * fs); }); c.setTransform(2, 0, 0, 2, 0, 0);
     }
     // Реплика: [кто, текст, 'кто=эмоция:значок:поза кто=...', вид пузыря]. Состояние копится от реплики к реплике.
     var DATA = {
@@ -170,7 +171,10 @@
     }
     function home(c, i) { DATA.home = { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [44, 102, 'sit'], bat: [128, 102, 'sit'], ded: [244, 112, 'cross'] }, lines: homeLines() }; var n = DATA.home.lines.length; draw(c, 'home', ((i % n) + n) % n); return n; }
     // комната-меню: раздевалка во весь экран. Сверху стена со шкафчиками, посередине лавка, внизу тоннель на лёд
-    function big2(c, x, y, o) { c.setTransform(4, 0, 0, 4, x * 2, y * 2); man(c, 0, 0, o); c.setTransform(2, 0, 0, 2, 0, 0); }
+    // в сценах камера приближена к лавке: фигуры и лица крупнее
+    var ZM = { z: 1, ox: 0, oy: 0 };
+    function zbase(c) { c.setTransform(2 * ZM.z, 0, 0, 2 * ZM.z, -ZM.ox * 2 * ZM.z, -ZM.oy * 2 * ZM.z); }
+    function big2(c, x, y, o) { c.setTransform(4 * ZM.z, 0, 0, 4 * ZM.z, (x - ZM.ox) * 2 * ZM.z, (y - ZM.oy) * 2 * ZM.z); man(c, 0, 0, o); zbase(c); }
     function glow(c, x, y, r, col) { var g = c.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
     function stall(c, x, mine, num) {
       var wd = mine ? '#c98a5e' : '#8a5a44', dk = sh(wd, -0.45), jc = '#2ce8f5';
@@ -184,10 +188,17 @@
       R(c, '#feae34', x + 7, 150, 9, 18); R(c, sh('#feae34', -0.35), x + 13, 150, 3, 18); R(c, INK, x + 22, 158, 14, 11); R(c, '#c0cbdc', x + 21, 169, 16, 2);
       if (mine) { R(c, '#fee761', x - 1, 64, 46, 2); R(c, '#fee761', x - 1, 64, 2, 114); R(c, '#fee761', x + 43, 64, 2, 114); R(c, INK, x + 8, 132, 28, 12); R(c, '#fee761', x + 9, 133, 26, 10); }
     }
-    function hub(c, i) {
-      DATA.home = { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [128, 130, 'sit'], bat: [180, 130, 'sit'], ded: [234, 128, 'cross'] }, lines: homeLines() };
-      var sc = DATA.home, n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0], k, t;
-      c.imageSmoothingEnabled = false; c.setTransform(2, 0, 0, 2, 0, 0);
+    // вечерняя улица в высоком кадре
+    function street2(c) { var g = c.createLinearGradient(0, 0, 0, 480); g.addColorStop(0, '#0e0c18'); g.addColorStop(0.5, '#181425'); g.addColorStop(1, '#262b44'); c.fillStyle = g; c.fillRect(0, 0, 320, 480); for (var i = 0; i < 40; i++) R(c, '#ffffff', (i * 53) % 320, (i * 37) % 170, 1, 1); R(c, '#fee761', 250, 70, 16, 16); R(c, '#181425', 256, 68, 14, 14);
+      c.save(); c.translate(0, 150); street(c); c.restore(); R(c, '#3a4466', 0, 370, 320, 110); for (var d = 0; d < 320; d += 40) R(c, '#fee761', d + 6, 420, 20, 2); R(c, '#262b44', 0, 370, 320, 3); }
+    function scenePos(o, street) { if (o.x == null) return; if (street) { o.x = 20 + o.x * 0.9; o.y = 252; return; } var sit = o.pose === 'sit' || o.pose === 'slump'; o.x = 84 + o.x * 0.72; o.y = sit ? (o.pose === 'slump' ? 134 : 130) : 128; }
+    function hub(c, i, key) {
+      if (!key) DATA.home = { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [128, 130, 'sit'], bat: [180, 130, 'sit'], ded: [234, 128, 'cross'] }, lines: homeLines() };
+      var sc = DATA[key || 'home'], n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0], k, t, isSt = sc.bg === 'street', bx0 = key ? 80 : 99, bx1 = key ? 300 : 291;
+      if (key) for (k in st) { st[k].pose = st[k].pose || 'stand'; scenePos(st[k], isSt); }
+      ZM = key ? (isSt ? { z: 1.4, ox: 28, oy: 74 } : { z: 1.4, ox: 82, oy: 34 }) : { z: 1, ox: 0, oy: 0 }; var bhx = (st[who].x + 18 - ZM.ox) * ZM.z, bhy = (st[who].y - 4 - ZM.oy) * ZM.z;
+      c.imageSmoothingEnabled = false; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0e0c18'; c.fillRect(0, 0, 640, 960); zbase(c);
+      if (isSt) { street2(c); Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); bubble(c, text(key, i), CAST[who].name, bhx, bhy, sc.lines[i][3], 44); ZM = { z: 1, ox: 0, oy: 0 }; return n; }
       // стена
       var wg = c.createLinearGradient(0, 0, 0, 186); wg.addColorStop(0, '#1d1b33'); wg.addColorStop(1, '#3b3352'); c.fillStyle = wg; c.fillRect(0, 0, 320, 186);
       for (t = 0; t < 320; t += 20) A(c, '#000000', 0.1, t, 0, 1, 186); R(c, '#2ce8f5', 0, 60, 320, 2); R(c, '#0e0c18', 0, 62, 320, 2);
@@ -207,7 +218,7 @@
       c.fillStyle = 'rgba(44,232,245,.22)'; c.beginPath(); c.ellipse(160, 268, 62, 26, 0, 0, 6.3); c.fill(); c.fillStyle = '#1c1a2e'; c.beginPath(); c.ellipse(160, 268, 52, 21, 0, 0, 6.3); c.fill();
       c.fillStyle = 'rgba(44,232,245,.3)'; [[128, 262, 44], [140, 268, 52], [132, 274, 38]].forEach(function (q) { c.fillRect(q[0], q[1], q[2], 3); c.fillRect(q[0] + q[2], q[1] - 3, 6, 3); });
       // лавка
-      A(c, '#000000', 0.35, 100, 208, 190, 4); R(c, INK, 98, 177, 194, 9); R(c, '#c98a5e', 99, 178, 192, 6); R(c, sh('#c98a5e', 0.3), 99, 178, 192, 1); R(c, sh('#c98a5e', -0.4), 99, 184, 192, 2); [108, 190, 276].forEach(function (lx) { R(c, sh('#c98a5e', -0.55), lx, 186, 6, 22); });
+      A(c, '#000000', 0.35, bx0 + 1, 208, bx1 - bx0 - 2, 4); R(c, INK, bx0 - 1, 177, bx1 - bx0 + 2, 9); R(c, '#c98a5e', bx0, 178, bx1 - bx0, 6); R(c, sh('#c98a5e', 0.3), bx0, 178, bx1 - bx0, 1); R(c, sh('#c98a5e', -0.4), bx0, 184, bx1 - bx0, 2); [bx0 + 9, 190, bx1 - 15].forEach(function (lx) { R(c, sh('#c98a5e', -0.55), lx, 186, 6, 22); });
       // свет ламп
       [[100, 0], [220, 0]].forEach(function (l) { R(c, '#3a4466', l[0] - 16, 0, 32, 4); R(c, '#fff7d6', l[0] - 13, 4, 26, 3); glow(c, l[0], 30, 170, 'rgba(254,231,150,0.20)'); }); glow(c, 100, 120, 70, 'rgba(254,231,97,0.16)');
       // люди
@@ -226,8 +237,9 @@
       R(c, '#e43b44', 53, 404, 214, 3); R(c, '#0099db', 46, 446, 228, 3); A(c, '#ffffff', 0.5, 70, 384, 60, 2); A(c, '#ffffff', 0.5, 180, 420, 70, 2);
       c.fillStyle = 'rgba(223,233,245,.10)'; c.beginPath(); c.moveTo(58, 356); c.lineTo(262, 356); c.lineTo(300, 300); c.lineTo(20, 300); c.closePath(); c.fill();
       R(c, INK, 96, 336, 128, 18); R(c, '#63c74d', 98, 338, 124, 14); R(c, sh('#63c74d', -0.3), 98, 350, 124, 2);
-      bubble(c, text('home', i), CAST[who].name, st[who].x + 18, st[who].y - 4, sc.lines[i][3]);
-      c.setTransform(1, 0, 0, 1, 0, 0); c.textBaseline = 'top'; c.textAlign = 'center'; c.fillStyle = INK; c.font = '16px "Press Start 2P", monospace'; c.fillText(String(S.num || ''), 202, 268); c.font = '14px "Press Start 2P", monospace'; c.fillStyle = '#0e0c18'; c.fillText('ВЫХОД НА ЛЁД', 320, 683); c.textAlign = 'left'; c.setTransform(2, 0, 0, 2, 0, 0);
+      if (key) { c.fillStyle = 'rgba(14,12,24,.34)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); }
+      bubble(c, text(key || 'home', i), CAST[who].name, bhx, bhy, sc.lines[i][3], key ? 44 : 36);
+      var zk = 2 * ZM.z; c.setTransform(1, 0, 0, 1, 0, 0); c.textBaseline = 'top'; c.textAlign = 'center'; c.fillStyle = INK; c.font = Math.round(8 * zk) + 'px "Press Start 2P", monospace'; c.fillText(String(S.num || ''), (101 - ZM.ox) * zk, (134 - ZM.oy) * zk); c.font = Math.round(7 * zk) + 'px "Press Start 2P", monospace'; c.fillStyle = '#0e0c18'; c.fillText('ВЫХОД НА ЛЁД', (160 - ZM.ox) * zk, (341.5 - ZM.oy) * zk); c.textAlign = 'left'; c.setTransform(2, 0, 0, 2, 0, 0); ZM = { z: 1, ox: 0, oy: 0 };
       return n;
     }
     function text(key, i) { return DATA[key].lines[i][1].replace('{name}', S.name ? S.name + '.' : 'Меня зовут...'); }
@@ -238,14 +250,15 @@
   function homeRoom() { var c = document.getElementById('homeroom'); if (c) SCENE.hub(c.getContext('2d'), HOMEQ); }
   function scnWant(key) { return !!SCENE.data[key] && !(S.sc && S.sc[key]) && !SIM && !(navigator.webdriver && !window.__scenes); }
   function scnShow() {
-    var sc = SCENE.data[SC.key], last = SC.i === sc.lines.length - 1;
+    var sc = SCENE.data[SC.key], n = sc.lines.length, last = SC.i === n - 1;
     if (view !== 'scene' || !document.getElementById('scn')) { view = 'scene';
-      screen(sc.title, '<span class="tag tag--mute">' + sc.title + '</span><canvas id="scn" width="640" height="440" data-act="scn" style="width:100%;height:auto;border:4px solid var(--slate);cursor:pointer" role="img"></canvas><p class="note" id="scnwho"></p>',
-        '<div style="display:flex;gap:8px"><button class="btn btn--ghost" type="button" data-act="scnback" id="scnback" style="flex:0 0 36%">◀ НАЗАД</button><button class="btn" type="button" data-act="scn" id="scnbtn">ДАЛЬШЕ ▶</button></div><button class="btn btn--ghost" type="button" data-act="scnskip">ПРОПУСТИТЬ СЦЕНУ</button>'); }
-    var cvs = document.getElementById('scn'); SCENE.draw(cvs.getContext('2d'), SC.key, SC.i);
+      screen(sc.title, '<div class="hub scn"><canvas id="scn" width="640" height="960" data-act="scn" role="img" style="cursor:pointer"></canvas>' +
+        '<button class="scnmini scnmini--skip" type="button" data-act="scnskip">ПРОПУСТИТЬ ▶▶</button><button class="scnmini scnmini--back" type="button" data-act="scnback" id="scnback">◀</button>' +
+        '<div class="scndots" id="scndots"></div><div class="scnhint" id="scnhint"></div></div>', ''); }
+    var cvs = document.getElementById('scn'); SCENE.hub(cvs.getContext('2d'), SC.i, SC.key);
     cvs.setAttribute('aria-label', SCENE.cast[sc.lines[SC.i][0]].name + ': ' + SCENE.text(SC.key, SC.i));
-    document.getElementById('scnwho').textContent = SCENE.cast[sc.lines[SC.i][0]].name + ' · ' + (SC.i + 1) + ' из ' + sc.lines.length;
-    document.getElementById('scnbtn').textContent = last ? 'ДАЛЬШЕ ▶▶' : 'ДАЛЬШЕ ▶'; document.getElementById('scnback').disabled = SC.i === 0;
+    var d = ''; for (var k = 0; k < n; k++) d += '<i' + (k === SC.i ? ' class="on"' : k < SC.i ? ' class="was"' : '') + '></i>'; document.getElementById('scndots').innerHTML = d;
+    document.getElementById('scnhint').textContent = last ? 'НАЖМИ: ДАЛЬШЕ ▶▶' : 'НАЖМИ, ЧТОБЫ ЛИСТАТЬ ▶'; document.getElementById('scnback').style.visibility = SC.i === 0 ? 'hidden' : 'visible';
   }
   function playScene(key, done) { SC = { key: key, i: 0, done: done }; log(+key.charAt(0), 'scene', { k: key }); scnShow(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (SC && view === 'scene') scnShow(); }); }
   function scnNext() { if (!SC) return; if (SC.i < SCENE.data[SC.key].lines.length - 1) { SC.i++; return scnShow(); } scnEnd(false); }
