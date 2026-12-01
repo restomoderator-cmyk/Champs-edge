@@ -27,8 +27,8 @@ try{
  await ready();await freeze();await down(2,240,400);await up(2);await wait(300);ck('щелчок: быстрый тап бросает без прицела',(await lastShot()||{}).slap===true);
  await ready();await freeze();await G(()=>{const g=window.__mvp.g();g.heat=0;g.core=true;});await down(2,262,340);await up(2);await wait(200);
  ck('стержень при холодной голове не тратится',await G(()=>window.__mvp.g().core===true));
- await G(()=>{const g=window.__mvp.g();g.heat=0.8;g.puck={s:'in',t:3};});await wait(120);await down(2,262,340);await up(2);await wait(200);
- ck('суперсила: кнопка справа остужает горячую голову',await G(()=>{const g=window.__mvp.g();return g.heat===0&&g.core===false}));
+ await G(()=>{const g=window.__mvp.g();g.heat=0.8;g.puck={s:'in',t:3};});await wait(120);await down(2,262,418);await up(2);await wait(200);
+ ck('характер: кнопка справа внизу остужает горячую голову',await G(()=>{const g=window.__mvp.g();return g.heat===0&&g.core===false}));
  await ready();await freeze();await G(()=>{const g=window.__mvp.g();g.px=160;g.py=320;g.vx=0;g.vy=0;});await down(1,80,420);await move(1,110,420);await down(2,240,380);await move(2,240,430);await wait(700);
  const two=await G(()=>{const g=window.__mvp.g();return [g.px,!!window.__mvp.pr(),g.breath]});ck('два пальца сразу: один ведёт, другой целится',two[0]>190&&two[1],JSON.stringify(two));await up(1);await up(2);
  await start(5);await freeze();await G(()=>{const g=window.__mvp.g();g.noise=3;g.shield=0;});await down(1,80,420);await up(1);await wait(80);await down(1,80,420);await up(1);await wait(200);

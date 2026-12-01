@@ -109,23 +109,23 @@
   function invTgl(k) { var q = S.inv && S.inv[k]; if (q && q.left > 0) { q.on = !q.on; save(); log(0, 'item', { k: k, on: q.on, left: q.left }); } starsScreen(); }
   /* ---------- экран навыков: три ветки, очки развития, совет тренера ---------- */
   function skills(msg) {
-    view = 'skills'; var pts = skPts(), rec = S.rec && ((S.sk && S.sk[S.rec.k]) || 0) < 3 ? S.rec : null;
+    skMigrate(); view = 'skills'; if (S.skBack && !msg) { msg = 'Уровни теперь стоят 1, 2 и 3 очка. Все очки вернулись: распредели заново.'; S.skBack = false; save(); } var pts = skPts(), rec = S.rec && ((S.sk && S.sk[S.rec.k]) || 0) < 3 ? S.rec : null;
     var h = '<div class="skhead"><span>ОЧКИ РАЗВИТИЯ</span><b>' + pts + '</b></div>' + (msg ? '<p class="note" style="color:#63c74d">' + msg + '</p>' : '') +
       (rec ? '<section class="panel skrec"><b>ДЕД СОВЕТУЕТ: ' + skName(rec.k).toUpperCase() + '</b><p>' + rec.why + (rec.used ? ' Ты послушал.' : ' Решать тебе: это твой путь.') + '</p></section>' : '') +
-      '<p class="note">Очко дают за матч, за вторую и третью звезду и за решение по характеру. Всё прокачать не получится: выбирай, каким хоккеистом быть.</p>';
+      '<p class="note">Очко дают за матч, за вторую и третью звезду и за решение по характеру. Первый уровень стоит 1 очко, второй 2, третий 3. Всё прокачать не получится: выбирай, каким хоккеистом быть.</p>';
     SKILLS.forEach(function (b) { h += '<h2 class="h2 sk-' + b[0] + '">' + b[1] + '</h2>';
-      b[2].forEach(function (q) { var lv = (S.sk && S.sk[q[0]]) || 0, can = pts > 0 && lv < 3, isRec = rec && rec.k === q[0];
+      b[2].forEach(function (q) { var lv = (S.sk && S.sk[q[0]]) || 0, can = lv < 3 && pts >= skCost(lv), isRec = rec && rec.k === q[0];
         h += '<div class="skrow' + (isRec ? ' skrow--rec' : '') + '"><div class="grow"><b>' + q[1].toUpperCase() + (isRec ? ' <em style="color:#fee761;font-style:normal">★ СОВЕТ</em>' : '') + '</b><span>' + q[2] + '</span></div><span class="pips">' + [0, 1, 2].map(function (i) { return '<i' + (i < lv ? ' class="on"' : '') + '></i>'; }).join('') + '</span>' +
-          '<button class="skbtn" type="button" data-act="skup" data-k="' + q[0] + '"' + (can ? '' : ' disabled') + ' aria-label="Улучшить: ' + q[1] + '">' + (lv >= 3 ? 'МАКС' : '+') + '</button></div>'; }); });
+          '<button class="skbtn" type="button" data-act="skup" data-k="' + q[0] + '"' + (can ? '' : ' disabled') + ' aria-label="Улучшить: ' + q[1] + '">' + (lv >= 3 ? 'МАКС' : '+ ЗА ' + skCost(lv)) + '</button></div>'; }); });
     screen('НАВЫКИ', h, '<button class="btn btn--ghost" type="button" data-act="home">◀ В РАЗДЕВАЛКУ</button>');
   }
-  function skUp(k) { if (skPts() <= 0) return skills(); S.sk = S.sk || {}; if ((S.sk[k] || 0) >= 3) return skills(); S.sk[k] = (S.sk[k] || 0) + 1; var msg = skName(k) + ': уровень ' + S.sk[k] + '.';
+  function skUp(k) { S.sk = S.sk || {}; if ((S.sk[k] || 0) >= 3 || skPts() < skCost(S.sk[k] || 0)) return skills(); S.sk[k] = (S.sk[k] || 0) + 1; var msg = skName(k) + ': уровень ' + S.sk[k] + '.';
     if (S.rec && S.rec.k === k && !S.rec.used) { S.rec.used = true; S.trust = Math.min(3, (S.trust || 0) + 1); msg += ' Послушал тренера: доверие +1.'; }
     save(); log(0, 'skill', { k: k, lv: S.sk[k] }); var st = document.getElementById('stage'), y = st ? st.scrollTop : 0; skills(msg); st = document.getElementById('stage'); if (st) st.scrollTop = y; }
   /* ---------- раздевалка как меню: всё, что нажимается, подсвечено ---------- */
   function replayId() { var ok = function (id) { var m = MATCHES[id - 1]; return m && S.done[id] && id <= LIMIT && !(m.once && !S.allm); }; if (S.lp && ok(S.lp.id)) return S.lp.id; for (var i = Math.min(LIMIT, MATCHES.length); i >= 1; i--) if (ok(i)) return i; return 0; }
   function home() {
-    invGive(); view = 'home'; var nx = next(), sn = scenesNew(), rid = nx || replayId(), W0 = 320, H0 = 480;
+    skMigrate(); invGive(); view = 'home'; var nx = next(), sn = scenesNew(), rid = nx || replayId(), W0 = 320, H0 = 480;
 
     function hs(x, y, w, h, cls, attrs, label, aria) { return '<button class="hs ' + cls + '" type="button" ' + attrs + ' aria-label="' + aria + '" style="left:' + (x / W0 * 100).toFixed(2) + '%;top:' + (y / H0 * 100).toFixed(2) + '%;width:' + (w / W0 * 100).toFixed(2) + '%;height:' + (h / H0 * 100).toFixed(2) + '%"><i></i><span>' + label + '</span></button>'; }
     var h = (S.role ? '<div class="hcard"><b class="hnum">' + esc(S.num) + '</b><div class="hwho"><span class="hnick">' + nick().toUpperCase() + '</span><span class="hrole">' + (S.role === 'D' ? 'ЗАЩИТНИК' : 'НАПАДАЮЩИЙ') + ' · ' + TEAM.toUpperCase() + '</span></div><div class="hpips"><span>ДОВЕРИЕ' + pips(S.trust) + '</span><span>РАЗДЕВАЛКА' + pips(S.room) + '</span><span>РЕПУТАЦИЯ' + pips(S.rep || 0) + '</span></div></div>' : '') +
