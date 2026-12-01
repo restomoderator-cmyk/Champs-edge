@@ -90,21 +90,33 @@
     // Реплика: [кто, текст, 'кто=эмоция:значок:поза кто=...', вид пузыря]. Состояние копится от реплики к реплике.
     var DATA = {
       '1a': { title: 'ПЕРВЫЙ ДЕНЬ', bg: 'room', warm: true, cast: { you: [40, 112, 'stand'], sht: [124, 102, 'sit'], bat: [188, 102, 'sit'] }, lines: [
-        ['sht', 'О, новенький. Тебя как звать?', 'sht=joy you=wow'],
-        ['you', '{name}', 'you=norm sht=norm'],
-        ['bat', 'Неважно. Будет Малой.', 'bat=smirk you=sad:dots'],
-        ['you', 'Я вообще-то ещё расту.', 'you=stern:anger sht=joy:laugh'],
+        ['sht', 'О, новенький. Будешь Малой.', 'sht=joy you=wow'],
+        ['you', 'Я вообще-то ещё расту.', 'you=stern:anger sht=joy:laugh bat=smirk'],
         ['sht', 'Не обижайся. Меня вообще в честь железки назвали. Я Штанга: попадаю в неё чаще, чем в ворота.', 'sht=joy::sit+up you=norm'],
-        ['bat', 'Я Глеб. Для этих детей Батя: мне девятнадцать, я тут самый древний.', 'bat=smirk sht=norm::sit'],
-        ['ded', 'Малой. Первая смена твоя. Посмотрим, зачем тебя сюда привезли.', 'ded=stern::cross@262,112 you=wow:bang sht=wow bat=norm', 'hard'],
-        ['sht', 'Это он так здоровается.', 'sht=smirk you=norm', 'low']
+        ['bat', 'А я Батя. Мне девятнадцать, для них я древний.', 'bat=smirk sht=norm::sit'],
+        ['ded', 'Малой. Первая смена твоя.', 'ded=stern::cross@262,112 you=wow:bang sht=wow bat=norm', 'hard'],
+        ['ded', 'Клюшку вижу. Коньки вижу. А ты кто, когда шайбы у тебя нет?', 'ded=stern you=sad:dots', 'hard'],
+        ['sht', 'Это он так здоровается. Но ответить придётся.', 'sht=smirk you=norm', 'low']
       ] },
-      '2a': { title: 'ВОПРОС ДЕДА', bg: 'room', warm: false, cast: { you: [70, 102, 'sit'], sht: [10, 102, 'sit'], ded: [200, 112, 'cross'] }, lines: [
-        ['ded', 'Вчера я видел, как ты бросаешь. Теперь вопрос сложнее. Зачем ты команде?', 'ded=stern you=wow sht=norm', 'hard'],
-        ['you', 'Ну... забивать?', 'you=sad:sweat'],
-        ['ded', 'Забивать хотят все. Я спрашиваю, какой ты, когда не забивается.', 'ded=stern you=wow:dots'],
-        ['sht', 'Отвечай честно. Он всё равно узнает.', 'sht=smirk you=norm', 'low']
-      ] },
+      '1b': { title: 'ПОСЛЕ ПЕРВОГО МАТЧА', bg: 'room', warm: true, cast: { you: [70, 102, 'sit'], sht: [140, 102, 'sit'], bat: [10, 102, 'sit'], ded: [256, 114, 'cross'] }, make: function () {
+        var m = S.mem1 || { w: 1, tops: 0, foc: 0 }, v = (S.values[0] || 'Упорство').toLowerCase(), L = [];
+        if (m.w > 0) { L.push(['sht', 'Ты точно новенький? Я три года так не могу.', 'sht=joy:laugh:sit+up you=smirk bat=norm ded=stern']); L.push(['you', 'Мне везло.', 'you=norm sht=joy::sit']); }
+        else if (m.w < 0) { L.push(['sht', 'Первый блин. У меня таких блинов на всю масленицу.', 'sht=smirk you=sad:sweat:slump bat=norm ded=stern']); L.push(['you', 'Я всё испортил.', 'you=sad::slump']); }
+        else { L.push(['sht', 'Ничья в первый день. Я в свой первый день вышел на лёд в чехлах.', 'sht=joy:laugh:sit+up you=smirk bat=norm ded=stern']); L.push(['you', 'Могло быть хуже.', 'you=norm sht=joy::sit']); }
+        if (m.tops >= 3) L.push(['bat', 'Малой, а бросок-то не малой.', 'bat=wow you=wow:bang:sit sht=joy']);
+        else L.push(m.w > 0 ? ['bat', 'Везёт тем, кто бросает. Запомни это.', 'bat=smirk you=norm::sit'] : m.w < 0 ? ['bat', 'Испортить матч в одиночку надо уметь. Ты пока не умеешь.', 'bat=smirk you=wow::sit sht=joy:laugh'] : ['bat', 'Очко есть очко. Садись.', 'bat=smirk you=norm::sit']);
+        L.push(m.foc ? ['ded', 'Перед броском ты замираешь. Не теряй это.', 'ded=stern you=wow sht=wow', 'hard'] : ['ded', 'Щёлкаешь не глядя. Быстро. Посмотрим, надолго ли тебя хватит.', 'ded=stern you=sad:sweat sht=norm', 'hard']);
+        L.push(['ded', 'Ты мне сказал: ' + v + '. Я запомнил. Завтра спрошу.', 'ded=stern you=wow:dots', 'hard']);
+        L.push(['sht', 'Он запоминает всё. Даже мои оценки за девятый класс.', 'sht=smirk you=smirk', 'low']);
+        return L; }, lines: [['sht', '...', '']] },
+      '2a': { title: 'ВОПРОС ДЕДА', bg: 'room', warm: false, cast: { you: [70, 102, 'sit'], sht: [10, 102, 'sit'], ded: [200, 112, 'cross'] }, make: function () {
+        var m = S.mem1, vs = S.values.map(function (x) { return x.toLowerCase(); }).join(', '), L = [];
+        L.push(['ded', vs ? 'Вчера ты сказал: ' + vs + '. Красиво. На бумаге все такие.' : 'Вчера я видел, как ты бросаешь. Сегодня вопрос сложнее.', 'ded=stern you=wow sht=norm', 'hard']);
+        L.push(['you', 'Я не на бумаге.', 'you=stern:anger']);
+        if (m) L.push(m.foc ? ['ded', 'Видел. Перед броском ты замираешь. Это редкость.', 'ded=stern you=wow'] : ['ded', 'Видел. Щёлкаешь не глядя. Быстро, но вслепую.', 'ded=stern you=sad:sweat']);
+        L.push(['ded', 'Сегодня проверим, какой ты, когда не забивается. Голова загорится: вспомни, что выбрал.', 'ded=stern you=wow:dots', 'hard']);
+        L.push(['sht', 'Он запомнил твои слова. Это либо очень хорошо, либо очень плохо.', 'sht=smirk you=norm', 'low']);
+        return L; }, lines: [['ded', '...', '']] },
       '3a': { title: 'ПО ДОРОГЕ НА ИГРУ', bg: 'street', cast: { you: [96, 118, 'stand'], anya: [176, 118, 'stand'] }, lines: [
         ['anya', 'Ты молчишь уже четыре светофора.', 'anya=smirk you=sad'],
         ['you', 'Там в составе все на голову выше меня.', 'you=sad:sweat'],
@@ -260,7 +272,7 @@
     var d = ''; for (var k = 0; k < n; k++) d += '<i' + (k === SC.i ? ' class="on"' : k < SC.i ? ' class="was"' : '') + '></i>'; document.getElementById('scndots').innerHTML = d;
     document.getElementById('scnhint').textContent = last ? 'НАЖМИ: ДАЛЬШЕ ▶▶' : 'НАЖМИ, ЧТОБЫ ЛИСТАТЬ ▶'; document.getElementById('scnback').style.visibility = SC.i === 0 ? 'hidden' : 'visible';
   }
-  function playScene(key, done) { SC = { key: key, i: 0, done: done }; log(+key.charAt(0), 'scene', { k: key }); scnShow(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (SC && view === 'scene') scnShow(); }); }
+  function playScene(key, done) { if (SCENE.data[key].make) SCENE.data[key].lines = SCENE.data[key].make(); SC = { key: key, i: 0, done: done }; log(+key.charAt(0), 'scene', { k: key }); scnShow(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (SC && view === 'scene') scnShow(); }); }
   function scnNext() { if (!SC) return; if (SC.i < SCENE.data[SC.key].lines.length - 1) { SC.i++; return scnShow(); } scnEnd(false); }
   function scnBack() { if (SC && SC.i > 0) { SC.i--; scnShow(); } }
   function scnEnd(skipped) { if (!SC) return; var d = SC.done; S.sc = S.sc || {}; S.sc[SC.key] = 1; save(); if (skipped) log(+SC.key.charAt(0), 'scene_skip', { k: SC.key, at: SC.i + 1 }); SC = null; d(); }

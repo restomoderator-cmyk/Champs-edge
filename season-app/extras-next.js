@@ -124,7 +124,9 @@
     save(); log(0, 'skill', { k: k, lv: S.sk[k] }); var st = document.getElementById('stage'), y = st ? st.scrollTop : 0; skills(msg); st = document.getElementById('stage'); if (st) st.scrollTop = y; }
   /* ---------- раздевалка как меню: всё, что нажимается, подсвечено ---------- */
   function replayId() { var ok = function (id) { var m = MATCHES[id - 1]; return m && S.done[id] && id <= LIMIT && !(m.once && !S.allm); }; if (S.lp && ok(S.lp.id)) return S.lp.id; for (var i = Math.min(LIMIT, MATCHES.length); i >= 1; i--) if (ok(i)) return i; return 0; }
+  var FIRST = false;
   function home() {
+    if (!S.role && !S.done[1] && !FIRST && !navigator.webdriver) { FIRST = true; return runMatch(1); } FIRST = true;
     skMigrate(); invGive(); view = 'home'; var nx = next(), sn = scenesNew(), rid = nx || replayId(), W0 = 320, H0 = 480;
 
     function hs(x, y, w, h, cls, attrs, label, aria) { return '<button class="hs ' + cls + '" type="button" ' + attrs + ' aria-label="' + aria + '" style="left:' + (x / W0 * 100).toFixed(2) + '%;top:' + (y / H0 * 100).toFixed(2) + '%;width:' + (w / W0 * 100).toFixed(2) + '%;height:' + (h / H0 * 100).toFixed(2) + '%"><i></i><span>' + label + '</span></button>'; }
