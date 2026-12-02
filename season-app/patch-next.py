@@ -168,6 +168,11 @@ rep("    if (a === 'lifeans') return lifeAns(", "    if (a === 'offer') { var ov
 rep("savecode: 1, lifeask: 1 };", "savecode: 1, lifeask: 1, offer: 1 };")
 rep("</style>", ".chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }\n.chips { align-items: flex-start; }\n.dch { font-family: var(--head); font-size: 8px; line-height: 1; padding: 0 6px; border: 2px solid; height: 20px; box-sizing: border-box; display: inline-flex; align-items: center; white-space: nowrap; }\n.dch--up { color: #63c74d; border-color: #63c74d; }\n.dch--dn { color: #e43b44; border-color: #e43b44; }\n.dch--cool { color: #2ce8f5; border-color: #2ce8f5; }\n.dch--hot { color: #feae34; border-color: #feae34; }\n</style>")
 rep("case 'scene': x = 'сцена ' + r.k; break;", "case 'scene': x = 'сцена ' + r.k; break; case 'offer': x = 'Дед предложил ' + (r.k === 'hard' ? 'первое звено соперника' : 'смену полегче') + ': ' + (r.yes ? 'согласился' : 'отказался'); break; case 'life_ask': x = 'вопрос о задании из блокнота'; break; case 'hot_hint': x = 'подсказка Деда: голова горит'; break; case 'post_in': x = 'от штанги в ворота'; break; case 'play': x = 'выход ' + (r.k === '20' ? '2 в 0' : '2 в 1'); break; case 'play_pass': x = 'пас в выходе'; break; case 'play_goal': x = 'гол из игровой ситуации'; break; case 'rebound': x = 'отскок от вратаря'; break;")
+# Кадры катания: генератор фигурки рисует толчок левой и толчок правой
+rep("function mk(path) { var c = document.createElement('canvas'); c.width = 34; c.height = 36; drawHockeyPlayer(c.getContext('2d'), 2, 3, path, 0, false); return c; }", "function mk(path) { function f(fr, sh) { var c = document.createElement('canvas'); c.width = 34; c.height = 36; drawSkater(c.getContext('2d'), fr >= 2 ? 3 : 2, fr >= 2 ? 2 : 3, path, fr, sh); return c; } var c0 = f(0, false); c0.fr = [c0, f(2, false), f(3, false)]; c0.sh = f(0, true); return c0; }")
+# Три обычных матча открыты после дерби: большинство, меньшинство, пустые ворота
+rep("      if (m.id > LIMIT) return;\n", "      if (m.id > LIMIT && !POOLOPEN[m.id]) return;\n")
+rep("  function NID(o) {", "  var POOLOPEN = { 13: 1, 14: 1, 17: 1 };\n  function NID(o) {")
 # Словарь игры: последним шагом, по всем текстам
 import sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import retext; s = retext.apply(s)
 
@@ -199,5 +204,7 @@ fin("Поставь палец броска ещё до паса, наведи �
 fin("Защитников нет, партнёр едет рядом. Вратарь мечется между вами. Над тобой красное «Закрыт»: он на тебе, жми «Пас», пока не уехал. Красное над партнёром: он ждёт пас, бей сам.", "Защитников нет, партнёр рядом. Вратарь мечется между вами. Красное «Закрыт» над тобой: жми «Пас», пока он не уехал. Красное над партнёром: бей сам.")
 fin("(mineOf(o) ? '<span class=\"mine\">★ Твоя черта: ' + mineOf(o) + '</span>' : '') + (o.dots ? '<span class=\"dots\">' + o.dots.map(function (d) { return '<span><i class=\"dot ' + (d[1] > 1 ? 'l' : 's') + '\"></i>' + d[0] + '</span>'; }).join('') + '</span>' : '')", "chipsOf(o)")
 fin("Точки показывают, что изменится. Звезда: это по твоему характеру, такой выбор заряжает кнопку «Характер».", "Плашки показывают, что изменится. Если выбор окажется по твоему характеру, кнопка «Характер» зарядится.")
+fin("Красное «Закрыт» над тобой: жми «Пас», пока он не уехал.", "Красное «Закрыт» над тобой: коротко коснись или жми «Пас», пока он не уехал.")
+fin("обвести его трудно. Жми кнопку «Пас».", "обвести его трудно. Коротко коснись или жми «Пас».")
 assert chr(8212) not in s
 open(p,'w',encoding='utf-8').write(s)
