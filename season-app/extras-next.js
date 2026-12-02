@@ -27,7 +27,8 @@
   // соперник изучил тебя: если ты бьёшь в одну сторону, его вратарь ждёт там
   function knowSide(id) { var h = S.hab || {}, s = 0, n = 0; for (var k in h) if (+k < id) { s += h[k][0]; n++; } return n >= 3 && Math.abs(s / n) >= 0.25 ? (s > 0 ? 1 : -1) : 0; }
   // повтор и «чёрный ящик» на экране итога
-  function extrasHtml() {
+  function extrasHtml() { return extrasHtml0() + modeNote(S.lp ? S.lp.id : 0); }
+  function extrasHtml0() {
     var lost = BOX && BOX.lost, bx = (BOX && BOX.hl.length > 6 ? '<section class="panel"><h2 class="h2">ТВОЯ ГОЛОВА ЗА МАТЧ</h2><canvas id="box" width="320" height="84" style="width:100%;height:auto;image-rendering:pixelated"></canvas><p class="note">Зелёное: холодная. Красное: горела. Г: твой гол. С: гол соперника. ★: суперсила.</p></section>' : '');
     return (lost ? bx : '') + (BEST ? '<section class="panel"><h2 class="h2">ЛУЧШИЙ ГОЛ МАТЧА · ' + BEST.per + ' ПЕРИОД · ' + BEST.score + '</h2><canvas id="rep" width="320" height="250" style="width:100%;height:auto;image-rendering:pixelated;background:#dfe9f5"></canvas></section>' : '') +
       (lost ? '' : bx);
@@ -125,6 +126,30 @@
   /* ---------- раздевалка как меню: всё, что нажимается, подсвечено ---------- */
   function replayId() { var ok = function (id) { var m = MATCHES[id - 1]; return m && S.done[id] && id <= LIMIT && !(m.once && !S.allm); }; if (S.lp && ok(S.lp.id)) return S.lp.id; for (var i = Math.min(LIMIT, MATCHES.length); i >= 1; i--) if (ok(i)) return i; return 0; }
   var FIRST = false;
+  // плашки под вариантом решения: вариант проигрывается вхолостую, игра смотрит, что сдвинулось, и возвращает всё назад
+  function chipsOf(o) {
+    if (o._ch != null) return o._ch; var keep = JSON.stringify(S), g0 = {}, k, id = D ? D.mid : 0, st = MATCHES.map(function (m) { return m.star3; });
+    if (G) for (k in G) { if (G[k] == null || typeof G[k] !== 'object') g0[k] = G[k]; }
+    function snap() { return { t: S.trust || 0, r: S.room || 0, p: S.rep || 0, f: S.form == null ? 1 : S.form, h: G ? G.heat : 0, pr: G ? G.press : 0, fa: G ? !!G.fast : false, se: G ? !!G.shortEnd : false, ph: S.pre && S.pre[id] && S.pre[id].heat != null ? S.pre[id].heat : null }; }
+    var b = snap(), a = b, c = []; try { o.apply(); a = snap(); } catch (e) {}
+    function chip(cls, t) { c.push('<span class="dch dch--' + cls + '">' + t + '</span>'); }
+    function mt(n, d) { if (d) chip(d > 0 ? 'up' : 'dn', n + (d > 0 ? ' ▲ +' : ' ▼ −') + Math.abs(d)); }
+    mt('ДОВЕРИЕ', a.t - b.t); mt('РАЗДЕВАЛКА', a.r - b.r); mt('РЕПУТАЦИЯ', a.p - b.p); mt('ФОРМА', a.f - b.f);
+    var hd = a.ph !== b.ph && a.ph != null ? (a.ph > 0.1 ? 1 : -1) : a.h > b.h + 0.01 ? 1 : a.h < b.h - 0.01 ? -1 : 0;
+    if (hd) chip(hd > 0 ? 'hot' : 'cool', hd > 0 ? 'ГОЛОВА ТЕПЛЕЕ' : 'ГОЛОВА ХОЛОДНЕЕ');
+    if (a.pr > b.pr + 0.01) chip('dn', 'ДАВЛЕНИЕ СОПЕРНИКА ▲'); if (a.fa && !b.fa) chip('up', 'ПАС БЫСТРЕЕ'); if (a.se && !b.se) chip('dn', 'КОНЦОВКА КОРОЧЕ');
+    var o2 = JSON.parse(keep); for (k in S) delete S[k]; for (k in o2) S[k] = o2[k];
+    if (G) { for (k in G) if (!(k in g0) && (G[k] == null || typeof G[k] !== 'object')) delete G[k]; for (k in g0) G[k] = g0[k]; }
+    MATCHES.forEach(function (m, i) { m.star3 = st[i]; });
+    return (o._ch = c.length ? '<span class="chips">' + c.join('') + '</span>' : '');
+  }
+  // Дед предлагает вслух: соперник сильнее за четвёртую звезду или смена полегче. Решает игрок
+  function offerAsk(of, cb) {
+    view = 'offer'; FLOW = cb; pick.of = of; var hard = of.k === 'hard';
+    screen('ДЕД', '<span class="tag">ДЕД ПРЕДЛАГАЕТ</span><h1 class="h1">' + (hard ? 'ЛЕГКО БЫЛО?' : 'ДВА ПОРАЖЕНИЯ ПОДРЯД') + '</h1><p class="lead">' + (hard ? 'В следующем матче могу выпустить против тебя их первое звено. Соперник давит сильнее. Победишь: четвёртая звезда.' : 'Дам тебе смену полегче: соперник давит слабее. За такой матч максимум две звезды.') + '</p>' +
+      '<button class="opt" type="button" data-act="offer" data-v="yes"><b>' + (hard ? 'ДАВАЙ ПЕРВОЕ ЗВЕНО' : 'ДАВАЙ ПОЛЕГЧЕ') + '</b></button><button class="opt" type="button" data-act="offer" data-v="no"><b>' + (hard ? 'НЕ СЕГОДНЯ' : 'ИГРАЮ КАК ЕСТЬ') + '</b></button><p class="note">Это только на один матч. Никто не подкручивает игру за твоей спиной: всё, что меняется, Дед говорит вслух.</p>');
+  }
+  function modeNote(id) { var w = S.modeWas; return w === 'hard' ? (S.s4 && S.s4[id] ? '<p class="line">Четвёртая звезда ★: ты обыграл их первое звено.</p>' : '<p class="note">Первое звено соперника оказалось сильнее. Четвёртая звезда ждёт.</p>') : w === 'easy' ? '<p class="note">Смена полегче: за этот матч максимум две звезды.</p>' : ''; }
   var VMEAN = { 'Трудолюбие': 'доделываю, даже когда не идёт', 'Честность': 'признаю свою ошибку сразу', 'Смелость': 'бросаю, когда на мне защитник', 'Дисциплина': 'делаю одно и то же перед каждым броском', 'Верность команде': 'играю на партнёра, а не на себя', 'Спокойствие': 'остываю сразу после пропущенной', 'Любопытство': 'пробую новое, а не жду', 'Упорство': 'забиваю после двух промахов', 'Ответственность': 'отвечаю за пропущенную следующим броском', 'Уважение': 'не спорю с судьёй и партнёром', 'Радость игры': 'играю, потому что нравится', 'Смирение': 'принимаю решение тренера и работаю дальше' };
   function lifeTry() {
     view = 'life'; var r = S.reset || {}, n = pick.tr || 0, st = [r.g || 'Движение', 'ВЫД' + 'ОХ', '«' + (r.w || 'Здесь') + '»'];
@@ -149,7 +174,7 @@
     skMigrate(); invGive(); view = 'home'; var nx = next(), sn = scenesNew(), rid = nx || replayId(), W0 = 320, H0 = 480;
 
     function hs(x, y, w, h, cls, attrs, label, aria) { return '<button class="hs ' + cls + '" type="button" ' + attrs + ' aria-label="' + aria + '" style="left:' + (x / W0 * 100).toFixed(2) + '%;top:' + (y / H0 * 100).toFixed(2) + '%;width:' + (w / W0 * 100).toFixed(2) + '%;height:' + (h / H0 * 100).toFixed(2) + '%"><i></i><span>' + label + '</span></button>'; }
-    var h = (S.role ? '<div class="hcard"><b class="hnum">' + esc(S.num) + '</b><div class="hwho"><span class="hnick">МАЛОЙ' + (crowdNick() !== 'Малой' ? ' <i style="font-style:normal;color:#8b9bb4">· ТРИБУНЫ: ' + crowdNick().toUpperCase() + '</i>' : '') + '</span><span class="hrole">' + (S.role === 'D' ? 'ЗАЩИТНИК' : 'НАПАДАЮЩИЙ') + ' · ' + TEAM.toUpperCase() + '</span></div><div class="hpips"><span>ДОВЕРИЕ' + pips(S.trust) + '</span><span>РАЗДЕВАЛКА' + pips(S.room) + '</span><span>РЕПУТАЦИЯ' + pips(S.rep || 0) + '</span></div></div>' : '') +
+    var h = (S.role ? '<div class="hcard"><b class="hnum">' + esc(S.num) + '</b><div class="hwho"><span class="hnick">МАЛОЙ</span>' + (crowdNick() !== 'Малой' ? '<span class="hrole" style="color:#fee761">ТРИБУНЫ ЗОВУТ: ' + crowdNick().toUpperCase() + '</span>' : '') + '<span class="hrole">' + (S.role === 'D' ? 'ЗАЩИТНИК' : 'НАПАДАЮЩИЙ') + ' · ' + TEAM.toUpperCase() + '</span></div><div class="hpips"><span>ДОВЕРИЕ' + pips(S.trust) + '</span><span>РАЗДЕВАЛКА' + pips(S.room) + '</span><span>РЕПУТАЦИЯ' + pips(S.rep || 0) + '</span></div></div>' : '') +
       '<div class="hub"><canvas id="homeroom" width="640" height="960" role="img" aria-label="Раздевалка команды"></canvas>' +
       hs(5, 70, 66, 86, '', 'data-act="table"', 'ТАБЛИЦА', 'Таблица лиги') +
       hs(77, 64, 46, 114, S.noteNew || S.invNew ? 'hs--new' : '', 'data-act="stars"', S.invNew ? 'ШКАФЧИК · ПОДАРОК' : S.noteNew ? 'ШКАФЧИК !' : 'ШКАФЧИК', 'Твой шкафчик: блокнот и звёзды') +

@@ -11,7 +11,7 @@
   // откуда начинается атака: у центра; пока идёт обучение первого матча, сразу в зоне, чтобы ворота были видны
   function SY() { return WH() > H && G && G.lesson >= 9 ? (M && M.id === 1 ? 545 : WH() - 120) : 320; }
   // настройки баланса: одна таблица, по одному числу на матч там, где матчи различаются
-  var T = { botDumb: 1, bot20: [0.3, 0.5], botPlay: 0.3, gk20: [0.9, 0.5, 0.3], defHold: 1.1, soft: { 2: 0.74, 3: 0.66, 4: 0.76, 5: 0.6, 6: 0.92, 7: 0.74, 8: 0.8 }, playK: 1.52, botLag: [0.1, 0.4], botErr: 0.14, cleanK: 0.686, topK: 1, paceL: 1.25, rateL: 1.6, topV: 1.5, topR: [19, 17, 17, 15], rateK: [0.45, 1.1, 1.22, 1.1], push: [0.04, 0.2, 0.22, 0.2], goalPush: [0, 0.05, 0.05, 0.05], goalT: 2.0, chase: 1.7, gsp: [0.6, 1, 1, 1],
+  var T = { botDumb: 1, bot20: [0.3, 0.5], botPlay: 0.3, gk20: [0.9, 0.5, 0.3], defHold: 1.1, soft: { 2: 0.74, 3: 0.74, 4: 0.88, 5: 0.72, 6: 0.96, 7: 0.82, 8: 0.9 }, hardK: 1.3, easyK: 0.75, playK: 1.52, botLag: [0.1, 0.4], botErr: 0.14, cleanK: 0.686, topK: 1, paceL: 1.25, rateL: 1.6, topV: 1.5, topR: [19, 17, 17, 15], rateK: [0.45, 1.1, 1.22, 1.1], push: [0.04, 0.2, 0.22, 0.2], goalPush: [0, 0.05, 0.05, 0.05], goalT: 2.0, chase: 1.7, gsp: [0.6, 1, 1, 1],
     slapSp: 0.06, seenAdd: 10, dSpread: 0.86, fSpread: 0.85, dTop: 0.7, pierce: 0, dFar: 1.3, dSlap: 1, segT: [25, 35, 35, 35], paceK: [1.3, 1.25, 1.3, 1], chaseM: [null, [0, 28, 32], [26, 32, 36], null] };
   window.__seasonTune = T;
   function tv(k) { var a = T[k]; if (M.tune && k in M.tune) return M.tune[k]; return M.id - 1 < a.length ? a[M.id - 1] : a[a.length - 1]; }
@@ -59,7 +59,7 @@
       G.pauseText = ['ТВОЙ ВЫХОД', (G.finalSeg ? 'Тренер доверяет: в концовке у тебя полная смена. ' : 'Доверия мало: в концовке тебе дадут только половину смены. ') + (G.fast ? 'Партнёры ищут тебя пасом.' : '')]; run();
     }, 'МАТЧ 4 · СКАМЕЙКА');
   }
-  function marks() { var g = G; els.cap.textContent = hands(g.so ? 'БУЛЛИТЫ ' + g.so.you + ':' + g.so.riv : g.seg === 3 ? 'ОВЕРТАЙМ' : 'ОТРЕЗОК ' + (g.seg + 1) + ' / 3'); }
+  function marks() { var g = G; els.cap.textContent = (modeOf() === 'hard' ? tr('ПЕРВОЕ ЗВЕНО · ') : modeOf() === 'easy' ? tr('СМЕНА ПОЛЕГЧЕ · ') : '') + hands(g.so ? 'БУЛЛИТЫ ' + g.so.you + ':' + g.so.riv : g.seg === 3 ? 'ОВЕРТАЙМ' : 'ОТРЕЗОК ' + (g.seg + 1) + ' / 3'); }
   function rebuildMatchDom() {
     view = 'play'; if (SIM) { els = { cap: {}, pf: { style: {} }, coach: { hidden: true, innerHTML: '', getAttribute: function () { return null; }, setAttribute: function () {} } }; return; }
     app.innerHTML = hud(M.name) + '<div class="gut"><div class="board"><span>ТЫ<b id="sYou">0</b></span><span class="t" id="sTime">0:35</span><span><b id="sRiv">0</b>' + M.team.toUpperCase() + '</span></div>' +
@@ -236,7 +236,7 @@
   function simSkills(id) { var o = {}, n = Math.round((id - 1) * 2.5), i = 0, guard = 0; while (n > 0 && guard++ < 200) { var k = SKORDER[i++ % SKORDER.length], lv = o[k] || 0; if (lv < 3 && lv + 1 <= n) { o[k] = lv + 1; n -= lv + 1; } else if (i > SKORDER.length * 3) break; } return o; }
   function SK(k) { if (SIM) { if (SIM.skId !== M.id) { SIM.skId = M.id; SIM.sk = simSkills(M.id); } return SIM.sk[k] || 0; } return (S.sk && S.sk[k]) || 0; }
   function skv(k, arr) { return arr[SK(k)]; }
-  function skEarned() { var n = 0; for (var k in (S.done || {})) if (S.done[k]) n += 1 + Math.max(0, (S.stars[k] || 0) - 1); return n + (S.skDec || 0) + (S.skRec || 0); }
+  function skEarned() { var n = 0; for (var k in (S.done || {})) if (S.done[k]) n += 1 + Math.max(0, (S.stars[k] || 0) - 1) + (S.s4 && S.s4[k] ? 1 : 0); return n + (S.skDec || 0) + (S.skRec || 0); }
   function skCost(lv) { return lv + 1; }
   function skSpent() { var n = 0; for (var k in (S.sk || {})) n += S.sk[k] * (S.sk[k] + 1) / 2; return n; }
   function skMigrate() { if (S.skV !== 2) { if (S.sk && skSpentOld()) S.skBack = true; S.sk = {}; S.skV = 2; save(); } }
@@ -270,8 +270,11 @@
   function chNet(c) { if (!c || c.y >= 112 || c.y <= 6 || c.x <= 96 || c.x >= 224) return; var g = G, dl = c.x - 96, dr = 224 - c.x, db = 112 - c.y, dtp = c.y - 6, m = Math.min(dl, dr, db, dtp), side = g.px < 160 ? -1 : 1; if (m === db) { c.y = 112; if (g.py < 108) c.x += side * 2.2; } else if (m === dtp) { c.y = 6; c.x += side * 2.2; } else if (m === dl) { c.x = 96; if (g.py < c.y) c.y -= 1.6; } else { c.x = 224; if (g.py < c.y) c.y -= 1.6; } }
   function playEnd() { var g = G; if (!g) return; if (g.play || g.reb || g.rebShot) g.press = Math.max(0, Math.min(g.press - 0.2, 0.7)); if (g.play) { if (g.play.seg === g.seg) g.defs = g.play.defs; g.play = null; } g.reb = null; g.rebShot = false; }
   function playPlan() { var g = G; if (!playOn()) return; g.playN = (g.playN || 0) + 1; var ps = playSet().filter(function (q) { return q !== 'reb'; }); if (ps.length && g.playN % 4 === 2) { g.playK = !g.playK; g.playNext = ps.length > 1 && !g.playK ? '21' : ps[0]; } }
-  function playAnn() { var g = G, k = g.playNext; if (!k || g.playAnn || !playOn() || SY() <= 600 || g.faceoff || g.zoneNext) return; g.playAnn = true; say(k === '20' ? 'ВЫХОД 2 В 0' : '2 В 1', '#2ce8f5', 1.8, k === '20' ? 'ПРИМИ ШАЙБУ И СМОТРИ НА МЕТКИ' : 'ПРИМИ ШАЙБУ И ЖМИ «ПАС»'); }
-  function playStart() { var g = G, k = g.playNext, ann = g.playAnn; g.playAnn = false; if (!k || !playOn() || (SY() <= 600 && !ann)) return; g.playNext = null;
+  function modeOf() { return !SIM && S.mode && M && S.mode.id === M.id ? S.mode.k : ''; }
+  function modeK() { var k = modeOf(); return k === 'hard' ? T.hardK : k === 'easy' ? T.easyK : 1; }
+  function playLate() { var g = G; return g.seg < 3 && g.segLen - g.t < 10; }
+  function playAnn() { var g = G, k = g.playNext; if (!k || g.playAnn || !playOn() || SY() <= 600 || g.faceoff || g.zoneNext || playLate()) return; g.playAnn = true; say(k === '20' ? 'ВЫХОД 2 В 0' : '2 В 1', '#2ce8f5', 1.8, k === '20' ? 'ПРИМИ ШАЙБУ И СМОТРИ НА МЕТКИ' : 'ПРИМИ ШАЙБУ И ЖМИ «ПАС»'); }
+  function playStart() { var g = G, k = g.playNext, ann = g.playAnn; g.playAnn = false; if (!k || !playOn() || (SY() <= 600 && !ann) || (playLate() && !ann)) return; g.playNext = null;
     g.play = { k: k, defs: g.defs, seg: g.seg }; g.defs = []; g.ch = null; g.mate = { x: Math.max(44, Math.min(276, g.px < 160 ? g.px + 130 : g.px - 130)), y: g.py };
     if (!ann) say(k === '20' ? 'ВЫХОД 2 В 0' : '2 В 1', '#2ce8f5', 1.6, k === '20' ? 'КРАСНЫЙ ЗАКРЫТ, ЗЕЛЁНЫЙ ОТКРЫТ' : 'КНОПКА «ПАС», ПОТОМ ОТКРОЙСЯ'); log(M.id, 'play', { k: k, ann: ann ? 1 : 0 }); playTip(k); }
   // пас партнёру: нажать на него. В 2 в 1 защитник на линии паса перехватывает
@@ -369,7 +372,7 @@
     var g = G, wasFace = g.faceoff; if (g.play && g.play.msg) { why = g.play.msg; g.play.msg = null; } g.kc = g.kc || {}; g.kc[kind] = (g.kc[kind] || 0) + 1; if (kind === 'save' || kind === 'post' || kind === 'block') crowdMood(kind === 'post' ? -0.7 : -0.4); if (kind === 'late') bark('ДЕД', ['Бросай, не тяни!', 'Быстрее решай!']); else if (kind === 'steal' && Math.random() < 0.6) bark('ДЕД', ['Не возись с шайбой!', 'Двигайся! Не стой!']); else if (kind === 'save' && G.puck && G.puck.from >= 400) bark('ДЕД', ['Ближе подойди!', 'Заедь в зону!']); if (g.missRow === 1 && kind !== 'post') bark('ШТАНГА', ['Не спеши. Замри.', 'Дыши. Потом бей.']); if (kind === 'icept' && !wasFace) bark('ШТАНГА', ['Жди пас у своей синей!', 'Не убегай, я отдаю!']); if (g.shadow && g.missRow >= 1 && kind !== 'post') { g.shadow = false; g.shadowMsg = -2; log(M.id, 'shadow_off'); } g.faceoff = false; if (kind === 'icept' && !wasFace) g.icOwn = (g.icOwn || 0) + 1; g.streak = 0; g.missRow++; g.topRow = 0; g.flow = 0; if (kind === 'steal' || kind === 'poke' || kind === 'late' || kind === 'icept') { g.losses++; if (g.seg >= 2) g.lossesEnd = (g.lossesEnd || 0) + 1; } if (kind === 'steal' || kind === 'poke' || kind === 'late' || kind === 'icept') g.safe = true;
     if ((kind === 'steal' || kind === 'poke' || kind === 'late' || kind === 'icept') && g.lesson >= 9 && !g.so && !(kind === 'icept' && wasFace)) g.press = Math.min(0.99, g.press + tv('push') * (M.id <= 3 ? 1 : 1.3)); heatUp(kind === 'badpass' ? 0.05 : soft || kind === 'poke' || kind === 'steal' || kind === 'icept' ? 0.1 : 0.22, kind); if (kind === 'badpass') g.safe = true; log(M.id, 'miss', { kind: kind });
     say(text, soft ? '#fee761' : '#e43b44', 1.7, why); if (soft) SFX.post(); else SFX.bad(); nextPuck(soft ? 1.6 : 1.9);
-    if (M.fight && !g.fightDone && !(S.fs && S.fs[M.id]) && !S.nofight && !SIM && !g.so && g.seg >= 1 && g.seg < 3 && g.segLen - g.t > 8 && (kind === 'save' || kind === 'block' || kind === 'steal' || kind === 'wide')) fightStart(); if (g.so) { g.puck = { s: 'wait' }; g.soPend = { t: 1.2, sc: false }; }
+    if (M.fight && !g.fightDone && !(S.fs && S.fs[M.id]) && !S.nofight && !SIM && !g.so && g.seg >= 1 && g.seg < 3 && g.segLen - g.t > 8 && (M.oid === 7 || kind === 'save' || kind === 'block' || kind === 'steal' || kind === 'wide')) fightStart(); if (g.so) { g.puck = { s: 'wait' }; g.soPend = { t: 1.2, sc: false }; }
   }
   // стержень: два быстрых тапа левым пальцем. При холодной голове не тратится
   var DEEDS = { calm: ['Спокойствие', 'Смирение'], disc: ['Дисциплина', 'Уважение'], grit: ['Упорство', 'Трудолюбие'], brave: ['Смелость'], resp: ['Ответственность', 'Честность'], joy: ['Радость игры', 'Любопытство', 'Верность команде'] };
@@ -404,10 +407,10 @@
   function matchTips() { if (M.id >= 7 && !SIM) { G.know = knowSide(M.id); if (G.know) G.tipQ.push({ a: 'ОН ИЗУЧИЛ ТЕБЯ', b: 'Ты чаще бьёшь ' + (G.know > 0 ? 'вправо' : 'влево') + '. Их вратарь ждёт там. Удиви его.', t: 5 }); } if (M.id >= 3) tipOnce('aim'); if (M.flow) tipOnce('flow'); if (M.oneT) tipOnce('oneT'); if (M.mateHead) tipOnce('mate'); if (G.mg && G.mg.mirror) tipOnce('mirror'); }
   function useWord() {
     var g = G; if (!g || g.pause > 0 || !(g.noise > 0)) return;
-    g.noise = 0; g.shield = skv('word', [4.5, 6.5, 8.5, 11]); g.trig++; if (g.tip && g.tip.a === TIPS.noise[0]) g.tip.t = 0; log(M.id, 'word'); say(String(S.reset && S.reset.w ? S.reset.w : 'Здесь').toUpperCase() + '!', '#2ce8f5', 1.2, 'ШУМ УШЁЛ'); SFX.full(); buzz(15); return true;
+    g.noise = 0; g.shield = skv('word', [4.5, 6.5, 8.5, 11]); g.trig++; if (g.tip && g.tip.a === TIPS.noise[0]) g.tip.t = 0; log(M.id, 'word'); g.hush = 0.7; say(String(S.reset && S.reset.w ? S.reset.w : 'Здесь').toUpperCase() + '!', '#2ce8f5', 1.4, 'ТИШИНА'); SFX.full(); buzz(15); return true;
   }
   var CB = { x: function () { return S.lefty ? 10 - EX : W - 118 + EX; }, y: 396, w: 108, h: 44 };
-  function coreBtnOn() { var g = G; return !!g && !g.fight && g.pause <= 0 && g.core && g.heat >= 0.33 && M.id >= 2 && S.values.length > 0 && !M.blind; }
+  function coreBtnOn() { var g = G; return !!g && !g.fight && g.pause <= 0 && g.core && g.heat >= 0.33 && M.id >= 2 && S.values.length > 0; }
   function useCore() {
     var g = G; if (!g || g.pause > 0 || M.id < 2 || !S.values.length) return;
     if (!g.core) { g.falseTaps++; return say('СТЕРЖЕНЬ ПУСТ', '#8b9bb4', 1.4, 'ЗАРЯДИ ПОСТУПКОМ В ДУХЕ СВОЕГО КАЧЕСТВА'); }
@@ -435,16 +438,21 @@
       else if (g.seg === 3) { log(M.id, 'shootout'); g.so = { n: 0, you: 0, riv: 0 }; g.t = 0; g.defs = []; g.ch = null; g.puck = { s: 'wait' }; marks(); g.pause = 3.4; g.pauseText = ['БУЛЛИТЫ', 'По три попытки. Твой вратарь пропустит первую и возьмёт две следующие. Забей больше одной.']; g.afterPause = soShot; }
       else { g.nextSeg = g.seg + 1; g.pause = 1.0; g.pauseText = ['СКАМЕЙКА', '']; }
       return; }
-    if (!teaching && !g.so && !g.soPend && live) { var inPlay = !!(g.play || g.reb || g.rebShot); g.press += g.rate * (M.id === 1 ? (WH() > H ? 2.6 : 1) : (WH() > H ? T.rateL * (playOn() ? T.playK : 1) : 1) * (T.soft[M.id] || 1) * (0.85 + HK() * g.heat)) * dt; if (inPlay) g.press = Math.min(g.press, 0.96); } if (g.heat >= 0.5) g.hotPress = (g.hotPress || 0) + dt;
+    if (!teaching && !g.so && !g.soPend && live) { var inPlay = !!(g.play || g.reb || g.rebShot); g.press += g.rate * (M.id === 1 ? (WH() > H ? 2.6 : 1) : (WH() > H ? T.rateL * (playOn() ? T.playK : 1) : 1) * (T.soft[M.id] || 1) * modeK() * (0.85 + HK() * g.heat)) * dt; if (inPlay) g.press = Math.min(g.press, 0.96); } if (g.heat >= 0.5) g.hotPress = (g.hotPress || 0) + dt;
     if (g.press >= 1 && !g.so && !g.soPend) { g.press = 0; g.flow = 0; g.topRow = 0; if (M.mateHead) g.mheat = Math.min(1, g.mheat + 0.4); g.riv++; g.rivGoals.push({ at: g.T, cooled: false }); g.firstAfter = null; heatUp(0.3, 'rival_goal'); boxEv(g, 'r'); crowdMood(-1.2); if (Math.random() < 0.5) bark('ДЕД', ['Голову остуди!', 'Забыли! Играем!', 'Фокус, я сказал!', 'Не кисни! Работай!']); else bark('БАТЯ', ['Забудь. Следующая.', 'Бывает. Дальше.', 'Голову вниз не опускай.']); if (g.shadow) { g.shadow = false; log(M.id, 'shadow_off'); } log(M.id, 'rival_goal'); say('СОПЕРНИК ЗАБИЛ', '#e43b44', 1.6, g.hotPress > 2 && HK() > 0 ? 'ГОРЯЧАЯ ГОЛОВА УСКОРИЛА ЕГО ДАВЛЕНИЕ' : 'ГОЛОВА НАГРЕЛАСЬ: ЛИНИЯ ШИРЕ'); g.hotPress = 0; SFX.riv();
       if (g.seg === 3) { PR = null; breathSound(false); g.puck = { s: 'wait' }; g.soPend = { t: 1.4, end: true, lose: true }; return; } }
     if (g.flow > 0) g.flow -= dt; g.recvAge += dt; if (M.mateHead) { g.mheat = Math.max(0, g.mheat - 0.02 * dt); if (g.mheat >= 0.5) g.mateHot += dt; }
     if (g.shield > 0) g.shield -= dt; if (g.noise > 0) g.noise -= dt;
-    if (M.noise && M.noise[Math.min(g.seg, 2)] && !g.so && !g.soPend) { g.nz -= dt; if (g.nz <= 0 && g.noise <= 0 && g.shield <= 0) { tipOnce('noise'); g.noise = 3.5; g.nz = 13 + Math.random() * 5; heatUp(0.08, 'noise'); say('ТРИБУНЫ ГУДЯТ', '#e43b44', 1.5, 'ТАП ЛЕВЫМ ПАЛЬЦЕМ: ТВОЁ СЛОВО'); SFX.riv(); } }
+    if (M.noise && M.noise[Math.min(g.seg, 2)] && !g.so && !g.soPend) { g.nz -= dt; if (g.nz <= 0 && g.noise <= 0 && g.shield <= 0) { tipOnce('noise'); g.noise = 3.5; g.nzT = 0; g.nz = 13 + Math.random() * 5; heatUp(0.08, 'noise'); say('ТРИБУНЫ ГУДЯТ', '#e43b44', 1.5, 'ТАП ЛЕВЫМ ПАЛЬЦЕМ: ТВОЁ СЛОВО'); SFX.riv(); roar(0.8); } }
+    if (g.noise > 0 && !SIM) { g.nzT = (g.nzT || 0) + dt; var nb = Math.floor(g.nzT / 0.45); if (nb !== g.nzB) { g.nzB = nb; beep([[nb % 2 ? 98 : 131, 0.12, 'sawtooth']], 0.05); buzz(nb % 2 ? 18 : 30); if (nb % 3 === 0) roar(0.5); } }
+    if (g.hush > 0) g.hush -= dt;
     if (g.heat >= 0.66 && g.dedSeg !== g.seg && !SIM && !M.noHints && M.id >= 2 && g.pause <= 0) { g.dedSeg = g.seg; g.dedT = 2.2; } if (g.dedT > 0) g.dedT -= dt;
     if (g.heat >= 0.66) { g.hotLong = (g.hotLong || 0) + dt; if (g.hotLong > 5 && (g.hotTips || 0) < 3 && !M.noHints && !SIM && !(g.tip && g.tip.t > 0)) { g.hotTips = (g.hotTips || 0) + 1; g.hotLong = -15; g.tipQ.push({ a: 'ГОЛОВА ГОРИТ', b: 'Поставь палец броска и держи секунду: голова остынет, линия сожмётся.', t: 4 }); } } else if (g.hotLong > 0) g.hotLong = 0;
     if (g.heat >= 0.66 && g.core) { g.hotRun = (g.hotRun || 0) + dt; if (g.hotRun > 8 && !g.nudged) { g.nudged = true; g.nudge = 5; } } else g.hotRun = 0; if (g.nudge > 0) g.nudge -= dt;
     if (g.heat >= 0.66) g.hot += dt;
+    g.an = g.an || { me: {}, mate: {}, ch: {} }; strideOf(g.an.me, g.px, g.py, dt); strideOf(g.an.mate, g.mate.x, g.mate.y, dt); if (g.ch) strideOf(g.an.ch, g.ch.x, g.ch.y, dt); else g.an.ch = {}; g.defs.forEach(function (d) { d.ph = (d.ph || 0) + (d.hold > 0 ? 0 : Math.abs(d.v) * dt / 11); });
+    if (g.swing > 0) g.swing -= dt; if (g.glg && g.glg.t > 0) g.glg.t -= dt;
+    if (!SIM && g.an.me.mv > 0.75 && Math.random() < 0.3) g.parts.push({ x: g.px - 6 + Math.random() * 12, y: g.py + 22, vx: -g.vx * 0.25 + (Math.random() - 0.5) * 40, vy: -40 - Math.random() * 40, l: 0.22, c: '#ffffff' });
     g.hotRun2 = g.heat >= 0.66 ? (g.hotRun2 || 0) + dt : 0; if (g.hotRun2 > 8 && M.id >= 2 && M.id <= 4 && g.hintSeg !== g.seg && g.pause <= 0 && !g.fight && !SIM) { g.hintSeg = g.seg; g.barkCd = 0; bark('ДЕД', [coreBtnOn() ? 'Голова горит! Жми «Характер»!' : 'Голова горит! Замри перед броском!']); if (g.bark) g.bark.t = 3.2; log(M.id, 'hot_hint', { core: coreBtnOn() ? 1 : 0 }); }
     g.rivGoals.forEach(function (r) { if (!r.cooled && g.heat < 0.33 && g.T - r.at <= 10) r.cooled = true; });
     if (g.barkCd > 0) g.barkCd -= dt; if (g.bark && g.bark.t > 0) g.bark.t -= dt;
@@ -505,12 +513,14 @@
     else if (p.s === 'ready') { if (g.lesson >= 9) g.clock -= dt * (g.segLen - g.t < 6 ? skv('cool', [1, 0.85, 0.72, 0.6]) : 1); if (g.clock <= 0) { PR = null; breathSound(false); miss('ПОТЕРЯ', 'ПОЗДНО: ВРЕМЯ НА БРОСОК ВЫШЛО', false, 'late'); } }
     else if (p.s === 'fly') {
       for (var q = 0; q < 4 && p.y > GOAL_Y; q++) { p.y += p.vy * dt / 4; p.x += p.vx * dt / 4; if (p.skip > 0) p.skip -= dt / 4; else if (!p.sure && hitDef(p.x, p.y)) { if (p.pierce > 0) { p.pierce--; p.skip = 0.1; var pv = Math.hypot(p.vx, p.vy) || 1; p.vx *= FLY * 0.85 / pv; p.vy *= FLY * 0.85 / pv; p.top = false; } else return miss('БЛОК', 'ЗАЩИТНИК БЫЛ НА ЛИНИИ БРОСКА', false, 'block'); } }
+      if (!p.sw) { p.sw = 1; if (!p.assist) g.swing = 0.26; }
       g.trail.push([p.x, p.y]); if (g.trail.length > 7) g.trail.shift();
       if (p.x < 8 - EX || p.x > W - 8 + EX) return miss('МИМО', p.wide ? 'ЛИНИЯ БЫЛА ШИРОКОЙ: ЗАМРИ ПЕРЕД БРОСКОМ' : 'ЛИНИЯ СМОТРЕЛА МИМО ВОРОТ', false, 'wide');
       if (p.y <= GOAL_Y) {
         // «девятка» идёт в угол: вратарь берёт её, только если стоит прямо на линии
         if (!p.postT) { p.postT = 1; if ((Math.abs(p.x - NET_L) < 9 || Math.abs(p.x - NET_R) < 9) && !(p.x > NET_L + 2 && p.x < NET_R - 2) && !p.sure && Math.random() < 1 / 6) { p.x = p.x < 160 ? NET_L + 4 : NET_R - 4; p.postIn = true; p.open = true; } }
         var inNet = p.x > NET_L + 2 && p.x < NET_R - 2, seen = !!p.slap && (g.mg.mirror || (p.from > 262 && g.gheat < 0.33 && !(S.role === 'D' && T.dSlap))), saved = !g.empty && !p.sure && !p.open && Math.abs(p.x - (g.gx + GW / 2)) < saveHalf(p.top, p.from, seen) + (WH() > H && p.from >= 400 ? 18 : 0) - (p.one ? 8 : 0) + (seen && g.mg.mirror ? 16 : 0) + (p.big ? 18 : 0);
+        g.glg = { t: 0.45, d: p.x < g.gx + GW / 2 ? -1 : 1, ok: saved && inNet };
         if (inNet && !saved) {
           if (!g.so) g.you++; g.press = Math.max(0, g.press - tv('goalPush')); g.goals++; g.streak++; if (g.streak >= 3 && !g.shadow && M.id >= 2 && !g.so && g.lesson >= 9) { g.shadow = true; g.shadowMsg = 2.4; log(M.id, 'shadow_on'); } if (p.breath) g.breathGoals++; g.gheat = Math.min(1, g.gheat + G.mg.gain); log(M.id, 'goal', { top: !!p.top, breath: !!p.breath });
           g.stop = p.top ? 0.16 : 0.1; g.jump = 0.5; g.net = 0.5; buzz(p.top ? [20, 30, 60] : 30);
@@ -562,7 +572,11 @@
     G.pause = 2.4; G.pauseText = ns === 3 ? ['ОВЕРТАЙМ', 'Ничьих в хоккее нет. Двадцать секунд до первого гола. Давление соперника растёт: потеряешь шайбу, забьют тебе.'] : ['СКАМЕЙКА', ns === 1 ? (M.id === 1 ? 'Дальше соперник тоже атакует. Красная полоса сверху: его давление. Каждая твоя потеря её толкает.' : 'Второй отрезок.') : 'Последний отрезок.' + (M.chase && M.chase[ns] ? (M.id === 2 ? ' Оранжевый защитник' : ' Один из защитников') + ' идёт на тебя: уезжай.' : '')];
     var keepSeg = ns; G.afterPause = function () { setSeg(keepSeg); }; run();
   }
-  function puckAt(x, y) { var pi = img('puck.png'); if (pi) cx.drawImage(pi, Math.round(x - 5), Math.round(y - 3), 10, 6); else { R(OUT, x - 5, y - 3, 10, 6); R('#3a4466', x - 4, y - 2, 8, 3); } }
+  // оживление фигурки без отдельных кадров: ноги шагают (нижняя треть сдвигается), корпус покачивается и наклоняется в поворот
+  function skater(im, x, y, ph, mv, lean) { var sw = im.width || 34, sh = im.height || 36, cut = Math.round(sh * 0.64), dh = Math.round(54 * cut / sh), on = mv > 0.12, step = on ? (Math.floor(ph) % 2 ? 2 : -2) : 0, bob = on && Math.floor(ph * 2) % 2 ? 1 : 0, ln = Math.round(Math.max(-1, Math.min(1, lean || 0)) * 2);
+    x = Math.round(x); y = Math.round(y); cx.drawImage(im, 0, cut, sw, sh - cut, x + step, y + dh, 51, 54 - dh); cx.drawImage(im, 0, 0, sw, cut, x + ln, y + bob, 51, dh); }
+  function strideOf(o, x, y, dt) { if (o.lx != null) { var d = Math.hypot(x - o.lx, y - o.ly); o.ph = (o.ph || 0) + d / 11; o.mv = Math.min(1, d / Math.max(0.001, dt) / 60); o.ln = (x - o.lx) / Math.max(0.001, dt) / 140; } o.lx = x; o.ly = y; }
+  function puckAt(x, y) { var pi = img('puck.png'); if (pi) cx.drawImage(pi, Math.round(x - 5), Math.round(y - 3), 10, 6); else { R(OUT, x - 5, y - 3, 10, 6); R('#3a4466', x - 4, y - 2, 8, 3); } if (G && G.puck && G.puck.s === 'fly') R('#c0cbdc', x - 4 + (Math.floor(G.T * 24) % 4) * 2, y - 2, 2, 1); }
   function R(c, x, y, w, h) { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), w, h); }
   // трибуны за воротами: видны, когда герой у ворот; площадку не уменьшают
   var CROWD = null;
@@ -570,13 +584,13 @@
     if (!CROWD) { CROWD = []; var sd = 5; for (var r = 0; r < 5; r++) for (var x = -30; x < 350; x += 9) { sd = (sd * 16807) % 2147483647; CROWD.push([x + (r % 2) * 4, -58 + r * 12, ['#3a4466', '#5a6988', '#9e2835', '#2c7f8a', '#b86f50', '#e43b44', '#feae34', '#c0cbdc'][sd % 8], sd % 7]); } }
     R('#0e0c18', -EX, -62, W + 2 * EX, 70);
     // настроение трибун: g.cw > 0 радуются, g.cw < 0 притихли. На чужой арене всё наоборот
-    var mood = g.cw || 0, joy = mood > 0 ? Math.min(1, mood) : 0, low = mood < 0 ? Math.min(1, -mood) : 0, tense = !joy && !low && g.press > 0.7 && g.puck.s !== 'in', wave = g.wave > 0 ? (1.6 - g.wave) / 1.6 * 420 - 40 : -999;
-    CROWD.forEach(function (q) { var inW = Math.abs(q[0] - wave) < 26, up = joy && (q[3] % 4 !== 0) || inW || (g.fight && q[3] % 2) || (g.jump > 0 && q[3] % 2);
-      var bob = up ? 3 + (Math.floor(g.T * 9 + q[3]) % 2) * 2 : low ? -2 : tense ? Math.floor(g.T * 7 + q[3]) % 2 : (Math.floor(g.T * 2 + q[3]) % 3 === 0 ? 1 : 0) + (g.noise > 0 && q[3] % 3 === 0 ? 2 : 0);
-      R(q[2], q[0], q[1] + 4 - bob, 8, 9); R('#e8b796', q[0] + 2, q[1] - bob, 4, 4);
-      if (up) { R(q[2], q[0] - 1, q[1] - 4 - bob, 2, 5); R(q[2], q[0] + 7, q[1] - 4 - bob, 2, 5); if (joy && q[3] === 1) R(Math.floor(g.T * 8) % 2 ? '#fee761' : '#ffffff', q[0] - 2, q[1] - 9 - bob, 12, 4); }
+    var mood = g.cw || 0, joy = mood > 0 ? Math.min(1, mood) : 0, low = mood < 0 ? Math.min(1, -mood) : 0, nzOn = g.noise > 0, hushOn = !nzOn && g.shield > 0 && !!M.noise, tense = !joy && !low && g.press > 0.7 && g.puck.s !== 'in', wave = g.wave > 0 ? (1.6 - g.wave) / 1.6 * 420 - 40 : -999;
+    CROWD.forEach(function (q) { var inW = Math.abs(q[0] - wave) < 26, up = nzOn || joy && (q[3] % 4 !== 0) || inW || (g.fight && q[3] % 2) || (g.jump > 0 && q[3] % 2), qc = nzOn && q[3] % 3 !== 0 ? '#e43b44' : hushOn ? '#5a6988' : q[2];
+      var bob = nzOn ? 3 + (Math.floor((g.nzT || 0) / 0.225 + q[3] % 2) % 2) * 4 : hushOn ? -2 : up ? 3 + (Math.floor(g.T * 9 + q[3]) % 2) * 2 : low ? -2 : tense ? Math.floor(g.T * 7 + q[3]) % 2 : (Math.floor(g.T * 2 + q[3]) % 3 === 0 ? 1 : 0) + (g.noise > 0 && q[3] % 3 === 0 ? 2 : 0);
+      R(qc, q[0], q[1] + 4 - bob, 8, 9); R('#e8b796', q[0] + 2, q[1] - bob, 4, 4);
+      if (up) { R(qc, q[0] - 1, q[1] - 4 - bob, 2, 5); R(qc, q[0] + 7, q[1] - 4 - bob, 2, 5); if (joy && q[3] === 1) R(Math.floor(g.T * 8) % 2 ? '#fee761' : '#ffffff', q[0] - 2, q[1] - 9 - bob, 12, 4); }
       else if (low && q[3] % 3 === 0) R(q[2], q[0] + 1, q[1] - 1, 6, 3); });
-    cx.fillStyle = 'rgba(14,12,24,' + (low ? 0.5 : joy ? 0.05 : 0.28) + ')'; cx.fillRect(-EX, -62, W + 2 * EX, 64);
+    cx.fillStyle = 'rgba(14,12,24,' + (hushOn ? 0.6 : nzOn ? 0 : low ? 0.5 : joy ? 0.05 : 0.28) + ')'; cx.fillRect(-EX, -62, W + 2 * EX, 64);
     if (joy && Math.floor(g.T * 10) % 3 === 0) { cx.fillStyle = 'rgba(255,255,255,.9)'; for (var fz = 0; fz < 3; fz++) cx.fillRect(Math.floor(Math.random() * (W + 2 * EX)) - EX, -58 + Math.floor(Math.random() * 54), 3, 3); }
     R('#c0cbdc', -EX, 0, W + 2 * EX, 2); R('#ffffff', -EX, 2, W + 2 * EX, 6); R('#fee761', -EX, 6, W + 2 * EX, 2);
   }
@@ -746,7 +760,7 @@
       if (g.ghost && g.playSeg === 2) { var fx = g.gx + g.gdir * (g.gspeed || 0) * (dy / FLY); if (fx < NET_L) fx = NET_L + (NET_L - fx); if (fx > NET_R - GW) fx = (NET_R - GW) - (fx - (NET_R - GW)); cx.strokeStyle = 'rgba(44,232,245,.9)'; cx.lineWidth = 2; cx.strokeRect(Math.round(fx), 66, GW, 30); cx.fillStyle = '#0b7c8a'; cx.fillText('БУДЕТ ТУТ', Math.round(fx) + GW / 2, 122); }
     }
     var gh = g.gheat, gj = gh > 0.3 ? Math.round((Math.random() - 0.5) * gh * 5) : 0, gxx = g.gx + gj;
-    var gout = p.s === 'ready' ? Math.round(outK(s[1]) * 10) : 0; cx.save(); cx.translate(0, g.empty ? -600 : gout);
+    var gout = p.s === 'ready' ? Math.round(outK(s[1]) * 10) : 0; var glx = 0, gly = 0; if (g.glg && g.glg.t > 0) { var glk = Math.sin(Math.min(1, (0.45 - g.glg.t) / 0.16) * Math.PI / 2) * (g.glg.t < 0.12 ? g.glg.t / 0.12 : 1); glx = Math.round(g.glg.d * 9 * glk); gly = g.glg.ok ? 0 : Math.round(4 * glk); } cx.save(); cx.translate(glx, (g.empty ? -600 : gout) + gly);
     var gi = img(gh >= 0.66 ? 'goalie_hot.png' : gh >= 0.33 ? 'goalie_warm.png' : 'goalie_cool.png');
     if (gi) { cx.drawImage(gi, Math.round(gxx - 9), 51, 62, 52);
     R(OUT, g.gx + 5, 106, GW - 10, 6); R(gh >= 0.66 ? '#e43b44' : gh >= 0.33 ? '#feae34' : '#63c74d', g.gx + 6, 107, Math.max(2, (GW - 12) * Math.max(0.08, gh)), 4);
@@ -762,11 +776,11 @@
     R(OUT, g.gx + 5, 106, GW - 10, 6); R(gh >= 0.66 ? '#e43b44' : gh >= 0.33 ? '#feae34' : '#63c74d', g.gx + 6, 107, Math.max(2, (GW - 12) * Math.max(0.08, gh)), 4);
     }
     cx.restore();
-    g.defs.forEach(function (d) { cx.drawImage(img('defender.png') || spr.def, Math.round(d.x), d.y - 12, 51, 54); });
-    if (g.ch) { cx.drawImage(img(M.id === 2 || g.shadow ? 'chaser.png' : 'defender.png') || spr.ch, Math.round(g.ch.x - 25), Math.round(g.ch.y - 27), 51, 54); if (g.shadow) { R(OUT, g.ch.x - 4, g.ch.y - 44, 9, 15); R('#e43b44', g.ch.x - 2, g.ch.y - 42, 5, 8); R('#e43b44', g.ch.x - 2, g.ch.y - 32, 5, 3); } }
+    g.defs.forEach(function (d) { skater(img('defender.png') || spr.def, d.x, d.y - 12, d.ph || 0, d.hold > 0 ? 0 : 1, d.v > 0 ? 0.6 : -0.6); });
+    if (g.ch) { skater(img(M.id === 2 || g.shadow ? 'chaser.png' : 'defender.png') || spr.ch, g.ch.x - 25, g.ch.y - 27, (g.an && g.an.ch.ph) || 0, (g.an && g.an.ch.mv) || 0, (g.an && g.an.ch.ln) || 0); if (g.shadow) { R(OUT, g.ch.x - 4, g.ch.y - 44, 9, 15); R('#e43b44', g.ch.x - 2, g.ch.y - 42, 5, 8); R('#e43b44', g.ch.x - 2, g.ch.y - 32, 5, 3); } }
     if (p.s === 'fly') { g.trail.forEach(function (q, k) { R(p.top ? '#2ce8f5' : '#8b9bb4', q[0] - 2, q[1], 4, 4 + k); }); puckAt(p.x, p.y); }
     g.parts.forEach(function (q) { R(q.c, q.x, q.y, 3, 3); });
-    if (!g.so) { cx.globalAlpha = 0.8; cx.drawImage(img('mate.png') || spr.me, Math.round(g.mate.x - 25), Math.round(g.mate.y - 27), 51, 54); cx.globalAlpha = 1; if (M.id <= 12 && !(g.play && g.puck.s === 'ready')) { cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; var mtn = tr('ШТАНГА'), mtw = cx.measureText(mtn).width + 8; cx.globalAlpha = 0.85; R(OUT, g.mate.x - mtw / 2, g.mate.y + 28, mtw, 12); cx.globalAlpha = 1; cx.fillStyle = '#2ce8f5'; cx.fillText(mtn, g.mate.x, g.mate.y + 30); cx.textAlign = 'left'; }
+    if (!g.so) { cx.globalAlpha = 0.8; skater(img('mate.png') || spr.me, g.mate.x - 25, g.mate.y - 27, (g.an && g.an.mate.ph) || 0, (g.an && g.an.mate.mv) || 0, (g.an && g.an.mate.ln) || 0); cx.globalAlpha = 1; if (M.id <= 12 && !(g.play && g.puck.s === 'ready')) { cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; var mtn = tr('ШТАНГА'), mtw = cx.measureText(mtn).width + 8; cx.globalAlpha = 0.85; R(OUT, g.mate.x - mtw / 2, g.mate.y + 28, mtw, 12); cx.globalAlpha = 1; cx.fillStyle = '#2ce8f5'; cx.fillText(mtn, g.mate.x, g.mate.y + 30); cx.textAlign = 'left'; }
       if (M.mateHead) { R(OUT, g.mate.x - 18, g.mate.y - 38, 36, 6); R(g.mheat >= 0.66 ? '#e43b44' : g.mheat >= 0.33 ? '#feae34' : '#63c74d', g.mate.x - 17, g.mate.y - 37, Math.max(2, 34 * Math.max(0.08, g.mheat)), 4); } }
     if (p.s === 'in' && (g.faceoff || (p.go && M.id > 3 && WH() > H)) && !g.so && p.t >= 0.45) { var pb = passBlocked(); cx.setLineDash([5, 5]); cx.strokeStyle = pb ? 'rgba(228,59,68,.9)' : 'rgba(99,199,77,.9)'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(g.mate.x + 20, g.mate.y + 20); cx.lineTo(s[0], s[1]); cx.stroke(); cx.setLineDash([]); }
     if (p.s === 'in' && p.t < 0.45 && !g.so) { var pk = Math.max(0, Math.min(1, 1 - p.t / 0.45)), mx = g.mate.x + 20, my = g.mate.y + 20, qx = mx + (s[0] - mx) * pk, qy = my + (s[1] - my) * pk;
@@ -780,7 +794,9 @@
     if (cs > 1) { var fy = g.py + 27 - jy - cj, bob = Math.round(Math.sin(ca * 14) * 3); cx.save(); cx.translate(Math.round(g.px), Math.round(fy)); cx.rotate(crot); cx.scale(cs, cs);
       cx.fillStyle = OUT; cx.fillRect(13, -66 + bob, 5, 30); cx.fillStyle = '#b86f50'; cx.fillRect(14, -65 + bob, 3, 28); cx.fillStyle = OUT; cx.fillRect(13, -70 + bob, 13, 6); cx.fillStyle = '#feae34'; cx.fillRect(14, -69 + bob, 11, 4);
       cx.drawImage(img(S.role === 'D' ? 'hero_d.png' : 'hero_f.png') || spr.me, -25, -54, 51, 54); cx.restore(); }
-    else cx.drawImage(img(S.role === 'D' ? 'hero_d.png' : 'hero_f.png') || spr.me, Math.round(g.px - 25), Math.round(g.py - 27 - jy - cj), 51, 54);
+    else { var him = img(S.role === 'D' ? 'hero_d.png' : 'hero_f.png') || spr.me, ha = g.an ? g.an.me : {};
+      if (g.swing > 0) { var swk = 1 - g.swing / 0.26, swa = swk < 0.35 ? -0.28 * (swk / 0.35) : -0.28 + 0.5 * ((swk - 0.35) / 0.65); cx.save(); cx.translate(Math.round(g.px), Math.round(g.py + 20 - jy - cj)); cx.rotate(swa); cx.drawImage(him, -25, -47 - Math.round(4 * Math.sin(swk * Math.PI)), 51, 54); cx.restore(); }
+      else skater(him, g.px - 25, g.py - 27 - jy - cj, ha.ph || 0, ha.mv || 0, ha.ln || 0); }
     if (!M.blind && !g.so) { var hh = g.heat, hc = hh >= 0.66 ? '#e43b44' : hh >= 0.33 ? '#feae34' : '#63c74d', hx0 = g.px - 22, hy0 = g.py - 50 - jy, pulse = hh >= 0.66 && Math.floor(g.T * 6) % 2;
       R(OUT, hx0 - 2, hy0 - 2, 48, 10); R('#262b44', hx0, hy0, 44, 6); R(pulse ? '#ffffff' : hc, hx0, hy0, Math.max(3, Math.round(44 * hh)), 6); R(OUT, hx0 + 14, hy0, 1, 6); R(OUT, hx0 + 29, hy0, 1, 6);
       if (hh >= 0.66) { var fl = Math.floor(g.T * 8) % 3; R('#feae34', g.px - 6, g.py - 34 - jy - fl, 4, 6 + fl); R('#e43b44', g.px - 1, g.py - 37 - jy - (2 - fl), 5, 9); R('#fee761', g.px + 5, g.py - 33 - jy - fl, 3, 5 + fl); }
@@ -805,10 +821,12 @@
     if (M.id >= 2 && S.values.length && !g.core && g.pause <= 0 && !M.noHints) { var hv = S.values[Math.floor(g.T / 3.5) % S.values.length]; cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; var hy = g.strip ? 372 : 444; R('rgba(24,20,37,.82)', 8 - EX, hy, W - 16 + 2 * EX, 18); cx.fillStyle = '#2ce8f5'; cx.fillText('ЗАРЯД: ' + shortOf(hv), W / 2, hy + 5, W - 24); }
     if (g.flow > 0) { cx.strokeStyle = 'rgba(44,232,245,' + (0.6 + 0.3 * Math.sin(g.T * 10)).toFixed(2) + ')'; cx.lineWidth = 6; cx.strokeRect(3 - EX, 3, W - 6 + 2 * EX, H - 6); }
     if (g.heat >= 0.66 && !M.blind && g.pause <= 0) { cx.strokeStyle = 'rgba(228,59,68,' + (0.45 + 0.3 * Math.sin(g.T * 7)).toFixed(2) + ')'; cx.lineWidth = 8; cx.strokeRect(4 - EX, 4, W - 8 + 2 * EX, H - 8); }
-    if (g.noise > 0) { var na = 0.1 + 0.07 * Math.sin(g.T * 14); cx.fillStyle = 'rgba(228,59,68,' + na.toFixed(2) + ')'; cx.fillRect(-EX, 0, W + 2 * EX, 26); cx.fillRect(-EX, 0, 12, H); cx.fillRect(W + EX - 12, 0, 12, H); }
+    if (g.noise > 0) { var na = 0.16 + 0.12 * Math.sin(g.T * 14); for (var nq = 0; nq < 5; nq++) { cx.fillStyle = 'rgba(228,59,68,' + (na * (1 - nq / 5)).toFixed(2) + ')'; cx.fillRect(-EX, nq * 16, W + 2 * EX, 16); } cx.fillStyle = 'rgba(228,59,68,' + na.toFixed(2) + ')'; cx.fillRect(-EX, 0, 12, H); cx.fillRect(W + EX - 12, 0, 12, H);
+      var nph = ((g.nzT || 0) % 0.9) / 0.9, nsy = nph < 0.5 ? 0 : 1, nk = (nph % 0.5) / 0.5, nyy = 96 + nk * 70; cx.font = '20px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.globalAlpha = Math.max(0, 1 - nk) * 0.85; cx.fillStyle = OUT; cx.fillText(tr(nsy ? 'ЛОЙ!' : 'МА-'), W / 2 + (nsy ? 46 : -46) + 2, nyy + 2); cx.fillStyle = '#e43b44'; cx.fillText(tr(nsy ? 'ЛОЙ!' : 'МА-'), W / 2 + (nsy ? 46 : -46), nyy); cx.globalAlpha = 1; cx.textAlign = 'left'; }
+    if (g.hush > 0) { var hk = 1 - g.hush / 0.7; cx.strokeStyle = 'rgba(44,232,245,' + (1 - hk).toFixed(2) + ')'; cx.lineWidth = 5; cx.beginPath(); cx.arc(g.px, g.py - (g.cam || 0), 20 + hk * 300, 0, 6.3); cx.stroke(); }
     if (g.nudge > 0 && g.core && g.pause <= 0) { cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; var ndt = tr('ГОЛОВА ГОРИТ: ТАП-ТАП'), ndw = cx.measureText(ndt).width + 14; R(OUT, W / 2 - ndw / 2 - 2, 70, ndw + 4, 20); R(Math.floor(g.T * 4) % 2 ? '#2ce8f5' : '#ffffff', W / 2 - ndw / 2, 72, ndw, 16); cx.fillStyle = '#181425'; cx.fillText(ndt, W / 2, 76); }
     if (g.wipe > 0) { cx.fillStyle = 'rgba(223,233,245,' + Math.min(1, g.wipe / 0.3).toFixed(2) + ')'; cx.fillRect(-EX, 0, W + 2 * EX, H); }
-    if (M.id >= 2 && S.values.length > 0 && !M.blind && !g.fight && !g.so) { var cbx = CB.x(), cbOn = coreBtnOn(), cbp = Math.floor(g.T * 4) % 2; if (cbOn) tipOnce('coreBtn'); cx.globalAlpha = cbOn ? 1 : 0.6; R(OUT, cbx - 3, CB.y - 3, CB.w + 6, CB.h + 6); R(cbOn ? (cbp ? '#2ce8f5' : '#ffffff') : g.core ? '#1b6f7a' : '#3a4466', cbx, CB.y, CB.w, CB.h); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.fillStyle = cbOn ? OUT : g.core ? '#dfe9f5' : '#8b9bb4'; cx.fillText(tr('ХАРАКТЕР'), cbx + CB.w / 2, CB.y + 10); cx.fillText(tr(cbOn ? 'ЖМИ' : g.core ? 'ГОТОВ' : 'НЕ ГОТОВ'), cbx + CB.w / 2, CB.y + 26); cx.globalAlpha = 1; cx.textAlign = 'left'; }
+    if (M.id >= 2 && S.values.length > 0 && !g.fight && !g.so) { var cbx = CB.x(), cbOn = coreBtnOn() && !M.blind, cbp = Math.floor(g.T * 4) % 2; if (cbOn) tipOnce('coreBtn'); cx.globalAlpha = cbOn ? 1 : 0.6; R(OUT, cbx - 3, CB.y - 3, CB.w + 6, CB.h + 6); R(cbOn ? (cbp ? '#2ce8f5' : '#ffffff') : g.core ? '#1b6f7a' : '#3a4466', cbx, CB.y, CB.w, CB.h); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.fillStyle = cbOn ? OUT : g.core ? '#dfe9f5' : '#8b9bb4'; cx.fillText(tr('ХАРАКТЕР'), cbx + CB.w / 2, CB.y + 10); cx.fillText(tr(cbOn ? 'ЖМИ' : g.core ? 'ГОТОВ' : 'НЕ ГОТОВ'), cbx + CB.w / 2, CB.y + 26); cx.globalAlpha = 1; cx.textAlign = 'left'; }
     if (passOn()) { var pbx = PB.x(), pbp = Math.floor(g.T * 5) % 2; R(OUT, pbx - 3, PB.y - 3, PB.w + 6, PB.h + 6); R(pbp ? '#2ce8f5' : '#9ff4fa', pbx, PB.y, PB.w, PB.h); R('#ffffff', pbx, PB.y, PB.w, 4); cx.font = '14px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.fillStyle = OUT; cx.fillText(tr('ПАС'), pbx + PB.w / 2, PB.y + 18); cx.textAlign = 'left'; }
     barkDraw(g);
     if (g.dedT > 0 && !g.fight && !(g.bark && g.bark.t > 0 && g.bark.who === 'ДЕД')) { var dw = String(S.reset && S.reset.w ? S.reset.w : 'Здесь').toUpperCase(), dtx = tr('ДЕД') + ': «' + dw + '!»'; cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; var dww = cx.measureText(dtx).width + 16; R(OUT, W / 2 - dww / 2 - 2, 60, dww + 4, 22); R('#fee761', W / 2 - dww / 2, 62, dww, 18); cx.fillStyle = OUT; cx.fillText(dtx, W / 2, 68); cx.textAlign = 'left'; }
@@ -842,10 +860,12 @@
       cooledAll: g.rivGoals.every(function (x) { return x.cooled; }), rivGoals: g.rivGoals.length };
     var s1 = r.cooledAll, s2 = r.shots > 0 && r.narrow / r.shots >= 0.5, s3 = !!m.s3(r), n = (s1 ? 1 : 0) + (s2 ? 1 : 0) + (s3 ? 1 : 0);
     if (SIM) { SIM.result = { you: r.you, riv: r.riv, stars: n, hot: r.hot, shots: r.shots, narrow: r.narrow, goals: r.goals, how: g.endHow }; G = null; return; }
+    var mk0 = modeOf(); if (mk0 === 'easy') n = Math.min(n, 2); if (mk0 === 'hard' && r.you > r.riv) { S.s4 = S.s4 || {}; S.s4[m.id] = 1; } S.modeWas = mk0; if (mk0) S.mode = null;
     S.st3 = S.st3 || {}; var o3 = S.st3[m.id] || [0, 0, 0]; S.st3[m.id] = [o3[0] || (s1 ? 1 : 0), o3[1] || (s2 ? 1 : 0), o3[2] || (s3 ? 1 : 0)];
     var se = null, serOpen = false;
     if (m.series) { S.ser = S.ser || {}; se = S.ser[m.id] || { w: (m.seriesStart || [0, 0])[0], l: (m.seriesStart || [0, 0])[1], g: 0 }; se.g = (se.g || 0) + 1; if (r.you > r.riv) se.w++; else se.l++; se.over = se.w >= m.series || se.l >= m.series; S.ser[m.id] = se; serOpen = !se.over; log(m.id, 'series', { w: se.w, l: se.l, over: se.over }); }
-    var first = !S.done[m.id] && !serOpen; if (!serOpen) S.done[m.id] = true; S.stars[m.id] = Math.max(S.stars[m.id] || 0, n); S.core = g.core; if (first) { S.res = S.res || {}; S.res[m.id] = (se ? se.w >= m.series : r.you > r.riv) ? 1 : 0; if (g.hN) { S.hab = S.hab || {}; S.hab[m.id] = [+(g.hSide / g.hN).toFixed(2), +(g.hB / g.hN).toFixed(2), Math.round(g.hY / g.hN)]; } } if (m.record) S.rec = Math.max(S.rec || 0, r.tops); if (first && m.id >= 4) worldAfter(m, r, n, g); S.lp = { id: m.id, win: (se ? se.w >= m.series : r.you > r.riv) ? 1 : 0 }; skAfter(g, r); invWear(); invGive(); save(); log(m.id, 'end', { leftSec: Math.round(g.leftSec), falseTaps: g.falseTaps, you: r.you, riv: r.riv, stars: n, narrowShare: r.shots ? +(r.narrow / r.shots).toFixed(2) : 0, hotSec: r.hot });
+    var first = !S.done[m.id] && !serOpen; if (!serOpen) S.done[m.id] = true; S.stars[m.id] = Math.max(S.stars[m.id] || 0, n); S.core = g.core; if (first) { S.res = S.res || {}; S.res[m.id] = (se ? se.w >= m.series : r.you > r.riv) ? 1 : 0; if (g.hN) { S.hab = S.hab || {}; S.hab[m.id] = [+(g.hSide / g.hN).toFixed(2), +(g.hB / g.hN).toFixed(2), Math.round(g.hY / g.hN)]; } } if (m.record) S.rec = Math.max(S.rec || 0, r.tops); if (first && m.id >= 4) worldAfter(m, r, n, g); S.lp = { id: m.id, win: (se ? se.w >= m.series : r.you > r.riv) ? 1 : 0 }; S.lrow = r.you > r.riv ? 0 : (S.lrow || 0) + 1; S.offer = null; var nxo = next(); if (nxo && !m.pool && !se) { if (r.you - r.riv >= 4 && m.id >= 2) S.offer = { id: nxo, k: 'hard' }; else if (S.lrow >= 2) S.offer = { id: nxo, k: 'easy' }; }
+    skAfter(g, r); invWear(); invGive(); save(); log(m.id, 'end', { leftSec: Math.round(g.leftSec), falseTaps: g.falseTaps, you: r.you, riv: r.riv, stars: n, narrowShare: r.shots ? +(r.narrow / r.shots).toFixed(2) : 0, hotSec: r.hot });
     BEST = g.best || null; BOX = { hl: g.hl || [], ev: g.ev || [], lost: r.you < r.riv }; var newNick = first ? aggAfter(g, r) : ''; save();
     if (S.sound && S.music !== false) sndPlay(r.you > r.riv ? 'music_win' : 'music_loss', false, 0.6);
     G = null; view = 'result';
