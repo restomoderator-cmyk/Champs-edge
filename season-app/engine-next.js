@@ -805,7 +805,7 @@
     if (g.flow > 0) { cx.strokeStyle = 'rgba(44,232,245,' + (0.6 + 0.3 * Math.sin(g.T * 10)).toFixed(2) + ')'; cx.lineWidth = 6; cx.strokeRect(3 - EX, 3, W - 6 + 2 * EX, H - 6); }
     if (g.heat >= 0.66 && !M.blind && g.pause <= 0) { cx.strokeStyle = 'rgba(228,59,68,' + (0.45 + 0.3 * Math.sin(g.T * 7)).toFixed(2) + ')'; cx.lineWidth = 8; cx.strokeRect(4 - EX, 4, W - 8 + 2 * EX, H - 8); }
     if (g.noise > 0) { var na = 0.1 + 0.07 * Math.sin(g.T * 14); cx.fillStyle = 'rgba(228,59,68,' + na.toFixed(2) + ')'; cx.fillRect(-EX, 0, W + 2 * EX, 26); cx.fillRect(-EX, 0, 12, H); cx.fillRect(W + EX - 12, 0, 12, H); }
-    if (g.nudge > 0 && g.core && g.pause <= 0) { cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; R(OUT, 12, 58, 172, 20); R(Math.floor(g.T * 4) % 2 ? '#2ce8f5' : '#ffffff', 14, 60, 168, 16); cx.fillStyle = '#181425'; cx.fillText(tr('ГОЛОВА ГОРИТ: ТАП-ТАП'), 98, 64); }
+    if (g.nudge > 0 && g.core && g.pause <= 0) { cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; var ndt = tr('ГОЛОВА ГОРИТ: ТАП-ТАП'), ndw = cx.measureText(ndt).width + 14; R(OUT, W / 2 - ndw / 2 - 2, 70, ndw + 4, 20); R(Math.floor(g.T * 4) % 2 ? '#2ce8f5' : '#ffffff', W / 2 - ndw / 2, 72, ndw, 16); cx.fillStyle = '#181425'; cx.fillText(ndt, W / 2, 76); }
     if (g.wipe > 0) { cx.fillStyle = 'rgba(223,233,245,' + Math.min(1, g.wipe / 0.3).toFixed(2) + ')'; cx.fillRect(-EX, 0, W + 2 * EX, H); }
     if (M.id >= 2 && S.values.length > 0 && !M.blind && !g.fight && !g.so) { var cbx = CB.x(), cbOn = coreBtnOn(), cbp = Math.floor(g.T * 4) % 2; if (cbOn) tipOnce('coreBtn'); cx.globalAlpha = cbOn ? 1 : 0.6; R(OUT, cbx - 3, CB.y - 3, CB.w + 6, CB.h + 6); R(cbOn ? (cbp ? '#2ce8f5' : '#ffffff') : g.core ? '#1b6f7a' : '#3a4466', cbx, CB.y, CB.w, CB.h); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.fillStyle = cbOn ? OUT : g.core ? '#dfe9f5' : '#8b9bb4'; cx.fillText(tr('ХАРАКТЕР'), cbx + CB.w / 2, CB.y + 10); cx.fillText(tr(cbOn ? 'ЖМИ' : g.core ? 'ГОТОВ' : 'НЕ ГОТОВ'), cbx + CB.w / 2, CB.y + 26); cx.globalAlpha = 1; cx.textAlign = 'left'; }
     if (passOn()) { var pbx = PB.x(), pbp = Math.floor(g.T * 5) % 2; R(OUT, pbx - 3, PB.y - 3, PB.w + 6, PB.h + 6); R(pbp ? '#2ce8f5' : '#9ff4fa', pbx, PB.y, PB.w, PB.h); R('#ffffff', pbx, PB.y, PB.w, 4); cx.font = '14px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.fillStyle = OUT; cx.fillText(tr('ПАС'), pbx + PB.w / 2, PB.y + 18); cx.textAlign = 'left'; }
@@ -863,7 +863,7 @@
   }
   function after(id) {
     pick = {};
-    if (S.last && S.last.id === id && !S.last.seen) { S.last.seen = true; save(); return world(id); }
+    if (S.last && S.last.id === id && !S.last.seen) { S.last.seen = true; save(); if ((S.last.d || []).length) return world(id); }
     if (id === 1 && !S.life[1]) return life(1, home);
     if (id === 3 && !S.fix) return review(0, home);
     if (id === 4 && !S.life[4]) return life(4, home);
@@ -933,13 +933,12 @@
       h += '<section class="panel"><h2 class="h2">' + m.id + ' · ' + m.name + '</h2>' + (t ? row(t[0], 'Остудил голову после каждой пропущенной') + row(t[1], 'Половина бросков с узкой линией') + row(t[2], m.star3) : '<p class="note">Звёзд: ' + n + ' из 3. Какие именно, покажет следующая игра в этом матче.</p>') +
         ds.map(function (d) { return '<p class="line">' + d + '</p>'; }).join('') + '</section>';
     });
-    screen('ЗВЁЗДЫ', any ? h + '<p class="note">Серые звёзды можно взять, переиграв матч. Решения при переигровке остаются прежними.</p>' : h + '<p class="lead">Пока пусто. Сыграй первый матч.</p>', '<button class="btn" type="button" data-act="home">НАЗАД</button>');
+    screen('ШКАФЧИК', any ? h + '<p class="note">Серые звёзды можно взять, переиграв матч. Решения при переигровке остаются прежними.</p>' : h + '<p class="lead">Пока пусто. Сыграй первый матч.</p>', '<button class="btn" type="button" data-act="home">НАЗАД</button>');
   }
   function settings() {
     view = 'settings';
     function tg(k, on, a, b) { return '<button class="opt" type="button" data-act="tgl" data-k="' + k + '"><b>' + (on ? a : b) + '</b></button>'; }
     screen('НАСТРОЙКИ', '<span class="tag">НАСТРОЙКИ</span>' + tg('sound', S.sound, 'ЗВУК: ВКЛЮЧЁН', 'ЗВУК: ВЫКЛЮЧЕН') + tg('music', S.music !== false, 'МУЗЫКА: ВКЛЮЧЕНА', 'МУЗЫКА: ВЫКЛЮЧЕНА') +
-      tg('lang', S.lang !== 'en', 'ЯЗЫК: РУССКИЙ', 'LANGUAGE: ENGLISH (draft, matches 1-7)') +
       tg('fast1', !S.fast1, 'ВХОД: ОБЫЧНЫЙ. Сначала экраны, потом лёд', 'ВХОД ДЛЯ ТЕСТА: сразу на лёд, амплуа после первого отрезка') +
       '<button class="opt" type="button" data-act="celenext"><b>ПРАЗДНОВАНИЕ ГОЛА: ' + CELE.filter(function (q) { return q[0] === celeKind(); })[0][1] + '</b></button>' +
       tg('nofight', !S.nofight, 'СТЫЧКИ: ВКЛЮЧЕНЫ. Шуточная драка, не чаще раза за матч', 'СТЫЧКИ: ВЫКЛЮЧЕНЫ') +

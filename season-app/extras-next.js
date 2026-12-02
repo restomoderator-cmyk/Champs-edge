@@ -127,6 +127,7 @@
   var FIRST = false;
   function home() {
     if (!S.role && !S.done[1] && !FIRST && !navigator.webdriver) { FIRST = true; return runMatch(1); } FIRST = true;
+    if (S.lang === 'en') S.lang = 'ru';
     skMigrate(); invGive(); view = 'home'; var nx = next(), sn = scenesNew(), rid = nx || replayId(), W0 = 320, H0 = 480;
 
     function hs(x, y, w, h, cls, attrs, label, aria) { return '<button class="hs ' + cls + '" type="button" ' + attrs + ' aria-label="' + aria + '" style="left:' + (x / W0 * 100).toFixed(2) + '%;top:' + (y / H0 * 100).toFixed(2) + '%;width:' + (w / W0 * 100).toFixed(2) + '%;height:' + (h / H0 * 100).toFixed(2) + '%"><i></i><span>' + label + '</span></button>'; }
@@ -158,6 +159,8 @@
     if ((k.block || 0) >= 4) return (k.block) + ' бросков попали в защитника. Красная линия прицела значит: шайба не дойдёт.';
     if ((k.save || 0) >= 4) return (k.save) + ' бросков взял вратарь. Красный крест на воротах: там он стоит.';
     if ((k.steal || 0) + (k.icept || 0) >= 4) return 'Шайбу отбирали ' + ((k.steal || 0) + (k.icept || 0)) + ' раз. Не стой рядом с защитником и жди пас у своей синей.';
-    return 'Игра была равной. Решила одна шайба.'; }
+    var d = r.riv - r.you; if (d <= 1) return 'Игра была равной. Решила одна шайба.';
+    if (r.shots < 6) return 'Ты бросил всего ' + r.shots + (r.shots >= 2 && r.shots <= 4 ? ' раза' : ' раз') + '. Пока шайба у тебя без броска, соперник давит. Бросай раньше.';
+    return 'Соперник забил ' + r.riv + '. Его давление росло быстрее, чем ты бросал: следи за красной полосой сверху.'; }
   // новые сцены: кнопка на главном экране, смотреть по желанию
   function scenesNew() { var out = [], nx = next(); for (var k in SCENE.data) { if (k === 'home' || (S.sc && S.sc[k])) continue; var id = +k.charAt(0), ok = k.charAt(1) === 'a' ? (S.done[id] || nx === id) : !!S.done[id]; if (ok && id <= LIMIT) out.push(k); } return out; }
