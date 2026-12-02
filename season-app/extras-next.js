@@ -125,6 +125,24 @@
   /* ---------- раздевалка как меню: всё, что нажимается, подсвечено ---------- */
   function replayId() { var ok = function (id) { var m = MATCHES[id - 1]; return m && S.done[id] && id <= LIMIT && !(m.once && !S.allm); }; if (S.lp && ok(S.lp.id)) return S.lp.id; for (var i = Math.min(LIMIT, MATCHES.length); i >= 1; i--) if (ok(i)) return i; return 0; }
   var FIRST = false;
+  var VMEAN = { 'Трудолюбие': 'доделываю, даже когда не идёт', 'Честность': 'признаю свою ошибку сразу', 'Смелость': 'бросаю, когда на мне защитник', 'Дисциплина': 'делаю одно и то же перед каждым броском', 'Верность команде': 'играю на партнёра, а не на себя', 'Спокойствие': 'остываю сразу после пропущенной', 'Любопытство': 'пробую новое, а не жду', 'Упорство': 'забиваю после двух промахов', 'Ответственность': 'отвечаю за пропущенную следующим броском', 'Уважение': 'не спорю с судьёй и партнёром', 'Радость игры': 'играю, потому что нравится', 'Смирение': 'принимаю решение тренера и работаю дальше' };
+  function lifeTry() {
+    view = 'life'; var r = S.reset || {}, n = pick.tr || 0, st = [r.g || 'Движение', 'ВЫД' + 'ОХ', '«' + (r.w || 'Здесь') + '»'];
+    screen('ПЕРЕЗАГРУЗКА', '<span class="tag">ПОПРОБУЙ СЕЙЧАС</span><h1 class="h1">ТВОЯ ПЕРЕЗАГРУЗКА</h1><p class="lead">Нажми по порядку. Это три секунды.</p>' +
+      st.map(function (x, i) { return '<button class="opt" type="button" data-act="trystep" data-i="' + i + '"' + (i === n ? '' : ' disabled') + ' style="' + (i < n ? 'border-color:#63c74d;opacity:1' : '') + '"><b>' + (i < n ? '✔ ' : (i + 1) + '. ') + esc(x) + '</b></button>'; }).join('') +
+      (n >= 3 ? '<p class="line">Вот и всё. На льду так же: после каждой ошибки.</p>' : ''), n >= 3 ? '<button class="btn" type="button" data-act="trydone">ДАЛЬШЕ ▶</button>' : '');
+  }
+  function lifeDue(id) { if (SIM || (navigator.webdriver && !window.__scenes)) return null; var n = S.note || []; for (var i = 0; i < n.length; i++) if (n[i].id < id && !(S.lf && S.lf[n[i].id]) && Date.now() - (n[i].ts || 0) > 18 * 3600000) return n[i]; return null; }
+  function lifeAsk(n, cb) {
+    view = 'lifeask'; FLOW = cb; pick.la = n.id; var who = n.id === 4 ? 'БАТЯ' : 'ДЕД';
+    screen('ВОПРОС', '<span class="tag">' + who + ' СПРАШИВАЕТ</span><h1 class="h1">ПРОБОВАЛ?</h1><section class="panel panel--hot"><h2 class="h2">' + n.h + '</h2><p>' + n.t + '</p></section>' +
+      [['yes', 'ПРОБОВАЛ'], ['forgot', 'ЗАБЫЛ'], ['none', 'ТРЕНИРОВКИ НЕ БЫЛО']].map(function (o) { return '<button class="opt" type="button" data-act="lifeans" data-v="' + o[0] + '"><b>' + o[1] + '</b></button>'; }).join('') + '<p class="note">Ответ видишь только ты. На игру он не влияет.</p>');
+  }
+  function lifeAns(v) {
+    var id = pick.la, who = id === 4 ? 'БАТЯ' : 'ДЕД'; S.lf = S.lf || {}; S.lf[id] = v; save(); log(id, 'life_ask');
+    var line = v === 'yes' ? [who, id === 4 ? 'Вот и я так делаю. Работает не сразу.' : 'Хорошо. Не рассказывай. Делай дальше.'] : v === 'forgot' ? ['ШТАНГА', 'Я тоже забыл. Я даже забыл, что забыл.'] : [who, 'Значит, на следующей. Блокнот у тебя в шкафчике.'];
+    screen('ВОПРОС', '<span class="tag">' + line[0] + '</span><p class="lead">' + line[1] + '</p>', '<button class="btn" type="button" data-act="lifeansgo">ДАЛЬШЕ ▶</button>');
+  }
   function home() {
     if (!S.role && !S.done[1] && !FIRST && !navigator.webdriver) { FIRST = true; return runMatch(1); } FIRST = true;
     if (S.lang === 'en') S.lang = 'ru';
@@ -151,8 +169,8 @@
     var w = 0; ls.forEach(function (l) { w = Math.max(w, cx.measureText(l).width); }); var bx = x + 50, by = y + 2, bh = 16 + ls.length * 11;
     R(OUT, bx - 2, by - 2, w + 20, bh + 4); R('#ffffff', bx, by, w + 16, bh); R(OUT, bx - 8, by + 10, 8, 8); R('#ffffff', bx - 6, by + 12, 8, 4); cx.fillStyle = '#e43b44'; cx.fillText(tr('ДЕД'), bx + 8, by + 4); cx.fillStyle = OUT; ls.forEach(function (l, i) { cx.fillText(l, bx + 8, by + 15 + i * 11); }); }
   // блокнот: задания «в жизни» складываются сюда, обещаний игра не просит
-  function noteAdd(id) { var m = MATCHES[id - 1], h = m.life ? m.life.h : 'ДЕНЬ, КОГДА МАЛО ИГРАЛ', t = m.life ? m.life.t : 'Перечитай свои три черты в день, когда мало играл. Характер остаётся с тобой и на скамейке.'; S.note = S.note || []; if (!S.note.some(function (n) { return n.id === id; })) { S.note.push({ id: id, h: h, t: t }); S.noteNew = true; } S.life[id] = true; save(); log(id, 'note'); }
-  function notesHtml() { var n = S.note || []; S.noteNew = false; return '<section class="panel panel--hot"><h2 class="h2">БЛОКНОТ: ПОПРОБУЙ НА НАСТОЯЩЕМ ЛЬДУ</h2>' + (n.length ? n.map(function (q) { return '<p><span style="color:#fff">' + q.h + '.</span> ' + q.t + '</p>'; }).join('') : '<p>Пока пусто. Записи появляются после матчей.</p>') + (S.reset ? '<p><span style="color:#fff">ТВОЯ ПЕРЕЗАГРУЗКА.</span> ' + esc(S.reset.g || '') + ', выдох, «' + esc(S.reset.w || '') + '».</p>' : '') + '</section>'; }
+  function noteAdd(id) { var m = MATCHES[id - 1], h = m.life ? m.life.h : 'ДЕНЬ, КОГДА МАЛО ИГРАЛ', t = m.life ? m.life.t : 'Перечитай свои три черты в день, когда мало играл. Характер остаётся с тобой и на скамейке.'; S.note = S.note || []; if (!S.note.some(function (n) { return n.id === id; })) { S.note.push({ id: id, h: h, t: t, ts: Date.now() }); S.noteNew = true; } S.life[id] = true; save(); log(id, 'note'); }
+  function notesHtml() { var n = S.note || []; S.noteNew = false; return '<section class="panel panel--hot"><h2 class="h2">БЛОКНОТ: ПОПРОБУЙ НА НАСТОЯЩЕМ ЛЬДУ</h2>' + (n.length ? n.map(function (q) { return '<p><span style="color:#fff">' + q.h + '.</span> ' + q.t + (S.lf && S.lf[q.id] === 'yes' ? ' <span style="color:#63c74d">✔ Пробовал.</span>' : '') + '</p>' + (S.lf && S.lf[q.id] === 'yes' ? '' : '<button class="btn btn--ghost" type="button" data-act="lifemark" data-m="' + q.id + '" style="min-height:36px;padding:8px;font-size:8px;margin-bottom:8px">ОТМЕТИТЬ: ПРОБОВАЛ</button>'); }).join('') : '<p>Пока пусто. Записи появляются после матчей.</p>') + (S.reset ? '<p><span style="color:#fff">ТВОЯ ПЕРЕЗАГРУЗКА.</span> ' + esc(S.reset.g || '') + ', вы' + 'дох, «' + esc(S.reset.w || '') + '».</p>' : '') + '</section>'; }
   // почему проиграл: одна строка, пока игрок готов слушать
   function lossWhy(g, r) { var k = g.kc || {};
     if (r.hot >= 8) return 'Голова горела ' + r.hot + ' с. Посмотри на полосу ниже: счёт ушёл там, где она красная.';

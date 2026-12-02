@@ -266,7 +266,7 @@
   // матч 2: добивание. Матч 3: плюс выход 2 в 0. С матча 4: плюс стенка 2 в 1
   function playSet() { return M.id < 2 || M.noPlays ? [] : M.id === 2 ? ['reb'] : M.id === 3 ? ['reb', '20'] : ['reb', '20', '21']; }
   function playOn() { return playSet().length > 0 && !!G && G.lesson >= 9 && !G.so && WH() > H; }
-  function playTip(k) { if (SIM) return; S.tips = S.tips || {}; if (S.tips['p' + k]) return; S.tips['p' + k] = 1; save(); G.pause = 6.5; G.pauseText = PLAYTIP[k]; }
+  function playTip(k) { if (SIM) return; S.tips = S.tips || {}; if (S.tips['p' + k]) return; S.tips['p' + k] = 1; save(); G.pause = 6.5; G.pauseText = PLAYTIP[k]; G.pauseHold = true; G.pauseAge = 0; }
   function chNet(c) { if (!c || c.y >= 112 || c.y <= 6 || c.x <= 96 || c.x >= 224) return; var g = G, dl = c.x - 96, dr = 224 - c.x, db = 112 - c.y, dtp = c.y - 6, m = Math.min(dl, dr, db, dtp), side = g.px < 160 ? -1 : 1; if (m === db) { c.y = 112; if (g.py < 108) c.x += side * 2.2; } else if (m === dtp) { c.y = 6; c.x += side * 2.2; } else if (m === dl) { c.x = 96; if (g.py < c.y) c.y -= 1.6; } else { c.x = 224; if (g.py < c.y) c.y -= 1.6; } }
   function playEnd() { var g = G; if (!g) return; if (g.play || g.reb || g.rebShot) g.press = Math.max(0, Math.min(g.press - 0.2, 0.7)); if (g.play) { if (g.play.seg === g.seg) g.defs = g.play.defs; g.play = null; } g.reb = null; g.rebShot = false; }
   function playPlan() { var g = G; if (!playOn()) return; g.playN = (g.playN || 0) + 1; var ps = playSet().filter(function (q) { return q !== 'reb'; }); if (ps.length && g.playN % 4 === 2) { g.playK = !g.playK; g.playNext = ps.length > 1 && !g.playK ? '21' : ps[0]; } }
@@ -400,7 +400,7 @@
     mate: ['ГОЛОВА ПАРТНЁРА', 'Полоска над партнёром. Когда она красная, его пас может не дойти. Твой гол её остужает.'],
     mirror: ['ВРАТАРЬ-ЗЕРКАЛО', 'Он идёт за твоим прицелом, пока ты держишь палец. После выдоха плавно сдвинь прицел и сразу бросай. Резкий рывок пальцем собьёт выдох.'],
     noise: ['ШУМ ТРИБУН', 'Линия дрожит. Короткий тап пальцем, которым ведёшь игрока: твоё слово уберёт шум.'] };
-  function tipOnce(k) { if (!G || M.noHints || SIM) return; S.tips = S.tips || {}; if (S.tips[k]) return; S.tips[k] = 1; save(); G.tipQ.push({ a: TIPS[k][0], b: TIPS[k][1], t: 6 }); }
+  function tipOnce(k) { if (!G || M.noHints || SIM) return; S.tips = S.tips || {}; if (S.tips[k]) return; S.tips[k] = 1; save(); G.tipQ.push({ a: TIPS[k][0], b: TIPS[k][1], t: Math.max(6, TIPS[k][1].split(' ').length * 0.45) }); }
   function matchTips() { if (M.id >= 7 && !SIM) { G.know = knowSide(M.id); if (G.know) G.tipQ.push({ a: 'ОН ИЗУЧИЛ ТЕБЯ', b: 'Ты чаще бьёшь ' + (G.know > 0 ? 'вправо' : 'влево') + '. Их вратарь ждёт там. Удиви его.', t: 5 }); } if (M.id >= 3) tipOnce('aim'); if (M.flow) tipOnce('flow'); if (M.oneT) tipOnce('oneT'); if (M.mateHead) tipOnce('mate'); if (G.mg && G.mg.mirror) tipOnce('mirror'); }
   function useWord() {
     var g = G; if (!g || g.pause > 0 || !(g.noise > 0)) return;
@@ -420,6 +420,7 @@
     var g = G, p = g.puck;
     if (g.grace > 0) g.grace -= dt; if (g.recv > 0) g.recv -= dt; if (g.msgT > 0) g.msgT -= dt; if (g.flash > 0) g.flash -= dt; if (g.jump > 0) g.jump -= dt; if (g.net > 0) g.net -= dt; if (g.shake > 0) g.shake -= dt;
     g.parts.forEach(function (q) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 520 * dt; q.l -= dt; }); g.parts = g.parts.filter(function (q) { return q.l > 0; });
+    if (g.pause > 0 && g.pauseHold && !SIM) { g.pauseAge = (g.pauseAge || 0) + dt; return; }
     if (g.pause > 0) { g.pause -= dt; if (g.pause <= 0) { g.pauseText = null; if (g.done) return finish(); if (g.nextSeg != null) { var ns = g.nextSeg; g.nextSeg = null; return between(ns); } } return; }
     if (g.fight) return fightStep(dt);
     g.T += dt;
@@ -532,7 +533,7 @@
           if (g.so) { g.puck = { s: 'wait' }; g.soPend = { t: 1.3, sc: true }; } else if (g.seg === 3) { g.puck = { s: 'wait' }; g.soPend = { t: 1.3, end: true }; }
         } else { if (inNet) g.gheat = Math.min(1, g.gheat + G.mg.shotGain);
           if (saved && inNet && WH() > H && !g.so && g.lesson >= 9 && M.id > 1) g.zoneNext = true;
-          if (saved && inNet && g.mg.mirror && !S.mirTaught && !SIM && !g.so) { S.mirTaught = true; save(); g.pause = 6; g.pauseText = ['ВРАТАРЬ-ЗЕРКАЛО', 'Он едет за твоим прицелом. Поймай фокус, потом сдвинь прицел в другой угол и сразу отпускай. Круг стал белым: это гол.']; }
+          if (saved && inNet && g.mg.mirror && !S.mirTaught && !SIM && !g.so) { S.mirTaught = true; save(); g.pauseHold = true; g.pauseAge = 0; g.pause = 6; g.pauseText = ['ВРАТАРЬ-ЗЕРКАЛО', 'Он едет за твоим прицелом. Поймай фокус, потом сдвинь прицел в другой угол и сразу отпускай. Круг стал белым: это гол.']; }
           if (saved && inNet && rebStart(p)) { } else if (saved && inNet) miss('СЕЙВ', WH() > H && p.from >= 400 ? 'ИЗДАЛЕКА ВРАТАРЬ ВСЁ ВИДИТ: ЗАЕДЬ ЗА СИНЮЮ' : p.noAimFull ? 'ВЫДОХ БЫЛ, ПРИЦЕЛА НЕТ: ТЯНИ ПАЛЕЦ В УГОЛ' : seen ? (g.mg.mirror ? 'ЗЕРКАЛО ЧИТАЕТ ЩЕЛЧОК: НУЖЕН ПРИЦЕЛ' : 'ХОЛОДНЫЙ ВРАТАРЬ ВИДИТ ЩЕЛЧОК ИЗДАЛЕКА') : !p.top && p.from < 230 ? 'ВБЛИЗИ ВРАТАРЬ ВЫХОДИТ: НУЖЕН ТОЧНЫЙ ВЫДОХ' : p.top ? 'БРОСИЛ ПРЯМО ВО ВРАТАРЯ: ЦЕЛЬСЯ В УГОЛ' : g.gheat < 0.33 ? 'ВРАТАРЬ ХОЛОДНЫЙ: ОН УСПЕЛ' : 'ВРАТАРЬ БЫЛ НА ЛИНИИ', false, 'save');
           else if (Math.abs(p.x - NET_L) < 9 || Math.abs(p.x - NET_R) < 9) miss('ШТАНГА!', p.wide ? 'ЛИНИЯ БЫЛА ШИРОКОЙ' : 'ЧУТЬ ТОЧНЕЕ', true, 'post');
           else miss('МИМО', p.wide ? 'ЛИНИЯ БЫЛА ШИРОКОЙ: ЗАМРИ ПЕРЕД БРОСКОМ' : 'ЛИНИЯ СМОТРЕЛА МИМО ВОРОТ', false, 'wide'); }
@@ -818,7 +819,7 @@
     if (g.msgT > 0 && g.pause <= 0) { cx.font = '14px "Press Start 2P", monospace'; cx.fillStyle = OUT; cx.fillText(g.msg, W / 2 + 2, 152); cx.fillStyle = g.msgC; cx.fillText(g.msg, W / 2, 150);
       if (g.sub) { cx.font = '8px "Press Start 2P", monospace'; var sw = Math.min(W - 8, cx.measureText(g.sub).width + 14); R('#181425', W / 2 - sw / 2, 172, sw, 18); cx.fillStyle = '#ffffff'; cx.fillText(g.sub, W / 2, 177, W - 16); } }
     if (g.pause > 0 && g.pauseText) { cx.fillStyle = 'rgba(24,20,37,.88)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.font = '14px "Press Start 2P", monospace'; cx.fillStyle = '#fee761'; cx.fillText(g.pauseText[0], W / 2, 190);
-      cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; wrap(hands(g.pauseText[1]), W / 2, 224, 280, 15); }
+      cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; wrap(hands(g.pauseText[1]), W / 2, 224, 280, 15); if (g.pauseHold && g.pauseAge > 0.9 && Math.floor(g.T * 2 + g.pauseAge * 2) % 2 === 0) { cx.fillStyle = '#2ce8f5'; cx.fillText(tr('НАЖМИ, ЧТОБЫ ПРОДОЛЖИТЬ'), W / 2, 340); } }
     cx.textAlign = 'left';
     var left = Math.max(0, Math.ceil(g.segLen - g.t)), tm = '0:' + ('0' + left).slice(-2);
     if (els.time.textContent !== tm) els.time.textContent = tm;
@@ -876,6 +877,7 @@
   function bind() {
     function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * (W + 2 * EX) - EX, (e.clientY - r.top) / r.height * H]; }
     cv.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!G) return; var q = pos(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+      if (G.pause > 0 && G.pauseHold) { if (G.pauseAge > 0.9) { G.pauseHold = false; G.pause = 0.12; } return; }
       if (ICE) { iceTap(q); return; }
       if (G.fight && (G.fight.ph !== 'prov' ? (fightTap(q), true) : fightTap(q))) return;
       if (coreBtnOn() && q[0] > CB.x() && q[0] < CB.x() + CB.w && q[1] > CB.y && q[1] < CB.y + CB.h) { useCore(); return; }

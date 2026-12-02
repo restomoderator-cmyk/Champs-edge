@@ -16,7 +16,7 @@ const tap=async()=>{await up(1);await down(1,LX,LY);await up(1);await p.waitForT
 for(;;){ if(++guard>9000){console.log('GUARD');break;}
  const st=await p.evaluate(()=>{const g=window.__mvp.g();if(!g||!document.getElementById('rink'))return null;return {s:g.puck.s,px:g.px,py:g.py,gx:g.gx,pause:g.pause,heat:g.heat,core:g.core,noise:g.noise,clock:g.clock,full:g.wasFull,breath:g.breath,lesson:g.lesson,ch:g.ch?[g.ch.x,g.ch.y]:null,so:!!g.so,vals:(window.__mvp.s().values||[]).length}});
  if(st){ if(process.env.DBG&&guard%20===0)require('fs').appendFileSync('/tmp/bp-dbg.log',JSON.stringify(st)+' '+Object.keys(pts).join()+'\n');if(!box)box=await p.locator('#rink').boundingBox();
-  if(st.pause>0){await allUp();aiming=false;await p.waitForTimeout(80);continue;}
+  if(st.pause>0){await allUp();aiming=false;await down(3,160,200);await up(3);await p.waitForTimeout(80);continue;}
   if(st.noise>0.3&&st.lesson>=9){await tap();stat.word++;continue;}
   if(st.core&&st.heat>=0.5&&st.vals&&st.lesson>=9){await tap();await p.waitForTimeout(70);await tap();stat.core++;await p.waitForTimeout(150);continue;}
   // левый палец: стоим у синей линии, а от активного защитника уезжаем
@@ -41,6 +41,10 @@ for(;;){ if(++guard>9000){console.log('GUARD');break;}
  if(await has('[data-act="pre1done"]')){await click('[data-v="F"]');await click('[data-v="17"]');await click('[data-act="pre1done"]');continue;}
  if(await has('[data-act="valdone"]')){await click('[data-v="Спокойствие"]');await click('[data-v="Упорство"]');await click('[data-v="Радость игры"]');await click('[data-act="valdone"]');continue;}
  if(await has('[data-act="go"]')){await click('[data-act="go"]');continue;}
+ if(await has('[data-act="trydone"]')){await click('[data-act="trydone"]');continue;}
+ if(await has('[data-act="trystep"]:not([disabled])')){await click('[data-act="trystep"]:not([disabled])');continue;}
+ if(await has('[data-act="lifeans"]')){await click('[data-act="lifeans"]');continue;}
+ if(await has('[data-act="lifeansgo"]')){await click('[data-act="lifeansgo"]');continue;}
  if(await has('[data-act="life1go"]')){await click('[data-act="life1go"]');continue;}
  if(await has('[data-act="lifeyes"]')){if(await has('[data-k="gest"]')){await click('[data-k="gest"]');await click('[data-k="word"]');}await click('[data-act="lifeyes"]');continue;}
  if(await has('[data-act="rev"]')){await click('[data-act="rev"][data-i="0"]');continue;}

@@ -108,6 +108,7 @@
         L.push(m.foc ? ['ded', 'Перед броском ты замираешь. Не теряй это.', 'ded=stern you=wow sht=wow', 'hard'] : ['ded', 'Щёлкаешь не глядя. Быстро. Посмотрим, надолго ли тебя хватит.', 'ded=stern you=sad:sweat sht=norm', 'hard']);
         L.push(['ded', 'Ты мне сказал: ' + v + '. Я запомнил. Завтра спрошу.', 'ded=stern you=wow:dots', 'hard']);
         L.push(['sht', 'Он запоминает всё. Даже мои оценки за девятый класс.', 'sht=smirk you=smirk', 'low']);
+        L.push(['ded', 'И ещё. Ошибся на тренировке: движение, выдох, слово. Три секунды. Потом расскажешь.', 'ded=stern you=norm', 'hard']);
         return L; }, lines: [['sht', '...', '']] },
       '2a': { title: 'ПО ДОРОГЕ НА ИГРУ', bg: 'street', cast: { you: [96, 118, 'stand'], anya: [176, 118, 'stand'] }, lines: [
         ['anya', 'Ты молчишь уже четыре светофора.', 'anya=smirk you=sad'],
@@ -146,6 +147,7 @@
         else { L.push(['bat', 'Они орали на тебя весь матч. На меня за три года ни разу. Думай.', 'bat=smirk you=sad::slump sht=norm ded=stern']); L.push(['you', 'Это комплимент?', 'you=wow::sit']); L.push(['bat', 'Это арифметика.', 'bat=smirk you=smirk']); }
         if (m.trig >= 3 || m.tops >= 3) { L.push(['you', 'В третьем периоде они кричали «Малой» по-другому. Слышали?', 'you=wow sht=norm::sit']); L.push(['sht', 'Показалось. Хотя нет. Не показалось.', 'sht=wow you=joy']); }
         L.push(w && m.trig > 0 ? ['ded', '«' + w + '». Хорошее слово. Я его запомнил.', 'ded=stern you=wow:bang', 'hard'] : ['ded', 'Своё слово ты сегодня так и не сказал. Трибуны сказали за тебя.', 'ded=stern you=sad:sweat', 'hard']);
+        L.push(['ded', 'На тренировке скажи его себе десять раз. Каждый раз, когда отвлёкся.', 'ded=stern you=norm', 'hard']);
         return L; }, lines: [['sht', '...', '']] },
       '4a': { title: 'СОСТАВ', bg: 'room', warm: false, cast: { you: [70, 102, 'sit'], bat: [140, 102, 'sit'], ded: [236, 112, 'cross'] }, make: function () {
         var w = S.reset && S.reset.w, L = [];
@@ -162,6 +164,7 @@
         L.push(['you', 'Ты поэтому не злишься, что мало играешь?', 'you=wow']);
         L.push(['bat', 'Злюсь. Просто сижу при этом с пользой.', 'bat=smirk you=smirk']);
         L.push(['sht', 'Он врёт. Он там семечки ест.', 'sht=joy:laugh:sit+up bat=stern:anger', 'low']);
+        L.push(['bat', 'Совет бесплатно. В день, когда мало играл, перечитай свои три черты. Мне помогает.', 'bat=norm you=norm sht=norm::sit']);
         return L; }, lines: [['bat', '...', '']] },
       '4c': { title: 'ЗАБЫТАЯ ПЕРЧАТКА', bg: 'room', warm: false, cast: { you: [150, 112, 'stand'] }, lines: [
         ['you', 'Перчатку забыл. Как всегда.', 'you=norm'],
