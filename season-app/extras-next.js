@@ -14,15 +14,15 @@
     if (q > (g.bestQ || 0)) { g.bestQ = q; g.best = { fr: g.rec.slice(), label: label, top: !!p.top, score: g.you + ':' + g.riv, per: g.seg + 1 }; }
   }
   // прозвище зарабатывается игрой
-  function nick() {
+  function crowdNick() {
     var a = S.ag || {}, n = a.games || 0; if (n < 2) return 'Малой';
     if ((a.fights || 0) >= 2) return 'Драчун'; if ((a.buzz || 0) >= 3) return 'Последняя Секунда'; if ((a.one || 0) >= 3) return 'Связной';
     if (n >= 3 && (a.hot || 0) / n < 3) return 'Ледяной'; if ((a.tops || 0) / n >= 6) return 'Снайпер'; if ((a.hot || 0) / n >= 15) return 'Чайник'; return 'Малой';
   }
   function nickWhy(k) { return { 'Драчун': 'две драки за сезон', 'Последняя Секунда': 'три гола с сиреной', 'Связной': 'три гола в касание', 'Ледяной': 'голова почти не горит', 'Снайпер': 'шесть идеальных бросков за матч', 'Чайник': 'голова кипит по пятнадцать секунд за матч', 'Малой': 'пока так' }[k] || ''; }
   function aggAfter(g, r) {
-    var a = S.ag = S.ag || {}, was = nick(); a.games = (a.games || 0) + 1; a.tops = (a.tops || 0) + r.tops; a.hot = (a.hot || 0) + r.hot; a.goals = (a.goals || 0) + r.you; a.buzz = (a.buzz || 0) + (g.buzz || 0); a.one = (a.one || 0) + (g.oneGoals || 0); if (g.fightDone && g.fightWin != null || g.fought) a.fights = (a.fights || 0) + (g.fought ? 1 : 0);
-    var now = nick(); return now !== was ? now : '';
+    var a = S.ag = S.ag || {}, was = crowdNick(); a.games = (a.games || 0) + 1; a.tops = (a.tops || 0) + r.tops; a.hot = (a.hot || 0) + r.hot; a.goals = (a.goals || 0) + r.you; a.buzz = (a.buzz || 0) + (g.buzz || 0); a.one = (a.one || 0) + (g.oneGoals || 0); if (g.fightDone && g.fightWin != null || g.fought) a.fights = (a.fights || 0) + (g.fought ? 1 : 0);
+    var now = crowdNick(); return now !== was ? now : '';
   }
   // соперник изучил тебя: если ты бьёшь в одну сторону, его вратарь ждёт там
   function knowSide(id) { var h = S.hab || {}, s = 0, n = 0; for (var k in h) if (+k < id) { s += h[k][0]; n++; } return n >= 3 && Math.abs(s / n) >= 0.25 ? (s > 0 ? 1 : -1) : 0; }
@@ -61,7 +61,7 @@
     function row(a, b, me) { return '<span style="color:' + (me ? '#fee761' : '#fff') + '">' + esc(a) + '</span><b style="color:' + (me ? '#fee761' : '#c0cbdc') + '">' + b + '</b>'; }
     screen('ТАБЛИЦА', '<span class="tag">ЮНИОРСКАЯ ЛИГА · СЫГРАНО ' + n + '</span><h1 class="h1">ТАБЛИЦА</h1><section class="panel"><h2 class="h2">КОМАНДЫ · ОЧКИ</h2><div class="stats">' + T2.map(function (q, i) { return row((i + 1) + '. ' + q[0], q[1], q[0] === TEAM); }).join('') + '</div></section>' +
       '<section class="panel"><h2 class="h2">БОМБАРДИРЫ · ГОЛЫ</h2><div class="stats">' + SC.map(function (q, i) { return row((i + 1) + '. ' + q[0], q[1], q[0].indexOf('№ ' + (S.num || '9')) > 0 && q[0].indexOf('«') < 0); }).join('') + '</div></section>' +
-      '<p class="note">В раздевалке тебя зовут: ' + nick() + '. Причина: ' + nickWhy(nick()) + '.</p>', '<button class="btn" type="button" data-act="home">НАЗАД</button>');
+      '<p class="note">В раздевалке ты Малой.' + (crowdNick() !== 'Малой' ? ' Трибуны зовут тебя: ' + crowdNick() + '. Причина: ' + nickWhy(crowdNick()) + '.' : '') + '</p>', '<button class="btn" type="button" data-act="home">НАЗАД</button>');
   }
   /* ---------- смысл на льду: решения поверх площадки, реплики партнёров, блокнот ---------- */
   var ICE = null, _decideScreen = decide;
@@ -131,7 +131,7 @@
     skMigrate(); invGive(); view = 'home'; var nx = next(), sn = scenesNew(), rid = nx || replayId(), W0 = 320, H0 = 480;
 
     function hs(x, y, w, h, cls, attrs, label, aria) { return '<button class="hs ' + cls + '" type="button" ' + attrs + ' aria-label="' + aria + '" style="left:' + (x / W0 * 100).toFixed(2) + '%;top:' + (y / H0 * 100).toFixed(2) + '%;width:' + (w / W0 * 100).toFixed(2) + '%;height:' + (h / H0 * 100).toFixed(2) + '%"><i></i><span>' + label + '</span></button>'; }
-    var h = (S.role ? '<div class="hcard"><b class="hnum">' + esc(S.num) + '</b><div class="hwho"><span class="hnick">' + nick().toUpperCase() + '</span><span class="hrole">' + (S.role === 'D' ? 'ЗАЩИТНИК' : 'НАПАДАЮЩИЙ') + ' · ' + TEAM.toUpperCase() + '</span></div><div class="hpips"><span>ДОВЕРИЕ' + pips(S.trust) + '</span><span>РАЗДЕВАЛКА' + pips(S.room) + '</span><span>РЕПУТАЦИЯ' + pips(S.rep || 0) + '</span></div></div>' : '') +
+    var h = (S.role ? '<div class="hcard"><b class="hnum">' + esc(S.num) + '</b><div class="hwho"><span class="hnick">МАЛОЙ' + (crowdNick() !== 'Малой' ? ' <i style="font-style:normal;color:#8b9bb4">· ТРИБУНЫ: ' + crowdNick().toUpperCase() + '</i>' : '') + '</span><span class="hrole">' + (S.role === 'D' ? 'ЗАЩИТНИК' : 'НАПАДАЮЩИЙ') + ' · ' + TEAM.toUpperCase() + '</span></div><div class="hpips"><span>ДОВЕРИЕ' + pips(S.trust) + '</span><span>РАЗДЕВАЛКА' + pips(S.room) + '</span><span>РЕПУТАЦИЯ' + pips(S.rep || 0) + '</span></div></div>' : '') +
       '<div class="hub"><canvas id="homeroom" width="640" height="960" role="img" aria-label="Раздевалка команды"></canvas>' +
       hs(5, 70, 66, 86, '', 'data-act="table"', 'ТАБЛИЦА', 'Таблица лиги') +
       hs(77, 64, 46, 114, S.noteNew || S.invNew ? 'hs--new' : '', 'data-act="stars"', S.invNew ? 'ШКАФЧИК · ПОДАРОК' : S.noteNew ? 'ШКАФЧИК !' : 'ШКАФЧИК', 'Твой шкафчик: блокнот и звёзды') +

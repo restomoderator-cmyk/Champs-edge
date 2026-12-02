@@ -72,7 +72,7 @@ rep("screen('СЕЗОН', h, '<button class=\"btn btn--ghost\" type=\"button\" d
 rep("  function runMatch(id) {", open(_os.path.dirname(_os.path.abspath(__file__)) + '/extras-next.js', encoding='utf-8').read() + "  function runMatch(id) {")
 rep("    if (a === 'scn') return scnNext();", "    if (a === 'table') return leagueTable();\n    if (a === 'home') return home();\n    if (a === 'scn') return scnNext();")
 rep("'<button class=\"btn btn--ghost\" type=\"button\" data-act=\"stars\">МОИ ЗВЁЗДЫ И РЕШЕНИЯ</button>", "'<button class=\"btn btn--ghost\" type=\"button\" data-act=\"table\">ТАБЛИЦА ЛИГИ</button><button class=\"btn btn--ghost\" type=\"button\" data-act=\"stars\">МОИ ЗВЁЗДЫ И РЕШЕНИЯ</button>")
-rep("'<span>РАЗДЕВАЛКА</span>' + pips(S.room) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) +", "'<span>РАЗДЕВАЛКА</span>' + pips(S.room) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) + '<span>ПРОЗВИЩЕ</span><span style=\"color:#fee761\">' + nick().toUpperCase() + '</span>' +")
+rep("'<span>РАЗДЕВАЛКА</span>' + pips(S.room) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) +", "'<span>РАЗДЕВАЛКА</span>' + pips(S.room) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) + '<span>ПРОЗВИЩЕ</span><span style=\"color:#fee761\">' + crowdNick().toUpperCase() + '</span>' +")
 # Вторая пачка фишек: живая раздевалка на главном экране, празднование, матч «один шанс»
 rep("h = '<span class=\"tag\">ПУТЬ 1 · ТАЛАНТ</span><h1 class=\"h1\">СЕЗОН</h1>';", "h = '<span class=\"tag\">ПУТЬ 1 · ТАЛАНТ</span><h1 class=\"h1\">СЕЗОН</h1><canvas id=\"homeroom\" width=\"640\" height=\"440\" data-act=\"roomtap\" style=\"width:100%;height:auto;border:4px solid var(--slate);cursor:pointer\" role=\"img\" aria-label=\"Раздевалка\"></canvas><p class=\"note\">Нажми на раздевалку: послушай, о чём говорят.</p>';")
 rep("    if (a === 'table') return leagueTable();", "    if (a === 'table') return leagueTable();\n    if (a === 'roomtap') { HOMEQ++; return homeRoom(); }\n    if (a === 'celenext') { var ci = 0; CELE.forEach(function (q, i) { if (q[0] === celeKind()) ci = i; }); S.cele = CELE[(ci + 1) % CELE.length][0]; save(); return settings(); }")
@@ -92,7 +92,7 @@ rep("data-act=\"stars\">МОИ ЗВЁЗДЫ И РЕШЕНИЯ</button>", "data-a
 rep("case 'scene': x = 'сцена ' + r.k; break;", "case 'scene': x = 'сцена ' + r.k; break; case 'note': x = 'задание легло в блокнот'; break;")
 # Главное меню: раздевалка со значком новой сцены, одна строка игрока, одна большая кнопка и три маленькие в ряд
 _a = s.index("    if (S.role) h += '<section class=\"panel\"><div class=\"meters\"><span>ИГРОК</span>"); _b = s.index("    MATCHES.forEach(function (m) {\n      if (m.id > LIMIT) return;")
-s = s[:_a] + """    if (S.role) h += '<p class="hstrip">№' + esc(S.num) + ' · ' + (S.role === 'D' ? 'ЗАЩИТНИК' : 'НАПАДАЮЩИЙ') + ' · <span style="color:#fee761">' + nick().toUpperCase() + '</span></p><div class="hpips"><span>ДОВЕРИЕ' + pips(S.trust) + '</span><span>РАЗДЕВАЛКА' + pips(S.room) + '</span><span>РЕПУТАЦИЯ' + pips(S.rep || 0) + '</span></div>';
+s = s[:_a] + """    if (S.role) h += '<p class="hstrip">№' + esc(S.num) + ' · ' + (S.role === 'D' ? 'ЗАЩИТНИК' : 'НАПАДАЮЩИЙ') + ' · <span style="color:#fee761">' + crowdNick().toUpperCase() + '</span></p><div class="hpips"><span>ДОВЕРИЕ' + pips(S.trust) + '</span><span>РАЗДЕВАЛКА' + pips(S.room) + '</span><span>РЕПУТАЦИЯ' + pips(S.rep || 0) + '</span></div>';
     h += '<h2 class="h2" style="margin-top:6px">ВСЕ МАТЧИ</h2>';
 """ + s[_b:]
 _a = s.index("h = '<span class=\"tag\">ПУТЬ 1 · ТАЛАНТ</span><h1 class=\"h1\">СЕЗОН</h1><canvas id=\"homeroom\""); _b = s.index("    if (S.role) h += '<p class=\"hstrip\">")
@@ -125,6 +125,34 @@ rep("    if (id === 1 && !S.role) return pre1a();\n    if (id === 2 && S.values.
 rep("log(2, 'values', { values: S.values }); return startMatch(2); }", "var vm = pick.vm || 2; log(vm, 'values', { values: S.values }); return runMatch(vm); }")
 rep("<span class=\"tag\">АНКЕТА НОВИЧКА</span><h1 class=\"h1\">В ЧЁМ ТВОЯ СУПЕРСИЛА?</h1>", "<span class=\"tag\">ДЕД СПРАШИВАЕТ</span><h1 class=\"h1\">А ТЫ КТО, КОГДА ШАЙБЫ У ТЕБЯ НЕТ?</h1>")
 rep("S.lp = { id: m.id, win:", "if (m.id === 1 && first) S.mem1 = { w: r.you > r.riv ? 1 : r.you < r.riv ? -1 : 0, tops: r.tops || 0, foc: r.shots > 0 && r.narrow / r.shots >= 0.5 ? 1 : 0 }; S.lp = { id: m.id, win:")
+# Перестройка «матч = неделя»: новый порядок первых двенадцати матчей, ссылки на конкретный матч идут через старый номер (oid)
+import re as _re
+s = _re.sub(r"decide\((\d+), '", lambda m: "decide(NID(" + m.group(1) + "), '", s)
+s = _re.sub(r"'МАТЧ (\d+) · ", lambda m: "'МАТЧ ' + NID(" + m.group(1) + ") + ' · ", s)
+s = _re.sub(r"preSet\((\d+), ", lambda m: "preSet(NID(" + m.group(1) + "), ", s)
+rep("S.pre && S.pre[11] && S.pre[11].focus", "S.pre && S.pre[NID(11)] && S.pre[NID(11)].focus")
+rep("MATCHES[10].star3 = line;", "MATCHES[NID(11) - 1].star3 = line;")
+rep("if (i === 0) g.press = M.id === 3 ? 0.85 : 0;", "if (i === 0) g.press = M.oid === 3 ? 0.85 : 0;")
+rep("if (M.id === 3 && ns === 1) return decide(", "if (M.oid === 3 && ns === 1) return decide(")
+rep("if (M.id === 2 && ns === 1) return decide(", "if (M.oid === 2 && ns === 1) return decide(")
+rep("spr.ch = id === 2 ? mk(", "spr.ch = MATCHES[id - 1].oid === 2 ? mk(")
+rep("img(M.id === 2 || g.shadow ? 'chaser.png'", "img(M.oid === 2 || g.shadow ? 'chaser.png'")
+rep("    if (id === 3 && !S.fix) return review(0, home);", "    if (scnWant(id + 'c')) return playScene(id + 'c', function () { after(id); });\n    if (id === 2 && !S.fix) return review(0, home);")
+rep("ghost: id === 4 && S.fix,", "ghost: id === 3 && S.fix,")
+rep("S.fix = id === 4; S.pre = {};", "S.fix = id === 3; S.pre = {};")
+rep("В матче 4 в первом твоём", "В матче 3 в первом твоём")
+_i = s.rindex("  home();\n"); s = s[:_i] + "  var NIDM = {};\n  (function () { var ORD = [1, 3, 5, 4, 8, 9, 7, 11, 6, 10, 2, 12], old = MATCHES.slice(0, 12); ORD.forEach(function (o, i) { var m = old[o - 1]; m.oid = o; m.id = i + 1; MATCHES[i] = m; NIDM[o] = i + 1; }); })();\n" + s[_i:]
+rep("  function next() {", "  function NID(o) { return (typeof NIDM !== 'undefined' && NIDM[o]) || o; }\n  function next() {")
+# третьи варианты решений по сценарию и память о выборе
+rep("'Раздевалка без изменений: партнёр остался один со своей ошибкой']; } }], go,", "'Раздевалка без изменений: партнёр остался один со своей ошибкой']; } },\n      { label: '«ВРАТАРЬ МОГ ВЗЯТЬ»', dots: [['Раздевалка', 1]], vals: [], apply: function () { S.room = Math.max(0, S.room - 1); return ['Раздевалка −1: вратарь это слышал', 'Легче не стало: ошибка осталась твоей']; } }], go,")
+rep("'Доверие без изменений: тренер этого не заметил']; } }\n    ], function (i, spirit) {", "'Доверие без изменений: тренер этого не заметил']; } },\n      { label: 'СИЖУ И МОЛЧУ', dots: [['Голова', 1]], vals: ['Смирение'], apply: function () { G.heat = Math.min(1, G.heat + 0.2); return ['Ничего не изменилось', 'Голова теплее: обида никуда не делась']; } }\n    ], function (i, spirit) {")
+rep("S.dec = S.dec || {}; S.dec[d.mid + ':' + d.key] = o.label; save();", "S.dec = S.dec || {}; S.dec[d.mid + ':' + d.key] = o.label; S.di = S.di || {}; S.di[d.key] = i; save();")
+rep("if (m.id === 1 && first) S.mem1 = {", "if (first) { S.mr = S.mr || {}; S.mr[m.id] = { w: r.you > r.riv ? 1 : r.you < r.riv ? -1 : 0, tops: r.tops || 0, foc: r.shots > 0 && r.narrow / r.shots >= 0.5 ? 1 : 0, hot: r.hot || 0, cooled: r.cooledAll ? 1 : 0, you: r.you, riv: r.riv, trig: r.trig || 0, flows: r.flows || 0 }; } if (m.id === 1 && first) S.mem1 = {")
+rep("В раздевалке тебя теперь зовут: ' + newNick + '.", "Трибуны теперь зовут тебя: ' + newNick + '.")
+# сброс прогресса: новый ключ хранения и новый документ в облаке
+rep("var KEY = 'ce-season-mvp-2', LOGKEY = 'ce-season-mvp-log-2';", "var KEY = 'ce-season-mvp-3', LOGKEY = 'ce-season-mvp-log-3';")
+s = s.replace("'season/state'", "'season/s3-' + DEV")
+rep("  var CL = null, clReady = false,", "  var DEV = ''; try { DEV = localStorage.getItem('ce-season-dev') || ''; if (!DEV) { DEV = Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); localStorage.setItem('ce-season-dev', DEV); } } catch (e) { DEV = 'x' + Date.now().toString(36); }\n  var CL = null, clReady = false,")
 # Словарь игры: последним шагом, по всем текстам
 import sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import retext; s = retext.apply(s)
 assert chr(8212) not in s
