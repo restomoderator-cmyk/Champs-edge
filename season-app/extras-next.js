@@ -185,7 +185,7 @@
     screen('ИТОГ ПУТИ', '<span class="tag">ПУТЬ 1 · ТАЛАНТ · ИТОГ</span><h1 class="h1">ПУТЬ ПРОЙДЕН</h1><p class="lead">Скауты сказали: забирать рано. Батю позвали во взрослую команду. Дед остался. ' + (nk === 'Малой' ? 'Тебя теперь зовут по фамилии.' : 'Тебя теперь зовут ' + nk + '.') + '</p>' +
       '<section class="panel"><div class="stats"><span>Побед</span><b>' + w + ' из 20</b><span>Звёзд за голову</span><b>' + st + ' из 60</b></div></section>' +
       '<section class="panel"><h2 class="h2">ЧТО ДАЛЬШЕ</h2><p>В телефоне одно слово: «Обмен». Второй путь начнётся в команде, где играет Принц. Он ещё в работе.</p><p class="note">Все сцены сезона можно пересмотреть в шкафчике, в разделе «История».</p></section>',
-      '<button class="btn" type="button" data-act="home">ДАЛЬШЕ ▶</button>');
+      '<button class="btn" type="button" data-act="film" data-i="0">ФИЛЬМ СЕЗОНА ▶</button><button class="btn btn--ghost" type="button" data-act="home">ДАЛЬШЕ ▶</button>');
   }
   // История: пересмотр уже виденных сцен
   function storyHtml() { var by = {}, any = false, k, h = ''; for (k in SCENE.data) { if (k === 'home' || !(S.sc && S.sc[k])) continue; var id = parseInt(k, 10); (by[id] = by[id] || []).push(k); any = true; }

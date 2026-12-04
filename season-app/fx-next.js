@@ -112,7 +112,7 @@
     if (a === 'hornadd') { S.horn = (S.horn || []).concat([+el.getAttribute('data-k')]).slice(0, 4); save(); hornPlay([S.horn[S.horn.length - 1]]); hornScreen(); return true; }
     if (a === 'hornplay') { if (S.horn && S.horn.length) hornPlay(S.horn); return true; }
     if (a === 'hornclr') { S.horn = []; save(); hornScreen(); return true; }
-    if (a === 'paper') { paperScreen(el.getAttribute('data-b') || 'home'); return true; }
+    if (a === 'paper') { var pb = document.getElementById('paperbox'); if (el.getAttribute('data-b') === 'res' && pb && S.paper) pb.innerHTML = imgBox(paperImg(), S.paper.h, 'gazeta'); else paperScreen('home'); return true; }
     return false;
   }
   // строка Деда в итоге матча и кнопка газеты
@@ -121,7 +121,7 @@
     if (g.jdone) h += '<p class="line">' + (g.jdone.c ? 'Тебе отменили чистый гол. За двадцать секунд ты остыл и вернулся в игру. Дед: «Гол украли. Голову нет».' : 'Тебе отменили чистый гол. Дед: «Гол забрал судья. Голову ты отдал сам. В следующий раз считай до трёх».') + '</p>';
     if (g.rage) h += '<p class="line">Дед: «Ты ' + g.rage + ' ' + (g.rage === 1 ? 'раз' : g.rage < 5 ? 'раза' : 'раз') + ' колотил по стеклу после неудачи. Я видел. Стекло не виновато».</p>';
     if (g.zoneN > 0.5) h += '<p class="line">В зоне: ' + g.zoneN.toFixed(1) + ' с. Это то, что даёт холодная голова.</p>';
-    if (!m.record && S.paper && S.paper.id === m.id) h += '<button class="opt" type="button" data-act="paper" data-b="res"><b>УТРЕННЯЯ ГАЗЕТА ▶</b></button>';
+    if (!m.record && S.paper && S.paper.id === m.id) h += '<button class="opt" type="button" data-act="paper" data-b="res"><b>УТРЕННЯЯ ГАЗЕТА ▶</b></button><div id="paperbox"></div>';
     return h;
   }
   function paperMake(g, r, m) {
@@ -149,8 +149,8 @@
   }
   function paperScreen(back) {
     if (!S.paper) return; view = 'paper'; var src = paperImg();
-    screen('ГАЗЕТА', '<span class="tag">УТРЕННЯЯ ГАЗЕТА</span><img src="' + src + '" alt="' + esc(S.paper.h) + '" style="width:100%;image-rendering:pixelated;border:3px solid #181425">' +
-      '<p class="note">Чтобы сохранить картинку, подержи на ней палец или нажми кнопку ниже.</p><a class="btn" href="' + src + '" download="gazeta.png" style="display:block;text-align:center;text-decoration:none">СОХРАНИТЬ КАРТИНКУ</a>',
+    screen('ГАЗЕТА', '<span class="tag">УТРЕННЯЯ ГАЗЕТА</span>' + imgBox(src, S.paper.h, 'gazeta') +
+      '',
       back === 'res' ? '<button class="btn btn--ghost" type="button" data-act="after" data-m="' + S.paper.id + '">ДАЛЬШЕ ▶</button>' : '<button class="btn btn--ghost" type="button" data-act="stars">НАЗАД</button>');
   }
   function paperBtn() { return S.paper ? '<button class="opt" type="button" data-act="paper"><b>УТРЕННЯЯ ГАЗЕТА: ' + esc(S.paper.h) + '</b></button>' : ''; }
