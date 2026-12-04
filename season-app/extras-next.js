@@ -126,6 +126,12 @@
   /* ---------- раздевалка как меню: всё, что нажимается, подсвечено ---------- */
   function replayId() { var ok = function (id) { var m = MATCHES[id - 1]; return m && S.done[id] && id <= LIMIT && !(m.once && !S.allm); }; if (S.lp && ok(S.lp.id)) return S.lp.id; for (var i = Math.min(LIMIT, MATCHES.length); i >= 1; i--) if (ok(i)) return i; return 0; }
   var FIRST = false;
+  // История: пересмотр уже виденных сцен
+  function storyHtml() { var by = {}, any = false, k, h = ''; for (k in SCENE.data) { if (k === 'home' || !(S.sc && S.sc[k])) continue; var id = +k.charAt(0); (by[id] = by[id] || []).push(k); any = true; }
+    if (!any) return ''; var ord = { a: 0, p: 1, b: 2, c: 3 };
+    for (var id2 = 1; id2 <= 12; id2++) { if (!by[id2]) continue; by[id2].sort(function (x, y) { return ord[x.charAt(1)] - ord[y.charAt(1)]; }); var m = MATCHES[id2 - 1];
+      h += '<p class="note" style="margin:10px 0 4px">МАТЧ ' + id2 + (m ? ' · ' + m.name : '') + '</p>' + by[id2].map(function (q) { return '<button class="btn btn--ghost" type="button" data-act="scnre" data-k="' + q + '" style="margin-bottom:6px">▶ ' + SCENE.data[q].title + '</button>'; }).join(''); }
+    return '<section class="panel"><h2 class="h2">ИСТОРИЯ: ПЕРЕСМОТРИ СЦЕНЫ</h2>' + h + '</section>'; }
   // матч 8 «Без подсказок» по сценарию: решение, что делать с правдой, и третья звезда за холодную голову
   function story58() {
     var m = MATCHES[NID(11) - 1]; if (!m) return;

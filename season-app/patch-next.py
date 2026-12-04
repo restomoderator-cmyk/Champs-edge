@@ -208,4 +208,7 @@ fin("Точки показывают, что изменится. Звезда: �
 fin("Красное «Закрыт» над тобой: жми «Пас», пока он не уехал.", "Красное «Закрыт» над тобой: коротко коснись или жми «Пас», пока он не уехал.")
 fin("обвести его трудно. Жми кнопку «Пас».", "обвести его трудно. Коротко коснись или жми «Пас».")
 assert chr(8212) not in s
+# История: пересмотр сцен из шкафчика
+fin("invHtml() + notesHtml(), any = false", "invHtml() + notesHtml() + storyHtml(), any = false")
+fin("    if (a === 'scnskip') return scnEnd(true);", "    if (a === 'scnskip') return scnEnd(true);\n    if (a === 'scnre') return playScene(el.getAttribute('data-k'), starsScreen);")
 open(p,'w',encoding='utf-8').write(s)
