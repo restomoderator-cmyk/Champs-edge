@@ -126,6 +126,15 @@
   /* ---------- раздевалка как меню: всё, что нажимается, подсвечено ---------- */
   function replayId() { var ok = function (id) { var m = MATCHES[id - 1]; return m && S.done[id] && id <= LIMIT && !(m.once && !S.allm); }; if (S.lp && ok(S.lp.id)) return S.lp.id; for (var i = Math.min(LIMIT, MATCHES.length); i >= 1; i--) if (ok(i)) return i; return 0; }
   var FIRST = false;
+  // матч 8 «Без подсказок» по сценарию: решение, что делать с правдой, и третья звезда за холодную голову
+  function story58() {
+    var m = MATCHES[NID(11) - 1]; if (!m) return;
+    m.star3 = 'Ни одного броска с горячей головой'; m.s3 = function (r) { return r.shots > 0 && r.hotShots === 0; };
+    m.pre = function (done) { decide(m.id, 'truth', 'Ты нашёл лист со своей фамилией и подписью Деда. Через пять минут выход. Что делаешь с правдой?', [
+      { label: 'СКАЖУ КОМАНДЕ ПРО АКАДЕМИЮ', dots: [], vals: ['Честность', 'Смелость', 'Верность команде'], apply: function () { preSet(m.id, { heat: 0.3 }); S.room = Math.min(3, (S.room || 0) + 1); return ['Раздевалка +1: команда знает, за что сегодня играет', 'Голова тёплая: ты всё ещё злишься']; } },
+      { label: 'ПРОМОЛЧУ ДО КОНЦА ИГРЫ', dots: [], vals: ['Дисциплина', 'Спокойствие', 'Смирение'], apply: function () { preSet(m.id, { heat: 0.45 }); return ['Голова горячее: ты носишь это один']; } },
+      { label: 'ПОТРЕБУЮ ОТВЕТА У БАТИ', dots: [], vals: ['Упорство', 'Любопытство'], apply: function () { preSet(m.id, { heat: 0 }); S.room = Math.max(0, (S.room || 0) - 1); return ['Батя ответил коротко. Голова остыла', 'Раздевалка −1: разговор слышали все']; } }], done, 'МАТЧ ' + m.id + ' · ПЕРЕД ИГРОЙ'); };
+  }
   // плашки под вариантом решения: вариант проигрывается вхолостую, игра смотрит, что сдвинулось, и возвращает всё назад
   function chipsOf(o) {
     if (o._ch != null) return o._ch; var keep = JSON.stringify(S), g0 = {}, k, id = D ? D.mid : 0, st = MATCHES.map(function (m) { return m.star3; });
@@ -206,4 +215,4 @@
     if (r.shots < 6) return 'Ты бросил всего ' + r.shots + (r.shots >= 2 && r.shots <= 4 ? ' раза' : ' раз') + '. Пока шайба у тебя без броска, соперник давит. Бросай раньше.';
     return 'Соперник забил ' + r.riv + '. Его давление росло быстрее, чем ты бросал: следи за красной полосой сверху.'; }
   // новые сцены: кнопка на главном экране, смотреть по желанию
-  function scenesNew() { var out = [], nx = next(); for (var k in SCENE.data) { if (k === 'home' || (S.sc && S.sc[k])) continue; var id = +k.charAt(0), ok = k.charAt(1) === 'a' ? (S.done[id] || nx === id) : !!S.done[id]; if (ok && id <= LIMIT) out.push(k); } return out; }
+  function scenesNew() { var out = [], nx = next(); for (var k in SCENE.data) { if (k === 'home' || (S.sc && S.sc[k])) continue; var id = +k.charAt(0), ok = (k.charAt(1) === 'a' || k.charAt(1) === 'p') ? (S.done[id] || nx === id) : !!S.done[id]; if (ok && id <= LIMIT) out.push(k); } return out; }

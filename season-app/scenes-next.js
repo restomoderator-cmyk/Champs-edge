@@ -9,7 +9,8 @@
       sht: { name: 'ШТАНГА', shirt: '#2ce8f5', hair: '#feae34' },
       bat: { name: 'БАТЯ', shirt: '#2ce8f5', hair: '#3e2731', stubble: true },
       ded: { name: 'ДЕД', shirt: '#3a4466', hair: '#c0cbdc', beard: true },
-      anya: { name: 'АНЯ', shirt: '#feae34', hair: '#9e2835', long: true }
+      anya: { name: 'АНЯ', shirt: '#feae34', hair: '#9e2835', long: true },
+      pr: { name: 'ПРИНЦ', shirt: '#3b55b8', hair: '#262b44' }
     };
     function head(c, x, y, s, o) {
       function P(col, px, py, w, h) { R(c, col, x + px * s, y + py * s, w * s, h * s); }
@@ -172,9 +173,67 @@
         ['you', 'Это он про меня?', 'you=wow:dots'],
         ['ded', 'Он не дорастёт. Я вам тогда ещё писал.', 'ded=stern you=sad:bang', 'low'],
         ['you', '...', 'you=sad:dots']
-      ] }
+      ] },
+      '5a': { title: 'ПО ДОРОГЕ НА ИГРУ', bg: 'street', cast: { you: [96, 118, 'stand'], anya: [176, 118, 'stand'] }, lines: [
+        ['you', 'Он сказал, что я не дорасту. Дед. Какому-то человеку из Академии.', 'you=sad anya=norm'],
+        ['anya', 'И что ты будешь делать? Доказывать ему или себе?', 'anya=stern you=stern:anger'],
+        ['you', 'А есть разница?', 'you=stern'],
+        ['anya', 'По-моему, это разные матчи.', 'anya=smirk you=wow:dots'],
+        ['anya', 'Ты когда-нибудь играл просто так? Не кому-то, а потому что нравится?', 'anya=norm you=sad'],
+        ['you', 'Давно.', 'you=sad:dots anya=norm']
+      ] },
+      '5b': { title: 'ПОСЛЕ ИГРЫ', bg: 'room', warm: true, cast: { you: [70, 102, 'sit'], sht: [140, 102, 'sit'], bat: [10, 102, 'sit'], ded: [256, 114, 'cross'] }, make: function () {
+        var m = MR(5), L = [];
+        if (m.flows >= 1) L.push(['sht', 'Ты чего там делал? Не останавливайся. Продолжай!', 'sht=joy:laugh:sit+up you=smirk bat=norm ded=stern']);
+        L.push(m.w > 0 ? ['bat', 'Сегодня на тебя было приятно смотреть. Я редко это говорю. Я вообще редко говорю.', 'bat=smirk you=wow:bang sht=wow::sit ded=stern'] : ['bat', 'Ты играл против него, а не за нас. Это видно с лавки.', 'bat=stern you=sad:sweat:slump sht=norm::sit ded=stern']);
+        if (m.flows >= 2) L.push(['sht', 'Дед что-то пишет в блокнот. Он никогда не пишет. Нам конец или нам премия.', 'sht=wow you=wow::sit', 'low']);
+        else L.push(['you', m.w > 0 ? 'Я сегодня просто играл.' : 'Я хотел ему доказать.', 'you=norm::sit bat=norm']);
+        return L; }, lines: [['bat', '...', '']] },
+      '6a': { title: 'ПЕРЕД КОНЦОВКОЙ', bg: 'room', warm: false, cast: { you: [70, 102, 'sit'], sht: [140, 102, 'sit'], bat: [10, 102, 'sit'], ded: [256, 114, 'cross'] }, lines: [
+        ['ded', 'Концовку играет звено Малого.', 'ded=stern you=wow:bang sht=wow bat=norm', 'hard'],
+        ['sht', 'А можно я заболею?', 'sht=sad:sweat you=norm'],
+        ['ded', 'В конце все хотят не ошибиться. Мне нужен тот, кто хочет забить.', 'ded=stern you=norm sht=norm', 'hard'],
+        ['you', 'Почему я? Вы же сами сказали, что я...', 'you=stern:anger'],
+        ['ded', 'Что я сказал, обсудим потом. Сейчас концовка.', 'ded=stern you=sad:dots', 'hard']
+      ] },
+      '6b': { title: 'ПОСЛЕ ИГРЫ', bg: 'room', warm: true, cast: { you: [70, 102, 'sit'], sht: [140, 102, 'sit'], bat: [10, 102, 'sit'], ded: [256, 114, 'cross'] }, make: function () {
+        var m = MR(6), L = [];
+        L.push(m.ge > 0 ? ['sht', 'Я знал. То есть надеялся. То есть закрыл глаза.', 'sht=joy:laugh:sit+up you=smirk bat=smirk ded=stern'] : ['sht', 'Ну вот. Теперь нас таких двое.', 'sht=sad:sweat you=sad::slump bat=norm ded=stern']);
+        if (m.bz > 0) L.push(['bat', 'Вся скамейка выбежала. Дед не двинулся. Сказал в пустоту: «Ну наконец-то».', 'bat=smirk you=wow:bang:sit sht=joy::sit']);
+        L.push(['sht', 'Ту шайбу я отдал тебе сам. Запомни. Я потом попрошу.', 'sht=smirk you=norm::sit', 'low']);
+        return L; }, lines: [['sht', '...', '']] },
+      '7a': { title: 'ГОРОД ПЕРЕД ДЕРБИ', bg: 'street', cast: { you: [96, 118, 'stand'], anya: [176, 118, 'stand'] }, lines: [
+        ['anya', 'Весь город в их шарфах. А это кто на афише?', 'anya=wow you=stern'],
+        ['you', 'Принц.', 'you=stern:dots'],
+        ['anya', 'Это тот, кого взяли вместо тебя? Симпатичный.', 'anya=smirk you=stern:anger'],
+        ['anya', 'Что? Я просто сказала.', 'anya=joy:laugh you=smirk']
+      ] },
+      '7p': { title: 'ПЕРЕД ДЕРБИ', bg: 'room', warm: false, cast: { you: [70, 102, 'sit'], sht: [140, 102, 'sit'], bat: [10, 102, 'sit'] }, lines: [
+        ['bat', 'Тебя сегодня будут выводить. Специально.', 'bat=stern you=norm sht=sad:sweat'],
+        ['bat', 'Вопрос один: кто кем управляет. Ты злостью или она тобой.', 'bat=norm you=wow:dots']
+      ] },
+      '7b': { title: 'ПОСЛЕ ДЕРБИ', bg: 'room', warm: true, cast: { you: [70, 102, 'sit'], sht: [140, 102, 'sit'], pr: [236, 112, 'stand'] }, make: function () {
+        var m = MR(7), L = [];
+        if (m.w > 0) L.push(['sht', 'Мы обыграли Принца! Ну, ты обыграл. Я присутствовал.', 'sht=joy:laugh:sit+up you=joy pr=norm']);
+        if (m.ft) { L.push(['pr', 'Понятно.', 'pr=stern you=stern sht=norm::sit', 'low']); L.push(['pr', 'Деду привет передай. Он меня два года тренировал.', 'pr=stern you=wow:bang']); }
+        else { L.push(['pr', 'А, это тебя тогда не взяли.', 'pr=norm you=stern:anger sht=wow::sit']); L.push(['pr', 'Передай Деду привет. Он меня два года тренировал. Единственный, кто говорил мне «нет».', 'pr=smirk you=wow:bang']); }
+        L.push(['you', 'Дед тренировал Принца. Значит, он работал в Академии.', 'you=wow:dots sht=wow']);
+        return L; }, lines: [['pr', '...', '']] },
+      '8a': { title: 'БЕЗ ДЕДА', bg: 'room', warm: false, cast: { you: [70, 102, 'sit'], bat: [140, 102, 'sit'], sht: [216, 102, 'sit'] }, lines: [
+        ['bat', 'Деда сегодня нет. Состав читаю я. Не привыкайте.', 'bat=stern you=norm sht=wow'],
+        ['you', 'Я искал фломастер для доски. Нашёл папку.', 'you=sad:dots bat=norm'],
+        ['you', 'Лист просмотра. Моя фамилия. «Не дорастёт». И подпись Деда.', 'you=stern:anger bat=norm sht=wow:bang'],
+        ['bat', 'Ну вот ты и знаешь. Играть будешь или дверью хлопнешь?', 'bat=stern you=sad:dots']
+      ] },
+      '8b': { title: 'ПОСЛЕ ИГРЫ', bg: 'room', warm: true, cast: { you: [70, 102, 'sit'], bat: [140, 102, 'sit'], sht: [216, 102, 'sit'] }, make: function () {
+        var m = MR(8), L = [];
+        L.push(['bat', 'Я знал с первого дня. Он сказал: этого я когда-то не взял. Присмотри.', 'bat=norm you=wow:bang sht=wow']);
+        L.push(['you', 'И ты молчал?', 'you=stern:anger']);
+        L.push(['bat', 'Я капитан. Я три года молчу о вещах похуже.', 'bat=smirk you=sad:dots']);
+        L.push(m.w > 0 ? ['sht', 'Мы выиграли без тренера. Давайте ему не скажем, а то зазнаемся.', 'sht=joy:laugh:sit+up you=smirk bat=smirk', 'low'] : ['sht', 'Без Деда мы как без рук. С Дедом тоже, но там хоть виноватый есть.', 'sht=smirk you=smirk bat=smirk', 'low']);
+        return L; }, lines: [['bat', '...', '']] }
     };
-    function MR(id) { return (S.mr && S.mr[id]) || { w: 1, tops: 0, foc: 0, hot: 0, cooled: 1, you: 0, riv: 0, trig: 0, flows: 0 }; }
+    function MR(id) { return (S.mr && S.mr[id]) || { w: 1, tops: 0, foc: 0, hot: 0, cooled: 1, you: 0, riv: 0, trig: 0, flows: 0, ge: 0, bz: 0, ft: 0 }; }
     function DI(k) { return S.di && S.di[k] != null ? S.di[k] : -1; }
     function stateAt(sc, i) {
       var st = {}, k; for (k in sc.cast) { st[k] = { x: sc.cast[k][0], y: sc.cast[k][1], pose: sc.cast[k][2], emo: 'norm', on: true }; for (var q in CAST[k]) st[k][q] = CAST[k][q]; }
