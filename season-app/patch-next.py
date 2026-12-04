@@ -224,4 +224,27 @@ fin("S.life[4]) noteAdd(4);", "S.life[id]) noteAdd(id);")
 s = s.replace("S.done[4]", "S.done[CID(4)]").replace("S.done[7]", "S.done[CID(7)]")
 s = _re.sub(r"\b([mMn])\.id (===|!==|>=|<=|>|<) (\d+)\b", r"SID(\1.id) \2 \3", s)
 s = _re.sub(r"(?<![.\w])id (===|!==|>=|<=|>|<) (\d+)\b", r"SID(id) \1 \2", s)
+# v70: починки по аудиту связок
+# рекорд тренировки хранится отдельно от совета Деда
+fin("if (m.record) S.rec = Math.max(S.rec || 0, r.tops);", "if (m.record) S.trec = Math.max(S.trec || 0, r.tops);")
+fin("РЕКОРД ' + (S.rec || r.tops)", "РЕКОРД ' + (S.trec || r.tops)")
+fin("(S.rec ? '<p class=\"note\">Рекорд тренировки: идеальных бросков ' + S.rec + '</p>' : '')", "(S.trec ? '<p class=\"note\">Рекорд тренировки: идеальных бросков ' + S.trec + '</p>' : '')")
+fin("  chain20();", "  if (typeof S.rec === 'number') { S.trec = S.rec || 0; S.rec = null; }\n  chain20();")
+# тренировка: не поражение, без предложений Деда до и после
+fin("S.lp = { id: m.id, win: (se ? se.w >= m.series : r.you > r.riv) ? 1 : 0 }; S.lrow = r.you > r.riv ? 0 : (S.lrow || 0) + 1;", "S.lp = { id: m.id, win: (se ? se.w >= m.series : r.you > r.riv) ? 1 : 0, tr: m.record ? 1 : 0 }; if (!m.record) S.lrow = r.you > r.riv ? 0 : (S.lrow || 0) + 1;")
+fin("if (nxo && !m.pool && !se) {", "if (nxo && !m.pool && !se && !m.record && !MATCHES[nxo - 1].record) {")
+fin("if (last) L.push(win ? ['sht', 'Вот это мы вчера!", "if (last && S.lp && S.lp.tr) L.push(['sht', 'После тренировки руки гудят. Зато штанга звенела как надо.', 'sht=joy bat=smirk']); else if (last) L.push(win ? ['sht', 'Вот это мы вчера!")
+# ритуал: напоминание перед матчем и спокойный старт
+fin("if (M.tired) G.breathK *= 1.15; if (M.startHeat) G.heat = Math.max(G.heat, M.startHeat);", "if (M.tired) G.breathK *= 1.15; if (M.startHeat) G.heat = Math.max(G.heat, M.startHeat);\n    if (S.ritual && !SIM && id > NID(8)) { G.heat = Math.max(0, G.heat - 0.1); G.breathK *= 0.97; }")
+fin("    if (m.chase) extra += '<p class=\"note\">' + (SID(m.id) === 2", "    if (S.ritual && m.id > NID(8)) extra += '<p class=\"note\">Твой ритуал: ' + esc(String(S.ritual).toLowerCase()) + '. Старт спокойнее: голова чуть холоднее и фокус чуть быстрее.</p>';\n    if (m.chase) extra += '<p class=\"note\">' + (SID(m.id) === 2")
+fin("return ['Это теперь твой ритуал перед игрой', 'Холодный старт'];", "return ['Это теперь твой ритуал: он будет с тобой перед каждой игрой', 'Холодный старт'];")
+# репутация на трибунах: 0 молчат, 2 скандируют прозвище, 3 ещё и волна
+fin("G.crowd = (S.rep || 0) >= 2;", "G.crowd = (S.rep || 0) >= 2; G.repL = S.rep || 0;")
+fin("if (g.crowd) g.cheer = 6; crowdMood(buzzer ? 1.8 : p.top ? 1.4 : 1.1); if (g.streak >= 2 && !M.noise) g.wave = 1.6;", "if (g.crowd) g.cheer = 6; if (g.crowd && !M.noise) g.chant = 2.6; if (!(g.repL === 0 && !M.noise)) crowdMood(buzzer ? 1.8 : p.top ? 1.4 : 1.1); if ((g.streak >= 2 || g.repL >= 3) && !M.noise) g.wave = 1.6;")
+fin("if (g.wave > 0) g.wave -= dt;", "if (g.wave > 0) g.wave -= dt; if (g.chant > 0) g.chant -= dt;")
+fin("    R('#c0cbdc', -EX, 0, W + 2 * EX, 2); R('#ffffff', -EX, 2, W + 2 * EX, 6); R('#fee761', -EX, 6, W + 2 * EX, 2);", "    if (g.chant > 0) { var cn = crowdNick().toUpperCase() + '!', cb = Math.floor(g.T * 6) % 2; cx.save(); cx.font = '8px \"Press Start 2P\", monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; var cwd = Math.min(W - 8, cn.length * 8 + 14); R('#181425', W / 2 - cwd / 2, -40 - cb, cwd, 15); R('#fee761', W / 2 - cwd / 2, -40 - cb, cwd, 1); R('#fee761', W / 2 - cwd / 2, -26 - cb, cwd, 1); cx.fillStyle = '#fee761'; cx.fillText(cn, W / 2, -32 - cb); cx.restore(); }\n    R('#c0cbdc', -EX, 0, W + 2 * EX, 2); R('#ffffff', -EX, 2, W + 2 * EX, 6); R('#fee761', -EX, 6, W + 2 * EX, 2);")
+fin("'Репутация: ' + ((S.rep || 0) >= 2 ? 'трибуны за тебя, после твоего гола фокус быстрее' : 'трибуны пока присматриваются')", "'Репутация: ' + ((S.rep || 0) >= 3 ? 'трибуны твои: после гола скандируют прозвище, идёт волна, фокус быстрее' : (S.rep || 0) >= 2 ? 'трибуны за тебя: после гола скандируют прозвище, фокус быстрее' : !(S.rep || 0) ? 'трибуны молчат даже после твоего гола' : 'трибуны пока присматриваются')")
+# матч 4 (обычный, до «Скамейки»): нагрев между матчами 3 и 5
+fin("SID(M.id) <= 2 ? 0 : SID(M.id) === 3 ? 0.3 : SID(M.id) === 4 ? 0.5 : 0.7;", "SID(M.id) <= 2 ? 0 : SID(M.id) === 3 ? 0.3 : SID(M.id) < 4 ? 0.4 : SID(M.id) === 4 ? 0.5 : 0.7;")
+fin("S.modeWas = mk0; S.modeLvWas = lv0;", "if (!m.record) { S.modeWas = mk0; S.modeLvWas = lv0; }")
 open(p,'w',encoding='utf-8').write(s)
