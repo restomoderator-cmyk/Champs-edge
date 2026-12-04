@@ -11,7 +11,7 @@
   // откуда начинается атака: у центра; пока идёт обучение первого матча, сразу в зоне, чтобы ворота были видны
   function SY() { return WH() > H && G && G.lesson >= 9 ? (M && M.id === 1 ? 545 : WH() - 120) : 320; }
   // настройки баланса: одна таблица, по одному числу на матч там, где матчи различаются
-  var T = { botDumb: 1, bot20: [0.3, 0.5], botPlay: 0.3, gk20: [0.9, 0.5, 0.3], defHold: 1.1, soft: { 2: 0.74, 3: 0.74, 4: 0.88, 5: 0.72, 6: 0.96, 7: 0.82, 8: 0.9, 9: 0.76, 10: 1.12, 11: 1, 12: 1.07 }, hardK: [1.3, 1.55], hardG: 1.15, easyK: 0.75, playK: 1.52, botLag: [0.1, 0.4], botErr: 0.14, cleanK: 0.686, topK: 1, paceL: 1.25, rateL: 1.6, topV: 1.5, topR: [19, 17, 17, 15], rateK: [0.45, 1.1, 1.22, 1.1], push: [0.04, 0.2, 0.22, 0.2], goalPush: [0, 0.05, 0.05, 0.05], goalT: 2.0, chase: 1.7, gsp: [0.6, 1, 1, 1],
+  var T = { botDumb: 1, bot20: [0.3, 0.5], botPlay: 0.3, gk20: [0.9, 0.5, 0.3], defHold: 1.1, soft: { 2: 0.74, 3: 0.74, 4: 0.9, 12: 0.9, 17: 1.2, 18: 1.08, 5: 0.88, 6: 0.72, 8: 0.96, 11: 0.82, 13: 0.9, 14: 0.76, 16: 1.12, 19: 1, 20: 1.07 }, hardK: [1.3, 1.55], hardG: 1.15, easyK: 0.75, playK: 1.52, botLag: [0.1, 0.4], botErr: 0.14, cleanK: 0.686, topK: 1, paceL: 1.25, rateL: 1.6, topV: 1.5, topR: [19, 17, 17, 15], rateK: [0.45, 1.1, 1.22, 1.1], push: [0.04, 0.2, 0.22, 0.2], goalPush: [0, 0.05, 0.05, 0.05], goalT: 2.0, chase: 1.7, gsp: [0.6, 1, 1, 1],
     slapSp: 0.06, seenAdd: 10, dSpread: 0.86, fSpread: 0.85, dTop: 0.7, pierce: 0, dFar: 1.3, dSlap: 1, segT: [25, 35, 35, 35], paceK: [1.3, 1.25, 1.3, 1], chaseM: [null, [0, 28, 32], [26, 32, 36], null] };
   window.__seasonTune = T;
   function tv(k) { var a = T[k]; if (M.tune && k in M.tune) return M.tune[k]; return M.id - 1 < a.length ? a[M.id - 1] : a[a.length - 1]; }

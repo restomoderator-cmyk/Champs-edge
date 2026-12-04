@@ -142,7 +142,7 @@ rep("    if (id === 3 && !S.fix) return review(0, home);", "    if (scnWant(id +
 rep("ghost: id === 4 && S.fix,", "ghost: id === 3 && S.fix,")
 rep("S.fix = id === 4; S.pre = {};", "S.fix = id === 3; S.pre = {};")
 rep("В матче 4 в первом твоём", "В матче 3 в первом твоём")
-_i = s.rindex("  home();\n"); s = s[:_i] + "  var NIDM = {};\n  (function () { var ORD = [1, 3, 5, 4, 8, 9, 7, 11, 6, 10, 2, 12], old = MATCHES.slice(0, 12); ORD.forEach(function (o, i) { var m = old[o - 1]; m.oid = o; m.id = i + 1; MATCHES[i] = m; NIDM[o] = i + 1; }); })();\n  story58();\n  story912();\n" + s[_i:]
+_i = s.rindex("  home();\n"); s = s[:_i] + "  var NIDM = {};\n  (function () { var ORD = [1, 3, 5, 15, 4, 8, 13, 9, 17, 20, 7, 16, 11, 6, 14, 10, 18, 19, 2, 12], old = MATCHES.slice(0, 20); ORD.forEach(function (o, i) { var m = old[o - 1]; m.oid = o; m.id = i + 1; MATCHES[i] = m; NIDM[o] = i + 1; }); })();\n  chain20();\n  story58();\n  story912();\n" + s[_i:]
 rep("  function next() {", "  function NID(o) { return (typeof NIDM !== 'undefined' && NIDM[o]) || o; }\n  function next() {")
 # третьи варианты решений по сценарию и память о выборе
 rep("'Раздевалка без изменений: партнёр остался один со своей ошибкой']; } }], go,", "'Раздевалка без изменений: партнёр остался один со своей ошибкой']; } },\n      { label: '«ВРАТАРЬ МОГ ВЗЯТЬ»', dots: [['Раздевалка', 1]], vals: [], apply: function () { S.room = Math.max(0, S.room - 1); return ['Раздевалка −1: вратарь это слышал', 'Легче не стало: ошибка осталась твоей']; } }], go,")
@@ -212,10 +212,16 @@ assert chr(8212) not in s
 fin("invHtml() + notesHtml(), any = false", "invHtml() + notesHtml() + storyHtml(), any = false")
 fin("    if (a === 'scnskip') return scnEnd(true);", "    if (a === 'scnskip') return scnEnd(true);\n    if (a === 'scnre') return playScene(el.getAttribute('data-k'), starsScreen);")
 # Матчи 9-12: открыты, сцены с двузначными номерами, последняя атака, новый итог пути
-fin("var LIMIT = S.allm ? 99 : 8;", "var LIMIT = S.allm ? 99 : 12;")
+fin("var LIMIT = S.allm ? 99 : 8;", "var LIMIT = S.allm ? 99 : 20;")
 fin("    if (scnWant(id + 'b')) return playScene(id + 'b', function () { after(id); });", "    if (MATCHES[id - 1].oid === 12 && !S.la) return lastAttack(id);\n    if (scnWant(id + 'b')) return playScene(id + 'b', function () { after(id); });")
 fin("return pathEnd();", "return pathEndNew();")
 fin("if (M.oid === 2 && ns === 1) return decide(", "if (M.oid === 2 && ns === 1 && !M.one) return decide(")
 fin("if (g.play || p.reb || p.assist) log(M.id, 'play_goal'", "if (p.assist) g.asst = (g.asst || 0) + 1; if (g.play || p.reb || p.assist) log(M.id, 'play_goal'")
 fin("var r = { goalsEnd: g.goalsEnd || 0,", "var r = { coreUsed: !!g.coreUsed, asst: g.asst || 0, goalsEnd: g.goalsEnd || 0,")
+# Цепочка из 20: сравнения номера матча с числом идут по сюжетному месту (sid), а не по порядковому номеру
+import re as _re
+fin("S.life[4]) noteAdd(4);", "S.life[id]) noteAdd(id);")
+s = s.replace("S.done[4]", "S.done[CID(4)]").replace("S.done[7]", "S.done[CID(7)]")
+s = _re.sub(r"\b([mMn])\.id (===|!==|>=|<=|>|<) (\d+)\b", r"SID(\1.id) \2 \3", s)
+s = _re.sub(r"(?<![.\w])id (===|!==|>=|<=|>|<) (\d+)\b", r"SID(id) \1 \2", s)
 open(p,'w',encoding='utf-8').write(s)

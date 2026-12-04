@@ -234,10 +234,10 @@
         L.push(m.w > 0 ? ['sht', 'Мы выиграли без тренера. Давайте ему не скажем, а то зазнаемся.', 'sht=joy:laugh:sit+up you=smirk bat=smirk', 'low'] : ['sht', 'Без Деда мы как без рук. С Дедом тоже, но там хоть виноватый есть.', 'sht=smirk you=smirk bat=smirk', 'low']);
         return L; }, lines: [['bat', '...', '']] },
       '9a': { title: 'ВЕЧЕР ПЕРЕД ИГРОЙ', bg: 'street', cast: { you: [96, 118, 'stand'], anya: [176, 118, 'stand'] }, make: function () {
-        var w = 0, cl = 0, n = 0, id, L = []; for (id = 1; id <= 8; id++) { if ((S.res || {})[id]) w++; if (S.mr && S.mr[id]) { n++; if (S.mr[id].cooled) cl++; } }
+        var w = 0, cl = 0, n = 0, gm = 0, q, L = [], lim = typeof CID === 'function' ? CID(9) : 9; for (q = 1; q < lim; q++) { if ((S.res || {})[q] != null) gm++; if ((S.res || {})[q]) w++; if (S.mr && S.mr[q]) { n++; if (S.mr[q].cooled) cl++; } }
         L.push(['you', 'Лист с его подписью. Ношу с собой третий день.', 'you=sad:dots anya=norm']);
         L.push(['anya', 'Я ничего не понимаю в хоккее. Поэтому я всё записывала.', 'anya=smirk you=wow:bang']);
-        L.push(['anya', 'Восемь матчей. Побед: ' + w + '. Я считала.', 'anya=norm you=norm']);
+        L.push(['anya', (w > 0 ? 'Матчей сыграно: ' + gm + '. Побед: ' + w + '. Я считала.' : 'Матчей сыграно: ' + gm + '. Ты вышел на каждый. Я считала.'), 'anya=norm you=norm']);
         if (n >= 4) L.push(['anya', 'В ' + cl + ' матчах из ' + n + ' ты после каждой пропущенной сначала остывал. Я ставила галочки.', 'anya=norm you=wow']);
         L.push(MR(7).ft ? ['anya', 'В дерби ты подрался. Я закрыла глаза.', 'anya=stern you=smirk:sweat'] : ['anya', 'В дерби тебя выводили весь матч. Ты не ответил.', 'anya=smirk you=norm']);
         L.push(['anya', 'Вот это всё делал человек, который не дорастёт?', 'anya=stern you=sad:dots']);
@@ -258,7 +258,7 @@
       '10b': { title: 'ПОСЛЕ ИГРЫ', bg: 'room', warm: true, cast: { you: [70, 102, 'sit'], sht: [140, 102, 'sit'], bat: [10, 102, 'sit'] }, make: function () {
         var d = DI('mate'), L = [];
         if (d === 0 || d === 1) { L.push(['sht', d === 0 ? 'Ты сказал мне то же, что тогда себе.' : 'Ты сказал: дыши. Я дышал. Помогло, не поверишь.', 'sht=norm you=norm bat=smirk']); L.push(['sht', 'Я слышал тогда. Я всё слышу, когда не шучу.', 'sht=smirk you=wow:bang']); }
-        else { L.push(['you', 'Штанга молча клеит клюшку.', 'you=sad:dots sht=sad::slump bat=stern', 'low']); L.push(['bat', 'Он тебе в шестом матче последнюю шайбу отдал. Я просто напоминаю.', 'bat=stern you=sad:sweat']); }
+        else { L.push(['you', 'Штанга молча клеит клюшку.', 'you=sad:dots sht=sad::slump bat=stern', 'low']); L.push(['bat', 'Он тебе в той концовке последнюю шайбу отдал. Я просто напоминаю.', 'bat=stern you=sad:sweat']); }
         return L; }, lines: [['sht', '...', '']] },
       '10c': { title: 'ТРЕНЕРСКАЯ', bg: 'room', warm: false, cast: { you: [100, 102, 'stand'], ded: [210, 114, 'stand'] }, make: function () {
         var c = DI('coach'), own = S.s4 && Object.keys(S.s4).length > 0, L = [];
@@ -304,7 +304,7 @@
         L.push(['ded', DI('after_goal') === 0 && DI('mate') === 0 ? 'После своей ошибки ты сказал: следующая смена. После чужой сказал то же самое. Этому я не учил.' : 'После своей ошибки ты нашёл слова. Для чужой пока ищешь. Ищи.', 'ded=norm you=wow sht=norm bat=norm']);
         L.push(['ded', MR(7).ft ? 'В дерби ты подрался. Красиво. Больше не надо.' : 'В дерби тебя выводили три периода. Ты не вышел.', 'ded=smirk you=smirk sht=smirk']);
         L.push(['ded', DI('last') === 0 ? 'На просмотре, при скаутах, ты отдал. Я тридцать лет в хоккее. Я такое видел раза три.' : 'На просмотре ты бросил сам. Я бы в твои годы тоже бросил. Потому я и тренер, а не игрок.', 'ded=stern you=norm sht=norm']);
-        L.push(['ded', bz >= 2 ? 'И ' + bz + (bz < 5 ? ' гола' : ' голов') + ' с сиреной. Я думал, часы сломались.' : bz === 1 ? 'И гол с сиреной. Один. Я запомнил.' : (MR(5).flows >= 2 ? 'В пятом матче я писал в блокнот. Я не пишу в блокнот.' : 'За сезон ты ни разу не хлопнул дверью. Я считал.'), 'ded=smirk you=joy sht=joy:laugh bat=smirk']);
+        L.push(['ded', bz >= 2 ? 'И ' + bz + (bz < 5 ? ' гола' : ' голов') + ' с сиреной. Я думал, часы сломались.' : bz === 1 ? 'И гол с сиреной. Один. Я запомнил.' : (MR(5).flows >= 2 ? 'Когда у тебя всё получалось, я писал в блокнот. Я не пишу в блокнот.' : 'За сезон ты ни разу не хлопнул дверью. Я считал.'), 'ded=smirk you=joy sht=joy:laugh bat=smirk']);
         L.push(['sht', 'Какой он теперь Малой.', 'sht=smirk you=wow bat=smirk ded=stern']);
         L.push(['bat', nk === 'Малой' ? 'Тогда по фамилии. Заслужил.' : 'Тогда ' + nk + '. Трибуны давно так зовут.', 'bat=smirk you=joy:bang sht=joy']);
         L.push(['ded', 'Меня зовут обратно. Я сказал: приду, когда там начнут растить разных.', 'ded=stern you=wow sht=wow bat=norm']);
@@ -312,7 +312,7 @@
         L.push(['you', 'Телефон. Одно слово: «Обмен».', 'you=wow:bang sht=wow bat=norm ded=stern', 'low']);
         return L; }, lines: [['ded', '...', '']] }
     };
-    function MR(id) { return (S.mr && S.mr[id]) || { w: 1, tops: 0, foc: 0, hot: 0, cooled: 1, you: 0, riv: 0, trig: 0, flows: 0, ge: 0, bz: 0, ft: 0 }; }
+    function MR(id) { id = typeof CID === 'function' ? CID(id) : id; return (S.mr && S.mr[id]) || { w: 1, tops: 0, foc: 0, hot: 0, cooled: 1, you: 0, riv: 0, trig: 0, flows: 0, ge: 0, bz: 0, ft: 0 }; }
     function DI(k) { return S.di && S.di[k] != null ? S.di[k] : -1; }
     function stateAt(sc, i) {
       var st = {}, k; for (k in sc.cast) { st[k] = { x: sc.cast[k][0], y: sc.cast[k][1], pose: sc.cast[k][2], emo: 'norm', on: true }; for (var q in CAST[k]) st[k][q] = CAST[k][q]; }
@@ -439,7 +439,7 @@
   var HOMEQ = 0;
   function homeRoom() { var c = document.getElementById('homeroom'); if (c) SCENE.hub(c.getContext('2d'), HOMEQ); }
   function scnWant(key) { return !!SCENE.data[key] && !(S.sc && S.sc[key]) && !SIM && !(navigator.webdriver && !window.__scenes); }
-  function isCine(key) { var k = key.slice(-1); return key !== 'home' && (k === 'a' || k === 'p' || { '4c': 1, '10c': 1, '11b': 1, '12b': 1, '12c': 1 }[key] === 1); }
+  function isCine(key) { return key !== 'home' && !!(SCENE.data[key] && SCENE.data[key].cine); }
   function cineDraw() { var cv = document.getElementById('scn'); if (!cv || !SC) return; var now = Date.now(), tx = SCENE.text(SC.key, SC.i), n = SC.full ? tx.length : Math.min(tx.length, Math.floor((now - SC.t0) / 30)); if (n >= tx.length) SC.full = true;
     SCENE.hub(cv.getContext('2d'), SC.i, SC.key, { t: SC.still ? 0 : (now - SC.start) / 1000, typing: !SC.full });
     if (n !== SC.shown) { SC.shown = n; var a = document.getElementById('cinea'), z = document.getElementById('cinez'); if (a) { a.textContent = tx.slice(0, n); z.textContent = tx.slice(n); } } }

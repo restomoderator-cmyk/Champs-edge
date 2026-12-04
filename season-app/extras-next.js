@@ -126,6 +126,39 @@
   /* ---------- раздевалка как меню: всё, что нажимается, подсвечено ---------- */
   function replayId() { var ok = function (id) { var m = MATCHES[id - 1]; return m && S.done[id] && id <= LIMIT && !(m.once && !S.allm); }; if (S.lp && ok(S.lp.id)) return S.lp.id; for (var i = Math.min(LIMIT, MATCHES.length); i >= 1; i--) if (ok(i)) return i; return 0; }
   var FIRST = false;
+  // цепочка из 20 матчей: 12 сюжетных и 8 обычных одним рядом
+  var CIDM = { 1: 1, 2: 2, 3: 3, 4: 5, 5: 6, 6: 8, 7: 11, 8: 13, 9: 14, 10: 16, 11: 19, 12: 20 };
+  function CID(c) { return CIDM[c] || c; }
+  function SID(id) { var m = MATCHES[id - 1]; return m && m.sid != null ? m.sid : id; }
+  function chain20() {
+    var SIDO = { 1: 1, 3: 2, 5: 3, 15: 3.5, 4: 4, 8: 5, 13: 5.5, 9: 6, 17: 6.5, 20: 6.6, 7: 7, 16: 7.5, 11: 8, 6: 9, 14: 9.5, 10: 10, 18: 10.5, 19: 10.6, 2: 11, 12: 12 }, k, D = SCENE.data, nd = {};
+    MATCHES.forEach(function (m) { if (m.id <= 20 && SIDO[m.oid] != null) { m.sid = SIDO[m.oid]; if (m.pool) { m.pool = false; m.ord = true; } } else m.sid = m.id; });
+    for (k in POOLOPEN) delete POOLOPEN[k];
+    var m12 = MATCHES[NID(12) - 1]; if (m12) m12.pickG = null;
+    var nd16 = MATCHES[NID(16) - 1]; if (nd16) nd16.about = 'Матч на следующий день после дерби. Голова тёплая с первой секунды: вчерашняя игра ещё с тобой.';
+    // сцены написаны под 12 сюжетных номеров: переносим на новые места
+    for (k in D) { if (k === 'home') { nd[k] = D[k]; continue; } var n = parseInt(k, 10), suf = k.slice(String(n).length), last = k.slice(-1); D[k].cine = last === 'a' || last === 'p' || { '4c': 1, '10c': 1, '11b': 1, '12b': 1, '12c': 1 }[k] === 1; nd[CID(n) + suf] = D[k]; }
+    for (k in D) delete D[k]; for (k in nd) D[k] = nd[k];
+    var RM = { you: [70, 102, 'sit'], sht: [140, 102, 'sit'], bat: [10, 102, 'sit'], ded: [256, 114, 'cross'] };
+    function ord(o, title, lines) { D[NID(o) + 'a'] = { title: title, bg: 'room', warm: false, cast: RM, lines: lines }; }
+    ord(15, 'ВТОРОЙ ВЫЕЗД', [['sht', 'Второй выезд за два дня. Я автобус уже узнаю по запаху.', 'sht=sad:sweat you=smirk bat=norm ded=stern'], ['bat', 'Ноги тяжёлые у всех. Голову береги, она сегодня устанет первой.', 'bat=norm you=norm sht=norm']]);
+    ord(13, 'ПЕРЕД ИГРОЙ', [['ded', 'У них удаление за удалением. Весь матч в большинстве.', 'ded=stern you=wow sht=joy bat=norm'], ['sht', 'Нас больше, а страшно всё равно мне.', 'sht=smirk:sweat you=smirk'], ['ded', 'Лишний игрок это лишняя секунда. Потрать её на голову.', 'ded=stern you=norm sht=norm', 'hard']]);
+    ord(17, 'ПЕРЕД ИГРОЙ', [['ded', 'Если поведём, они снимут вратаря.', 'ded=stern you=norm sht=wow bat=norm'], ['sht', 'Пустые ворота. Моя мечта. Я и туда попаду в штангу.', 'sht=joy:laugh you=smirk'], ['ded', 'Пустые ворота забирает тот, кто не теряет шайбу.', 'ded=stern you=norm sht=norm', 'hard']]);
+    ord(20, 'ТРЕНИРОВКА', [['bat', 'Завтра дерби. Сегодня только броски.', 'bat=stern you=norm sht=norm ded=stern'], ['sht', 'Спорим, я попаду больше? В штангу, конечно.', 'sht=smirk you=joy:laugh']]);
+    ord(16, 'НА СЛЕДУЮЩИЙ ДЕНЬ', [['bat', 'Вчера дерби, сегодня опять игра. Календарь нас не спрашивал.', 'bat=norm you=sad sht=sad:sweat ded=stern'], ['you', 'У меня в голове до сих пор вчерашний матч.', 'you=sad:dots bat=norm'], ['bat', 'Тогда первый бросок сделай спокойно. Он покажет, где ты: здесь или там.', 'bat=stern you=norm']]);
+    ord(14, 'ПЕРЕД ИГРОЙ', [['ded', 'Судья сегодня свистит в одну сторону. Весь матч вчетвером.', 'ded=stern you=wow sht=sad bat=norm'], ['sht', 'Отлично. Меньше народу, меньше виноватых.', 'sht=smirk you=smirk'], ['ded', 'Шайба будет приходить редко. Не теряй.', 'ded=stern you=norm sht=norm', 'hard']]);
+    ord(18, 'ВЫЕЗД', [['bat', 'Выезд. Вратарь у них читает прицел.', 'bat=stern you=norm sht=norm ded=stern'], ['sht', 'А трибуны читают мою фамилию. С ошибками.', 'sht=smirk:sweat you=joy:laugh']]);
+    ord(19, 'ПЕРЕД ИГРОЙ', [['ded', 'Период в большинстве, период в меньшинстве, период на равных.', 'ded=stern you=norm sht=wow bat=norm'], ['sht', 'Три разных матча за один билет.', 'sht=smirk you=smirk'], ['ded', 'Голова одна. Вот её и неси через все три.', 'ded=stern you=norm sht=norm', 'hard']]);
+    // перенос прогресса со старых номеров (12 сюжетных + обычные 13-20) на новые места
+    if (!S.v20) { var P = { 13: 7, 14: 15, 15: 4, 16: 12, 17: 9, 18: 17, 19: 18, 20: 10 }; for (k in CIDM) P[k] = CIDM[k];
+      var mv = function (o) { if (!o || typeof o !== 'object') return o; var r = {}, q; for (q in o) r[P[q] || q] = o[q]; return r; };
+      ['done', 'stars', 'res', 'mr', 's4', 'life', 'pre', 'st3', 'ser', 'fs', 'hab', 'lf'].forEach(function (f) { if (S[f]) S[f] = mv(S[f]); });
+      if (S.sc) { var ns = {}; for (k in S.sc) { var n2 = parseInt(k, 10); ns[isNaN(n2) ? k : (P[n2] || n2) + k.slice(String(n2).length)] = S.sc[k]; } S.sc = ns; }
+      if (S.dec) { var nc = {}; for (k in S.dec) { var c = k.indexOf(':'), n3 = +k.slice(0, c); nc[c > 0 && P[n3] ? P[n3] + k.slice(c) : k] = S.dec[k]; } S.dec = nc; }
+      (S.note || []).forEach(function (q) { if (P[q.id]) q.id = P[q.id]; });
+      ['lp', 'last', 'offer', 'mode'].forEach(function (f) { if (S[f] && P[S[f].id]) S[f].id = P[S[f].id]; });
+      if (S.path1 && !S.done[10]) S.path1 = null; S.v20 = 1; save(); }
+  }
   // матчи 9-12 по сценарию: решения, третьи звёзды, последняя атака, итог пути
   function story912() {
     var m9 = MATCHES[NID(6) - 1], m10 = MATCHES[NID(10) - 1], m11 = MATCHES[NID(2) - 1], k;
@@ -135,7 +168,7 @@
         { label: 'ПЕРЕСМОТРЮ СВОИ МАТЧИ', dots: [], vals: ['Упорство', 'Любопытство', 'Трудолюбие'], apply: function () { preSet(m9.id, { heat: 0.2, breathK: 1.1 }); S.trust = Math.min(3, (S.trust || 0) + 1); return ['Доверие +1: утром ты пришёл с вопросами', 'Но голова тёплая и выдох длиннее']; } },
         { label: 'ПЕРЕПИСЫВАЮСЬ ДО НОЧИ', dots: [], vals: ['Радость игры'], apply: function () { preSet(m9.id, { heat: 0.35, breathK: 1.1 }); S.form = Math.max(0, (S.form == null ? 1 : S.form) - 1); return ['Тёплый старт', 'Форма −1: герой не выспался, выдох длиннее']; } }], done, 'МАТЧ ' + m9.id + ' · НАКАНУНЕ'); }; }
     if (m10) m10.dec = { 1: { key: 'mate', q: 'Штанга отдал шайбу сопернику, и вам забили. Он бьёт клюшкой о борт.', opts: function () { var same = (S.di || {}).after_goal === 0; return [
-      { label: same ? '«ТВОЯ. СЛЕДУЮЩУЮ ЗАБИРАЕМ»' : '«СЛЕДУЮЩАЯ СМЕНА НАША»', dots: [], vals: ['Верность команде', 'Уважение', 'Ответственность', 'Смелость'], apply: function () { G.mheat = Math.max(0, G.mheat - 0.5); S.room = Math.min(3, (S.room || 0) + 1); return [same ? 'Ты сказал ему то же, что в матче 2 сказал себе' : 'Ты нашёл для него слова', 'Голова партнёра остыла', 'Раздевалка +1']; } },
+      { label: same ? '«ТВОЯ. СЛЕДУЮЩУЮ ЗАБИРАЕМ»' : '«СЛЕДУЮЩАЯ СМЕНА НАША»', dots: [], vals: ['Верность команде', 'Уважение', 'Ответственность', 'Смелость'], apply: function () { G.mheat = Math.max(0, G.mheat - 0.5); S.room = Math.min(3, (S.room || 0) + 1); return [same ? 'Ты сказал ему то же, что сказал себе после первой ошибки' : 'Ты нашёл для него слова', 'Голова партнёра остыла', 'Раздевалка +1']; } },
       { label: '«ДЫШИ. РАЗБЕРЁМ ПОСЛЕ ИГРЫ»', dots: [], vals: ['Спокойствие', 'Смирение', 'Дисциплина'], apply: function () { G.mheat = Math.max(0, G.mheat - 0.35); return ['Голова партнёра остыла']; } },
       { label: 'ОТВЕРНУСЬ', dots: [], vals: [], apply: function () { G.mheat = Math.min(1, G.mheat + 0.25); S.room = Math.max(0, (S.room || 0) - 1); return ['Партнёр закипел сильнее: его пас станет хуже', 'Раздевалка −1']; } }]; } } };
     if (m11 && m10) { m11.name = 'ОДИН ШАНС'; m11.rival = 'Зеркало'; m11.one = true; m11.flow = true; m11.oneT = true; m11.mateHead = true; m11.noise = [1, 0, 1];
@@ -147,10 +180,10 @@
     { label: 'ОТДАЮ ШТАНГЕ', dots: [], vals: ['Верность команде', 'Смирение', 'Уважение'], apply: function () { S.room = Math.min(3, (S.room || 0) + 1); return ['Штанга забил. Впервые за сезон не в штангу', 'Раздевалка +1']; } },
     { label: 'БРОСАЮ САМ', dots: [], vals: ['Смелость', 'Упорство'], apply: function () { return ['Вратарь взял. Сирена']; } }], function () { after(id); }, 'МАТЧ ' + id + ' · ПОСЛЕДНЯЯ АТАКА'); }
   function pathEndNew() {
-    var st = 0, w = 0, k; for (k in S.stars) if (+k <= 12) st += S.stars[k]; for (k in (S.res || {})) if (+k <= 12) w += S.res[k];
-    var nk = crowdNick(); S.path1 = { o: 'ПУТЬ ПРОЙДЕН', sc: st }; save(); log(12, 'path_end', { sc: st }); view = 'world';
+    var st = 0, w = 0, k; for (k in S.stars) if (+k <= 20) st += S.stars[k]; for (k in (S.res || {})) if (+k <= 20) w += S.res[k];
+    var nk = crowdNick(); S.path1 = { o: 'ПУТЬ ПРОЙДЕН', sc: st }; save(); log(20, 'path_end', { sc: st }); view = 'world';
     screen('ИТОГ ПУТИ', '<span class="tag">ПУТЬ 1 · ТАЛАНТ · ИТОГ</span><h1 class="h1">ПУТЬ ПРОЙДЕН</h1><p class="lead">Скауты сказали: забирать рано. Батю позвали во взрослую команду. Дед остался. ' + (nk === 'Малой' ? 'Тебя теперь зовут по фамилии.' : 'Тебя теперь зовут ' + nk + '.') + '</p>' +
-      '<section class="panel"><div class="stats"><span>Побед</span><b>' + w + ' из 12</b><span>Звёзд за голову</span><b>' + st + ' из 36</b></div></section>' +
+      '<section class="panel"><div class="stats"><span>Побед</span><b>' + w + ' из 20</b><span>Звёзд за голову</span><b>' + st + ' из 60</b></div></section>' +
       '<section class="panel"><h2 class="h2">ЧТО ДАЛЬШЕ</h2><p>В телефоне одно слово: «Обмен». Второй путь начнётся в команде, где играет Принц. Он ещё в работе.</p><p class="note">Все сцены сезона можно пересмотреть в шкафчике, в разделе «История».</p></section>',
       '<button class="btn" type="button" data-act="home">ДАЛЬШЕ ▶</button>');
   }
