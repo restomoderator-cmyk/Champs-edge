@@ -248,7 +248,7 @@ fin("'Репутация: ' + ((S.rep || 0) >= 2 ? 'трибуны за тебя
 fin("SID(M.id) <= 2 ? 0 : SID(M.id) === 3 ? 0.3 : SID(M.id) === 4 ? 0.5 : 0.7;", "SID(M.id) <= 2 ? 0 : SID(M.id) === 3 ? 0.3 : SID(M.id) < 4 ? 0.4 : SID(M.id) === 4 ? 0.5 : 0.7;")
 fin("S.modeWas = mk0; S.modeLvWas = lv0;", "if (!m.record) { S.modeWas = mk0; S.modeLvWas = lv0; }")
 # волна 1 фишек (fx-next.js)
-fin("  function runMatch(id) {", open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx2-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx3-next.js', encoding='utf-8').read() + "  function runMatch(id) {")
+fin("  function runMatch(id) {", open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx2-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx3-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx4-next.js', encoding='utf-8').read() + "  function runMatch(id) {")
 fin("    else if (G.stop > 0) G.stop -= dt; else update(dt);", "    else if (G.stop > 0) G.stop -= dt; else { fxPre(dt); fx2Pre(dt); if (G) update(dt * zoneK(dt)); }")
 fin("    if (g.heat >= 0.66 && !M.blind && g.pause <= 0) { cx.strokeStyle = 'rgba(228,59,68,'", "    if (!SIM) { fxDraw(g); fx2Draw(g); }\n    if (g.heat >= 0.66 && !M.blind && g.pause <= 0) { cx.strokeStyle = 'rgba(228,59,68,'")
 fin("cv.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!G) return; var q = pos(e);", "cv.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!G) return; var q = pos(e); rageTap();")
@@ -278,4 +278,12 @@ fin("cv.addEventListener('pointerup', function (e) { e.preventDefault(); up(e, f
 fin("    var g = G, m = M; cancelAnimationFrame(raf); breathSound(false);\n    var r = { coreUsed:", "    var g = G, m = M; cancelAnimationFrame(raf); breathSound(false); if (g.night && !SIM) return nightEnd(g);\n    var r = { coreUsed:")
 fin("    if (!nx) h += '<p class=\"note\" style=\"text-align:center\">Все готовые матчи", "    h += nightBtn();\n    if (!nx) h += '<p class=\"note\" style=\"text-align:center\">Все готовые матчи")
 fin("tg('voice', S.voice !== false,", "micBtn() + tg('voice', S.voice !== false,")
+
+# волна 4
+fin("if (G && !fx3Hold(dt)) update(dt * zoneK(dt)); }", "if (G && !fx3Hold(dt)) { update(dt * zoneK(dt)); fx4Post(dt); } }")
+fin("fxDraw(g); fx2Draw(g); fx3Draw(g); }", "fxDraw(g); fx2Draw(g); fx3Draw(g); fx4Draw(g); }")
+fin("|| fx3Act(a, el)) return;", "|| fx3Act(a, el) || fx4Act(a, el)) return;")
+fin("+ fx3Result(g, r, m) +", "+ fx3Result(g, r, m) + fx4Result(g, r, m) +")
+fin("if (fx3Down()) return;", "if (fx3Down() || fx4Down(q)) return;")
+fin("    h += nightBtn();", "    h += nightBtn() + fx4Home();")
 open(p,'w',encoding='utf-8').write(s)
