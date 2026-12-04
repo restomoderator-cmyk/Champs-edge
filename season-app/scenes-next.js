@@ -215,6 +215,7 @@
       ] },
       '7b': { title: 'ПОСЛЕ ДЕРБИ', bg: 'room', warm: true, cast: { you: [70, 102, 'sit'], sht: [140, 102, 'sit'], pr: [236, 112, 'stand'] }, make: function () {
         var m = MR(7), L = [];
+        if (S.jd) L.push(['sht', S.jd.c ? 'Тот гол был чистый. Все видели. А ты даже не дёрнулся.' : 'Тот гол был чистый. Но потом ты минуту играл с судьёй, а не с ними.', S.jd.c ? 'sht=wow you=smirk pr=norm' : 'sht=sad you=stern pr=norm']);
         if (m.w > 0) L.push(['sht', 'Мы обыграли Принца! Ну, ты обыграл. Я присутствовал.', 'sht=joy:laugh:sit+up you=joy pr=norm']);
         if (m.ft) { L.push(['pr', 'Понятно.', 'pr=stern you=stern sht=norm::sit', 'low']); L.push(['pr', 'Деду привет передай. Он меня два года тренировал.', 'pr=stern you=wow:bang']); }
         else { L.push(['pr', 'А, это тебя тогда не взяли.', 'pr=norm you=stern:anger sht=wow::sit']); L.push(['pr', 'Передай Деду привет. Он меня два года тренировал. Единственный, кто говорил мне «нет».', 'pr=smirk you=wow:bang']); }
