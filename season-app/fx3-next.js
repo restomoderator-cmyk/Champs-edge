@@ -97,11 +97,17 @@
     g.dedSc = null; g.dedDone = true; g.dedRes = { h: Math.round(d.heat * 100), c: d.heat < 0.45 ? 1 : d.heat >= 0.75 ? -1 : 0 }; S.dedSc = g.dedRes; log(M.id, 'ded_off', g.dedRes);
     if (g.dedRes.c > 0) { g.you++; say('ГОЛ НОВЕНЬКОГО', '#63c74d', 1.8, 'ТВОИ СЛОВА СРАБОТАЛИ'); SFX.goal(1); crowdMood(1); } else if (g.dedRes.c < 0) { g.press = Math.min(1, g.press + 0.3); say('УДАЛЕНИЕ', '#e43b44', 1.8, 'НОВЕНЬКИЙ СОРВАЛСЯ'); }
   }
+  function rookSpr() {
+    var r = img('rookie.png'); if (r) return r; if (spr.rook) return spr.rook;
+    var c0 = mk({ jersey: '#e43b44', jerseyDark: '#9e2835', trim: '#fee761', beard: null, letter: null });
+    [[c0, 2, 3, 0], [c0.sh, 2, 3, 0], [c0.idle, 2, 3, 1], [c0.fr[1], 3, 2, 1], [c0.fr[2], 3, 2, 1]].forEach(function (q) { var d = q[0].getContext('2d'); d.fillStyle = '#fee761'; d.fillRect(q[1] + 4, q[2] + 1 + q[3], 9, 2); d.fillRect(q[1] + 4, q[2] + 4 + q[3], 9, 1); d.fillStyle = '#feae34'; d.fillRect(q[1] + 4, q[2] + 3 + q[3], 9, 1); });
+    spr.rook = c0; return c0;
+  }
   function dedDraw(g) {
     var d = g.dedSc, x = 160 + Math.sin(d.t * 1.3) * 60, y = 150 + Math.sin(d.t * 0.9) * 24; d.show += (d.heat - d.show) * 0.06;
     cx.save(); cx.globalAlpha = 1; cx.fillStyle = 'rgba(8,8,20,.6)'; cx.fillRect(-EX, 0, W + 2 * EX, H);
     var q = cx.createRadialGradient(x, y, 4, x, y, 46); q.addColorStop(0, 'rgba(228,59,68,' + (0.75 * d.show).toFixed(2) + ')'); q.addColorStop(1, 'rgba(228,59,68,0)'); cx.fillStyle = q; cx.fillRect(x - 50, y - 50, 100, 100);
-    if (spr.me) skater(spr.me, x - 25 + (d.show > 0.6 ? Math.round(Math.sin(d.t * 40)) : 0), y - 27, d.t * 6, true, 0);
+    if (spr.me) { var rk = rookSpr(), jx = d.show > 0.6 ? Math.round(Math.sin(d.t * 40)) : 0; if (rk.fr) skater(rk, x - 25 + jx, y - 27, d.t * 6, true, 0); else cx.drawImage(rk, Math.round(x - 25 + jx), Math.round(y - 27)); if (d.show > 0.6) { R('#e43b44', Math.round(x) - 14 + jx, Math.round(y) - 34, 2, 4); R('#e43b44', Math.round(x) - 9 + jx, Math.round(y) - 37, 2, 5); R('#e43b44', Math.round(x) - 4 + jx, Math.round(y) - 34, 2, 4); } }
     cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.fillStyle = '#fee761'; cx.fillText(tr('НОВЕНЬКИЙ'), x, y - 42);
     cx.textAlign = 'left'; R('rgba(24,20,37,.9)', 10, 10, 150, 24); cx.fillStyle = '#c0cbdc'; cx.fillText(tr('ЕГО ГОЛОВА'), 14, 14); R('#3a4466', 14, 24, 142, 6); R(d.show >= 0.66 ? '#e43b44' : d.show >= 0.4 ? '#feae34' : '#63c74d', 14, 24, Math.round(142 * d.show), 6);
     cx.restore();
@@ -118,15 +124,23 @@
       '<button class="btn" type="button" data-act="home">В РАЗДЕВАЛКУ</button>');
   }
   function nightDraw(g) {
-    cx.save(); cx.globalAlpha = 1; R('#0a0d1e', -EX, -62 - (g.cam || 0), W + 2 * EX, 70);
-    for (var b = 0; b < 6; b++) R(b % 2 ? '#1b2036' : '#141829', -EX + b * 70, -40 - (g.cam || 0) + (b % 3) * 4, 66, 48);
+    var c = g.cam || 0, i, yd = img('yard.png'); cx.save(); cx.globalAlpha = 1;
     cx.fillStyle = 'rgba(8,11,40,.66)'; cx.fillRect(-EX, 0, W + 2 * EX, H);
-    var lx = 272, ly = 44, q = cx.createRadialGradient(lx, ly, 4, lx - 40, ly + 120, 230); q.addColorStop(0, 'rgba(254,231,97,.42)'); q.addColorStop(1, 'rgba(254,231,97,0)'); cx.fillStyle = q; cx.fillRect(-EX, 0, W + 2 * EX, H);
-    R('#3a4466', lx - 1, ly - 30, 3, 30); R('#fee761', lx - 5, ly - 34, 11, 5);
-    cx.fillStyle = 'rgba(255,255,255,.8)'; g.night.sn.forEach(function (f) { cx.fillRect(Math.round(f[0]), Math.round(f[1]), 2, 2); });
+    if (yd) cx.drawImage(yd, Math.round(160 - yd.width / 2), -c); else {
+      // ряд гаражей за воротами: стены, ворота, снег на крышах
+      for (i = 0; i < 6; i++) { var gx = -EX - 6 + i * 62, gy = 2 - c + (i % 2) * 3, dk = i % 3;
+        R('#12152a', gx, gy, 58, 34); R(dk === 0 ? '#3f2832' : dk === 1 ? '#253a5e' : '#3e3546', gx + 2, gy + 6, 54, 28); R('#181425', gx + 8, gy + 12, 42, 22); R(dk === 0 ? '#5d3a47' : dk === 1 ? '#3a5a80' : '#5a4f66', gx + 9, gy + 13, 40, 21);
+        R('#181425', gx + 28, gy + 13, 1, 21); R('#181425', gx + 9, gy + 23, 40, 1); R('#c0cbdc', gx + 44, gy + 22, 2, 3);
+        R('#dfe9f5', gx - 1, gy, 60, 5); R('#ffffff', gx + 3, gy - 2, 22, 3); R('#ffffff', gx + 32, gy - 1, 18, 2); R('#c0cbdc', gx + 6, gy + 5, 3, 3); R('#c0cbdc', gx + 40, gy + 5, 2, 4); } }
+    { // сугробы вдоль бортов
+      for (i = 0; i < 9; i++) { var by = 60 + i * 74 - c; if (by < -30 || by > H + 10) continue; R('#c0cbdc', -EX, by + 4, 16, 22); R('#ffffff', -EX, by, 12, 10); R('#ffffff', -EX + 2, by + 12, 9, 6); R('#c0cbdc', W + EX - 16, by + 30, 16, 22); R('#ffffff', W + EX - 12, by + 26, 12, 10); R('#ffffff', W + EX - 11, by + 38, 9, 6); }
+    }
+    // фонарь стоит на экране: столб, плафон, жёлтый конус света
+    var lx = 276, ly = 46, q = cx.createRadialGradient(lx - 4, ly, 4, lx - 40, ly + 130, 240); q.addColorStop(0, 'rgba(254,231,97,.46)'); q.addColorStop(0.5, 'rgba(254,231,97,.14)'); q.addColorStop(1, 'rgba(254,231,97,0)'); cx.fillStyle = q; cx.fillRect(-EX, 0, W + 2 * EX, H);
+    R('#181425', lx, 0, 5, ly + 2); R('#3a4466', lx + 1, 0, 2, ly); R('#181425', lx - 16, ly - 2, 20, 4); R('#3a4466', lx - 15, ly - 1, 18, 2); R('#181425', lx - 20, ly + 1, 12, 7); R('#fee761', lx - 19, ly + 3, 10, 4); R('#ffffff', lx - 17, ly + 4, 6, 2);
+    cx.fillStyle = 'rgba(255,255,255,.85)'; g.night.sn.forEach(function (f, k) { cx.fillRect(Math.round(f[0]), Math.round(f[1]), k % 3 ? 2 : 3, k % 3 ? 2 : 3); });
     cx.restore();
   }
-
   function fx3Draw(g) {
     if (g.night) nightDraw(g);
     if (g.exh > 0.05 && !g.inner) { cx.save(); cx.globalAlpha = g.exh; cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; R('rgba(24,20,37,.82)', 110, 84, 100, 16); cx.fillStyle = '#8be9fd'; cx.fillText(tr('ВЫДОХ'), W / 2, 88); cx.restore(); }
@@ -150,7 +164,7 @@
     if (g.innerRes) h += '<p class="line">Внутренний лёд: ' + (g.innerRes.ok ? 'ты пропустил голос мимо и бросил. Ушло ' + g.innerRes.sec + ' с' : 'голос оказался сильнее. Он вернётся, и ты будешь готов') + (g.innerRes.taps ? '. Отбивал слова: ' + g.innerRes.taps + '. Их становилось только больше' : '') + '.</p>';
     if (g.dedRes) h += '<p class="line">Теперь ты Дед: голова Новенького после твоих слов ' + g.dedRes.h + '%. ' + (g.dedRes.c > 0 ? 'Он забил.' : g.dedRes.c < 0 ? 'Он получил удаление.' : 'Он доиграл смену.') + '</p>';
     if (g.exhS >= 1) h += '<p class="line">Настоящий выдох: ' + Math.round(g.exhS) + ' с. Голова остывала от твоего дыхания.</p>';
-    if (g.nightNew) h += '<section class="panel"><p class="lead">Штанга, шёпотом: «Три матча с холодной головой. Приходи вечером за гаражи. Только никому».</p><button class="opt" type="button" data-act="night"><b>НА ДВОР ▶</b></button></section>';
+    if (g.nightNew) h += '<section class="panel"><p class="lead">Штанга, шёпотом: «Три матча с холодной головой. Приходи вечером за гаражи. Только никому».</p><p class="note">В раздевалке появилась кнопка «Двор за гаражами».</p></section>';
     if (fearGet() == null && sid < 20) h += fearPanel();
     if (g.hotSeen && S.mic == null && sid >= 2) h += '<section class="panel" id="micbox"><p class="lead">Дед: «Голова сегодня горела. Попробуй остудить её по-настоящему: поднеси телефон и медленно выдохни».</p><p class="note">Нужен микрофон. Сначала спроси разрешения у родителя. Звук не записывается и не уходит с телефона. Кнопка фокуса работает как раньше.</p><button class="opt" type="button" data-act="micon"><b>ВКЛЮЧИТЬ ВЫДОХ</b></button><button class="opt" type="button" data-act="micno"><b>НЕ НАДО</b></button></section>';
     return h;

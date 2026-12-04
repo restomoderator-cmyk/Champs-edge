@@ -286,4 +286,7 @@ fin("|| fx3Act(a, el)) return;", "|| fx3Act(a, el) || fx4Act(a, el)) return;")
 fin("+ fx3Result(g, r, m) +", "+ fx3Result(g, r, m) + fx4Result(g, r, m) +")
 fin("if (fx3Down()) return;", "if (fx3Down() || fx4Down(q)) return;")
 fin("    h += nightBtn();", "    h += nightBtn() + fx4Home();")
+
+# финт «спинорама»: бросок проходит мимо защитников
+fin("pierce: far && !slap ? T.pierce : 0,", "pierce: !SIM && g.dekeP > 0 ? 3 : far && !slap ? T.pierce : 0,")
 open(p,'w',encoding='utf-8').write(s)
