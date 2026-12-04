@@ -24,6 +24,7 @@
       else if (e === 'wow') { P('#ffffff', 2, ey - 1, 3, 3); P('#ffffff', 7, ey - 1, 3, 3); P(INK, 3, ey - 1, 2, 2); P(INK, 8, ey - 1, 2, 2); P(B, 2, 2, 3, 1); P(B, 7, 2, 3, 1); P(INK, 5, 9, 2, 2); }
       else if (e === 'smirk') { P('#ffffff', 2, ey, 3, 2); P('#ffffff', 7, ey, 3, 2); P(INK, 3, ey, 2, 2); P(INK, 8, ey, 2, 2); P(B, 2, 3, 3, 1); P(B, 7, 2, 3, 1); P(INK, 4, 9, 4, 1); P(INK, 8, 8, 1, 1); }
       else { P('#ffffff', 2, ey, 3, 2); P('#ffffff', 7, ey, 3, 2); P(INK, 3, ey, 2, 2); P(INK, 8, ey, 2, 2); P(B, 2, 3, 3, 1); P(B, 7, 3, 3, 1); P(INK, 4, 9, 4, 1); }
+      if (o.blink && e !== 'joy' && e !== 'wow') { P(SKIN, 2, ey, 3, 2); P(SKIN, 7, ey, 3, 2); P(INK, 2, ey + 1, 3, 1); P(INK, 7, ey + 1, 3, 1); }
       if (o.beard) { P('#c0cbdc', 0, 8, 2, 4); P('#c0cbdc', 10, 8, 2, 4); P('#c0cbdc', 2, 10, 8, 2); P('#8b9bb4', 9, 10, 3, 2); if (e === 'stern') P(INK, 4, 9, 5, 1); }
       if (o.stubble) { A(c, '#3e2731', 0.35, x, y + 9 * s, 12 * s, 3 * s); }
       if (o.talk && e !== 'joy' && e !== 'wow') P(INK, 4, 9, 4, 2);
@@ -288,16 +289,27 @@
       if (mine) { R(c, '#fee761', x - 1, 64, 46, 2); R(c, '#fee761', x - 1, 64, 2, 114); R(c, '#fee761', x + 43, 64, 2, 114); R(c, INK, x + 8, 132, 28, 12); R(c, '#fee761', x + 9, 133, 26, 10); }
     }
     // вечерняя улица в высоком кадре
-    function street2(c) { var g = c.createLinearGradient(0, 0, 0, 480); g.addColorStop(0, '#0e0c18'); g.addColorStop(0.5, '#181425'); g.addColorStop(1, '#262b44'); c.fillStyle = g; c.fillRect(0, 0, 320, 480); for (var i = 0; i < 40; i++) R(c, '#ffffff', (i * 53) % 320, (i * 37) % 170, 1, 1); R(c, '#fee761', 250, 70, 16, 16); R(c, '#181425', 256, 68, 14, 14);
+    function street2(c) { var g = c.createLinearGradient(0, 0, 0, 480); g.addColorStop(0, '#0e0c18'); g.addColorStop(0.5, '#181425'); g.addColorStop(1, '#262b44'); c.fillStyle = g; c.fillRect(0, 0, 320, 480); for (var i = 0; i < 40; i++) R(c, '#ffffff', (i * 53) % 320, (i * 37) % 170, 1, 1); R(c, '#fee761', 214, 92, 16, 16); R(c, '#181425', 220, 90, 14, 14);
       c.save(); c.translate(0, 150); street(c); c.restore(); R(c, '#3a4466', 0, 370, 320, 110); for (var d = 0; d < 320; d += 40) R(c, '#fee761', d + 6, 420, 20, 2); R(c, '#262b44', 0, 370, 320, 3); }
     function scenePos(o, street) { if (o.x == null) return; if (street) { o.x = 20 + o.x * 0.9; o.y = 252; return; } var sit = o.pose === 'sit' || o.pose === 'slump'; o.x = 84 + o.x * 0.72; o.y = sit ? (o.pose === 'slump' ? 134 : 130) : 128; }
-    function hub(c, i, key) {
+    // живой кадр сюжетной сцены: дыхание, моргание, речь
+    function alive(st, who, fx) { var n = 0, k; for (k in st) { var o = st[k]; n++; if (o.x == null) continue; if (Math.sin(fx.t * 1.5 + n * 1.9) > 0.55) o.y -= 0.5; o.blink = ((fx.t + n * 1.37) % 3.6) < 0.15; o.talk = k === who && fx.typing && Math.floor(fx.t * 7) % 2 === 0; } }
+    function snow(c, t) { for (var i = 0; i < 54; i++) { var near = i % 4 === 0, x = (i * 67 + Math.sin(t * 0.7 + i) * 7 + t * 5) % 320, y = (i * 41 + t * (13 + (i % 5) * 5)) % 480; A(c, '#ffffff', near ? 0.9 : 0.55, x, y, near ? 2 : 1, near ? 2 : 1); } }
+    function streetFx(c, st, t, front) {
+      if (!front) for (var b = 0; b < 7; b++) { var bx = b * 50 - 10, bh = 40 + (b * 37) % 40; for (var w = 0; w < 6; w++) { var lit = (b + w) % 3 !== 0, ph = Math.floor((t + b * 1.3 + w * 2.1) / 4.5); if ((b * 7 + w * 13 + ph * 5) % 8 === 0) R(c, lit ? '#262b44' : '#feae34', bx + 6 + (w % 3) * 12, 300 - bh + 8 + Math.floor(w / 3) * 14, 5, 6); } }
+      if (front) { steam(); return; }
+      var f = t % 6.1, off = f < 0.1 || (f > 0.22 && f < 0.3); if (off) { R(c, '#7a6a3a', 34, 206, 15, 5); A(c, '#0e0c18', 0.16, 0, 0, 320, 480); } else glow(c, 40, 262, 96, 'rgba(254,231,97,' + (0.1 + 0.03 * Math.sin(t * 2.3)).toFixed(3) + ')');
+      function steam() { var n = 0; for (var k in st) { var o = st[k]; n++; if (!o.on || o.x == null) continue; var p = (t * 0.45 + n * 0.37) % 1; if (p < 0.6) A(c, '#ffffff', 0.34 * (1 - p / 0.6), o.x + 22 + p * 12, o.y + 18 - p * 14, 5 + p * 7, 3 + p * 5); } }
+    }
+    function hub(c, i, key, fx) {
       if (!key) DATA.home = { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [128, 130, 'sit'], bat: [180, 130, 'sit'], ded: [234, 128, 'cross'] }, lines: homeLines() };
       var sc = DATA[key || 'home'], n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0], k, t, isSt = sc.bg === 'street', bx0 = key ? 80 : 99, bx1 = key ? 300 : 291;
       if (key) for (k in st) { st[k].pose = st[k].pose || 'stand'; scenePos(st[k], isSt); }
-      ZM = key ? (isSt ? { z: 1.4, ox: 28, oy: 74 } : { z: 1.4, ox: 82, oy: 34 }) : { z: 1, ox: 0, oy: 0 }; var bhx = (st[who].x + 18 - ZM.ox) * ZM.z, bhy = (st[who].y - 4 - ZM.oy) * ZM.z;
+      ZM = key ? (isSt ? { z: 1.4, ox: 28, oy: 74 } : { z: 1.4, ox: 82, oy: 34 }) : { z: 1, ox: 0, oy: 0 };
+      if (fx) { var z1 = ZM.z * (1 + Math.min(0.07, fx.t * 0.0035)); ZM = { z: z1, ox: ZM.ox + (320 / ZM.z - 320 / z1) / 2, oy: ZM.oy + (480 / ZM.z - 480 / z1) * (isSt ? 0.62 : 0.3) }; alive(st, who, fx); }
+      var sw = fx ? Math.sin(fx.t * 0.9) * 3 : 0, la = fx ? 0.2 + 0.015 * Math.sin(fx.t * 9) : 0.2; var bhx = (st[who].x + 18 - ZM.ox) * ZM.z, bhy = (st[who].y - 4 - ZM.oy) * ZM.z;
       c.imageSmoothingEnabled = false; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0e0c18'; c.fillRect(0, 0, 640, 960); zbase(c);
-      if (isSt) { street2(c); Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); bubble(c, text(key, i), CAST[who].name, bhx, bhy, sc.lines[i][3], 44); ZM = { z: 1, ox: 0, oy: 0 }; return n; }
+      if (isSt) { street2(c); if (fx) streetFx(c, {}, fx.t); Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); if (fx) { streetFx(c, st, fx.t, true); snow(c, fx.t); } else bubble(c, text(key, i), CAST[who].name, bhx, bhy, sc.lines[i][3], 44); ZM = { z: 1, ox: 0, oy: 0 }; c.setTransform(2, 0, 0, 2, 0, 0); return n; }
       // стена
       var wg = c.createLinearGradient(0, 0, 0, 186); wg.addColorStop(0, '#1d1b33'); wg.addColorStop(1, '#3b3352'); c.fillStyle = wg; c.fillRect(0, 0, 320, 186);
       for (t = 0; t < 320; t += 20) A(c, '#000000', 0.1, t, 0, 1, 186); R(c, '#2ce8f5', 0, 60, 320, 2); R(c, '#0e0c18', 0, 62, 320, 2);
@@ -319,7 +331,8 @@
       // лавка
       A(c, '#000000', 0.35, bx0 + 1, 208, bx1 - bx0 - 2, 4); R(c, INK, bx0 - 1, 177, bx1 - bx0 + 2, 9); R(c, '#c98a5e', bx0, 178, bx1 - bx0, 6); R(c, sh('#c98a5e', 0.3), bx0, 178, bx1 - bx0, 1); R(c, sh('#c98a5e', -0.4), bx0, 184, bx1 - bx0, 2); [bx0 + 9, 190, bx1 - 15].forEach(function (lx) { R(c, sh('#c98a5e', -0.55), lx, 186, 6, 22); });
       // свет ламп
-      [[100, 0], [220, 0]].forEach(function (l) { R(c, '#3a4466', l[0] - 16, 0, 32, 4); R(c, '#fff7d6', l[0] - 13, 4, 26, 3); glow(c, l[0], 30, 170, 'rgba(254,231,150,0.20)'); }); glow(c, 100, 120, 70, 'rgba(254,231,97,0.16)');
+      [[100, 0], [220, 0]].forEach(function (l) { R(c, '#3a4466', l[0] - 16, 0, 32, 4); R(c, '#fff7d6', l[0] - 13, 4, 26, 3); glow(c, l[0] + sw, 30, 170, 'rgba(254,231,150,' + la.toFixed(3) + ')'); }); glow(c, 100 + sw * 1.5, 120, 70, 'rgba(254,231,97,0.16)');
+      if (fx) for (t = 0; t < 16; t++) A(c, '#fff7d6', 0.3 + 0.2 * Math.sin(fx.t * 1.3 + t), 84 + (t * 47 + fx.t * 3 + Math.sin(fx.t * 0.6 + t) * 5) % 190, 20 + (t * 31 + fx.t * (2 + t % 3)) % 150, 1, 1);
       // люди
       Object.keys(st).sort(function (a, b) { return st[a].y - st[b].y; }).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); });
       // сумка
@@ -337,7 +350,7 @@
       c.fillStyle = 'rgba(223,233,245,.10)'; c.beginPath(); c.moveTo(58, 356); c.lineTo(262, 356); c.lineTo(300, 300); c.lineTo(20, 300); c.closePath(); c.fill();
       R(c, INK, 96, 336, 128, 18); R(c, '#63c74d', 98, 338, 124, 14); R(c, sh('#63c74d', -0.3), 98, 350, 124, 2);
       if (key) { c.fillStyle = 'rgba(14,12,24,.34)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); }
-      bubble(c, text(key || 'home', i), CAST[who].name, bhx, bhy, sc.lines[i][3], key ? 44 : 36);
+      if (!fx) bubble(c, text(key || 'home', i), CAST[who].name, bhx, bhy, sc.lines[i][3], key ? 44 : 36);
       var zk = 2 * ZM.z; c.setTransform(1, 0, 0, 1, 0, 0); c.textBaseline = 'top'; c.textAlign = 'center'; c.fillStyle = INK; c.font = Math.round(8 * zk) + 'px "Press Start 2P", monospace'; c.fillText(String(S.num || ''), (101 - ZM.ox) * zk, (134 - ZM.oy) * zk); c.font = Math.round(7 * zk) + 'px "Press Start 2P", monospace'; c.fillStyle = '#0e0c18'; c.fillText('ВЫХОД НА ЛЁД', (160 - ZM.ox) * zk, (341.5 - ZM.oy) * zk); c.textAlign = 'left'; c.setTransform(2, 0, 0, 2, 0, 0); ZM = { z: 1, ox: 0, oy: 0 };
       return n;
     }
@@ -348,7 +361,26 @@
   var HOMEQ = 0;
   function homeRoom() { var c = document.getElementById('homeroom'); if (c) SCENE.hub(c.getContext('2d'), HOMEQ); }
   function scnWant(key) { return !!SCENE.data[key] && !(S.sc && S.sc[key]) && !SIM && !(navigator.webdriver && !window.__scenes); }
+  function isCine(key) { var k = key.charAt(1); return key !== 'home' && (k === 'a' || k === 'p' || key === '4c'); }
+  function cineDraw() { var cv = document.getElementById('scn'); if (!cv || !SC) return; var now = Date.now(), tx = SCENE.text(SC.key, SC.i), n = SC.full ? tx.length : Math.min(tx.length, Math.floor((now - SC.t0) / 30)); if (n >= tx.length) SC.full = true;
+    SCENE.hub(cv.getContext('2d'), SC.i, SC.key, { t: SC.still ? 0 : (now - SC.start) / 1000, typing: !SC.full });
+    if (n !== SC.shown) { SC.shown = n; var a = document.getElementById('cinea'), z = document.getElementById('cinez'); if (a) { a.textContent = tx.slice(0, n); z.textContent = tx.slice(n); } } }
+  function cineLoop() { if (!SC || !SC.cine || !document.getElementById('cine')) return; var now = Date.now(); if (now - (SC.last || 0) >= 70) { SC.last = now; cineDraw(); } requestAnimationFrame(cineLoop); }
+  function cineShow() {
+    var sc = SCENE.data[SC.key], n = sc.lines.length, who = sc.lines[SC.i][0];
+    if (view !== 'scene' || !document.getElementById('cine')) { view = 'scene'; SC.start = Date.now();
+      screen(sc.title, '<div class="cine" id="cine"><div class="cinetop">' + sc.title + '</div><div class="cinepic"><canvas id="scn" width="640" height="960" data-act="scn" role="img"></canvas></div>' +
+        '<div class="cinebot" data-act="scn"><b id="cinewho"></b><p class="cinetxt"><span id="cinea"></span><span id="cinez"></span></p>' +
+        '<div class="cinenav"><button class="cinebtn" type="button" data-act="scnback" id="scnback">◀</button><div class="cinedots" id="scndots"></div><button class="cinebtn" type="button" data-act="scnskip">ПРОПУСТИТЬ ▶▶</button></div></div></div>', ''); }
+    SC.still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); SC.t0 = Date.now(); SC.full = SC.still; SC.shown = -1;
+    document.getElementById('cinewho').textContent = SCENE.cast[who].name; document.getElementById('cinewho').className = 'cw-' + who;
+    document.getElementById('scn').setAttribute('aria-label', SCENE.cast[who].name + ': ' + SCENE.text(SC.key, SC.i));
+    var d = ''; for (var k = 0; k < n; k++) d += '<i' + (k === SC.i ? ' class="on"' : k < SC.i ? ' class="was"' : '') + '></i>'; document.getElementById('scndots').innerHTML = d;
+    document.getElementById('scnback').style.visibility = SC.i === 0 ? 'hidden' : 'visible';
+    cineDraw(); if (!SC.still && !SC.loop) { SC.loop = true; requestAnimationFrame(cineLoop); }
+  }
   function scnShow() {
+    if (SC.cine) return cineShow();
     var sc = SCENE.data[SC.key], n = sc.lines.length, last = SC.i === n - 1;
     if (view !== 'scene' || !document.getElementById('scn')) { view = 'scene';
       screen(sc.title, '<div class="hub scn"><canvas id="scn" width="640" height="960" data-act="scn" role="img" style="cursor:pointer"></canvas>' +
@@ -359,7 +391,7 @@
     var d = ''; for (var k = 0; k < n; k++) d += '<i' + (k === SC.i ? ' class="on"' : k < SC.i ? ' class="was"' : '') + '></i>'; document.getElementById('scndots').innerHTML = d;
     document.getElementById('scnhint').textContent = last ? 'НАЖМИ: ДАЛЬШЕ ▶▶' : 'НАЖМИ, ЧТОБЫ ЛИСТАТЬ ▶'; document.getElementById('scnback').style.visibility = SC.i === 0 ? 'hidden' : 'visible';
   }
-  function playScene(key, done) { if (SCENE.data[key].make) SCENE.data[key].lines = SCENE.data[key].make(); SC = { key: key, i: 0, done: done }; if (view === 'scene') view = ''; log(+key.charAt(0), 'scene', { k: key }); scnShow(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (SC && view === 'scene') scnShow(); }); }
-  function scnNext() { if (!SC) return; if (SC.i < SCENE.data[SC.key].lines.length - 1) { SC.i++; return scnShow(); } scnEnd(false); }
+  function playScene(key, done) { if (SCENE.data[key].make) SCENE.data[key].lines = SCENE.data[key].make(); SC = { key: key, i: 0, done: done, cine: isCine(key) }; if (view === 'scene') view = ''; log(+key.charAt(0), 'scene', { k: key }); scnShow(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (SC && view === 'scene') scnShow(); }); }
+  function scnNext() { if (!SC) return; if (SC.cine && !SC.full) { SC.full = true; return cineDraw(); } if (SC.i < SCENE.data[SC.key].lines.length - 1) { SC.i++; return scnShow(); } scnEnd(false); }
   function scnBack() { if (SC && SC.i > 0) { SC.i--; scnShow(); } }
   function scnEnd(skipped) { if (!SC) return; var d = SC.done; S.sc = S.sc || {}; S.sc[SC.key] = 1; save(); if (skipped) log(+SC.key.charAt(0), 'scene_skip', { k: SC.key, at: SC.i + 1 }); SC = null; d(); }
