@@ -126,10 +126,38 @@
   /* ---------- раздевалка как меню: всё, что нажимается, подсвечено ---------- */
   function replayId() { var ok = function (id) { var m = MATCHES[id - 1]; return m && S.done[id] && id <= LIMIT && !(m.once && !S.allm); }; if (S.lp && ok(S.lp.id)) return S.lp.id; for (var i = Math.min(LIMIT, MATCHES.length); i >= 1; i--) if (ok(i)) return i; return 0; }
   var FIRST = false;
+  // матчи 9-12 по сценарию: решения, третьи звёзды, последняя атака, итог пути
+  function story912() {
+    var m9 = MATCHES[NID(6) - 1], m10 = MATCHES[NID(10) - 1], m11 = MATCHES[NID(2) - 1], k;
+    if (m9) { m9.star3 = 'В каждом периоде первый бросок с выдохом'; m9.s3 = function (r) { return !!r.firstAll; };
+      m9.pre = function (done) { decide(m9.id, 'evening', 'Вечер перед игрой. Аня ждёт телефон.', [
+        { label: 'ОТДАМ ТЕЛЕФОН И ЛЯГУ', dots: [], vals: ['Дисциплина', 'Ответственность', 'Смирение'], apply: function () { preSet(m9.id, { heat: 0, breathK: 0.95 }); S.form = Math.min(3, (S.form == null ? 1 : S.form) + 1); return ['Холодный старт', 'Форма +1: выдох быстрее']; } },
+        { label: 'ПЕРЕСМОТРЮ СВОИ МАТЧИ', dots: [], vals: ['Упорство', 'Любопытство', 'Трудолюбие'], apply: function () { preSet(m9.id, { heat: 0.2, breathK: 1.1 }); S.trust = Math.min(3, (S.trust || 0) + 1); return ['Доверие +1: утром ты пришёл с вопросами', 'Но голова тёплая и выдох длиннее']; } },
+        { label: 'ПЕРЕПИСЫВАЮСЬ ДО НОЧИ', dots: [], vals: ['Радость игры'], apply: function () { preSet(m9.id, { heat: 0.35, breathK: 1.1 }); S.form = Math.max(0, (S.form == null ? 1 : S.form) - 1); return ['Тёплый старт', 'Форма −1: герой не выспался, выдох длиннее']; } }], done, 'МАТЧ ' + m9.id + ' · НАКАНУНЕ'); }; }
+    if (m10) m10.dec = { 1: { key: 'mate', q: 'Штанга отдал шайбу сопернику, и вам забили. Он бьёт клюшкой о борт.', opts: function () { var same = (S.di || {}).after_goal === 0; return [
+      { label: same ? '«ТВОЯ. СЛЕДУЮЩУЮ ЗАБИРАЕМ»' : '«СЛЕДУЮЩАЯ СМЕНА НАША»', dots: [], vals: ['Верность команде', 'Уважение', 'Ответственность', 'Смелость'], apply: function () { G.mheat = Math.max(0, G.mheat - 0.5); S.room = Math.min(3, (S.room || 0) + 1); return [same ? 'Ты сказал ему то же, что в матче 2 сказал себе' : 'Ты нашёл для него слова', 'Голова партнёра остыла', 'Раздевалка +1']; } },
+      { label: '«ДЫШИ. РАЗБЕРЁМ ПОСЛЕ ИГРЫ»', dots: [], vals: ['Спокойствие', 'Смирение', 'Дисциплина'], apply: function () { G.mheat = Math.max(0, G.mheat - 0.35); return ['Голова партнёра остыла']; } },
+      { label: 'ОТВЕРНУСЬ', dots: [], vals: [], apply: function () { G.mheat = Math.min(1, G.mheat + 0.25); S.room = Math.max(0, (S.room || 0) - 1); return ['Партнёр закипел сильнее: его пас станет хуже', 'Раздевалка −1']; } }]; } } };
+    if (m11 && m10) { m11.name = 'ОДИН ШАНС'; m11.rival = 'Зеркало'; m11.one = true; m11.flow = true; m11.oneT = true; m11.mateHead = true; m11.noise = [1, 0, 1];
+      m11.about = 'Победа выводит на матч с Академией. Здесь встречается всё, чему ты научился: шум трибун, выходы, горячая голова партнёра. Вратарь идёт за твоим прицелом.';
+      m11.g = m10.g; m11.riv = m10.riv; m11.defs = m10.defs; m11.chase = m10.chase; m11.tune = {}; for (k in m10.tune) m11.tune[k] = m10.tune[k];
+      m11.star3 = 'Четыре навыка за матч: своё слово, характер, пас в выходе, выдох после пропущенной'; m11.s3 = function (r) { return (r.trig || 0) >= 1 && !!r.coreUsed && (r.asst || 0) >= 1 && !!r.firstAfterBreath; }; }
+  }
+  function lastAttack(id) { S.la = 1; save(); decide(id, 'last', 'Последняя атака. Вы со Штангой выходите вдвоём. Вратарь закрыл тебя. Штанга открыт. Скауты смотрят.', [
+    { label: 'ОТДАЮ ШТАНГЕ', dots: [], vals: ['Верность команде', 'Смирение', 'Уважение'], apply: function () { S.room = Math.min(3, (S.room || 0) + 1); return ['Штанга забил. Впервые за сезон не в штангу', 'Раздевалка +1']; } },
+    { label: 'БРОСАЮ САМ', dots: [], vals: ['Смелость', 'Упорство'], apply: function () { return ['Вратарь взял. Сирена']; } }], function () { after(id); }, 'МАТЧ ' + id + ' · ПОСЛЕДНЯЯ АТАКА'); }
+  function pathEndNew() {
+    var st = 0, w = 0, k; for (k in S.stars) if (+k <= 12) st += S.stars[k]; for (k in (S.res || {})) if (+k <= 12) w += S.res[k];
+    var nk = crowdNick(); S.path1 = { o: 'ПУТЬ ПРОЙДЕН', sc: st }; save(); log(12, 'path_end', { sc: st }); view = 'world';
+    screen('ИТОГ ПУТИ', '<span class="tag">ПУТЬ 1 · ТАЛАНТ · ИТОГ</span><h1 class="h1">ПУТЬ ПРОЙДЕН</h1><p class="lead">Скауты сказали: забирать рано. Батю позвали во взрослую команду. Дед остался. ' + (nk === 'Малой' ? 'Тебя теперь зовут по фамилии.' : 'Тебя теперь зовут ' + nk + '.') + '</p>' +
+      '<section class="panel"><div class="stats"><span>Побед</span><b>' + w + ' из 12</b><span>Звёзд за голову</span><b>' + st + ' из 36</b></div></section>' +
+      '<section class="panel"><h2 class="h2">ЧТО ДАЛЬШЕ</h2><p>В телефоне одно слово: «Обмен». Второй путь начнётся в команде, где играет Принц. Он ещё в работе.</p><p class="note">Все сцены сезона можно пересмотреть в шкафчике, в разделе «История».</p></section>',
+      '<button class="btn" type="button" data-act="home">ДАЛЬШЕ ▶</button>');
+  }
   // История: пересмотр уже виденных сцен
-  function storyHtml() { var by = {}, any = false, k, h = ''; for (k in SCENE.data) { if (k === 'home' || !(S.sc && S.sc[k])) continue; var id = +k.charAt(0); (by[id] = by[id] || []).push(k); any = true; }
+  function storyHtml() { var by = {}, any = false, k, h = ''; for (k in SCENE.data) { if (k === 'home' || !(S.sc && S.sc[k])) continue; var id = parseInt(k, 10); (by[id] = by[id] || []).push(k); any = true; }
     if (!any) return ''; var ord = { a: 0, p: 1, b: 2, c: 3 };
-    for (var id2 = 1; id2 <= 12; id2++) { if (!by[id2]) continue; by[id2].sort(function (x, y) { return ord[x.charAt(1)] - ord[y.charAt(1)]; }); var m = MATCHES[id2 - 1];
+    for (var id2 = 1; id2 <= 12; id2++) { if (!by[id2]) continue; by[id2].sort(function (x, y) { return ord[x.slice(-1)] - ord[y.slice(-1)]; }); var m = MATCHES[id2 - 1];
       h += '<p class="note" style="margin:10px 0 4px">МАТЧ ' + id2 + (m ? ' · ' + m.name : '') + '</p>' + by[id2].map(function (q) { return '<button class="btn btn--ghost" type="button" data-act="scnre" data-k="' + q + '" style="margin-bottom:6px">▶ ' + SCENE.data[q].title + '</button>'; }).join(''); }
     return '<section class="panel"><h2 class="h2">ИСТОРИЯ: ПЕРЕСМОТРИ СЦЕНЫ</h2>' + h + '</section>'; }
   // матч 8 «Без подсказок» по сценарию: решение, что делать с правдой, и третья звезда за холодную голову
@@ -221,4 +249,4 @@
     if (r.shots < 6) return 'Ты бросил всего ' + r.shots + (r.shots >= 2 && r.shots <= 4 ? ' раза' : ' раз') + '. Пока шайба у тебя без броска, соперник давит. Бросай раньше.';
     return 'Соперник забил ' + r.riv + '. Его давление росло быстрее, чем ты бросал: следи за красной полосой сверху.'; }
   // новые сцены: кнопка на главном экране, смотреть по желанию
-  function scenesNew() { var out = [], nx = next(); for (var k in SCENE.data) { if (k === 'home' || (S.sc && S.sc[k])) continue; var id = +k.charAt(0), ok = (k.charAt(1) === 'a' || k.charAt(1) === 'p') ? (S.done[id] || nx === id) : !!S.done[id]; if (ok && id <= LIMIT) out.push(k); } return out; }
+  function scenesNew() { var out = [], nx = next(); for (var k in SCENE.data) { if (k === 'home' || (S.sc && S.sc[k])) continue; var id = parseInt(k, 10), ok = (k.slice(-1) === 'a' || k.slice(-1) === 'p') ? (S.done[id] || nx === id) : !!S.done[id]; if (ok && id <= LIMIT) out.push(k); } return out; }
