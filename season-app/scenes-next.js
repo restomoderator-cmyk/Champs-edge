@@ -381,7 +381,7 @@
       function steam() { var n = 0; for (var k in st) { var o = st[k]; n++; if (!o.on || o.x == null) continue; var p = (t * 0.45 + n * 0.37) % 1; if (p < 0.6) A(c, '#ffffff', 0.34 * (1 - p / 0.6), o.x + 22 + p * 12, o.y + 18 - p * 14, 5 + p * 7, 3 + p * 5); } }
     }
     function hub(c, i, key, fx) {
-      if (!key) DATA.home = { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [128, 130, 'sit'], bat: [180, 130, 'sit'], ded: [234, 128, 'cross'] }, lines: homeLines() };
+      if (!key) DATA.home = (typeof pxHub === 'function' && pxHub()) || { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [128, 130, 'sit'], bat: [180, 130, 'sit'], ded: [234, 128, 'cross'] }, lines: homeLines() };
       var sc = DATA[key || 'home'], n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0], k, t, isSt = sc.bg === 'street', bx0 = key ? 80 : 99, bx1 = key ? 300 : 291;
       if (key) for (k in st) { st[k].pose = st[k].pose || 'stand'; scenePos(st[k], isSt); }
       ZM = key ? (isSt ? { z: 1.4, ox: 28, oy: 74 } : { z: 1.4, ox: 82, oy: 34 }) : { z: 1, ox: 0, oy: 0 };

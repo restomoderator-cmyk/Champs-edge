@@ -38,6 +38,7 @@
   log = function (m, e, d) {
     pxLog0(m, e, d); if (SIM || !M) return;
     if (e === 'core' || e === 'hold_after_rival_goal' || e === 'charge') pxFlash(e);
+    if (M.stepBack && G && (e === 'core' || e === 'hold_after_rival_goal' || e === 'charge' || e === 'play_pass')) { var di = P2().mir.lastIndexOf(0); if (di >= 0) { P2().mir[di] = 1; say('ЧЕРТА ВЕРНУЛАСЬ', '#2ce8f5', 2.2, String((S.values || [])[di] || '').toUpperCase()); } }
     if (e === 'end') { if (S.roleTmp) { S.role = S.roleTmp; S.roleTmp = null; }
       var mm = MATCHES[m - 1]; if (mm && mm.st && pxPath(m) === 2 && m < 33 && d && d.you - d.riv >= 3 && (P2().gw || 0) < 2) { if (gloryAdd(1, 'крупная победа')) { P2().gw = (P2().gw || 0) + 1; P2().gl = 'Крупная победа: о тебе пишут.'; } }
       if (mm && mm.mustWin && !S.done[m] && (S.lrow || 0) >= 2) S.offer = { id: m, k: 'easy' };
@@ -75,7 +76,7 @@
     var p = P2(), q = pxStat(21, 40), lit = p.mir.filter(function (x) { return x; }).length, an = p.anya >= 3 ? 'Аня ждала у служебного входа. Там же, где после буллита.' : p.anya >= 1 ? 'Ночью пришло сообщение от Ани: «Смотрела. Узнала».' : 'Телефон ночью молчал.';
     S.path2 = { cup: false, lit: lit }; save(); log(40, 'path_end', { sc: lit }); view = 'world';
     var mir = (S.res || {})[40] === 1;
-    screen('ИТОГ ПУТИ', '<span class="tag">ПУТЬ 2 · ГЕРОЙ · ИТОГ</span><h1 class="h1">' + (mir ? 'НЕВОЗМОЖНЫЙ ПЕРИОД' : 'ФИНАЛ БЕЗ КУБКА') + '</h1><p class="lead">' + (mir ? 'Из защиты, за полпериода, ты отыграл четыре шайбы. Этого не должно было случиться. ' : 'Седьмой матч проигран. ') + 'Со льда ты ушёл тем, кем на него когда-то вышел. ' + an + '</p>' +
+    screen('ИТОГ ПУТИ', '<span class="tag">ПУТЬ 2 · ГЕРОЙ · ИТОГ</span><h1 class="h1">' + (mir ? 'НЕВОЗМОЖНЫЙ ПЕРИОД' : 'ФИНАЛ БЕЗ КУБКА') + '</h1><p class="lead">' + (mir ? 'Из защиты, за полпериода, ты отыграл четыре шайбы. Этого не должно было случиться. ' : 'Седьмой матч проигран. ') + (lit === 3 ? 'Со льда ты ушёл тем, кем на него когда-то вышел. ' : lit ? 'Часть себя ты вернул на этом льду. Остальное вернёшь по дороге. ' : 'Себя ты на этом льду пока не нашёл. Дорога ещё не кончилась. ') + an + '</p>' +
       '<section class="panel"><div class="stats"><span>Побед</span><b>' + q[0] + ' из 20</b><span>Звёзд за голову</span><b>' + q[1] + ' из 60</b><span>Черт горит</span><b>' + lit + ' из 3</b></div></section>' +
       '<section class="panel"><h2 class="h2">ЧТО ДАЛЬШЕ</h2><p>Кубка нет. Штанга внизу. Кэп закончил без кубка, и ты знаешь почему. Третий путь, «Легенда», начинается через восемь лет.</p></section>',
       '<button class="btn" type="button" data-act="home">ДАЛЬШЕ ▶</button>');
@@ -209,9 +210,9 @@
       ['«ОДНА СМЕНА. ПОТОМ СЛЕДУЮЩАЯ»', [['Раздевалка', 1]], ['Спокойствие', 'Дисциплина', 'Верность команде'], function () { preSet(39, { heat: 0.1 }); return ['Стало собраннее', 'Главного ты так и не сказал']; }],
       ['МОЛЧУ: Я ТУТ НИКТО', [['Раздевалка', 1]], [], function () { preSet(39, { heat: 0.2 }); S.room = Math.max(0, (S.room || 0) - 1); return ['Раздевалка −1: слова ждали от тебя']; }]], done, 'МАТЧ 39 · РАЗДЕВАЛКА'); } });
   pxM({ id: 40, st: 1, name: 'СЕДЬМОЙ МАТЧ', team: 'Ледокол', rival: 'Легенда', g: LEGEND, noise: [1, 0, 1], mateHead: true, pathEnd: 2, stepBack: true, lastOnly: true, startScore: [1, 5], startHeat: 0.5, chase: [34, 38, 42], tune: { topR: 17, rateK: 0.56, paceK: 1.22, segT: 20 },
-    about: 'Седьмой матч финала. Середина третьего периода, счёт 1:5, защитников выбило. Ты делаешь шаг назад и выходишь в защиту. Отыграть четыре шайбы за полпериода нельзя, и ты это знаешь. Сыграй эти смены так, чтобы узнать себя.',
+    about: 'Седьмой матч финала. Середина третьего периода, счёт 1:5, защитников выбило. Ты делаешь шаг назад и выходишь в защиту. Отыграть четыре шайбы за полпериода нельзя, и ты это знаешь. Каждый поступок по характеру (фокус после пропущенной, пас партнёру, «Характер») возвращает потускневшую черту.',
     star3: 'Половина голов с фокусом', s3: function (r) { return r.goals > 0 && r.breathGoals * 2 >= r.goals; },
-    fin2: function () { var p = P2(); p.mir = [1, 1, 1]; p.gl = ''; } });
+    fin2: function () { P2().gl = ''; } });
   /* ====== ПУТЬ 3 «ЛЕГЕНДА»: 41-60 ====== */
   pxM({ id: 41, st: 1, name: 'ПРЕДЛОЖЕНИЕ', team: 'Горняки', rival: 'Ветеран', g: VET, segG: [VET, VET, VET3],
     about: 'Восемь лет спустя. Новый клуб, хоккейный город, полные трибуны на тренировке. Тебе около тридцати: фокус теперь набирается чуть дольше, и так будет весь путь. Рядом снова Штанга.',
@@ -309,4 +310,26 @@
     star3: 'Остудил голову после каждой пропущенной', s3: cooled });
   // раздевалка: команда и имя на карточке меняются вместе с путём
   function pxHomeFix() { var nx = next() || 60; TEAM = nx > 40 ? PX_NEW : nx > 20 ? (pxLow(nx) ? PX_LOW : PX_TOP) : 'Северный Ветер'; }
-  function pxNick() { var nx = next() || 60; return nx > 40 ? 'КАПИТАН' : nx > 20 ? (S.p2 && S.p2.gift >= 5 && S.p2.g > 0 ? 'МЕТЕОР' : 'НОВИЧОК') : 'МАЛОЙ'; }
+  function pxNick() { var nx = next() || 60; return nx > 48 ? 'КАПИТАН' : nx > 40 ? 'СТАРШИЙ' : nx > 20 ? (S.p2 && S.p2.gift >= 5 && S.p2.g > 0 ? 'МЕТЕОР' : 'НОВИЧОК') : 'МАЛОЙ'; }
+  // раздевалка новых путей: кто сидит на лавке и о чём говорит
+  function pxHub() {
+    var nx = next() || 60, p = pxPath(nx); if (p === 1) return null; var win = S.lp ? S.lp.win : 1, L = [], A = [128, 130, 'sit'], B = [180, 130, 'sit'], C = [234, 128, 'cross'], cast;
+    if (p === 2 && !pxLow(nx)) { var out = S.p2 && S.p2.kepOut; cast = out ? { kor: A, pr: B, shef: C } : { kor: A, pr: B, kep: C };
+      L.push(win ? ['kor', 'Видел заголовки? Мы с тобой на первой полосе. Ты слева.', 'kor=joy pr=norm'] : ['kor', 'Проиграли. Завтра забудут. Про нас помнят только хорошее.', 'kor=smirk pr=norm']);
+      L.push(['pr', 'Третье звено шлёт привет. У нас тихо.', 'pr=smirk kor=norm']);
+      if (out) { L.push(['shef', 'Улыбаемся. Нас снимают.', 'shef=joy::cross']); L.push(['pr', 'Шкафчик Кэпа так и стоит пустой.', 'pr=sad kor=norm', 'low']); }
+      else { L.push(['kep', 'Тренировка в десять. Не в десять ноль пять.', 'kep=stern::cross', 'hard']); L.push(['kep', 'Ведро.', 'kep=norm::cross']); }
+      if (S.p2 && S.p2.g >= 3) L.push(['kor', 'Тебя теперь узнают раньше, чем меня. Шучу. Не узнают.', 'kor=joy pr=smirk']);
+      L.push(['kor', 'Держись меня. Я знаю, где тут не дует.', 'kor=smirk']); }
+    else if (p === 2) { cast = { sht: A, bat: B };
+      L.push(win ? ['sht', 'Вот это мы вчера! Я, правда, опять в штангу. Но красиво.', 'sht=joy bat=smirk'] : ['sht', 'Проиграли. Зато автобус завёлся с первого раза.', 'sht=smirk bat=stern']);
+      L.push(['bat', 'Конусы расставил. С умным лицом.', 'bat=smirk sht=joy']);
+      L.push(['sht', 'Наверху, говорят, клюшки золотые. У нас обычные. Зато свои.', 'sht=smirk bat=norm']); }
+    else { cast = nx > 44 ? { sht: A, mal: B, bat: C } : { sht: A, bat: C };
+      if (nx >= 59) L.push(['bat', 'Его место у прохода. Я попросил никого не сажать.', 'bat=sad::cross sht=sad', 'low']);
+      else { L.push(win ? ['sht', 'Вот это мы вчера! Я, правда, опять в штангу. Двадцать лет стабильности.', 'sht=joy bat=smirk::cross'] : ['sht', 'Проиграли. В булочной уже знают. Хлеб я сегодня не беру.', 'sht=sad bat=stern::cross']);
+        L.push(['bat', 'Я на этой лавке сидел. Теперь стою перед ней. Карьера.', 'bat=smirk::cross sht=joy']);
+        if (nx > 44) L.push(['mal', 'А правда, что вас когда-то звали Малой?', 'mal=smirk sht=joy']);
+        L.push(['sht', 'Клею клюшку. Штанги за двадцать лет мягче не стали.', 'sht=sad bat=smirk::cross']); } }
+    return { title: 'РАЗДЕВАЛКА', bg: 'room', warm: p !== 2 || pxLow(nx), cast: cast, lines: L };
+  }

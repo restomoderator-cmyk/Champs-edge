@@ -333,7 +333,7 @@ fin("    if (MATCHES[id - 1].pathEnd === 2 && !S.path2) return pathEnd2();", "  
 fin("se.over = se.w >= m.series || se.l >= m.series;", "se.over = se.w >= (m.seriesW || m.series) || se.l >= m.series;")
 assert s.count("(se ? se.w >= m.series : r.you > r.riv)") == 2
 s = s.replace("(se ? se.w >= m.series : r.you > r.riv)", "(se ? se.w >= (m.seriesW || m.series) : r.you > r.riv)")
-fin("var first = !S.done[m.id] && !serOpen;", "if (m.mustWin && !SIM && !S.done[m.id] && !serOpen && !(se ? se.w >= (m.seriesW || m.series) : r.you > r.riv)) serOpen = true; var first = !S.done[m.id] && !serOpen;")
+fin("var first = !S.done[m.id] && !serOpen;", "var mwF = false; if (m.mustWin && !SIM && !S.done[m.id] && !serOpen && !(se ? se.w >= (m.seriesW || m.series) : r.you > r.riv)) { serOpen = true; mwF = true; } var first = !S.done[m.id] && !serOpen;")
 fin("'Серия идёт до ' + m.series + ' побед.'", "(m.seriesW ? 'Нужны победы подряд: ' + (m.seriesW - (m.seriesStart || [0, 0])[0]) + '.' : 'Серия идёт до ' + m.series + ' побед.')")
 fin("if (g.coreUsed && g.deedC < (SK('char') >= 2 ? 1 : 2)) {", "if (g.deedC < (g.coreUsed ? (SK('char') >= 2 ? 1 : 2) : 1) + pxDim()) {")
 fin("  function bark(who, list) { var g = G;", "  function bark(who, list) { var g = G; if (M) who = pxWho(M.id, who);")
@@ -347,4 +347,6 @@ fin("<span class=\"hnick\">МАЛОЙ</span>", "<span class=\"hnick\">' + pxNick
 fin("      default: x = r.e;", "      case 'glory': x = 'слава: ' + r.v + ' из 5' + (r.why ? ' (' + r.why + ')' : ''); break;\n      case 'gift': x = 'подарок славы № ' + r.n; break;\n      default: x = r.e;")
 assert s.count("<span class=\"tag\">ДЕД ПРЕДЛАГАЕТ</span>") == 2
 s = s.replace("<span class=\"tag\">ДЕД ПРЕДЛАГАЕТ</span>", "<span class=\"tag\">' + pxWho(of.id, 'ДЕД') + ' ПРЕДЛАГАЕТ</span>")
+fin("(serOpen ? '<button class=\"btn\" type=\"button\" data-act=\"go\"", "(serOpen && !mwF ? '<button class=\"btn\" type=\"button\" data-act=\"go\"")
+fin("<p class=\"note\">Уговор с Дедом:", "<p class=\"note\">Уговор с ' + ({ 'Дед': 'Дедом', 'Шеф': 'Шефом', 'Батя': 'Батей' })[pxWho(next() || 60, 'Дед')] + ':")
 open(p,'w',encoding='utf-8').write(s)
