@@ -1,0 +1,6 @@
+// Сложность новых путей: node sim23.js [матчей на ячейку] [с матча] [по матч]. Четыре бота, матчи 21-60. Печатает голы и долю побед.
+const {chromium}=require('playwright');const D=__dirname;const N=+process.argv[2]||40,A=+process.argv[3]||21,B=+process.argv[4]||60;(async()=>{const b=await chromium.launch();const errs=[];
+const rows=[['ace','отличник'],['human','живой отличник'],['solid','крепкий игрок'],['novice','новичок']];let hung=0;const out={};
+await Promise.all(rows.map(async([bot,name])=>{const p=await (await b.newContext()).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+D+'/test-next.html');let line=[];for(let id=A;id<=B;id++){const a=await p.evaluate(([b,i,n])=>window.__mvp.sim(b,i,n,{}),[bot,id,N]);const n=Math.max(1,a.n);hung+=a.hung;line.push({id,you:a.you/n,riv:a.riv/n,win:Math.round(100*a.win/n)});}out[bot]=line;}));
+console.log('матч'.padEnd(6)+rows.map(r=>r[1].padEnd(22)).join(''));for(let id=A;id<=B;id++){console.log(String(id).padEnd(6)+rows.map(r=>{const m=out[r[0]][id-A];return `${m.you.toFixed(1)}:${m.riv.toFixed(1)} ${m.win}%`.padEnd(22);}).join(''));}
+console.log('зависло',hung,'ошибок',errs.length,errs.slice(0,3));await b.close();})();
