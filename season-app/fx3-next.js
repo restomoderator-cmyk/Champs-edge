@@ -162,7 +162,8 @@
       '<button class="btn btn--ghost" type="button" data-act="home">НАЗАД</button>'); }
   function nightGo(solo) { var id = 0; MATCHES.forEach(function (m) { if (m.record && !id) id = m.id; }); if (!id) return; startMatch(id); if (!G) return; var sn = []; for (var i = 0; i < 46; i++) sn.push([-EX + Math.random() * (W + 2 * EX), Math.random() * H, 14 + Math.random() * 22, Math.random() * 6]);
     G.night = { sn: sn, solo: !!solo }; S.nightSolo = solo ? 1 : 0; save(); G.tipQ = []; G.tip = null; G.pause = 2.6; G.pauseHold = false; G.pauseText = ['ДВОР ЗА ГАРАЖАМИ', solo ? 'Фонарь, снег, старые ворота. Ты один. Бросай сколько хочешь.' : 'Фонарь, снег, старые ворота. Счёта нет. Бросай сколько хочешь.']; log(id, 'night', { solo: solo ? 1 : 0 });
-    var hl = document.querySelectorAll('.hud *'); for (var j = 0; j < hl.length; j++) if (!hl[j].children.length && /ТРЕНИРОВКА/.test(hl[j].textContent)) hl[j].textContent = 'ДВОР ЗА ГАРАЖАМИ'; }
+    var hl = document.querySelectorAll('.hud *'); for (var j = 0; j < hl.length; j++) if (!hl[j].children.length && /ТРЕНИРОВКА/.test(hl[j].textContent)) hl[j].textContent = 'ДВОР ЗА ГАРАЖАМИ';
+    var hq = document.querySelectorAll('.board > span:not(.t), .pacecap > span:last-child, .pace--riv'); for (j = 0; j < hq.length; j++) hq[j].style.visibility = 'hidden'; }
   function nightEnd(g) {
     var n = S.nightN || 0, sh = g.shots; cancelAnimationFrame(raf); G = null; PL = PR = null; micClose(); S.nightN = n + 1; save(); view = 'night';
     screen('ДВОР', '<span class="tag">ДВОР ЗА ГАРАЖАМИ</span><h1 class="h1">ТИХО</h1><p class="lead">Ты бросил ' + sh + ' ' + (sh % 10 === 1 && sh % 100 !== 11 ? 'раз' : sh % 10 >= 2 && sh % 10 <= 4 && (sh % 100 < 10 || sh % 100 > 20) ? 'раза' : 'раз') + '. Никто не считал, сколько зашло.</p><p class="line">' + NIGHTS[n % NIGHTS.length] + '</p><p class="note">Штанга: «Сюда приходят не за счётом. Сюда приходят, когда голова холодная. Или чтобы она такой стала».</p>',
