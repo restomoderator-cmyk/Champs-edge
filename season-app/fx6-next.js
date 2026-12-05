@@ -1,0 +1,118 @@
+  // ===== волна 6: пролог. Четыре сцены до первого матча: почему герой оказался в «Северном Ветре» =====
+  var PRO6 = null, PRAF6 = 0,
+    PROS = [
+      ['ПРОСМОТР', ['Просмотр в Академию. Сорок человек на двенадцать мест.', 'Ты отдал всё. Даже то, чего пока не умел.']],
+      ['СПИСОК', ['Через неделю на стене вывесили список.', 'Твоей фамилии в нём нет. В листе просмотра напротив неё два слова: «Не дорастёт».']],
+      ['ДОРОГА', ['Автобус до Ледогорска. Три часа и одна мысль.', 'Это со мной что-то не так? Или они ошиблись?']],
+      ['ЛЕДОГОРСК', ['Команда попроще. Каток постарше. «Северный Ветер».', 'Ладно. Посмотрим, кто тут не дорастёт.']]
+    ];
+  function proWant() { return !(S.tips && S.tips.prolog) && !S.done[1] && !SIM && !(navigator.webdriver && !window.__scenes); }
+  function proPaint(c, si, bi, t, bt) {
+    var i, INK = '#181425', man = SCENE.man;
+    function B(cl, x, y, w, h) { c.fillStyle = cl; c.fillRect(Math.round(x), Math.round(y), w, h); }
+    function Al(cl, a, x, y, w, h) { c.globalAlpha = a; B(cl, x, y, w, h); c.globalAlpha = 1; }
+    function fig(x, y, z, o) { c.save(); c.translate(Math.round(x), Math.round(y)); c.scale(z, z); man(c, 0, 0, o); c.restore(); }
+    function glow(x, y, r, col) { var g = c.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+    function ez(v) { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }
+    var YOU = { shirt: '#e43b44', hair: '#b86f50' }, blink = t % 3.4 < 0.14;
+    c.imageSmoothingEnabled = false; c.textBaseline = 'top'; c.textAlign = 'center';
+    B('#0e0c18', 0, 0, 320, 280);
+    if (si === 0) {
+      // лёд Академии: трибуна с тремя людьми и листами, герой катается с шайбой
+      B('#262b44', 0, 0, 320, 96); for (i = 0; i < 5; i++) B('#1c1a2e', 0, 18 + i * 16, 320, 2);
+      B('#3b55b8', 96, 6, 128, 16); c.font = '8px "Press Start 2P", monospace'; c.fillStyle = '#ffffff'; c.fillText(tr('АКАДЕМИЯ'), 160, 10);
+      for (i = 0; i < 3; i++) { var sx = 92 + i * 56, wr = Math.floor(t * 3 + i * 1.7) % 4 === 0;
+        fig(sx, 34, 1.5, { shirt: '#3a4466', hair: ['#262b44', '#c0cbdc', '#3e2731'][i], emo: 'stern', pose: 'sit', beard: i === 1, blink: (t + i) % 2.9 < 0.12 });
+        B(INK, sx + 2, 72, 22, 16); B('#f4f4f4', sx + 3, 73, 20, 14); for (var q = 0; q < 3; q++) B('#8b9bb4', sx + 5, 76 + q * 4, 12 - q * 2, 1); if (wr) B('#e43b44', sx + 17, 76 + (Math.floor(t * 2) % 3) * 4, 3, 2); }
+      B('#c0cbdc', 0, 94, 320, 6); B('#f4f4f4', 0, 96, 320, 2);
+      B('#dfe9f5', 0, 100, 320, 180); B('#e43b44', 0, 150, 320, 2); B('#3b55b8', 0, 236, 320, 3);
+      c.strokeStyle = '#e43b44'; c.lineWidth = 2; c.beginPath(); c.arc(160, 151, 30, 0, 6.3); c.stroke();
+      for (i = 0; i < 4; i++) { var ox = ((t * (22 + i * 9) + i * 97) % 380) - 30, oy = 112 + i * 34; c.globalAlpha = 0.35; if (spr.def) c.drawImage(spr.def.fr ? spr.def.fr[Math.floor(t * 6 + i) % 3] : spr.def, Math.round(i % 2 ? 320 - ox : ox), oy, 38, 40); c.globalAlpha = 1; }
+      var hx = 160 + Math.sin(t * 1.1) * 96, hy = 186 + Math.sin(t * 2.2) * 26, me = spr.me;
+      for (i = 1; i < 6; i++) Al('#8fb8d8', 0.5 - i * 0.08, 160 + Math.sin((t - i * 0.07) * 1.1) * 96 + 20, 186 + Math.sin((t - i * 0.07) * 2.2) * 26 + 50, 8, 2);
+      if (me) c.drawImage(me.fr ? me.fr[[1, 0, 2, 0][Math.floor(t * 9) % 4]] : me, Math.round(hx - 4), Math.round(hy), 51, 54);
+      B(INK, hx + 40, hy + 46, 7, 4);
+      if (bi >= 1) { for (i = 0; i < 3; i++) Al('#2ce8f5', 0.7, hx + 8 + i * 12, hy - 8 - ((t * 20 + i * 5) % 12), 2, 5); }
+    } else if (si === 1) {
+      // коридор, список на стене; все нашли себя, герой нет
+      B('#3a4466', 0, 0, 320, 200); B('#2f3655', 0, 0, 320, 14); B('#262b44', 0, 200, 320, 80); for (i = 0; i < 320; i += 40) Al('#000000', 0.15, i, 200, 1, 80);
+      glow(160, 20, 150, 'rgba(254,231,150,.22)'); B('#fff7d6', 140, 4, 40, 3);
+      B(INK, 99, 27, 122, 118); B('#b86f50', 100, 28, 120, 116); B('#f4f4f4', 106, 34, 108, 104);
+      c.font = '8px "Press Start 2P", monospace'; c.fillStyle = INK; c.fillText(tr('ПРИНЯТЫ'), 160, 40);
+      var sh = Math.min(12, Math.floor(t * 5)); for (i = 0; i < 12; i++) { if (i < sh || bi >= 1) { B('#3a4466', 112, 54 + i * 7, 6, 4); B(i === 3 ? '#3b55b8' : '#8b9bb4', 122, 54 + i * 7, 48 + (i * 23) % 36, 4); } }
+      var kids = [[36, '#feae34', '#3e2731'], [84, '#63c74d', '#feae34'], [208, '#3b55b8', '#262b44'], [256, '#c0cbdc', '#9e2835']];
+      kids.forEach(function (k, n) { var up = bi >= 1 || t > 2.6 + n * 0.3, jy = up ? Math.abs(Math.sin(t * 6 + n)) * 5 : 0; fig(k[0], 160 - jy, 2, { shirt: k[1], hair: k[2], emo: up ? 'joy' : 'norm', arm: up ? 'up' : null, emote: up && n % 2 === 0 ? 'laugh' : null }); });
+      var sad = bi >= 1 || t > 3.4; fig(144, 166, 2, { shirt: YOU.shirt, hair: YOU.hair, emo: sad ? 'sad' : 'norm', emote: sad && bi < 1 ? 'dots' : null, blink: blink });
+      if (bi >= 1) { // лист просмотра выезжает крупно
+        var k1 = ez(bt / 0.5), py = 300 - k1 * 262; c.fillStyle = 'rgba(14,12,24,' + (0.6 * k1).toFixed(2) + ')'; c.fillRect(0, 0, 320, 280);
+        c.save(); c.translate(160, py + 100); c.rotate(-0.04); B(INK, -93, -99, 190, 204); B('#f4f4f4', -95, -101, 190, 204); B('#c0cbdc', -95, -101, 190, 22);
+        c.fillStyle = INK; c.font = '8px "Press Start 2P", monospace'; c.fillText(tr('ЛИСТ ПРОСМОТРА'), 0, -94);
+        c.textAlign = 'left'; c.fillStyle = '#5a6988'; ['КАТАНИЕ', 'БРОСОК', 'ГОЛОВА', 'ИТОГ'].forEach(function (w, n) { c.fillText(tr(w), -84, -64 + n * 26); if (n < 3) for (var z = 0; z < 5; z++) B(z < [4, 3, 2][n] ? '#3a4466' : '#c0cbdc', 10 + z * 14, -65 + n * 26, 10, 8); });
+        c.textAlign = 'center'; if (bt > 0.9) { var st = Math.min(1, (bt - 0.9) / 0.12), zz = 2 - st; c.save(); c.translate(0, 52); c.rotate(-0.1); c.scale(zz, zz); c.strokeStyle = '#e43b44'; c.lineWidth = 3; c.strokeRect(-84, -16, 168, 32); c.fillStyle = '#e43b44'; c.font = '10px "Press Start 2P", monospace'; c.fillText(tr('НЕ ДОРАСТЁТ'), 0, -5); c.restore(); }
+        c.strokeStyle = '#3a4466'; c.lineWidth = 2; c.beginPath(); c.moveTo(20, 88); c.quadraticCurveTo(34, 70, 44, 88); c.quadraticCurveTo(54, 100, 66, 80); c.lineTo(84, 86); c.stroke(); B('#8b9bb4', 16, 94, 72, 1); c.restore(); }
+    } else if (si === 2) {
+      // ночной автобус: окно, огни плывут назад, герой с сумкой
+      var bob = Math.round(Math.sin(t * 9) * 0.6 + (t % 2.3 < 0.1 ? 2 : 0));
+      B('#1c1a2e', 0, 0, 320, 280); c.save(); c.translate(0, bob);
+      B(INK, 20, 22, 280, 132); var sk = c.createLinearGradient(0, 26, 0, 150); sk.addColorStop(0, '#181425'); sk.addColorStop(1, '#3a2f55'); c.fillStyle = sk; c.fillRect(24, 26, 272, 124);
+      c.save(); c.beginPath(); c.rect(24, 26, 272, 124); c.clip();
+      for (i = 0; i < 20; i++) B('#ffffff', 24 + (i * 53) % 272, 30 + (i * 29) % 50, 1, 1);
+      for (i = 0; i < 6; i++) { var bx = 320 - ((t * 26 + i * 70) % 420), bh = 30 + (i * 37) % 40; B('#262b44', bx, 150 - bh, 46, bh); for (var w = 0; w < 6; w++) if ((i + w) % 3) B('#feae34', bx + 6 + (w % 3) * 13, 150 - bh + 6 + Math.floor(w / 3) * 12, 5, 5); }
+      for (i = 0; i < 3; i++) { var lx = 320 - ((t * 120 + i * 190) % 560); B('#5a6988', lx, 60, 3, 90); B('#fee761', lx - 5, 56, 13, 4); glow(lx, 70, 60, 'rgba(254,231,97,.3)'); }
+      for (i = 0; i < 14; i++) Al('#ffffff', 0.5, 320 - ((t * 200 + i * 47) % 340), 34 + (i * 31) % 110, 5, 1);
+      c.restore(); B(INK, 156, 22, 6, 132); Al('#ffffff', 0.06, 30, 30, 60, 116);
+      B('#3a4466', 0, 154, 320, 126); B('#2f3655', 0, 154, 320, 4);
+      B(INK, 58, 150, 96, 104); B('#3b55b8', 60, 152, 92, 100); B('#1b2a6b', 60, 152, 92, 8); B(INK, 186, 150, 96, 104); B('#3b55b8', 188, 152, 92, 100); B('#1b2a6b', 188, 152, 92, 8);
+      fig(82, 152, 2.4, { shirt: YOU.shirt, hair: YOU.hair, emo: 'sad', pose: 'slump', blink: blink, emote: bi >= 1 && bt % 2 < 1.3 ? 'dots' : null });
+      B(INK, 199, 200, 70, 40); B('#9e2835', 201, 202, 66, 36); B('#e43b44', 201, 202, 66, 9); B('#fee761', 212, 220, 40, 2); B(INK, 256, 120, 5, 122); B('#b86f50', 257, 121, 3, 120); B(INK, 250, 114, 14, 8); B('#f4f4f4', 251, 115, 12, 6);
+      c.restore(); B('#0e0c18', 0, 262, 320, 18);
+    } else {
+      // Ледогорск: старый каток, снег, вывеска моргает, герой идёт к двери
+      var sk2 = c.createLinearGradient(0, 0, 0, 220); sk2.addColorStop(0, '#181425'); sk2.addColorStop(1, '#3a2f55'); c.fillStyle = sk2; c.fillRect(0, 0, 320, 230);
+      for (i = 0; i < 20; i++) B('#ffffff', (i * 53) % 320, (i * 29) % 70, 1, 1);
+      B(INK, 38, 66, 244, 150); B('#5a6988', 40, 68, 240, 148); B('#3a4466', 40, 68, 240, 10); for (i = 0; i < 8; i++) B('#4a5578', 44 + i * 30, 80, 1, 136); B('#8b9bb4', 28, 60, 264, 8); B('#f4f4f4', 28, 56, 264, 5);
+      var on = !(t % 3.1 < 0.12 || (t % 3.1 > 0.3 && t % 3.1 < 0.36)); B(INK, 74, 84, 172, 26); B('#181425', 76, 86, 168, 22); c.font = '8px "Press Start 2P", monospace'; c.fillStyle = on ? '#2ce8f5' : '#124e89'; c.fillText(tr('СЕВЕРНЫЙ ВЕТ'), 152, 93); c.fillStyle = t % 1.7 < 0.9 ? '#2ce8f5' : '#124e89'; c.fillText(tr('ЕР'), 216, 93); if (on) glow(160, 96, 90, 'rgba(44,232,245,.14)');
+      B(INK, 140, 138, 44, 78); B('#b86f50', 142, 140, 40, 76); B('#fee761', 148, 146, 28, 26); B('#b86f50', 161, 146, 2, 26); B('#feae34', 174, 180, 4, 5); glow(162, 170, 70, 'rgba(254,231,97,.3)');
+      B('#f4f4f4', 60, 124, 30, 22); B('#8b9bb4', 60, 124, 30, 2); B('#f4f4f4', 226, 124, 30, 22); B('#8b9bb4', 226, 124, 30, 2);
+      B('#dfe9f5', 0, 216, 320, 64); B('#c0cbdc', 0, 216, 320, 2); for (i = 0; i < 9; i++) Al('#8fb8d8', 0.6, (i * 71) % 320, 226 + (i * 17) % 40, 16, 2);
+      B('#5a6988', 290, 110, 3, 108); B('#fee761', 282, 106, 14, 5); glow(290, 116, 70, 'rgba(254,231,97,.28)');
+      var wk = bi >= 1 ? 1 : ez(t / 4), px = -30 + wk * 134, st2 = wk < 1 ? Math.round(Math.abs(Math.sin(t * 7)) * 3) : 0;
+      for (i = 0; i < Math.floor((px + 30) / 16); i++) Al('#8b9bb4', 0.7, -14 + i * 16, 262 + (i % 2) * 5, 6, 3);
+      B(INK, px + 40, 150 - st2, 4, 96); B('#b86f50', px + 41, 151 - st2, 2, 94);
+      fig(px, 168 - st2, 2.4, { shirt: YOU.shirt, hair: YOU.hair, emo: bi >= 1 ? 'stern' : 'norm', blink: blink });
+      B(INK, px - 16, 226 - st2, 26, 18); B('#9e2835', px - 14, 228 - st2, 22, 14); B('#e43b44', px - 14, 228 - st2, 22, 4);
+      for (i = 0; i < 46; i++) { var fy = (t * (24 + (i % 5) * 9) + i * 37) % 290, fx = (i * 67 + Math.sin(t * 1.3 + i) * 10 + t * 8) % 330; Al('#ffffff', 0.55 + (i % 3) * 0.2, fx, fy, i % 4 ? 2 : 3, i % 4 ? 2 : 3); }
+    }
+    // рамка кино: название сцены и точки
+    B('#0e0c18', 0, 0, 320, 0); c.textAlign = 'center';
+    var a0 = Math.max(0, 1 - t / 0.5); if (a0 > 0) { c.fillStyle = 'rgba(14,12,24,' + a0.toFixed(2) + ')'; c.fillRect(0, 0, 320, 280); }
+    if (t < 2.2) { var ta = Math.min(1, t / 0.4, (2.2 - t) / 0.4); c.globalAlpha = Math.max(0, ta); B('rgba(14,12,24,.82)', 0, 124, 320, 34); c.font = '16px "Press Start 2P", monospace'; c.fillStyle = '#fee761'; c.fillText(tr(PROS[si][0]), 160, 133); c.globalAlpha = 1; }
+  }
+  function proText() { var p = PRO6, el = document.getElementById('pro6t'); if (!p || !el) return; var tx = tr(PROS[p.i][1][p.b]), n = p.full ? tx.length : Math.min(tx.length, Math.floor((Date.now() - p.bt0) / 32)); if (n >= tx.length) p.full = true; if (n !== p.shown) { p.shown = n; el.textContent = tx.slice(0, n); } }
+  function proFrame() {
+    var p = PRO6, cv6 = document.getElementById('pro6'); if (!p || !cv6 || view !== 'prolog') return; var now = Date.now(), c = cv6.getContext('2d');
+    c.setTransform(2, 0, 0, 2, 0, 0); proPaint(c, p.i, p.b, p.still ? 5 : (now - p.t0) / 1000, p.still ? 5 : (now - p.bt0) / 1000); proText();
+    if (!p.still) PRAF6 = requestAnimationFrame(proFrame);
+  }
+  function proDots() { var p = PRO6, d = '', el = document.getElementById('pro6d'); if (!el) return; for (var k = 0; k < PROS.length; k++) d += '<i' + (k === p.i ? ' class="on"' : k < p.i ? ' class="was"' : '') + '></i>'; el.innerHTML = d; var b = document.getElementById('pro6b'); if (b) b.textContent = p.i === PROS.length - 1 && p.b === 1 ? 'В РАЗДЕВАЛКУ ▶' : 'ДАЛЬШЕ ▶'; }
+  function proPlay(done) {
+    cancelAnimationFrame(PRAF6); view = 'prolog'; var now = Date.now();
+    if (!spr.me) spr.me = mk({ jersey: '#e43b44', jerseyDark: '#9e2835', trim: '#ffffff', beard: null, letter: null }); if (!spr.def) spr.def = mk({ jersey: '#3b55b8', jerseyDark: '#1b2a6b', trim: '#feae34', beard: null, letter: null });
+    PRO6 = { i: 0, b: 0, t0: now, bt0: now, full: false, shown: -1, done: done, still: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) }; if (PRO6.still) PRO6.full = true;
+    screen('ПРОЛОГ', '<canvas id="pro6" width="640" height="560" data-act="pro6n" role="img" aria-label="Пролог" style="width:100%;max-width:360px;align-self:center;image-rendering:pixelated;border:3px solid #3a4466;cursor:pointer"></canvas><div class="scndots" id="pro6d" style="position:static;margin:8px auto 0"></div><p class="lead" id="pro6t" style="min-height:4.4em;margin-top:8px"></p>',
+      '<button class="btn" type="button" data-act="pro6n" id="pro6b">ДАЛЬШЕ ▶</button><button class="btn btn--ghost" type="button" data-act="pro6s">ПРОПУСТИТЬ ▶▶</button>');
+    proDots(); log(1, 'prolog', {}); proFrame();
+  }
+  function proEnd(skipped) { var p = PRO6; if (!p) return; cancelAnimationFrame(PRAF6); PRO6 = null; S.tips = S.tips || {}; S.tips.prolog = 1; save(); if (skipped) log(1, 'prolog_skip', { at: p.i + 1 }); view = ''; p.done(); }
+  function proNext() {
+    var p = PRO6; if (!p) return; var now = Date.now();
+    if (!p.full) { p.full = true; proText(); return; }
+    if (p.b < PROS[p.i][1].length - 1) { p.b++; p.bt0 = now; } else if (p.i < PROS.length - 1) { p.i++; p.b = 0; p.t0 = p.bt0 = now; } else return proEnd(false);
+    p.full = p.still; p.shown = -1; proDots(); if (p.still) proFrame();
+  }
+  function fx6Act(a) {
+    if (a === 'pro6n') { proNext(); return true; }
+    if (a === 'pro6s') { proEnd(true); return true; }
+    if (a === 'pro6re') { proPlay(starsScreen); return true; }
+    return false;
+  }
