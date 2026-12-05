@@ -248,7 +248,7 @@ fin("'Репутация: ' + ((S.rep || 0) >= 2 ? 'трибуны за тебя
 fin("SID(M.id) <= 2 ? 0 : SID(M.id) === 3 ? 0.3 : SID(M.id) === 4 ? 0.5 : 0.7;", "SID(M.id) <= 2 ? 0 : SID(M.id) === 3 ? 0.3 : SID(M.id) < 4 ? 0.4 : SID(M.id) === 4 ? 0.5 : 0.7;")
 fin("S.modeWas = mk0; S.modeLvWas = lv0;", "if (!m.record) { S.modeWas = mk0; S.modeLvWas = lv0; }")
 # волна 1 фишек (fx-next.js)
-fin("  function runMatch(id) {", open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx2-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx3-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx4-next.js', encoding='utf-8').read() + "  function runMatch(id) {")
+fin("  function runMatch(id) {", open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx2-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx3-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx4-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx5-next.js', encoding='utf-8').read() + "  function runMatch(id) {")
 fin("    else if (G.stop > 0) G.stop -= dt; else update(dt);", "    else if (G.stop > 0) G.stop -= dt; else { fxPre(dt); fx2Pre(dt); if (G) update(dt * zoneK(dt)); }")
 fin("    if (g.heat >= 0.66 && !M.blind && g.pause <= 0) { cx.strokeStyle = 'rgba(228,59,68,'", "    if (!SIM) { fxDraw(g); fx2Draw(g); }\n    if (g.heat >= 0.66 && !M.blind && g.pause <= 0) { cx.strokeStyle = 'rgba(228,59,68,'")
 fin("cv.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!G) return; var q = pos(e);", "cv.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!G) return; var q = pos(e); rageTap();")
@@ -289,4 +289,13 @@ fin("    h += nightBtn();", "    h += nightBtn() + fx4Home();")
 
 # финт «спинорама»: бросок проходит мимо защитников
 fin("pierce: far && !slap ? T.pierce : 0,", "pierce: !SIM && g.dekeP > 0 ? 3 : far && !slap ? T.pierce : 0,")
+
+# волна 5
+fin("{ fxPre(dt); fx2Pre(dt); fx3Pre(dt); if (G && !fx3Hold(dt))", "{ fxPre(dt); fx2Pre(dt); fx3Pre(dt); fx5Pre(dt); if (G && !fx3Hold(dt))")
+fin("if (fxAct(a, el) || fx2Act(a, el)", "if (fx5Act(a, el) || fxAct(a, el) || fx2Act(a, el)")
+fin("fx2Fin(g, r, m); fx3Fin(g, r, m);", "fx2Fin(g, r, m); fx3Fin(g, r, m); fx5Fin(g, r, m);")
+fin("+ fx4Result(g, r, m) +", "+ fx4Result(g, r, m) + fx5Result(g, r, m) +")
+fin("    h += nightBtn() + fx4Home();", "    h += fx5Home() + nightBtn() + fx4Home();")
+fin("+ paperBtn() + filmBtn(), any = false", "+ paperBtn() + filmBtn() + bookBtn(), any = false")
+fin("<button class=\"btn btn--ghost\" type=\"button\" data-act=\"logs\">ЖУРНАЛ ТЕСТА</button>", "' + fbBox() + '<button class=\"btn btn--ghost\" type=\"button\" data-act=\"test5\">ХОД ТЕСТА</button><button class=\"btn btn--ghost\" type=\"button\" data-act=\"logs\">ЖУРНАЛ ТЕСТА</button>")
 open(p,'w',encoding='utf-8').write(s)

@@ -113,7 +113,7 @@
   function duelShooterHuman(d) { return d.mode !== 'play' || d.n >= 5; }
   function duelKeeper(d) { return d.mode === 'pvp' || (d.mode === 'play' && d.n < 5) ? 'human' : 'ai'; }
   function duelSide(d) { return d.n < 5 ? 0 : 1; }
-  function duelShoot(d, x) { d.ph = 'fly'; d.t = 0.36; d.sx = x; d.z.push(Math.max(0, Math.min(4, Math.round((x - 112) / 24)))); SFX.shot(); }
+  function duelShoot(d, x) { d.ph = 'fly'; d.t = 0.36; d.sx = x; d.z.push(Math.max(0, Math.min(4, Math.round((x - 112) / 24)))); SX.dShot(); }
   function duelLoop(now) {
     var d = DU; if (!d || view !== 'duel' || !document.getElementById('duel')) return; var dt = Math.min(0.05, (now - d.last) / 1000); d.last = now; d.t -= dt;
     var solo = duelKeeper(d) === 'ai';
@@ -125,7 +125,7 @@
       if (solo) { var cen = d.mode === 'play' ? d.ch.z.reduce(function (a, b) { return a + DZX[b]; }, 0) / 5 : 160, amp = d.mode === 'play' ? 34 : 50; d.gx += d.gd * 78 * dt; if (d.gx > cen + amp) d.gd = -1; if (d.gx < cen - amp) d.gd = 1; }
     }
     if (!solo && d.ph !== 'swap' && d.ph !== 'end') { var dx = Math.max(112, Math.min(208, d.gt)) - d.gx; d.gx += Math.max(-170 * dt, Math.min(170 * dt, dx)); }
-    if (d.ph === 'fly' && d.t <= 0) { var goal = Math.abs(d.gx - d.sx) > 19; d.res = goal; if (goal) { d.sc[duelSide(d)]++; SFX.goal(1); } else SFX.bad(); d.ph = 'res'; d.t = 1.2; buzz(goal ? 30 : 15); }
+    if (d.ph === 'fly' && d.t <= 0) { var goal = Math.abs(d.gx - d.sx) > 19; d.res = goal; if (goal) { d.sc[duelSide(d)]++; SX.dGoal(); } else SX.dSave(); d.ph = 'res'; d.t = 1.2; buzz(goal ? 30 : 15); }
     if (d.ph === 'res' && d.t <= 0) { d.n++; if (d.n >= d.tot) { d.ph = 'end'; d.t = 0.8; } else if (d.n === 5 && d.tot === 10) { d.ph = 'swap'; d.t = 0.8; if (d.mode === 'play') d.z = []; } else { d.ph = 'ready'; d.t = 1.1; } }
     duelPaint(d); DRAF = requestAnimationFrame(duelLoop);
   }

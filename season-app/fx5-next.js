@@ -1,0 +1,154 @@
+  // ===== волна 5: подсказки к фишкам, «сообщить о проблеме», ход теста, книга находок, свои звуки =====
+  var VER5 = 76, F5 = { inner: false, ded: false }, OWNK = 'ce-season-own';
+  function ft(k) { if (SIM) return; S.ft = S.ft || {}; if (!S.ft[k]) { S.ft[k] = 1; save(); } }
+  function tip5(k, a, b) { if (!G || SIM || M.noHints) return; S.tips = S.tips || {}; if (S.tips[k]) return; S.tips[k] = 1; save(); G.tipQ.push({ a: a, b: b, t: Math.max(6, b.split(' ').length * 0.45) }); }
+  function scr5() { return Math.round(window.innerWidth) + 'x' + Math.round(window.innerHeight); }
+
+  // --- звуки: синтез, до работы звукорежиссёра ---
+  function whoosh(dur, freq, vol) { var n = noise(dur, freq, vol); if (n) { try { n.g.gain.exponentialRampToValueAtTime(0.0001, n.a.currentTime + dur); n.s.start(); } catch (e) {} } }
+  var SX = {
+    inner: function () { beep([[98, 0.5, 'sine', 62], [74, 0.9, 'sine', 49]], 0.16); whoosh(1.6, 180, 0.03); },
+    innerOut: function () { beep([[392, 0.12, 'sine'], [587, 0.12, 'sine'], [880, 0.5, 'sine']], 0.1); },
+    lac: function () { beep([[700, 0.06, 'triangle', 1400], [1400, 0.16, 'triangle', 1900]], 0.08); },
+    spin: function () { whoosh(0.45, 1400, 0.06); beep([[500, 0.1, 'sine', 900], [900, 0.1, 'sine', 500]], 0.07); },
+    fake: function () { beep([[330, 0.05, 'square'], [220, 0.05, 'square']], 0.06); whoosh(0.25, 700, 0.05); },
+    ded: function () { beep([[196, 0.16, 'triangle'], [165, 0.34, 'triangle']], 0.09); },
+    dedOk: function () { beep([[262, 0.1, 'triangle'], [330, 0.1, 'triangle'], [392, 0.26, 'triangle']], 0.08); },
+    night: function () { whoosh(2.4, 420, 0.035); beep([[659, 0.22, 'sine'], [494, 0.5, 'sine']], 0.06); },
+    dShot: function () { beep([[520, 0.07, 'square', 140]], 0.06); whoosh(0.12, 2200, 0.04); },
+    dSave: function () { beep([[180, 0.06, 'triangle'], [240, 0.14, 'triangle']], 0.09); },
+    dGoal: function () { beep([[659, 0.06], [880, 0.06], [1319, 0.22]], 0.07); roar(0.35); },
+    dEnd: function () { beep([[392, 0.1, 'triangle'], [523, 0.1, 'triangle'], [659, 0.1, 'triangle'], [784, 0.32, 'triangle']], 0.08); }
+  };
+
+  // --- во время матча: подсказки один раз, звуки сцен, учёт для хода теста ---
+  function fx5Pre(dt) {
+    var g = G; if (!g || SIM) return;
+    S.pt = (S.pt || 0) + Math.min(dt || 0, 0.1);
+    if (!g.f5 && (g.T || 0) > 0.3) { g.f5 = 1;
+      if (g.night) { SX.night(); ft('night'); tip5('night5', 'ДВОР ЗА ГАРАЖАМИ', 'Здесь нет счёта и трибун. Бросай для себя, пока не мигнёт фонарь.'); }
+      else if (g.rew) { ft('rew'); tip5('rew5', 'ПЕРЕМОТКА', 'Тот же момент матча, но голова холодная. Посмотри, что изменится. В таблицу это не идёт.'); }
+      else { S.tt = S.tt || {}; var t = S.tt[M.id] = S.tt[M.id] || [0, 0, 0, 0, 0]; t[0]++; S.cur = M.id; S.lm = M.id; S.v = VER5; S.sc = scr5(); save(); } }
+    if (!!g.inner !== F5.inner) { F5.inner = !!g.inner; if (g.inner) { SX.inner(); ft('inner'); } else SX.innerOut(); }
+    if (!!g.dedSc !== F5.ded) { F5.ded = !!g.dedSc; if (g.dedSc) { SX.ded(); ft('ded'); } else SX.dedOk(); }
+    if (g.dekeN && !g.dekeSnd) { g.dekeSnd = 1; (SX[g.dekeK] || SX.lac)(); ft('deke'); }
+    if (g.pdN && !g.pdF) { g.pdF = 1; ft('pd'); tip5('pd5', 'ПАРТНЁР ИДЁТ ПО ТВОЕМУ РИСУНКУ', 'Он едет по линии с планшета, пока шайба у тебя. Отдай пас, когда он откроется.'); }
+    if (!(S.tips && S.tips.deke5) && g.pause <= 0 && !g.tip && !g.tipQ.length && g.heat < 0.4 && dekeOn(g)) tip5('deke5', 'НОВОЕ: КОРОННЫЙ ФИНТ', 'Рядом с рукой появилась кнопка ФИНТ. Она срабатывает один раз за матч и только с холодной головой и полным фокусом.');
+  }
+  function fx5Fin(g, r, m) {
+    if (SIM || g.night || g.rew) return; S.tt = S.tt || {}; var t = S.tt[m.id] = S.tt[m.id] || [1, 0, 0, 0, 0];
+    if (r.you > r.riv) { t[1]++; t[3] = 0; } else { t[2]++; t[3]++; t[4] = Math.max(t[4], t[3]); } S.cur = 0;
+  }
+  function fx5Result(g, r, m) {
+    if (SIM) return ''; var h = '';
+    if (REW && !(S.tips && S.tips.rewBtn)) { S.tips = S.tips || {}; S.tips.rewBtn = 1; h += '<p class="note">НОВОЕ: перемотка. Кнопка выше вернёт тебя в тот же момент матча, но с холодной головой. На счёт и таблицу это не влияет.</p>'; }
+    return h + fbBox();
+  }
+  function fx5Home() {
+    var h = '', n = S.hn = S.hn || {}, f = S.ft || {};
+    function nw(k, t) { if (h || f[k] || (n[k] || 0) >= 3) return; n[k] = (n[k] || 0) + 1; h += '<p class="note" style="text-align:center;color:#fee761">НОВОЕ: ' + t + '</p>'; }
+    if (S.night) nw('night', 'открылся двор за гаражами. Каток без счёта и трибун.');
+    if (S.done[1]) nw('friend', '«Играть с другом». Буллиты вдвоём на одном телефоне или вызов по коду.');
+    if (S.done[4]) nw('lab', '«Планшет и финты». Нарисуй партнёру маршрут и выбери коронный финт.');
+    return h;
+  }
+
+  // --- «сообщить о проблеме»: только готовые варианты, без текста и контактов ---
+  var FB5 = [['stuck', 'ЗАВИСЛО ИЛИ СЛОМАЛОСЬ'], ['lost', 'НЕПОНЯТНО, ЧТО ДЕЛАТЬ'], ['hard', 'СЛИШКОМ ТРУДНО'], ['easy', 'СЛИШКОМ ЛЕГКО'], ['bore', 'СКУЧНО'], ['other', 'ДРУГОЕ']];
+  function fbName(k) { for (var i = 0; i < FB5.length; i++) if (FB5[i][0] === k) return FB5[i][1]; return 'ДРУГОЕ'; }
+  function fbBox() { return '<div id="fb5" style="display:flex;flex-direction:column;gap:8px"><button class="btn btn--ghost" type="button" data-act="fbopen">СООБЩИТЬ О ПРОБЛЕМЕ</button></div>'; }
+  function fbOpen() { var b = document.getElementById('fb5'); if (!b) return; b.innerHTML = hx('<p class="note">Что не так? Выбери один вариант. Запишутся только вариант, номер матча, версия игры и размер экрана.</p>' + FB5.map(function (f, i) { return '<button class="opt" type="button" data-act="fbpick" data-i="' + i + '" style="min-height:44px"><b>' + f[1] + '</b></button>'; }).join('')); }
+  function fbPick(i) {
+    var f = FB5[i] || FB5[5], m = S.cur || S.lm || 0; S.fb = S.fb || []; S.fb.push({ r: f[0], m: m, v: VER5, w: scr5(), t: Date.now() }); if (S.fb.length > 30) S.fb.shift();
+    S.v = VER5; S.sc = scr5(); log(m, 'feedback', { r: f[0], v: VER5, w: scr5() }); save();
+    var b = document.getElementById('fb5'); if (b) b.innerHTML = hx('<p class="note" style="color:#63c74d">Записано: «' + f[1] + '», матч ' + (m || 'не начат') + '. Спасибо, это помогает чинить игру.</p>');
+  }
+
+  // --- ход теста: сводка без имён, только номер устройства ---
+  function sumOf(s, dev) {
+    var dn = []; for (var k in (s.done || {})) if (s.done[k]) dn.push(+k);
+    return { d: String(dev).replace(/^s3-/, ''), v: s.v || 0, sc: s.sc || '', ts: s.ts || 0, dn: dn, tt: s.tt || {}, pt: Math.round(s.pt || 0), cur: s.cur || 0, lm: s.lm || 0, ft: Object.keys(s.ft || {}), fb: (s.fb || []).slice(-12), nt: s.night ? 1 : 0, mc: s.mic === true ? 1 : 0 };
+  }
+  function repCode() { try { return 'CE' + btoa(unescape(encodeURIComponent(JSON.stringify(sumOf(S, DEV))))); } catch (e) { return ''; } }
+  function repRead(c) { try { c = String(c).replace(/\s+/g, ''); if (c.slice(0, 2) !== 'CE') return null; var o = cleanState(JSON.parse(decodeURIComponent(escape(atob(c.slice(2))))), 0); return o && o.d && Array.isArray(o.dn) ? o : null; } catch (e) { return null; } }
+  function ownGet() { try { return JSON.parse(localStorage.getItem(OWNK) || '{}') || {}; } catch (e) { return {}; } }
+  var FTN = { deke: 'финт', pd: 'планшет', friend: 'экран «с другом»', duel: 'дуэль', code: 'вызов по коду', lab: 'экран финтов', night: 'двор', inner: 'внутренний лёд', ded: 'сцена Деда', rew: 'перемотка', book: 'книга' };
+  function ownRow(o, i, mine) {
+    var w = 0, l = 0, st = [], id, far = 0, t, dn = (o.dn || []).filter(function (x) { return x >= 1 && x <= 20; });
+    for (id in (o.tt || {})) { t = o.tt[id] || []; w += +t[1] || 0; l += +t[2] || 0; if ((+t[4] || 0) >= 2) st.push('М' + id + ' ×' + t[4]); }
+    dn.forEach(function (x) { if (x > far) far = x; });
+    var idle = o.ts ? (Date.now() - o.ts) / 3600000 : 0, quit = o.cur ? 'вышел из матча ' + o.cur + ', не доиграв' : dn.length >= 20 ? 'прошёл до конца' : idle > 24 ? 'стоит перед матчем ' + (far + 1) + ' больше суток' : 'идёт дальше';
+    var fb = (o.fb || []).map(function (f) { return 'М' + (f.m || 0) + ': ' + fbName(f.r).toLowerCase(); }).join('; ');
+    var fts = (o.ft || []).map(function (k) { return FTN[k] || ''; }).filter(Boolean); if (o.nt && fts.indexOf('двор') < 0) fts.push('двор открыт'); if (o.mc) fts.push('микрофон');
+    function row(a, b) { return '<tr><td style="color:#8b9bb4;padding:2px 8px 2px 0;vertical-align:top;white-space:nowrap">' + a + '</td><td style="padding:2px 0">' + esc(String(b)) + '</td></tr>'; }
+    return '<section class="panel" style="gap:4px"><b style="color:#fee761">УСТРОЙСТВО ' + (i + 1) + ' · ' + esc(String(o.d).slice(-4).toUpperCase()) + (mine ? ' · ЭТОТ ТЕЛЕФОН' : '') + '</b><table style="font-size:18px;border-collapse:collapse;width:100%">' +
+      row('Дошёл', 'до матча ' + far + ' из 20, сыграно матчей: ' + dn.length) + row('Победы и поражения', w + ' : ' + l) + row('Проигрывал подряд', st.length ? st.join(', ') : 'нет') + row('Сейчас', quit) +
+      row('На льду', Math.round((o.pt || 0) / 60) + ' мин') + row('Увидел фишки', fts.length ? fts.join(', ') : 'пока ничего') + row('Сообщения', fb || 'нет') +
+      row('Версия и экран', (o.v ? 'v' + o.v : 'старая') + ', ' + (o.sc || 'нет данных')) + row('Был в игре', o.ts ? new Date(o.ts).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'нет данных') + '</table></section>';
+  }
+  function testScreen(msg) {
+    view = 'test5'; S.v = VER5; S.sc = scr5();
+    screen('ХОД ТЕСТА', '<span class="tag">ХОД ТЕСТА</span><p class="note">Без имён: только номер устройства. Ответы игрока на личные вопросы сюда не попадают.</p>' +
+      '<h2 class="h2">КОД ЭТОГО ТЕЛЕФОНА</h2><p class="note">Тестировщик копирует код и пересылает ведущему теста. В коде: пройденные матчи, победы и поражения, время на льду, увиденные фишки, сообщения о проблемах.</p><textarea class="log" id="rep5" readonly style="height:84px">' + esc(repCode()) + '</textarea><p class="note" id="rep5m">' + (msg || '') + '</p><button class="btn btn--ghost" type="button" data-act="copy5">СКОПИРОВАТЬ КОД</button>' +
+      '<h2 class="h2">ДЛЯ ВЕДУЩЕГО: ДОБАВИТЬ КОД ТЕСТИРОВЩИКА</h2><textarea class="log" id="rep5in" style="height:84px" placeholder="Вставь код, который прислал тестировщик" aria-label="Код тестировщика"></textarea><button class="btn btn--ghost" type="button" data-act="add5">ДОБАВИТЬ В ТАБЛИЦУ</button>' +
+      '<h2 class="h2">ВСЕ УСТРОЙСТВА</h2><div id="own5" style="display:flex;flex-direction:column;gap:8px"><p class="note">Загружаю...</p></div>',
+      '<button class="btn" type="button" data-act="settings">НАЗАД</button>');
+    ownLoad();
+  }
+  function ownPaint(map, note) {
+    var b = document.getElementById('own5'); if (!b || view !== 'test5') return; var arr = []; for (var k in map) arr.push(map[k]); arr.sort(function (a, b2) { return (b2.ts || 0) - (a.ts || 0); });
+    b.innerHTML = hx('<p class="note">' + note + ' Устройств: ' + arr.length + '.</p>' + arr.map(function (o, i) { return ownRow(o, i, o.d === DEV); }).join(''));
+  }
+  function ownLoad() {
+    var map = ownGet(), k; map[DEV] = sumOf(S, DEV); for (k in map) if (!map[k] || !map[k].d) delete map[k];
+    if (!CL) return ownPaint(map, 'Облако недоступно: здесь этот телефон и добавленные коды.');
+    var tm = setTimeout(function () { tm = 0; ownPaint(map, 'Облако не ответило: здесь этот телефон и добавленные коды.'); }, 10000);
+    function put(o) { if (o && o.d && (!map[o.d] || (o.ts || 0) >= (map[o.d].ts || 0))) map[o.d] = o; }
+    CL.collection('season').get().then(function (sn) { (sn.docs || []).forEach(function (d) { try { var v = d.data(); if (v && v.json) put(sumOf(JSON.parse(v.json), d.id)); } catch (e) {} });
+      return CL.collection('codes').get().then(function (s2) { (s2.docs || []).forEach(function (d) { try { var v = d.data(); if (v && v.json) put(cleanState(JSON.parse(v.json), 0)); } catch (e) {} }); }, function () {});
+    }).then(function () { if (tm) { clearTimeout(tm); map[DEV] = sumOf(S, DEV); ownPaint(map, 'Данные из облака и добавленные коды.'); } }, function () { if (tm) { clearTimeout(tm); ownPaint(map, 'Облако не открылось: здесь этот телефон и добавленные коды.'); } });
+  }
+  function ownAdd() {
+    var inp = document.getElementById('rep5in'), o = repRead(inp ? inp.value : ''); if (!o) return testScreen('Код не подошёл. Он начинается с букв CE, вставь его целиком.');
+    var map = ownGet(); map[o.d] = o; try { localStorage.setItem(OWNK, JSON.stringify(map)); } catch (e) {}
+    if (CL) { try { CL.doc('codes/' + String(o.d).replace(/[^0-9A-Za-z]/g, '').slice(0, 24)).set({ ts: o.ts || 0, json: JSON.stringify(o) }).catch(function () {}); } catch (e) {} }
+    testScreen('Код добавлен в таблицу ниже.');
+  }
+
+  // --- книга находок: что уже открыто и что ещё спрятано. Без валюты и наград ---
+  function bookBtn() { return '<button class="opt" type="button" data-act="book5"><b>КНИГА НАХОДОК ▶</b></button>'; }
+  function bookScreen() {
+    view = 'book5'; ft('book'); var f = S.ft || {}, inv = S.inv || {}, win = 0, k, open = 0, all = 0; for (k in (S.res || {})) if (S.res[k]) win++;
+    function it(on, name, text, hint) { all++; if (on) open++; return '<div class="opt" style="min-height:0;' + (on ? 'border-color:#fee761' : 'opacity:.6') + '"><b>' + (on ? '★ ' + name : '? ? ?') + '</b><span>' + (on ? text : 'Подсказка: ' + hint) + '</span></div>'; }
+    var h = '<h2 class="h2">ФИНТЫ</h2>' + DEKES.map(function (d) { return it(dekeOpen(d), d[1], d[3], 'сыграй матч ' + d[2] + '.'); }).join('') +
+      '<h2 class="h2">МЕСТА И СЦЕНЫ</h2>' + it(!!S.night, 'ДВОР ЗА ГАРАЖАМИ', 'Ночной каток без счёта. Вход из раздевалки.', 'три матча подряд не дай голове закипеть.') +
+      it(!!f.inner, 'ВНУТРЕННИЙ ЛЁД', 'Тёмный лёд, где громче всего собственные мысли. Ты оттуда вышел.', 'бывает в самых важных матчах, когда голова горит.') +
+      it(!!(f.ded || S.dedSc), 'ТЕПЕРЬ ТЫ ДЕД', 'Ты сам остудил новичка на скамейке.', 'ближе к концу сезона на скамейке появится новичок.') +
+      it(!!f.rew, 'ПЕРЕМОТКА', 'Дед ставит запись на паузу, и ты переигрываешь момент с холодной головой.', 'появляется после поражения, где голова закипела.') +
+      it(!!S.paper, 'УТРЕННЯЯ ГАЗЕТА', 'О твоём матче написали в газете. Она лежит в шкафчике.', 'сыграй матч, о котором захочется написать.') +
+      it(!!S.done[20], 'ФИЛЬМ СЕЗОНА', 'Лучшие моменты твоего сезона. Лежит в шкафчике.', 'дойди до последнего матча.') +
+      '<h2 class="h2">НАХОДКИ</h2>' + Object.keys(ITEMS).map(function (q) { var I = ITEMS[q]; return it(!!inv[q], I[0], I[1] + ': ' + I[2], 'подарок от команды. Растут доверие, раздевалка и репутация.'); }).join('') +
+      '<h2 class="h2">ВЫМПЕЛЫ</h2>' + it(win >= 1, 'ПЕРВАЯ ПОБЕДА', 'Первый выигранный матч сезона.', 'выиграй любой матч.') + it(!!(S.res || {})[11], 'ДЕРБИ ЗА НАМИ', 'Победа в самом громком матче сезона.', 'выиграй дерби с первой попытки.') +
+      it(!!S.trec, 'РЕКОРД ТРЕНИРОВКИ', 'Твой рекорд идеальных бросков: ' + (S.trec || 0) + '.', 'сыграй тренировку на рекорд.') + it(!!S.pd, 'СВОЯ КОМБИНАЦИЯ', 'Партнёр играет по твоему рисунку «' + esc(S.pdName || 'Комбинация') + '».', 'нарисуй маршрут на планшете тренера.') +
+      it(!!f.duel, 'ДУЭЛЬ', 'Ты сыграл серию буллитов с другом.', 'загляни в «Играть с другом».') + it(!!S.myCode, 'ВЫЗОВ БРОШЕН', 'Ты создал вызов по коду.', 'создай вызов по коду для друга.') + it(win >= 10, 'ДЕСЯТЬ ПОБЕД', 'Десять выигранных матчей.', 'побеждай дальше.');
+    screen('КНИГА', '<span class="tag">КНИГА НАХОДОК</span><p class="lead">Открыто ' + open + ' из ' + all + '. Здесь ничего не продаётся: всё открывается только игрой.</p>' + h, '<button class="btn" type="button" data-act="stars">В ШКАФЧИК</button>');
+  }
+
+  function duelIntro(m, code) {
+    S.tips = S.tips || {}; S.tips.duel5 = 1; save(); view = 'duel5';
+    screen('ДУЭЛЬ', '<span class="tag">КАК ИГРАТЬ</span><h1 class="h1">ДУЭЛЬ БУЛЛИТОВ</h1><p class="lead">' + (m === 'pvp' ? 'Телефон лежит между вами. Бросающий снизу: веди палец, чтобы прицелиться, отпусти для броска. Вратарь сверху: веди палец влево и вправо.' : m === 'make' ? 'Пять бросков: веди палец, чтобы прицелиться, отпусти для броска. Игра запомнит твои броски и выдаст код из шести знаков. Скажи его другу.' : 'Сначала пять бросков друга: ты вратарь, веди палец влево и вправо. Потом пять твоих бросков. У кого больше голов, тот и выиграл.') + '' + (m === 'pvp' ? ' У вратаря есть кнопка ШУМ: она мешает бросающему.' : '') + '</p><p class="note">Сети, чата и имён здесь нет.</p>' + (code ? '<input id="dcode" type="hidden" value="' + esc(code) + '">' : ''),
+      '<button class="btn" type="button" data-act="' + (code ? 'dcodego' : 'duel') + '" data-m="' + esc(m) + '">ПОНЯТНО, ИГРАТЬ</button><button class="btn btn--ghost" type="button" data-act="friend">НАЗАД</button>');
+  }
+  function fx5Act(a, el) {
+    if (a === 'fbopen') { fbOpen(); return true; }
+    if (a === 'fbpick') { fbPick(+el.getAttribute('data-i')); return true; }
+    if (a === 'test5') { testScreen(); return true; }
+    if (a === 'add5') { ownAdd(); return true; }
+    if (a === 'copy5') { var box = document.getElementById('rep5'), msg = document.getElementById('rep5m'); try { navigator.clipboard.writeText(box.value).then(function () { msg.textContent = 'Скопировано. Отправь код ведущему теста.'; }, function () { box.select(); msg.textContent = 'Выдели текст и скопируй вручную.'; }); } catch (x) { box.select(); msg.textContent = 'Выдели текст и скопируй вручную.'; } return true; }
+    if (a === 'book5') { bookScreen(); return true; }
+    if (a === 'friend') ft('friend');
+    if (a === 'lab') ft('lab');
+    if (a === 'duel') { if (!(S.tips && S.tips.duel5)) { duelIntro(el.getAttribute('data-m')); return true; } ft('duel'); if (el.getAttribute('data-m') === 'make') ft('code'); }
+    if (a === 'dcodego') { var inp = document.getElementById('dcode'), cv5 = inp ? inp.value : ''; if (codeRead(cv5)) { if (!(S.tips && S.tips.duel5)) { duelIntro('play', cv5); return true; } ft('duel'); ft('code'); } }
+    return false;
+  }

@@ -989,7 +989,7 @@
     if (Array.isArray(o)) return o.slice(0, 40).map(function (x) { return cleanState(x, d + 1); }); if (typeof o !== 'object') return null;
     var r = {}, n = 0; for (var k in o) { if (n++ > 80) break; r[String(k).replace(/[^0-9A-Za-z_:]/g, '').slice(0, 24)] = cleanState(o[k], d + 1); } return r;
   }
-  function codeOf() { try { return btoa(unescape(encodeURIComponent(JSON.stringify(S)))); } catch (e) { return ''; } }
+  function codeOf() { try { return btoa(unescape(encodeURIComponent(JSON.stringify(S, function (k, v) { return k === 'lf' || k === 'reset' || k === 'name' ? undefined : v; })))); } catch (e) { return ''; } }
   function codeLoad(c) {
     try { var o = cleanState(JSON.parse(decodeURIComponent(escape(atob(String(c).replace(/\s+/g, ''))))), 0); if (!o || typeof o.done !== 'object' || o.done === null) return false;
       var n = blank(); for (var k in o) n[k] = o[k]; n.values = (Array.isArray(n.values) ? n.values : []).filter(function (v) { return VALUES.indexOf(v) >= 0; }).slice(0, 3);
