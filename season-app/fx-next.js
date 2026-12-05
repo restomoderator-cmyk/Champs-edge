@@ -59,11 +59,11 @@
     var g = G; if (!g || SIM) return;
     if (M.oid === 18 && i === 2) { g.dark = 1; g.darkK = 0.8; log(M.id, 'dark'); say('СВЕТ ПОГАС', '#fee761', 2.6, 'ХОЛОДНАЯ ГОЛОВА ВИДИТ ДАЛЬШЕ'); }
   }
-  // игра читает пальцы: три быстрых удара по экрану сразу после неудачи греют голову
+  // игра читает пальцы: пять быстрых ударов по экрану сразу после неудачи греют голову. Три касания за секунду бывают и у спокойного быстрого игрока (видео тестировщика 5 декабря)
   function rageTap() {
     var g = G; if (!g || SIM || SID(M.id) < 5 || g.so || g.fight || g.pause > 0 || !(g.rageWin > 0) || g.puck.s === 'ready') return;
-    var now = g.T; g.rageT = (g.rageT || []).filter(function (t) { return now - t < 1; }); g.rageT.push(now);
-    if (g.rageT.length >= 3) { g.rageT = []; g.rage = (g.rage || 0) + 1; var w = g.rageWin; heatUp(0.07, 'rage'); g.rageWin = w; log(M.id, 'rage', { n: g.rage }); say('СТЕКЛО НЕ ВИНОВАТО', '#e43b44', 1.5, 'ТЫ КОЛОТИШЬ ПО ЭКРАНУ: ГОЛОВА ГРЕЕТСЯ'); }
+    var now = g.T; g.rageT = (g.rageT || []).filter(function (t) { return now - t < 1.2; }); g.rageT.push(now);
+    if (g.rageT.length >= 5) { g.rageT = []; g.rage = (g.rage || 0) + 1; var w = g.rageWin; heatUp(0.07, 'rage'); g.rageWin = w; log(M.id, 'rage', { n: g.rage }); say('СТЕКЛО НЕ ВИНОВАТО', '#e43b44', 1.5, 'ТЫ КОЛОТИШЬ ПО ЭКРАНУ: ГОЛОВА ГРЕЕТСЯ'); }
   }
   // несправедливый судья: один раз за путь, в дерби, во втором периоде. Игра 20 секунд смотрит, что ты сделаешь
   function fxGoal(g) {

@@ -253,7 +253,12 @@
     function fr(now) { var c = document.getElementById('dk5'), q = DKT; if (!c || !q || view !== 'dktry') return; var dt = Math.min(0.05, (now - (q.last || now)) / 1000); q.last = now;
       if (q.t >= 0 && q.t < q.D) { q.t += dt; if (!q.snd && q.t > 0.25) { q.snd = 1; (SX[q.k] || SX.lac)(); } if (q.t >= q.D * 0.86 && !q.gl) { q.gl = 1; SX.dGoal(); buzz(30); }
         if (q.t >= q.D) { var tx = document.getElementById('dk5t'), bt = document.getElementById('dk5b'); if (tx) tx.textContent = 'Штанга: «Видал? Вот так. На льду кнопка ФИНТ появится рядом с рукой, в их зоне. Один раз за период. Закипишь: не выйдет».'; if (bt) bt.textContent = 'ЕЩЁ РАЗ'; } }
-      var x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); dkPaint(x, q.k, Math.max(0, Math.min(q.t, q.D)), q.D, q.name, true); DKRAF = requestAnimationFrame(fr); }
+      var x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); dkPaint(x, q.k, Math.max(0, Math.min(q.t, q.D)), q.D, q.name, true);
+      // до нажатия сцена не должна выглядеть зависшей: мигает подпись, кнопка «дышит»
+      var bt2 = document.getElementById('dk5b'), wait = q.t < 0, ph = Math.floor(now / 380) % 2;
+      if (wait) { x.font = '10px "Press Start 2P", monospace'; x.textAlign = 'center'; x.textBaseline = 'top'; var ht = tr('ЖМИ «ФИНТ»'), hw = x.measureText(ht).width + 16; x.fillStyle = '#181425'; x.fillRect(160 - hw / 2 - 2, 150, hw + 4, 24); x.fillStyle = ph ? '#fee761' : '#feae34'; x.fillRect(160 - hw / 2, 152, hw, 20); x.fillStyle = '#181425'; x.fillText(ht, 160, 157); for (var ai = 0; ai < 3; ai++) x.fillRect(160 - 6 + ai * 2, 178 + ai * 3 + ph * 3, 12 - ai * 4, 3); x.textAlign = 'left'; }
+      if (bt2) { bt2.style.transform = wait ? 'scale(' + (1 + 0.03 * Math.sin(now / 160)).toFixed(3) + ')' : ''; bt2.style.boxShadow = wait && ph ? '0 0 0 4px #fee761' : ''; }
+      DKRAF = requestAnimationFrame(fr); }
     DKRAF = requestAnimationFrame(fr);
   }
   function fx4Act(a, el) {

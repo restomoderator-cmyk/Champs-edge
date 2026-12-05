@@ -43,7 +43,7 @@
     kick();
   }
   function run() { if (SIM) { view = 'play'; return; } view = 'play'; prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
-  function quit() { cancelAnimationFrame(raf); breathSound(false); PL = PR = null; if (G) G.breathing = false; view = 'quit';
+  function quit() { if (view === 'play' && G && !SIM && !(G.pause > 0)) { var qn = performance.now(); if (!(G.quitT && qn - G.quitT < 2500)) { G.quitT = qn; say('ВЫЙТИ ИЗ МАТЧА?', '#fee761', 2.2, 'НАЖМИ «НАЗАД» ЕЩЁ РАЗ'); return; } } cancelAnimationFrame(raf); breathSound(false); PL = PR = null; if (G) G.breathing = false; view = 'quit';
     screen('ПАУЗА', '<span class="tag tag--red">ПАУЗА</span><h1 class="h1">ВЫЙТИ ИЗ МАТЧА?</h1><p class="lead">Счёт этого матча не сохранится.</p>', '<button class="btn" type="button" data-act="quitno">ПРОДОЛЖИТЬ МАТЧ</button><button class="btn btn--ghost" type="button" data-act="quityes">ВЫЙТИ</button>'); }
   // матч 4: первый отрезок игрок смотрит со скамейки и принимает одно решение
   function benchFirst() {
