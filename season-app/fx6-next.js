@@ -111,8 +111,27 @@
     p.full = p.still; p.shown = -1; proDots(); if (p.still) proFrame();
   }
   // --- для теста: открыть любой матч. Все матчи до выбранного отмечаются пройденными, чтобы работали финты и характер ---
+  // наборы для тестировщиков: короткий кусок игры на 10–15 минут и один вопрос в конце. Ответ уходит в журнал
+  var TSETS = [['new', 'НОВИЧОК: МАТЧИ 1–3', 'С самого начала, как первый запуск: заставка, знакомство, обучение. Прогресс на этом телефоне начнётся заново.', 1, 3],
+    ['mid', 'СЕРЕДИНА: МАТЧИ 7–9', 'Игра в разгаре: защитники, выходы, шум трибун.', 7, 9], ['fin', 'ФИНАЛ: МАТЧИ 19–20', 'Два последних матча пути и конец истории.', 19, 20]];
+  var TANS = [['ok', 'ВСЁ БЫЛО ПОНЯТНО'], ['lost', 'НЕ ПОНИМАЛ, ЧТО ДЕЛАТЬ'], ['hard', 'СЛИШКОМ ТРУДНО'], ['easy', 'СЛИШКОМ ЛЕГКО'], ['bore', 'СКУЧНО ИЛИ ДОЛГО']];
+  function tsetOf(k) { var r = null; TSETS.forEach(function (q) { if (q[0] === k) r = q; }); return r; }
+  function tsetGo(k, sure) { var q = tsetOf(k); if (!q) return;
+    if (k === 'new' && !sure) { view = 'tset6'; return screen('ТЕСТ', '<span class="tag tag--red">НАБОР «НОВИЧОК»</span><h1 class="h1">НАЧАТЬ С НУЛЯ?</h1><p class="lead">Матчи, звёзды и решения на этом телефоне сотрутся. Журнал теста останется.</p>', '<button class="btn" type="button" data-act="tset6y">ДА, С НУЛЯ</button><button class="btn btn--ghost" type="button" data-act="any6">НАЗАД</button>'); }
+    if (k === 'new') { var snd = S.sound, lang = S.lang, lefty = S.lefty; S = blank(); S.sound = snd; if (lang) S.lang = lang; if (lefty) S.lefty = lefty; }
+    S.tset = { k: k, from: q[3], to: q[4] }; save(); log(q[3], 'tset_start', { k: k });
+    if (k === 'new') { S.any = 1; save(); return runMatch(1); } anyGo(q[3]); }
+  function tsetDue() { return !SIM && !!S.tset && !!S.done[S.tset.to]; }
+  function tsetAsk() { var q = tsetOf(S.tset.k) || ['', 'НАБОР']; view = 'tset6q'; var h = '<span class="tag">' + q[1] + '</span><h1 class="h1">НАБОР ПРОЙДЕН</h1><p class="lead">Спасибо. Один вопрос: что мешало больше всего?</p>';
+    TANS.forEach(function (a) { h += '<button class="opt" type="button" data-act="tset6a" data-a="' + a[0] + '"><b>' + a[1] + '</b></button>'; });
+    h += '<textarea class="log" id="tset6t" maxlength="200" style="height:84px" placeholder="Если хочешь, напиши своими словами. Потом нажми ответ выше." aria-label="Ответ своими словами"></textarea><p class="note">Ответ увидит только автор игры. Имя писать не нужно.</p>';
+    screen('ТЕСТ', h, ''); }
+  function tsetAns(a) { var t = document.getElementById('tset6t'), txt = t ? String(t.value || '').replace(/\s+/g, ' ').trim().slice(0, 200) : '', ts = S.tset || {}; log(ts.to || 0, 'tset_answer', { k: ts.k, a: a, txt: txt }); S.tset = null; save(); view = 'tset6e';
+    screen('ТЕСТ', '<span class="tag">ГОТОВО</span><h1 class="h1">ОТВЕТ ЗАПИСАН</h1><p class="lead">Можно закрыть игру или играть дальше.</p>', '<button class="btn" type="button" data-act="home">В РАЗДЕВАЛКУ</button>'); }
   function anyScreen() {
-    view = 'any6'; var h = '<span class="tag">ДЛЯ ТЕСТА</span><h1 class="h1">Любой матч</h1><p class="lead">Выбери матч. Все матчи до него отметятся как пройденные, чтобы открылись финты, характер и сцены. Звёзды и победы за них не начисляются.</p>';
+    view = 'any6'; var h = '<span class="tag">ДЛЯ ТЕСТА</span><h1 class="h1">Наборы на 10–15 минут</h1><p class="lead">Короткий кусок игры и один вопрос в конце.</p>';
+    TSETS.forEach(function (q) { h += '<button class="opt" type="button" data-act="tset6" data-s="' + q[0] + '"><b>' + q[1] + '</b><span>' + q[2] + '</span></button>'; });
+    h += '<h1 class="h1" style="margin-top:14px">Любой матч</h1><p class="lead">Выбери матч. Все матчи до него отметятся как пройденные, чтобы открылись финты, характер и сцены. Звёзды и победы за них не начисляются.</p>';
     MATCHES.forEach(function (m) { if (m.pool || m.id > LIMIT) return; h += '<button class="opt" type="button" data-act="any6go" data-m="' + m.id + '"><b>' + m.id + '. ' + esc(m.name) + '</b><span>' + (S.done[m.id] ? 'пройден' : 'не пройден') + '</span></button>'; });
     screen('ТЕСТ', h, '<button class="btn btn--ghost" type="button" data-act="settings">НАЗАД</button>');
   }
@@ -125,6 +144,9 @@
   function fx6Act(a, el) {
     if (a === 'any6') { anyScreen(); return true; }
     if (a === 'any6go') { anyGo(el.getAttribute('data-m')); return true; }
+    if (a === 'tset6') { tsetGo(el.getAttribute('data-s')); return true; }
+    if (a === 'tset6y') { tsetGo('new', true); return true; }
+    if (a === 'tset6a') { tsetAns(el.getAttribute('data-a')); return true; }
     if (a === 'pro6n') { proNext(); return true; }
     if (a === 'pro6s') { proEnd(true); return true; }
     if (a === 'pro6re') { proPlay(starsScreen); return true; }
