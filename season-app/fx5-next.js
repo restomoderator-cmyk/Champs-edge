@@ -28,7 +28,7 @@
     if (!g.f5 && (g.T || 0) > 0.3) { g.f5 = 1;
       if (g.night) { SX.night(); ft('night'); tip5('night5', 'ДВОР ЗА ГАРАЖАМИ', 'Здесь нет счёта и трибун. Бросай для себя, пока не мигнёт фонарь.'); }
       else if (g.rew) { ft('rew'); tip5('rew5', 'ПЕРЕМОТКА', 'Тот же момент матча, но голова холодная. Посмотри, что изменится. В таблицу это не идёт.'); }
-      else { S.tt = S.tt || {}; var t = S.tt[M.id] = S.tt[M.id] || [0, 0, 0, 0, 0]; t[0]++; S.cur = M.id; S.lm = M.id; S.v = VER5; S.sc = scr5(); save(); } }
+      else { S.tt = S.tt || {}; var t = S.tt[M.id] = S.tt[M.id] || [0, 0, 0, 0, 0]; t[0]++; S.cur = M.id; S.lm = M.id; S.v = VER5; S.scr = scr5(); save(); } }
     if (!!g.inner !== F5.inner) { F5.inner = !!g.inner; if (g.inner) { SX.inner(); ft('inner'); } else SX.innerOut(); }
     if (!!g.dedSc !== F5.ded) { F5.ded = !!g.dedSc; if (g.dedSc) { SX.ded(); ft('ded'); } else SX.dedOk(); }
     if (g.dekeN && !g.dekeSnd) { g.dekeSnd = 1; (SX[g.dekeK] || SX.lac)(); ft('deke'); }
@@ -61,14 +61,14 @@
   function fbOpen() { var b = document.getElementById('fb5'); if (!b) return; b.innerHTML = hx('<p class="note">Что не так? Выбери один вариант. Запишутся только вариант, номер матча, версия игры и размер экрана.</p>' + FB5.map(function (f, i) { return '<button class="opt" type="button" data-act="fbpick" data-i="' + i + '" style="min-height:44px"><b>' + f[1] + '</b></button>'; }).join('')); }
   function fbPick(i) {
     var f = FB5[i] || FB5[5], m = S.cur || S.lm || 0; S.fb = S.fb || []; S.fb.push({ r: f[0], m: m, v: VER5, w: scr5(), t: Date.now() }); if (S.fb.length > 30) S.fb.shift();
-    S.v = VER5; S.sc = scr5(); log(m, 'feedback', { r: f[0], v: VER5, w: scr5() }); save();
+    S.v = VER5; S.scr = scr5(); log(m, 'feedback', { r: f[0], v: VER5, w: scr5() }); save();
     var b = document.getElementById('fb5'); if (b) b.innerHTML = hx('<p class="note" style="color:#63c74d">Записано: «' + f[1] + '», матч ' + (m || 'не начат') + '. Спасибо, это помогает чинить игру.</p>');
   }
 
   // --- ход теста: сводка без имён, только номер устройства ---
   function sumOf(s, dev) {
     var dn = []; for (var k in (s.done || {})) if (s.done[k]) dn.push(+k);
-    return { d: String(dev).replace(/^s3-/, ''), v: s.v || 0, sc: s.sc || '', ts: s.ts || 0, dn: dn, tt: s.tt || {}, pt: Math.round(s.pt || 0), cur: s.cur || 0, lm: s.lm || 0, ft: Object.keys(s.ft || {}), fb: (s.fb || []).slice(-12), nt: s.night ? 1 : 0, mc: s.mic === true ? 1 : 0 };
+    return { d: String(dev).replace(/^s3-/, ''), v: s.v || 0, sc: typeof s.scr === 'string' ? s.scr : '', ts: s.ts || 0, dn: dn, tt: s.tt || {}, pt: Math.round(s.pt || 0), cur: s.cur || 0, lm: s.lm || 0, ft: Object.keys(s.ft || {}), fb: (s.fb || []).slice(-12), nt: s.night ? 1 : 0, mc: s.mic === true ? 1 : 0 };
   }
   function repCode() { try { return 'CE' + btoa(unescape(encodeURIComponent(JSON.stringify(sumOf(S, DEV))))); } catch (e) { return ''; } }
   function repRead(c) { try { c = String(c).replace(/\s+/g, ''); if (c.slice(0, 2) !== 'CE') return null; var o = cleanState(JSON.parse(decodeURIComponent(escape(atob(c.slice(2))))), 0); return o && o.d && Array.isArray(o.dn) ? o : null; } catch (e) { return null; } }
@@ -88,7 +88,7 @@
       row('Версия и экран', (o.v ? 'v' + o.v : 'старая') + ', ' + (o.sc || 'нет данных')) + row('Был в игре', o.ts ? new Date(o.ts).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'нет данных') + '</table></section>';
   }
   function testScreen(msg) {
-    view = 'test5'; S.v = VER5; S.sc = scr5();
+    view = 'test5'; S.v = VER5; S.scr = scr5();
     screen('ХОД ТЕСТА', '<span class="tag">ХОД ТЕСТА</span><p class="note">Без имён: только номер устройства. Ответы игрока на личные вопросы сюда не попадают.</p>' +
       '<h2 class="h2">КОД ЭТОГО ТЕЛЕФОНА</h2><p class="note">Тестировщик копирует код и пересылает ведущему теста. В коде: пройденные матчи, победы и поражения, время на льду, увиденные фишки, сообщения о проблемах.</p><textarea class="log" id="rep5" readonly style="height:84px">' + esc(repCode()) + '</textarea><p class="note" id="rep5m">' + (msg || '') + '</p><button class="btn btn--ghost" type="button" data-act="copy5">СКОПИРОВАТЬ КОД</button>' +
       '<h2 class="h2">ДЛЯ ВЕДУЩЕГО: ДОБАВИТЬ КОД ТЕСТИРОВЩИКА</h2><textarea class="log" id="rep5in" style="height:84px" placeholder="Вставь код, который прислал тестировщик" aria-label="Код тестировщика"></textarea><button class="btn btn--ghost" type="button" data-act="add5">ДОБАВИТЬ В ТАБЛИЦУ</button>' +
