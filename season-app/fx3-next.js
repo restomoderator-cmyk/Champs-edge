@@ -63,12 +63,14 @@
   function innerDraw(g) {
     var I = g.inner, px = 160, py = 368, i, k;
     cx.save(); cx.globalAlpha = 1; cx.fillStyle = '#04050a'; cx.fillRect(-EX, 0, W + 2 * EX, H);
-    var q = cx.createRadialGradient(px, py + 22, 6, px, py + 22, 70 + 70 * I.hold); q.addColorStop(0, 'rgba(160,190,230,' + (0.16 + 0.34 * I.hold).toFixed(2) + ')'); q.addColorStop(1, 'rgba(160,190,230,0)'); cx.fillStyle = q; cx.fillRect(-EX, 0, W + 2 * EX, H);
+    var q = cx.createRadialGradient(px, py + 22, 6, px, py + 22, 70 + 70 * I.hold); q.addColorStop(0, 'rgba(160,190,230,' + (0.16 + 0.34 * I.hold).toFixed(2) + ')'); q.addColorStop(1, 'rgba(160,190,230,0)'); cx.fillStyle = q; cx.fillRect(px - 142, py - 120, 284, 284);
     cx.globalAlpha = 0.1 + 0.9 * I.hold; R('#e43b44', 128, 64, 64, 3); R('#e43b44', 128, 64, 3, 24); R('#e43b44', 189, 64, 3, 24); cx.globalAlpha = 1;
     if (spr.me) skater(spr.me, px - 25, py - 27, 0, false, 0);
     cx.textAlign = 'center'; cx.fillStyle = '#e43b44';
-    for (i = 0; i < I.w.length; i++) { var w = I.w[i], sz = Math.round(8 * w.s * (1 + Math.max(0, w.y) / 240)); cx.font = sz + 'px "Press Start 2P", monospace'; cx.globalAlpha = Math.max(0.1, 1 - 0.9 * I.hold);
-      for (k = 0; k < I.L.length; k++) cx.fillText(tr(I.L[k]), w.x + Math.sin(I.t * 3 + i) * 3, w.y + k * (sz + 4)); }
+    // слова рисуются один раз в запасной холст, дальше это одна картинка на слово
+    if (!I.tc) { var tc = document.createElement('canvas'), tx = tc.getContext('2d'), tw = 0; tx.font = '16px "Press Start 2P", monospace'; for (k = 0; k < I.L.length; k++) tw = Math.max(tw, tx.measureText(tr(I.L[k])).width); tc.width = Math.ceil(tw) + 4; tc.height = I.L.length * 24 + 4; tx = tc.getContext('2d'); tx.font = '16px "Press Start 2P", monospace'; tx.textAlign = 'center'; tx.textBaseline = 'top'; tx.fillStyle = '#e43b44'; for (k = 0; k < I.L.length; k++) tx.fillText(tr(I.L[k]), tc.width / 2, 2 + k * 24); I.tc = tc; }
+    cx.globalAlpha = Math.max(0.1, 1 - 0.9 * I.hold); cx.imageSmoothingEnabled = false;
+    for (i = 0; i < I.w.length; i++) { var w = I.w[i], sz = Math.round(8 * w.s * (1 + Math.max(0, w.y) / 240)), kk = sz / 16, dw = I.tc.width * kk; cx.drawImage(I.tc, Math.round(w.x + Math.sin(I.t * 3 + i) * 3 - dw / 2), Math.round(w.y - sz), Math.round(dw), Math.round(I.tc.height * kk)); }
     cx.globalAlpha = 1; cx.font = '8px "Press Start 2P", monospace';
     R('#262b44', 60, 412, 200, 6); R(I.hold >= 1 ? '#63c74d' : '#8be9fd', 60, 412, Math.round(200 * I.hold), 6);
     var hint = I.out > 0 ? '' : I.hold >= 1 ? 'ОТПУСТИ: БРОСОК' : I.msg > 0 ? 'ОТБИВАТЬ БЕСПОЛЕЗНО' : (I.t > 9 || I.taps >= 3) ? 'ДЕД: НЕ ОТБИВАЙ. ДЕРЖИ ПАЛЕЦ, ДЫШИ' : I.t < 3 ? 'ВНУТРЕННИЙ ЛЁД' : '';
@@ -123,6 +125,7 @@
     screen('ДВОР', '<span class="tag">ДВОР ЗА ГАРАЖАМИ</span><h1 class="h1">ТИХО</h1><p class="lead">Ты бросил ' + sh + ' ' + (sh % 10 === 1 && sh % 100 !== 11 ? 'раз' : sh % 10 >= 2 && sh % 10 <= 4 && (sh % 100 < 10 || sh % 100 > 20) ? 'раза' : 'раз') + '. Никто не считал, сколько зашло.</p><p class="line">' + NIGHTS[n % NIGHTS.length] + '</p><p class="note">Штанга: «Сюда приходят не за счётом. Сюда приходят, когда голова холодная. Или чтобы она такой стала».</p>',
       '<button class="btn" type="button" data-act="home">В РАЗДЕВАЛКУ</button>');
   }
+  var NLC = null;
   function nightDraw(g) {
     var c = g.cam || 0, i, yd = img('yard.png'); cx.save(); cx.globalAlpha = 1;
     cx.fillStyle = 'rgba(8,11,40,.66)'; cx.fillRect(-EX, 0, W + 2 * EX, H);
@@ -136,7 +139,9 @@
       for (i = 0; i < 9; i++) { var by = 60 + i * 74 - c; if (by < -30 || by > H + 10) continue; R('#c0cbdc', -EX, by + 4, 16, 22); R('#ffffff', -EX, by, 12, 10); R('#ffffff', -EX + 2, by + 12, 9, 6); R('#c0cbdc', W + EX - 16, by + 30, 16, 22); R('#ffffff', W + EX - 12, by + 26, 12, 10); R('#ffffff', W + EX - 11, by + 38, 9, 6); }
     }
     // фонарь стоит на экране: столб, плафон, жёлтый конус света
-    var lx = 276, ly = 46, q = cx.createRadialGradient(lx - 4, ly, 4, lx - 40, ly + 130, 240); q.addColorStop(0, 'rgba(254,231,97,.46)'); q.addColorStop(0.5, 'rgba(254,231,97,.14)'); q.addColorStop(1, 'rgba(254,231,97,0)'); cx.fillStyle = q; cx.fillRect(-EX, 0, W + 2 * EX, H);
+    var lx = 276, ly = 46, q = cx.createRadialGradient(lx - 4, ly, 4, lx - 40, ly + 130, 240); q.addColorStop(0, 'rgba(254,231,97,.46)'); q.addColorStop(0.5, 'rgba(254,231,97,.14)'); q.addColorStop(1, 'rgba(254,231,97,0)');
+    if (!NLC || NLC.width !== W + 2 * EX) { NLC = document.createElement('canvas'); NLC.width = W + 2 * EX; NLC.height = H; var nx = NLC.getContext('2d'); nx.translate(EX, 0); nx.fillStyle = q; nx.fillRect(-EX, 0, W + 2 * EX, H); }
+    cx.drawImage(NLC, -EX, 0);
     R('#181425', lx, 0, 5, ly + 2); R('#3a4466', lx + 1, 0, 2, ly); R('#181425', lx - 16, ly - 2, 20, 4); R('#3a4466', lx - 15, ly - 1, 18, 2); R('#181425', lx - 20, ly + 1, 12, 7); R('#fee761', lx - 19, ly + 3, 10, 4); R('#ffffff', lx - 17, ly + 4, 6, 2);
     cx.fillStyle = 'rgba(255,255,255,.85)'; g.night.sn.forEach(function (f, k) { cx.fillRect(Math.round(f[0]), Math.round(f[1]), k % 3 ? 2 : 3, k % 3 ? 2 : 3); });
     cx.restore();

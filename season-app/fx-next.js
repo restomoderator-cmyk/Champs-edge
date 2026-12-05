@@ -42,15 +42,18 @@
     }
   }
   // матч в темноте: круг света вокруг игрока, шире при холодной голове; вспышки с трибун
+  var DKH = null;
   function darkDraw(g, x, y) {
-    if (!DK) DK = document.createElement('canvas'); if (DK.width !== cv.width || DK.height !== cv.height) { DK.width = cv.width; DK.height = cv.height; }
+    // маска темноты в четверть размера, пятно света заготовлено один раз: на слабом телефоне это в разы дешевле
+    if (!DK) DK = document.createElement('canvas'); var dw = Math.ceil(cv.width / 4), dh = Math.ceil(cv.height / 4); if (DK.width !== dw || DK.height !== dh) { DK.width = dw; DK.height = dh; }
+    if (!DKH) { DKH = document.createElement('canvas'); DKH.width = DKH.height = 64; var hc = DKH.getContext('2d'), q = hc.createRadialGradient(32, 32, 32 * 0.45, 32, 32, 32); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(1, 'rgba(0,0,0,0)'); hc.fillStyle = q; hc.fillRect(0, 0, 64, 64); }
     var d = DK.getContext('2d'), fl = g.darkFl < 0 ? 1 + g.darkFl / 0.3 : 0, a = 0.95 - 0.6 * Math.max(0, fl), rad = 48 + 84 * (1 - Math.min(1, g.heat));
-    d.setTransform(1, 0, 0, 1, 0, 0); d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, DK.width, DK.height); d.fillStyle = 'rgba(6,5,14,' + a.toFixed(2) + ')'; d.fillRect(0, 0, DK.width, DK.height);
-    d.globalCompositeOperation = 'destination-out';
-    function hole(hx, hy, r, k) { var q = d.createRadialGradient(hx + EX, hy, r * 0.45, hx + EX, hy, r); q.addColorStop(0, 'rgba(0,0,0,' + k + ')'); q.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = q; d.beginPath(); d.arc(hx + EX, hy, r, 0, 6.3); d.fill(); }
+    d.setTransform(1, 0, 0, 1, 0, 0); d.globalAlpha = 1; d.globalCompositeOperation = 'copy'; d.fillStyle = 'rgba(6,5,14,' + a.toFixed(2) + ')'; d.fillRect(0, 0, dw, dh);
+    d.setTransform(0.25, 0, 0, 0.25, 0, 0); d.globalCompositeOperation = 'destination-out';
+    function hole(hx, hy, r, k) { d.globalAlpha = k; d.drawImage(DKH, hx + EX - r, hy - r, r * 2, r * 2); }
     hole(x, y, rad, 1); hole(W / 2, 66 - (g.cam || 0), 46, 0.55);
     var p = g.puck; if (p && p.s === 'fly') hole(p.x, p.y - (g.cam || 0), 26, 0.9);
-    cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(DK, 0, 0); cx.restore();
+    cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = true; cx.drawImage(DK, 0, 0, cv.width, cv.height); cx.restore();
   }
   function fxSeg(i) {
     var g = G; if (!g || SIM) return;
