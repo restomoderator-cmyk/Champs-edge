@@ -110,7 +110,21 @@
     if (p.b < PROS[p.i][1].length - 1) { p.b++; p.bt0 = now; } else if (p.i < PROS.length - 1) { p.i++; p.b = 0; p.t0 = p.bt0 = now; } else return proEnd(false);
     p.full = p.still; p.shown = -1; proDots(); if (p.still) proFrame();
   }
-  function fx6Act(a) {
+  // --- для теста: открыть любой матч. Все матчи до выбранного отмечаются пройденными, чтобы работали финты и характер ---
+  function anyScreen() {
+    view = 'any6'; var h = '<span class="tag">ДЛЯ ТЕСТА</span><h1 class="h1">Любой матч</h1><p class="lead">Выбери матч. Все матчи до него отметятся как пройденные, чтобы открылись финты, характер и сцены. Звёзды и победы за них не начисляются.</p>';
+    MATCHES.forEach(function (m) { if (m.pool || m.id > LIMIT) return; h += '<button class="opt" type="button" data-act="any6go" data-m="' + m.id + '"><b>' + m.id + '. ' + esc(m.name) + '</b><span>' + (S.done[m.id] ? 'пройден' : 'не пройден') + '</span></button>'; });
+    screen('ТЕСТ', h, '<button class="btn btn--ghost" type="button" data-act="settings">НАЗАД</button>');
+  }
+  function anyGo(id) {
+    id = parseInt(id, 10); if (!(id >= 1)) return; S.tips = S.tips || {}; S.tips.prolog = 1; S.any = 1;
+    if (id > 1) { if (!S.role) { S.role = 'F'; S.num = S.num || '9'; } if (!S.values || S.values.length < 3) S.values = ['Упорство', 'Ответственность', 'Радость игры']; S.core = true; S.taught = true;
+      S.res = S.res || {}; for (var i = 1; i < id; i++) if (!S.done[i]) { S.done[i] = true; if (S.res[i] == null) S.res[i] = 1; } }
+    save(); log(id, 'any_match', {}); runMatch(id);
+  }
+  function fx6Act(a, el) {
+    if (a === 'any6') { anyScreen(); return true; }
+    if (a === 'any6go') { anyGo(el.getAttribute('data-m')); return true; }
     if (a === 'pro6n') { proNext(); return true; }
     if (a === 'pro6s') { proEnd(true); return true; }
     if (a === 'pro6re') { proPlay(starsScreen); return true; }

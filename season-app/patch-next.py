@@ -297,7 +297,7 @@ fin("fx2Fin(g, r, m); fx3Fin(g, r, m);", "fx2Fin(g, r, m); fx3Fin(g, r, m); fx5F
 fin("+ fx4Result(g, r, m) +", "+ fx4Result(g, r, m) + fx5Result(g, r, m) +")
 fin("    h += nightBtn() + fx4Home();", "    h += fx5Home() + nightBtn() + fx4Home();")
 fin("+ paperBtn() + filmBtn(), any = false", "+ paperBtn() + filmBtn() + bookBtn(), any = false")
-fin("<button class=\"btn btn--ghost\" type=\"button\" data-act=\"logs\">ЖУРНАЛ ТЕСТА</button>", "' + fbBox() + '<button class=\"btn btn--ghost\" type=\"button\" data-act=\"test5\">ХОД ТЕСТА</button><button class=\"btn btn--ghost\" type=\"button\" data-act=\"logs\">ЖУРНАЛ ТЕСТА</button>")
+fin("<button class=\"btn btn--ghost\" type=\"button\" data-act=\"logs\">ЖУРНАЛ ТЕСТА</button>", "' + fbBox() + '<button class=\"btn btn--ghost\" type=\"button\" data-act=\"test5\">ХОД ТЕСТА</button><button class=\"btn btn--ghost\" type=\"button\" data-act=\"any6\">ТЕСТ: ЛЮБОЙ МАТЧ</button><button class=\"btn btn--ghost\" type=\"button\" data-act=\"logs\">ЖУРНАЛ ТЕСТА</button>")
 
 # честный текст про данные: в тестовой копии ход игры без имени уходит в облако страницы
 fin("События этой игры. Хранятся только на этом телефоне и никуда не отправляются. Наблюдатель может скопировать их и переслать.</p>'", "События этой игры. Хранятся на этом телефоне. Наблюдатель может скопировать их и переслать.</p>' + cloudNote()")
