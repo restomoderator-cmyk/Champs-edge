@@ -7,9 +7,9 @@
   function dekeLabel() { var d = dekeCur(); return d ? (S.dekeName || d[1]) : ''; }
   function dekeOn(g) { return !SIM && !!dekeCur() && !g.dekeUsed && !g.so && !g.soPend && !g.fight && !g.play && !g.inner && !g.dedSc && !g.rew && g.pause <= 0 && g.puck.s === 'ready' && inZone() && g.lesson >= 9; }
   // Коронный финт это зрелищный гол: короткая сцена в замедлении, потом шайба в сетке.
-  // Условие честное: один раз за матч, голова холодная, фокус полный. Закипел: финта нет.
+  // Условие честное: один раз за период, голова холодная, фокус полный. Закипел: финта нет.
   function dekeUse(g) {
-    var d = dekeCur(), k = d[0]; g.dekeUsed = true; g.dekeN = 1; g.dekeK = k; g.dk = { k: k, t: 0, D: 3.4, snd: 0 }; g.dekeNo = 0; g.tip = null; g.tipQ = []; coach(null);
+    var d = dekeCur(), k = d[0]; g.dekeUsed = true; g.dekeN = (g.dekeN || 0) + 1; g.dekeK = k; g.dk = { k: k, t: 0, D: 3.4, snd: 0 }; g.dekeNo = 0; g.tip = null; g.tipQ = []; coach(null);
     PL = PR = null; breathSound(false); g.breathing = false; buzz([15, 30, 15]); S.dekes = (S.dekes || 0) + 1; log(M.id, 'deke', { k: k });
   }
   function fx4Hold(dt) {
@@ -97,6 +97,7 @@
   // комбинация с планшета: партнёр едет по нарисованной линии, пока шайба у тебя
   function fx4Post(dt) {
     var g = G; if (!g || SIM) return; if (g.dekeNo > 0) g.dekeNo -= dt; if (g.dekeCd > 0) g.dekeCd -= dt;
+    if (g.dekeSeg !== g.seg) { g.dekeSeg = g.seg; if (g.seg <= 2) g.dekeUsed = false; } // финт возвращается в начале каждого периода
     if (g.dkGoal) { g.dkGoal.t -= dt; if (g.goals > g.dkGoal.n) { g.dkGoal = null; g.dekeGoal = 1; say('«' + dekeLabel() + '»!', '#2ce8f5', 2.2, 'КОРОННЫЙ ФИНТ. ХОЛОДНАЯ ГОЛОВА'); g.barkCd = 0; bark('ШТАНГА', ['Моя школа!', 'Видали?! Это я его научил!', 'Запишите на видео!']); } else if (g.dkGoal.t <= 0) g.dkGoal = null; }
     var pl = g.play; if (!pl || !S.pd || S.pd.length < 2 || pl.pass || g.puck.s !== 'ready' || g.pause > 0 || (!pl.rt && g.py > 440)) return;
     if (!pl.rt) { pl.rt = { d: 0, pts: [[g.mate.x, g.mate.y]].concat(S.pd.map(function (p) { return [Math.max(44, Math.min(276, p[0])), Math.max(170, Math.min(400, p[1]))]; })) }; g.pdN = (g.pdN || 0) + 1; }
@@ -116,7 +117,7 @@
   }
   function fx4Result(g, r, m) {
     if (SIM) return ''; var h = '';
-    if (g.dekeN) h += '<p class="line">Коронный финт «' + esc(dekeLabel()) + '»: гол. Он выходит только с холодной головой и полным фокусом, один раз за матч.</p>';
+    if (g.dekeN) h += '<p class="line">Коронный финт «' + esc(dekeLabel()) + '»: ' + (g.dekeN > 1 ? g.dekeN + ' гола' : 'гол') + '. Он выходит только с холодной головой и полным фокусом, один раз за период.</p>';
     else if (g.dekeFail) h += '<p class="line">Финт «' + esc(dekeLabel()) + '» сорвался: ты пробовал его с горячей головой. Сначала остынь, потом жми.</p>';
     if (g.pdN) h += '<p class="line">Партнёр ' + g.pdN + ' ' + (g.pdN === 1 ? 'раз' : g.pdN < 5 ? 'раза' : 'раз') + ' сыграл по твоему рисунку «' + esc(S.pdName || 'Комбинация') + '».</p>';
     var nd = null; DEKES.forEach(function (d) { if (d[2] === m.id) nd = d; }); if (nd) h += '<section class="panel"><p class="lead">Штанга: «Покажу один трюк. ' + nd[1] + '. ' + nd[3] + ' Только он не выходит, когда голова горит».</p><p class="note">Перед следующим матчем Штанга покажет его на льду.</p></section>';
@@ -128,7 +129,7 @@
   function labScreen() {
     view = 'lab'; var cur = dekeCur(), h = '<span class="tag">КОРОННЫЙ ФИНТ</span>';
     h += DEKES.map(function (d) { var op = dekeOpen(d), on = cur && cur[0] === d[0]; return '<button class="opt" type="button" ' + (op ? 'data-act="dekeset" data-k="' + d[0] + '"' : 'disabled') + '><b>' + (on ? '● ' : '') + d[1] + (op ? '' : ' · ОТКРОЕТСЯ ПОСЛЕ МАТЧА ' + d[2]) + '</b><span>' + d[3] + '</span></button>'; }).join('');
-    h += '<p class="note">Финт: один раз за матч, в зоне соперника. Работает только с холодной головой и полным фокусом. Кнопка появляется на льду со стороны пальца, который ведёт игрока.</p>';
+    h += '<p class="note">Финт: один раз за период, в зоне соперника. Работает только с холодной головой и полным фокусом. Кнопка появляется на льду со стороны пальца, который ведёт игрока.</p>';
     if (cur) h += '<span class="tag">ИМЯ ФИНТА</span><div>' + [cur[1]].concat(DNAMES).map(function (n, i) { var on = (S.dekeName || cur[1]) === n; return '<button class="opt" type="button" style="display:inline-block;width:auto;margin:3px;padding:8px 10px;min-height:0" data-act="dekename" data-n="' + n + '"><b>' + (on ? '● ' : '') + n + '</b></button>'; }).join('') + '</div>';
     h += '<span class="tag">ПЛАНШЕТ ТРЕНЕРА</span><p class="note">' + (S.pd ? 'Твоя комбинация «' + esc(S.pdName || 'Комбинация') + '» в игре: в выходах 2 в 1 и 2 в 0 партнёр едет по твоей линии.' : 'Нарисуй, куда ехать партнёру в выходах 2 в 1 и 2 в 0. На льду он поедет именно так.') + '</p><button class="opt" type="button" data-act="pdraw"><b>' + (S.pd ? 'ПЕРЕРИСОВАТЬ КОМБИНАЦИЮ ▶' : 'НАРИСОВАТЬ КОМБИНАЦИЮ ▶') + '</b></button>' + (S.pd ? '<button class="opt" type="button" data-act="pdel"><b>УБРАТЬ КОМБИНАЦИЮ</b></button>' : '');
     screen('ПЛАНШЕТ', h, '<button class="btn" type="button" data-act="home">В РАЗДЕВАЛКУ</button>');
@@ -251,7 +252,7 @@
       (m ? '<button class="btn btn--ghost" type="button" data-act="match" data-m="' + m + '" data-skip5="1">НА ЛЁД ▶</button>' : '') + '<button class="btn btn--ghost" type="button" data-act="lab">ВЫБРАТЬ ФИНТ И ИМЯ</button>');
     function fr(now) { var c = document.getElementById('dk5'), q = DKT; if (!c || !q || view !== 'dktry') return; var dt = Math.min(0.05, (now - (q.last || now)) / 1000); q.last = now;
       if (q.t >= 0 && q.t < q.D) { q.t += dt; if (!q.snd && q.t > 0.25) { q.snd = 1; (SX[q.k] || SX.lac)(); } if (q.t >= q.D * 0.86 && !q.gl) { q.gl = 1; SX.dGoal(); buzz(30); }
-        if (q.t >= q.D) { var tx = document.getElementById('dk5t'), bt = document.getElementById('dk5b'); if (tx) tx.textContent = 'Штанга: «Видал? Вот так. На льду кнопка ФИНТ появится рядом с рукой, в их зоне. Один раз за матч. Закипишь: не выйдет».'; if (bt) bt.textContent = 'ЕЩЁ РАЗ'; } }
+        if (q.t >= q.D) { var tx = document.getElementById('dk5t'), bt = document.getElementById('dk5b'); if (tx) tx.textContent = 'Штанга: «Видал? Вот так. На льду кнопка ФИНТ появится рядом с рукой, в их зоне. Один раз за период. Закипишь: не выйдет».'; if (bt) bt.textContent = 'ЕЩЁ РАЗ'; } }
       var x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); dkPaint(x, q.k, Math.max(0, Math.min(q.t, q.D)), q.D, q.name, true); DKRAF = requestAnimationFrame(fr); }
     DKRAF = requestAnimationFrame(fr);
   }
