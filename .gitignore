@@ -1,3 +1,7 @@
 # случайные файлы тестовых скриптов
 undefined/
 _logo
+
+# собирается скриптом make_pwa.py
+season-app/pwa/site/index.html
+season-app/pwa/site/sw.js
