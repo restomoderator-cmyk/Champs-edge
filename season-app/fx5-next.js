@@ -31,9 +31,9 @@
       else { S.tt = S.tt || {}; var t = S.tt[M.id] = S.tt[M.id] || [0, 0, 0, 0, 0]; t[0]++; S.cur = M.id; S.lm = M.id; S.v = VER5; S.scr = scr5(); save(); } }
     if (!!g.inner !== F5.inner) { F5.inner = !!g.inner; if (g.inner) { SX.inner(); ft('inner'); } else SX.innerOut(); }
     if (!!g.dedSc !== F5.ded) { F5.ded = !!g.dedSc; if (g.dedSc) { SX.ded(); ft('ded'); } else SX.dedOk(); }
-    if (g.dekeN && !g.dekeSnd) { g.dekeSnd = 1; (SX[g.dekeK] || SX.lac)(); ft('deke'); }
+    if (g.dekeN && !g.dekeSnd) { g.dekeSnd = 1; ft('deke'); }
     if (g.pdN && !g.pdF) { g.pdF = 1; ft('pd'); tip5('pd5', 'ПАРТНЁР ИДЁТ ПО ТВОЕМУ РИСУНКУ', 'Он едет по линии с планшета, пока шайба у тебя. Отдай пас, когда он откроется.'); }
-    if (!(S.tips && S.tips.deke5) && g.pause <= 0 && !g.tip && !g.tipQ.length && g.heat < 0.4 && dekeOn(g)) tip5('deke5', 'НОВОЕ: КОРОННЫЙ ФИНТ', 'Рядом с рукой появилась кнопка ФИНТ. Она срабатывает один раз за матч и только с холодной головой и полным фокусом.');
+    if (!(S.tips && S.tips.deke5) && g.pause <= 0 && !g.tip && !g.tipQ.length && g.heat < 0.4 && dekeOn(g)) tip5('deke5', 'КОРОННЫЙ ФИНТ ГОТОВ', 'Рядом с рукой кнопка ФИНТ. Нажми, когда голова холодная и фокус полный: это гол. Один раз за матч.');
   }
   function fx5Fin(g, r, m) {
     if (SIM || g.night || g.rew) return; S.tt = S.tt || {}; var t = S.tt[m.id] = S.tt[m.id] || [1, 0, 0, 0, 0];
@@ -137,12 +137,12 @@
     if (S.night && !f.night && !t.iNight) r = { k: 'iNight', who: 'ДЕД', h: 'КЛЮЧ ОТ ДВОРА', p: '«Три матча с холодной головой. Держи». Дед кладёт на скамейку ржавый ключ. «Двор за гаражами. Мы там начинали, когда борта были из снега. Счёта там нет. Трибун тоже. Сходи, побросай для себя».', act: 'night', b: 'ВО ДВОР ▶', s: 'Ночной каток без счёта и давления.' };
     else if (S.done[2] && !f.friend && !t.iFriend) r = { k: 'iFriend', who: 'ШТАНГА', h: 'БУЛЛИТЫ НА СПОР', p: '«Малой, есть минутка? Пять буллитов. Кто проиграл, тот тащит баул с шайбами». Штанга уже стучит клюшкой по льду. «Можно и с другом: телефон кладёте между собой, один бросает, другой в воротах».', act: 'friend', b: 'ИГРАТЬ С ДРУГОМ ▶', s: 'Дуэль вдвоём на одном телефоне или вызов по коду.' };
     else if (S.done[4] && !f.lab && !t.iLab) r = { k: 'iLab', who: 'ТРЕНЕР', h: 'ПЛАНШЕТ', p: 'Тренер суёт тебе планшет и фломастер без колпачка. «Рисуй, куда ехать партнёру. Только не как в прошлый раз, когда вы оба уехали в буфет». Нарисуешь линию: партнёр поедет по ней, пока шайба у тебя.', act: 'lab', b: 'ОТКРЫТЬ ПЛАНШЕТ ▶', s: 'Нарисуй маршрут партнёру пальцем.' };
-    else DEKES.forEach(function (d) { if (!r && dekeOpen(d) && !t['iDk' + d[0]]) r = { k: 'iDk' + d[0], who: 'ШТАНГА', h: 'ФИНТ «' + d[1] + '»', p: '«Смотри сюда и не моргай». ' + d[3] + ' «Теперь сам. Кнопка ФИНТ появится рядом с рукой в их зоне. Один раз за матч. И только когда голова холодная, а фокус полный: на горячую я сам два раза упал».', act: 'lab', b: 'ВЫБРАТЬ ФИНТ И ИМЯ ▶', s: 'Экран «Планшет и финты».' }; });
+    else DEKES.forEach(function (d) { if (!r && dekeOpen(d) && !t['iDk' + d[0]]) r = { k: 'iDk' + d[0], who: 'ШТАНГА', h: 'ФИНТ «' + d[1] + '»', p: '«Смотри сюда и не моргай». ' + d[3] + ' «Это гол, если сделал чисто. Но выходит он один раз за матч и только когда голова холодная, а фокус полный. На горячую я сам два раза упал, один раз на судью».', act: 'dkshow', dk: d[0], b: 'ПОПРОБОВАТЬ СО ШТАНГОЙ ▶', s: 'Сделай финт один раз без соперника.' }; });
     return r;
   }
   function introShow(r, m) {
     S.tips[r.k] = 1; save(); view = 'intro5'; log(m || 0, 'intro', { k: r.k });
-    screen('РАЗДЕВАЛКА', '<span class="tag">' + r.who + '</span><h1 class="h1">' + r.h + '</h1><p class="lead">' + r.p + '</p><button class="opt" type="button" data-act="' + r.act + '" style="border-color:#fee761"><b>' + r.b + '</b><span>' + r.s + '</span></button>',
+    screen('РАЗДЕВАЛКА', '<span class="tag">' + r.who + '</span><h1 class="h1">' + r.h + '</h1><p class="lead">' + r.p + '</p><button class="opt" type="button" data-act="' + r.act + '"' + (r.dk ? ' data-k="' + r.dk + '" data-m="' + m + '"' : '') + ' style="border-color:#fee761"><b>' + r.b + '</b><span>' + r.s + '</span></button>',
       '<button class="btn" type="button" data-act="match" data-m="' + m + '" data-skip5="1">ПОТОМ. НА ЛЁД ▶</button>');
   }
   // кнопки фишек стоят прямо в раздевалке, а не под ней

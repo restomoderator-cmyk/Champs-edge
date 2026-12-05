@@ -1,25 +1,103 @@
   // ===== волна 4: коронный финт, планшет тренера, дуэль буллитов, вызов по коду =====
-  var DEKES = [['lac', 'ЛАКРОСС', 7, 'Шайба на крюке, из-за ворот под перекладину. Вратарь замирает на полторы секунды.'], ['spin', 'СПИНОРАМА', 12, 'Разворот вокруг себя. Две с половиной секунды шайбу не отобрать, а бросок проходит мимо защитников.'], ['fake', 'ЛОЖНЫЙ ЗАМАХ', 16, 'Замах в тот угол, куда целишься. Вратарь падает туда. Перенеси прицел и бей в другой угол.']],
+  var DEKES = [['lac', 'ЛАКРОСС', 7, 'Уходишь за ворота, поднимаешь шайбу на крюк и кладёшь её под перекладину из-за спины вратаря.'], ['spin', 'СПИНОРАМА', 12, 'Защитник идёт на тебя, ты разворачиваешься вокруг него и бросаешь в ближний угол.'], ['fake', 'ЛОЖНЫЙ ЗАМАХ', 16, 'Замах в один угол. Вратарь падает туда, а шайба уходит в другой.']],
     DNAMES = ['МОЛНИЯ', 'ТИХИЙ ЛЁД', 'ДЕВЯТКА', 'СЕВЕРНЫЙ', 'ШЁПОТ', 'ХОЛОДНЫЙ'], PNAMES = ['ВЕЕР', 'КРЮК', 'ЗА ВОРОТА', 'ДАЛЬНЯЯ ШТАНГА', 'ТИХАЯ', 'СЕВЕР'],
     DKB = { x: function () { return S.lefty ? W - 118 + EX : 10 - EX; }, y: 396, w: 108, h: 44 };
   function dekeOpen(d) { return !!S.done[d[2]]; }
   function dekeCur() { var c = null; DEKES.forEach(function (d) { if (dekeOpen(d) && (!c || S.deke === d[0])) c = d; }); return c; }
   function dekeLabel() { var d = dekeCur(); return d ? (S.dekeName || d[1]) : ''; }
   function dekeOn(g) { return !SIM && !!dekeCur() && !g.dekeUsed && !g.so && !g.soPend && !g.fight && !g.play && !g.inner && !g.dedSc && !g.rew && g.pause <= 0 && g.puck.s === 'ready' && inZone() && g.lesson >= 9; }
+  // Коронный финт это зрелищный гол: короткая сцена в замедлении, потом шайба в сетке.
+  // Условие честное: один раз за матч, голова холодная, фокус полный. Закипел: финта нет.
   function dekeUse(g) {
-    var d = dekeCur(), k = d[0], sub; g.dekeUsed = true; g.dekeN = 1; g.dekeT = 1; g.dekeK = k;
-    if (k === 'spin') { g.grace = 2.6; g.dekeP = 2.6; sub = 'ЗАЩИТНИКИ ПРОЙДЕНЫ. БРОСАЙ'; }
-    else if (k === 'fake') { var a = aim().a || 0, sd = a >= 0 ? 1 : -1; g.gx = sd > 0 ? NET_R - GW : NET_L; g.gfreeze = 1.3; g.dekeSide = sd; sub = sd > 0 ? 'ВРАТАРЬ УПАЛ ВПРАВО. БЕЙ ВЛЕВО' : 'ВРАТАРЬ УПАЛ ВЛЕВО. БЕЙ ВПРАВО'; }
-    else { g.gfreeze = 1.5; sub = 'ВРАТАРЬ ЗАМЕР. БРОСАЙ'; }
-    say(dekeLabel(), '#2ce8f5', 1.2, sub); SFX.full(); buzz([15, 30, 15]); S.dekes = (S.dekes || 0) + 1; log(M.id, 'deke', { k: k });
+    var d = dekeCur(), k = d[0]; g.dekeUsed = true; g.dekeN = 1; g.dekeK = k; g.dk = { k: k, t: 0, D: 3.4, snd: 0 }; g.dekeNo = 0; g.tip = null; g.tipQ = []; coach(null);
+    PL = PR = null; breathSound(false); g.breathing = false; buzz([15, 30, 15]); S.dekes = (S.dekes || 0) + 1; log(M.id, 'deke', { k: k });
+  }
+  function fx4Hold(dt) {
+    var g = G; if (!g || SIM || !g.dk) return false; var d = g.dk; d.t += dt;
+    if (d.fail) { // горячая голова: финт срывается на глазах. Шайба остаётся у игрока, попытка не сгорает
+      if (!d.snd && d.t > 1) { d.snd = 1; SFX.bad(); buzz(40); }
+      if (d.t >= d.D) { g.dk = null; g.dekeNo = 2.2; g.barkCd = 0; bark('ШТАНГА', ['На горячую не выйдет!', 'Остынь, потом фокусы!', 'Я так два раза упал!']); }
+      return true; }
+    if (!d.snd && d.t > 0.25) { d.snd = 1; (SX[d.k] || SX.lac)(); }
+    if (d.t >= d.D * 0.84) { // сцена кончилась: настоящая шайба влетает под перекладину, дальше гол считает сама игра
+      var tx = d.k === 'lac' ? NET_R - 8 : NET_L + 8; g.dk = null; g.trail = []; g.dkGoal = { n: g.goals, t: 1.5 }; if (!g.empty) g.gx = d.k === 'lac' ? NET_L + 4 : NET_R - GW - 4;
+      g.puck = { s: 'fly', x: tx, y: GOAL_Y + 10, vx: 0, vy: -FLY, sure: true, open: true, one: false, pierce: 0, skip: 0, slap: false, from: 200, top: true, breath: true, wide: false, first: false, press: false, assist: false, deke: true };
+    }
+    return true;
   }
   function fx4Down(q) {
-    var g = G; if (!g || SIM || !dekeOn(g)) return false; var x = DKB.x(); if (q[0] < x || q[0] > x + DKB.w || q[1] < DKB.y || q[1] > DKB.y + DKB.h) return false;
-    if (g.heat < 0.2 && g.breath >= 0.95) { dekeUse(g); return true; } g.dekeNo = 1; return false;
+    var g = G; if (!g || SIM) return false; if (g.dk) return true; if (!dekeOn(g)) return false; var x = DKB.x(); if (q[0] < x || q[0] > x + DKB.w || q[1] < DKB.y || q[1] > DKB.y + DKB.h) return false;
+    if (g.heat < 0.2 && g.breath >= 0.95) { dekeUse(g); return true; }
+    if (g.heat >= 0.2 && !(g.dekeCd > 0)) { g.dekeCd = 8; g.dekeFail = (g.dekeFail || 0) + 1; g.dk = { k: dekeCur()[0], t: 0, D: 2.1, snd: 0, fail: 1 }; PL = PR = null; coach(null); breathSound(false); g.breathing = false; log(M.id, 'dekefail', { h: +g.heat.toFixed(2) }); return true; }
+    if (!(g.dekeNo > 0)) g.dekeNo = 1.6; return false;
+  }
+  // рисует сцену финта в своей системе координат 320 на 340: годится и для льда, и для тренировки со Штангой
+  var DKTR = [];
+  function dkPaint(c, k, t, D, name, practice, fail) {
+    var u = fail ? Math.min(t, 1) / 3.4 : Math.max(0, Math.min(1, t / D)), me = spr.me, i, sl = fail ? Math.max(0, t - 1) : 0;
+    function B(cl, x, y, w, h) { c.fillStyle = cl; c.fillRect(Math.round(x), Math.round(y), w, h); }
+    function L(a, b, v) { return a + (b - a) * Math.max(0, Math.min(1, v)); }
+    function seg(a, b) { return (u - a) / (b - a); }
+    function man(x, y, ph) { if (!me) return B('#e43b44', x - 8, y - 14, 16, 28); var f = me.fr ? me.fr[[1, 0, 2, 0][Math.floor(ph) % 4]] : me; c.drawImage(f, Math.round(x - 25), Math.round(y - 27), 51, 54); }
+    function puck(x, y, hi) { x += sl * 70; y += sl * 46; if (t < 0.06) DKTR.length = 0; if (hi) { DKTR.push([x, y]); if (DKTR.length > 9) DKTR.shift(); for (var j = 0; j < DKTR.length - 1; j++) { c.fillStyle = 'rgba(44,232,245,' + (0.12 + j * 0.07).toFixed(2) + ')'; c.fillRect(Math.round(DKTR[j][0] - 3), Math.round(DKTR[j][1] - 2), 6, 4); } } B('#181425', x - 5, y - 3, 10, 6); B('#3a4466', x - 4, y - 2, 8, 3); if (hi) { B('#2ce8f5', x - 7, y - 6, 2, 2); B('#2ce8f5', x + 6, y - 7, 2, 2); B('#ffffff', x, y - 8, 2, 2); } }
+    function keeper(x, y, down, lost) { var q = x - 22, d = y - 96, O = '#181425', gc = practice ? '#b86f50' : '#3b55b8'; c.save(); if (down) { c.translate(0, y); c.scale(1.15, 0.55); c.translate(-x * 0.13, -y); }
+      B(O, q - 4, 80 + d, 4, 22); B('#b86f50', q - 3, 81 + d, 2, 20); B(O, q - 4, 98 + d, 20, 5); B('#b86f50', q - 3, 99 + d, 18, 3);
+      B(O, q - 1, 66 + d, 46, 30); B(gc, q, 67 + d, 44, 14); B('#ffffff', q, 81 + d, 44, 14); B('#feae34', q, 79 + d, 44, 2); B(O, q + 21, 81 + d, 2, 14); B('#c0cbdc', q + 2, 92 + d, 17, 2); B('#c0cbdc', q + 25, 92 + d, 17, 2);
+      B(O, q - 8, 70 + d, 10, 15); B('#feae34', q - 7, 71 + d, 8, 13); B(O, q + 42, 68 + d, 11, 12); B('#c0cbdc', q + 43, 69 + d, 9, 10);
+      B(O, q + 13, 53 + d, 18, 16); B('#f4f4f4', q + 14, 54 + d, 16, 14); B(gc, q + 14, 54 + d, 16, 3); B(O, q + 16, 59 + d, 12, 7); B('#8b9bb4', q + 17, 60 + d, 10, 5); B(O, q + 17, 62 + d, 10, 1); B(O, q + 20, 60 + d, 1, 5); B(O, q + 23, 60 + d, 1, 5); c.restore();
+      if (lost) { c.fillStyle = '#181425'; c.fillText('?', x + 1, y - (down ? 40 : 62) + 1); c.fillStyle = '#fee761'; c.fillText('?', x, y - (down ? 40 : 62)); } }
+    c.imageSmoothingEnabled = false; c.textAlign = 'center'; c.textBaseline = 'top'; c.font = '8px "Press Start 2P", monospace';
+    // лёд крупным планом
+    var cfx, cfy, cz, e1 = function (v) { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+    if (k === 'lac') { cfx = L(200, 182, e1(u / 0.4)); cfy = L(170, 84, e1(u / 0.4)); cz = L(1.25, 1.9, e1(u / 0.4)); }
+    else if (k === 'spin') { cfx = 160; cfy = L(226, 112, e1((u - 0.56) / 0.2)); cz = 1.7; }
+    else { cfx = 164; cfy = L(196, 150, e1(u / 0.3)); cz = 1.5; }
+    B('#0e0c18', 0, 0, 320, 340); c.save(); c.beginPath(); c.rect(8, 34, 304, 272); c.clip(); c.translate(160, 170); c.scale(cz, cz); c.translate(-Math.round(cfx), -Math.round(cfy));
+    B('#dfe9f5', -200, 34, 720, 420); B('#c0cbdc', -200, 22, 720, 14); B('#3a4466', -200, -60, 720, 82); for (i = 0; i < 40; i++) B(['#e43b44', '#feae34', '#f4f4f4', '#2ce8f5'][i % 4], -196 + i * 18 + (i % 3) * 3, 2 + (i % 2) * 8 - (u > 0.86 ? (i % 3) * 2 : 0), 6, 7); B('#e43b44', -200, 96, 720, 2);
+    c.strokeStyle = '#8fb8d8'; c.lineWidth = 2; c.beginPath(); c.arc(160, 96, 34, 0, Math.PI); c.stroke();
+    var bul = u > 0.86 ? 3 : 0; B('#ffffff', 130, 66 - bul, 60, 30 + bul); for (i = 0; i < 6; i++) B('#c0cbdc', 132 + i * 10, 66 - bul, 1, 30 + bul); for (i = 0; i < 3; i++) B('#c0cbdc', 130, 72 + i * 8, 60, 1);
+    B('#e43b44', 128, 64 - bul, 64, 3); B('#e43b44', 128, 64 - bul, 3, 32 + bul); B('#e43b44', 189, 64 - bul, 3, 32 + bul);
+    var cap = '', px, py, kx = 160, kd = false, kl = false, qx, qy, hi = false, ph = t * 9;
+    if (k === 'lac') {
+      // объезд ворот, шайба на крюке, под перекладину из-за ворот
+      if (u < 0.34) { px = L(244, 232, seg(0, 0.34)); py = L(250, 92, seg(0, 0.34)); kx = L(160, 178, seg(0.1, 0.34)); qx = px - 14; qy = py + 6; cap = 'УХОДИШЬ ЗА ВОРОТА'; }
+      else if (u < 0.62) { var a = L(0.15, 1.2, seg(0.34, 0.62)); px = 196 + Math.cos(a) * 36; py = 72 - Math.sin(a) * 26; kx = 178; qx = px - 12; qy = py - L(0, 16, seg(0.4, 0.6)); hi = u > 0.44; cap = 'ШАЙБА НА КРЮКЕ'; ph = t * 4; }
+      else if (u < 0.84) { px = 208; py = 48; kx = 178; kl = true; qx = L(197, 183, seg(0.62, 0.84)); qy = L(32, 70, seg(0.62, 0.84)); hi = true; cap = 'ПОД ПЕРЕКЛАДИНУ'; ph = 1; }
+      else { px = 208; py = 48; kx = 178; kl = true; qx = 183; qy = 72; ph = 1; }
+      if (u >= 0.34) man(px, py, ph); keeper(kx, 112, false, kl); if (u < 0.34) man(px, py, ph); puck(qx, qy, hi);
+    } else if (k === 'spin') {
+      // разворот вокруг защитника и бросок в ближний угол
+      var dx = 160, dy = 206;
+      if (u < 0.28) { px = 160; py = L(300, 246, seg(0, 0.28)); qx = px + 14; qy = py + 4; cap = 'ЗАЩИТНИК ИДЁТ НА ТЕБЯ'; }
+      else if (u < 0.62) { var b = L(Math.PI / 2, Math.PI * 1.5, seg(0.28, 0.62)); px = dx + Math.cos(b) * 40; py = dy + Math.sin(b) * 40; qx = px + Math.cos(b + 1.4) * 14; qy = py + Math.sin(b + 1.4) * 10; cap = 'РАЗВОРОТ'; ph = t * 14;
+        c.strokeStyle = 'rgba(44,232,245,.8)'; c.lineWidth = 3; c.beginPath(); c.arc(dx, dy, 40, Math.PI / 2, b); c.stroke(); }
+      else if (u < 0.84) { px = 160; py = L(166, 150, seg(0.62, 0.84)); kx = L(160, 168, seg(0.62, 0.84)); qx = L(170, 138, seg(0.66, 0.84)); qy = L(160, 74, seg(0.66, 0.84)); hi = u > 0.66; cap = 'БРОСОК'; ph = 1; }
+      else { px = 160; py = 150; kx = 168; kl = true; qx = 138; qy = 74; ph = 1; }
+      keeper(kx, 112, false, kl);
+      var df = spr.def, dyy = L(190, 214, seg(0, 0.3)); if (df) { var f2 = df.fr ? df.fr[0] : df; c.drawImage(f2, dx - 25, Math.round(dyy - 27), 51, 54); } else B('#3a4466', dx - 8, dyy - 14, 16, 28);
+      man(px, py, ph); puck(qx, qy, hi);
+    } else {
+      // замах в один угол, вратарь падает, шайба в другой
+      if (u < 0.22) { px = 160; py = L(270, 220, seg(0, 0.22)); qx = px + 14; qy = py + 4; cap = 'ВЫХОД ОДИН НА ОДИН'; }
+      else if (u < 0.52) { px = 160; py = 220; qx = L(174, 196, seg(0.22, 0.4)); qy = 216; kx = L(160, 184, seg(0.3, 0.5)); kd = u > 0.44; cap = 'ЗАМАХ ВПРАВО'; ph = 1;
+        c.strokeStyle = 'rgba(44,232,245,.8)'; c.lineWidth = 3; c.beginPath(); c.moveTo(176, 214); c.lineTo(L(176, 214, seg(0.22, 0.4)), 196); c.stroke(); }
+      else if (u < 0.84) { px = L(160, 150, seg(0.52, 0.66)); py = 216; kx = 184; kd = true; kl = u > 0.6; qx = L(196, 138, seg(0.52, 0.84)); qy = L(216, 76, seg(0.62, 0.84)); hi = u > 0.62; cap = 'ВРАТАРЬ УПАЛ. В ДРУГОЙ УГОЛ'; ph = 1; }
+      else { px = 150; py = 216; kx = 184; kd = true; kl = true; qx = 138; qy = 76; ph = 1; }
+      keeper(kx, 112, kd, kl); man(px, py, ph); puck(qx, qy, hi);
+    }
+    c.restore();
+    // рамка кино и подписи
+    B('#0e0c18', 0, 0, 320, 34); B('#0e0c18', 0, 306, 320, 34); c.fillStyle = '#2ce8f5'; c.font = '10px "Press Start 2P", monospace'; if (fail && sl > 0) c.fillStyle = '#e43b44'; c.fillText(tr('«' + name + '»'), 160, 12);
+    c.font = '8px "Press Start 2P", monospace'; c.fillStyle = sl > 0 ? '#e43b44' : u > 0.86 ? '#fee761' : '#c0cbdc'; c.fillText(tr(sl > 0 ? 'СОРВАЛСЯ. ГОЛОВА ГОРИТ' : u > 0.86 ? 'ГОЛ!' : cap), 160, 318);
+    if (!fail && u > 0.86) { c.font = '24px "Press Start 2P", monospace'; c.fillStyle = '#181425'; c.fillText(tr('ГОЛ!'), 162, 242); c.fillStyle = '#fee761'; c.fillText(tr('ГОЛ!'), 160, 240); c.font = '8px "Press Start 2P", monospace'; }
+    if (!fail && u < 0.84 && !practice) { c.fillStyle = '#5a6988'; c.textAlign = 'left'; c.fillText(tr('ЗАМЕДЛЕНИЕ'), 12, 294); c.textAlign = 'center'; }
+    if (sl > 0 && sl < 0.25) { c.fillStyle = 'rgba(228,59,68,.35)'; c.fillRect(0, 34, 320, 272); }
+    if (u > 0.84 && u < 0.92) { c.fillStyle = 'rgba(255,255,255,' + (0.8 * (1 - (u - 0.84) / 0.08)).toFixed(2) + ')'; c.fillRect(0, 34, 320, 272); }
   }
   // комбинация с планшета: партнёр едет по нарисованной линии, пока шайба у тебя
   function fx4Post(dt) {
-    var g = G; if (!g || SIM) return; if (g.dekeT > 0) g.dekeT -= dt; if (g.dekeNo > 0) g.dekeNo -= dt; if (g.dekeP > 0) g.dekeP -= dt;
+    var g = G; if (!g || SIM) return; if (g.dekeNo > 0) g.dekeNo -= dt; if (g.dekeCd > 0) g.dekeCd -= dt;
+    if (g.dkGoal) { g.dkGoal.t -= dt; if (g.goals > g.dkGoal.n) { g.dkGoal = null; g.dekeGoal = 1; say('«' + dekeLabel() + '»!', '#2ce8f5', 2.2, 'КОРОННЫЙ ФИНТ. ХОЛОДНАЯ ГОЛОВА'); g.barkCd = 0; bark('ШТАНГА', ['Моя школа!', 'Видали?! Это я его научил!', 'Запишите на видео!']); } else if (g.dkGoal.t <= 0) g.dkGoal = null; }
     var pl = g.play; if (!pl || !S.pd || S.pd.length < 2 || pl.pass || g.puck.s !== 'ready' || g.pause > 0 || (!pl.rt && g.py > 440)) return;
     if (!pl.rt) { pl.rt = { d: 0, pts: [[g.mate.x, g.mate.y]].concat(S.pd.map(function (p) { return [Math.max(44, Math.min(276, p[0])), Math.max(170, Math.min(400, p[1]))]; })) }; g.pdN = (g.pdN || 0) + 1; }
     var R0 = pl.rt, left = (R0.d += 150 * dt), P = R0.pts, i, x = P[P.length - 1][0], y = P[P.length - 1][1];
@@ -30,20 +108,18 @@
     var c = g.cam || 0, pl = g.play, i;
     if (pl && pl.rt && !pl.pass) { var P = pl.rt.pts; cx.save(); cx.setLineDash([4, 4]); cx.lineWidth = 2; cx.strokeStyle = 'rgba(44,232,245,.75)'; cx.beginPath(); cx.moveTo(P[0][0] + 20, P[0][1] + 20 - c); for (i = 1; i < P.length; i++) cx.lineTo(P[i][0] + 20, P[i][1] + 20 - c); cx.stroke(); cx.setLineDash([]);
       cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.fillStyle = '#2ce8f5'; cx.fillText(tr(S.pdName || 'КОМБИНАЦИЯ'), 160, 92); cx.restore(); }
-    if (g.dekeT > 0) { var k = 1 - g.dekeT, al = Math.min(1, g.dekeT * 2).toFixed(2), py = g.py - c; cx.save(); cx.lineWidth = 3; cx.strokeStyle = 'rgba(44,232,245,' + al + ')';
-      if (g.dekeK === 'spin') { for (i = 0; i < 2; i++) { cx.beginPath(); cx.arc(g.px, py, 24 + 6 * i, k * 12 + i * 3.14, k * 12 + i * 3.14 + 2.4); cx.stroke(); } }
-      else if (g.dekeK === 'fake') { var sx = g.px + 20 + (g.dekeSide || 1) * 26 * Math.sin(Math.min(1, k * 2) * 3.14); cx.beginPath(); cx.moveTo(g.px + 20, py + 20); cx.lineTo(sx, py - 6); cx.stroke(); R('rgba(44,232,245,' + al + ')', Math.round(sx) - 3, Math.round(py) - 10, 7, 4); }
-      else { var ly = py + 18 - 46 * Math.sin(k * 3.14); cx.beginPath(); cx.arc(g.px + 22, py, 26, 1.2 - k * 4, 2.6 - k * 4); cx.stroke(); R('#181425', Math.round(g.px + 30 - 20 * k), Math.round(ly), 5, 4); }
-      cx.restore(); }
+    if (g.dk) { cx.save(); cx.globalAlpha = 1; cx.fillStyle = 'rgba(14,12,24,.96)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.translate(0, 64); dkPaint(cx, g.dk.k, g.dk.t, g.dk.D, dekeLabel(), false, g.dk.fail); cx.restore(); return; }
     if (dekeOn(g)) { var x = DKB.x(), ok = g.heat < 0.2 && g.breath >= 0.95, hot = g.heat >= 0.2; cx.save(); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center';
       R(ok ? 'rgba(18,78,137,.92)' : 'rgba(38,43,68,.8)', x, DKB.y, DKB.w, DKB.h); R(ok ? '#2ce8f5' : g.dekeNo > 0 ? '#e43b44' : '#5a6988', x, DKB.y, DKB.w, 2); if (ok && Math.floor(g.T * 4) % 2) { R('#ffffff', x - 2, DKB.y - 2, DKB.w + 4, 2); R('#ffffff', x - 2, DKB.y + DKB.h, DKB.w + 4, 2); R('#ffffff', x - 2, DKB.y, 2, DKB.h); R('#ffffff', x + DKB.w, DKB.y, 2, DKB.h); }
-      cx.fillStyle = ok ? '#ffffff' : '#8b9bb4'; cx.fillText(tr('ФИНТ'), x + DKB.w / 2, DKB.y + 10); cx.fillStyle = ok ? '#2ce8f5' : hot ? '#e43b44' : '#8b9bb4'; cx.fillText(tr(ok ? 'ЖМИ' : hot ? 'ГОЛОВА ГОРИТ' : 'НУЖЕН ФОКУС'), x + DKB.w / 2, DKB.y + 26); cx.restore(); }
+      cx.fillStyle = ok ? '#ffffff' : '#8b9bb4'; cx.fillText(tr('ФИНТ'), x + DKB.w / 2, DKB.y + 10); cx.fillStyle = ok ? '#2ce8f5' : hot ? '#e43b44' : '#8b9bb4'; cx.fillText(tr(ok ? 'ЖМИ' : hot ? 'ЗАКИПЕЛ: НЕТ' : 'НУЖЕН ФОКУС'), x + DKB.w / 2, DKB.y + 26);
+      if (g.dekeNo > 0) { var nt = hot ? 'ГОЛОВА ГОРИТ: ФИНТ НЕ ВЫЙДЕТ' : 'СНАЧАЛА ПОЛНЫЙ ФОКУС'; cx.textAlign = 'center'; R('rgba(24,20,37,.9)', 40, DKB.y - 22, 240, 16); cx.fillStyle = '#e43b44'; cx.fillText(tr(nt), 160, DKB.y - 18); } cx.restore(); }
   }
   function fx4Result(g, r, m) {
     if (SIM) return ''; var h = '';
-    if (g.dekeN) h += '<p class="line">Коронный финт «' + esc(dekeLabel()) + '» сработал. Он получается только с холодной головой и полным фокусом.</p>';
+    if (g.dekeN) h += '<p class="line">Коронный финт «' + esc(dekeLabel()) + '»: гол. Он выходит только с холодной головой и полным фокусом, один раз за матч.</p>';
+    else if (g.dekeFail) h += '<p class="line">Финт «' + esc(dekeLabel()) + '» сорвался: ты пробовал его с горячей головой. Сначала остынь, потом жми.</p>';
     if (g.pdN) h += '<p class="line">Партнёр ' + g.pdN + ' ' + (g.pdN === 1 ? 'раз' : g.pdN < 5 ? 'раза' : 'раз') + ' сыграл по твоему рисунку «' + esc(S.pdName || 'Комбинация') + '».</p>';
-    var nd = null; DEKES.forEach(function (d) { if (d[2] === m.id) nd = d; }); if (nd) h += '<section class="panel"><p class="lead">Штанга: «Покажу один трюк. ' + nd[1] + '. ' + nd[3] + ' Только он не выходит, когда голова горит».</p><p class="note">Новый финт ждёт в раздевалке: «Планшет и финты».</p></section>';
+    var nd = null; DEKES.forEach(function (d) { if (d[2] === m.id) nd = d; }); if (nd) h += '<section class="panel"><p class="lead">Штанга: «Покажу один трюк. ' + nd[1] + '. ' + nd[3] + ' Только он не выходит, когда голова горит».</p><p class="note">Перед следующим матчем Штанга покажет его на льду.</p></section>';
     return h;
   }
   function fx4Home() { return ''; }
@@ -167,7 +243,21 @@
         : '<span class="tag">ВЫЗОВ ' + d.ch.code + '</span><div class="final">' + d.sc[1] + ' : ' + d.sc[0] + '<small>ТЫ · АВТОР КОДА</small></div><p class="lead">' + (d.sc[1] > d.sc[0] ? 'Ты перебросал автора кода.' : d.sc[1] < d.sc[0] ? 'Автор кода сильнее. Пока.' : 'Ничья.') + ' Ты отбил ' + (5 - d.sc[0]) + ' из 5 его бросков. Своему вратарю он забил ' + d.ch.goals + ' из 5.</p><div class="final">' + code + '<small>ТВОЙ ОТВЕТНЫЙ КОД</small></div><p class="note">Скажи его другу: пусть попробует отбить твои.</p>'; }
     screen('БУЛЛИТЫ', h, ft);
   }
+  // тренировка со Штангой: финт один раз делается без соперника, чтобы игрок увидел его целиком
+  var DKT = null, DKRAF = 0;
+  function dekeTry(k, m) {
+    var d = null; DEKES.forEach(function (q) { if (q[0] === k) d = q; }); if (!d) return; cancelAnimationFrame(DKRAF); view = 'dktry'; if (!spr.me) spr.me = mk({ jersey: '#e43b44', jerseyDark: '#9e2835', trim: '#ffffff', beard: null, letter: null }); if (!spr.def) spr.def = mk({ jersey: '#3b55b8', jerseyDark: '#1b2a6b', trim: '#feae34', beard: null, letter: null }); DKT = { k: k, t: -1, D: 3.6, name: (S.deke === k && S.dekeName) || d[1], m: m, last: 0 }; S.deke = k; save();
+    screen('ФИНТ', '<span class="tag">ТРЕНИРОВКА СО ШТАНГОЙ</span><canvas id="dk5" width="640" height="680" style="width:100%;max-width:340px;align-self:center;image-rendering:pixelated;border:3px solid #3a4466" role="img" aria-label="Сцена финта"></canvas><p class="lead" id="dk5t">Штанга встал в ворота. «Давай, жми. Пока голова холодная».</p><button class="btn" type="button" data-act="dkgo" id="dk5b">ФИНТ</button>',
+      (m ? '<button class="btn btn--ghost" type="button" data-act="match" data-m="' + m + '" data-skip5="1">НА ЛЁД ▶</button>' : '') + '<button class="btn btn--ghost" type="button" data-act="lab">ВЫБРАТЬ ФИНТ И ИМЯ</button>');
+    function fr(now) { var c = document.getElementById('dk5'), q = DKT; if (!c || !q || view !== 'dktry') return; var dt = Math.min(0.05, (now - (q.last || now)) / 1000); q.last = now;
+      if (q.t >= 0 && q.t < q.D) { q.t += dt; if (!q.snd && q.t > 0.25) { q.snd = 1; (SX[q.k] || SX.lac)(); } if (q.t >= q.D * 0.86 && !q.gl) { q.gl = 1; SX.dGoal(); buzz(30); }
+        if (q.t >= q.D) { var tx = document.getElementById('dk5t'), bt = document.getElementById('dk5b'); if (tx) tx.textContent = 'Штанга: «Видал? Вот так. На льду кнопка ФИНТ появится рядом с рукой, в их зоне. Один раз за матч. Закипишь: не выйдет».'; if (bt) bt.textContent = 'ЕЩЁ РАЗ'; } }
+      var x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); dkPaint(x, q.k, Math.max(0, Math.min(q.t, q.D)), q.D, q.name, true); DKRAF = requestAnimationFrame(fr); }
+    DKRAF = requestAnimationFrame(fr);
+  }
   function fx4Act(a, el) {
+    if (a === 'dkshow') { dekeTry(el.getAttribute('data-k'), el.getAttribute('data-m')); return true; }
+    if (a === 'dkgo') { if (DKT) { DKT.t = 0; DKT.snd = 0; DKT.gl = 0; ft('deke'); } return true; }
     if (a === 'friend') { friendScreen(); return true; }
     if (a === 'duel') { duelStart(el.getAttribute('data-m')); return true; }
     if (a === 'dcodego') { var inp = document.getElementById('dcode'), ch = codeRead(inp ? inp.value : ''); if (!ch) friendScreen('Такого кода нет. Проверь шесть знаков: в коде не бывает букв I и O и цифр 0 и 1.'); else duelStart('play', ch); return true; }

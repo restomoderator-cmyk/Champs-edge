@@ -309,4 +309,7 @@ fin("if (SID(M.id) >= 2 && S.values.length > 0 && !g.fight && !g.so) { var cbx =
 # кнопки фишек внутри раздевалки
 fin("      (rid ? '<button class=\"hdoor\" type=\"button\" data-act=\"match\"", "      fx5Hub(hs) + (rid ? '<button class=\"hdoor\" type=\"button\" data-act=\"match\"")
 fin("    if (a === 'match') return runMatch(m);", "    if (a === 'match') { if (fx5Door(el)) return; return runMatch(m); }")
+
+# финт как сцена: пока она идёт, матч стоит
+fin("if (G && !fx3Hold(dt)) { update(dt * zoneK(dt)); fx4Post(dt); } }", "if (G && !fx3Hold(dt) && !fx4Hold(dt)) { update(dt * zoneK(dt)); fx4Post(dt); } }")
 open(p,'w',encoding='utf-8').write(s)
