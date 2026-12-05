@@ -87,14 +87,16 @@
       row('На льду', Math.round((o.pt || 0) / 60) + ' мин') + row('Увидел фишки', fts.length ? fts.join(', ') : 'пока ничего') + row('Сообщения', fb || 'нет') +
       row('Версия и экран', (o.v ? 'v' + o.v : 'старая') + ', ' + (o.sc || 'нет данных')) + row('Был в игре', o.ts ? new Date(o.ts).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'нет данных') + '</table></section>';
   }
+  // таблицу всех устройств видит только владелец страницы
+  var OWN5 = false; try { if (window.claude && window.claude.use) window.claude.use('user').then(function (u) { return u ? u.isOwner() : false; }).then(function (v) { OWN5 = !!v; if (view === 'test5') testScreen(); }).catch(function () {}); } catch (e) {}
   function testScreen(msg) {
     view = 'test5'; S.v = VER5; S.scr = scr5();
     screen('ХОД ТЕСТА', '<span class="tag">ХОД ТЕСТА</span><p class="note">Без имён: только номер устройства. Ответы игрока на личные вопросы сюда не попадают.</p>' +
       '<h2 class="h2">КОД ЭТОГО ТЕЛЕФОНА</h2><p class="note">Тестировщик копирует код и пересылает ведущему теста. В коде: пройденные матчи, победы и поражения, время на льду, увиденные фишки, сообщения о проблемах.</p><textarea class="log" id="rep5" readonly style="height:84px">' + esc(repCode()) + '</textarea><p class="note" id="rep5m">' + (msg || '') + '</p><button class="btn btn--ghost" type="button" data-act="copy5">СКОПИРОВАТЬ КОД</button>' +
-      '<h2 class="h2">ДЛЯ ВЕДУЩЕГО: ДОБАВИТЬ КОД ТЕСТИРОВЩИКА</h2><textarea class="log" id="rep5in" style="height:84px" placeholder="Вставь код, который прислал тестировщик" aria-label="Код тестировщика"></textarea><button class="btn btn--ghost" type="button" data-act="add5">ДОБАВИТЬ В ТАБЛИЦУ</button>' +
-      '<h2 class="h2">ВСЕ УСТРОЙСТВА</h2><div id="own5" style="display:flex;flex-direction:column;gap:8px"><p class="note">Загружаю...</p></div>',
+      (OWN5 ? '<h2 class="h2">ДЛЯ ВЕДУЩЕГО: ДОБАВИТЬ КОД ТЕСТИРОВЩИКА</h2><textarea class="log" id="rep5in" style="height:84px" placeholder="Вставь код, который прислал тестировщик" aria-label="Код тестировщика"></textarea><button class="btn btn--ghost" type="button" data-act="add5">ДОБАВИТЬ В ТАБЛИЦУ</button>' +
+      '<h2 class="h2">ВСЕ УСТРОЙСТВА</h2><div id="own5" style="display:flex;flex-direction:column;gap:8px"><p class="note">Загружаю...</p></div>' : '<p class="note">Таблицу всех устройств видит только ведущий теста.</p>'),
       '<button class="btn" type="button" data-act="settings">НАЗАД</button>');
-    ownLoad();
+    if (OWN5) ownLoad();
   }
   function ownPaint(map, note) {
     var b = document.getElementById('own5'); if (!b || view !== 'test5') return; var arr = []; for (var k in map) arr.push(map[k]); arr.sort(function (a, b2) { return (b2.ts || 0) - (a.ts || 0); });
@@ -110,6 +112,7 @@
     }).then(function () { if (tm) { clearTimeout(tm); map[DEV] = sumOf(S, DEV); ownPaint(map, 'Данные из облака и добавленные коды.'); } }, function () { if (tm) { clearTimeout(tm); ownPaint(map, 'Облако не открылось: здесь этот телефон и добавленные коды.'); } });
   }
   function ownAdd() {
+    if (!OWN5) return;
     var inp = document.getElementById('rep5in'), o = repRead(inp ? inp.value : ''); if (!o) return testScreen('Код не подошёл. Он начинается с букв CE, вставь его целиком.');
     var map = ownGet(); map[o.d] = o; try { localStorage.setItem(OWNK, JSON.stringify(map)); } catch (e) {}
     if (CL) { try { CL.doc('codes/' + String(o.d).replace(/[^0-9A-Za-z]/g, '').slice(0, 24)).set({ ts: o.ts || 0, json: JSON.stringify(o) }).catch(function () {}); } catch (e) {} }
