@@ -36,17 +36,17 @@
       else { var ly = py + 18 - 46 * Math.sin(k * 3.14); cx.beginPath(); cx.arc(g.px + 22, py, 26, 1.2 - k * 4, 2.6 - k * 4); cx.stroke(); R('#181425', Math.round(g.px + 30 - 20 * k), Math.round(ly), 5, 4); }
       cx.restore(); }
     if (dekeOn(g)) { var x = DKB.x(), ok = g.heat < 0.2 && g.breath >= 0.95, hot = g.heat >= 0.2; cx.save(); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center';
-      R(ok ? 'rgba(18,78,137,.92)' : 'rgba(38,43,68,.8)', x, DKB.y, DKB.w, DKB.h); R(ok ? '#2ce8f5' : g.dekeNo > 0 ? '#e43b44' : '#5a6988', x, DKB.y, DKB.w, 2);
+      R(ok ? 'rgba(18,78,137,.92)' : 'rgba(38,43,68,.8)', x, DKB.y, DKB.w, DKB.h); R(ok ? '#2ce8f5' : g.dekeNo > 0 ? '#e43b44' : '#5a6988', x, DKB.y, DKB.w, 2); if (ok && Math.floor(g.T * 4) % 2) { R('#ffffff', x - 2, DKB.y - 2, DKB.w + 4, 2); R('#ffffff', x - 2, DKB.y + DKB.h, DKB.w + 4, 2); R('#ffffff', x - 2, DKB.y, 2, DKB.h); R('#ffffff', x + DKB.w, DKB.y, 2, DKB.h); }
       cx.fillStyle = ok ? '#ffffff' : '#8b9bb4'; cx.fillText(tr('ФИНТ'), x + DKB.w / 2, DKB.y + 10); cx.fillStyle = ok ? '#2ce8f5' : hot ? '#e43b44' : '#8b9bb4'; cx.fillText(tr(ok ? 'ЖМИ' : hot ? 'ГОЛОВА ГОРИТ' : 'НУЖЕН ФОКУС'), x + DKB.w / 2, DKB.y + 26); cx.restore(); }
   }
   function fx4Result(g, r, m) {
     if (SIM) return ''; var h = '';
     if (g.dekeN) h += '<p class="line">Коронный финт «' + esc(dekeLabel()) + '» сработал. Он получается только с холодной головой и полным фокусом.</p>';
     if (g.pdN) h += '<p class="line">Партнёр ' + g.pdN + ' ' + (g.pdN === 1 ? 'раз' : g.pdN < 5 ? 'раза' : 'раз') + ' сыграл по твоему рисунку «' + esc(S.pdName || 'Комбинация') + '».</p>';
-    var nd = null; DEKES.forEach(function (d) { if (d[2] === m.id && r.you > r.riv) nd = d; }); if (nd) h += '<section class="panel"><p class="lead">Штанга: «Покажу один трюк. ' + nd[1] + '. ' + nd[3] + ' Только он не выходит, когда голова горит».</p><p class="note">Новый финт ждёт в раздевалке: «Планшет и финты».</p></section>';
+    var nd = null; DEKES.forEach(function (d) { if (d[2] === m.id) nd = d; }); if (nd) h += '<section class="panel"><p class="lead">Штанга: «Покажу один трюк. ' + nd[1] + '. ' + nd[3] + ' Только он не выходит, когда голова горит».</p><p class="note">Новый финт ждёт в раздевалке: «Планшет и финты».</p></section>';
     return h;
   }
-  function fx4Home() { return '<button class="opt" type="button" data-act="friend"><b>ИГРАТЬ С ДРУГОМ ▶</b></button>' + (S.done[4] ? '<button class="opt" type="button" data-act="lab"><b>ПЛАНШЕТ И ФИНТЫ ▶</b></button>' : ''); }
+  function fx4Home() { return ''; }
 
   // --- экран «Планшет и финты»
   function labScreen() {

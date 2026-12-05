@@ -44,14 +44,7 @@
     if (REW && !(S.tips && S.tips.rewBtn)) { S.tips = S.tips || {}; S.tips.rewBtn = 1; h += '<p class="note">НОВОЕ: перемотка. Кнопка выше вернёт тебя в тот же момент матча, но с холодной головой. На счёт и таблицу это не влияет.</p>'; }
     return h + fbBox();
   }
-  function fx5Home() {
-    var h = '', n = S.hn = S.hn || {}, f = S.ft || {};
-    function nw(k, t) { if (h || f[k] || (n[k] || 0) >= 3) return; n[k] = (n[k] || 0) + 1; h += '<p class="note" style="text-align:center;color:#fee761">НОВОЕ: ' + t + '</p>'; }
-    if (S.night) nw('night', 'открылся двор за гаражами. Каток без счёта и трибун.');
-    if (S.done[1]) nw('friend', '«Играть с другом». Буллиты вдвоём на одном телефоне или вызов по коду.');
-    if (S.done[4]) nw('lab', '«Планшет и финты». Нарисуй партнёру маршрут и выбери коронный финт.');
-    return h;
-  }
+  function fx5Home() { return ''; }
 
   function cloudNote() { return CL ? '<p class="note">Это тестовая копия. Ход игры без имени (матчи, счёт, события на льду, сообщения о проблемах) сохраняется в облаке этой страницы, чтобы ведущий видел ход теста. Своё слово, имя в игре, сильные качества и ответ про страх туда не уходят.</p>' : '<p class="note">Сейчас игра ничего никуда не отправляет.</p>'; }
   // --- «сообщить о проблеме»: только готовые варианты, без текста и контактов ---
@@ -138,11 +131,35 @@
     screen('КНИГА', '<span class="tag">КНИГА НАХОДОК</span><p class="lead">Открыто ' + open + ' из ' + all + '. Здесь ничего не продаётся: всё открывается только игрой.</p>' + h, '<button class="btn" type="button" data-act="stars">В ШКАФЧИК</button>');
   }
 
+  // --- фишки на пути к матчу: один раз перед выходом на лёд герои сами зовут к новой фишке ---
+  function introNext() {
+    var t = S.tips = S.tips || {}, f = S.ft || {}, r = null;
+    if (S.night && !f.night && !t.iNight) r = { k: 'iNight', who: 'ДЕД', h: 'КЛЮЧ ОТ ДВОРА', p: '«Три матча с холодной головой. Держи». Дед кладёт на скамейку ржавый ключ. «Двор за гаражами. Мы там начинали, когда борта были из снега. Счёта там нет. Трибун тоже. Сходи, побросай для себя».', act: 'night', b: 'ВО ДВОР ▶', s: 'Ночной каток без счёта и давления.' };
+    else if (S.done[2] && !f.friend && !t.iFriend) r = { k: 'iFriend', who: 'ШТАНГА', h: 'БУЛЛИТЫ НА СПОР', p: '«Малой, есть минутка? Пять буллитов. Кто проиграл, тот тащит баул с шайбами». Штанга уже стучит клюшкой по льду. «Можно и с другом: телефон кладёте между собой, один бросает, другой в воротах».', act: 'friend', b: 'ИГРАТЬ С ДРУГОМ ▶', s: 'Дуэль вдвоём на одном телефоне или вызов по коду.' };
+    else if (S.done[4] && !f.lab && !t.iLab) r = { k: 'iLab', who: 'ТРЕНЕР', h: 'ПЛАНШЕТ', p: 'Тренер суёт тебе планшет и фломастер без колпачка. «Рисуй, куда ехать партнёру. Только не как в прошлый раз, когда вы оба уехали в буфет». Нарисуешь линию: партнёр поедет по ней, пока шайба у тебя.', act: 'lab', b: 'ОТКРЫТЬ ПЛАНШЕТ ▶', s: 'Нарисуй маршрут партнёру пальцем.' };
+    else DEKES.forEach(function (d) { if (!r && dekeOpen(d) && !t['iDk' + d[0]]) r = { k: 'iDk' + d[0], who: 'ШТАНГА', h: 'ФИНТ «' + d[1] + '»', p: '«Смотри сюда и не моргай». ' + d[3] + ' «Теперь сам. Кнопка ФИНТ появится рядом с рукой в их зоне. Один раз за матч. И только когда голова холодная, а фокус полный: на горячую я сам два раза упал».', act: 'lab', b: 'ВЫБРАТЬ ФИНТ И ИМЯ ▶', s: 'Экран «Планшет и финты».' }; });
+    return r;
+  }
+  function introShow(r, m) {
+    S.tips[r.k] = 1; save(); view = 'intro5'; log(m || 0, 'intro', { k: r.k });
+    screen('РАЗДЕВАЛКА', '<span class="tag">' + r.who + '</span><h1 class="h1">' + r.h + '</h1><p class="lead">' + r.p + '</p><button class="opt" type="button" data-act="' + r.act + '" style="border-color:#fee761"><b>' + r.b + '</b><span>' + r.s + '</span></button>',
+      '<button class="btn" type="button" data-act="match" data-m="' + m + '" data-skip5="1">ПОТОМ. НА ЛЁД ▶</button>');
+  }
+  // кнопки фишек стоят прямо в раздевалке, а не под ней
+  function fx5Hub(hs) {
+    var f = S.ft || {}, h = '';
+    if (S.done[2]) h += hs(4, 286, 72, 30, f.friend ? '' : 'hs--new', 'data-act="friend"', 'С ДРУГОМ', 'Играть с другом: дуэль буллитов и вызов по коду');
+    if (S.done[4]) h += hs(244, 286, 72, 30, f.lab ? '' : 'hs--new', 'data-act="lab"', 'ПЛАНШЕТ', 'Планшет тренера и финты');
+    if (S.night) h += hs(4, 250, 56, 30, f.night ? '' : 'hs--new', 'data-act="night"', 'ДВОР', 'Двор за гаражами: ночной каток');
+    return h;
+  }
+
   function duelIntro(m, code) {
     S.tips = S.tips || {}; S.tips.duel5 = 1; save(); view = 'duel5';
     screen('ДУЭЛЬ', '<span class="tag">КАК ИГРАТЬ</span><h1 class="h1">ДУЭЛЬ БУЛЛИТОВ</h1><p class="lead">' + (m === 'pvp' ? 'Телефон лежит между вами. Бросающий снизу: веди палец, чтобы прицелиться, отпусти для броска. Вратарь сверху: веди палец влево и вправо.' : m === 'make' ? 'Пять бросков: веди палец, чтобы прицелиться, отпусти для броска. Игра запомнит твои броски и выдаст код из шести знаков. Скажи его другу.' : 'Сначала пять бросков друга: ты вратарь, веди палец влево и вправо. Потом пять твоих бросков. У кого больше голов, тот и выиграл.') + '' + (m === 'pvp' ? ' У вратаря есть кнопка ШУМ: она мешает бросающему.' : '') + '</p><p class="note">Сети, чата и имён здесь нет.</p>' + (code ? '<input id="dcode" type="hidden" value="' + esc(code) + '">' : ''),
       '<button class="btn" type="button" data-act="' + (code ? 'dcodego' : 'duel') + '" data-m="' + esc(m) + '">ПОНЯТНО, ИГРАТЬ</button><button class="btn btn--ghost" type="button" data-act="friend">НАЗАД</button>');
   }
+  function fx5Door(el) { if (SIM || !el.classList || !el.classList.contains('hdoor') || el.getAttribute('data-replay')) return false; var ir = introNext(); if (!ir) return false; introShow(ir, el.getAttribute('data-m')); return true; }
   function fx5Act(a, el) {
     if (a === 'fbopen') { fbOpen(); return true; }
     if (a === 'fbpick') { fbPick(+el.getAttribute('data-i')); return true; }

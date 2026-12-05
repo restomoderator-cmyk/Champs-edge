@@ -38,43 +38,79 @@
     if (g.inner) { innerUpd(g, dt); return true; }
     if (g.dedSc) { g.dedSc.t += dt; return true; }
     var sid = M.id, free = !g.so && !g.soPend && !g.fight && g.pause <= 0 && g.puck.s === 'ready' && !g.rew && !g.night && !g.play && g.lesson >= 9;
-    if (free && !g.innerDone && (sid === 14 || sid === 20) && (g.heat >= 0.85 || (g.seg === 2 && g.t > 1))) { innerStart(g); return true; }
+    // первый раз в матче 6 (обучение, начало второго периода), дальше в важных матчах, когда голова горит; в 14 и 20 в третьем периоде в любом случае
+    if (free && !g.innerDone && INM[sid] && (g.heat >= 0.85 || (sid === 6 && !(S.inner && S.inner[6]) && g.seg >= 1 && g.t > 1.5) || ((sid === 14 || sid === 20) && g.seg === 2 && g.t > 1))) { innerStart(g); return true; }
     if (free && !g.dedDone && sid === 18 && g.seg === 1 && g.t > 3.6) { dedStart(g); return true; }
     return false;
   }
 
   // --- «Внутренний лёд»: слова летят в игрока. Отбивать бесполезно. Выход: держать палец, дышать и бросить
-  function innerWord(I) { I.w.push({ x: 60 + Math.random() * 200, y: -12, v: 34 + Math.random() * 26, s: 0.8 + Math.random() * 0.5 }); }
-  function innerStart(g) { PL = PR = null; breathSound(false); g.breathing = false; g.inner = { t: 0, sp: 0, w: [], taps: 0, hold: 0, down: null, msg: 0, out: 0, ok: false, L: fearLines() }; buzz([60, 40, 120]); SFX.bad(); log(M.id, 'inner_on'); }
+  // Вход: матч гаснет, Дед говорит, что это. Дальше три выдоха с пальцем на экране: с каждым слова слабеют. Потом бросок.
+  var INM = { 6: 1, 11: 1, 14: 1, 17: 1, 20: 1 };
+  function innerWord(I) { I.w.push({ x: 60 + Math.random() * 200, y: -12, v: (34 + Math.random() * 26) * (1 - 0.22 * I.n), s: (0.8 + Math.random() * 0.5) * (1 - 0.15 * I.n) }); }
+  function innerStart(g) {
+    var first = !(S.tips && S.tips.inner1); S.tips = S.tips || {}; S.tips.inner1 = 1;
+    PL = PR = null; breathSound(false); g.breathing = false;
+    g.inner = { t: 0, sp: 0, w: [], taps: 0, hold: 0, n: 0, fl: 0, early: 0, down: null, msg: 0, out: 0, ok: false, L: fearLines(), first: first, in0: first ? 7.5 : 3.6, intro: first ? 7.5 : 3.6, sc: g.you + ':' + g.riv, hot: g.heat >= 0.5 };
+    buzz([60, 40, 120]); SFX.bad(); log(M.id, 'inner_on', { first: first ? 1 : 0 });
+  }
   function innerUpd(g, dt) {
-    var I = g.inner, i; I.t += dt; I.sp -= dt; if (I.msg > 0) I.msg -= dt;
+    var I = g.inner, i; I.t += dt; if (I.msg > 0) I.msg -= dt; if (I.fl > 0) I.fl -= dt; if (I.early > 0) I.early -= dt;
+    if (I.intro > 0) { I.intro -= dt; if (I.down && I.in0 - I.intro > 1.2) I.intro = Math.min(I.intro, 0.01); return; }
     if (I.out > 0) { I.out -= dt; if (I.out <= 0) innerEnd(g); return; }
-    if (I.t > 1.2 && I.sp <= 0) { I.sp = Math.max(0.45, 1.5 - 0.12 * I.taps); innerWord(I); }
+    I.sp -= dt; if (I.sp <= 0 && I.n < 3) { I.sp = Math.max(0.45, 1.3 - 0.12 * I.taps) * (1 + 0.6 * I.n); innerWord(I); }
     var held = I.down && performance.now() - I.down > 260, ex = !!(MIC && MIC.ex);
-    if (held || ex) I.hold = Math.min(1, I.hold + dt / 3.2 * (held && ex ? 1.6 : 1)); else I.hold = Math.max(0, I.hold - dt * 0.5);
-    for (i = I.w.length - 1; i >= 0; i--) { var w = I.w[i]; w.y += w.v * dt * (1 + w.y / 300); if (w.y > H + 40) I.w.splice(i, 1); }
-    if (I.t > 40) I.out = 1.2;
+    if (I.n < 3) {
+      if (held || ex) { I.hold += dt / 2.8 * (held && ex ? 1.5 : 1); if (I.hold >= 1) { I.n++; I.hold = 0; I.fl = 0.6; buzz(15); SFX.full(); for (i = 0; i < I.w.length; i++) I.w[i].s *= 0.8; } }
+      else I.hold = Math.max(0, I.hold - dt * 0.9);
+    }
+    for (i = I.w.length - 1; i >= 0; i--) { var w = I.w[i]; w.y += w.v * dt * (1 + w.y / 300) * (held || ex ? 0.55 : 1); if (w.y > H + 40) I.w.splice(i, 1); }
+    if (I.t > 50) I.out = 1.2;
   }
   function innerEnd(g) {
-    var I = g.inner, sid = M.id; g.inner = null; g.innerDone = true; g.heat = I.ok ? 0.1 : Math.min(g.heat, 0.5); g.breath = 0; PL = PR = null;
-    g.innerRes = { taps: I.taps, sec: Math.round(I.t), ok: I.ok ? 1 : 0 }; S.inner = S.inner || {}; S.inner[sid] = g.innerRes; log(M.id, 'inner_off', g.innerRes);
-    if (I.ok) { say('ГОЛОС СТИХ', '#63c74d', 1.8, 'ТЫ ПРОПУСТИЛ ЕГО МИМО'); crowdMood(M.noise ? -1 : 1); } else say('ДЕД: ДЫШИ', '#fee761', 1.8, 'ГОЛОС ВЕРНЁТСЯ. БУДЬ ГОТОВ');
+    var I = g.inner, sid = M.id; g.inner = null; g.innerDone = true; g.heat = I.ok ? 0 : Math.min(g.heat, 0.5); g.breath = I.ok ? 1 : 0; if (I.ok) g.wasFull = true; PL = PR = null;
+    g.innerRes = { taps: I.taps, sec: Math.round(I.t), ok: I.ok ? 1 : 0, n: I.n }; S.inner = S.inner || {}; S.inner[sid] = g.innerRes; log(M.id, 'inner_off', g.innerRes);
+    g.pauseHold = false; g.pauseAge = 0;
+    if (I.ok) { g.pause = 2.4; g.pauseText = ['ГОЛОС СТИХ', 'ГОЛОВА ХОЛОДНАЯ. ФОКУС ПОЛНЫЙ. МАТЧ ПРОДОЛЖАЕТСЯ']; crowdMood(M.noise ? -1 : 1); }
+    else { g.pause = 2.4; g.pauseText = ['ГОЛОС НЕ УШЁЛ', 'ДЕД: В СЛЕДУЮЩИЙ РАЗ ДЕРЖИ ПАЛЕЦ И ДЫШИ']; }
   }
   function innerDraw(g) {
-    var I = g.inner, px = 160, py = 368, i, k;
-    cx.save(); cx.globalAlpha = 1; cx.fillStyle = '#04050a'; cx.fillRect(-EX, 0, W + 2 * EX, H);
-    var q = cx.createRadialGradient(px, py + 22, 6, px, py + 22, 70 + 70 * I.hold); q.addColorStop(0, 'rgba(160,190,230,' + (0.16 + 0.34 * I.hold).toFixed(2) + ')'); q.addColorStop(1, 'rgba(160,190,230,0)'); cx.fillStyle = q; cx.fillRect(px - 142, py - 120, 284, 284);
-    cx.globalAlpha = 0.1 + 0.9 * I.hold; R('#e43b44', 128, 64, 64, 3); R('#e43b44', 128, 64, 3, 24); R('#e43b44', 189, 64, 3, 24); cx.globalAlpha = 1;
+    var I = g.inner, px = 160, py = 368, i, k, F = '8px "Press Start 2P", monospace', a0 = I.intro > 0 ? Math.min(1, (I.in0 - I.intro) / 1.2) : 1;
+    function T(t, y, c, big) { cx.font = big ? '10px "Press Start 2P", monospace' : F; cx.fillStyle = c; cx.fillText(tr(t), W / 2, y); }
+    cx.save(); cx.textAlign = 'center'; cx.globalAlpha = a0; cx.fillStyle = '#04050a'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.globalAlpha = 1;
+    if (I.intro > 0) {
+      // вход: что случилось и что делать
+      var e = I.in0 - I.intro; if (spr.me) { cx.globalAlpha = a0; skater(spr.me, px - 25, py - 27, 0, false, 0); cx.globalAlpha = 1; }
+      if (e > 0.5) T(I.hot ? 'ГОЛОВА ЗАКИПЕЛА' : 'В ГОЛОВЕ ЗАШУМЕЛО', 120, '#e43b44', true);
+      if (e > 1.3) { T('МАТЧ ЗАМЕР ПРИ СЧЁТЕ ' + I.sc, 146, '#c0cbdc'); T('ТРИБУН НЕ СЛЫШНО. СЛЫШНО ТОЛЬКО', 166, '#c0cbdc'); T('ГОЛОС В ГОЛОВЕ', 180, '#c0cbdc'); }
+      if (I.first) { if (e > 3.2) { T('ДЕД: ЭТО ВНУТРЕННИЙ ЛЁД.', 216, '#fee761'); T('ОТБИТЬ ГОЛОС НЕЛЬЗЯ.', 230, '#fee761'); T('ЕГО МОЖНО ПЕРЕДЫШАТЬ.', 244, '#fee761'); }
+        if (e > 5.2) { T('ПРИЖМИ ПАЛЕЦ И ДЕРЖИ.', 276, '#8be9fd'); T('ТРИ ВЫДОХА, ПОТОМ БРОСОК.', 290, '#8be9fd'); } }
+      else if (e > 2.2) { T('ТЫ ЗНАЕШЬ, ЧТО ДЕЛАТЬ:', 216, '#8be9fd'); T('ПАЛЕЦ, ТРИ ВЫДОХА, БРОСОК', 230, '#8be9fd'); }
+      cx.restore(); return;
+    }
+    var calm = (I.n + I.hold) / 3, br = I.n >= 3 ? 1 : I.hold < 0.45 ? I.hold / 0.45 : 1 - (I.hold - 0.45) / 0.55, held = !!I.down;
+    var q = cx.createRadialGradient(px, py + 22, 6, px, py + 22, 70 + 70 * calm); q.addColorStop(0, 'rgba(160,190,230,' + (0.16 + 0.34 * calm).toFixed(2) + ')'); q.addColorStop(1, 'rgba(160,190,230,0)'); cx.fillStyle = q; cx.fillRect(px - 142, py - 120, 284, 284);
+    // ворота проступают с каждым выдохом
+    cx.globalAlpha = 0.08 + 0.92 * calm; R('#e43b44', 128, 64, 64, 3); R('#e43b44', 128, 64, 3, 24); R('#e43b44', 189, 64, 3, 24); cx.globalAlpha = 1;
+    // кольцо дыхания вокруг игрока: растёт на вдохе, сжимается на выдохе
+    if (I.n < 3 && (held || I.hold > 0)) { var rr = 30 + 22 * br; cx.strokeStyle = 'rgba(139,233,253,' + (0.35 + 0.4 * br).toFixed(2) + ')'; cx.lineWidth = 2; cx.beginPath(); cx.arc(px, py, rr, 0, 6.3); cx.stroke(); }
     if (spr.me) skater(spr.me, px - 25, py - 27, 0, false, 0);
-    cx.textAlign = 'center'; cx.fillStyle = '#e43b44';
     // слова рисуются один раз в запасной холст, дальше это одна картинка на слово
     if (!I.tc) { var tc = document.createElement('canvas'), tx = tc.getContext('2d'), tw = 0; tx.font = '16px "Press Start 2P", monospace'; for (k = 0; k < I.L.length; k++) tw = Math.max(tw, tx.measureText(tr(I.L[k])).width); tc.width = Math.ceil(tw) + 4; tc.height = I.L.length * 24 + 4; tx = tc.getContext('2d'); tx.font = '16px "Press Start 2P", monospace'; tx.textAlign = 'center'; tx.textBaseline = 'top'; tx.fillStyle = '#e43b44'; for (k = 0; k < I.L.length; k++) tx.fillText(tr(I.L[k]), tc.width / 2, 2 + k * 24); I.tc = tc; }
-    cx.globalAlpha = Math.max(0.1, 1 - 0.9 * I.hold); cx.imageSmoothingEnabled = false;
-    for (i = 0; i < I.w.length; i++) { var w = I.w[i], sz = Math.round(8 * w.s * (1 + Math.max(0, w.y) / 240)), kk = sz / 16, dw = I.tc.width * kk; cx.drawImage(I.tc, Math.round(w.x + Math.sin(I.t * 3 + i) * 3 - dw / 2), Math.round(w.y - sz), Math.round(dw), Math.round(I.tc.height * kk)); }
-    cx.globalAlpha = 1; cx.font = '8px "Press Start 2P", monospace';
-    R('#262b44', 60, 412, 200, 6); R(I.hold >= 1 ? '#63c74d' : '#8be9fd', 60, 412, Math.round(200 * I.hold), 6);
-    var hint = I.out > 0 ? '' : I.hold >= 1 ? 'ОТПУСТИ: БРОСОК' : I.msg > 0 ? 'ОТБИВАТЬ БЕСПОЛЕЗНО' : (I.t > 9 || I.taps >= 3) ? 'ДЕД: НЕ ОТБИВАЙ. ДЕРЖИ ПАЛЕЦ, ДЫШИ' : I.t < 3 ? 'ВНУТРЕННИЙ ЛЁД' : '';
-    if (hint) { cx.fillStyle = I.hold >= 1 ? '#63c74d' : I.msg > 0 ? '#e43b44' : '#c0cbdc'; cx.fillText(tr(hint), W / 2, 424); }
+    cx.globalAlpha = Math.max(0.08, 1 - 0.3 * I.n - (held ? 0.25 * I.hold : 0)); cx.imageSmoothingEnabled = false;
+    for (i = 0; i < I.w.length; i++) { var w = I.w[i], sz = Math.max(4, Math.round(8 * w.s * (1 + Math.max(0, w.y) / 240))), kk = sz / 16, dw = I.tc.width * kk; cx.drawImage(I.tc, Math.round(w.x + Math.sin(I.t * 3 + i) * 3 - dw / 2), Math.round(w.y - sz), Math.round(dw), Math.round(I.tc.height * kk)); }
+    cx.globalAlpha = 1;
+    // три выдоха: три ячейки над игроком
+    for (k = 0; k < 3; k++) { var bx = 115 + k * 32; R('#262b44', bx, 300, 26, 8); if (k < I.n) R('#63c74d', bx, 300, 26, 8); else if (k === I.n) R('#8be9fd', bx, 300, Math.round(26 * I.hold), 8); }
+    if (I.fl > 0) { cx.fillStyle = 'rgba(139,233,253,' + (0.25 * I.fl / 0.6).toFixed(2) + ')'; cx.fillRect(-EX, 0, W + 2 * EX, H); }
+    var hint = '', hc = '#c0cbdc';
+    if (I.out > 0) hint = '';
+    else if (I.n >= 3) { hint = held ? 'ГОЛОС СТИХ. ОТПУСТИ: БРОСОК' : 'ПРИЖМИ И ОТПУСТИ: БРОСОК'; hc = '#63c74d'; }
+    else if (I.msg > 0) { hint = 'ОТБИВАТЬ БЕСПОЛЕЗНО: ИХ СТАЛО БОЛЬШЕ'; hc = '#e43b44'; }
+    else if (I.early > 0) { hint = 'РАНО ОТПУСТИЛ. ГОЛОС ВЕРНУЛСЯ'; hc = '#e43b44'; }
+    else if (held) { hint = (I.hold < 0.45 ? 'ВДОХ' : 'ВЫДОХ') + ' · ' + (I.n + 1) + ' ИЗ 3'; hc = '#8be9fd'; }
+    else hint = I.n > 0 ? 'ДЕРЖИ ПАЛЕЦ. ОСТАЛОСЬ ВЫДОХОВ: ' + (3 - I.n) : 'ПРИЖМИ ПАЛЕЦ И ДЕРЖИ. ДЫШИ';
+    if (hint) { R('rgba(4,5,10,.82)', 8, 294, 304, 42); for (k = 0; k < 3; k++) { var bx2 = 115 + k * 32; R('#262b44', bx2, 300, 26, 8); if (k < I.n) R('#63c74d', bx2, 300, 26, 8); else if (k === I.n) R('#8be9fd', bx2, 300, Math.round(26 * I.hold), 8); } T(hint, 322, hc); }
     if (I.out > 0 && I.ok) { var t = 1 - I.out / 1.3; R('#ffffff', px + 14, Math.round(py - (py - 78) * Math.min(1, t * 2.2)), 5, 5); cx.fillStyle = 'rgba(223,233,245,' + Math.max(0, t * 1.6 - 0.6).toFixed(2) + ')'; cx.fillRect(-EX, 0, W + 2 * EX, H); }
     cx.restore();
   }
@@ -156,8 +192,10 @@
   function fx3Up() {
     var g = G; if (!g || SIM) return false; if (g.dedSc) return true; if (!g.inner) return false; var I = g.inner; if (!I.down || I.out > 0) { I.down = null; return true; }
     var d = performance.now() - I.down; I.down = null;
-    if (I.hold >= 1) { I.ok = true; I.out = 1.3; SFX.shot(); buzz(20); }
-    else if (d < 260) { I.taps++; I.msg = 1.6; innerWord(I); innerWord(I); I.hold = 0; buzz(30); SFX.bad(); }
+    if (I.intro > 0) return true;
+    if (I.n >= 3) { I.ok = true; I.out = 1.3; SFX.shot(); buzz(20); }
+    else if (d < 260) { I.taps++; I.msg = 1.8; innerWord(I); innerWord(I); I.hold = 0; buzz(30); SFX.bad(); }
+    else if (I.hold > 0.12) { I.early = 1.6; }
     return true;
   }
   function fx3Fin(g, r, m) {
@@ -166,7 +204,7 @@
   }
   function fx3Result(g, r, m) {
     if (SIM || m.record) return ''; var h = '', sid = m.id;
-    if (g.innerRes) h += '<p class="line">Внутренний лёд: ' + (g.innerRes.ok ? 'ты пропустил голос мимо и бросил. Ушло ' + g.innerRes.sec + ' с' : 'голос оказался сильнее. Он вернётся, и ты будешь готов') + (g.innerRes.taps ? '. Отбивал слова: ' + g.innerRes.taps + '. Их становилось только больше' : '') + '.</p>';
+    if (g.innerRes) h += '<p class="line">Внутренний лёд: ' + (g.innerRes.ok ? 'три выдоха, и голос стих. Голова остыла, фокус вернулся полным. Ушло ' + g.innerRes.sec + ' с' : 'голос оказался сильнее, голова осталась тёплой. Он вернётся: держи палец и дыши') + (g.innerRes.taps ? '. Отбивал слова: ' + g.innerRes.taps + '. Их становилось только больше' : '') + '.</p>';
     if (g.dedRes) h += '<p class="line">Теперь ты Дед: голова Новенького после твоих слов ' + g.dedRes.h + '%. ' + (g.dedRes.c > 0 ? 'Он забил.' : g.dedRes.c < 0 ? 'Он получил удаление.' : 'Он доиграл смену.') + '</p>';
     if (g.exhS >= 1) h += '<p class="line">Настоящий выдох: ' + Math.round(g.exhS) + ' с. Голова остывала от твоего дыхания.</p>';
     if (g.nightNew) h += '<section class="panel"><p class="lead">Штанга, шёпотом: «Три матча с холодной головой. Приходи вечером за гаражи. Только никому».</p><p class="note">В раздевалке появилась кнопка «Двор за гаражами».</p></section>';
@@ -188,5 +226,5 @@
     if (a === 'night') { nightGo(); return true; }
     return false;
   }
-  function nightBtn() { return S.night ? '<button class="opt" type="button" data-act="night"><b>ДВОР ЗА ГАРАЖАМИ ▶</b></button>' : ''; }
+  function nightBtn() { return ''; }
   function micBtn() { return '<button class="opt" type="button" data-act="mictgl"><b>' + (S.mic === true ? 'НАСТОЯЩИЙ ВЫДОХ: ВКЛЮЧЁН. Микрофон слушает только громкость' : 'НАСТОЯЩИЙ ВЫДОХ: ВЫКЛЮЧЕН. Нужен микрофон и разрешение родителя') + '</b></button>'; }

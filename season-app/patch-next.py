@@ -302,4 +302,11 @@ fin("<button class=\"btn btn--ghost\" type=\"button\" data-act=\"logs\">ЖУРН
 # честный текст про данные: в тестовой копии ход игры без имени уходит в облако страницы
 fin("События этой игры. Хранятся только на этом телефоне и никуда не отправляются. Наблюдатель может скопировать их и переслать.</p>'", "События этой игры. Хранятся на этом телефоне. Наблюдатель может скопировать их и переслать.</p>' + cloudNote()")
 fin("<p>Игра ничего не собирает и никуда не отправляет. Всё, что ребёнок выбирает и пишет, остаётся на этом телефоне.</p></section>'", "<p>Имя, контакты и возраст игра не спрашивает. Всё, что ребёнок пишет сам, остаётся на этом телефоне.</p>' + cloudNote() + '</section>'")
+
+# на «Внутреннем льду» и в сцене Деда кнопка «Характер» не рисуется
+fin("if (SID(M.id) >= 2 && S.values.length > 0 && !g.fight && !g.so) { var cbx = CB.x(),", "if (SID(M.id) >= 2 && S.values.length > 0 && !g.fight && !g.so && !g.inner) { var cbx = CB.x(),")
+
+# кнопки фишек внутри раздевалки
+fin("      (rid ? '<button class=\"hdoor\" type=\"button\" data-act=\"match\"", "      fx5Hub(hs) + (rid ? '<button class=\"hdoor\" type=\"button\" data-act=\"match\"")
+fin("    if (a === 'match') return runMatch(m);", "    if (a === 'match') { if (fx5Door(el)) return; return runMatch(m); }")
 open(p,'w',encoding='utf-8').write(s)
