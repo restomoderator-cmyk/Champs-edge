@@ -11,7 +11,7 @@
   // откуда начинается атака: у центра; пока идёт обучение первого матча, сразу в зоне, чтобы ворота были видны
   function SY() { return WH() > H && G && G.lesson >= 9 ? (M && M.id === 1 ? 545 : WH() - 120) : 320; }
   // настройки баланса: одна таблица, по одному числу на матч там, где матчи различаются
-  var T = { angK: 3, botDumb: 1, bot20: [0.3, 0.5], botPlay: 0.3, gk20: [0.9, 0.5, 0.3], defHold: 1.1, soft: { 2: 0.74, 3: 0.74, 4: 1, 7: 0.9, 12: 0.9, 17: 1.2, 18: 1.08, 15: 1.12, 5: 0.85, 6: 0.72, 8: 0.96, 11: 0.82, 13: 0.9, 14: 0.8, 16: 1.14, 19: 1.12, 20: 1.07 }, hardK: [1.3, 1.55], hardG: 1.15, easyK: 0.75, playK: 1.52, botLag: [0.1, 0.4], botErr: 0.14, cleanK: 0.686, topK: 1, paceL: 1.25, rateL: 1.6, topV: 1.5, topR: [19, 17, 17, 15], rateK: [0.45, 1.1, 1.22, 1.1], push: [0.04, 0.2, 0.22, 0.2], goalPush: [0, 0.05, 0.05, 0.05], goalT: 2.0, chase: 1.7, gsp: [0.6, 1, 1, 1],
+  var T = { angK: 3, hum: [0.08, 0.3, 0.05, 0.15], botDumb: 1, bot20: [0.3, 0.5], botPlay: 0.3, gk20: [0.9, 0.5, 0.3], defHold: 1.1, soft: { 2: 0.74, 3: 0.74, 4: 1, 7: 0.9, 12: 0.9, 17: 1.2, 18: 1.08, 15: 1.12, 5: 0.85, 6: 0.72, 8: 0.96, 11: 0.82, 13: 0.9, 14: 0.8, 16: 1.14, 19: 1.12, 20: 1.07 }, hardK: [1.3, 1.55], hardG: 1.15, easyK: 0.75, playK: 1.52, botLag: [0.1, 0.4], botErr: 0.14, cleanK: 0.686, topK: 1, paceL: 1.25, rateL: 1.6, topV: 1.5, topR: [19, 17, 17, 15], rateK: [0.45, 1.1, 1.22, 1.1], push: [0.04, 0.2, 0.22, 0.2], goalPush: [0, 0.05, 0.05, 0.05], goalT: 2.0, chase: 1.7, gsp: [0.6, 1, 1, 1],
     slapSp: 0.06, seenAdd: 10, dSpread: 0.86, fSpread: 0.85, dTop: 0.7, pierce: 0, dFar: 1.3, dSlap: 1, segT: [25, 35, 35, 35], paceK: [1.3, 1.25, 1.3, 1], chaseM: [null, [0, 28, 32], [26, 32, 36], null] };
   window.__seasonTune = T;
   function tv(k) { var a = T[k]; if (M.tune && k in M.tune) return M.tune[k]; return M.id - 1 < a.length ? a[M.id - 1] : a[a.length - 1]; }
@@ -1191,7 +1191,7 @@
     obs.forEach(function (o) { var ox = g.px - o[0], oy = g.py - o[1], od = Math.hypot(ox, oy) || 1; if (od < 78) { var k = (78 - od) / 78 * 2.6; ux += ox / od * k + (ox >= 0 ? 0.5 : -0.5) * k * 0.6; uy += oy / od * k * 0.5; } });
     var ul = Math.hypot(ux, uy) || 1; SIM.ix = ux / ul; SIM.iy = uy / ul; return false; }
   // бот в ситуациях: сильные боты читают вратаря и играют стенку, остальные катят как обычно
-  function simPlay(g, dt, bot) { var smart = bot === 'ace' ? 1 : bot === 'solid' ? 0.75 : bot === 'panicker' ? 0.8 : 0, pl = g.play, m = SIM.m;
+  function simPlay(g, dt, bot) { var smart = bot === 'ace' ? 1 : bot === 'human' ? 0.9 : bot === 'solid' ? 0.75 : bot === 'panicker' ? 0.8 : 0, pl = g.play, m = SIM.m;
     if (g.reb) { if (!smart && bot !== 'skater') return false; simGo(g, g.reb.x - 20, g.reb.y - 20); return true; }
     if (g.rebShot && g.puck.s === 'ready') { simFire(false); return true; }
     if (!pl || !smart) return false;
@@ -1214,6 +1214,10 @@
     skater: function (g, dt) { var m = SIM.m; m.a = (m.a || 0) + dt * 1.6; SIM.man = true; SIM.ix = Math.cos(m.a); SIM.iy = Math.sin(m.a) * 0.6; if (g.py > 400) { SIM.ix *= 0.4; SIM.iy = -1; } if (simWait(g, dt)) return; simHold(simAim(g, true)); if (g.breath >= 0.6 || g.clock < 2) simFire(false); },
     // отличник: стоит у синей линии, полный выдох перед каждым броском, стержень по делу
     ace: function (g, dt) { if (g.noise > 0) useWord(); simGo(g, 160, 320); if (g.core && g.heat >= 0.5) useCore(); if (simWait(g, dt)) return; simHold(simAim(g, true)); var m = SIM.m; if (g.puck.s === 'ready' && m.lc == null) m.lc = Math.random() < 0.6; if (g.puck.s !== 'ready') m.lc = null; if ((g.wasFull && inZone() && (!m.lc || !laneBlocked(stick(), aim().a, true) || g.over > topW() - 0.15)) || g.clock < 1.5) simFire(false); },
+    // живой отличник: настроен по журналу сильного тестировщика (5 декабря). Думает перед броском, целится с малой ошибкой, часть бросков делает раньше полного фокуса
+    human: function (g, dt) { var m = SIM.m; if (g.puck.s !== 'ready') { m.q = null; m.e2 = null; m.hw = null; } if (g.noise > 0 && Math.random() < 0.08) useWord(); simGo(g, 160, 320); if (g.core && g.heat >= 0.4) useCore(); if (simWait(g, dt)) return;
+      if (m.hw == null) m.hw = T.hum[0] + Math.random() * T.hum[1]; if (m.hw > 0 && g.clock > 1.5) { m.hw -= dt; return; }
+      if (m.q == null) { m.q = Math.random(); m.e2 = (Math.random() - 0.5) * T.hum[2]; } simHold(simAim(g, true) + m.e2); if (((m.q > T.hum[3] ? g.wasFull : g.breath >= 0.7) && inZone()) || g.clock < 1.5) simFire(false); },
     // крепкий игрок: похож на сильного живого тестера. Целится с ошибкой, иногда бросает, не дождавшись полного выдоха, не ждёт открытую линию
     solid: function (g, dt) { var m = SIM.m; if (g.puck.s !== 'ready') { m.q = null; m.e2 = null; m.hw = null; } if (g.noise > 0 && Math.random() < 0.04) useWord(); simGo(g, 160, 300); if (g.core && g.heat >= 0.4) useCore(); if (simWait(g, dt)) return;
       if (m.hw == null) m.hw = T.botLag[0] + Math.random() * T.botLag[1]; if (m.hw > 0 && g.clock > 1.5) { m.hw -= dt; return; }
