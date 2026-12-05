@@ -71,12 +71,12 @@
       var sk2 = c.createLinearGradient(0, 0, 0, 220); sk2.addColorStop(0, '#181425'); sk2.addColorStop(1, '#3a2f55'); c.fillStyle = sk2; c.fillRect(0, 0, 320, 230);
       for (i = 0; i < 20; i++) B('#ffffff', (i * 53) % 320, (i * 29) % 70, 1, 1);
       B(INK, 38, 66, 244, 150); B('#5a6988', 40, 68, 240, 148); B('#3a4466', 40, 68, 240, 10); for (i = 0; i < 8; i++) B('#4a5578', 44 + i * 30, 80, 1, 136); B('#8b9bb4', 28, 60, 264, 8); B('#f4f4f4', 28, 56, 264, 5);
-      var on = !(t % 3.1 < 0.12 || (t % 3.1 > 0.3 && t % 3.1 < 0.36)); B(INK, 74, 84, 172, 26); B('#181425', 76, 86, 168, 22); c.font = '8px "Press Start 2P", monospace'; c.fillStyle = on ? '#2ce8f5' : '#124e89'; c.fillText(tr('СЕВЕРНЫЙ ВЕТ'), 152, 93); c.fillStyle = t % 1.7 < 0.9 ? '#2ce8f5' : '#124e89'; c.fillText(tr('ЕР'), 216, 93); if (on) glow(160, 96, 90, 'rgba(44,232,245,.14)');
+      var on = !(t % 3.1 < 0.12 || (t % 3.1 > 0.3 && t % 3.1 < 0.36)); B(INK, 74, 84, 172, 26); B('#181425', 76, 86, 168, 22); c.font = '8px "Press Start 2P", monospace'; c.fillStyle = on ? '#2ce8f5' : '#124e89'; c.fillText(tr('СЕВЕРНЫЙ ВЕТЕР'), 160, 93); if (t % 1.7 > 0.9) B('#181425', 196, 90, 20, 14); if (on) glow(160, 96, 90, 'rgba(44,232,245,.14)');
       B(INK, 140, 138, 44, 78); B('#b86f50', 142, 140, 40, 76); B('#fee761', 148, 146, 28, 26); B('#b86f50', 161, 146, 2, 26); B('#feae34', 174, 180, 4, 5); glow(162, 170, 70, 'rgba(254,231,97,.3)');
       B('#f4f4f4', 60, 124, 30, 22); B('#8b9bb4', 60, 124, 30, 2); B('#f4f4f4', 226, 124, 30, 22); B('#8b9bb4', 226, 124, 30, 2);
       B('#dfe9f5', 0, 216, 320, 64); B('#c0cbdc', 0, 216, 320, 2); for (i = 0; i < 9; i++) Al('#8fb8d8', 0.6, (i * 71) % 320, 226 + (i * 17) % 40, 16, 2);
       B('#5a6988', 290, 110, 3, 108); B('#fee761', 282, 106, 14, 5); glow(290, 116, 70, 'rgba(254,231,97,.28)');
-      var wk = bi >= 1 ? 1 : ez(t / 4), px = -30 + wk * 134, st2 = wk < 1 ? Math.round(Math.abs(Math.sin(t * 7)) * 3) : 0;
+      var wk = bi >= 1 ? 1 : ez(t / 4), px = -30 + wk * 112, st2 = wk < 1 ? Math.round(Math.abs(Math.sin(t * 7)) * 3) : 0;
       for (i = 0; i < Math.floor((px + 30) / 16); i++) Al('#8b9bb4', 0.7, -14 + i * 16, 262 + (i % 2) * 5, 6, 3);
       B(INK, px + 40, 150 - st2, 4, 96); B('#b86f50', px + 41, 151 - st2, 2, 94);
       fig(px, 168 - st2, 2.4, { shirt: YOU.shirt, hair: YOU.hair, emo: bi >= 1 ? 'stern' : 'norm', blink: blink });

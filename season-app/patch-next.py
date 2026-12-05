@@ -248,7 +248,7 @@ fin("'Репутация: ' + ((S.rep || 0) >= 2 ? 'трибуны за тебя
 fin("SID(M.id) <= 2 ? 0 : SID(M.id) === 3 ? 0.3 : SID(M.id) === 4 ? 0.5 : 0.7;", "SID(M.id) <= 2 ? 0 : SID(M.id) === 3 ? 0.3 : SID(M.id) < 4 ? 0.4 : SID(M.id) === 4 ? 0.5 : 0.7;")
 fin("S.modeWas = mk0; S.modeLvWas = lv0;", "if (!m.record) { S.modeWas = mk0; S.modeLvWas = lv0; }")
 # волна 1 фишек (fx-next.js)
-fin("  function runMatch(id) {", open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx2-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx3-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx4-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx5-next.js', encoding='utf-8').read() + "  function runMatch(id) {")
+fin("  function runMatch(id) {", open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx2-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx3-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx4-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx5-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/fx6-next.js', encoding='utf-8').read() + "  function runMatch(id) {")
 fin("    else if (G.stop > 0) G.stop -= dt; else update(dt);", "    else if (G.stop > 0) G.stop -= dt; else { fxPre(dt); fx2Pre(dt); if (G) update(dt * zoneK(dt)); }")
 fin("    if (g.heat >= 0.66 && !M.blind && g.pause <= 0) { cx.strokeStyle = 'rgba(228,59,68,'", "    if (!SIM) { fxDraw(g); fx2Draw(g); }\n    if (g.heat >= 0.66 && !M.blind && g.pause <= 0) { cx.strokeStyle = 'rgba(228,59,68,'")
 fin("cv.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!G) return; var q = pos(e);", "cv.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!G) return; var q = pos(e); rageTap();")
@@ -312,4 +312,8 @@ fin("    if (a === 'match') return runMatch(m);", "    if (a === 'match') { if (
 
 # финт как сцена: пока она идёт, матч стоит
 fin("if (G && !fx3Hold(dt)) { update(dt * zoneK(dt)); fx4Post(dt); } }", "if (G && !fx3Hold(dt) && !fx4Hold(dt)) { update(dt * zoneK(dt)); fx4Post(dt); } }")
+# волна 6: пролог перед первым матчем
+fin("if (fx5Act(a, el) || fxAct(a, el)", "if (fx6Act(a, el) || fx5Act(a, el) || fxAct(a, el)")
+fin("    if (scnWant(id + 'a')) return playScene(id + 'a', function () { runMatch(id); });", "    if (id === 1 && proWant()) return proPlay(function () { runMatch(1); });\n    if (scnWant(id + 'a')) return playScene(id + 'a', function () { runMatch(id); });")
+fin("    if (!any) return ''; var ord = { a: 0, p: 1, b: 2, c: 3 };", "    if (!any) return ''; var ord = { a: 0, p: 1, b: 2, c: 3 }; if (S.tips && S.tips.prolog) h += '<button class=\"btn btn--ghost\" type=\"button\" data-act=\"pro6re\" style=\"margin-bottom:6px\">▶ ПРОЛОГ</button>';")
 open(p,'w',encoding='utf-8').write(s)

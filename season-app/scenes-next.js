@@ -434,7 +434,7 @@
       return n;
     }
     function text(key, i) { return DATA[key].lines[i][1].replace('{name}', S.name ? S.name + '.' : 'Меня зовут...'); }
-    return { data: DATA, draw: draw, cast: CAST, text: text, home: home, hub: hub };
+    return { data: DATA, draw: draw, cast: CAST, text: text, home: home, hub: hub, man: man };
   })();
   var SC = null;
   var HOMEQ = 0;
