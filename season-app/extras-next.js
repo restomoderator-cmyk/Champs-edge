@@ -97,8 +97,14 @@
   }
   // реплики партнёров поверх игры: коротко, не чаще раза в пять секунд
   function bark(who, list) { var g = G; if (!g || SIM || M.noHints || M.blind || g.barkCd > 0 || g.so) return; g.bark = { who: who, text: list[Math.floor(Math.random() * list.length)], t: 2 }; g.barkCd = 5.5; }
-  function barkDraw(g) { if (!g.bark || g.bark.t <= 0 || g.fight) return; if (g.bark.who === 'ДЕД') return coachDraw(g); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'left'; var nm = tr(g.bark.who) + ':', tx = tr(g.bark.text), w1 = cx.measureText(nm).width, w2 = cx.measureText(tx).width, bx = Math.max(8 - EX, W / 2 - (w1 + w2 + 26) / 2);
-    R(OUT, bx - 2, 392, w1 + w2 + 26, 22); R('#262b44', bx, 394, w1 + w2 + 22, 18); cx.fillStyle = '#2ce8f5'; cx.fillText(nm, bx + 6, 400); cx.fillStyle = '#ffffff'; cx.fillText(tx, bx + 12 + w1, 400); }
+  function barkDraw(g) { if (!g.bark || g.bark.t <= 0 || g.fight) return; if (g.bark.who === 'ДЕД') return coachDraw(g); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'left';
+    /* реплика не заходит под кнопку «Характер»: место слева (или справа у левши), длинный текст переносится */
+    var btn = M.id >= 2 && S.values && S.values.length > 0 && !g.so, xL = 8 - EX, xR = W + EX - 8; if (btn) { if (S.lefty) xL = CB.x() + CB.w + 6; else xR = CB.x() - 6; }
+    var nm = tr(g.bark.who) + ':', w1 = cx.measureText(nm).width, maxw = xR - xL - 18 - w1, ws = tr(g.bark.text).split(' '), ls = [], cur = '', q, t, ww = 0;
+    for (q = 0; q < ws.length; q++) { t = cur ? cur + ' ' + ws[q] : ws[q]; if (cur && cx.measureText(t).width > maxw) { ls.push(cur); cur = ws[q]; } else cur = t; } if (cur) ls.push(cur);
+    for (q = 0; q < ls.length; q++) ww = Math.max(ww, cx.measureText(ls[q]).width);
+    var bw = w1 + ww + 22, bh = 6 + ls.length * 12, bx = Math.min(Math.max(xL, W / 2 - bw / 2), Math.max(xL, xR - bw)), by = 412 - bh;
+    R(OUT, bx - 2, by - 2, bw + 4, bh + 4); R('#262b44', bx, by, bw, bh); cx.fillStyle = '#2ce8f5'; cx.fillText(nm, bx + 6, by + 6); cx.fillStyle = '#ffffff'; for (q = 0; q < ls.length; q++) cx.fillText(ls[q], bx + 12 + w1, by + 6 + q * 12); }
   /* ---------- шкафчик: подарки со сроком службы ---------- */
   function invHtml() { invGive(); var inv = S.inv || {}, ks = Object.keys(ITEMS).filter(function (k) { return inv[k]; }); S.invNew = false;
     var h = '<section class="panel"><h2 class="h2">В ШКАФЧИКЕ</h2>';
