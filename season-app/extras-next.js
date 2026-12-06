@@ -180,10 +180,11 @@
     { label: 'ОТДАЮ ШТАНГЕ', dots: [], vals: ['Верность команде', 'Смирение', 'Уважение'], apply: function () { S.room = Math.min(3, (S.room || 0) + 1); return ['Штанга забил. Впервые за сезон не в штангу', 'Раздевалка +1']; } },
     { label: 'БРОСАЮ САМ', dots: [], vals: ['Смелость', 'Упорство'], apply: function () { return ['Вратарь взял. Сирена']; } }], function () { after(id); }, 'МАТЧ ' + id + ' · ПОСЛЕДНЯЯ АТАКА'); }
   function pathEndNew() {
-    var st = 0, w = 0, k; for (k in S.stars) if (+k <= 20) st += S.stars[k]; for (k in (S.res || {})) if (+k <= 20) w += S.res[k];
+    if (tsetDue()) return tsetAsk();
+    var st = 0, w = 0, n = 0, k; for (k in S.stars) if (+k <= 20) { st += S.stars[k]; n++; if (S.res && S.res[k]) w++; } if (!n) n = 20;
     var nk = crowdNick(); S.path1 = { o: 'ПУТЬ ПРОЙДЕН', sc: st }; save(); log(20, 'path_end', { sc: st }); view = 'world';
     screen('ИТОГ ПУТИ', '<span class="tag">ПУТЬ 1 · ТАЛАНТ · ИТОГ</span><h1 class="h1">ПУТЬ ПРОЙДЕН</h1><p class="lead">Скауты сказали: забирать рано. Батю позвали во взрослую команду. Дед остался. ' + (nk === 'Малой' ? 'Тебя теперь зовут по фамилии.' : 'Тебя теперь зовут ' + nk + '.') + '</p>' +
-      '<section class="panel"><div class="stats"><span>Побед</span><b>' + w + ' из 20</b><span>Звёзд за голову</span><b>' + st + ' из 60</b></div></section>' +
+      '<section class="panel"><div class="stats"><span>Побед</span><b>' + w + ' из ' + n + '</b><span>Звёзд за голову</span><b>' + st + ' из ' + n * 3 + '</b></div>' + (n < 20 ? '<p class="note">Сыграно матчей: ' + n + ' из 20. Остальные пропущены для теста и в счёт не идут.</p>' : '') + '</section>' +
       '<section class="panel"><h2 class="h2">ЧТО ДАЛЬШЕ</h2><p>В телефоне одно слово: «Обмен». Второй путь начнётся в команде, где играет Принц. Он ещё в работе.</p><p class="note">Все сцены сезона можно пересмотреть в шкафчике, в разделе «История».</p></section>',
       '<button class="btn" type="button" data-act="film" data-i="0">ФИЛЬМ СЕЗОНА ▶</button><button class="btn btn--ghost" type="button" data-act="home">ДАЛЬШЕ ▶</button>');
   }

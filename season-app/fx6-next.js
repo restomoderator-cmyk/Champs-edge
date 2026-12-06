@@ -124,10 +124,10 @@
   function tsetDue() { return !SIM && !!S.tset && !!S.done[S.tset.to]; }
   function tsetAsk() { var q = tsetOf(S.tset.k) || ['', 'НАБОР']; view = 'tset6q'; var h = '<span class="tag">' + q[1] + '</span><h1 class="h1">НАБОР ПРОЙДЕН</h1><p class="lead">Спасибо. Один вопрос: что мешало больше всего?</p>';
     TANS.forEach(function (a) { h += '<button class="opt" type="button" data-act="tset6a" data-a="' + a[0] + '"><b>' + a[1] + '</b></button>'; });
-    h += '<textarea class="log" id="tset6t" maxlength="200" style="height:84px" placeholder="Если хочешь, напиши своими словами. Потом нажми ответ выше." aria-label="Ответ своими словами"></textarea><p class="note">Ответ увидит только автор игры. Имя писать не нужно.</p>';
-    screen('ТЕСТ', h, ''); }
-  function tsetAns(a) { var t = document.getElementById('tset6t'), txt = t ? String(t.value || '').replace(/\s+/g, ' ').trim().slice(0, 200) : '', ts = S.tset || {}; log(ts.to || 0, 'tset_answer', { k: ts.k, a: a, txt: txt }); S.tset = null; save(); view = 'tset6e';
-    screen('ТЕСТ', '<span class="tag">ГОТОВО</span><h1 class="h1">ОТВЕТ ЗАПИСАН</h1><p class="lead">Можно закрыть игру или играть дальше.</p>', '<button class="btn" type="button" data-act="home">В РАЗДЕВАЛКУ</button>'); }
+    h += '<textarea class="log" id="tset6t" maxlength="200" style="height:84px" placeholder="Или напиши своими словами и нажми «Отправить»." aria-label="Ответ своими словами"></textarea><p class="note">Ответ увидит только автор игры. Имя писать не нужно.</p>';
+    screen('ТЕСТ', h, '<button class="btn" type="button" data-act="tset6a" data-a="txt">ОТПРАВИТЬ</button>'); }
+  function tsetAns(a) { var t = document.getElementById('tset6t'), txt = t ? String(t.value || '').replace(/\s+/g, ' ').trim().slice(0, 200) : '', ts = S.tset || {}; if (a === 'txt' && !txt) { if (t) { t.setAttribute('placeholder', 'Напиши пару слов или выбери готовый ответ выше.'); t.focus(); } return; } var pe = ts.to === 20 && !S.path1 && !!S.done[20]; log(ts.to || 0, 'tset_answer', { k: ts.k, a: a, txt: txt }); S.tset = null; save(); view = 'tset6e';
+    screen('ТЕСТ', '<span class="tag">ГОТОВО</span><h1 class="h1">ОТВЕТ ЗАПИСАН</h1><p class="lead">Можно закрыть игру или играть дальше.</p>', pe ? '<button class="btn" type="button" data-act="tset6pe">ДАЛЬШЕ ▶</button>' : '<button class="btn" type="button" data-act="home">В РАЗДЕВАЛКУ</button>'); }
   function anyScreen() {
     view = 'any6'; var h = '<span class="tag">ДЛЯ ТЕСТА</span><h1 class="h1">Наборы на 10–15 минут</h1><p class="lead">Короткий кусок игры и один вопрос в конце.</p>';
     TSETS.forEach(function (q) { h += '<button class="opt" type="button" data-act="tset6" data-s="' + q[0] + '"><b>' + q[1] + '</b><span>' + q[2] + '</span></button>'; });
@@ -146,6 +146,7 @@
     if (a === 'any6go') { anyGo(el.getAttribute('data-m')); return true; }
     if (a === 'tset6') { tsetGo(el.getAttribute('data-s')); return true; }
     if (a === 'tset6y') { tsetGo('new', true); return true; }
+    if (a === 'tset6pe') { pathEndNew(); return true; }
     if (a === 'tset6a') { tsetAns(el.getAttribute('data-a')); return true; }
     if (a === 'pro6n') { proNext(); return true; }
     if (a === 'pro6s') { proEnd(true); return true; }
