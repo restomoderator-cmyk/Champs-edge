@@ -141,7 +141,7 @@
     return r;
   }
   function introShow(r, m) {
-    S.tips[r.k] = 1; save(); view = 'intro5'; log(m || 0, 'intro', { k: r.k });
+    S.tips[r.k] = 1; save(); view = 'intro5'; log(m || 0, 'intro', { k: r.k, h: r.h });
     screen('РАЗДЕВАЛКА', '<span class="tag">' + r.who + '</span><h1 class="h1">' + r.h + '</h1><p class="lead">' + r.p + '</p><button class="opt" type="button" data-act="' + r.act + '"' + (r.dk ? ' data-k="' + r.dk + '" data-m="' + m + '"' : '') + ' style="border-color:#fee761"><b>' + r.b + '</b><span>' + r.s + '</span></button>',
       '<button class="btn" type="button" data-act="match" data-m="' + m + '" data-skip5="1">ПОТОМ. НА ЛЁД ▶</button>');
   }

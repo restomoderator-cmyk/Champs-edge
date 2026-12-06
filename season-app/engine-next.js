@@ -47,7 +47,7 @@
     screen('ПАУЗА', '<span class="tag tag--red">ПАУЗА</span><h1 class="h1">ВЫЙТИ ИЗ МАТЧА?</h1><p class="lead">Счёт этого матча не сохранится.</p>', '<button class="btn" type="button" data-act="quitno">ПРОДОЛЖИТЬ МАТЧ</button><button class="btn btn--ghost" type="button" data-act="quityes">ВЫЙТИ</button>'); }
   // матч 4: первый отрезок игрок смотрит со скамейки и принимает одно решение
   function benchFirst() {
-    G.riv = 1; G.seg = 0; log(4, 'bench_watch');
+    G.riv = 1; G.seg = 0; log(M ? M.id : 4, 'bench_watch');
     decide(4, 'coach', 'Первый отрезок ты на скамейке. Команда пропустила, 0:1. Тренер рядом. Что делаешь?', [
       { label: 'СПРОШУ ПРЯМО, ЧТО ИСПРАВИТЬ', dots: [['Доверие', 2], ['Раздевалка', 1]], vals: ['Смелость', 'Честность', 'Ответственность', 'Любопытство'],
         apply: function () { S.trust = Math.min(3, S.trust + 1); S.room = Math.max(0, S.room - 1); return ['Доверие +1: спросил прямо и по делу', 'Раздевалка −1: партнёры видели, что ты думал о себе']; } },

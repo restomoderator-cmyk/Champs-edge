@@ -328,6 +328,10 @@ fin("pl.pass = { ph: 'hold', t: 0.75, t0: 0.75 };", "pl.pass = { ph: 'hold', t: 
 # v84: запрет выделения текста и системного меню телефона по долгому нажатию (видно на записях тестировщиков)
 fin("</style>", "html, body, body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }\ninput, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }\n</style>")
 rep("<script>", "<script>(function () { function ed(t) { return !!(t && t.closest && t.closest('input, textarea')); } ['selectstart', 'contextmenu', 'dragstart'].forEach(function (n) { document.addEventListener(n, function (e) { if (!ed(e.target)) e.preventDefault(); }); }); })();\n")
+# журнал теста: понятные названия вместо служебных
+fin("x = 'знакомство с новой фишкой: ' + r.k;", "x = 'знакомство с новой фишкой: ' + (r.h || r.k);")
+fin("return t + '  матч ' + r.m + '  ' + x;", "return t + '  ' + (r.yard ? 'двор    ' : r.m ? 'матч ' + r.m : 'раздевалка') + '  ' + x;")
+fin("x = 'решение «' + r.key + '»: вариант '", "x = 'решение' + ((S.dec || {})[r.m + ':' + r.key] ? ': выбрал ' + (S.dec || {})[r.m + ':' + r.key] : ' «' + r.key + '»') + ': вариант '")
 # ---------- Пути 2 и 3 (paths-next.js, scenes23-next.js): матчи 21-60, первая сборка ----------
 # NO_P23=1: сборка для выкладки без путей 2 и 3 (всё ниже пропускается)
 if _os.environ.get('NO_P23'):
