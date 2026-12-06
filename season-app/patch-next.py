@@ -334,6 +334,7 @@ if _os.environ.get('NO_P23'):
     open(p,'w',encoding='utf-8').write(s); raise SystemExit
 fin("  story912();\n  home();", "  story912();\n" + open(_os.path.dirname(_os.path.abspath(__file__)) + '/paths-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/scenes23-next.js', encoding='utf-8').read() + "  pxHomeFix();\n  home();")
 fin("var LIMIT = S.allm ? 99 : 20;", "var LIMIT = S.allm ? 99 : 60;")
+fin("    if (id === 1 && proWant()) return proPlay(function () { runMatch(1); });", "    if (reelWant(id)) return reelGo(id, function () { runMatch(id); });\n    if (id === 1 && proWant()) return proPlay(function () { runMatch(1); });")
 fin("window.__seasonLimit = LIMIT", "window.__seasonLimit = 20")
 fin("matchTips(); mirStart(G); fx3Start(G); run(); }", "pxStart(G, id); matchTips(); mirStart(G); fx3Start(G); run(); }")
 fin("  function after(id) {\n    pick = {};", "  function after(id) {\n    pick = {}; pxHomeFix();\n    if (id > 20 && !S.done[id] && !SIM) return pxRetry(id);")

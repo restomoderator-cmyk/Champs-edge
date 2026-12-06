@@ -1,5 +1,5 @@
   // ===== волна 6: пролог. Четыре сцены до первого матча: почему герой оказался в «Северном Ветре» =====
-  var PRO6 = null, PRAF6 = 0,
+  var PRO6 = null, PRAF6 = 0, PROR = null, PROP = null, PROK = 'prolog',
     PROS = [
       ['ПРОСМОТР', ['Просмотр в Академию. Сорок человек на двенадцать мест.', 'Ты отдал всё. Даже то, чего пока не умел.']],
       ['СПИСОК', ['Через неделю на стене вывесили список.', 'Твоей фамилии в нём нет. В листе просмотра напротив неё два слова: «Не дорастёт».']],
@@ -86,28 +86,29 @@
     // рамка кино: название сцены и точки
     B('#0e0c18', 0, 0, 320, 0); c.textAlign = 'center';
     var a0 = Math.max(0, 1 - t / 0.5); if (a0 > 0) { c.fillStyle = 'rgba(14,12,24,' + a0.toFixed(2) + ')'; c.fillRect(0, 0, 320, 280); }
-    if (t < 2.2) { var ta = Math.min(1, t / 0.4, (2.2 - t) / 0.4); c.globalAlpha = Math.max(0, ta); B('rgba(14,12,24,.82)', 0, 124, 320, 34); c.font = '16px "Press Start 2P", monospace'; c.fillStyle = '#fee761'; c.fillText(tr(PROS[si][0]), 160, 133); c.globalAlpha = 1; }
+    if (t < 2.2) { var ta = Math.min(1, t / 0.4, (2.2 - t) / 0.4); c.globalAlpha = Math.max(0, ta); B('rgba(14,12,24,.82)', 0, 124, 320, 34); c.font = '16px "Press Start 2P", monospace'; c.fillStyle = '#fee761'; c.fillText(tr(PROR[si][0]), 160, 133); c.globalAlpha = 1; }
   }
-  function proText() { var p = PRO6, el = document.getElementById('pro6t'); if (!p || !el) return; var tx = tr(PROS[p.i][1][p.b]), n = p.full ? tx.length : Math.min(tx.length, Math.floor((Date.now() - p.bt0) / 32)); if (n >= tx.length) p.full = true; if (n !== p.shown) { p.shown = n; el.textContent = tx.slice(0, n); } }
+  function proText() { var p = PRO6, el = document.getElementById('pro6t'); if (!p || !el) return; var tx = tr(PROR[p.i][1][p.b]), n = p.full ? tx.length : Math.min(tx.length, Math.floor((Date.now() - p.bt0) / 32)); if (n >= tx.length) p.full = true; if (n !== p.shown) { p.shown = n; el.textContent = tx.slice(0, n); } }
   function proFrame() {
     var p = PRO6, cv6 = document.getElementById('pro6'); if (!p || !cv6 || view !== 'prolog') return; var now = Date.now(), c = cv6.getContext('2d');
-    c.setTransform(2, 0, 0, 2, 0, 0); proPaint(c, p.i, p.b, p.still ? 5 : (now - p.t0) / 1000, p.still ? 5 : (now - p.bt0) / 1000); proText();
+    c.setTransform(2, 0, 0, 2, 0, 0); (PROP || proPaint)(c, p.i, p.b, p.still ? 5 : (now - p.t0) / 1000, p.still ? 5 : (now - p.bt0) / 1000); proText();
     if (!p.still) PRAF6 = requestAnimationFrame(proFrame);
   }
-  function proDots() { var p = PRO6, d = '', el = document.getElementById('pro6d'); if (!el) return; for (var k = 0; k < PROS.length; k++) d += '<i' + (k === p.i ? ' class="on"' : k < p.i ? ' class="was"' : '') + '></i>'; el.innerHTML = d; var b = document.getElementById('pro6b'); if (b) b.textContent = p.i === PROS.length - 1 && p.b === 1 ? 'В РАЗДЕВАЛКУ ▶' : 'ДАЛЬШЕ ▶'; }
-  function proPlay(done) {
+  function proDots() { var p = PRO6, d = '', el = document.getElementById('pro6d'); if (!el) return; for (var k = 0; k < PROR.length; k++) d += '<i' + (k === p.i ? ' class="on"' : k < p.i ? ' class="was"' : '') + '></i>'; el.innerHTML = d; var b = document.getElementById('pro6b'); if (b) b.textContent = p.i === PROR.length - 1 && p.b === PROR[p.i][1].length - 1 ? (PROK === 'prolog' ? 'В РАЗДЕВАЛКУ ▶' : 'ИГРАТЬ ▶') : 'ДАЛЬШЕ ▶'; }
+  function proPlay(done, key, reel, paint) {
+    PROR = reel || PROS; PROP = paint || null; PROK = key || 'prolog';
     cancelAnimationFrame(PRAF6); view = 'prolog'; var now = Date.now();
     if (!spr.me) spr.me = mk({ jersey: '#e43b44', jerseyDark: '#9e2835', trim: '#ffffff', beard: null, letter: null }); if (!spr.def) spr.def = mk({ jersey: '#3b55b8', jerseyDark: '#1b2a6b', trim: '#feae34', beard: null, letter: null });
     PRO6 = { i: 0, b: 0, t0: now, bt0: now, full: false, shown: -1, done: done, still: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) }; if (PRO6.still) PRO6.full = true;
-    screen('ПРОЛОГ', '<canvas id="pro6" width="640" height="560" data-act="pro6n" role="img" aria-label="Пролог" style="width:100%;max-width:360px;align-self:center;image-rendering:pixelated;border:3px solid #3a4466;cursor:pointer"></canvas><div class="scndots" id="pro6d" style="position:static;margin:8px auto 0"></div><p class="lead" id="pro6t" style="min-height:4.4em;margin-top:8px"></p>',
+    screen(PROK === 'reel1' ? 'СЕМЬ ЛЕТ' : PROK === 'reel2' ? 'ТРИ ГОДА' : 'ПРОЛОГ', '<canvas id="pro6" width="640" height="560" data-act="pro6n" role="img" aria-label="Пролог" style="width:100%;max-width:360px;align-self:center;image-rendering:pixelated;border:3px solid #3a4466;cursor:pointer"></canvas><div class="scndots" id="pro6d" style="position:static;margin:8px auto 0"></div><p class="lead" id="pro6t" style="min-height:4.4em;margin-top:8px"></p>',
       '<button class="btn" type="button" data-act="pro6n" id="pro6b">ДАЛЬШЕ ▶</button><button class="btn btn--ghost" type="button" data-act="pro6s">ПРОПУСТИТЬ ▶▶</button>');
     proDots(); log(1, 'prolog', {}); proFrame();
   }
-  function proEnd(skipped) { var p = PRO6; if (!p) return; cancelAnimationFrame(PRAF6); PRO6 = null; S.tips = S.tips || {}; S.tips.prolog = 1; save(); if (skipped) log(1, 'prolog_skip', { at: p.i + 1 }); view = ''; p.done(); }
+  function proEnd(skipped) { var p = PRO6; if (!p) return; cancelAnimationFrame(PRAF6); PRO6 = null; S.tips = S.tips || {}; S.tips[PROK] = 1; save(); if (skipped) log(PROK === 'reel1' ? 21 : PROK === 'reel2' ? 41 : 1, 'prolog_skip', { at: p.i + 1 }); view = ''; p.done(); }
   function proNext() {
     var p = PRO6; if (!p) return; var now = Date.now();
     if (!p.full) { p.full = true; proText(); return; }
-    if (p.b < PROS[p.i][1].length - 1) { p.b++; p.bt0 = now; } else if (p.i < PROS.length - 1) { p.i++; p.b = 0; p.t0 = p.bt0 = now; } else return proEnd(false);
+    if (p.b < PROR[p.i][1].length - 1) { p.b++; p.bt0 = now; } else if (p.i < PROR.length - 1) { p.i++; p.b = 0; p.t0 = p.bt0 = now; } else return proEnd(false);
     p.full = p.still; p.shown = -1; proDots(); if (p.still) proFrame();
   }
   // --- для теста: открыть любой матч. Все матчи до выбранного отмечаются пройденными, чтобы работали финты и характер ---

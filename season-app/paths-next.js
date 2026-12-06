@@ -90,6 +90,91 @@
   }
   function pxM(o) { story2(o); var m = MATCHES[MATCHES.length - 1]; if (m.id !== MATCHES.length) throw new Error('номер матча ' + m.id); m.myTeam = m.myTeam || (m.id > 40 ? PX_NEW : pxLow(m.id) ? PX_LOW : PX_TOP); return m; }
   function cooled(r) { return r.cooledAll; }
+  /* ---------- два мультика между путями: «Семь лет» перед матчем 21 и «Три года» перед матчем 41. Идут на движке пролога ---------- */
+  var REEL1 = [
+    ['ЧЕТЫРЕ СЕЗОНА', ['Ещё четыре сезона у Деда. Шкафчик у окна так и остался твоим. Там по-прежнему дует.']],
+    ['БАТЯ', ['На третий год Батя неудачно упал у борта. Врачи сказали прямо: играть он больше не будет.', 'Через месяц он пришёл на тренировку с конусами под мышкой. Сказал: кто-то же должен их носить.']],
+    ['ВОКЗАЛ', ['В двадцать один ты уезжаешь во взрослый хоккей. Дед провожает молча.', 'Уже у вагона говорит: «Звони, когда проиграешь. Когда выиграешь, я и так узнаю».']],
+    ['«МАЯК»', ['Команда попроще. Автобус с характером. Зато рядом Штанга, а на скамейке Батя с конусами.', 'Три сезона вы играете в одном звене. Ты отдаёшь, он бросает. Иногда даже попадает.']],
+    ['ЗВОНОК', ['Звонят сверху, из «Северной Звезды». Зовут одного.', 'Штанга узнаёт первым и обнимает тебя так, что трещит экипировка. «Ты там за двоих играй. Я тут за двоих поору».']],
+    ['ДВЕРЬ', ['Тебе двадцать четыре. Про тебя уже никто не скажет «не дорастёт». Теперь вопрос другой.']]],
+    REEL2 = [
+    ['ПУСТАЯ АФИША', ['Летом тебя сняли с афиш. Ты заметил это не сразу. Через неделю понял, что тебе так спокойнее.']],
+    ['КОНТРАКТ', ['Контракт с «Северной Звездой» у тебя ещё на три года. Можно было попроситься в другой клуб.', 'Ты решил иначе: что подписал, то доиграю.']],
+    ['ВЕДРО', ['Три сезона ты выходишь на лёд первым и уходишь последним. Кубка нет. Обложек тоже.', 'Король однажды говорит: «Ты стал скучный, как Кэп». Ты отвечаешь: «Спасибо».']],
+    ['КЭП', ['Кэп закончил в ту же весну, без кубка. Через месяц ему позвонили «Сталевары»: приходите строить команду.', 'Теперь он спортивный директор. Первым делом он едет в «Маяк» за тренером, который умеет носить конусы с умным лицом.']],
+    ['ШТАНГА', ['Штанге ты пишешь на каждый день рождения.', 'Он отвечает: «Спасибо». Одно слово, без восклицательных знаков.']],
+    ['ЗВОНОК', ['Тебе тридцать. Контракт закончился вчера. Утром звонит незнакомый номер.', '«Это Кэп. Приезжай. Ведро возьми своё».']]];
+  function reelWant(id) { if (SIM || (navigator.webdriver && !window.__scenes)) return false; var t = S.tips || {}; return (id === 21 && !t.reel1 && !S.done[21]) || (id === 41 && !t.reel2 && !S.done[41]); }
+  function reelGo(id, done) { var n = id === 21 ? 1 : 2; proPlay(done, 'reel' + n, n === 1 ? REEL1 : REEL2, function (c, si, bi, t, bt) { reelPaint(n, c, si, bi, t, bt); }); }
+  function reelPaint(n, c, si, bi, t, bt) {
+    var i, INK = '#181425', man = SCENE.man, CS = SCENE.cast, YOU = { shirt: n === 1 && si < 3 ? '#e43b44' : n === 1 && si < 5 ? '#feae34' : '#2ce8f5', hair: '#b86f50' }, blink = t % 3.4 < 0.14, R = n === 1 ? REEL1 : REEL2;
+    function B(cl, x, y, w, h) { c.fillStyle = cl; c.fillRect(Math.round(x), Math.round(y), w, h); }
+    function Al(cl, a, x, y, w, h) { c.globalAlpha = a; B(cl, x, y, w, h); c.globalAlpha = 1; }
+    function fig(x, y, z, o) { c.save(); c.translate(Math.round(x), Math.round(y)); c.scale(z, z); man(c, 0, 0, o); c.restore(); }
+    function who(k, x, y, z, o) { var b = CS[k] || {}, q = { shirt: b.shirt, hair: b.hair, beard: b.beard, stubble: b.stubble }; for (var a in o) q[a] = o[a]; fig(x, y, z, q); }
+    function me(x, y, z, o) { var q = { shirt: YOU.shirt, hair: YOU.hair, blink: blink }; for (var a in o) q[a] = o[a]; fig(x, y, z, q); }
+    function glow(x, y, r, col) { var g = c.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+    function T(tx, x, y, col, sz) { c.font = (sz || 8) + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.fillText(tr(tx), x, y); }
+    function room() { B('#3e2731', 0, 0, 320, 170); for (i = 0; i < 6; i++) { B(INK, 8 + i * 52, 30, 46, 124); B('#b86f50', 10 + i * 52, 32, 42, 120); B('#8a4836', 10 + i * 52, 32, 42, 6); } B('#3a4466', 0, 170, 320, 110); B('#2f3655', 0, 170, 320, 4); }
+    function bench(y) { B(INK, 30, y, 260, 10); B('#b86f50', 32, y + 1, 256, 7); B(INK, 50, y + 10, 6, 26); B(INK, 264, y + 10, 6, 26); }
+    function snow(k) { for (i = 0; i < k; i++) { var fy = (t * (24 + (i % 5) * 9) + i * 37) % 290, fx = (i * 67 + Math.sin(t * 1.3 + i) * 10 + t * 8) % 330; Al('#ffffff', 0.55 + (i % 3) * 0.2, fx, fy, 2, 2); } }
+    function phone(x, y, w, h, on) { B(INK, x, y, w, h); B(on ? '#124e89' : '#262b44', x + 3, y + 6, w - 6, h - 14); B('#5a6988', x + w / 2 - 3, y + h - 6, 6, 3); }
+    function star(x, y, k, col) { B(col, x - k, y - 3 * k, 2 * k, 6 * k); B(col, x - 3 * k, y - k, 6 * k, 2 * k); B(col, x - 2 * k, y - 2 * k, 4 * k, 4 * k); }
+    function bucket(x, y) { B(INK, x, y, 26, 24); B('#8b9bb4', x + 2, y + 2, 22, 20); B('#5a6988', x + 2, y + 2, 22, 4); for (var q = 0; q < 3; q++) B(INK, x + 5 + q * 6, y - 2, 5, 3); }
+    c.imageSmoothingEnabled = false; c.textBaseline = 'top'; c.textAlign = 'center'; B('#0e0c18', 0, 0, 320, 280);
+    if (n === 1 && si === 0) { room();
+      for (i = 0; i < 4; i++) { var ap = Math.max(0, Math.min(1, t * 1.2 - i * 0.7)); if (ap <= 0) continue; c.globalAlpha = ap; B(INK, 10 + i * 63, 54, 58, 46); B('#ead4aa', 12 + i * 63, 56, 54, 42); c.globalAlpha = 1;
+        if (ap > 0.5) { fig(16 + i * 63, 66, 0.8, { shirt: '#3b55b8', hair: '#262b44' }); fig(46 + i * 63, 66, 0.8, { shirt: '#3b55b8', hair: '#feae34' }); me(31 + i * 63, 66 - i * 2, 0.8 + i * 0.07, { emo: 'joy' }); T(String(17 + i), 39 + i * 63, 102, '#fee761'); } }
+      B('#8fb8d8', 268, 40, 44, 60); B(INK, 289, 40, 2, 60); B(INK, 268, 69, 44, 2); for (i = 0; i < 5; i++) Al('#ffffff', 0.5, 250 - ((t * 30 + i * 22) % 60), 60 + i * 9, 8, 1);
+      bench(214); me(236, 150, 2.4, { emo: 'smirk', pose: 'sit' }); }
+    else if (n === 1 && si === 1) { room(); bench(206);
+      B(INK, 118, 186, 84, 22); B('#e43b44', 120, 188, 80, 18); B('#9e2835', 120, 200, 80, 6); T('К', 160, 191, '#ffffff');
+      if (bi >= 1) { var wx = 330 - Math.min(1, bt / 1.6) * 120; who('bat', wx, 122, 2.4, { emo: 'smirk' }); for (i = 0; i < 3; i++) { B(INK, wx - 22, 176 - i * 9, 22, 9); B('#feae34', wx - 20 + i * 2, 177 - i * 9, 18 - i * 4, 7); } }
+      else glow(160, 190, 90, 'rgba(254,231,97,.14)'); }
+    else if (n === 1 && si === 2) { var sk = c.createLinearGradient(0, 0, 0, 200); sk.addColorStop(0, '#181425'); sk.addColorStop(1, '#3a2f55'); c.fillStyle = sk; c.fillRect(0, 0, 320, 210);
+      B(INK, 110, 70, 230, 120); B('#265c42', 112, 72, 226, 116); B('#193c3e', 112, 72, 226, 12); for (i = 0; i < 3; i++) { B(INK, 190 + i * 50, 96, 36, 34); B('#fee761', 192 + i * 50, 98, 32, 30); } B(INK, 126, 92, 44, 96); B('#3a4466', 128, 94, 40, 94); glow(210, 112, 60, 'rgba(254,231,97,.2)');
+      B('#5a6988', 0, 190, 320, 90); B('#8b9bb4', 0, 190, 320, 4); B('#5a6988', 40, 60, 3, 132); B('#fee761', 32, 56, 18, 5); glow(41, 66, 70, 'rgba(254,231,97,.28)');
+      who('ded', 40, 128, 2.4, { emo: 'stern', pose: 'cross', beard: true, blink: (t + 1) % 3 < 0.12 }); me(bi >= 1 ? 134 : 104, 128, 2.4, { emo: bi >= 1 ? 'smirk' : 'sad' }); B(INK, bi >= 1 ? 118 : 88, 186, 26, 18); B('#9e2835', bi >= 1 ? 120 : 90, 188, 22, 14); snow(40); }
+    else if (n === 1 && si === 3) { var sk3 = c.createLinearGradient(0, 0, 0, 180); sk3.addColorStop(0, '#124e89'); sk3.addColorStop(1, '#feae34'); c.fillStyle = sk3; c.fillRect(0, 0, 320, 190);
+      for (i = 0; i < 5; i++) { var tx = 340 - ((t * 40 + i * 90) % 440); B('#193c3e', tx, 120, 10, 70); B('#265c42', tx - 12, 96, 34, 40); } B('#3a4466', 0, 190, 320, 90); for (i = 0; i < 6; i++) B('#fee761', 320 - ((t * 160 + i * 70) % 400), 232, 30, 4);
+      var bb = Math.round(Math.sin(t * 9) * 1.5); B(INK, 50, 104 + bb, 220, 96); B('#feae34', 52, 106 + bb, 216, 92); B('#f77622', 52, 162 + bb, 216, 36); for (i = 0; i < 4; i++) { B(INK, 64 + i * 50, 116 + bb, 40, 38); B('#8fb8d8', 66 + i * 50, 118 + bb, 36, 34); }
+      c.save(); c.beginPath(); c.rect(52, 106 + bb, 216, 46); c.clip(); me(72, 120 + bb, 1.6, { emo: 'joy' }); who('sht', 122, 120 + bb, 1.6, { emo: 'joy', emote: t % 2 < 1 ? 'laugh' : null }); if (bi >= 1) who('bat', 222, 120 + bb, 1.6, { emo: 'smirk' }); c.restore();
+      T('МАЯК', 160, 172 + bb, '#181425'); B(INK, 80, 192 + bb, 30, 30); B('#5a6988', 86, 198 + bb, 18, 18); B(INK, 210, 192 + bb, 30, 30); B('#5a6988', 216, 198 + bb, 18, 18); for (i = 0; i < 4; i++) Al('#c0cbdc', 0.5 - i * 0.1, 30 - i * 12 - (t * 30) % 12, 190 - i * 6, 10, 8); }
+    else if (n === 1 && si === 4) { room(); bench(214);
+      if (bi < 1) { var rg = (t * 1.4) % 1; phone(136, 150, 48, 70, true); star(160, 180, 3, '#fee761'); c.strokeStyle = 'rgba(254,231,97,' + (1 - rg).toFixed(2) + ')'; c.lineWidth = 2; c.strokeRect(126 - rg * 20, 140 - rg * 20, 68 + rg * 40, 90 + rg * 40); T('СЕВЕРНАЯ ЗВЕЗДА', 160, 118, '#fee761'); }
+      else { var hj = Math.abs(Math.sin(bt * 5)) * 4; me(136, 138, 2.4, { emo: 'wow' }); who('sht', 166, 138 - hj, 2.4, { emo: 'joy', arm: 'up', emote: 'laugh' }); } }
+    else if (n === 1 && si === 5) { B('#181425', 0, 0, 320, 210); for (i = 0; i < 20; i++) B('#ffffff', (i * 53) % 320, (i * 29) % 50, 1, 1);
+      B(INK, 30, 40, 260, 170); B('#262b44', 32, 42, 256, 168); B(INK, 60, 50, 200, 26); T('СЕВЕРНАЯ ЗВЕЗДА', 160, 59, '#fee761'); star(160, 100, 2, '#fee761'); glow(160, 100, 80, 'rgba(254,231,97,.16)');
+      B(INK, 104, 118, 112, 92); B('#8fb8d8', 106, 120, 108, 90); B(INK, 159, 120, 2, 90); Al('#ffffff', 0.25, 112, 124, 14, 82);
+      c.globalAlpha = 0.35; me(172, 140, 2.2, { emo: 'norm' }); c.globalAlpha = 1; B('#5a6988', 0, 210, 320, 70); B('#8b9bb4', 0, 210, 320, 3);
+      var px = -30 + Math.min(1, t / 3) * 150; me(px, 150, 2.6, { emo: 'stern' }); B(INK, px - 18, 214, 28, 20); B('#9e2835', px - 16, 216, 24, 16); }
+    else if (n === 2 && si === 0) { B('#262b44', 0, 0, 320, 200); for (i = 0; i < 8; i++) B('#1c1a2e', i * 44, 0, 2, 200); B('#5a6988', 0, 200, 320, 80); B('#8b9bb4', 0, 200, 320, 3);
+      var dr = Math.min(1, t / 3.5), py = 44 + dr * 70, rot = dr * 0.5; B('#3a4466', 108, 40, 104, 134); c.save(); c.translate(160, py + 60); c.rotate(rot); B(INK, -50, -64, 100, 128); B('#fee761', -48, -62, 96, 124); B('#e43b44', -48, 20, 96, 42); c.textAlign = 'center'; T('МЕТЕОР', 0, 34, '#ffffff'); fig(-12, -50, 2.2, { shirt: '#2ce8f5', hair: '#b86f50', emo: 'joy', arm: 'up' }); c.restore();
+      B(INK, 236, 96, 4, 106); B(INK, 262, 96, 4, 106); for (i = 0; i < 5; i++) B(INK, 236, 110 + i * 20, 30, 3); fig(238, 62, 2, { shirt: '#5a6988', hair: '#262b44', emo: 'norm', arm: 'up' }); }
+    else if (n === 2 && si === 1) { B('#3e2731', 0, 0, 320, 150); B('#8fb8d8', 220, 24, 70, 70); B(INK, 254, 24, 2, 70); B('#3a4466', 0, 150, 320, 130);
+      B(INK, 40, 168, 240, 14); B('#b86f50', 42, 170, 236, 10); B(INK, 60, 182, 8, 60); B(INK, 252, 182, 8, 60);
+      B(INK, 128, 128, 74, 44); B('#f4f4f4', 130, 130, 70, 40); for (i = 0; i < 5; i++) B('#8b9bb4', 136, 136 + i * 6, 50 - (i % 2) * 12, 1); if (bi >= 1) { var sg = Math.min(1, bt / 0.8); B('#3b55b8', 160, 162, Math.round(30 * sg), 2); B(INK, 162 + 30 * sg, 150, 3, 14); }
+      T('3 ГОДА', 165, 116, '#fee761'); me(72, 108, 2.4, { emo: bi >= 1 ? 'stern' : 'sad', pose: 'sit' }); star(256, 60, 2, '#fee761'); }
+    else if (n === 2 && si === 2) { B('#262b44', 0, 0, 320, 90); for (i = 0; i < 5; i++) B('#1c1a2e', 0, 14 + i * 16, 320, 2); B('#c0cbdc', 0, 88, 320, 8); B('#dfe9f5', 0, 96, 320, 184); B('#e43b44', 0, 150, 320, 2); c.strokeStyle = '#3b55b8'; c.lineWidth = 2; c.beginPath(); c.arc(160, 190, 44, 0, 6.3); c.stroke();
+      var left = Math.max(0, 9 - Math.floor(t * 1.4)); for (i = 0; i < left; i++) { B(INK, 40 + (i * 73) % 250, 130 + (i * 41) % 120, 8, 4); }
+      var hx = 120 + Math.sin(t * 0.8) * 60; me(hx, 150, 2.4, { emo: 'norm' }); bucket(hx + 44, 214);
+      if (bi >= 1) { who('kor', 262, 30, 2, { emo: 'smirk' }); B('#c0cbdc', 250, 84, 60, 12); } }
+    else if (n === 2 && si === 3) { room(); bench(214); B(INK, 132, 36, 56, 116); B('#262b44', 134, 38, 52, 112); B(INK, 158, 44, 4, 8);
+      B(INK, 140, 52, 40, 44); B('#3a4466', 142, 54, 36, 40); T('К', 160, 66, '#ffffff'); bucket(196, 190);
+      if (bi >= 1) { B(INK, 58, 96, 204, 34); B('#f77622', 60, 98, 200, 30); T('СТАЛЕВАРЫ', 160, 109, '#181425'); who('kep', 60, 138, 2.4, { emo: 'norm' }); who('bat', 232, 138, 2.4, { emo: 'smirk' }); } }
+    else if (n === 2 && si === 4) { B('#181425', 0, 0, 320, 280); phone(84, 14, 152, 252, true); c.textAlign = 'left';
+      B('#3a4466', 150, 44, 74, 22); T('!!!!!!!!', 154, 51, '#fee761'); T('3 ГОДА НАЗАД', 108, 74, '#5a6988');
+      B('#265c42', 98, 100, 110, 22); T('С ДНЁМ РОЖДЕНИЯ!', 100, 107, '#ffffff', 6);
+      if (bi >= 1) { B('#3a4466', 150, 132, 74, 22); T('Спасибо', 156, 139, '#c0cbdc'); B('#265c42', 98, 168, 110, 22); T('С ДНЁМ РОЖДЕНИЯ!', 100, 175, '#ffffff', 6); if (bt > 1) { B('#3a4466', 150, 200, 74, 22); T('Спасибо', 156, 207, '#c0cbdc'); } }
+      c.textAlign = 'center'; }
+    else { B('#3e2731', 0, 0, 320, 150); B('#feae34', 220, 24, 70, 70); B(INK, 254, 24, 2, 70); glow(255, 60, 110, 'rgba(254,174,52,.25)'); B('#3a4466', 0, 150, 320, 130);
+      B(INK, 40, 168, 240, 14); B('#b86f50', 42, 170, 236, 10); B(INK, 60, 182, 8, 60); B(INK, 252, 182, 8, 60);
+      var sh = bi < 1 ? Math.round(Math.sin(t * 40) * 1.5) : 0, rr = (t * 1.4) % 1; phone(140 + sh, 108, 40, 60, true); if (bi < 1) { c.strokeStyle = 'rgba(44,232,245,' + (1 - rr).toFixed(2) + ')'; c.lineWidth = 2; c.strokeRect(132 - rr * 16, 100 - rr * 16, 56 + rr * 32, 76 + rr * 32); T('НОМЕР НЕ ЗАПИСАН', 160, 84, '#2ce8f5'); }
+      me(64, 108, 2.4, { emo: bi >= 1 ? 'smirk' : 'wow', pose: 'sit' }); if (bi >= 1) bucket(210, 144); }
+    var a0 = Math.max(0, 1 - t / 0.5); if (a0 > 0) { c.fillStyle = 'rgba(14,12,24,' + a0.toFixed(2) + ')'; c.fillRect(0, 0, 320, 280); }
+    if (t < 2.2) { var ta = Math.min(1, t / 0.4, (2.2 - t) / 0.4); c.globalAlpha = Math.max(0, ta); B('rgba(14,12,24,.82)', 0, 124, 320, 34); c.textAlign = 'center'; T(R[si][0], 160, 133, '#fee761', 16); c.globalAlpha = 1; }
+  }
   /* ====== ПУТЬ 2 «ГЕРОЙ»: 21-40 ====== */
   pxM({ id: 21, st: 1, name: 'ДЕБЮТ', team: 'Сталевары', rival: 'Ветеран', g: VET, segG: [VET, VET, VET3],
     about: 'Первый матч в лучшей команде лиги. В воротах Ветеран: холодный и быстрый, но к третьему периоду устаёт. Терпение в начале, броски в конце.',
