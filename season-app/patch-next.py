@@ -325,6 +325,9 @@ fin("      default: x = r.e;", "      case 'any_match': x = 'вход для т�
 # версия 83: давление соперника стоит, пока герой празднует гол; кнопка «Обратно» в выходе 2 в 0 держится дольше
 fin("if (!teaching && !g.so && !g.soPend && live) { var inPlay", "if (!teaching && !g.so && !g.soPend && live && !g.cele) { var inPlay")
 fin("pl.pass = { ph: 'hold', t: 0.75, t0: 0.75 };", "pl.pass = { ph: 'hold', t: 1.3, t0: 1.3 };")
+# v84: запрет выделения текста и системного меню телефона по долгому нажатию (видно на записях тестировщиков)
+fin("</style>", "html, body, body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }\ninput, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }\n</style>")
+rep("<script>", "<script>(function () { function ed(t) { return !!(t && t.closest && t.closest('input, textarea')); } ['selectstart', 'contextmenu', 'dragstart'].forEach(function (n) { document.addEventListener(n, function (e) { if (!ed(e.target)) e.preventDefault(); }); }); })();\n")
 # ---------- Пути 2 и 3 (paths-next.js, scenes23-next.js): матчи 21-60, первая сборка ----------
 # NO_P23=1: сборка для выкладки без путей 2 и 3 (всё ниже пропускается)
 if _os.environ.get('NO_P23'):
