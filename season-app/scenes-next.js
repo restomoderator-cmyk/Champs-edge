@@ -393,7 +393,7 @@
       if (fx) { var z1 = ZM.z * (1 + Math.min(0.07, fx.t * 0.0035)); ZM = { z: z1, ox: ZM.ox + (320 / ZM.z - 320 / z1) / 2, oy: ZM.oy + (480 / ZM.z - 480 / z1) * (isSt ? 0.62 : 0.3) }; alive(st, who, fx); }
       var sw = fx ? Math.sin(fx.t * 0.9) * 3 : 0, la = fx ? 0.2 + 0.015 * Math.sin(fx.t * 9) : 0.2; var bhx = (st[who].x + 18 - ZM.ox) * ZM.z, bhy = (st[who].y - 4 - ZM.oy) * ZM.z;
       c.imageSmoothingEnabled = false; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0e0c18'; c.fillRect(0, 0, 640, 960); zbase(c);
-      if (isSt) { street2(c); if (fx) streetFx(c, {}, fx.t); Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); if (fx) { streetFx(c, st, fx.t, true); snow(c, fx.t); } else bubble(c, text(key, i), CAST[who].name, bhx, bhy, sc.lines[i][3], 44); ZM = { z: 1, ox: 0, oy: 0 }; c.setTransform(2, 0, 0, 2, 0, 0); return n; }
+      if (isSt) { street2(c); if (fx) streetFx(c, {}, fx.t); Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); if (fx) { streetFx(c, st, fx.t, true); snow(c, fx.t); } bubble(c, text(key, i), CAST[who].name, bhx, bhy, sc.lines[i][3], 44); ZM = { z: 1, ox: 0, oy: 0 }; c.setTransform(2, 0, 0, 2, 0, 0); return n; }
       // стена
       var wg = c.createLinearGradient(0, 0, 0, 186); wg.addColorStop(0, '#1d1b33'); wg.addColorStop(1, '#3b3352'); c.fillStyle = wg; c.fillRect(0, 0, 320, 186);
       for (t = 0; t < 320; t += 20) A(c, '#000000', 0.1, t, 0, 1, 186); R(c, '#2ce8f5', 0, 60, 320, 2); R(c, '#0e0c18', 0, 62, 320, 2);
@@ -434,7 +434,7 @@
       c.fillStyle = 'rgba(223,233,245,.10)'; c.beginPath(); c.moveTo(58, 356); c.lineTo(262, 356); c.lineTo(300, 300); c.lineTo(20, 300); c.closePath(); c.fill();
       R(c, INK, 96, 336, 128, 18); R(c, '#63c74d', 98, 338, 124, 14); R(c, sh('#63c74d', -0.3), 98, 350, 124, 2);
       if (key) { c.fillStyle = 'rgba(14,12,24,.34)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); }
-      if (!fx) bubble(c, text(key || 'home', i), CAST[who].name, bhx, bhy, sc.lines[i][3], key ? 44 : 36);
+      bubble(c, text(key || 'home', i), CAST[who].name, bhx, bhy, sc.lines[i][3], key ? 44 : 36);
       var zk = 2 * ZM.z; c.setTransform(1, 0, 0, 1, 0, 0); c.textBaseline = 'top'; c.textAlign = 'center'; c.fillStyle = INK; c.font = Math.round(8 * zk) + 'px "Press Start 2P", monospace'; c.fillText(String(S.num || ''), (101 - ZM.ox) * zk, (134 - ZM.oy) * zk); c.font = Math.round(7 * zk) + 'px "Press Start 2P", monospace'; c.fillStyle = '#0e0c18'; c.fillText('ВЫХОД НА ЛЁД', (160 - ZM.ox) * zk, (341.5 - ZM.oy) * zk); c.textAlign = 'left'; c.setTransform(2, 0, 0, 2, 0, 0); ZM = { z: 1, ox: 0, oy: 0 };
       return n;
     }
@@ -456,7 +456,7 @@
       screen(sc.title, '<div class="cine" id="cine"><div class="cinetop">' + sc.title + '</div><div class="cinepic"><canvas id="scn" width="640" height="960" data-act="scn" role="img"></canvas></div>' +
         '<div class="cinebot" data-act="scn"><b id="cinewho"></b><p class="cinetxt"><span id="cinea"></span><span id="cinez"></span></p>' +
         '<div class="cinenav"><button class="cinebtn" type="button" data-act="scnback" id="scnback">◀</button><div class="cinedots" id="scndots"></div><button class="cinebtn" type="button" data-act="scnskip">ПРОПУСТИТЬ ▶▶</button></div></div></div>', ''); }
-    SC.still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); SC.t0 = Date.now(); SC.full = SC.still; SC.shown = -1;
+    SC.still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); SC.t0 = Date.now(); SC.full = true; SC.shown = -1;
     document.getElementById('cinewho').textContent = SCENE.cast[who].name; document.getElementById('cinewho').className = 'cw-' + who;
     document.getElementById('scn').setAttribute('aria-label', SCENE.cast[who].name + ': ' + SCENE.text(SC.key, SC.i));
     var d = ''; for (var k = 0; k < n; k++) d += '<i' + (k === SC.i ? ' class="on"' : k < SC.i ? ' class="was"' : '') + '></i>'; document.getElementById('scndots').innerHTML = d;

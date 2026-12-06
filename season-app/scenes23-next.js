@@ -14,8 +14,8 @@
       hub0(c, i, key, fx); var d = key && SCENE.data[key]; if (!d || !d.lines) return; var n = d.lines.length, l = d.lines[((i % n) + n) % n], e = l && l[4]; if (!e) return;
       var id5 = key + ':' + i, live = !!(fx && fx.t); if (hub5.k !== id5) { hub5.k = id5; hub5.t0 = Date.now(); } var t = live ? (Date.now() - hub5.t0) / 1000 : 0, pv = i > 0 && d.lines[i - 1][4] ? d.lines[i - 1][4].heat : 0, h = pv + (e.heat - pv) * (live ? Math.min(1, t / 0.9) : 1);
       c.save(); c.setTransform(2, 0, 0, 2, 0, 0); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.font = '8px "Press Start 2P", monospace';
-      c.fillStyle = 'rgba(14,12,24,.82)'; c.fillRect(70, 50, 180, 32); c.fillStyle = h > 0.7 ? '#e43b44' : h > 0.4 ? '#feae34' : '#2ce8f5'; c.fillText(h > 0.7 ? 'ГОЛОВА ГОРИТ' : 'ГОЛОВА ГРЕЕТСЯ', 160, 64);
-      c.fillStyle = '#262b44'; c.fillRect(80, 69, 160, 8); c.fillStyle = h > 0.7 ? '#e43b44' : h > 0.4 ? '#feae34' : '#2ce8f5'; c.fillRect(80, 69, Math.round(160 * h), 8);
+      c.fillStyle = 'rgba(14,12,24,.82)'; c.fillRect(70, 268, 180, 32); c.fillStyle = h > 0.7 ? '#e43b44' : h > 0.4 ? '#feae34' : '#2ce8f5'; c.fillText(h > 0.7 ? 'ГОЛОВА ГОРИТ' : 'ГОЛОВА ГРЕЕТСЯ', 160, 282);
+      c.fillStyle = '#262b44'; c.fillRect(80, 287, 160, 8); c.fillStyle = h > 0.7 ? '#e43b44' : h > 0.4 ? '#feae34' : '#2ce8f5'; c.fillRect(80, 287, Math.round(160 * h), 8);
       if (e.list) { var a = live ? (t < 0.25 ? t / 0.25 : t < 1.3 ? 1 : Math.max(0, 1 - (t - 1.3) / 0.5)) : 0.6;
         if (a > 0) { c.globalAlpha = a; c.fillStyle = '#ead4aa'; c.fillRect(96, 104, 128, 150); c.fillStyle = '#181425'; c.fillText('ПРИНЯТЫ', 160, 120); c.fillStyle = '#8b9bb4'; for (var k = 0; k < 9; k++) c.fillRect(108, 130 + k * 12, 70 + (k * 37) % 34, 3);
           c.fillStyle = '#e43b44'; c.fillText('ТЕБЯ НЕТ', 160, 246); c.globalAlpha = 1; } }
