@@ -94,17 +94,17 @@
     c.setTransform(2, 0, 0, 2, 0, 0); (PROP || proPaint)(c, p.i, p.b, p.still ? 5 : (now - p.t0) / 1000, p.still ? 5 : (now - p.bt0) / 1000); proText();
     if (!p.still) PRAF6 = requestAnimationFrame(proFrame);
   }
-  function proDots() { var p = PRO6, d = '', el = document.getElementById('pro6d'); if (!el) return; for (var k = 0; k < PROR.length; k++) d += '<i' + (k === p.i ? ' class="on"' : k < p.i ? ' class="was"' : '') + '></i>'; el.innerHTML = d; var b = document.getElementById('pro6b'); if (b) b.textContent = p.i === PROR.length - 1 && p.b === PROR[p.i][1].length - 1 ? (PROK === 'prolog' ? 'В РАЗДЕВАЛКУ ▶' : 'ИГРАТЬ ▶') : 'ДАЛЬШЕ ▶'; }
+  function proDots() { var p = PRO6, d = '', el = document.getElementById('pro6d'); if (!el) return; for (var k = 0; k < PROR.length; k++) d += '<i' + (k === p.i ? ' class="on"' : k < p.i ? ' class="was"' : '') + '></i>'; el.innerHTML = d; var b = document.getElementById('pro6b'); if (b) b.textContent = p.i === PROR.length - 1 && p.b === PROR[p.i][1].length - 1 ? (PROK === 'prolog' ? 'В РАЗДЕВАЛКУ ▶' : PROK === 'reel3' ? 'ДАЛЬШЕ ▶' : 'ИГРАТЬ ▶') : 'ДАЛЬШЕ ▶'; }
   function proPlay(done, key, reel, paint) {
     PROR = reel || PROS; PROP = paint || null; PROK = key || 'prolog';
     cancelAnimationFrame(PRAF6); view = 'prolog'; var now = Date.now();
     if (!spr.me) spr.me = mk({ jersey: '#e43b44', jerseyDark: '#9e2835', trim: '#ffffff', beard: null, letter: null }); if (!spr.def) spr.def = mk({ jersey: '#3b55b8', jerseyDark: '#1b2a6b', trim: '#feae34', beard: null, letter: null });
     PRO6 = { i: 0, b: 0, t0: now, bt0: now, full: false, shown: -1, done: done, still: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) }; if (PRO6.still) PRO6.full = true;
-    screen(PROK === 'reel1' ? 'СЕМЬ ЛЕТ' : PROK === 'reel2' ? 'ТРИ ГОДА' : 'ПРОЛОГ', '<canvas id="pro6" width="640" height="560" data-act="pro6n" role="img" aria-label="Пролог" style="width:100%;max-width:360px;align-self:center;image-rendering:pixelated;border:3px solid #3a4466;cursor:pointer"></canvas><div class="scndots" id="pro6d" style="position:static;margin:8px auto 0"></div><p class="lead" id="pro6t" style="min-height:4.4em;margin-top:8px"></p>',
+    screen(PROK === 'reel1' ? 'СЕМЬ ЛЕТ' : PROK === 'reel2' ? 'ТРИ ГОДА' : PROK === 'reel3' ? 'ПОСЛЕДНЯЯ АТАКА' : 'ПРОЛОГ', '<canvas id="pro6" width="640" height="560" data-act="pro6n" role="img" aria-label="Пролог" style="width:100%;max-width:360px;align-self:center;image-rendering:pixelated;border:3px solid #3a4466;cursor:pointer"></canvas><div class="scndots" id="pro6d" style="position:static;margin:8px auto 0"></div><p class="lead" id="pro6t" style="min-height:4.4em;margin-top:8px"></p>',
       '<button class="btn" type="button" data-act="pro6n" id="pro6b">ДАЛЬШЕ ▶</button><button class="btn btn--ghost" type="button" data-act="pro6s">ПРОПУСТИТЬ ▶▶</button>');
     proDots(); log(1, 'prolog', {}); proFrame();
   }
-  function proEnd(skipped) { var p = PRO6; if (!p) return; cancelAnimationFrame(PRAF6); PRO6 = null; S.tips = S.tips || {}; S.tips[PROK] = 1; save(); if (skipped) log(PROK === 'reel1' ? 21 : PROK === 'reel2' ? 41 : 1, 'prolog_skip', { at: p.i + 1 }); view = ''; p.done(); }
+  function proEnd(skipped) { var p = PRO6; if (!p) return; cancelAnimationFrame(PRAF6); PRO6 = null; S.tips = S.tips || {}; S.tips[PROK] = 1; save(); if (skipped) log(PROK === 'reel1' ? 21 : PROK === 'reel2' ? 41 : PROK === 'reel3' ? 60 : 1, 'prolog_skip', { at: p.i + 1 }); view = ''; p.done(); }
   function proNext() {
     var p = PRO6; if (!p) return; var now = Date.now();
     if (!p.full) { p.full = true; proText(); return; }
