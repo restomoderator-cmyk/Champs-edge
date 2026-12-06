@@ -77,17 +77,17 @@
       [40, 280].forEach(function (lx) { R(c, '#5a6988', lx, 60, 3, 100); R(c, '#fee761', lx - 6, 56, 15, 5); var lg = c.createRadialGradient(lx, 62, 2, lx, 120, 90); lg.addColorStop(0, 'rgba(254,231,97,0.35)'); lg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = lg; c.fillRect(0, 40, 320, 180); });
     }
     // Пузырь: крупный текст, табличка с именем говорящего, хвост тянется к его голове
-    function bubble(c, text, name, hx, hy, kind, fs) {
+    function bubble(c, text, name, hx, hy, kind, fs, low) {
       fs = fs || 36; var FNT = '600 ' + fs + 'px Handjet, "Arial Narrow", sans-serif', lh = fs / 2;
       c.setTransform(1, 0, 0, 1, 0, 0); c.font = FNT; c.textBaseline = 'top';
       var ls = [], line = ''; text.split(' ').forEach(function (w) { var t = line ? line + ' ' + w : w; if (c.measureText(t).width > 572 && line) { ls.push(line); line = w; } else line = t; }); if (line) ls.push(line);
-      c.setTransform(2, 0, 0, 2, 0, 0); var bh = ls.length * lh + 8, by = 15, col = kind === 'hard' ? '#fee761' : kind === 'low' ? '#c0cbdc' : '#ffffff', tx = Math.max(24, Math.min(296, hx));
+      c.setTransform(2, 0, 0, 2, 0, 0); var bh = ls.length * lh + 8, by = low ? Math.max(15, Math.round(hy - bh - 20)) : 15, col = kind === 'hard' ? '#fee761' : kind === 'low' ? '#c0cbdc' : '#ffffff', tx = Math.max(24, Math.min(296, hx));
       c.fillStyle = '#0e0c18'; c.beginPath(); c.moveTo(tx - 8, by + bh); c.lineTo(tx + 10, by + bh); c.lineTo(hx + 2, hy + 2); c.closePath(); c.fill();
       R(c, '#0e0c18', 10, by + 2, 304, bh); R(c, col, 8, by, 304, bh);
       c.fillStyle = col; c.beginPath(); c.moveTo(tx - 6, by + bh - 1); c.lineTo(tx + 6, by + bh - 1); c.lineTo(hx, hy); c.closePath(); c.fill();
       c.setTransform(1, 0, 0, 1, 0, 0); c.font = '16px "Press Start 2P", monospace'; var nw = c.measureText(name).width + 20; c.setTransform(2, 0, 0, 2, 0, 0);
-      R(c, '#0e0c18', 8, 2, nw / 2 + 2, 14); R(c, '#2ce8f5', 8, 2, nw / 2, 13);
-      c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = INK; c.fillText(name, 26, 10); c.font = FNT; ls.forEach(function (l, n) { c.fillText(l, 30, (by + 3) * 2 + n * fs); }); c.setTransform(2, 0, 0, 2, 0, 0);
+      R(c, '#0e0c18', 8, by - 13, nw / 2 + 2, 14); R(c, '#2ce8f5', 8, by - 13, nw / 2, 13);
+      c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = INK; c.fillText(name, 26, (by - 13) * 2 + 6); c.font = FNT; ls.forEach(function (l, n) { c.fillText(l, 30, (by + 3) * 2 + n * fs); }); c.setTransform(2, 0, 0, 2, 0, 0);
     }
     // Реплика: [кто, текст, 'кто=эмоция:значок:поза кто=...', вид пузыря]. Состояние копится от реплики к реплике.
     var DATA = {
@@ -375,7 +375,7 @@
     // вечерняя улица в высоком кадре
     function street2(c) { var g = c.createLinearGradient(0, 0, 0, 480); g.addColorStop(0, '#0e0c18'); g.addColorStop(0.5, '#181425'); g.addColorStop(1, '#262b44'); c.fillStyle = g; c.fillRect(0, 0, 320, 480); for (var i = 0; i < 40; i++) R(c, '#ffffff', (i * 53) % 320, (i * 37) % 170, 1, 1); R(c, '#fee761', 214, 92, 16, 16); R(c, '#181425', 220, 90, 14, 14);
       c.save(); c.translate(0, 150); street(c); c.restore(); R(c, '#3a4466', 0, 370, 320, 110); for (var d = 0; d < 320; d += 40) R(c, '#fee761', d + 6, 420, 20, 2); R(c, '#262b44', 0, 370, 320, 3); }
-    function scenePos(o, street) { if (o.x == null) return; if (street) { o.x = 20 + o.x * 0.9; o.y = 252; return; } var sit = o.pose === 'sit' || o.pose === 'slump'; o.x = 84 + o.x * 0.72; o.y = sit ? (o.pose === 'slump' ? 134 : 130) : 128; }
+    function scenePos(o, street) { if (o.x == null) return; if (street) { o.x = 20 + o.x * 0.9; o.y = 264; return; } var sit = o.pose === 'sit' || o.pose === 'slump'; o.x = 84 + o.x * 0.72; o.y = sit ? (o.pose === 'slump' ? 134 : 130) : 128; }
     // живой кадр сюжетной сцены: дыхание, моргание, речь
     function alive(st, who, fx) { var n = 0, k; for (k in st) { var o = st[k]; n++; if (o.x == null) continue; if (Math.sin(fx.t * 1.5 + n * 1.9) > 0.55) o.y -= 0.5; o.blink = ((fx.t + n * 1.37) % 3.6) < 0.15; o.talk = k === who && fx.typing && Math.floor(fx.t * 7) % 2 === 0; } }
     function snow(c, t) { for (var i = 0; i < 54; i++) { var near = i % 4 === 0, x = (i * 67 + Math.sin(t * 0.7 + i) * 7 + t * 5) % 320, y = (i * 41 + t * (13 + (i % 5) * 5)) % 480; A(c, '#ffffff', near ? 0.9 : 0.55, x, y, near ? 2 : 1, near ? 2 : 1); } }
@@ -393,7 +393,7 @@
       if (fx) { var z1 = ZM.z * (1 + Math.min(0.07, fx.t * 0.0035)); ZM = { z: z1, ox: ZM.ox + (320 / ZM.z - 320 / z1) / 2, oy: ZM.oy + (480 / ZM.z - 480 / z1) * (isSt ? 0.62 : 0.3) }; alive(st, who, fx); }
       var sw = fx ? Math.sin(fx.t * 0.9) * 3 : 0, la = fx ? 0.2 + 0.015 * Math.sin(fx.t * 9) : 0.2; var bhx = (st[who].x + 18 - ZM.ox) * ZM.z, bhy = (st[who].y - 4 - ZM.oy) * ZM.z;
       c.imageSmoothingEnabled = false; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0e0c18'; c.fillRect(0, 0, 640, 960); zbase(c);
-      if (isSt) { street2(c); if (fx) streetFx(c, {}, fx.t); Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); if (fx) { streetFx(c, st, fx.t, true); snow(c, fx.t); } bubble(c, text(key, i), CAST[who].name, bhx, bhy, sc.lines[i][3], 44); ZM = { z: 1, ox: 0, oy: 0 }; c.setTransform(2, 0, 0, 2, 0, 0); return n; }
+      if (isSt) { street2(c); if (fx) streetFx(c, {}, fx.t); Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); if (fx) { streetFx(c, st, fx.t, true); snow(c, fx.t); } bubble(c, text(key, i), CAST[who].name, bhx, bhy, sc.lines[i][3], 44, true); ZM = { z: 1, ox: 0, oy: 0 }; c.setTransform(2, 0, 0, 2, 0, 0); return n; }
       // стена
       var wg = c.createLinearGradient(0, 0, 0, 186); wg.addColorStop(0, '#1d1b33'); wg.addColorStop(1, '#3b3352'); c.fillStyle = wg; c.fillRect(0, 0, 320, 186);
       for (t = 0; t < 320; t += 20) A(c, '#000000', 0.1, t, 0, 1, 186); R(c, '#2ce8f5', 0, 60, 320, 2); R(c, '#0e0c18', 0, 62, 320, 2);
