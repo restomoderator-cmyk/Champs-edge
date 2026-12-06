@@ -214,7 +214,7 @@
         ['«ОБЫЧНЫЙ. В ШТАНГУ ПОПАДАЕТ»', [['Голова', 1]], [], function () { P2().vouch = -1; mirDim(); preSet(39, { heat: 0.25 }); return ['Шеф засмеялся: «Тогда едете вы»', 'Штанга стоял в дверях']; }],
         ['МОЛЧУ. ПОЖИМАЮ ПЛЕЧАМИ', [['Голова', 1]], [], function () { P2().vouch = 0; mirDim(); preSet(39, { heat: 0.2 }); return ['Шеф решил сам: едете вы', 'Штанга стоял в дверях']; }],
         ['«ВАМ ВИДНЕЕ»', [['Голова', 1]], [], function () { P2().vouch = 1; preSet(39, { heat: 0.15 }); return ['Шеф: «Мне виднее. Едете вы»', 'За друга ты так и не сказал']; }]],
-        function () { if (scnWant('39s')) return playScene('39s', done); done(); }, 'МАТЧ 39 · ОДНО МЕСТО'); return;
+        done, 'МАТЧ 39 · ОДНО МЕСТО'); return;
 } });
 
   pxM({ id: 40, st: 1, name: 'СЕДЬМОЙ МАТЧ', team: 'Ледокол', rival: 'Легенда', g: LEGEND, noise: [1, 0, 1], mateHead: true, pathEnd: 2, stepBack: true, lastOnly: true, startScore: [1, 5], startHeat: 0.5, chase: [34, 38, 42], tune: { topR: 17, rateK: 0.56, paceK: 1.22, segT: 20 },
