@@ -1,0 +1,6 @@
+// Расчёт сложности путей 2 и 3 при разном давлении соперника: node simdiff23.js "$(pwd)". Игру не меняет: множитель ставится только на время расчёта.
+const {chromium}=require('playwright');const D=process.argv[2];(async()=>{const b=await chromium.launch();
+const jobs=[];for(const k of [1,0.75,0.6,0.45])for(const bot of ['novice','spammer','skater','solid'])jobs.push(['weak',bot,k,[39,58,60]]);
+for(const k of [1,1.3,1.55,1.8,2.1])for(const bot of ['ace','human','solid'])jobs.push(['strong',bot,k,[21,30,44,57,60]]);
+const out=[];await Promise.all([0,1,2,3].map(async()=>{const p=await (await b.newContext()).newPage();await p.goto('file://'+D+'/test-next.html');while(jobs.length){const [g,bot,k,ids]=jobs.shift();const r=[];for(const id of ids){const a=await p.evaluate(([b,i,k])=>{window.__T.soft[i]=k;const a=window.__mvp.sim(b,i,60,{});delete window.__T.soft[i];return a;},[bot,id,k]);r.push(Math.round(100*a.win/Math.max(1,a.n)));}out.push([g,bot,k,ids,r]);}}));
+out.sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1])||a[2]-b[2]);for(const o of out)console.log(o[0].padEnd(7),o[1].padEnd(9),('x'+o[2]).padEnd(6),o[3].map((id,i)=>id+':'+o[4][i]+'%').join('  '));await b.close();})();
