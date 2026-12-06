@@ -303,9 +303,9 @@
     var ps = pl.pass; ps.t -= dt;
     if (pl.k === '21' && g.ch) { var c = g.ch, dx = g.mate.x - c.x, dy = g.mate.y - c.y, d = Math.hypot(dx, dy) || 1; if (d > 46) { c.x += dx / d * 120 * dt; c.y += dy / d * 120 * dt; chNet(c); } }
     if (ps.t > 0) return true;
-    if (ps.ph === 'back') { pl.pass = null; if (pl.k === '21') { pl.one = true; if (g.ch) g.ch.v = 30; } else { pl.gk = 'mate'; pl.gt = T.gk20[0] * 0.7 + Math.random() * T.gk20[1]; } g.puck = { s: 'ready' }; g.recvAge = 0; g.recv = 0.35; g.clock = pl.k === '21' && !(pl.n > 1) ? 6 : Math.max(g.clock, 2.2); g.grace = 1.8; SFX.pass(); buzz(10); return true; }
+    if (ps.ph === 'back') { pl.pass = null; if (pl.k === '21') { pl.one = true; if (g.ch) g.ch.v = 30; } else { pl.one = true; pl.gk = 'mate'; pl.gt = T.gk20[0] * 0.7 + Math.random() * T.gk20[1]; } g.puck = { s: 'ready' }; g.recvAge = 0; g.recv = 0.35; g.clock = pl.k === '21' && !(pl.n > 1) ? 6 : Math.max(g.clock, 2.2); g.grace = 1.8; SFX.pass(); buzz(10); return true; }
     if (pl.k === '21') { if (ps.ph === 'to') { pl.pass = { ph: 'hold', t: 0.6, t0: 0.6 }; SFX.pass(); } else pl.pass = { ph: 'back', t: 0.3, t0: 0.3 }; return true; }
-    if (ps.ph === 'to' && !SIM) { pl.pass = { ph: 'hold', t: 0.75, t0: 0.75 }; SFX.pass(); return true; }
+    if (ps.ph === 'to' && !SIM && !(pl.pgk === 'me' && pl.pgt > T.gk20[2])) { pl.pass = { ph: 'hold', t: 0.75, t0: 0.75 }; SFX.pass(); return true; }
     // 2 в 0: партнёр бьёт в касание. Вратарь был на тебе: гол. Вратарь ждал пас: сейв
     var sx = g.mate.x + 20, sy = g.mate.y + 20, goal = pl.pgk ? pl.pgk === 'me' && pl.pgt > T.gk20[2] : Math.random() < 0.5, tx = goal ? (g.gx + GW / 2 < 160 ? 192 : 128) : g.gx + GW / 2, ang = Math.atan2(tx - sx, sy - GOAL_Y);
     if (!goal) pl.msg = pl.pgk === 'me' ? 'ВРАТАРЬ УЖЕ ЕХАЛ ОБРАТНО: ПАС НАДО ОТДАВАТЬ РАНЬШЕ' : 'ВРАТАРЬ ЖДАЛ ПАС: НАДО БЫЛО БИТЬ САМОМУ';
@@ -924,7 +924,7 @@
       if (ICE) { iceTap(q); return; }
       if (G.fight && (G.fight.ph !== 'prov' ? (fightTap(q), true) : fightTap(q))) return;
       if (coreBtnOn() && q[0] > CB.x() && q[0] < CB.x() + CB.w && q[1] > CB.y && q[1] < CB.y + CB.h) { useCore(); return; }
-      if (playTap(q)) return;
+      var bk0 = backOn(); if (playTap(q)) { if (bk0 && (q[0] < W / 2) === !!S.lefty) PR = { id: e.pointerId, ox: q[0], oy: q[1], x: q[0], y: q[1], mv: 0, sp: 0, t0: performance.now() }; return; }
       if ((q[0] < W / 2) !== !!S.lefty) PL = { id: e.pointerId, ox: q[0], oy: q[1], x: q[0], y: q[1], sx: q[0], sy: q[1], t0: performance.now() };
       else PR = { id: e.pointerId, ox: q[0], oy: q[1], x: q[0], y: q[1], mv: 0, sp: 0, t0: performance.now() }; });
     cv.addEventListener('pointermove', function (e) { if (!G) return; var q = pos(e);
