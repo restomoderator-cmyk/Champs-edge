@@ -173,7 +173,7 @@
       '<button class="opt" type="button" data-act="air" data-m="ai"><b>АЭРОХОККЕЙ ПРОТИВ ШТАНГИ ▶</b><span>Друга рядом нет: играешь с компьютером.</span></button>' +
       '<button class="opt" type="button" data-act="duel" data-m="make"><b>СОЗДАТЬ ВЫЗОВ ПО КОДУ ▶</b><span>Пять буллитов. Игра выдаст код из шести знаков: скажи его другу.</span></button>' +
       (S.myCode ? '<p class="note">Твой последний код: <b>' + S.myCode + '</b></p>' : '') +
-      '<section class="panel"><p class="lead">КОД ДРУГА</p><input id="dcode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Код друга, шесть знаков" style="width:100%;font:16px monospace;letter-spacing:6px;padding:10px;text-transform:uppercase;background:#181425;color:#fee761;border:2px solid #3a4466;text-align:center"><button class="opt" type="button" data-act="dcodego"><b>ПРИНЯТЬ ВЫЗОВ ▶</b></button>' + (msg ? '<p class="note">' + msg + '</p>' : '') + '</section>',
+      '<section class="panel"><p class="lead">КОД ДРУГА</p><p class="note">Подходит любой код: буллиты или вызов на матч.</p><input id="dcode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Код друга, шесть знаков" style="width:100%;font:16px monospace;letter-spacing:6px;padding:10px;text-transform:uppercase;background:#181425;color:#fee761;border:2px solid #3a4466;text-align:center"><button class="opt" type="button" data-act="dcodego"><b>ПРИНЯТЬ ВЫЗОВ ▶</b></button>' + (msg ? '<p class="note">' + msg + '</p>' : '') + '</section>',
       '<button class="btn" type="button" data-act="home">В РАЗДЕВАЛКУ</button>');
   }
   function duelStart(mode, ch) {

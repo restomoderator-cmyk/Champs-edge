@@ -884,6 +884,7 @@
       cooledAll: g.rivGoals.every(function (x) { return x.cooled; }), rivGoals: g.rivGoals.length };
     var s1 = r.cooledAll, s2 = r.shots > 0 && r.narrow / r.shots >= 0.5, s3 = !!m.s3(r), n = (s1 ? 1 : 0) + (s2 ? 1 : 0) + (s3 ? 1 : 0);
     if (SIM) { SIM.result = { you: r.you, riv: r.riv, stars: n, hot: r.hot, shots: r.shots, narrow: r.narrow, goals: r.goals, how: g.endHow }; G = null; return; }
+    if (g.daily && typeof dailyEnd === 'function') return dailyEnd(g, m, r, n);
     var mk0 = modeOf(), lv0 = modeLv(); if (mk0 === 'easy') n = Math.min(n, 2); if (mk0 === 'hard' && r.you > r.riv) { S.s4 = S.s4 || {}; S.s4[m.id] = 1; if (lv0 === 2) S.rep = Math.min(3, (S.rep || 0) + 1); } S.modeWas = mk0; S.modeLvWas = lv0; if (mk0) S.mode = null;
     S.st3 = S.st3 || {}; var o3 = S.st3[m.id] || [0, 0, 0]; S.st3[m.id] = [o3[0] || (s1 ? 1 : 0), o3[1] || (s2 ? 1 : 0), o3[2] || (s3 ? 1 : 0)];
     var se = null, serOpen = false;
