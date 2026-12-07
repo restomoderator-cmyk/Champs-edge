@@ -27,7 +27,7 @@
       '<p class="lead">Соперник: ' + m.team + '. Вратарь: ' + m.rival + '.</p>' +
       (d ? '<section class="panel"><span class="tag">ТВОЯ ПОПЫТКА В ЗАЧЁТ</span><div class="final">' + d.you + ' : ' + d.riv + '<small>ЗВЁЗД ЗА ГОЛОВУ: ' + d.st + ' ИЗ 3</small></div><p class="note">Код вызова: <b>' + dCodeMake(d.id, d.you, d.riv, d.st) + '</b>. Скажи его другу: он сыграет тот же матч против твоего результата.</p></section>' :
         '<section class="panel panel--hot"><p>Одна попытка в зачёт. Потом можно играть для себя сколько хочешь. На сезон матч дня не влияет.</p></section>') +
-      (row > 1 ? '<p class="note" style="text-align:center">Дней подряд: ' + row + '</p>' : ''),
+      (row > 1 ? '<p class="note" style="text-align:center">Дней подряд: ' + row + '</p>' : '') + (typeof netTabHtml === 'function' ? netTabHtml(k, id) : ''),
       '<button class="btn" type="button" data-act="dailygo">' + (d ? 'СЫГРАТЬ ДЛЯ СЕБЯ ▶' : 'ИГРАТЬ В ЗАЧЁТ ▶') + '</button><button class="opt" type="button" data-act="home"><b>В РАЗДЕВАЛКУ</b></button>');
   }
   function dailyGo(id, ch) {

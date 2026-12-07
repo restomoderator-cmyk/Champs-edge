@@ -170,6 +170,7 @@
     view = 'friend'; cancelAnimationFrame(DRAF); DU = null; cancelAnimationFrame(ARAF); AIR = null;
     screen('С ДРУГОМ', '<span class="tag">БЕЗ ЧАТА, БЕЗ РЕГИСТРАЦИИ</span><h1 class="h1">ИГРАТЬ С ДРУГОМ</h1>' +
       '<button class="opt" type="button" data-act="air" data-m="pvp"><b>АЭРОХОККЕЙ ВО ДВОРЕ НА ОДНОМ ТЕЛЕФОНЕ ▶</b><span>Телефон лежит между вами. Оба играют сразу, каждый своим вратарём. До пяти голов.</span></button>' +
+      '<button class="opt" type="button" data-act="nethub"><b>АЭРОХОККЕЙ ПО СЕТИ НА ДВУХ ТЕЛЕФОНАХ ▶</b><span>Друг далеко: один создаёт игру, второй вводит код из четырёх цифр.</span></button>' +
       '<button class="opt" type="button" data-act="air" data-m="ai"><b>АЭРОХОККЕЙ ПРОТИВ ШТАНГИ ▶</b><span>Друга рядом нет: играешь с компьютером.</span></button>' +
       '<button class="opt" type="button" data-act="duel" data-m="make"><b>СОЗДАТЬ ВЫЗОВ ПО КОДУ ▶</b><span>Пять буллитов. Игра выдаст код из шести знаков: скажи его другу.</span></button>' +
       (S.myCode ? '<p class="note">Твой последний код: <b>' + S.myCode + '</b></p>' : '') +

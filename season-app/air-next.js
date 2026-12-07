@@ -15,14 +15,14 @@
   function airStart(mode) {
     view = 'air'; cancelAnimationFrame(ARAF);
     AIR = { mode: mode, sc: [0, 0], heat: [0, 0], still: [0, 0], cool: [0, 0], m: [{ x: 160, y: 370, vx: 0, vy: 0, tx: 160, ty: 370, id: null }, { x: 160, y: 70, vx: 0, vy: 0, tx: 160, ty: 70, id: null }],
-      p: { x: 160, y: 250, vx: 0, vy: 0 }, ph: 'ready', t: 1.2, serve: 0, flash: 0, who: -1, last: performance.now(), hits: 0, T: 0, bots: {} };
-    screen('ДВОР', '<canvas id="air" width="640" height="880" style="display:block;margin:0 auto;width:100%;max-width:calc((100vh - 176px) * 0.727);min-width:220px;height:auto;touch-action:none;background:#dfe9f5"></canvas>', '<button class="opt" type="button" data-act="friend"><b>ВЫЙТИ</b></button>');
+      p: { x: 160, y: 250, vx: 0, vy: 0 }, ph: 'ready', t: 1.2, serve: 0, flash: 0, who: -1, last: performance.now(), hits: 0, T: 0, bots: {}, net: mode === 'net' };
+    screen('ДВОР', '<canvas id="air" width="640" height="880" style="display:block;margin:0 auto;width:100%;max-width:calc((100vh - 176px) * 0.727);min-width:220px;height:auto;touch-action:none;background:#dfe9f5"></canvas>', mode === 'net' ? netFoot() : '<button class="opt" type="button" data-act="friend"><b>ВЫЙТИ</b></button>');
     var c = document.getElementById('air');
     function pos(e) { var r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * AW, (e.clientY - r.top) / r.height * AH]; }
     function side(q) { return q[1] > AH / 2 ? 0 : 1; }
     c.addEventListener('pointerdown', function (e) { e.preventDefault(); var a = AIR; if (!a) return; try { c.setPointerCapture(e.pointerId); } catch (x) {}
       if (a.ph === 'end') { if (a.t <= 0) airDone(); return; }
-      var q = pos(e), s = side(q); if (a.mode === 'ai' && s === 1) return; var m = a.m[s]; if (m.id != null) return; m.id = e.pointerId; m.tx = q[0]; m.ty = q[1]; });
+      var q = pos(e), s = a.net ? 0 : side(q); if (a.mode === 'ai' && s === 1) return; var m = a.m[s]; if (m.id != null) return; m.id = e.pointerId; m.tx = q[0]; m.ty = q[1]; });
     c.addEventListener('pointermove', function (e) { var a = AIR; if (!a) return; for (var s = 0; s < 2; s++) if (a.m[s].id === e.pointerId) { var q = pos(e); a.m[s].tx = q[0]; a.m[s].ty = q[1]; } });
     function up(e) { var a = AIR; if (!a) return; for (var s = 0; s < 2; s++) if (a.m[s].id === e.pointerId) a.m[s].id = null; }
     c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
@@ -81,7 +81,7 @@
   }
   function airLoop(now) {
     var a = AIR; if (!a || view !== 'air' || !document.getElementById('air')) return; var dt = Math.min(0.033, (now - a.last) / 1000); a.last = now;
-    if (dt > 0) airStep(a, dt); airPaint(a); ARAF = requestAnimationFrame(airLoop);
+    if (dt > 0) { if (a.net) netAirTick(a, dt); else airStep(a, dt); } airPaint(a); ARAF = requestAnimationFrame(airLoop);
   }
   // вратарь для аэрохоккея: рисуется один раз на свой холст, потом ставится на лёд нужного размера
   var AKC = {};
@@ -96,7 +96,7 @@
     return (AKC[kc] = c);
   }
   function airPaint(a) {
-    var c = document.getElementById('air'); if (!c) return; var x = c.getContext('2d'), col = ['#e43b44', '#3b55b8'], dk = ['#9e2835', '#262b44'], s, i;
+    var c = document.getElementById('air'); if (!c) return; var x = c.getContext('2d'), col = ['#e43b44', '#3b55b8'], dk = ['#9e2835', '#262b44'], s, i, two = a.mode === 'pvp'; if (a.net && NETW.role === 'g') col.reverse();
     x.setTransform(2, 0, 0, 2, 0, 0); x.imageSmoothingEnabled = false;
     function B(cl, bx, by, w, h) { x.fillStyle = cl; x.fillRect(Math.round(bx), Math.round(by), w, h); }
     function disc(cl, cx0, cy0, r) { r = Math.round(r); for (var yy = -r; yy <= r; yy++) { var w = Math.round(Math.sqrt(r * r - yy * yy)); B(cl, cx0 - w, cy0 + yy, w * 2, 1); } }
@@ -114,8 +114,8 @@
     for (s = 0; s < 2; s++) {
       var hy = s ? 16 : AH - 22, h = a.heat[s], hc = h > 0.66 ? '#e43b44' : h > 0.3 ? '#feae34' : '#2ce8f5';
       B('#181425', s ? 228 : 14, hy, 78, 6); B(hc, s ? 229 + Math.round(76 * (1 - h)) : 15, hy + 1, Math.round(76 * h), 4);
-      tx(a.cool[s] > 0 ? 'ВЫДОХ' : h > 0.66 ? 'ГОЛОВА ГОРИТ' : h > 0.05 ? 'ГОЛОВА ГРЕЕТСЯ' : 'ГОЛОВА ХОЛОДНАЯ', s ? 267 : 53, s ? 30 : AH - 30, a.cool[s] > 0 ? '#0099db' : '#5a6988', !!s, 6);
-      tx(String(a.sc[s]), s ? 30 : AW - 30, s ? AH / 2 - 26 : AH / 2 + 26, col[s], !!s, 24);
+      tx(a.cool[s] > 0 ? 'ВЫДОХ' : h > 0.66 ? 'ГОЛОВА ГОРИТ' : h > 0.05 ? 'ГОЛОВА ГРЕЕТСЯ' : 'ГОЛОВА ХОЛОДНАЯ', s ? 267 : 53, s ? 30 : AH - 30, a.cool[s] > 0 ? '#0099db' : '#5a6988', !!s && two, 6);
+      tx(String(a.sc[s]), s ? 30 : AW - 30, s ? AH / 2 - 26 : AH / 2 + 26, col[s], !!s && two, 24);
     }
     // биты и шайба
     // игроки: два вратаря вместо бит. Размер вратаря равен кругу, которым он отбивает шайбу: голова греется, вратарь меньше
@@ -123,13 +123,18 @@
       var k = (2 * r + 10) / 56, g = airKeeper(col[s]); x.save(); x.translate(Math.round(m.x), Math.round(m.y)); if (s) x.rotate(Math.PI); x.drawImage(g, 0, 0, 60, 40, -30 * k, -19 * k, 60 * k, 40 * k); x.restore();
       if (a.cool[s] > 0) { x.strokeStyle = '#2ce8f5'; x.lineWidth = 2; x.beginPath(); x.arc(m.x, m.y, r + 5 + (0.3 - a.cool[s]) * 20, 0, 6.3); x.stroke(); } }
     if (a.p.x > -20) { x.globalAlpha = 0.25; disc('#181425', a.p.x + 1, a.p.y + 2, APR); x.globalAlpha = 1; disc('#181425', a.p.x, a.p.y, APR); disc('#3a4466', a.p.x, a.p.y - 1, APR - 2); }
-    if (a.ph === 'ready') { tx(a.sc[0] + a.sc[1] === 0 ? 'ДО ПЯТИ' : 'ИГРАЕМ', 160, AH / 2 + 52, '#181425', false, 10); if (a.mode !== 'ai') tx(a.sc[0] + a.sc[1] === 0 ? 'ДО ПЯТИ' : 'ИГРАЕМ', 160, AH / 2 - 52, '#181425', true, 10); }
-    if (a.ph === 'goal') { tx('ГОЛ', 160, AH / 2 + 52, col[a.who], false, 16); tx('ГОЛ', 160, AH / 2 - 52, col[a.who], true, 16); }
-    if (a.ph === 'end') { x.fillStyle = 'rgba(24,20,37,.92)'; x.fillRect(0, 150, AW, 140); var w = a.sc[0] > a.sc[1] ? 0 : 1; tx(a.mode === 'ai' ? (w ? 'ШТАНГА ПОБЕДИЛ' : 'ТЫ ПОБЕДИЛ') : (w ? 'ПОБЕДИЛ СИНИЙ' : 'ПОБЕДИЛ КРАСНЫЙ'), 160, 200, col[w], false, 12); tx(a.sc[0] + ' : ' + a.sc[1], 160, 232, '#ffffff', false, 20); tx('НАЖМИ, ЧТОБЫ ПРОДОЛЖИТЬ', 160, 268, '#8b9bb4', false, 7); }
+    if (a.ph === 'ready') { tx(a.sc[0] + a.sc[1] === 0 ? 'ДО ПЯТИ' : 'ИГРАЕМ', 160, AH / 2 + 52, '#181425', false, 10); if (two) tx(a.sc[0] + a.sc[1] === 0 ? 'ДО ПЯТИ' : 'ИГРАЕМ', 160, AH / 2 - 52, '#181425', true, 10); }
+    if (a.ph === 'goal') { tx('ГОЛ', 160, AH / 2 + 52, col[a.who], false, 16); if (two) tx('ГОЛ', 160, AH / 2 - 52, col[a.who], true, 16); }
+    if (a.net) { if (a.gIn) tx(NGEST[a.gIn.k], 160, 60, col[1], false, 9); if (a.gOut) tx(NGEST[a.gOut.k], 160, AH - 60, col[0], false, 9); tx('ДРУГ', 290, AH / 2 - 10, col[1], false, 6); tx('ТЫ', 296, AH / 2 + 10, col[0], false, 6); }
+    if (a.ph === 'end') { x.fillStyle = 'rgba(24,20,37,.92)'; x.fillRect(0, 150, AW, 140); var w = a.sc[0] > a.sc[1] ? 0 : 1; tx(a.net ? (a.left ? 'ДРУГ ВЫШЕЛ' : w ? 'ПОБЕДИЛ ДРУГ' : 'ТЫ ПОБЕДИЛ') : a.mode === 'ai' ? (w ? 'ШТАНГА ПОБЕДИЛ' : 'ТЫ ПОБЕДИЛ') : (w ? 'ПОБЕДИЛ СИНИЙ' : 'ПОБЕДИЛ КРАСНЫЙ'), 160, 200, col[w], false, 12); tx(a.sc[0] + ' : ' + a.sc[1], 160, 232, '#ffffff', false, 20); tx('НАЖМИ, ЧТОБЫ ПРОДОЛЖИТЬ', 160, 268, '#8b9bb4', false, 7); }
   }
   function airDone() {
     var a = AIR; cancelAnimationFrame(ARAF); if (!a) return friendScreen(); var w = a.sc[0] > a.sc[1] ? 0 : 1, ai = a.mode === 'ai'; view = 'airend'; AIR = null;
     S.air = S.air || { n: 0, w: 0 }; S.air.n++; if (ai && w === 0) S.air.w++; save();
+    if (a.net) { netLeave(); return screen('ПО СЕТИ', '<span class="tag">АЭРОХОККЕЙ ПО СЕТИ</span><div class="final">' + a.sc[0] + ' : ' + a.sc[1] + '<small>ТЫ · ДРУГ</small></div>' +
+      '<p class="lead">' + (a.left ? 'Друг вышел из игры. Партия не доиграна.' : w ? 'Победил друг. Баул несёшь ты.' : 'Ты победил. Баул несёт друг.') + '</p>' +
+      '<p class="note">' + (a.left ? 'Так бывает: пропала связь или друг закрыл игру.' : a.heat[1 - w] > 0.5 ? 'Проигравший доигрывал с горячей головой: вратарь был меньше. Секунда на месте, и он бы вырос.' : 'Оба держали голову холодной. Так и надо.') + '</p>',
+      '<button class="btn" type="button" data-act="nethub">ЕЩЁ ИГРА ПО СЕТИ</button><button class="opt" type="button" data-act="friend"><b>НАЗАД</b></button><button class="opt" type="button" data-act="home"><b>В РАЗДЕВАЛКУ</b></button>'); }
     screen('ДВОР', '<span class="tag">АЭРОХОККЕЙ ВО ДВОРЕ</span><div class="final">' + a.sc[0] + ' : ' + a.sc[1] + '<small>' + (ai ? 'ТЫ · ШТАНГА' : 'КРАСНЫЙ · СИНИЙ') + '</small></div>' +
       '<p class="lead">' + (ai ? (w ? 'Штанга: «Баул несёшь ты. Реванш?»' : 'Штанга: «Баул несу я. Реванш!»') : (w ? 'Победил синий.' : 'Победил красный.') + ' Кто проиграл, тот тащит баул.') + '</p>' +
       '<p class="note">' + (a.heat[1 - w] > 0.5 ? 'Проигравший доигрывал с горячей головой: вратарь был меньше. Секунда на месте, и он бы вырос.' : 'Оба держали голову холодной. Так и надо.') + '</p>',
