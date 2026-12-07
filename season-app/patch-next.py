@@ -365,4 +365,9 @@ assert s.count("<span class=\"tag\">ДЕД ПРЕДЛАГАЕТ</span>") == 2
 s = s.replace("<span class=\"tag\">ДЕД ПРЕДЛАГАЕТ</span>", "<span class=\"tag\">' + pxWho(of.id, 'ДЕД') + ' ПРЕДЛАГАЕТ</span>")
 fin("(serOpen ? '<button class=\"btn\" type=\"button\" data-act=\"go\"", "(serOpen && !mwF ? '<button class=\"btn\" type=\"button\" data-act=\"go\"")
 fin("<p class=\"note\">Уговор с Дедом:", "<p class=\"note\">Уговор с ' + ({ 'Дед': 'Дедом', 'Шеф': 'Шефом', 'Батя': 'Батей' })[pxWho(next() || 60, 'Дед')] + ':")
+# доверие Малого (путь 3): голова партнёра на льду, плашка в решениях, подсказка перед матчем
+fin("if (M.mateHead) g.mheat = Math.min(1, g.mheat + 0.4);", "if (M.mateHead) g.mheat = Math.min(1, g.mheat + 0.4 * pxMateK());")
+fin("f: S.form == null ? 1 : S.form, h: G", "f: S.form == null ? 1 : S.form, ml: (S.p3 || {}).mal || 0, h: G")
+fin("mt('ФОРМА', a.f - b.f);", "mt('ФОРМА', a.f - b.f); mt('МАЛОЙ', a.ml - b.ml);")
+fin("(M.once ? 'ОДИН ШАНС: этот матч нельзя переиграть. ' : '') + M.about]", "(M.once ? 'ОДИН ШАНС: этот матч нельзя переиграть. ' : '') + M.about + pxAbout()]")
 open(p,'w',encoding='utf-8').write(s)
