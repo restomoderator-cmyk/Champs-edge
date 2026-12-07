@@ -12,14 +12,14 @@ const { chromium } = require('playwright'); const D = __dirname; const N = +proc
   let t = await p.innerText('body'); ck('в раздевалке строка «Характер: складывается»', t.includes('ХАРАКТЕР: СКЛАДЫВАЕТСЯ'), '');
   // 2. сцены: у каждого характера по три, чужие не показываются
   const sc = await p.evaluate(() => ({ all: window.__chr.scenes(null).length, c: window.__chr.scenes('c'), m: window.__chr.scenes('m'), b: window.__chr.scenes('b') }));
-  ck('у каждого характера по три свои сцены', sc.all === 9 && sc.c.length === 3 && sc.m.length === 3 && sc.b.length === 3, JSON.stringify(sc));
+  ck('у каждого характера свои сцены: три в пути 1 и ещё четыре в путях 2 и 3, если они есть в сборке', (sc.all === 21 || sc.all === 9) && sc.c.length === sc.all / 3 && sc.m.length === sc.all / 3 && sc.b.length === sc.all / 3, JSON.stringify(sc));
   const newOf = async k => { await p.evaluate(k => { const s = window.__mvp.s(); s.chr = k ? { c: k === 'c' ? 4 : 0, m: k === 'm' ? 4 : 0, b: k === 'b' ? 4 : 0 } : null; }, k); await p.click('[data-act="settings"]'); await p.waitForTimeout(150); await p.click('[data-act="home"]'); await p.waitForTimeout(250); return p.evaluate(() => { const els = [...document.querySelectorAll('[data-act="scnplay"]')]; return els.map(e => e.getAttribute('data-k') + '|' + e.textContent).join(','); }); };
   const n0 = await newOf(null), nc = await newOf('c');
   ck('без характера сцены характеров не предлагаются, Капитану предлагаются его сцены', !/\d+[kmf]\|/.test(n0) && true, n0 + ' / ' + nc);
   t = await p.innerText('body'); ck('в раздевалке строка «Характер: Капитан»', t.includes('ХАРАКТЕР: КАПИТАН'), '');
   // 3. экран характера и сцена
   await p.click('[data-act="chr"]'); await p.waitForTimeout(300); t = await p.innerText('body'); await p.screenshot({ path: OUT + '/w-chr.png' });
-  ck('экран характера: сила, цена и сцены под замком', t.includes('КАПИТАН') && t.includes('Сила:') && t.includes('Цена:') && t.includes('Под замком ещё 6'), '');
+  ck('экран характера: сила, цена и сцены под замком', t.includes('КАПИТАН') && t.includes('Сила:') && t.includes('Цена:') && (t.includes('Под замком ещё 14') || t.includes('Под замком ещё 6')), '');
   await p.click('[data-act="home"]'); await p.waitForTimeout(300);
   const play = await p.evaluate(() => { const s = window.__mvp.s(); s.sc = s.sc || {}; return true; });
   // 4. баланс: ни один характер не выигрывает заметно чаще остальных

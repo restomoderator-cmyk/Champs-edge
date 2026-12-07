@@ -337,6 +337,17 @@ fin("x = 'решение «' + r.key + '»: вариант '", "x = 'решен�
 fin("  function runMatch(id) {", open(_os.path.dirname(_os.path.abspath(__file__)) + '/air-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/week-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/daily-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/char-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/season-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/ded-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/net-next.js', encoding='utf-8').read() + "  function runMatch(id) {")
 fin("if (fx6Act(a, el) || fx5Act(a, el) || fxAct(a, el)", "if (dedAct(a, el) || netAct(a, el) || seasonAct(a, el) || chrAct(a, el) || dailyAct(a, el) || weekAct(a, el) || airAct(a, el) || fx6Act(a, el) || fx5Act(a, el) || fxAct(a, el)")
 fin("    if (spirit && S.values.length) { S.core = true; lines.push('Характер готов", "    chrAdd(o, lines);\n    if (spirit && S.values.length) { S.core = true; lines.push('Характер готов")
+# экран итога матча: наверху счёт, причина и звёзды; газета, график, уговор и цифры свёрнуты под «Подробнее о матче».
+# Раньше нижние блоки уходили под закреплённые кнопки и выглядели обрезанными (ревизия, пункт про экран итога)
+def res_fold():
+    global s
+    a0 = s.index("      fxResult(g, r, m) + (newNick ?"); b0 = s.index("      '<section class=\"panel panel--hot\"><h2 class=\"h2\">ЗВЁЗДЫ ДАЮТ ЗА ГОЛОВУ", a0)
+    c0 = s.index("      '<section class=\"panel\"><div class=\"stats\"><span>Бросков с узким прицелом", b0); c1 = s.index("</div></section>',\n", c0) + len("</div></section>'")
+    A = s[a0:b0].rstrip(); assert A.endswith('+'); A = A[:-1].rstrip()
+    B = s[b0:c0]; C = s[c0:c1]
+    s = s[:a0] + B + "      resMore(" + A.strip() + " +\n" + C + ")" + s[c1:]
+fin("  function finish() {", "  function resMore(h) { return h ? '<details class=\"resmore\"><summary class=\"opt\" style=\"list-style:none;cursor:pointer;text-align:center\"><b>ПОДРОБНЕЕ О МАТЧЕ ▾</b></summary>' + h + '</details>' : ''; }\n  function finish() {")
+res_fold()
 # NO_P23=1: сборка для выкладки без путей 2 и 3 (всё ниже пропускается)
 if _os.environ.get('NO_P23'):
     open(p,'w',encoding='utf-8').write(s); raise SystemExit

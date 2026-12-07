@@ -1,5 +1,5 @@
   // ===== волна 5: подсказки к фишкам, «сообщить о проблеме», ход теста, книга находок, свои звуки =====
-  var VER5 = 85, F5 = { inner: false, ded: false }, OWNK = 'ce-season-own';
+  var VER5 = 86, F5 = { inner: false, ded: false }, OWNK = 'ce-season-own';
   function ft(k) { if (SIM) return; S.ft = S.ft || {}; if (!S.ft[k]) { S.ft[k] = 1; save(); } }
   function tip5(k, a, b) { if (!G || SIM || M.noHints) return; S.tips = S.tips || {}; if (S.tips[k]) return; S.tips[k] = 1; save(); G.tipQ.push({ a: a, b: b, t: Math.max(6, b.split(' ').length * 0.45) }); }
   function scr5() { return Math.round(window.innerWidth) + 'x' + Math.round(window.innerHeight); }
@@ -152,7 +152,7 @@
     if (S.done[4]) h += hs(244, 286, 72, 30, f.lab ? '' : 'hs--new', 'data-act="lab"', 'ПЛАНШЕТ', 'Планшет тренера и финты');
     if (S.night) h += hs(4, 250, 56, 30, f.night ? '' : 'hs--new', 'data-act="night"', 'ДВОР', 'Двор за гаражами: ночной каток');
     if (S.done[4]) h += hs(124, 286, 72, 30, (S.daily || {})[dayKey()] ? '' : 'hs--new', 'data-act="daily"', 'МАТЧ ДНЯ', 'Матч дня: один матч в сутки, одна попытка в зачёт');
-    if (typeof dedOpen === 'function' && dedOpen()) h += hs(64, 250, 56, 30, f.ded ? '' : 'hs--new', 'data-act="ded"', 'ДЕД', 'Ты теперь Дед: истории мальчиков, которых ты растишь');
+    if (typeof dedOpen === 'function' && dedOpen()) h += hs(64, 250, 56, 30, f.dedhub ? '' : 'hs--new', 'data-act="dedhub"', 'ДЕД', 'Ты теперь Дед: истории мальчиков, которых ты растишь');
     if (szOpen()) h += hs(124, 250, 72, 30, f.sz ? '' : 'hs--new', 'data-act="season"', 'СЕЗОНЫ', 'Сезон за сезоном: таблица лиги и плей-офф');
     if (S.done[1]) h += hs(244, 250, 72, 30, weekNew() || !f.week ? 'hs--new' : '', 'data-act="week"', 'НЕДЕЛЯ', 'Моя неделя: три матча и одно дело');
     return h;
