@@ -19,7 +19,7 @@
   function chrApply(id) {
     var k = chrNow(); if (!k || id <= 4 || !G) return; G.chr = k;
     if (k === 'c') { G.passK *= 0.88; G.breathK *= 1.05; }
-    if (k === 'm') { G.breathK *= 0.95; G.passK *= 1.1; }
+    if (k === 'm') { G.breathK *= 0.96; G.passK *= 1.12; }
     if (k === 'b') { G.press = Math.max(0, G.press - 0.06); G.heat = Math.max(G.heat, 0.15); }
   }
   function chrLabel() { var k = chrNow(); return k ? CHR[k].n : ''; }
