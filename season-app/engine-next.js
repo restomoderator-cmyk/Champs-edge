@@ -261,9 +261,9 @@
   function invWear() { if (SIM || !S.inv) return; for (var k in S.inv) if (S.inv[k].on && S.inv[k].left > 0) { S.inv[k].left--; if (S.inv[k].left <= 0) S.inv[k].on = false; } }
   function skPts() { return Math.max(0, skEarned() - skSpent()); }
   /* ---------- игровые ситуации (проба в одном матче): выход 2 в 0, 2 в 1 со стенкой, добивание ---------- */
-  var PLAYTIP = { '20': ['ВЫХОД 2 В 0', 'Защитников нет, партнёр едет рядом. Вратарь мечется между вами. Над тобой красное «Закрыт»: он на тебе, жми «Пас», пока не уехал. Красное над партнёром: он ждёт пас, бей сам.'],
-    '21': ['2 В 1', 'Перед тобой один защитник. Привёл его на себя в зоне соперника: коротко коснись или жми «Пас», партнёр открыт и бросит сам. Защитник между вами или до ворот далеко: партнёр вернёт шайбу, загорится «Бей!», и ты сразу бросаешь.'],
-    reb: ['ОТСКОК', 'Вратарь отбил шайбу перед собой и не успел встать. Доедь до шайбы и сразу нажми бросок. Фокус не нужен, нужна скорость.'] };
+  var PLAYTIP = { '20': ['ВЫХОД 2 В 0', 'Красная метка над тобой: вратарь на тебе, жми «Пас». Красная над партнёром: бей сам.', 'p20'],
+    '21': ['2 В 1', 'Привёл защитника на себя: жми «Пас», партнёр бросит сам.', 'p21'],
+    reb: ['ОТСКОК', 'Вратарь лежит. Доедь до шайбы и сразу бей.', 'reb'] };
   // матч 2: добивание. Матч 3: плюс выход 2 в 0. С матча 4: плюс стенка 2 в 1
   function playSet() { return M.id < 2 || M.noPlays ? [] : M.id === 2 ? ['reb'] : M.id === 3 ? ['reb', '20'] : ['reb', '20', '21']; }
   function playOn() { return playSet().length > 0 && !!G && G.lesson >= 9 && !G.so && WH() > H; }
@@ -331,7 +331,7 @@
     if (pl.pass) { var ps = pl.pass, k = 1 - Math.max(0, ps.t) / ps.t0, mx = g.mate.x + 20, my = g.mate.y + 20; if (ps.ph === 'to') puckAt(ps.fx + (mx - ps.fx) * k, ps.fy + (my - ps.fy) * k); else if (ps.ph === 'hold') puckAt(mx, my); else puckAt(mx + (s[0] - mx) * k, my + (s[1] - my) * k); }
   }
   function nextPuck(d) { playEnd(); G.playAnn = false; playPlan(); G.mate = SY() > 600 ? { x: 30 - EX + Math.random() * (260 + 2 * EX), y: WH() - 96 + Math.random() * 62 } : { x: WH() > H || Math.random() >= 0.5 ? 290 + EX : 30 - EX, y: (SY() > 320 ? WH() - 230 : 255) + Math.random() * 95 }; G.puck = { s: 'in', t: (d || 1.5) * (G.fast ? 0.65 : 1) * (G.lastSlap ? 1.6 : 1) * tv('paceK') * (WH() > H ? T.paceL : 1) * (G.passK || 1) * (G.flow > 0 ? 0.7 : 1) * (1 + 0.6 * (G.mheat || 0)) * (G.sit === 'pp' ? 0.85 : G.sit === 'pk' ? 1.45 : 1) }; G.ch = null; }
-  function coach(title, text) { var c = els.coach; if (!title) { c.hidden = true; return; } c.className = 'coach' + (G && G.lesson >= 9 ? ' coach--low' : ''); title = hands(title); text = hands(text); if (c.getAttribute('data-k') !== title) { c.setAttribute('data-k', title); c.innerHTML = '<b>' + title + '</b><p>' + text + '</p>'; } c.hidden = false; }
+  function coach(title, text) { var c = els.coach; if (!title) { c.hidden = true; return; } var sh = showTip(title); c.className = 'coach' + (G && G.lesson >= 9 ? ' coach--low' : '') + (sh ? ' coach--show' : ''); title = hands(title); text = hands(sh ? sh[1] : text); if (c.getAttribute('data-k') !== title) { c.setAttribute('data-k', title); c.innerHTML = (sh ? '<canvas data-show="' + sh[0] + '" width="140" height="96"></canvas>' : '') + '<b>' + title + '</b><p>' + text + '</p>'; } c.hidden = false; }
   function heatUp(v, why) { var g = G; if (why !== 'noise') v *= skv('reset', [1.1, 1, 0.88, 0.78]) * (1 - 0.1 * IT('helmet')); g.heat = Math.min(1, g.heat + v); g.shake = 0.25; log(M.id, 'heat', { by: why, heat: +g.heat.toFixed(2) }); }
   // буллиты: темп соперника объявлен заранее, как и красные метки
   function soShot() { var g = G; g.noise = 0; g.shadow = false; g.ch = null; say('БУЛЛИТ ' + ((g.so && g.so.n || 0) + 1), '#fee761', 1.6, 'ТИШИНА. ТОЛЬКО ТЫ И ВРАТАРЬ'); g.px = 160; g.py = 330; g.vx = 0; g.vy = 0; g.ax = 1; g.ay = 0; g.puck = { s: 'in', t: 0.8 }; marks(); }
@@ -555,7 +555,7 @@
           if (g.so) { g.puck = { s: 'wait' }; g.soPend = { t: 1.3, sc: true }; } else if (g.seg === 3) { g.puck = { s: 'wait' }; g.soPend = { t: 1.3, end: true }; }
         } else { if (inNet) g.gheat = Math.min(1, g.gheat + G.mg.shotGain);
           if (saved && inNet && WH() > H && !g.so && g.lesson >= 9 && M.id > 1) g.zoneNext = true;
-          if (saved && inNet && g.mg.mirror && !S.mirTaught && !SIM && !g.so) { S.mirTaught = true; save(); g.pauseHold = true; g.pauseAge = 0; g.pause = 6; g.pauseText = ['ВРАТАРЬ-ЗЕРКАЛО', 'Он едет за твоим прицелом. Поймай фокус, потом сдвинь прицел в другой угол и сразу отпускай. Круг стал белым: это гол.']; }
+          if (saved && inNet && g.mg.mirror && !S.mirTaught && !SIM && !g.so) { S.mirTaught = true; save(); g.pauseHold = true; g.pauseAge = 0; g.pause = 6; g.pauseText = ['ВРАТАРЬ-ЗЕРКАЛО', 'Он едет за твоим прицелом. После выдоха сдвинь прицел в другой угол и сразу отпускай.', 'mirror']; }
           if (saved && inNet && p.dkS) miss('СЕЙВ', 'ВРАТАРЬ УЖЕ ВИДЕЛ ЭТОТ ФИНТ: ВТОРОЙ РАЗ ЗА МАТЧ ОН ЕГО ЖДЁТ', false, 'save'); else if (saved && inNet && rebStart(p)) { } else if (saved && inNet) miss('СЕЙВ', WH() > H && p.from >= 400 ? 'ИЗДАЛЕКА ВРАТАРЬ ВСЁ ВИДИТ: ЗАЕДЬ ЗА СИНЮЮ' : p.noAimFull ? 'ВЫДОХ БЫЛ, ПРИЦЕЛА НЕТ: ТЯНИ ПАЛЕЦ В УГОЛ' : seen ? (g.mg.mirror ? 'ЗЕРКАЛО ЧИТАЕТ ЩЕЛЧОК: НУЖЕН ПРИЦЕЛ' : 'ХОЛОДНЫЙ ВРАТАРЬ ВИДИТ ЩЕЛЧОК ИЗДАЛЕКА') : !p.top && p.from < 230 ? 'ВБЛИЗИ ВРАТАРЬ ВЫХОДИТ: НУЖЕН ТОЧНЫЙ ВЫДОХ' : p.top ? 'БРОСИЛ ПРЯМО ВО ВРАТАРЯ: ЦЕЛЬСЯ В УГОЛ' : g.gheat < 0.33 ? 'ВРАТАРЬ ХОЛОДНЫЙ: ОН УСПЕЛ' : 'ВРАТАРЬ БЫЛ НА ЛИНИИ', false, 'save');
           else if (Math.abs(p.x - NET_L) < 9 || Math.abs(p.x - NET_R) < 9) miss('ШТАНГА!', p.wide ? 'ЛИНИЯ БЫЛА ШИРОКОЙ' : 'ЧУТЬ ТОЧНЕЕ', true, 'post');
           else miss('МИМО', p.wide ? 'ЛИНИЯ БЫЛА ШИРОКОЙ: ЗАМРИ ПЕРЕД БРОСКОМ' : 'ЛИНИЯ СМОТРЕЛА МИМО ВОРОТ', false, 'wide'); }
@@ -867,8 +867,8 @@
     cx.textAlign = 'center';
     if (g.msgT > 0 && g.pause <= 0) { cx.font = '14px "Press Start 2P", monospace'; cx.fillStyle = OUT; cx.fillText(g.msg, W / 2 + 2, 152); cx.fillStyle = g.msgC; cx.fillText(g.msg, W / 2, 150);
       if (g.sub) { cx.font = '8px "Press Start 2P", monospace'; var sw = Math.min(W - 8, cx.measureText(g.sub).width + 14); R('#181425', W / 2 - sw / 2, 172, sw, 18); cx.fillStyle = '#ffffff'; cx.fillText(g.sub, W / 2, 177, W - 16); } }
-    if (g.pause > 0 && g.pauseText) { cx.fillStyle = 'rgba(24,20,37,.88)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.font = '14px "Press Start 2P", monospace'; cx.fillStyle = '#fee761'; cx.fillText(g.pauseText[0], W / 2, 190);
-      cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; wrap(hands(g.pauseText[1]), W / 2, 224, 280, 15); if (g.pauseHold && g.pauseAge > 0.9 && Math.floor(g.T * 2 + g.pauseAge * 2) % 2 === 0) { cx.fillStyle = '#2ce8f5'; cx.fillText(tr('НАЖМИ, ЧТОБЫ ПРОДОЛЖИТЬ'), W / 2, 340); } }
+    if (g.pause > 0 && g.pauseText) { cx.fillStyle = 'rgba(24,20,37,.88)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.font = '14px "Press Start 2P", monospace'; cx.fillStyle = '#fee761'; var psh = g.pauseText[2] && SHOWS[g.pauseText[2]] ? g.pauseText[2] : null; cx.fillText(g.pauseText[0], W / 2, psh ? 104 : 190); if (psh) showDraw(cx, psh, 20, 122, 280);
+      cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; wrap(hands(g.pauseText[1]), W / 2, psh ? 336 : 224, 280, 15); if (g.pauseHold && g.pauseAge > 0.9 && Math.floor(g.T * 2 + g.pauseAge * 2) % 2 === 0) { cx.fillStyle = '#2ce8f5'; cx.fillText(tr('НАЖМИ, ЧТОБЫ ПРОДОЛЖИТЬ'), W / 2, psh ? 392 : 340); } }
     cx.textAlign = 'left';
     var left = Math.max(0, Math.ceil(g.segLen - g.t)), tm = '0:' + ('0' + left).slice(-2);
     if (els.time.textContent !== tm) els.time.textContent = tm;
