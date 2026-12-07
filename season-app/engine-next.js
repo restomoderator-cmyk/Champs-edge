@@ -363,7 +363,7 @@
     if (g.rebShot) { var wasReb = g.rebShot === true; g.rebShot = false; var ra = A.armed ? A.a : Math.atan2((g.gx + GW / 2 < 160 ? 192 : 128) - s[0], s[1] - GOAL_Y); g.puck.vx = Math.sin(ra) * FLY * 1.4; g.puck.vy = -Math.cos(ra) * FLY * 1.4; g.puck.reb = wasReb; g.puck.one = true; g.puck.top = false; g.puck.wide = false; if (!A.armed) g.puck.open = true; }
     if (g.play && g.play.k === '20' && g.play.gk === 'me') { g.puck.big = true; g.puck.open = false; g.play.msg = 'ВРАТАРЬ БЫЛ НА ТЕБЕ: ПАРТНЁР СТОЯЛ ОТКРЫТЫЙ'; }
     if (withBreath) { if (++g.breathRow >= 3) { g.breathRow = 0; deed('disc'); } } else g.breathRow = 0;
-    g.shots++; if (withBreath) g.breathShots++; if (spx <= 14) g.narrow++; g.trail = [];
+    g.shots++; if (withBreath) g.breathShots++; if (spx <= 14) g.narrow++; g.trail = []; if (g.night && g.night.rec && typeof yardShot === 'function') yardShot(g, spx <= 14 && withBreath);
     g.hN++; g.hSide += s[0] + Math.tan(A.a) * (s[1] - GOAL_Y) < 160 ? -1 : 1; g.hB += b; g.hY += s[1];
     if (g.heat >= 0.66) g.hotShots++; if (g.segShots++ === 0) g.segFirst[g.seg] = withBreath; if (g.shots === 0) g.firstShotBreath = withBreath;
     if (g.rivGoals.length && g.firstAfter === null) { g.firstAfter = withBreath; g.firstAfterBreath = withBreath; }
@@ -892,7 +892,7 @@
     // первое звено «держится само»: объявленный уговор с Дедом до первого поражения или отказа
     if (!SIM && m.record && S.keep && nxo) S.mode = { id: nxo, k: 'hard', lv: 2 };
     if (!SIM && !m.record) { var wonK = r.you > r.riv; S.keepEnd = 0; if (S.keep) { S.offer = null; if (!wonK) { S.keep = null; S.keepEnd = 1; } else if (nxo) S.mode = { id: nxo, k: 'hard', lv: 2 }; } else if (wonK && S.modeWas === 'hard' && S.modeLvWas === 2 && nxo && !m.pool && !se) S.offer = { id: nxo, k: 'hard', lv: 2, again: 1, keep: 1 }; }
-    skAfter(g, r); invWear(); invGive(); save(); log(m.id, 'end', { leftSec: Math.round(g.leftSec), falseTaps: g.falseTaps, you: r.you, riv: r.riv, stars: n, narrowShare: r.shots ? +(r.narrow / r.shots).toFixed(2) : 0, hotSec: r.hot });
+    skAfter(g, r); if (typeof weekAfter === 'function') weekAfter(m, r); invWear(); invGive(); save(); log(m.id, 'end', { leftSec: Math.round(g.leftSec), falseTaps: g.falseTaps, you: r.you, riv: r.riv, stars: n, narrowShare: r.shots ? +(r.narrow / r.shots).toFixed(2) : 0, hotSec: r.hot });
     BEST = g.best || null; BOX = { hl: g.hl || [], ev: g.ev || [], lost: r.you < r.riv }; var newNick = first ? aggAfter(g, r) : ''; save();
     if (S.sound && S.music !== false) sndPlay(r.you > r.riv ? 'music_win' : 'music_loss', false, 0.6);
     G = null; view = 'result';

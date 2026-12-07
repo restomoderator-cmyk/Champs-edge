@@ -74,7 +74,7 @@
       if (b.t <= 0) { b.t = 0.22 + Math.random() * 0.14; b.err = (Math.random() - 0.5) * 70; }
       var back = a.hitS === s && a.T - a.hitAt < 0.35;
       if (back) { tx = 160 + (p.x - 160) * 0.4; ty = 56; }
-      else if (py < AH / 2 + 6) { if (py > my + 4) { tx = p.x + b.err * 0.4; ty = py + 6; } else { tx = p.x + (p.x < 160 ? 26 : -26); ty = Math.max(AWALL + 20, py - 30); } }
+      else if (py < AH / 2 + 6) { if (py > my + 4) { tx = p.x + b.err * 0.4; ty = py + 6; } else if (py < AWALL + APR + 26) { tx = p.x; ty = py; } else { tx = p.x + (p.x < 160 ? 26 : -26); ty = Math.max(AWALL + 20, py - 30); } }
       else { tx = 160 + (p.x - 160) * 0.4 + b.err; ty = 58; }
     }
     var lim = (a.botV || 300) * dt, dx = tx - m.x, dy = F(ty) - m.y, d = Math.sqrt(dx * dx + dy * dy); if (d > lim) { m.tx = m.x + dx / d * lim; m.ty = m.y + dy / d * lim; } else { m.tx = tx; m.ty = F(ty); }

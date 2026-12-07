@@ -158,7 +158,8 @@
   function nightAsk() { var solo = !!S.nightSolo; view = 'night0';
     screen('ДВОР', '<span class="tag">ДВОР ЗА ГАРАЖАМИ</span><h1 class="h1">С КЕМ ВЫЙДЕШЬ?</h1><p class="lead">Вечер, фонарь, окна горят. Счёта нет.</p>' +
       '<button class="opt" type="button" data-act="night1"><b>ОДИН' + (solo ? ' · КАК В ПРОШЛЫЙ РАЗ' : '') + '</b><span>Только ты, ворота и вратарь. Шайбы лежат в снегу у борта.</span></button>' +
-      '<button class="opt" type="button" data-act="night2"><b>С РЕБЯТАМИ' + (solo ? '' : ' · КАК В ПРОШЛЫЙ РАЗ') + '</b><span>Штанга пасует. Будут выходы 2 в 0 и 2 в 1 с защитником.</span></button>',
+      '<button class="opt" type="button" data-act="night2"><b>С РЕБЯТАМИ' + (solo ? '' : ' · КАК В ПРОШЛЫЙ РАЗ') + '</b><span>Штанга пасует. Будут выходы 2 в 0 и 2 в 1 с защитником.</span></button>' +
+      '<button class="opt" type="button" data-act="night3"><b>ОДИН · НА РЕКОРД</b><span>Серия идеальных бросков с холодной головой. ' + (S.yardRec ? 'Твой рекорд: ' + S.yardRec + '.' : 'Рекорда пока нет.') + '</span></button>',
       '<button class="btn btn--ghost" type="button" data-act="home">НАЗАД</button>'); }
   // двор идёт на площадке рекордного матча, но в журнале это не матч: события двора пишутся как «двор»
   var logYard0 = log; log = function (m, e, d) { if (G && G.night && m && !SIM) { var q = { yard: 1 }; if (d) for (var k in d) q[k] = d[k]; return logYard0(0, e, q); } logYard0(m, e, d); };
@@ -167,6 +168,7 @@
     var hl = document.querySelectorAll('.hud *'); for (var j = 0; j < hl.length; j++) if (!hl[j].children.length && /ТРЕНИРОВКА/.test(hl[j].textContent)) hl[j].textContent = 'ДВОР ЗА ГАРАЖАМИ';
     var hq = document.querySelectorAll('.board > span:not(.t), .pacecap > span:last-child, .pace--riv'); for (j = 0; j < hq.length; j++) hq[j].style.visibility = 'hidden'; }
   function nightEnd(g) {
+    if (g.night && g.night.rec) return yardEnd(g);
     var n = S.nightN || 0, sh = g.shots; cancelAnimationFrame(raf); G = null; PL = PR = null; micClose(); S.nightN = n + 1; save(); view = 'night';
     screen('ДВОР', '<span class="tag">ДВОР ЗА ГАРАЖАМИ</span><h1 class="h1">ТИХО</h1><p class="lead">Ты бросил ' + sh + ' ' + (sh % 10 === 1 && sh % 100 !== 11 ? 'раз' : sh % 10 >= 2 && sh % 10 <= 4 && (sh % 100 < 10 || sh % 100 > 20) ? 'раза' : 'раз') + '. Никто не считал, сколько зашло.</p><p class="line">' + NIGHTS[n % NIGHTS.length] + '</p><p class="note">Штанга: «Сюда приходят не за счётом. Сюда приходят, когда голова холодная. Или чтобы она такой стала».</p>',
       '<button class="btn" type="button" data-act="home">В РАЗДЕВАЛКУ</button>');
@@ -213,7 +215,7 @@
     cx.drawImage(NLC, -EX, 0);
     R('#181425', lx, 0, 5, ly + 2); R('#3a4466', lx + 1, 0, 2, ly); R('#181425', lx - 16, ly - 2, 20, 4); R('#3a4466', lx - 15, ly - 1, 18, 2); R('#181425', lx - 20, ly + 1, 12, 7); R('#fee761', lx - 19, ly + 3, 10, 4); R('#ffffff', lx - 17, ly + 4, 6, 2);
     cx.fillStyle = 'rgba(255,255,255,.85)'; g.night.sn.forEach(function (f, k) { cx.fillRect(Math.round(f[0]), Math.round(f[1]), k % 3 ? 2 : 3, k % 3 ? 2 : 3); });
-    cx.restore();
+    cx.restore(); if (g.night.rec) yardHud(g);
   }
   function fx3Draw(g) {
     if (g.night) nightDraw(g);
