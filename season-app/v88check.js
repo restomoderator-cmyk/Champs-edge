@@ -51,6 +51,7 @@ const { chromium } = require('playwright'); const D = __dirname;
   await win(p, 5, 0); let s = await p.evaluate(() => { const s = window.__mvp.s(); return { offer: s.offer, s4: s.s4, rep: s.rep }; });
   ck('победа над первым звеном в 4 шайбы: предложение третьего уровня', !!s.offer && s.offer.lv === 3 && s.offer.k === 'hard', JSON.stringify(s.offer));
   await p.addInitScript(() => { window.__scenes = true; }); await p.reload(); await p.waitForTimeout(700);
+  if (process.env.DBG) console.log(await p.evaluate(() => { const s = window.__mvp.s(); return JSON.stringify({ done: Object.keys(s.done), offer: s.offer, mode: s.mode, lp: s.lp, keep: s.keep, was: s.modeWas }); }));
   let txt = '';
   for (let i = 0; i < 80; i++) { txt = await p.evaluate(() => document.body.innerText); if (await p.$('[data-act="offer"]')) break; if (await onIce(p)) break; await step(p); await p.waitForTimeout(160); }
   ck('Дед вслух зовёт против лучшей пятёрки', /лучшей пятёрки/.test(txt) && /Никто не подкручивает/.test(txt), txt.slice(0, 160).replace(/\n/g, ' '));
