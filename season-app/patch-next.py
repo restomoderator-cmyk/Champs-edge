@@ -333,6 +333,9 @@ fin("x = 'знакомство с новой фишкой: ' + r.k;", "x = 'зн
 fin("return t + '  матч ' + r.m + '  ' + x;", "return t + '  ' + (r.yard ? 'двор    ' : r.m ? 'матч ' + r.m : 'раздевалка') + '  ' + x;")
 fin("x = 'решение «' + r.key + '»: вариант '", "x = 'решение' + ((S.dec || {})[r.m + ':' + r.key] ? ': выбрал ' + (S.dec || {})[r.m + ':' + r.key] : ' «' + r.key + '»') + ': вариант '")
 # ---------- Пути 2 и 3 (paths-next.js, scenes23-next.js): матчи 21-60, первая сборка ----------
+# аэрохоккей во дворе: отдельный модуль air-next.js
+fin("  function runMatch(id) {", open(_os.path.dirname(_os.path.abspath(__file__)) + '/air-next.js', encoding='utf-8').read() + "  function runMatch(id) {")
+fin("if (fx6Act(a, el) || fx5Act(a, el) || fxAct(a, el)", "if (airAct(a, el) || fx6Act(a, el) || fx5Act(a, el) || fxAct(a, el)")
 # NO_P23=1: сборка для выкладки без путей 2 и 3 (всё ниже пропускается)
 if _os.environ.get('NO_P23'):
     open(p,'w',encoding='utf-8').write(s); raise SystemExit

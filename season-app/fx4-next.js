@@ -167,9 +167,10 @@
   function codeMake(z, goals) { var v = 0, i; for (i = 0; i < 5; i++) v = v * 8 + z[i]; v = v * 8 + goals; var ck = (Math.imul(v + 7919, 2654435761) >>> 0) % 4096, n = v * 4096 + ck, s = ''; for (i = 0; i < 6; i++) { s = DABC[n % 32] + s; n = Math.floor(n / 32); } return s; }
   function codeRead(s) { s = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (s.length !== 6) return null; var n = 0, i; for (i = 0; i < 6; i++) { var k = DABC.indexOf(s[i]); if (k < 0) return null; n = n * 32 + k; } var ck = n % 4096, v = Math.floor(n / 4096); if ((Math.imul(v + 7919, 2654435761) >>> 0) % 4096 !== ck) return null; var goals = v % 8, z = []; v = Math.floor(v / 8); for (i = 0; i < 5; i++) { z.unshift(v % 8); v = Math.floor(v / 8); } if (goals > 5 || z.some(function (q) { return q > 4; })) return null; return { z: z, goals: goals, code: s }; }
   function friendScreen(msg) {
-    view = 'friend'; cancelAnimationFrame(DRAF); DU = null;
-    screen('С ДРУГОМ', '<span class="tag">БЕЗ СЕТИ, БЕЗ ЧАТА, БЕЗ РЕГИСТРАЦИИ</span><h1 class="h1">ИГРАТЬ С ДРУГОМ</h1>' +
-      '<button class="opt" type="button" data-act="duel" data-m="pvp"><b>ДУЭЛЬ БУЛЛИТОВ НА ОДНОМ ТЕЛЕФОНЕ ▶</b><span>Телефон лежит между вами. Один бросает снизу, другой сверху играет за вратаря. По пять бросков.</span></button>' +
+    view = 'friend'; cancelAnimationFrame(DRAF); DU = null; cancelAnimationFrame(ARAF); AIR = null;
+    screen('С ДРУГОМ', '<span class="tag">БЕЗ ЧАТА, БЕЗ РЕГИСТРАЦИИ</span><h1 class="h1">ИГРАТЬ С ДРУГОМ</h1>' +
+      '<button class="opt" type="button" data-act="air" data-m="pvp"><b>АЭРОХОККЕЙ ВО ДВОРЕ НА ОДНОМ ТЕЛЕФОНЕ ▶</b><span>Телефон лежит между вами. Оба играют сразу, каждый своей битой. До пяти голов.</span></button>' +
+      '<button class="opt" type="button" data-act="air" data-m="ai"><b>АЭРОХОККЕЙ ПРОТИВ ШТАНГИ ▶</b><span>Друга рядом нет: играешь с компьютером.</span></button>' +
       '<button class="opt" type="button" data-act="duel" data-m="make"><b>СОЗДАТЬ ВЫЗОВ ПО КОДУ ▶</b><span>Пять буллитов. Игра выдаст код из шести знаков: скажи его другу.</span></button>' +
       (S.myCode ? '<p class="note">Твой последний код: <b>' + S.myCode + '</b></p>' : '') +
       '<section class="panel"><p class="lead">КОД ДРУГА</p><input id="dcode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Код друга, шесть знаков" style="width:100%;font:16px monospace;letter-spacing:6px;padding:10px;text-transform:uppercase;background:#181425;color:#fee761;border:2px solid #3a4466;text-align:center"><button class="opt" type="button" data-act="dcodego"><b>ПРИНЯТЬ ВЫЗОВ ▶</b></button>' + (msg ? '<p class="note">' + msg + '</p>' : '') + '</section>',
