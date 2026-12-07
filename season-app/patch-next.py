@@ -206,7 +206,6 @@ fin("Защитников нет, партнёр едет рядом. Врата
 fin("(mineOf(o) ? '<span class=\"mine\">★ Твоя черта: ' + mineOf(o) + '</span>' : '') + (o.dots ? '<span class=\"dots\">' + o.dots.map(function (d) { return '<span><i class=\"dot ' + (d[1] > 1 ? 'l' : 's') + '\"></i>' + d[0] + '</span>'; }).join('') + '</span>' : '')", "chipsOf(o)")
 fin("Точки показывают, что изменится. Звезда: это по твоему характеру, такой выбор заряжает кнопку «Характер».", "Плашки показывают, что изменится. Если выбор окажется по твоему характеру, кнопка «Характер» зарядится.")
 fin("Красное «Закрыт» над тобой: жми «Пас», пока он не уехал.", "Красное «Закрыт» над тобой: коротко коснись или жми «Пас», пока он не уехал.")
-fin("обвести его трудно. Жми кнопку «Пас».", "обвести его трудно. Коротко коснись или жми «Пас».")
 assert chr(8212) not in s
 # История: пересмотр сцен из шкафчика
 fin("invHtml() + notesHtml(), any = false", "invHtml() + notesHtml() + storyHtml(), any = false")
@@ -304,7 +303,7 @@ fin("События этой игры. Хранятся только на это
 fin("<p>Игра ничего не собирает и никуда не отправляет. Всё, что ребёнок выбирает и пишет, остаётся на этом телефоне.</p></section>'", "<p>Имя, контакты и возраст игра не спрашивает. Всё, что ребёнок пишет сам, остаётся на этом телефоне.</p>' + cloudNote() + '</section>'")
 
 # на «Внутреннем льду» и в сцене Деда кнопка «Характер» не рисуется
-fin("if (SID(M.id) >= 2 && S.values.length > 0 && !g.fight && !g.so) { var cbx = CB.x(),", "if (SID(M.id) >= 2 && S.values.length > 0 && !g.fight && !g.so && !g.inner) { var cbx = CB.x(),")
+fin("if (SID(M.id) >= 2 && S.values.length > 0 && !g.fight && !g.so) { var cbx = CB.x(),", "if (SID(M.id) >= 2 && S.values.length > 0 && !g.fight && !g.so && !g.inner && !g.calm) { var cbx = CB.x(),")
 
 # кнопки фишек внутри раздевалки
 fin("      (rid ? '<button class=\"hdoor\" type=\"button\" data-act=\"match\"", "      fx5Hub(hs) + (rid ? '<button class=\"hdoor\" type=\"button\" data-act=\"match\"")
@@ -317,7 +316,6 @@ fin("if (fx5Act(a, el) || fxAct(a, el)", "if (fx6Act(a, el) || fx5Act(a, el) || 
 fin("    if (scnWant(id + 'a')) return playScene(id + 'a', function () { runMatch(id); });", "    if (id === 1 && proWant()) return proPlay(function () { runMatch(1); });\n    if (scnWant(id + 'a')) return playScene(id + 'a', function () { runMatch(id); });")
 fin("    if (!any) return ''; var ord = { a: 0, p: 1, b: 2, c: 3 };", "    if (!any) return ''; var ord = { a: 0, p: 1, b: 2, c: 3 }; if (S.tips && S.tips.prolog) h += '<button class=\"btn btn--ghost\" type=\"button\" data-act=\"pro6re\" style=\"margin-bottom:6px\">▶ ПРОЛОГ</button>';")
 fin("Красное над партнёром: бей сам.']", "Красное над партнёром: бей сам. Отдал зря? Пока шайба у партнёра, жми «Обратно». Пасовать можно сколько успеешь.']")
-fin("Шайба вернётся, загорится «Бей!»: сразу бросай.']", "Шайба вернётся, загорится «Бей!»: сразу бросай. Или отдай ещё раз, если защитник ушёл с линии паса.']")
 fin("(T.soft[M.id] || 1) * modeK() * (g.darkK || 1)", "(T.soft[M.id] || 1) * modeK() * (g.shadow && M.id >= 4 ? T.angK : 1) * (g.darkK || 1)")
 fin("  function home() {\n    if (!S.role && !S.done[1] && !FIRST", "  function home() {\n    if (tsetDue()) return tsetAsk();\n    if (!S.role && !S.done[1] && !FIRST")
 fin("case 'scene': x = 'сцена ' + r.k; break;", "case 'scene': x = 'сцена ' + r.k; break;\n      case 'tset_start': x = 'НАБОР ДЛЯ ТЕСТА: начал «' + ({ 'new': 'Новичок, матчи 1–3', mid: 'Середина, матчи 7–9', fin: 'Финал, матчи 19–20' }[r.k] || r.k) + '»'; break;\n      case 'tset_answer': x = 'НАБОР ПРОЙДЕН, ответ: ' + ({ ok: 'всё было понятно', lost: 'не понимал, что делать', hard: 'слишком трудно', easy: 'слишком легко', bore: 'скучно или долго', txt: 'своими словами' }[r.a] || r.a) + (r.txt ? '. Своими словами: «' + r.txt + '»' : ''); break;")
@@ -359,6 +357,8 @@ fin("G.pauseText = [M.name, (M.once ?", "G.pauseText = [M.name, nvAbout() + (M.o
 fin("      else skater(him, g.px - 25, g.py - 27 - jy - cj, ha.ph || 0, !!ha.on); }", "      else if (g.daily && g.daily.ded) { cx.save(); cx.translate(Math.round(g.px), Math.round(g.py + 25)); cx.scale(0.8, 0.8); skater(him, -25, -52 - jy - cj, ha.ph || 0, !!ha.on); cx.restore(); dedTag(g, jy + cj); }\n      else skater(him, g.px - 25, g.py - 27 - jy - cj, ha.ph || 0, !!ha.on); }")
 # путь Деда: партнёр мальчика на льду не Штанга (Штанга там уже взрослый тренер вратарей)
 fin("var mtn = tr('ШТАНГА'),", "var mtn = tr(g.daily && g.daily.ded ? 'ПАРТНЁР' : 'ШТАНГА'),")
+# журнал: «Стоп, дышим» и бросок партнёра в 2 в 1
+fin("      case 'any_match':", "      case 'calm_on': x = r.m === 'stop' ? 'Дед остановил перед матчем: два горячих поражения подряд, три выдоха' : 'Дед остановил матч: голова красная, один выдох'; break;\n      case 'calm_off': x = 'Стоп с Дедом закончен: ' + (r.ok ? 'выдох сделан, голова остыла' : 'выдоха не было'); break;\n      case 'play_mate': x = '2 в 1: партнёр был открыт и бросил сам, ' + (r.ok ? 'гол' : 'вратарь ждал пас'); break;\n      case 'any_match':")
 # NO_P23=1: сборка для выкладки без путей 2 и 3 (всё ниже пропускается)
 if _os.environ.get('NO_P23'):
     open(p,'w',encoding='utf-8').write(s); raise SystemExit
@@ -402,7 +402,7 @@ fin("sure: sure, open: openNow,", "sure: sure, hotS: !sure && p3Cold(g), open: o
 fin("goal = pl.pgk ? pl.pgk === 'me' && pl.pgt > T.gk20[2] : Math.random() < 0.5,", "goal = (pl.pgk ? pl.pgk === 'me' && pl.pgt > T.gk20[2] : Math.random() < 0.5) || p3MalGoal(),")
 fin("return playSet().length > 0 && !!G && G.lesson >= 9 && !G.so && WH() > H;", "return playSet().length > 0 && !!G && G.lesson >= 9 && !G.so && WH() > H && !p3NoPlay();")
 fin("saved = !g.empty && !p.sure && !p.open && Math.abs(", "saved = !g.empty && !p.sure && (!!p.hotS || !p.open && Math.abs(")
-fin("(p.big ? 18 : 0);\n        g.glg", "(p.big ? 18 : 0));\n        g.glg")
+fin("(p.big ? 18 : 0);\n        if (p.dkS", "(p.big ? 18 : 0));\n        if (p.dkS")
 fin("else if (saved && inNet) miss('СЕЙВ', ", "else if (saved && inNet) miss('СЕЙВ', p.hotS ? 'ЭТОГО ВРАТАРЯ ПРОБИВАЕТ ТОЛЬКО ХОЛОДНАЯ ГОЛОВА: СНАЧАЛА ФОКУС' : ")
 fin("if (p.assist) say('ГОЛЕВОЙ ПАС!', '#2ce8f5', 1.6, 'ВРАТАРЬ БЫЛ НА ТЕБЕ. ТЫ ОТДАЛ');", "if (p3GoalSay(g, p)) { } else if (p.assist) say('ГОЛЕВОЙ ПАС!', '#2ce8f5', 1.6, 'ВРАТАРЬ БЫЛ НА ТЕБЕ. ТЫ ОТДАЛ');")
 fin("<div class=\"coach\" id=\"coach\" hidden></div></div>';", "<div class=\"coach\" id=\"coach\" hidden></div>' + p3Btn() + '</div>';")

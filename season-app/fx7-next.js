@@ -25,8 +25,9 @@
     Q(K, 2, 19 + by, 13, 7); Q('#262b44', 3, 19 + by, 11, 6); Q('#3a4466', 3, 19 + by, 11, 1);
     Q(K, 1, 9 + by, 15, 11); Q(J, 2, 10 + by, 13, 9); Q(JD, 2, 10 + by, 2, 9); Q(TR, 2, 16 + by, 13, 2);
     // голова
-    Q(K, 3, 0 + by, 11, 10); Q('#f4f4f4', 4, 1 + by, 9, 5); Q(J, 4, 3 + by, 9, 1); Q('#c0cbdc', 4, 5 + by, 4, 3); Q('#f2c9a0', 8, 6 + by, 5, 3); Q(K, 11, 6 + by, 1, 1); Q('#2ce8f5', 9, 5 + by, 5, 1);
-    if (o.smile) { Q('#ffffff', 10, 8 + by, 3, 1); }
+    if (o.back) { Q(K, 3, 0 + by, 11, 10); Q('#f4f4f4', 4, 1 + by, 9, 8); Q(J, 4, 3 + by, 9, 1); Q('#c0cbdc', 4, 8 + by, 9, 1); Q('#ffffff', 6, 11 + by, 5, 4); Q(K, 8, 11 + by, 1, 4); }
+    else { Q(K, 3, 0 + by, 11, 10); Q('#f4f4f4', 4, 1 + by, 9, 5); Q(J, 4, 3 + by, 9, 1); Q('#c0cbdc', 4, 5 + by, 4, 3); Q('#f2c9a0', 8, 6 + by, 5, 3); Q(K, 11, 6 + by, 1, 1); Q('#2ce8f5', 9, 5 + by, 5, 1);
+    if (o.smile) { Q('#ffffff', 10, 8 + by, 3, 1); } }
     // ближняя рука
     if (arms === 'stick' || arms === 'shoot') { var s2 = arms === 'shoot' ? 4 : 0; Q(K, 11, 11 + by, 8 + s2, 6); Q(J, 12, 12 + by, 4 + s2, 4); Q(GL, 15 + s2, 12 + by, 3, 4); }
     else if (arms === 'lift') { Q(K, 11, 10 + by, 8, 6); Q(J, 12, 11 + by, 4, 4); Q(GL, 15, 11 + by, 3, 4); }
@@ -78,14 +79,14 @@
       cfx = L(130, 226, ez(seg(0.1, 0.84))); cfy = L(170, 100, ez(seg(0, 0.3))); cz = 1.9;
     } else if (k === 'point') {
       var mx, my = 146, mo;
-      if (u < 0.3) { px = 124; py = 146; o = { legs: 'glide', arms: 'point', smile: 1 }; mx = L(330, 250, seg(0, 0.3)); mo = { legs: figStride(t + 0.3, 10), arms: 'stick', flip: 1 }; cap = '«ЭТО ЕГО ПАС»'; fxs.push(['arrow', px + 24, mx - 22, py - 12]); }
+      if (u < 0.3) { px = 124; py = 146; o = { legs: 'glide', arms: 'point', smile: 1 }; mx = L(262, 244, seg(0, 0.3)); mo = { legs: figStride(t + 0.3, 10), arms: 'stick', flip: 1 }; cap = '«ЭТО ЕГО ПАС»'; fxs.push(['arrow', px + 24, mx - 22, py - 12]); }
       else if (u < 0.56) { px = L(124, 160, ez(seg(0.3, 0.56))); py = 146; o = { legs: figStride(t, 9), arms: 'point', smile: 1 }; mx = L(250, 196, ez(seg(0.3, 0.56))); mo = { legs: figStride(t + 0.3, 9), arms: 'up', flip: 1, smile: 1 }; cap = '«ЭТО ЕГО ПАС»'; }
       else { var jb = Math.abs(Math.sin(seg(0.56, 1) * Math.PI * 3)) * 9; px = 162; py = 146 - jb; o = { legs: jb > 3 ? 'tuck' : 'stand', arms: 'up', smile: 1 }; mx = 194; my = 146 - Math.abs(Math.sin(seg(0.56, 1) * Math.PI * 3 + 0.5)) * 8; mo = { legs: 'stand', arms: 'up', flip: 1, smile: 1 }; cap = 'ГОЛ НА ДВОИХ'; hype = 1; if (u < 0.7) fxs.push(['stars', 178, 126, seg(0.56, 0.7)]); }
-      mate = [mx, my, mo]; cfx = L(186, 178, ez(seg(0, 0.56))); cfy = 96; cz = L(1.6, 2.05, ez(seg(0.2, 0.6)));
+      mate = [mx, my, mo]; cfx = L(190, 178, ez(seg(0, 0.56))); cfy = 96; cz = L(1.6, 2.05, ez(seg(0.2, 0.6)));
     } else {
       if (u < 0.34) { var s2 = seg(0, 0.34); s2 = s2 * s2; px = L(70, 168, s2); py = L(250, 150, s2); o = { legs: figStride(t, 13), arms: 'stick', rot: 0.12 }; cap = 'РАЗГОН К СТЕКЛУ'; hype = 0.7; fxs.push(['speed', px, py]); }
-      else if (u < 0.5) { var s3 = seg(0.34, 0.5); px = L(168, 186, s3); py = L(150, 120, s3) - Math.sin(s3 * Math.PI) * 22; o = { legs: 'tuck', arms: 'up', smile: 1 }; cap = 'ПРЫЖОК!'; hype = 0.9; }
-      else if (u < 0.84) { var s4 = seg(0.5, 0.84); px = 186; py = 112 + Math.abs(Math.sin(s4 * Math.PI * 4)) * -5; o = { legs: 'tuck', arms: 'up', smile: 1 }; cap = 'В СТЕКЛО!'; hype = 1; slam = s4 < 0.5; shake = s4 < 0.25 ? Math.round(Math.sin(t * 60) * 3 * (1 - s4 * 4)) : 0; fxs.push(['bang', px, s4]); }
+      else if (u < 0.5) { var s3 = seg(0.34, 0.5); px = L(168, 186, s3); py = L(150, 120, s3) - Math.sin(s3 * Math.PI) * 22; o = { legs: 'tuck', arms: 'up', back: 1 }; cap = 'ПРЫЖОК!'; hype = 0.9; }
+      else if (u < 0.84) { var s4 = seg(0.5, 0.84); px = 186; py = 112 + Math.abs(Math.sin(s4 * Math.PI * 4)) * -5; o = { legs: 'tuck', arms: 'up', back: 1 }; cap = 'В СТЕКЛО!'; hype = 1; slam = s4 < 0.5; shake = s4 < 0.25 ? Math.round(Math.sin(t * 60) * 3 * (1 - s4 * 4)) : 0; fxs.push(['bang', px, s4]); }
       else { px = L(186, 200, seg(0.84, 1)); py = L(112, 150, eo(seg(0.84, 1))); o = { legs: 'stand', arms: 'up', smile: 1, flip: 0 }; cap = 'ТВОЯ ШАЙБА'; hype = 1; }
       cfx = L(110, 184, ez(seg(0, 0.4))); cfy = L(180, 86, ez(seg(0.1, 0.5))); cz = L(1.5, 2.05, ez(seg(0.2, 0.5)));
     }

@@ -33,15 +33,62 @@
     if (g.night && g.night.solo && g.mate) { g.mate.x = g.mate.x < 160 ? -EX - 70 : W + EX + 70; g.playNext = null; }
     if (g.night) g.night.sn.forEach(function (f) { f[1] += f[2] * dt; f[0] += Math.sin(f[1] / 20 + f[3]) * 8 * dt; if (f[1] > H) { f[1] = -4; f[0] = -EX + Math.random() * (W + 2 * EX); } });
   }
+  // --- «Стоп, дышим»: Дед останавливает матч и дышит вместе с игроком (решения владельца 7 декабря)
+  // red: первые три раза за карьеру, когда голова стала красной: один выдох. stop: два поражения подряд с горячей головой: три выдоха перед матчем.
+  // back: игра уходила с экрана. Матч стоял, по возвращении отсчёт 3, 2, 1.
+  var AWAY = false;
+  function calmStart(g, mode) { PL = PR = null; breathSound(false); g.breathing = false; g.calm = { mode: mode, t: 0, n: 0, need: mode === 'stop' ? 3 : 1, hold: 0, down: null, out: 0, fl: 0, cd: 3 }; if (mode !== 'back') { buzz([40, 30, 40]); log(M.id, 'calm_on', { m: mode }); } }
+  function calmUpd(g, dt) {
+    var C = g.calm; C.t += dt; if (C.fl > 0) C.fl -= dt;
+    if (C.mode === 'back') { if (AWAY) { C.cd = 3; return; } var was = Math.ceil(C.cd); C.cd -= dt; if (C.cd > 0 && Math.ceil(C.cd) !== was) buzz(10); if (C.cd <= 0) { g.calm = null; g.grace = Math.max(g.grace || 0, 1); } return; }
+    if (C.out > 0) { C.out -= dt; if (C.out <= 0) calmEnd(g, true); return; }
+    if (C.t < 1.2) return;
+    var held = C.down && performance.now() - C.down > 200, ex = !!(MIC && MIC.ex);
+    if (held || ex) { C.hold += dt / 3; if (C.hold >= 1) { C.n++; C.hold = 0; C.fl = 0.6; buzz(15); SFX.full(); if (C.n >= C.need) C.out = 2.6; } }
+    else C.hold = Math.max(0, C.hold - dt * 0.8);
+    if (C.t > 60 && !(C.out > 0)) calmEnd(g, false);
+  }
+  function calmEnd(g, ok) { var C = g.calm; g.calm = null; if (ok) g.heat = C.mode === 'red' ? Math.min(g.heat, 0.3) : 0; if (C.mode === 'red') S.calmN = (S.calmN || 0) + 1; else S.hotL = 0; save(); g.grace = Math.max(g.grace || 0, 1.5); log(M.id, 'calm_off', { m: C.mode, ok: ok ? 1 : 0 }); }
+  function calmDraw(g) {
+    var C = g.calm, F = '8px "Press Start 2P", monospace';
+    function T(t, y, c, big) { cx.font = big ? '10px "Press Start 2P", monospace' : F; cx.fillStyle = c; cx.fillText(tr(t), W / 2, y); }
+    cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'top'; cx.globalAlpha = Math.min(0.9, 0.3 + C.t * 2); cx.fillStyle = '#04050a'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.globalAlpha = 1;
+    if (C.mode === 'back') {
+      if (AWAY) { T('ПАУЗА', 190, '#fee761', true); T('МАТЧ СТОИТ. КОСНИСЬ ЭКРАНА', 216, '#c0cbdc'); }
+      else { T('МАТЧ СТОЯЛ, ПОКА ТЕБЯ НЕ БЫЛО', 170, '#c0cbdc'); cx.font = '40px "Press Start 2P", monospace'; cx.fillStyle = '#fee761'; cx.fillText(String(Math.max(1, Math.ceil(C.cd))), W / 2, 204); T('ПРОДОЛЖАЕМ', 268, '#ffffff'); }
+      cx.restore(); return; }
+    T('ДЕД: СТОП', 96, '#fee761', true);
+    if (C.mode === 'red') { T('ГОЛОВА КРАСНАЯ.', 124, '#e43b44'); T('С ТАКОЙ ГОЛОВОЙ ПРИЦЕЛ ГУЛЯЕТ.', 140, '#c0cbdc'); }
+    else { T('ДВА ПОРАЖЕНИЯ ПОДРЯД,', 124, '#c0cbdc'); T('И ОБА С ГОРЯЧЕЙ ГОЛОВОЙ.', 140, '#e43b44'); T('СНАЧАЛА ДЫШИМ, ПОТОМ ИГРАЕМ.', 156, '#c0cbdc'); }
+    var px = W / 2, py = 268, done = C.out > 0, k = done ? 1 : C.hold;
+    if (C.t >= 1.2 && !done) { T('ПРИЖМИ ПАЛЕЦ И ДЕРЖИ.', 184, '#8be9fd'); T(C.need > 1 ? 'ТРИ ДЛИННЫХ ВЫДОХА ВМЕСТЕ СО МНОЙ' : 'ОДИН ДЛИННЫЙ ВЫДОХ ВМЕСТЕ СО МНОЙ', 200, '#8be9fd'); }
+    cx.strokeStyle = '#3a4466'; cx.lineWidth = 4; cx.beginPath(); cx.arc(px, py, 40, 0, 6.3); cx.stroke();
+    cx.fillStyle = done ? 'rgba(99,199,77,.35)' : 'rgba(44,232,245,' + (0.12 + 0.3 * k).toFixed(2) + ')'; cx.beginPath(); cx.arc(px, py, 10 + 28 * k, 0, 6.3); cx.fill();
+    cx.strokeStyle = done ? '#63c74d' : '#2ce8f5'; cx.lineWidth = 4; cx.beginPath(); cx.arc(px, py, 40, -Math.PI / 2, -Math.PI / 2 + 6.283 * k); cx.stroke();
+    if (done) { T('ГОЛОВА ОСТЫЛА', 322, '#63c74d', true); T('В МАТЧЕ ТАК ЖЕ: ДЕРЖИ ПАЛЕЦ,', 346, '#c0cbdc'); T('ПОКА ФОКУС НЕ СТАНЕТ ПОЛНЫМ.', 362, '#c0cbdc'); T('ИЛИ ЖМИ КНОПКУ «ХАРАКТЕР».', 378, '#c0cbdc'); }
+    else if (C.t >= 1.2) { T(C.need > 1 ? 'ВЫДОХ ' + Math.min(C.need, C.n + 1) + ' ИЗ ' + C.need : (C.down ? 'ВЫДЫХАЙ МЕДЛЕННО' : 'ПАЛЕЦ НА ЭКРАН'), 322, C.fl > 0 ? '#63c74d' : '#ffffff'); }
+    cx.restore();
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', function () { AWAY = !!document.hidden; });
+    window.addEventListener('pagehide', function () { AWAY = true; });
+    if (!navigator.webdriver) { window.addEventListener('blur', function () { AWAY = true; }); window.addEventListener('focus', function () { AWAY = !!document.hidden; }); }
+    window.__away = function (v) { AWAY = !!v; };
+  }
   // true: обычная игра стоит, идёт особый момент
   function fx3Hold(dt) {
     var g = G; if (!g || SIM) return false;
+    if (g.calm) { calmUpd(g, dt); return true; }
+    if (AWAY) { if (!g.inner && !g.dedSc) calmStart(g, 'back'); return true; }
     if (g.inner) { innerUpd(g, dt); return true; }
     if (g.dedSc) { g.dedSc.t += dt; return true; }
     var sid = M.id, free = !g.so && !g.soPend && !g.fight && g.pause <= 0 && g.puck.s === 'ready' && !g.rew && !g.night && !g.play && g.lesson >= 9;
     // первый раз в матче 6 (обучение, начало второго периода), дальше в важных матчах, когда голова горит; в 14 и 20 в третьем периоде в любом случае
     if (free && !g.innerDone && INM[sid] && (g.heat >= 0.85 || (sid === 6 && !(S.inner && S.inner[6]) && g.seg >= 1 && g.t > 1.5) || ((sid === 14 || sid === 20) && g.seg === 2 && g.t > 1))) { innerStart(g); return true; }
     if (free && !g.dedDone && sid === 18 && g.seg === 1 && g.t > 3.6) { dedStart(g); return true; }
+    if (!g.calmChk) { g.calmChk = 1; if ((S.hotL || 0) >= 2 && !g.daily) g.calmPend = 'stop'; }
+    if (g.heat < 0.6) g.redOn = false; else if (g.heat >= 0.66 && !g.redOn) { g.redOn = true; if ((S.calmN || 0) < 3 && sid >= 2 && !g.daily && !g.calmPend) g.calmPend = 'red'; }
+    if (g.calmPend && free) { var cm = g.calmPend; g.calmPend = null; if (cm === 'stop' || g.heat >= 0.6) { calmStart(g, cm); return true; } }
     return false;
   }
 
@@ -223,10 +270,11 @@
     if (g.exh > 0.05 && !g.inner) { cx.save(); cx.globalAlpha = g.exh; cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; R('rgba(24,20,37,.82)', 110, 84, 100, 16); cx.fillStyle = '#8be9fd'; cx.fillText(tr('ВЫДОХ'), W / 2, 88); cx.restore(); }
     if (g.dedSc) dedDraw(g);
     if (g.inner) innerDraw(g);
+    if (g.calm) calmDraw(g);
   }
-  function fx3Down() { var g = G; if (!g || SIM) return false; if (g.dedSc) return true; if (!g.inner) return false; if (!(g.inner.out > 0)) g.inner.down = performance.now(); return true; }
+  function fx3Down() { var g = G; if (!g || SIM) return false; if (g.calm) { if (g.calm.mode === 'back') AWAY = false; else if (!(g.calm.out > 0)) g.calm.down = performance.now(); return true; } if (g.dedSc) return true; if (!g.inner) return false; if (!(g.inner.out > 0)) g.inner.down = performance.now(); return true; }
   function fx3Up() {
-    var g = G; if (!g || SIM) return false; if (g.dedSc) return true; if (!g.inner) return false; var I = g.inner; if (!I.down || I.out > 0) { I.down = null; return true; }
+    var g = G; if (!g || SIM) return false; if (g.calm) { g.calm.down = null; return true; } if (g.dedSc) return true; if (!g.inner) return false; var I = g.inner; if (!I.down || I.out > 0) { I.down = null; return true; }
     var d = performance.now() - I.down; I.down = null;
     if (I.intro > 0) return true;
     if (I.n >= 3) { I.ok = true; I.out = 1.3; SFX.shot(); buzz(20); }
@@ -256,7 +304,7 @@
     if (a === 'fear') { fearSet(+el.getAttribute('data-i')); var fb = document.getElementById('fearbox'); if (fb) fb.innerHTML = hx('<p class="lead">Дед: «Запомнил. Никому не скажу. Этот голос ещё придёт. Будем готовы».</p>'); return true; }
     if (a === 'micon') { micAsk(document.getElementById('micbox')); return true; }
     if (a === 'micno') { S.mic = false; save(); var mb = document.getElementById('micbox'); if (mb) mb.innerHTML = hx('<p class="note">Хорошо. Включить выдох можно в настройках.</p>'); return true; }
-    if (a === 'mictgl') { if (S.mic === true) { S.mic = false; micClose(); save(); settings(); } else micOpen(function (ok) { S.mic = !!ok; save(); micClose(); settings(); if (!ok) { var n = document.createElement('p'); n.className = 'note'; n.textContent = 'Микрофон здесь недоступен.'; var st = document.getElementById('stage'); if (st) st.appendChild(n); } }); return true; }
+    if (a === 'mictgl') { if (S.mic === true) { S.mic = false; micClose(); save(); settings(); } else micOpen(function (ok) { S.mic = !!ok; MICNO = !ok; save(); micClose(); settings(); if (!ok) { var n = document.createElement('p'); n.className = 'note'; n.textContent = 'Микрофон здесь недоступен.'; var st = document.getElementById('stage'); if (st) st.appendChild(n); } }); return true; }
     if (a === 'ded') { dedPick(+el.getAttribute('data-i')); return true; }
     if (a === 'dedend') { dedEnd(); return true; }
     if (a === 'night') { nightAsk(); return true; }
@@ -264,4 +312,5 @@
     return false;
   }
   function nightBtn() { return ''; }
-  function micBtn() { return '<button class="opt" type="button" data-act="mictgl"><b>' + (S.mic === true ? 'НАСТОЯЩИЙ ВЫДОХ: ВКЛЮЧЁН. Микрофон слушает только громкость' : 'НАСТОЯЩИЙ ВЫДОХ: ВЫКЛЮЧЕН. Нужен микрофон и разрешение родителя') + '</b></button>'; }
+  var MICNO = false; // страница не дала микрофон: говорим об этом прямо в настройке, а не оставляем кнопку, которая не включается
+  function micBtn() { return '<button class="opt" type="button" data-act="mictgl"><b>' + (MICNO && S.mic !== true ? 'НАСТОЯЩИЙ ВЫДОХ: НЕДОСТУПЕН. Эта страница не даёт игре микрофон. Кнопка фокуса работает как раньше' : S.mic === true ? 'НАСТОЯЩИЙ ВЫДОХ: ВКЛЮЧЁН. Микрофон слушает только громкость' : 'НАСТОЯЩИЙ ВЫДОХ: ВЫКЛЮЧЕН. Нужен микрофон и разрешение родителя') + '</b></button>'; }

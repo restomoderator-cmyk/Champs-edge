@@ -66,7 +66,7 @@
     if (g.pause > 0 && g.pauseText) { g.pauseText = [g.pauseText[0], (M.once ? 'ОДИН ШАНС: этот матч нельзя переиграть. ' : '') + tx]; g.pause = 5; } else say('ПЯТЁРКА ИЗ ТВОИХ ЗАПИСЕЙ', '#fee761', 3, 'ЗАБЕЙ, И ИХ ГОЛОВА НАГРЕЕТСЯ');
   }
   function mirUpd(g, dt) {
-    var m = g.mir; if (!m || g.pause > 0) return; m.heat = Math.max(0, m.heat - 0.035 / m.k * dt); g.mirK = m.heat >= 0.66 ? 0.6 : 1;
+    var m = g.mir; if (!m || g.pause > 0) return; m.heat = Math.max(0, m.heat - 0.0175 / m.k * dt); g.mirK = m.heat >= 0.66 ? 0.6 : 1;
     if (m.heat >= 0.66 && !m.said) { m.said = 1; say('ОНИ ЗАКИПЕЛИ', '#2ce8f5', 1.8, 'КАК КИПЕЛ ТЫ: ИХ ДАВЛЕНИЕ УПАЛО'); } if (m.heat < 0.4) m.said = 0;
   }
   function fx2Goal(g, p) { if (g.mir) g.mir.heat = Math.min(1, g.mir.heat + (p && p.top ? 0.42 : 0.3) * g.mir.k); }

@@ -262,7 +262,7 @@
   function skPts() { return Math.max(0, skEarned() - skSpent()); }
   /* ---------- игровые ситуации (проба в одном матче): выход 2 в 0, 2 в 1 со стенкой, добивание ---------- */
   var PLAYTIP = { '20': ['ВЫХОД 2 В 0', 'Защитников нет, партнёр едет рядом. Вратарь мечется между вами. Над тобой красное «Закрыт»: он на тебе, жми «Пас», пока не уехал. Красное над партнёром: он ждёт пас, бей сам.'],
-    '21': ['2 В 1: СТЕНКА', 'Перед тобой один защитник, обвести его трудно. Жми кнопку «Пас». Защитник дёрнется к партнёру, а ты проезжай вперёд. Шайба вернётся, загорится «Бей!»: сразу бросай.'],
+    '21': ['2 В 1', 'Перед тобой один защитник. Привёл его на себя в зоне соперника: коротко коснись или жми «Пас», партнёр открыт и бросит сам. Защитник между вами или до ворот далеко: партнёр вернёт шайбу, загорится «Бей!», и ты сразу бросаешь.'],
     reb: ['ОТСКОК', 'Вратарь отбил шайбу перед собой и не успел встать. Доедь до шайбы и сразу нажми бросок. Фокус не нужен, нужна скорость.'] };
   // матч 2: добивание. Матч 3: плюс выход 2 в 0. С матча 4: плюс стенка 2 в 1
   function playSet() { return M.id < 2 || M.noPlays ? [] : M.id === 2 ? ['reb'] : M.id === 3 ? ['reb', '20'] : ['reb', '20', '21']; }
@@ -305,7 +305,12 @@
     if (pl.k === '21' && g.ch) { var c = g.ch, dx = g.mate.x - c.x, dy = g.mate.y - c.y, d = Math.hypot(dx, dy) || 1; if (d > 46) { c.x += dx / d * 120 * dt; c.y += dy / d * 120 * dt; chNet(c); } }
     if (ps.t > 0) return true;
     if (ps.ph === 'back') { pl.pass = null; if (pl.k === '21') { pl.one = true; if (g.ch) g.ch.v = 30; } else { pl.one = true; pl.gk = 'mate'; pl.gt = T.gk20[0] * 0.7 + Math.random() * T.gk20[1]; } g.puck = { s: 'ready' }; g.recvAge = 0; g.recv = 0.35; g.clock = pl.k === '21' && !(pl.n > 1) ? 6 : Math.max(g.clock, 2.2); g.grace = 1.8; SFX.pass(); buzz(10); return true; }
-    if (pl.k === '21') { if (ps.ph === 'to') { pl.pass = { ph: 'hold', t: 0.6, t0: 0.6 }; SFX.pass(); } else pl.pass = { ph: 'back', t: 0.3, t0: 0.3 }; return true; }
+    if (pl.k === '21') { if (ps.ph === 'to') { var c21 = g.ch, dm21 = c21 ? Math.hypot(c21.x - g.mate.x, c21.y - g.mate.y) : 999, de21 = c21 ? Math.hypot(c21.x - g.px, c21.y - g.py) : 999, far21 = g.mate.y >= 420;
+        if (!SIM && !far21 && dm21 > 96 && de21 < dm21) { var gc21 = g.gx + GW / 2, sx21 = g.mate.x + 20, sy21 = g.mate.y + 20, ok21 = Math.abs(gc21 - g.px) <= Math.abs(gc21 - g.mate.x), tx21 = ok21 ? (gc21 < 160 ? 192 : 128) : gc21, an21 = Math.atan2(tx21 - sx21, sy21 - GOAL_Y);
+          if (!ok21) pl.msg = 'ВРАТАРЬ ЖДАЛ ПАС: НАДО БЫЛО БИТЬ САМОМУ'; log(M.id, 'play_mate', { ok: ok21 ? 1 : 0 });
+          g.puck = { s: 'fly', x: sx21, y: sy21, vx: Math.sin(an21) * FLY * 1.4, vy: -Math.cos(an21) * FLY * 1.4, sure: false, open: ok21, one: true, pierce: 0, skip: 0, slap: false, from: 200, top: false, breath: true, wide: false, first: false, press: false, assist: true };
+          pl.pass = null; g.trail = []; SFX.shot(); return true; }
+        pl.pass = { ph: 'hold', t: 0.6, t0: 0.6 }; SFX.pass(); if (!SIM) say('ПАРТНЁР ВЕРНЁТ', '#fee761', 1, far21 ? 'ДО ВОРОТ ДАЛЕКО: ОН НЕ БРОСАЕТ' : 'ЗАЩИТНИК НА НЁМ: ОН НЕ БРОСАЕТ'); } else pl.pass = { ph: 'back', t: 0.3, t0: 0.3 }; return true; }
     if (ps.ph === 'to' && !SIM && !(pl.pgk === 'me' && pl.pgt > T.gk20[2])) { pl.pass = { ph: 'hold', t: 0.75, t0: 0.75 }; SFX.pass(); return true; }
     // 2 в 0: партнёр бьёт в касание. Вратарь был на тебе: гол. Вратарь ждал пас: сейв
     var sx = g.mate.x + 20, sy = g.mate.y + 20, goal = pl.pgk ? pl.pgk === 'me' && pl.pgt > T.gk20[2] : Math.random() < 0.5, tx = goal ? (g.gx + GW / 2 < 160 ? 192 : 128) : g.gx + GW / 2, ang = Math.atan2(tx - sx, sy - GOAL_Y);
@@ -394,7 +399,7 @@
     if (g.msgT > 0.3) g.sub = 'СТЕРЖЕНЬ ЗАРЯЖЕН: ' + q.toUpperCase(); else say('СТЕРЖЕНЬ ЗАРЯЖЕН', '#2ce8f5', 1.8, q.toUpperCase()); SFX.full();
   }
   // с шайбой нельзя: въезжать в зону вратаря и вплотную сближаться с защитником
-  function danger() { var g = G; var st = stick(); if (!g.rebShot && st[1] < 137 && st[1] > 96 && st[0] > 102 && st[0] < 218) return 'poke'; if (!(g.grace > 0)) for (var i = 0; i < g.defs.length; i++) if (Math.hypot(g.px - (g.defs[i].x + 25), g.py - (g.defs[i].y + 15)) < skv('bal', [30, 28, 26, 24])) return 'def'; return ''; }
+  function danger() { var g = G; var st = stick(); if (!g.empty && !g.rebShot && st[1] < 137 && st[1] > 96 && st[0] > 102 && st[0] < 218) return 'poke'; if (!(g.grace > 0)) for (var i = 0; i < g.defs.length; i++) if (Math.hypot(g.px - (g.defs[i].x + 25), g.py - (g.defs[i].y + 15)) < skv('bal', [30, 28, 26, 24])) return 'def'; return ''; }
   function laneBlocked(s, a, top) { var g = G, v = FLY * (top ? T.topV : 1), c = g.ch; for (var t = 0; t < 2; t += 0.008) { var x = s[0] + Math.sin(a) * v * t, y = s[1] - Math.cos(a) * v * t; if (y <= GOAL_Y) return null; for (var i = 0; i < g.defs.length; i++) { var d = g.defs[i], dx = Math.max(16 - EX, Math.min(W - 50 + EX, d.x + d.v * t)); if (x > dx + 6 && x < dx + 42 && y > d.y - 8 && y < d.y + 40) return [x, y]; } if (c && x > c.x - 20 && x < c.x + 18 && y > c.y - 24 && y < c.y + 24) return [x, y]; } return null; }
   function passBlocked() { var g = G, st = stick(), mx = g.mate.x + 20, my = g.mate.y + 20; for (var k = 0; k <= 1; k += 0.04) if (hitDef(mx + (st[0] - mx) * k, my + (st[1] - my) * k)) return true; return false; }
   function hitDef(x, y) { var g = G, c = g.ch; for (var i = 0; i < g.defs.length; i++) { var d = g.defs[i]; if (x > d.x + 6 && x < d.x + 42 && y > d.y - 8 && y < d.y + 40) return true; } return !!c && x > c.x - 20 && x < c.x + 18 && y > c.y - 24 && y < c.y + 24; }
@@ -526,6 +531,7 @@
         // «девятка» идёт в угол: вратарь берёт её, только если стоит прямо на линии
         if (!p.postT) { p.postT = 1; if ((Math.abs(p.x - NET_L) < 9 || Math.abs(p.x - NET_R) < 9) && !(p.x > NET_L + 2 && p.x < NET_R - 2) && !p.sure && Math.random() < 1 / 6) { p.x = p.x < 160 ? NET_L + 4 : NET_R - 4; p.postIn = true; p.open = true; } }
         var inNet = p.x > NET_L + 2 && p.x < NET_R - 2, seen = !!p.slap && (g.mg.mirror || (p.from > 262 && g.gheat < 0.33 && !(S.role === 'D' && T.dSlap))), saved = !g.empty && !p.sure && !p.open && Math.abs(p.x - (g.gx + GW / 2)) < saveHalf(p.top, p.from, seen) + (WH() > H && p.from >= 400 ? 18 : 0) - (p.one ? 8 : 0) + (seen && g.mg.mirror ? 16 : 0) + (p.big ? 18 : 0);
+        if (p.dkS && !g.empty) saved = true;
         g.glg = { t: 0.45, d: p.x < g.gx + GW / 2 ? -1 : 1, ok: saved && inNet };
         if (inNet && !saved) {
           if (!g.so) g.you++; g.press = Math.max(0, g.press - tv('goalPush')); g.goals++; g.streak++; if (g.streak >= 3 && !g.shadow && M.id >= 2 && !g.so && g.lesson >= 9) { g.shadow = true; g.shadowMsg = 2.4; log(M.id, 'shadow_on'); } if (p.breath) g.breathGoals++; g.gheat = Math.min(1, g.gheat + G.mg.gain); log(M.id, 'goal', { top: !!p.top, breath: !!p.breath });
@@ -550,7 +556,7 @@
         } else { if (inNet) g.gheat = Math.min(1, g.gheat + G.mg.shotGain);
           if (saved && inNet && WH() > H && !g.so && g.lesson >= 9 && M.id > 1) g.zoneNext = true;
           if (saved && inNet && g.mg.mirror && !S.mirTaught && !SIM && !g.so) { S.mirTaught = true; save(); g.pauseHold = true; g.pauseAge = 0; g.pause = 6; g.pauseText = ['ВРАТАРЬ-ЗЕРКАЛО', 'Он едет за твоим прицелом. Поймай фокус, потом сдвинь прицел в другой угол и сразу отпускай. Круг стал белым: это гол.']; }
-          if (saved && inNet && rebStart(p)) { } else if (saved && inNet) miss('СЕЙВ', WH() > H && p.from >= 400 ? 'ИЗДАЛЕКА ВРАТАРЬ ВСЁ ВИДИТ: ЗАЕДЬ ЗА СИНЮЮ' : p.noAimFull ? 'ВЫДОХ БЫЛ, ПРИЦЕЛА НЕТ: ТЯНИ ПАЛЕЦ В УГОЛ' : seen ? (g.mg.mirror ? 'ЗЕРКАЛО ЧИТАЕТ ЩЕЛЧОК: НУЖЕН ПРИЦЕЛ' : 'ХОЛОДНЫЙ ВРАТАРЬ ВИДИТ ЩЕЛЧОК ИЗДАЛЕКА') : !p.top && p.from < 230 ? 'ВБЛИЗИ ВРАТАРЬ ВЫХОДИТ: НУЖЕН ТОЧНЫЙ ВЫДОХ' : p.top ? 'БРОСИЛ ПРЯМО ВО ВРАТАРЯ: ЦЕЛЬСЯ В УГОЛ' : g.gheat < 0.33 ? 'ВРАТАРЬ ХОЛОДНЫЙ: ОН УСПЕЛ' : 'ВРАТАРЬ БЫЛ НА ЛИНИИ', false, 'save');
+          if (saved && inNet && p.dkS) miss('СЕЙВ', 'ВРАТАРЬ УЖЕ ВИДЕЛ ЭТОТ ФИНТ: ВТОРОЙ РАЗ ЗА МАТЧ ОН ЕГО ЖДЁТ', false, 'save'); else if (saved && inNet && rebStart(p)) { } else if (saved && inNet) miss('СЕЙВ', WH() > H && p.from >= 400 ? 'ИЗДАЛЕКА ВРАТАРЬ ВСЁ ВИДИТ: ЗАЕДЬ ЗА СИНЮЮ' : p.noAimFull ? 'ВЫДОХ БЫЛ, ПРИЦЕЛА НЕТ: ТЯНИ ПАЛЕЦ В УГОЛ' : seen ? (g.mg.mirror ? 'ЗЕРКАЛО ЧИТАЕТ ЩЕЛЧОК: НУЖЕН ПРИЦЕЛ' : 'ХОЛОДНЫЙ ВРАТАРЬ ВИДИТ ЩЕЛЧОК ИЗДАЛЕКА') : !p.top && p.from < 230 ? 'ВБЛИЗИ ВРАТАРЬ ВЫХОДИТ: НУЖЕН ТОЧНЫЙ ВЫДОХ' : p.top ? 'БРОСИЛ ПРЯМО ВО ВРАТАРЯ: ЦЕЛЬСЯ В УГОЛ' : g.gheat < 0.33 ? 'ВРАТАРЬ ХОЛОДНЫЙ: ОН УСПЕЛ' : 'ВРАТАРЬ БЫЛ НА ЛИНИИ', false, 'save');
           else if (Math.abs(p.x - NET_L) < 9 || Math.abs(p.x - NET_R) < 9) miss('ШТАНГА!', p.wide ? 'ЛИНИЯ БЫЛА ШИРОКОЙ' : 'ЧУТЬ ТОЧНЕЕ', true, 'post');
           else miss('МИМО', p.wide ? 'ЛИНИЯ БЫЛА ШИРОКОЙ: ЗАМРИ ПЕРЕД БРОСКОМ' : 'ЛИНИЯ СМОТРЕЛА МИМО ВОРОТ', false, 'wide'); }
       }
@@ -890,7 +896,7 @@
     S.st3 = S.st3 || {}; var o3 = S.st3[m.id] || [0, 0, 0]; S.st3[m.id] = [o3[0] || (s1 ? 1 : 0), o3[1] || (s2 ? 1 : 0), o3[2] || (s3 ? 1 : 0)];
     var se = null, serOpen = false;
     if (m.series) { S.ser = S.ser || {}; se = S.ser[m.id] || { w: (m.seriesStart || [0, 0])[0], l: (m.seriesStart || [0, 0])[1], g: 0 }; se.g = (se.g || 0) + 1; if (r.you > r.riv) se.w++; else se.l++; se.over = se.w >= m.series || se.l >= m.series; S.ser[m.id] = se; serOpen = !se.over; log(m.id, 'series', { w: se.w, l: se.l, over: se.over }); }
-    var first = !S.done[m.id] && !serOpen; if (!serOpen) S.done[m.id] = true; S.stars[m.id] = Math.max(S.stars[m.id] || 0, n); S.core = g.core; if (first) { S.res = S.res || {}; S.res[m.id] = (se ? se.w >= m.series : r.you > r.riv) ? 1 : 0; if (g.hN) { S.hab = S.hab || {}; S.hab[m.id] = [+(g.hSide / g.hN).toFixed(2), +(g.hB / g.hN).toFixed(2), Math.round(g.hY / g.hN)]; } } if (m.record) S.rec = Math.max(S.rec || 0, r.tops); if (first && m.id >= 4) worldAfter(m, r, n, g); S.lp = { id: m.id, win: (se ? se.w >= m.series : r.you > r.riv) ? 1 : 0 }; S.lrow = r.you > r.riv ? 0 : (S.lrow || 0) + 1; S.offer = null; var nxo = next(); if (nxo && !m.pool && !se) { if (r.you - r.riv >= 4 && m.id >= 2) S.offer = { id: nxo, k: 'hard', lv: S.modeWas === 'hard' ? 2 : 1, again: S.modeLvWas === 2 ? 1 : 0 }; else if (S.lrow >= 2) S.offer = { id: nxo, k: 'easy' }; }
+    var first = !S.done[m.id] && !serOpen; if (!serOpen) S.done[m.id] = true; S.stars[m.id] = Math.max(S.stars[m.id] || 0, n); S.core = g.core; if (first) { S.res = S.res || {}; S.res[m.id] = (se ? se.w >= m.series : r.you > r.riv) ? 1 : 0; if (g.hN) { S.hab = S.hab || {}; S.hab[m.id] = [+(g.hSide / g.hN).toFixed(2), +(g.hB / g.hN).toFixed(2), Math.round(g.hY / g.hN)]; } } if (m.record) S.rec = Math.max(S.rec || 0, r.tops); if (first && m.id >= 4) worldAfter(m, r, n, g); S.lp = { id: m.id, win: (se ? se.w >= m.series : r.you > r.riv) ? 1 : 0 }; S.lrow = r.you > r.riv ? 0 : (S.lrow || 0) + 1; S.hotL = r.you < r.riv && r.hot >= 10 ? (S.hotL || 0) + 1 : 0; S.offer = null; var nxo = next(); if (nxo && !m.pool && !se) { if (r.you - r.riv >= 4 && m.id >= 2) S.offer = { id: nxo, k: 'hard', lv: S.modeWas === 'hard' ? 2 : 1, again: S.modeLvWas === 2 ? 1 : 0 }; else if (S.lrow >= 2) S.offer = { id: nxo, k: 'easy' }; }
     // первое звено «держится само»: объявленный уговор с Дедом до первого поражения или отказа
     if (!SIM && m.record && S.keep && nxo) S.mode = { id: nxo, k: 'hard', lv: 2 };
     if (!SIM && !m.record) { var wonK = r.you > r.riv; S.keepEnd = 0; if (S.keep) { S.offer = null; if (!wonK) { S.keep = null; S.keepEnd = 1; } else if (nxo) S.mode = { id: nxo, k: 'hard', lv: 2 }; } else if (wonK && S.modeWas === 'hard' && S.modeLvWas === 2 && nxo && !m.pool && !se) S.offer = { id: nxo, k: 'hard', lv: 2, again: 1, keep: 1 }; }
@@ -986,7 +992,10 @@
     });
     screen('ШКАФЧИК', any ? h + '<p class="note">Серые звёзды можно взять, переиграв матч. Решения при переигровке остаются прежними.</p>' : h + '<p class="lead">Пока пусто. Сыграй первый матч.</p>', '<button class="btn" type="button" data-act="home">НАЗАД</button>');
   }
-  function settings() {
+  // список настроек не прыгает в начало после каждого нажатия: место прокрутки запоминается, с нуля только при входе из раздевалки
+  var SETY = 0;
+  function settings() { var st0 = document.getElementById('stage'); if (view === 'settings' && st0) SETY = st0.scrollTop; else if (view === 'home' || !view) SETY = 0; settingsDraw(); var st1 = document.getElementById('stage'); if (st1 && SETY) st1.scrollTop = SETY; }
+  function settingsDraw() {
     view = 'settings';
     function tg(k, on, a, b) { return '<button class="opt" type="button" data-act="tgl" data-k="' + k + '"><b>' + (on ? a : b) + '</b></button>'; }
     screen('НАСТРОЙКИ', '<span class="tag">НАСТРОЙКИ</span>' + tg('sound', S.sound, 'ЗВУК: ВКЛЮЧЁН', 'ЗВУК: ВЫКЛЮЧЕН') + tg('music', S.music !== false, 'МУЗЫКА: ВКЛЮЧЕНА', 'МУЗЫКА: ВЫКЛЮЧЕНА') +

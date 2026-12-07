@@ -139,7 +139,9 @@
   function anyGo(id) {
     id = parseInt(id, 10); if (!(id >= 1)) return; S.tips = S.tips || {}; S.tips.prolog = 1; S.any = 1;
     if (id > 1) { if (!S.role) { S.role = 'F'; S.num = S.num || '9'; } if (!S.values || S.values.length < 3) S.values = ['Упорство', 'Ответственность', 'Радость игры']; S.core = true; S.taught = true;
-      S.res = S.res || {}; for (var i = 1; i < id; i++) if (!S.done[i]) { S.done[i] = true; if (S.res[i] == null) S.res[i] = 1; } }
+      S.res = S.res || {}; for (var i = 1; i < id; i++) if (!S.done[i]) { S.done[i] = true; if (S.res[i] == null) S.res[i] = 1; }
+      // вход в середину: сцены пропущенных матчей считаются просмотренными, иначе перед матчем встаёт длинная очередь чужих сцен
+      if (typeof SCENE !== 'undefined' && SCENE.data) { S.sc = S.sc || {}; for (var sk in SCENE.data) { var sn = parseInt(sk, 10); if (sn >= 1 && sn < id) S.sc[sk] = 1; } } }
     save(); log(id, 'any_match', {}); runMatch(id);
   }
   function fx6Act(a, el) {
