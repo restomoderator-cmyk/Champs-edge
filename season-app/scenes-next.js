@@ -127,7 +127,7 @@
         if (m.hot >= 8 || !m.cooled) { L.push(['sht', 'Не грузись. Я в прошлом сезоне забил в свои ворота. Дважды. В одном матче.', 'sht=joy:laugh:sit+up you=sad:sweat:slump bat=norm ded=stern']); L.push(['you', 'И что тебе сказали?', 'you=wow::sit sht=joy::sit']); L.push(['sht', 'Что у меня хотя бы бросок поставлен.', 'sht=smirk you=smirk']); }
         else { L.push(['ded', 'Ошибку я видел. Все видели. Следующую смену я тоже видел.', 'ded=stern you=wow:bang sht=wow bat=norm', 'hard']); L.push(['sht', 'Это он хвалит. Лет через пять привыкнешь.', 'sht=smirk you=norm', 'low']); }
         if (said === 0) L.push(['bat', '«Моя». Ты сказал это вслух. Я такое слышу раз в сезон.', 'bat=smirk you=norm sht=wow']);
-        else if (said === 2) L.push(['bat', 'Про вратаря ты зря. Он всё слышал.', 'bat=stern you=sad:sweat sht=norm']);
+        else if (said === 2) L.push(['bat', '«Отыграю сам». И пошёл отыгрывать. Злой, но пошёл. Только партнёра в следующий раз не оставляй одного.', 'bat=stern you=norm sht=norm']);
         else if (said === 1) L.push(['bat', 'Ты промолчал и собрался. Тоже способ.', 'bat=norm you=norm']);
         if (m.w > 0 && m.riv >= 2) { L.push(['sht', 'Там твоя Аня орала громче всей трибуны. Она хоть поняла, что мы выиграли?', 'sht=joy:laugh:sit+up you=smirk']); L.push(['you', 'Она спросила, почему судья в полоску.', 'you=joy sht=joy::sit']); }
         if (v) L.push(['ded', 'Вчера ты сказал: ' + v + '. Сегодня я это ' + (m.cooled ? 'видел.' : 'пока не увидел.'), 'ded=stern you=wow:dots', 'hard']);
@@ -259,7 +259,7 @@
       '10b': { title: 'ПОСЛЕ ИГРЫ', bg: 'room', warm: true, cast: { you: [70, 102, 'sit'], sht: [140, 102, 'sit'], bat: [10, 102, 'sit'] }, make: function () {
         var d = DI('mate'), L = [];
         if (d === 0 || d === 1) { L.push(['sht', d === 0 ? 'Ты сказал мне то же, что тогда себе.' : 'Ты сказал: дыши. Я дышал. Помогло, не поверишь.', 'sht=norm you=norm bat=smirk']); L.push(['sht', 'Я слышал тогда. Я всё слышу, когда не шучу.', 'sht=smirk you=wow:bang']); }
-        else { L.push(['you', 'Штанга молча клеит клюшку.', 'you=sad:dots sht=sad::slump bat=stern', 'low']); L.push(['bat', 'Он тебе в той концовке последнюю шайбу отдал. Я просто напоминаю.', 'bat=stern you=sad:sweat']); }
+        else { L.push(['sht', 'Ты сказал: докажем на льду. Я доказывал. Клюшку вот сломал, пока доказывал.', 'sht=smirk you=smirk bat=norm']); L.push(['bat', 'Он встал, потому что ты встал рядом. Злость на двоих легче. Но остывать вам обоим придётся по одному.', 'bat=stern you=norm sht=norm']); }
         return L; }, lines: [['sht', '...', '']] },
       '10c': { title: 'ТРЕНЕРСКАЯ', bg: 'room', warm: false, cast: { you: [100, 102, 'stand'], ded: [210, 114, 'stand'] }, make: function () {
         var c = DI('coach'), own = S.s4 && Object.keys(S.s4).length > 0, L = [];

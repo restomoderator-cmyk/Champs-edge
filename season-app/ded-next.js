@@ -256,9 +256,11 @@
     var d = S.ded; if (!d || d.ph !== 'scene') return; i = Math.max(0, Math.min(2, +i || 0)); var o = dedSt(d).steps[d.i].o[i];
     d.ch[d.i] = i; d.lv = Math.max(0, Math.min(6, d.lv + o[1])); d.k = o[2]; d.ph = 'told'; save(); logDay0(0, 'ded_pick', { b: d.b, i: d.i, o: i, lv: d.lv }); dedScreen();
   }
+  // табличка с номером над мальчиком: по ней видно, что на льду не ты, а он
+  function dedTag(g, up) { var t = '№' + (S.num || ''), x = Math.round(g.px), y = Math.round(g.py - 24 - (up || 0)); cx.save(); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; var w = Math.ceil(cx.measureText(t).width) + 6; cx.fillStyle = '#181425'; cx.fillRect(x - w / 2 - 1, y - 7, w + 2, 13); cx.fillStyle = '#fee761'; cx.fillRect(x - w / 2, y - 6, w, 11); cx.fillStyle = '#181425'; cx.fillText(t, x, y); cx.restore(); }
   function dedGo() {
     var d = S.ded; if (!d || d.ph !== 'told') return; var st = dedSt(d), id = dedIds(d.b)[d.i], m = MATCHES[id - 1], e = st.steps[d.i];
-    DSNAP = JSON.stringify(S); SZFIX = { id: id, team: m.team, my: m.myTeam, soft: T.soft[id] }; m.team = e.rv; m.myTeam = DEDME; S.pre = S.pre || {}; S.pre[id] = 1;
+    DSNAP = JSON.stringify(S); SZFIX = { id: id, team: m.team, my: m.myTeam, soft: T.soft[id] }; m.team = e.rv; m.myTeam = DEDME; S.pre = S.pre || {}; S.pre[id] = 1; S.num = String(st.num);
     startMatch(id); if (!G) { szUnfix(); dSnapBack(); return; }
     for (var li = LOG.length - 1; li >= 0 && li > LOG.length - 6; li--) if (LOG[li].m === id && (LOG[li].e === 'start' || LOG[li].e === 'open')) { LOG[li].m = 0; LOG[li].ded = 1; }
     G.daily = { ded: 1, k: 0 }; G.tipQ = []; G.tip = null; G.heat = Math.max(G.heat || 0, 0.05 * d.lv); var md = d.k;
