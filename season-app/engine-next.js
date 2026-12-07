@@ -33,6 +33,7 @@
     if (M.series && !SIM) { S.ser = S.ser || {}; var s0 = S.ser[id]; if (s0 && s0.over) { s0 = S.ser[id] = { w: (M.seriesStart || [0, 0])[0], l: (M.seriesStart || [0, 0])[1], g: 0 }; } if (s0) G.breathK *= 1 + 0.07 * (s0.g || 0); }
     if (M.tired) G.breathK *= 1.15; if (M.startHeat) G.heat = Math.max(G.heat, M.startHeat);
     if (id > 4) { var fm = S.form == null ? 1 : S.form; G.breathK *= 1.07 - 0.07 * fm; G.passK = S.room >= 2 ? 0.85 : S.room === 0 ? 1.1 : 1; G.teamPass = S.room >= 2; G.longEnd = S.trust >= 2; G.crowd = (S.rep || 0) >= 2; G.shortEnd = S.trust === 0; }
+    if (typeof chrApply === 'function') chrApply(id);
     if (M.onlySO) { setSeg(0); G.so = { n: 0, you: 0, riv: 0 }; G.defs = []; G.puck = { s: 'wait' }; marks(); G.pause = 3.2; G.pauseText = ['БУЛЛИТЫ', 'Один бросок, одна попытка. Твой вратарь пропустит две из трёх: тебе нужны все три или серия пойдёт дальше.']; G.afterPause = soShot; return run(); }
     if (M.bench1) return benchFirst();
     setSeg(0);

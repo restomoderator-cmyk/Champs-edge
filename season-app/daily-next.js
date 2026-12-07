@@ -3,13 +3,15 @@
      состояние игрока запоминается перед стартом и возвращается после финала, от матча дня остаётся только его результат.
      Серия дней считается, но за пропуск ничего не отнимается. Вызов: код из шести знаков, в нём номер матча и твой результат. Имён нет. */
   // в матч дня идут обычные матчи первого пути: без тренировок, серий, одноразовых и финальных
-  var DPOOL = MATCHES.filter(function (m) { return m.id >= 4 && m.id <= 20 && !m.record && !m.series && !m.once && !m.onlySO && !m.pathEnd && !m.pool; }).map(function (m) { return m.id; }), DSNAP = null, DKEEP = ['daily', 'dayRow', 'dayLast', 'dayBest', 'wk', 'wkPrev', 'wkRow', 'wkSeen', 'ft', 'tips', 'chal', 'myDay', 'sound', 'music', 'ts'];
+  // список считается при обращении: к этому времени игра уже расставила матчи по порядку сезона
+  function dPool() { return MATCHES.filter(function (m) { return m.id >= 4 && m.id <= 20 && !m.record && !m.series && !m.once && !m.onlySO && !m.pathEnd && !m.pool; }).map(function (m) { return m.id; }); }
+  var DSNAP = null, DKEEP = ['daily', 'dayRow', 'dayLast', 'dayBest', 'wk', 'wkPrev', 'wkRow', 'wkSeen', 'ft', 'tips', 'chal', 'myDay', 'sound', 'music', 'ts'];
   var DMON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
   function dayKey(t) { var d = new Date(t || Date.now()); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
   function dayName(k) { return (k % 100) + ' ' + DMON[Math.floor(k / 100) % 100 - 1]; }
   function dayIdx(k) { var d = new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100); return Math.round(d.getTime() / 864e5); }
   // матч дня один на всех: по дате. Если он у игрока ещё не открыт, берётся ближайший открытый из того же списка
-  function dayMatch(k) { var n = dayIdx(k || dayKey()), i; for (i = 0; i < DPOOL.length; i++) { var id = DPOOL[(n + i) % DPOOL.length]; if (S.done[id] && id <= LIMIT) return id; } return 0; }
+  function dayMatch(k) { var n = dayIdx(k || dayKey()), i, DPOOL = dPool(); for (i = 0; i < DPOOL.length; i++) { var id = DPOOL[(n + i) % DPOOL.length]; if (S.done[id] && id <= LIMIT) return id; } return 0; }
   function dCodeMake(id, you, riv, st) { var v = ((id * 16 + Math.min(15, you)) * 16 + Math.min(15, riv)) * 4 + st, ck = (Math.imul(v + 4513, 2654435761) >>> 0) % 4096, n = v * 4096 + ck, s = '', i; for (i = 0; i < 6; i++) { s = DABC[n % 32] + s; n = Math.floor(n / 32); } return s; }
   function dCodeRead(s) {
     s = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (s.length !== 6) return null; var n = 0, i; for (i = 0; i < 6; i++) { var k = DABC.indexOf(s[i]); if (k < 0) return null; n = n * 32 + k; }
@@ -88,4 +90,4 @@
     if (a === 'dcodego') { var inp = document.getElementById('dcode'), ch = dCodeRead(inp ? inp.value : ''); if (ch) { chalScreen(ch); return true; } }
     return false;
   }
-  if (typeof window !== 'undefined') window.__daily = { make: dCodeMake, read: dCodeRead, match: dayMatch, key: dayKey, snap: function () { return !!DSNAP; } };
+  if (typeof window !== 'undefined') window.__daily = { pool: dPool, make: dCodeMake, read: dCodeRead, match: dayMatch, key: dayKey, snap: function () { return !!DSNAP; } };

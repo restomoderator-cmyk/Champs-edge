@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const D = __dirname; const OUT = pro
     for (let i = 0; i < 400; i++) {
       if (await p.$('#dcard')) return true;
       await p.evaluate(([y, r]) => { const g = window.__mvp.g(); if (!g) return; if (g.inner && !(g.inner.out > 0)) g.inner.t = 60; if (g.pause > 0) g.pause = Math.min(g.pause, 0.2); g.fightDone = true; if (g.lesson < 9) g.lesson = 9; if (g.segLen && g.t < g.segLen - 1.2 && g.puck && g.puck.s !== 'fly') g.t = g.segLen - 1.2; g.you = y; g.riv = r; g.narrow = 5; g.shots = 6; }, [you, riv]);
-      const bs = await p.$$('#stage button.btn, #stage button.opt'); if (!(await p.$('#rink')) && bs.length) await bs[0].click().catch(() => {});
+      const bs = await p.$$('button.btn, button.opt'); if (!(await p.$('#rink')) && bs.length) await bs[0].click().catch(() => {});
       await p.waitForTimeout(120);
     }
     return false;
@@ -26,6 +26,7 @@ const { chromium } = require('playwright'); const D = __dirname; const OUT = pro
   await p.screenshot({ path: OUT + '/w-daily.png' });
   const st1 = await p.evaluate(() => { const s = window.__mvp.s(); return { d: s.daily, row: s.dayRow, wk: s.wk && s.wk.m, snap: window.__daily.snap() }; });
   ck('матч дня не изменил сезон (звёзды, доверие, раздевалка, репутация)', (await sig()) === snap0 && !st1.snap, '');
+  if (process.env.DBG) console.log((await p.innerText('body')).replace(/\n+/g, ' | ').slice(0, 500));
   ck('результат записан в зачёт дня, матч посчитан в неделе', !!st1.d && Object.values(st1.d)[0].you === 4 && st1.row === 1 && st1.wk === 1, JSON.stringify(st1.d));
   await p.click('[data-act="home"]'); await p.waitForTimeout(300); await p.click('[data-act="daily"]'); await p.waitForTimeout(300); t = await p.innerText('#stage');
   ck('вторая попытка только «для себя»', (await p.innerText('body')).includes('СЫГРАТЬ ДЛЯ СЕБЯ') && t.includes('4 : 2'), t.replace(/\n+/g, ' | ').slice(0, 200));
