@@ -340,7 +340,7 @@ fin("    if (spirit && S.values.length) { S.core = true; lines.push('Харак�
 # NO_P23=1: сборка для выкладки без путей 2 и 3 (всё ниже пропускается)
 if _os.environ.get('NO_P23'):
     open(p,'w',encoding='utf-8').write(s); raise SystemExit
-fin("  story912();\n  home();", "  story912();\n" + open(_os.path.dirname(_os.path.abspath(__file__)) + '/paths-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/scenes23-next.js', encoding='utf-8').read() + "  pxHomeFix();\n  home();")
+fin("  story912();\n  home();", "  story912();\n" + open(_os.path.dirname(_os.path.abspath(__file__)) + '/paths-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/scenes23-next.js', encoding='utf-8').read() + open(_os.path.dirname(_os.path.abspath(__file__)) + '/p3-next.js', encoding='utf-8').read() + "  pxHomeFix();\n  home();")
 fin("var LIMIT = S.allm ? 99 : 20;", "var LIMIT = S.allm ? 99 : 60;")
 fin("    if (MATCHES[id - 1].oid === 12 && !S.la) return lastAttack(id);", "    if (id === 60 && reelWant(60)) return reelGo(60, function () { after(60); });\n    if (MATCHES[id - 1].oid === 12 && !S.la) return lastAttack(id);")
 fin("    if (scnWant(id + 'c')) return playScene(id + 'c', function () { after(id); });", "    if (scnWant(id + 'c')) return playScene(id + 'c', function () { after(id); });\n    if (scnWant(id + 'd')) return playScene(id + 'd', function () { after(id); });")
@@ -374,4 +374,16 @@ fin("if (M.mateHead) g.mheat = Math.min(1, g.mheat + 0.4);", "if (M.mateHead) g.
 fin("f: S.form == null ? 1 : S.form, h: G", "f: S.form == null ? 1 : S.form, ml: (S.p3 || {}).mal || 0, h: G")
 fin("mt('ФОРМА', a.f - b.f);", "mt('ФОРМА', a.f - b.f); mt('МАЛОЙ', a.ml - b.ml);")
 fin("(M.once ? 'ОДИН ШАНС: этот матч нельзя переиграть. ' : '') + M.about]", "(M.once ? 'ОДИН ШАНС: этот матч нельзя переиграть. ' : '') + M.about + pxAbout()]")
+# своя механика пути 3 (p3-next.js): кнопка «Метеор», рост Малого, финальный вратарь
+fin("var sure = top && !S.firstTop && !SIM; if (sure) { S.firstTop = true; save(); ang = Math.atan2((g.gx + GW / 2 < 160 ? 192 : 128) - s[0], s[1] - GOAL_Y); }", "var sure = top && !S.firstTop && !SIM; if (sure) { S.firstTop = true; save(); ang = Math.atan2((g.gx + GW / 2 < 160 ? 192 : 128) - s[0], s[1] - GOAL_Y); } g.malSelf = 0; if (!sure && !slap && p3Shot(g)) { sure = true; ang = Math.atan2((g.gx + GW / 2 < 160 ? 192 : 128) - s[0], s[1] - GOAL_Y); }")
+fin("sure: sure, open: openNow,", "sure: sure, hotS: !sure && p3Cold(g), open: openNow,")
+fin("goal = pl.pgk ? pl.pgk === 'me' && pl.pgt > T.gk20[2] : Math.random() < 0.5,", "goal = (pl.pgk ? pl.pgk === 'me' && pl.pgt > T.gk20[2] : Math.random() < 0.5) || p3MalGoal(),")
+fin("return playSet().length > 0 && !!G && G.lesson >= 9 && !G.so && WH() > H;", "return playSet().length > 0 && !!G && G.lesson >= 9 && !G.so && WH() > H && !p3NoPlay();")
+fin("saved = !g.empty && !p.sure && !p.open && Math.abs(", "saved = !g.empty && !p.sure && (!!p.hotS || !p.open && Math.abs(")
+fin("(p.big ? 18 : 0);\n        g.glg", "(p.big ? 18 : 0));\n        g.glg")
+fin("else if (saved && inNet) miss('СЕЙВ', ", "else if (saved && inNet) miss('СЕЙВ', p.hotS ? 'ЭТОГО ВРАТАРЯ ПРОБИВАЕТ ТОЛЬКО ХОЛОДНАЯ ГОЛОВА: СНАЧАЛА ФОКУС' : ")
+fin("if (p.assist) say('ГОЛЕВОЙ ПАС!', '#2ce8f5', 1.6, 'ВРАТАРЬ БЫЛ НА ТЕБЕ. ТЫ ОТДАЛ');", "if (p3GoalSay(g, p)) { } else if (p.assist) say('ГОЛЕВОЙ ПАС!', '#2ce8f5', 1.6, 'ВРАТАРЬ БЫЛ НА ТЕБЕ. ТЫ ОТДАЛ');")
+fin("<div class=\"coach\" id=\"coach\" hidden></div></div>';", "<div class=\"coach\" id=\"coach\" hidden></div>' + p3Btn() + '</div>';")
+fin("M.about + pxAbout()", "M.about + pxAbout() + p3About()")
+fin("if (dedAct(a, el) || netAct(a, el)", "if (p3Act(a) || dedAct(a, el) || netAct(a, el)")
 open(p,'w',encoding='utf-8').write(s)
