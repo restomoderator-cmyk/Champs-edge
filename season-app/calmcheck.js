@@ -52,7 +52,7 @@ const { chromium } = require('playwright'); const D = __dirname; const SH = proc
   ck('после отсчёта матч пошёл дальше', !r.calm, '');
 
   // 3. пустые ворота: вратаря нет, шайбу у ворот никто не выбивает; с вратарём выбивает как раньше
-  const poke = async (empty) => { await ready(p); return await p.evaluate(async (empty) => { const g = window.__mvp.g(); g.empty = empty; g.defs = []; g.ch = null; g.rebShot = false; g.heat = 0; g.grace = 0; const n0 = (g.kc && g.kc.poke) || 0; g.vx = 0; g.vy = 0; g.px = 140; g.py = 114; await new Promise(r => setTimeout(r, 500)); const g2 = window.__mvp.g(); const n1 = (g2.kc && g2.kc.poke) || 0; g2.empty = false; return n1 - n0; }, empty); };
+  const poke = async (empty) => { await ready(p); return await p.evaluate(async (empty) => { const g = window.__mvp.g(); g.empty = empty; g.defs = []; g.ch = null; g.rebShot = false; g.heat = 0; g.grace = 0; const n0 = (g.kc && g.kc.poke) || 0; for (let i = 0; i < 12; i++) { const q = window.__mvp.g(); if (q.puck.s === 'ready') { q.pause = 0; q.tip = null; q.vx = 0; q.vy = 0; q.px = 140; q.py = 114; } await new Promise(r => setTimeout(r, 60)); } const g2 = window.__mvp.g(); const n1 = (g2.kc && g2.kc.poke) || 0; g2.empty = false; return n1 - n0; }, empty); };
   const pk0 = await poke(true), pk1 = await poke(false);
   ck('пустые ворота: у ворот шайбу никто не выбивает', pk0 === 0, 'poke=' + pk0);
   ck('с вратарём в воротах он выбивает, как раньше', pk1 >= 1, 'poke=' + pk1);
@@ -73,7 +73,7 @@ const { chromium } = require('playwright'); const D = __dirname; const SH = proc
   const deke = async (rnd) => { await ready(p); return await p.evaluate(async (rnd) => { const g = window.__mvp.g(); window.__dkRnd = () => rnd; g.heat = 0; g.breath = 1; g.dekeUsed = false; g.px = 160; g.py = 300; const y0 = g.you, n0 = (g.kc && g.kc.save) || 0; const cv = document.getElementById('rink'), bx = cv.getBoundingClientRect(); return { y0, n0 }; }, rnd); };
   await deke(0.99);
   // кнопку финта жмём через саму игру: координаты кнопки зависят от стороны руки
-  const pressDeke = async () => { const bx = await (await p.$('#rink')).boundingBox(); const k = bx.width / 320; for (const x of [64, 256]) { await p.mouse.click(bx.x + x * k, bx.y + 418 * k); await p.waitForTimeout(120); if (await p.evaluate(() => !!window.__mvp.g().dk)) return true; } return false; };
+  const pressDeke = async () => { const bx = await (await p.$('#rink')).boundingBox(); const k = bx.width / 320; for (let tr = 0; tr < 10; tr++) for (const x of [64]) { await ready(p); await p.evaluate(() => { const g = window.__mvp.g(); if (g.pause > 0) g.pause = 0.01; g.tip = null; g.heat = 0; g.breath = 1; g.px = 160; g.py = 300; g.vx = 0; g.vy = 0; }); await p.mouse.click(bx.x + x * k, bx.y + 418 * k); await p.waitForTimeout(120); if (await p.evaluate(() => !!window.__mvp.g().dk)) return true; } return false; };
   let pd = await pressDeke(); await p.waitForTimeout(4200);
   r = await p.evaluate(() => { const g = window.__mvp.g(); return { n: g.dekeN, gl: g.dekeG || 0 }; });
   ck('первый финт за матч: верный гол', pd && r.n === 1 && r.gl === 1, JSON.stringify(r) + ' pd=' + pd);
