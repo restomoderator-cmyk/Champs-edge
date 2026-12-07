@@ -7,8 +7,8 @@
   function airIntro(m) {
     S.tips = S.tips || {}; S.tips.air = 1; save(); view = 'airintro';
     screen('ДВОР', '<span class="tag">КАК ИГРАТЬ</span><h1 class="h1">АЭРОХОККЕЙ ВО ДВОРЕ</h1>' +
-      '<p class="lead">' + (m === 'ai' ? 'Ты играешь с компьютером: за Штангу водит игра. Твоя половина нижняя.' : 'Телефон лежит между вами. Красный играет снизу, синий сверху.') + ' Води биту пальцем и загоняй шайбу в чужие ворота. Игра до пяти.</p>' +
-      '<section class="panel panel--hot"><h2 class="h2">ГОЛОВА</h2><p>Пропустил: голова греется, и твоя бита становится меньше. Подержи палец на месте одну секунду: это выдох, голова остывает, бита растёт обратно.</p></section>' +
+      '<p class="lead">' + (m === 'ai' ? 'Ты играешь с компьютером: за Штангу водит игра. Твоя половина нижняя.' : 'Телефон лежит между вами. Красный играет снизу, синий сверху.') + ' Води своего вратаря пальцем и отбивай шайбу в чужие ворота. Игра до пяти.</p>' +
+      '<section class="panel panel--hot"><h2 class="h2">ГОЛОВА</h2><p>Пропустил: голова греется, и твой вратарь становится меньше. Подержи палец на месте одну секунду: это выдох, голова остывает, вратарь растёт обратно.</p></section>' +
       '<p class="note">Правило одно для обоих. Никто не подкручивает игру.</p>',
       '<button class="btn" type="button" data-act="air" data-m="' + esc(m) + '">ПОНЯТНО, ИГРАТЬ</button><button class="btn btn--ghost" type="button" data-act="friend">НАЗАД</button>');
   }
@@ -83,6 +83,18 @@
     var a = AIR; if (!a || view !== 'air' || !document.getElementById('air')) return; var dt = Math.min(0.033, (now - a.last) / 1000); a.last = now;
     if (dt > 0) airStep(a, dt); airPaint(a); ARAF = requestAnimationFrame(airLoop);
   }
+  // вратарь для аэрохоккея: рисуется один раз на свой холст, потом ставится на лёд нужного размера
+  var AKC = {};
+  function airKeeper(kc) {
+    if (AKC[kc]) return AKC[kc]; var c = document.createElement('canvas'); c.width = 60; c.height = 40; var x = c.getContext('2d'), gx = 31, gy = 5;
+    function B(cl, rx, ry, w, h) { x.fillStyle = cl; x.fillRect(rx, ry, w, h); }
+    B('#181425', gx - 18, gy + 6, 36, 22); B(kc, gx - 16, gy + 8, 32, 12); B('#f4f4f4', gx - 16, gy + 16, 32, 2);
+    B('#181425', gx - 20, gy + 18, 13, 12); B('#f4f4f4', gx - 19, gy + 19, 11, 10); B(kc, gx - 19, gy + 22, 11, 2); B('#181425', gx + 7, gy + 18, 13, 12); B('#f4f4f4', gx + 8, gy + 19, 11, 10); B(kc, gx + 8, gy + 22, 11, 2);
+    B('#181425', gx - 24, gy + 8, 8, 10); B('#c0cbdc', gx - 23, gy + 9, 6, 8); B('#181425', gx + 16, gy + 6, 9, 9); B('#b86f50', gx + 17, gy + 7, 7, 7);
+    B('#181425', gx - 7, gy - 2, 14, 11); B('#f4f4f4', gx - 6, gy - 1, 12, 9); B(kc, gx - 6, gy + 1, 12, 2); B('#181425', gx - 4, gy + 4, 8, 3); B('#8b9bb4', gx - 3, gy + 5, 2, 1); B('#8b9bb4', gx + 1, gy + 5, 2, 1);
+    B('#b86f50', gx - 26, gy + 16, 2, 14); B('#b86f50', gx - 30, gy + 28, 6, 3);
+    return (AKC[kc] = c);
+  }
   function airPaint(a) {
     var c = document.getElementById('air'); if (!c) return; var x = c.getContext('2d'), col = ['#e43b44', '#3b55b8'], dk = ['#9e2835', '#262b44'], s, i;
     x.setTransform(2, 0, 0, 2, 0, 0); x.imageSmoothingEnabled = false;
@@ -106,7 +118,9 @@
       tx(String(a.sc[s]), s ? 30 : AW - 30, s ? AH / 2 - 26 : AH / 2 + 26, col[s], !!s, 24);
     }
     // биты и шайба
-    for (s = 0; s < 2; s++) { var m = a.m[s], r = airR(a.heat[s]); x.globalAlpha = 0.25; disc('#181425', m.x + 2, m.y + 3, r); x.globalAlpha = 1; disc('#181425', m.x, m.y, r + 1); disc(dk[s], m.x, m.y, r); disc(col[s], m.x, m.y - 1, r - 2); disc(dk[s], m.x, m.y, Math.max(3, r - 9)); disc('#ffffff', m.x, m.y - 1, Math.max(2, r - 11));
+    // игроки: два вратаря вместо бит. Размер вратаря равен кругу, которым он отбивает шайбу: голова греется, вратарь меньше
+    for (s = 0; s < 2; s++) { var m = a.m[s], r = airR(a.heat[s]); x.globalAlpha = 0.22; disc('#181425', m.x + 1, m.y + 2, r); x.globalAlpha = 1;
+      var k = (2 * r + 10) / 56, g = airKeeper(col[s]); x.save(); x.translate(Math.round(m.x), Math.round(m.y)); if (s) x.rotate(Math.PI); x.drawImage(g, 0, 0, 60, 40, -30 * k, -19 * k, 60 * k, 40 * k); x.restore();
       if (a.cool[s] > 0) { x.strokeStyle = '#2ce8f5'; x.lineWidth = 2; x.beginPath(); x.arc(m.x, m.y, r + 5 + (0.3 - a.cool[s]) * 20, 0, 6.3); x.stroke(); } }
     if (a.p.x > -20) { x.globalAlpha = 0.25; disc('#181425', a.p.x + 1, a.p.y + 2, APR); x.globalAlpha = 1; disc('#181425', a.p.x, a.p.y, APR); disc('#3a4466', a.p.x, a.p.y - 1, APR - 2); }
     if (a.ph === 'ready') { tx(a.sc[0] + a.sc[1] === 0 ? 'ДО ПЯТИ' : 'ИГРАЕМ', 160, AH / 2 + 52, '#181425', false, 10); if (a.mode !== 'ai') tx(a.sc[0] + a.sc[1] === 0 ? 'ДО ПЯТИ' : 'ИГРАЕМ', 160, AH / 2 - 52, '#181425', true, 10); }
@@ -118,7 +132,7 @@
     S.air = S.air || { n: 0, w: 0 }; S.air.n++; if (ai && w === 0) S.air.w++; save();
     screen('ДВОР', '<span class="tag">АЭРОХОККЕЙ ВО ДВОРЕ</span><div class="final">' + a.sc[0] + ' : ' + a.sc[1] + '<small>' + (ai ? 'ТЫ · ШТАНГА' : 'КРАСНЫЙ · СИНИЙ') + '</small></div>' +
       '<p class="lead">' + (ai ? (w ? 'Штанга: «Баул несёшь ты. Реванш?»' : 'Штанга: «Баул несу я. Реванш!»') : (w ? 'Победил синий.' : 'Победил красный.') + ' Кто проиграл, тот тащит баул.') + '</p>' +
-      '<p class="note">' + (a.heat[1 - w] > 0.5 ? 'Проигравший доигрывал с горячей головой: бита была меньше. Секунда на месте, и она бы выросла.' : 'Оба держали голову холодной. Так и надо.') + '</p>',
+      '<p class="note">' + (a.heat[1 - w] > 0.5 ? 'Проигравший доигрывал с горячей головой: вратарь был меньше. Секунда на месте, и он бы вырос.' : 'Оба держали голову холодной. Так и надо.') + '</p>',
       '<button class="btn" type="button" data-act="air" data-m="' + a.mode + '">РЕВАНШ</button><button class="opt" type="button" data-act="friend"><b>НАЗАД</b></button><button class="opt" type="button" data-act="home"><b>В РАЗДЕВАЛКУ</b></button>');
   }
   function airAct(a, el) {
