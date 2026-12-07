@@ -39,6 +39,7 @@
   }
   var logDay0 = log; log = function (m, e, d) { if (G && G.daily && m && !SIM) { var q = { daily: 1 }; if (d) for (var k in d) q[k] = d[k]; return logDay0(0, e, q); } logDay0(m, e, d); };
   function dailyEnd(g, m, r, n) {
+    if (g.daily.sz) return seasonEnd(g, m, r, n);
     var dd = g.daily, k = dd.k, ch = dd.ch, isNew = false; G = null; PL = PR = null; if (typeof micClose === 'function') micClose();
     dSnapBack(); S.daily = S.daily || {};
     if (dd.score) { S.daily[k] = { id: m.id, you: r.you, riv: r.riv, st: n, hot: r.hot }; S.dayRow = S.dayLast === dayKey(Date.now() - 864e5) ? (S.dayRow || 0) + 1 : 1; S.dayLast = k; isNew = true; var ks = Object.keys(S.daily).sort(); while (ks.length > 30) delete S.daily[ks.shift()]; }
