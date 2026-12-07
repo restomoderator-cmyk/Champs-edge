@@ -385,15 +385,29 @@
       var f = t % 6.1, off = f < 0.1 || (f > 0.22 && f < 0.3); if (off) { R(c, '#7a6a3a', 34, 206, 15, 5); A(c, '#0e0c18', 0.16, 0, 0, 320, 480); } else glow(c, 40, 262, 96, 'rgba(254,231,97,' + (0.1 + 0.03 * Math.sin(t * 2.3)).toFixed(3) + ')');
       function steam() { var n = 0; for (var k in st) { var o = st[k]; n++; if (!o.on || o.x == null) continue; var p = (t * 0.45 + n * 0.37) % 1; if (p < 0.6) A(c, '#ffffff', 0.34 * (1 - p / 0.6), o.x + 22 + p * 12, o.y + 18 - p * 14, 5 + p * 7, 3 + p * 5); } }
     }
+    // комната художника: фон целиком, поверх живые детали (календарь по пройденным матчам, пустой шкафчик без подарков, люди, вывеска)
+    function roomArt(c, art, st, fx, key) {
+      var k, t, im; c.drawImage(art, 0, 0);
+      var dn = 0; for (k in (S.done || {})) if (S.done[k]) dn++;
+      for (k = 0; k < 9; k++) { var qx = 267 + (k % 3) * 14, qy = 76 + Math.floor(k / 3) * 16; R(c, k < dn ? '#63c74d' : k === dn ? '#fee761' : '#ffffff', qx, qy, 12, 14); R(c, '#e43b44', qx + 4, qy - 1, 4, 3); if (k < dn) { R(c, '#ffffff', qx + 5, qy + 4, 4, 1); R(c, '#ffffff', qx + 3, qy + 5, 6, 1); R(c, '#ffffff', qx + 3, qy + 6, 2, 2); } }
+      var inv = S.inv || {}, has = false; for (k in inv) if (inv[k]) has = true; if (!has && (im = img('room_locker_empty.png'))) c.drawImage(im, 79, 73);
+      if (fx) for (t = 0; t < 16; t++) A(c, '#fff7d6', 0.3 + 0.2 * Math.sin(fx.t * 1.3 + t), 84 + (t * 47 + fx.t * 3 + Math.sin(fx.t * 0.6 + t) * 5) % 190, 20 + (t * 31 + fx.t * (2 + t % 3)) % 150, 1, 1);
+      Object.keys(st).sort(function (a, b) { return st[a].y - st[b].y; }).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); });
+      if ((im = img(!key && typeof skPts === 'function' && skPts() > 0 ? 'room_board_hi.png' : 'room_board.png'))) c.drawImage(im, 232, 189);
+      if ((im = img('room_sign_ru.png'))) c.drawImage(im, 97, 344);
+    }
     function hub(c, i, key, fx) {
       if (!key) DATA.home = (typeof pxHub === 'function' && pxHub()) || { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [128, 130, 'sit'], bat: [180, 130, 'sit'], ded: [234, 128, 'cross'] }, lines: homeLines() };
       var sc = DATA[key || 'home'], n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0], k, t, isSt = sc.bg === 'street', bx0 = key ? 80 : 99, bx1 = key ? 300 : 291;
       if (key) for (k in st) { st[k].pose = st[k].pose || 'stand'; scenePos(st[k], isSt); }
+      // фон раздевалки от художника: assets/room_warm.png и room_cold.png. Лавка на нём ниже на 6 точек
+      var art = isSt ? null : img(sc.warm === false ? 'room_cold.png' : 'room_warm.png'); if (art) for (k in st) if (st[k].y != null) st[k].y += 6;
       ZM = key ? (isSt ? { z: 1.4, ox: 28, oy: 74 } : { z: 1.4, ox: 82, oy: 34 }) : { z: 1, ox: 0, oy: 0 };
       if (fx) { var z1 = ZM.z * (1 + Math.min(0.07, fx.t * 0.0035)); ZM = { z: z1, ox: ZM.ox + (320 / ZM.z - 320 / z1) / 2, oy: ZM.oy + (480 / ZM.z - 480 / z1) * (isSt ? 0.62 : 0.3) }; alive(st, who, fx); }
       var sw = fx ? Math.sin(fx.t * 0.9) * 3 : 0, la = fx ? 0.2 + 0.015 * Math.sin(fx.t * 9) : 0.2; var bhx = (st[who].x + 18 - ZM.ox) * ZM.z, bhy = (st[who].y - 4 - ZM.oy) * ZM.z;
       c.imageSmoothingEnabled = false; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0e0c18'; c.fillRect(0, 0, 640, 960); zbase(c);
       if (isSt) { street2(c); if (fx) streetFx(c, {}, fx.t); Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); if (fx) { streetFx(c, st, fx.t, true); snow(c, fx.t); } bubble(c, text(key, i), CAST[who].name, bhx, bhy, sc.lines[i][3], 44, true); ZM = { z: 1, ox: 0, oy: 0 }; c.setTransform(2, 0, 0, 2, 0, 0); return n; }
+      if (art) roomArt(c, art, st, fx, key); else {
       // стена
       var wg = c.createLinearGradient(0, 0, 0, 186); wg.addColorStop(0, '#1d1b33'); wg.addColorStop(1, '#3b3352'); c.fillStyle = wg; c.fillRect(0, 0, 320, 186);
       for (t = 0; t < 320; t += 20) A(c, '#000000', 0.1, t, 0, 1, 186); R(c, '#2ce8f5', 0, 60, 320, 2); R(c, '#0e0c18', 0, 62, 320, 2);
@@ -433,9 +447,10 @@
       R(c, '#e43b44', 53, 404, 214, 3); R(c, '#0099db', 46, 446, 228, 3); A(c, '#ffffff', 0.5, 70, 384, 60, 2); A(c, '#ffffff', 0.5, 180, 420, 70, 2);
       c.fillStyle = 'rgba(223,233,245,.10)'; c.beginPath(); c.moveTo(58, 356); c.lineTo(262, 356); c.lineTo(300, 300); c.lineTo(20, 300); c.closePath(); c.fill();
       R(c, INK, 96, 336, 128, 18); R(c, '#63c74d', 98, 338, 124, 14); R(c, sh('#63c74d', -0.3), 98, 350, 124, 2);
+      }
       if (key) { c.fillStyle = 'rgba(14,12,24,.34)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); }
       bubble(c, text(key || 'home', i), CAST[who].name, bhx, bhy, sc.lines[i][3], key ? 44 : 36);
-      var zk = 2 * ZM.z; c.setTransform(1, 0, 0, 1, 0, 0); c.textBaseline = 'top'; c.textAlign = 'center'; c.fillStyle = INK; c.font = Math.round(8 * zk) + 'px "Press Start 2P", monospace'; c.fillText(String(S.num || ''), (101 - ZM.ox) * zk, (134 - ZM.oy) * zk); c.font = Math.round(7 * zk) + 'px "Press Start 2P", monospace'; c.fillStyle = '#0e0c18'; c.fillText('ВЫХОД НА ЛЁД', (160 - ZM.ox) * zk, (341.5 - ZM.oy) * zk); c.textAlign = 'left'; c.setTransform(2, 0, 0, 2, 0, 0); ZM = { z: 1, ox: 0, oy: 0 };
+      var zk = 2 * ZM.z; c.setTransform(1, 0, 0, 1, 0, 0); c.textBaseline = 'top'; c.textAlign = 'center'; c.fillStyle = INK; c.font = Math.round(8 * zk) + 'px "Press Start 2P", monospace'; c.fillText(String(S.num || ''), (101.5 - ZM.ox) * zk, ((art ? 103 : 134) - ZM.oy) * zk); c.font = Math.round(7 * zk) + 'px "Press Start 2P", monospace'; c.fillStyle = '#0e0c18'; if (!art) c.fillText('ВЫХОД НА ЛЁД', (160 - ZM.ox) * zk, (341.5 - ZM.oy) * zk); c.textAlign = 'left'; c.setTransform(2, 0, 0, 2, 0, 0); ZM = { z: 1, ox: 0, oy: 0 };
       return n;
     }
     function text(key, i) { return DATA[key].lines[i][1].replace('{name}', S.name ? S.name + '.' : 'Меня зовут...'); }
@@ -443,7 +458,7 @@
   })();
   var SC = null;
   var HOMEQ = 0;
-  function homeRoom() { var c = document.getElementById('homeroom'); if (c) SCENE.hub(c.getContext('2d'), HOMEQ); }
+  function homeRoom() { var c = document.getElementById('homeroom'); if (c) SCENE.hub(c.getContext('2d'), HOMEQ); ['room_warm.png', 'room_cold.png'].forEach(function (n) { var ri = IMG[n]; if (ri && !ri.complete) ri.onload = homeRoom; }); }
   function scnWant(key) { return !!SCENE.data[key] && !(S.sc && S.sc[key]) && !SIM && !(navigator.webdriver && !window.__scenes); }
   function isCine(key) { return key !== 'home' && !!(SCENE.data[key] && SCENE.data[key].cine); }
   function cineDraw() { var cv = document.getElementById('scn'); if (!cv || !SC) return; var now = Date.now(), tx = SCENE.text(SC.key, SC.i), n = SC.full ? tx.length : Math.min(tx.length, Math.floor((now - SC.t0) / 30)); if (n >= tx.length) SC.full = true;

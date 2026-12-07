@@ -263,12 +263,12 @@
     function hs(x, y, w, h, cls, attrs, label, aria) { return '<button class="hs ' + cls + '" type="button" ' + attrs + ' aria-label="' + aria + '" style="left:' + (x / W0 * 100).toFixed(2) + '%;top:' + (y / H0 * 100).toFixed(2) + '%;width:' + (w / W0 * 100).toFixed(2) + '%;height:' + (h / H0 * 100).toFixed(2) + '%"><i></i><span>' + label + '</span></button>'; }
     var h = (S.role ? '<div class="hcard"><b class="hnum">' + esc(S.num) + '</b><div class="hwho"><span class="hnick">МАЛОЙ</span>' + (crowdNick() !== 'Малой' ? '<span class="hrole" style="color:#fee761">ТРИБУНЫ ЗОВУТ: ' + crowdNick().toUpperCase() + '</span>' : '') + '<span class="hrole">' + (S.role === 'D' ? 'ЗАЩИТНИК' : 'НАПАДАЮЩИЙ') + ' · ' + TEAM.toUpperCase() + '</span></div><div class="hpips"><span>ДОВЕРИЕ' + pips(S.trust) + '</span><span>РАЗДЕВАЛКА' + pips(S.room) + '</span><span>РЕПУТАЦИЯ' + pips(S.rep || 0) + '</span></div></div>' : '') +
       '<div class="hub"><canvas id="homeroom" width="640" height="960" role="img" aria-label="Раздевалка команды"></canvas>' +
-      hs(5, 70, 66, 86, '', 'data-act="table"', 'ТАБЛИЦА', 'Таблица лиги') +
-      hs(77, 64, 46, 114, S.noteNew || S.invNew ? 'hs--new' : '', 'data-act="stars"', S.invNew ? 'ШКАФЧИК · ПОДАРОК' : S.noteNew ? 'ШКАФЧИК !' : 'ШКАФЧИК', 'Твой шкафчик: блокнот и звёзды') +
-      (sn.length ? hs(126, 124, 150, 88, 'hs--new', 'data-act="scnplay" data-k="' + sn[0] + '"', '! НОВАЯ СЦЕНА' + (sn.length > 1 ? ' · ' + sn.length : ''), 'Новая сцена сюжета') : hs(126, 124, 150, 88, 'hs--talk', 'data-act="roomtap"', 'ПОСЛУШАТЬ', 'Послушать, о чём говорят в раздевалке')) +
-      hs(266, 68, 50, 54, '', 'data-act="matches"', 'МАТЧИ', 'Все матчи') +
-      hs(15, 208, 62, 42, '', 'data-act="settings"', 'НАСТРОЙКИ', 'Настройки') +
-      hs(236, 210, 46, 54, skPts() > 0 ? 'hs--new' : '', 'data-act="skills"', skPts() > 0 ? 'НАВЫКИ · ' + skPts() : 'НАВЫКИ', 'Навыки: очков развития ' + skPts()) +
+      hs(7, 72, 66, 84, '', 'data-act="table"', 'ТАБЛИЦА', 'Таблица лиги') +
+      hs(79, 73, 44, 112, S.noteNew || S.invNew ? 'hs--new' : '', 'data-act="stars"', S.invNew ? 'ШКАФЧИК · ПОДАРОК' : S.noteNew ? 'ШКАФЧИК !' : 'ШКАФЧИК', 'Твой шкафчик: блокнот и звёзды') +
+      (sn.length ? hs(126, 130, 150, 88, 'hs--new', 'data-act="scnplay" data-k="' + sn[0] + '"', '! НОВАЯ СЦЕНА' + (sn.length > 1 ? ' · ' + sn.length : ''), 'Новая сцена сюжета') : hs(126, 130, 150, 88, 'hs--talk', 'data-act="roomtap"', 'ПОСЛУШАТЬ', 'Послушать, о чём говорят в раздевалке')) +
+      hs(262, 72, 50, 54, '', 'data-act="matches"', 'МАТЧИ', 'Все матчи') +
+      hs(12, 205, 58, 38, '', 'data-act="settings"', 'НАСТРОЙКИ', 'Настройки') +
+      hs(232, 189, 46, 54, skPts() > 0 ? 'hs--new' : '', 'data-act="skills"', skPts() > 0 ? 'НАВЫКИ · ' + skPts() : 'НАВЫКИ', 'Навыки: очков развития ' + skPts()) +
       (rid ? '<button class="hdoor" type="button" data-act="match" data-m="' + rid + '"' + (nx ? '' : ' data-replay="1"') + ' aria-label="Выйти на лёд: матч ' + rid + '"><b>▶ ' + (nx ? 'ИГРАТЬ' : 'ПЕРЕИГРАТЬ') + '</b><span>МАТЧ ' + rid + ' · ' + MATCHES[rid - 1].name + '</span></button>' : '') + '</div>';
     if (!nx) h += '<p class="note" style="text-align:center">Все готовые матчи пройдены. Продолжение в работе.</p>';
     screen('СЕЗОН', h, ''); homeRoom(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(homeRoom);

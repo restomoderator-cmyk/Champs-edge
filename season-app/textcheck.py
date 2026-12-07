@@ -1,6 +1,9 @@
 """Самопроверка текстов копии игры. Запуск: python3 build_next.py && python3 textcheck.py"""
 import re, sys
 t = open('season-next.html', encoding='utf-8').read()
+# вшитые картинки и звуки (base64) текстом не считаются: в них буквы складываются случайно
+import re as _re
+t = _re.sub(r'data:[a-z]+/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+', '', t)
 js = t[t.index('<script>'):]
 bad = 0
 def check(name, ok, detail=''):
