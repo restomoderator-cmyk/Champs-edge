@@ -1,6 +1,6 @@
 
   /* ---------- Показ, второй этап: характер, перезагрузка, правила матчей, предложения Деда, буллиты, разбор, карточки «В жизни» ---------- */
-  function shT(c, t, x, y, col, px) { shN(c, function () { shTxt(c, t, x * SHF + 2, y * SHF + 2, OUT, px); shTxt(c, t, x * SHF, y * SHF, col || '#ffffff', px); }); }
+  function shT(c, t, x, y, col, px) { shN(c, function () { if (col !== OUT) shTxt(c, t, x * SHF + 2, y * SHF + 2, OUT, px); shTxt(c, t, x * SHF, y * SHF, col || '#ffffff', px); }); }
   function shChr(c, on) { shKey(c, 112, 83, 92, 38, on ? (Math.floor(Date.now() / 220) % 2 ? '#2ce8f5' : '#ffffff') : '#3a4466', 'ХАРАКТЕР', on ? 'ГОТОВ' : 'ПУСТО'); }
   function shRed(c, k) { if (k <= 0 || k >= 1) return; c.fillStyle = 'rgba(228,59,68,' + (0.4 * (1 - k)).toFixed(2) + ')'; c.fillRect(2, 2, 136, 68); shT(c, 'ГОЛ СОПЕРНИКА', 70, 28, '#e43b44'); }
   // красная полоса давления соперника, как в матче
@@ -133,6 +133,6 @@
     var h = '<div class="shows">' + ks.map(function (k) { return showTag('d' + k.charAt(0).toUpperCase() + k.slice(1), by[k].join(', ') + ': ' + HINT[k] + '.', 1); }).join('') + '</div>';
     return open ? '<section class="panel"><h2 class="h2">КАК ВЕРНУТЬ ХАРАКТЕР НА ЛЬДУ</h2>' + h + '</section>' : '<details class="more"><summary>КАК ВЕРНУТЬ ХАРАКТЕР НА ЛЬДУ ▾</summary>' + h + '</details>'; }
   var REVSH = [['hold', 'aim', 'dResp'], ['wide', 'snap', 'late'], ['hold', 'mirror', 'dCalm']];
-  function ruleFix() { var r = ruleOf(M); if (r && G && G.pauseText) { G.pauseText = [G.pauseText[0], G.pauseText[1].replace(M.about, r[1]), r[0]]; G.pause = 4.8; } }
+  function ruleFix() { var r = ruleOf(M); if (!r) { var q = lsRule(M); if (q && !q[2]) r = q; } if (r && G && G.pauseText) { G.pauseText = [G.pauseText[0], G.pauseText[1].replace(M.about, r[1]), r[0]]; G.pause = 4.8; } }
   if (typeof window !== 'undefined') window.__lifeF = function () { return Object.keys(LIFEF); };
   if (typeof window !== 'undefined') window.__scr = { brief: function (id) { brief(MATCHES[id - 1]); }, life: function (id, l1) { pick.l1 = !!l1; life(id, home); }, review: function (n) { review(n || 0, home); }, offer: function (o) { offerAsk(o, home); }, lifeAsk: function (id) { var m = MATCHES[id - 1]; lifeAsk({ id: id, h: m.life.h, t: m.life.t }, home); }, chips: function () { return '<span class="chips">' + scaleChip('ДОВЕРИЕ', 1, 2) + scaleChip('РАЗДЕВАЛКА', 2, 1) + headChip(true) + headChip(false) + headChip(true, 'ДАВЛЕНИЕ') + '</span>'; } };

@@ -213,7 +213,7 @@
     if (d.ph === 'pro') return dedScene(dedKey(d.b, 'p'), function () { d.ph = 'rule'; save(); dedScreen(); });
     if (d.ph === 'rule') return screen('ДЕД', '<span class="tag">ТЫ ТЕПЕРЬ ДЕД · ' + N + '</span><h1 class="h1">КАК ЭТО ИГРАЕТСЯ</h1>' +
       '<p class="lead">' + st.nick + ', №' + st.num + '. ' + (d.b === 0 ? 'Он боится ошибиться больше, чем хочет забить.' : d.b === 1 ? 'Он быстрый, а злость у него ещё быстрее.' : 'Он играет хорошо. Только не для себя.') + '</p>' +
-      '<section class="panel panel--hot"><p>На льду ты ведёшь ' + st.gen + '. Между играми решаешь как тренер: что сказать и когда промолчать.</p><p>' + st.rule + ' Снижают эту шкалу твои слова и игра с холодной головой на все три звезды. Повышает голова, которая горела дольше десяти секунд.</p><p>Шесть игр. Проиграть историю нельзя: любой счёт ведёт дальше.</p></section>' + dedLv(d, st),
+      '<section class="panel panel--hot"><p>На льду ты ведёшь ' + st.gen + '. Между играми решаешь как тренер.</p>' + showTag('dedRule', st.rule) + '<p>Шесть игр. Проиграть историю нельзя: любой счёт ведёт дальше.</p></section>' + dedLv(d, st),
       '<button class="btn" type="button" data-act="dednext">ДАЛЬШЕ ▶</button>' + home);
     if (d.ph === 'scene') { if (!d.seen) { d.seen = 1; save(); return dedScene(dedKey(d.b, 's' + d.i), dedScreen); }
       return screen('ДЕД', '<span class="tag">' + N + ' · ИГРА ' + (d.i + 1) + ' ИЗ 6</span><h1 class="h1">' + e.t + '</h1>' + e.sc.map(function (l) { return '<p class="line">' + (l[0] === 'ded' ? l[1] : '«' + l[1] + '»') + '</p>'; }).join('') + dedLv(d, st) +
