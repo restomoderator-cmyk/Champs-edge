@@ -5,12 +5,12 @@
     function R(c, col, x, y, w, h) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); }
     function A(c, col, a, x, y, w, h) { c.globalAlpha = a; R(c, col, x, y, w, h); c.globalAlpha = 1; }
     var CAST = {
-      you: { name: 'ТЫ', shirt: '#2ce8f5', hair: '#b86f50' },
-      sht: { name: 'ШТАНГА', shirt: '#2ce8f5', hair: '#feae34' },
-      bat: { name: 'БАТЯ', shirt: '#2ce8f5', hair: '#3e2731', stubble: true },
-      ded: { name: 'ДЕД', shirt: '#3a4466', hair: '#c0cbdc', beard: true },
-      anya: { name: 'АНЯ', shirt: '#feae34', hair: '#9e2835', long: true },
-      pr: { name: 'ПРИНЦ', shirt: '#3b55b8', hair: '#262b44' }
+      you: { art: 'hero', name: 'ТЫ', shirt: '#2ce8f5', hair: '#b86f50' },
+      sht: { art: 'barbell', name: 'ШТАНГА', shirt: '#2ce8f5', hair: '#feae34' },
+      bat: { art: 'dad', name: 'БАТЯ', shirt: '#2ce8f5', hair: '#3e2731', stubble: true },
+      ded: { art: 'grandfather', name: 'ДЕД', shirt: '#3a4466', hair: '#c0cbdc', beard: true },
+      anya: { art: 'anna', name: 'АНЯ', shirt: '#feae34', hair: '#9e2835', long: true },
+      pr: { art: 'prince', name: 'ПРИНЦ', shirt: '#3b55b8', hair: '#262b44' }
     };
     function head(c, x, y, s, o) {
       function P(col, px, py, w, h) { R(c, col, x + px * s, y + py * s, w * s, h * s); }
@@ -36,7 +36,31 @@
       if (kind === 'dots') { R(c, '#ffffff', x - 2, y + 2, 14, 7); R(c, INK, x, y + 4, 2, 2); R(c, INK, x + 4, y + 4, 2, 2); R(c, INK, x + 8, y + 4, 2, 2); }
       if (kind === 'anger') { R(c, '#e43b44', x, y + 2, 7, 2); R(c, '#e43b44', x + 2, y, 2, 7); }
     }
+    // фигуры художника: поза 40 на 84 точки и отдельная голова с эмоцией (assets/ch_*.png и fc_*.png). Нет файла: рисуем кодом, как раньше
+    (function () { if (typeof AS === 'undefined' || typeof img !== 'function') return; var k, n = 0; for (k in AS) if (/^(ch|fc)_/.test(k) && !img(k) && IMG[k]) { n++; IMG[k].onload = function () { if (--n === 0 && typeof homeRoom === 'function') try { homeRoom(); } catch (e) {} }; } })();
+    function artPose(o) {
+      var a = o.art, p = o.pose, up = o.arm === 'up';
+      if (a === 'hero') return p === 'slump' ? 'slump' : p === 'sit' ? (up ? 'up' : 'sit') : 'stand';
+      if (a === 'barbell') return up ? 'up' : p === 'sit' || p === 'slump' ? 'sit' : 'stand';
+      if (a === 'dad') return p === 'sit' || p === 'slump' ? 'sit' : 'stand';
+      if (a === 'grandfather') return up || p === 'point' ? 'point' : 'cross';
+      if (a === 'anna') return p === 'cross' || o.emo === 'stern' || o.emo === 'smirk' ? 'pockets' : 'stand';
+      return 'stand';
+    }
+    function manArt(c, x, y, o) {
+      if (!o.art || typeof img !== 'function') return false;
+      var p = artPose(o), b = img('ch_' + o.art + '_' + p + '.png'), f = img('fc_' + o.art + '_' + (o.emo || 'norm') + '_' + (o.talk ? 'o' : 'c') + '.png') || img('fc_' + o.art + '_norm_c.png');
+      if (!b || !b.complete || !b.naturalWidth) return false;
+      var off = o.art === 'hero' ? (p === 'stand' ? 15 : 9) : o.art === 'anna' ? 6 : 0, t;
+      A(c, '#000000', 0.3, x - 2, y + 39, 20, 3);
+      c.drawImage(b, x - 2, y - 1, 20, 42);
+      if (f && f.complete && f.naturalWidth) c.drawImage(f, x - 2, y - 1 + off / 2, 20, f.naturalHeight / 2);
+      if (p === 'slump' && (t = img('ch_hero_slump_top.png')) && t.complete) c.drawImage(t, x - 2, y - 1, 20, 42);
+      if (o.emote) emote(c, o.emote, x + 15, y - 9 + off / 2);
+      return true;
+    }
     function man(c, x, y, o) {
+      if (manArt(c, x, y, o)) return;
       var S0 = o.shirt, D = sh(S0, -0.3), L = sh(S0, 0.25), P = '#262b44', sit = o.pose === 'sit' || o.pose === 'slump', by = y + 12, hx = x + 2, hy = y;
       A(c, '#000000', 0.3, x - 2, y + (sit ? 33 : 39), 20, 3);
       if (sit) { R(c, P, x + 1, by + 13, 14, 5); R(c, sh(P, 0.2), x + 1, by + 13, 14, 1); R(c, P, x + 2, by + 18, 5, 6); R(c, P, x + 9, by + 18, 5, 6); R(c, INK, x + 1, by + 23, 6, 3); R(c, INK, x + 9, by + 23, 6, 3); }

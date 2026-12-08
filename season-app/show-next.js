@@ -82,7 +82,7 @@
   }
   // вставка в обычный экран: холст с ключом, подпись одной строкой
   function showTag(k, cap, small) { return '<div class="show' + (small ? ' show--s' : '') + '"><canvas data-show="' + k + '" width="320" height="220"></canvas>' + (cap ? '<p>' + cap + '</p>' : '') + '</div>'; }
-  function showTick() { if (typeof document === 'undefined' || !document.querySelectorAll) return; stripTick(); var l = document.querySelectorAll('canvas[data-show]'); for (var i = 0; i < l.length; i++) { var cv = l[i]; if (cv.offsetParent === null && !window.__showAll) continue; var c = cv.getContext && cv.getContext('2d'); if (c) showDraw(c, cv.getAttribute('data-show'), 0, 0, cv.width); } }
+  function showTick() { if (typeof document === 'undefined' || !document.querySelectorAll) return; stripTick(); if (typeof scnTick === 'function') scnTick(); var l = document.querySelectorAll('canvas[data-show]'); for (var i = 0; i < l.length; i++) { var cv = l[i]; if (cv.offsetParent === null && !window.__showAll) continue; var c = cv.getContext && cv.getContext('2d'); if (c) showDraw(c, cv.getAttribute('data-show'), 0, 0, cv.width); } }
   if (!SIM && typeof setInterval === 'function') setInterval(showTick, 66);
   // подсказки тренера на льду: заголовок -> картинка и короткая подпись
   var SHTIP = { 'ДЕРЖИ И ОТПУСТИ': ['shot', 'Коснись справа внизу, тяни назад, отпусти.'], 'ЗАМРИ ПЕРЕД БРОСКОМ': ['hold', 'Замри на секунду: прицел сужается.'], 'ЛЕВЫЙ ПАЛЕЦ ВЕДЁТ': ['skate', 'Левый палец ведёт игрока.'], 'ЩЕЛЧОК': ['snap', 'Быстро нажми: сильно, но неточно.'],
