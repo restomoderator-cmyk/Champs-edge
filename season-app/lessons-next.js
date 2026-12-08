@@ -66,9 +66,10 @@
   }
   function lsBubble(t, x, y, col, tag) { cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'left'; var tgw = tag ? Math.round(cx.measureText(tr(tag)).width) + 10 : 0, w = Math.round(cx.measureText(tr(t)).width) + 12 + tgw; x = Math.max(4 - EX, Math.min(W + EX - w - 4, x)); R(OUT, x - 2, y - 2, w + 4, 22); R(col, x, y, w, 18); if (tag) { R('#e43b44', x, y, tgw, 18); cx.fillStyle = '#ffffff'; cx.fillText(tr(tag), x + 5, y + 5); } cx.fillStyle = tag ? OUT : '#ffffff'; cx.fillText(tr(t), x + 6 + tgw, y + 5); cx.textAlign = 'center'; }
   // рисуется поверх льда, в координатах экрана
+  function lsBtnDraw(g, b) { var bl = Math.floor(g.T * 4) % 2; cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'top'; R(OUT, LSB.x() - 3, LSB.y - 3, LSB.w + 6, LSB.h + 6); R(bl ? '#fee761' : '#ffffff', LSB.x(), LSB.y, LSB.w, LSB.h); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = OUT; cx.fillText(tr(b[0]), LSB.x() + LSB.w / 2, LSB.y + 11); cx.fillText(tr(b[1]), LSB.x() + LSB.w / 2, LSB.y + 25); cx.restore(); }
   function lsDraw(g) { var cam = WH() > H && g.cam != null ? Math.round(g.cam) : 0, i;
     if (M.mateHead && g.mcoolT > 0 && g.mate) { var my0 = g.mate.y - cam; cx.strokeStyle = '#2ce8f5'; cx.lineWidth = 2; cx.strokeRect(g.mate.x - 21, my0 - 41, 42, 12); if (Math.floor(g.T * 6) % 2) { R('#2ce8f5', g.mate.x - 26, my0 - 46, 3, 3); R('#2ce8f5', g.mate.x + 23, my0 - 34, 3, 3); } }
-    var k = lsOf(M), L = g.ls; if (!k || !L || g.so) return;
+    var k = lsOf(M), L = g.ls; if (!k || !L || g.so) { var b0 = !g.so && lsBtnOn(); if (b0) lsBtnDraw(g, b0); return; }
     if (k === 'tunnel' && L.tk > 0.02) { var tw = Math.round((W / 2 - 46 + EX) * L.tk), gr = cx.createLinearGradient(-EX, 0, -EX + tw, 0); gr.addColorStop(0, 'rgba(14,12,24,.97)'); gr.addColorStop(0.75, 'rgba(14,12,24,.9)'); gr.addColorStop(1, 'rgba(14,12,24,0)'); cx.fillStyle = gr; cx.fillRect(-EX, 0, tw, H);
       var gr2 = cx.createLinearGradient(W + EX, 0, W + EX - tw, 0); gr2.addColorStop(0, 'rgba(14,12,24,.97)'); gr2.addColorStop(0.75, 'rgba(14,12,24,.9)'); gr2.addColorStop(1, 'rgba(14,12,24,0)'); cx.fillStyle = gr2; cx.fillRect(W + EX - tw, 0, tw, H); }
     if (k === 'task') { var n = Math.min(6, g.breathShots || 0); R(OUT, W / 2 - 116, 6, 232, 22); R(L.done ? '#63c74d' : '#262b44', W / 2 - 114, 8, 228, 18); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = L.done ? OUT : '#fee761'; cx.fillText(tr('ЗАДАНИЕ: ' + n + ' ИЗ 6 В ФОКУСЕ'), W / 2, 13); }
@@ -79,7 +80,7 @@
       else if (L.down > 0) { R(OUT, mx - 8, my - 60, 16, 14); R('#e43b44', mx - 6, my - 58, 12, 4); R('#e43b44', mx - 3, my - 54, 6, 4); R('#e43b44', mx - 1, my - 50, 2, 2); } }
     if (k === 'dirty' && L.five > 0) { for (i = 0; i < 5; i++) { var on = (3 - L.five) * 3 > i; R(OUT, W / 2 - 62 + i * 25, 6, 23, 10); R(on ? '#63c74d' : '#e43b44', W / 2 - 60 + i * 25, 8, on ? 8 : 16, 6); } }
     if (k === 'provok' && L.pp > 0) { R(OUT, W / 2 - 70, 6, 140, 22); R('#63c74d', W / 2 - 68, 8, 136, 18); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = OUT; cx.fillText(tr('ЕГО УДАЛИЛИ: ' + Math.ceil(L.pp) + ' С'), W / 2, 13); }
-    var b = lsBtnOn(); if (b) { var bl = Math.floor(g.T * 4) % 2; R(OUT, LSB.x() - 3, LSB.y - 3, LSB.w + 6, LSB.h + 6); R(bl ? '#fee761' : '#ffffff', LSB.x(), LSB.y, LSB.w, LSB.h); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = OUT; cx.fillText(tr(b[0]), LSB.x() + LSB.w / 2, LSB.y + 11); cx.fillText(tr(b[1]), LSB.x() + LSB.w / 2, LSB.y + 25); }
+    var b = lsBtnOn(); if (b) lsBtnDraw(g, b);
   }
   // перерыв: тихая раздевалка. Один раз за путь 3, когда горим в две шайбы, или в матче 54
   function lsLocker(ns) { if (SIM || !M || !G || G.lsLk || lsPath(M) !== 3 || ns < 1 || ns > 2 || S.lk) return false; if (!(G.riv - G.you >= 2 || (M.id === 54 && ns === 1))) return false;

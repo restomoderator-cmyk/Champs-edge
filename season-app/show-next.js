@@ -76,7 +76,7 @@
   // рисует картинку k в прямоугольник холста c (x, y, ширина). Высота: ширина * 96 / 140
   function showDraw(c, k, x, y, w) {
     var s = SHOWS[k]; if (!s) return; if (!SHCV) { SHCV = document.createElement('canvas'); SHCV.width = SHW; SHCV.height = SHH; }
-    var m = SHCV.getContext('2d'), t = (Date.now() / 1000) % s[0]; SHLEFT = !!(S && S.lefty); SHN = 0; SHKEY = k; m.save(); if (SHLEFT) { m.translate(SHW, 0); m.scale(-1, 1); } m.scale(SHF, SHF); shBg(m); s[1](m, t); m.restore();
+    var m = SHCV.getContext('2d'), t = (Date.now() / 1000) % s[0]; SHLEFT = !!(S && S.lefty) && k !== 'reset'; SHN = 0; SHKEY = k; m.save(); if (SHLEFT) { m.translate(SHW, 0); m.scale(-1, 1); } m.scale(SHF, SHF); shBg(m); s[1](m, t); m.restore();
     m.fillStyle = OUT; m.fillRect(0, 0, SHW, 3); m.fillRect(0, 0, 3, SHH); m.fillRect(SHW - 3, 0, 3, SHH); m.fillRect(0, SHH - 3, SHW, 3);
     c.save(); c.imageSmoothingEnabled = false; c.drawImage(SHCV, Math.round(x), Math.round(y), Math.round(w), Math.round(w * SHH / SHW)); c.restore();
   }

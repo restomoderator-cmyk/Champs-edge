@@ -17,7 +17,7 @@
       if (o.long) { P(o.hair, -1, 2, 14, 11); P(sh(o.hair, -0.3), 11, 4, 2, 9); }
       P(SKIN, 0, 1, 12, 11); P(sh(SKIN, -0.18), 10, 1, 2, 11); P(sh(SKIN, -0.18), 1, 11, 10, 1); P(sh(SKIN, 0.25), 1, 3, 1, 4);
       P(o.hair, 0, 0, 12, 3); P(o.hair, 0, 3, 1, 4); P(o.hair, 11, 3, 1, 4); P(sh(o.hair, 0.3), 2, 0, 5, 1); P(sh(o.hair, -0.3), 9, 1, 3, 2);
-      var e = o.emo, ey = 5, B = sh(o.hair, -0.4);
+      var e = o.emo, ey = 5, B = sh(o.hair, -0.4); if (o.calm && e === 'joy') e = 'smirk';
       if (e === 'joy') { P(INK, 2, ey + 1, 3, 1); P(INK, 2, ey, 1, 1); P(INK, 4, ey, 1, 1); P(INK, 7, ey + 1, 3, 1); P(INK, 7, ey, 1, 1); P(INK, 9, ey, 1, 1); P(B, 2, 3, 3, 1); P(B, 7, 3, 3, 1); P(INK, 3, 8, 6, 3); P('#ffffff', 3, 8, 6, 1); P('#e43b44', 4, 10, 4, 1); P('#f2a0a0', 1, 7, 2, 1); P('#f2a0a0', 9, 7, 2, 1); }
       else if (e === 'sad') { P('#ffffff', 2, ey, 3, 2); P('#ffffff', 7, ey, 3, 2); P(INK, 3, ey + 1, 2, 1); P(INK, 8, ey + 1, 2, 1); P(B, 2, 4, 1, 1); P(B, 3, 3, 2, 1); P(B, 7, 3, 2, 1); P(B, 9, 4, 1, 1); P(INK, 4, 9, 4, 1); P(INK, 3, 10, 1, 1); P(INK, 8, 10, 1, 1); }
       else if (e === 'stern') { P(INK, 2, 4, 4, 1); P(INK, 6, 4, 4, 1); P(INK, 1, 3, 2, 1); P(INK, 9, 3, 2, 1); P('#ffffff', 2, ey, 3, 1); P('#ffffff', 7, ey, 3, 1); P(INK, 3, ey, 2, 1); P(INK, 7, ey, 2, 1); P(sh(SKIN, -0.3), 5, 6, 2, 2); P(INK, 4, 9, 5, 1); }
@@ -27,7 +27,8 @@
       if (o.blink && e !== 'joy' && e !== 'wow') { P(SKIN, 2, ey, 3, 2); P(SKIN, 7, ey, 3, 2); P(INK, 2, ey + 1, 3, 1); P(INK, 7, ey + 1, 3, 1); }
       if (o.beard) { P('#c0cbdc', 0, 8, 2, 4); P('#c0cbdc', 10, 8, 2, 4); P('#c0cbdc', 2, 10, 8, 2); P('#8b9bb4', 9, 10, 3, 2); if (e === 'stern') P(INK, 4, 9, 5, 1); }
       if (o.stubble) { A(c, '#3e2731', 0.35, x, y + 9 * s, 12 * s, 3 * s); }
-      if (o.talk && e !== 'joy' && e !== 'wow') P(INK, 4, 9, 4, 2);
+      if (o.talk && e !== 'joy' && e !== 'wow') { if (e === 'sad' || e === 'stern') P(INK, 5, 9, 2, 2); else P(INK, 4, 9, 4, 2); }
+      if (o.glasses) { P(INK, 1, 4, 5, 1); P(INK, 6, 4, 5, 1); P(INK, 1, 7, 5, 1); P(INK, 6, 7, 5, 1); P(INK, 1, 4, 1, 4); P(INK, 5, 4, 2, 4); P(INK, 10, 4, 1, 4); }
     }
     function emote(c, kind, x, y) {
       if (kind === 'sweat') { R(c, '#2ce8f5', x + 1, y, 2, 2); R(c, '#2ce8f5', x, y + 2, 4, 3); R(c, '#ffffff', x + 1, y + 2, 1, 1); }
@@ -49,24 +50,32 @@
     }
     function manArt(c, x, y, o) {
       if (!o.art || typeof img !== 'function') return false;
-      var p = artPose(o), b = img('ch_' + o.art + '_' + p + '.png'), f = img('fc_' + o.art + '_' + (o.emo || 'norm') + '_' + (o.talk ? 'o' : 'c') + '.png') || img('fc_' + o.art + '_norm_c.png');
+      // у героя «строгое» лицо художника читается как улыбка: на злых и обиженных репликах берём хмурое
+      var p = artPose(o), emo = o.emo || 'norm'; if (o.art === 'hero' && emo === 'stern') emo = 'sad';
+      var bn = 'ch_' + o.art + '_' + p + '.png', fn = 'fc_' + o.art + '_' + emo + '_' + (o.talk ? 'o' : 'c') + '.png'; if (!img(fn)) fn = 'fc_' + o.art + '_norm_c.png';
+      var b = o.tint ? recolor(bn, o.tint) : img(bn), f = o.tint === 'coach' ? recolor(fn, 'coach') : img(fn);
       if (!b || !b.complete || !b.naturalWidth) return false;
-      var off = o.art === 'hero' ? (p === 'stand' ? 15 : 9) : o.art === 'anna' ? 6 : 0, t;
-      A(c, '#000000', 0.3, x - 2, y + 39, 20, 3);
+      var off = o.art === 'hero' ? (p === 'stand' ? 15 : 9) : o.art === 'anna' ? 6 : 0, t, g = o.grow || 1;
+      if (g !== 1) { c.save(); c.translate(x + 8, y + 41); c.scale(g, g); c.translate(-(x + 8), -(y + 41)); }
+      if (!o.ghost) A(c, '#000000', 0.3, x - 2, y + 39, 20, 3);
+      if (o.ghost) c.globalAlpha = 0.5;
       c.drawImage(b, x - 2, y - 1, 20, 42);
       if (f && f.complete && f.naturalWidth) c.drawImage(f, x - 2, y - 1 + off / 2, 20, f.naturalHeight / 2);
-      if (p === 'slump' && (t = img('ch_hero_slump_top.png')) && t.complete) c.drawImage(t, x - 2, y - 1, 20, 42);
-      if (o.emote) emote(c, o.emote, x + 15, y - 9 + off / 2);
+      if (p === 'slump' && (t = o.tint ? recolor('ch_hero_slump_top.png', o.tint) : img('ch_hero_slump_top.png')) && t.complete) c.drawImage(t, x - 2, y - 1, 20, 42);
+      c.globalAlpha = 1;
+      if (o.emote && !o.ghost) emote(c, o.emote, x + 15, y - 9 + off / 2);
+      if (g !== 1) c.restore();
       return true;
     }
     function man(c, x, y, o) {
       if (manArt(c, x, y, o)) return;
+      if (o.sc && !o._s) { c.save(); c.translate(x + 8, y + 40); c.scale(o.sc, o.sc); c.translate(-(x + 8), -(y + 40)); o._s = 1; man(c, x, y, o); o._s = 0; c.restore(); return; }
       var S0 = o.shirt, D = sh(S0, -0.3), L = sh(S0, 0.25), P = '#262b44', sit = o.pose === 'sit' || o.pose === 'slump', by = y + 12, hx = x + 2, hy = y;
       A(c, '#000000', 0.3, x - 2, y + (sit ? 33 : 39), 20, 3);
       if (sit) { R(c, P, x + 1, by + 13, 14, 5); R(c, sh(P, 0.2), x + 1, by + 13, 14, 1); R(c, P, x + 2, by + 18, 5, 6); R(c, P, x + 9, by + 18, 5, 6); R(c, INK, x + 1, by + 23, 6, 3); R(c, INK, x + 9, by + 23, 6, 3); }
       else { R(c, P, x + 2, by + 14, 5, 12); R(c, P, x + 9, by + 14, 5, 12); R(c, sh(P, 0.2), x + 2, by + 14, 1, 12); R(c, INK, x + 1, by + 25, 7, 3); R(c, INK, x + 8, by + 25, 7, 3); }
       if (o.pose === 'slump') { by += 3; hy += 5; hx += 1; }
-      R(c, S0, x, by, 16, 14); R(c, D, x + 12, by, 4, 14); R(c, L, x, by, 12, 1); R(c, D, x, by + 12, 16, 2); R(c, '#ffffff', x + 5, by + 4, 5, 5); R(c, D, x + 6, by + 5, 3, 3);
+      R(c, S0, x, by, 16, 14); R(c, D, x + 12, by, 4, 14); R(c, L, x, by, 12, 1); R(c, D, x, by + 12, 16, 2); if (o.suit) { R(c, '#f4f4f4', x + 5, by, 6, 6); R(c, '#e43b44', x + 7, by + 1, 2, 9); R(c, L, x + 3, by, 2, 8); R(c, L, x + 11, by, 2, 8); } else { R(c, '#ffffff', x + 5, by + 4, 5, 5); R(c, D, x + 6, by + 5, 3, 3); }
       if (o.pose === 'cross') { R(c, D, x - 1, by + 5, 18, 5); R(c, L, x - 1, by + 5, 18, 1); R(c, SKIN, x - 1, by + 6, 3, 3); R(c, SKIN, x + 14, by + 7, 3, 3); }
       else if (o.pose === 'slump') { R(c, S0, x - 3, by + 2, 4, 9); R(c, D, x + 15, by + 2, 4, 9); R(c, SKIN, x + 2, by + 11, 4, 3); R(c, sh(SKIN, -0.18), x + 10, by + 11, 4, 3); }
       else { R(c, S0, x - 3, by + 1, 4, 11); R(c, L, x - 3, by + 1, 4, 1); R(c, SKIN, x - 3, by + 12, 4, 3); if (o.arm === 'up') { R(c, S0, x + 15, by - 6, 4, 8); R(c, SKIN, x + 15, by - 9, 4, 3); } else { R(c, D, x + 15, by + 1, 4, 11); R(c, sh(SKIN, -0.18), x + 15, by + 12, 4, 3); } }
@@ -172,7 +181,7 @@
         if (m.w > 0) L.push(['sht', 'Слышишь? Тишина. Это они нас уважают. Или ушли за пирожками.', 'sht=joy:laugh:sit+up you=smirk bat=smirk ded=stern']);
         else { L.push(['bat', 'Они кричали на тебя весь матч. На меня за три года не крикнули ни разу. На слабых не кричат.', 'bat=smirk you=sad::slump sht=norm ded=stern']); L.push(['you', 'Это комплимент?', 'you=wow::sit']); L.push(['bat', 'Это наблюдение.', 'bat=smirk you=smirk']); }
         if (m.trig >= 3 || m.tops >= 3) { L.push(['you', 'В третьем периоде они кричали «Малой» по-другому. Слышали?', 'you=wow sht=norm::sit']); L.push(['sht', 'Показалось. Хотя нет. Не показалось.', 'sht=wow you=joy']); }
-        L.push(w && m.trig > 0 ? ['ded', '«' + w + '». Хорошее слово. Я его запомнил.', 'ded=stern you=wow:bang', 'hard'] : ['ded', 'Своё слово ты сегодня так и не сказал. Трибуны сказали за тебя.', 'ded=stern you=sad:sweat', 'hard']);
+        L.push(w && m.trig > 0 ? ['ded', '«' + w + '». Хорошее слово. Я его запомнил.', 'ded=stern you=wow:bang sht=norm::sit', 'hard'] : ['ded', 'Своё слово ты сегодня так и не сказал. Трибуны сказали за тебя.', 'ded=stern you=sad:sweat sht=norm::sit', 'hard']);
         L.push(['ded', 'На тренировке делай так же: отвлёкся, сказал своё слово. За час наберётся раз десять. У Штанги наберётся сто.', 'ded=stern you=norm', 'hard']);
         return L; }, lines: [['sht', '...', '']] },
       '4a': { title: 'СОСТАВ', bg: 'room', warm: false, cast: { you: [70, 102, 'sit'], bat: [140, 102, 'sit'], ded: [236, 112, 'cross'] }, make: function () {
@@ -248,8 +257,8 @@
       '8a': { title: 'БЕЗ ДЕДА', bg: 'room', warm: false, cast: { you: [70, 102, 'sit'], bat: [140, 102, 'sit'], sht: [216, 102, 'sit'] }, lines: [
         ['bat', 'Деда сегодня нет. Состав читаю я. Почерк у него как у врача, так что не привыкайте.', 'bat=stern you=norm sht=wow'],
         ['you', 'Я искал фломастер для доски. Нашёл папку.', 'you=sad:dots bat=norm'],
-        ['you', 'Лист просмотра. Моя фамилия. «Не дорастёт». И подпись Деда.', 'you=stern:anger bat=norm sht=wow:bang'],
-        ['bat', 'Ну вот ты и знаешь. Играть будешь или дверью хлопнешь?', 'bat=stern you=sad:dots']
+        ['you', 'Лист просмотра. Моя фамилия. «Не дорастёт». И подпись Деда. Значит, тогда мне не послышалось.', 'you=stern:anger bat=norm sht=wow:bang'],
+        ['bat', 'Теперь ты видел это сам. Играть будешь или дверью хлопнешь?', 'bat=stern you=sad:dots']
       ] },
       '8b': { title: 'ПОСЛЕ ИГРЫ', bg: 'room', warm: true, cast: { you: [70, 102, 'sit'], bat: [140, 102, 'sit'], sht: [216, 102, 'sit'] }, make: function () {
         var m = MR(8), L = [];
@@ -319,7 +328,7 @@
         ['you', 'Договорились. Но если что, неделя моя.', 'you=norm sht=norm'],
         ['ded', 'Они приехали смотреть, кто из вас лучше. Я пришёл смотреть, кто вы.', 'ded=stern you=wow:dots sht=wow', 'hard']
       ] },
-      '12p': { title: 'ПЕРЕД ВБРАСЫВАНИЕМ', bg: 'room', warm: false, cast: { you: [100, 102, 'stand'], pr: [210, 112, 'stand'] }, make: function () {
+      '12p': { title: 'ПЕРЕД ВБРАСЫВАНИЕМ', bg: 'room', warm: false, cast: { you: [100, 102, 'sit'], pr: [210, 112, 'stand'] }, make: function () {
         return MR(7).ft ? [['you', 'Принц смотрит мимо меня. Значит, будет жёстко.', 'you=stern pr=stern', 'low'], ['pr', 'Играй.', 'pr=stern you=stern:anger']] : [['pr', 'Постарайся. Мне там одному скучно.', 'pr=smirk you=wow:bang'], ['you', 'Постараюсь. Ты только не зевай.', 'you=smirk pr=norm']]; }, lines: [['pr', '...', '']] },
       '12b': { title: 'ПОСЛЕ ПРОСМОТРА', bg: 'room', warm: true, cast: { you: [70, 102, 'sit'], sht: [140, 102, 'sit'], bat: [10, 102, 'sit'], ded: [256, 114, 'cross'] }, make: function () {
         var gave = DI('last') === 0, best = DI('coach') !== 2 && DI('truth') !== 2, L = [];
@@ -332,7 +341,7 @@
       '12c': { title: 'ПОСЛЕДНИЙ РАЗГОВОР СЕЗОНА', bg: 'room', warm: true, cast: { you: [70, 102, 'sit'], sht: [140, 102, 'sit'], bat: [10, 102, 'sit'], ded: [256, 114, 'cross'] }, make: function () {
         var bz = (S.ag && S.ag.buzz) || 0, nk = (typeof crowdNick === 'function' && crowdNick()) || 'Малой', L = [];
         L.push(['ded', DI('after_goal') === 0 && DI('mate') === 0 ? 'После своей ошибки ты сказал: следующая смена. После чужой сказал то же самое. Этому я не учил.' : 'После своей ошибки ты нашёл слова. Для чужой пока ищешь. Ищи.', 'ded=norm you=wow sht=norm bat=norm']);
-        L.push(['ded', MR(7).ft ? 'В дерби ты подрался. Красиво. Больше не надо.' : 'В дерби тебя выводили три периода. Ты не вышел.', 'ded=smirk you=smirk sht=smirk']);
+        L.push(['ded', MR(7).ft ? 'В дерби ты подрался. Красиво. Больше не надо.' : 'В дерби тебя выводили три периода. Из себя ты не вышел.', 'ded=smirk you=smirk sht=smirk']);
         L.push(['ded', DI('last') === 0 ? 'На просмотре, при скаутах, ты отдал. Я тридцать лет в хоккее. Я такое видел раза три.' : 'На просмотре ты бросил сам. Я бы в твои годы тоже бросил. Потому я и тренер, а не игрок.', 'ded=stern you=norm sht=norm']);
         L.push(['ded', bz >= 2 ? 'И ' + bz + (bz < 5 ? ' гола' : ' голов') + ' с сиреной. Я думал, часы сломались.' : bz === 1 ? 'И гол с сиреной. Один. Я запомнил.' : (MR(5).flows >= 2 ? 'Когда у тебя всё получалось, я писал в блокнот. Я не пишу в блокнот.' : 'За сезон ты ни разу не хлопнул дверью. Я считал.'), 'ded=smirk you=joy sht=joy:laugh bat=smirk']);
         L.push(['sht', 'Какой он теперь Малой. Он меня на полголовы перерос, я мерил.', 'sht=smirk you=wow bat=smirk ded=stern']);
@@ -397,9 +406,9 @@
       if (mine) { R(c, '#fee761', x - 1, 64, 46, 2); R(c, '#fee761', x - 1, 64, 2, 114); R(c, '#fee761', x + 43, 64, 2, 114); R(c, INK, x + 8, 132, 28, 12); R(c, '#fee761', x + 9, 133, 26, 10); }
     }
     // вечерняя улица в высоком кадре
-    function street2(c) { var g = c.createLinearGradient(0, 0, 0, 480); g.addColorStop(0, '#0e0c18'); g.addColorStop(0.5, '#181425'); g.addColorStop(1, '#262b44'); c.fillStyle = g; c.fillRect(0, 0, 320, 480); for (var i = 0; i < 40; i++) R(c, '#ffffff', (i * 53) % 320, (i * 37) % 170, 1, 1); R(c, '#fee761', 214, 92, 16, 16); R(c, '#181425', 220, 90, 14, 14);
+    function street2(c) { var g = c.createLinearGradient(0, 0, 0, 480); g.addColorStop(0, '#0e0c18'); g.addColorStop(0.5, '#181425'); g.addColorStop(1, '#262b44'); c.fillStyle = g; c.fillRect(0, 0, 320, 480); for (var i = 0; i < 40; i++) R(c, '#ffffff', (i * 53) % 320, (i * 37) % 170, 1, 1); c.fillStyle = '#fee761'; c.beginPath(); c.arc(222, 100, 9, 0, 6.3); c.fill(); c.fillStyle = '#14111f'; c.beginPath(); c.arc(226, 97, 8, 0, 6.3); c.fill();
       c.save(); c.translate(0, 150); street(c); c.restore(); R(c, '#3a4466', 0, 370, 320, 110); for (var d = 0; d < 320; d += 40) R(c, '#fee761', d + 6, 420, 20, 2); R(c, '#262b44', 0, 370, 320, 3); }
-    function scenePos(o, street) { if (o.x == null) return; if (street) { o.x = 20 + o.x * 0.9; o.y = 264; return; } var sit = o.pose === 'sit' || o.pose === 'slump'; o.x = 84 + o.x * 0.72; o.y = sit ? (o.pose === 'slump' ? 134 : 130) : 128; }
+    function scenePos(o, street) { if (o.x == null) return; if (street) { o.x = 20 + o.x * 0.9; o.y = 264; return; } var sit = o.pose === 'sit' || o.pose === 'slump'; o.x = 84 + o.x * 0.72; if (!sit && o.x > 258) o.x = 258; o.y = sit ? (o.pose === 'slump' ? 134 : 130) : 128; }
     // живой кадр сюжетной сцены: дыхание, моргание, речь
     function alive(st, who, fx) { var n = 0, k; for (k in st) { var o = st[k]; n++; if (o.x == null) continue; if (Math.sin(fx.t * 1.5 + n * 1.9) > 0.55) o.y -= 0.5; o.blink = ((fx.t + n * 1.37) % 3.6) < 0.15; o.talk = k === who && fx.typing && Math.floor(fx.t * 7) % 2 === 0; } }
     function snow(c, t) { for (var i = 0; i < 54; i++) { var near = i % 4 === 0, x = (i * 67 + Math.sin(t * 0.7 + i) * 7 + t * 5) % 320, y = (i * 41 + t * (13 + (i % 5) * 5)) % 480; A(c, '#ffffff', near ? 0.9 : 0.55, x, y, near ? 2 : 1, near ? 2 : 1); } }
@@ -412,6 +421,7 @@
     // комната художника: фон целиком, поверх живые детали (календарь по пройденным матчам, пустой шкафчик без подарков, люди, вывеска)
     function roomArt(c, art, st, fx, key) {
       var k, t, im; c.drawImage(art, 0, 0);
+      c.fillStyle = INK; c.font = '8px "Press Start 2P", monospace'; c.textBaseline = 'top'; c.textAlign = 'center'; c.fillText(String(S.num || ''), 101.5, 103); c.textAlign = 'left';
       var dn = 0; for (k in (S.done || {})) if (S.done[k]) dn++;
       for (k = 0; k < 9; k++) { var qx = 267 + (k % 3) * 14, qy = 76 + Math.floor(k / 3) * 16; R(c, k < dn ? '#63c74d' : k === dn ? '#fee761' : '#ffffff', qx, qy, 12, 14); R(c, '#e43b44', qx + 4, qy - 1, 4, 3); if (k < dn) { R(c, '#ffffff', qx + 5, qy + 4, 4, 1); R(c, '#ffffff', qx + 3, qy + 5, 6, 1); R(c, '#ffffff', qx + 3, qy + 6, 2, 2); } }
       var inv = S.inv || {}, has = false; for (k in inv) if (inv[k]) has = true; if (!has && (im = img('room_locker_empty.png'))) c.drawImage(im, 79, 73);
@@ -420,18 +430,134 @@
       if ((im = img(!key && typeof skPts === 'function' && skPts() > 0 ? 'room_board_hi.png' : 'room_board.png'))) c.drawImage(im, 232, 189);
       if ((im = img('room_sign_ru.png'))) c.drawImage(im, 97, 344);
     }
+    // ---------- правки 9 декабря: свои фоны под сцены не в раздевалке, перекраска формы, рост героя ----------
+    // какой фон у сцены: по ключу. Нет в списке: раздевалка или улица, как раньше
+    var BGK = { '27a': 'bus', '37a': 'bus', '54k': 'bus', '34a': 'bus', '3a': 'away', '3b': 'away', '4a': 'away', '17a': 'away', '25a': 'away', '11p': 'away', '11b': 'away',
+      '16c': 'office', '41a': 'office', '45a': 'office', '35a': 'home', '41c': 'home', '31b': 'flat', '58a': 'hall', '12k': 'hall', '7m': 'rink', '24m': 'rink', '20p': 'rink', '60b': 'rink', '30b': 'stands', '60d': 'stone' };
+    function upClub(key) { var n = parseInt(key, 10); return (n >= 21 && n <= 32) || key === '39b' || key === '40a' || key === '40b'; }
+    function hsl(r, g, b) { r /= 255; g /= 255; b /= 255; var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0, s = 0; if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, s, l]; }
+    function rgb(h, s, l) { var c0 = (1 - Math.abs(2 * l - 1)) * s, x = c0 * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c0 / 2, q = h < 60 ? [c0, x, 0] : h < 120 ? [x, c0, 0] : h < 180 ? [0, c0, x] : h < 240 ? [0, x, c0] : h < 300 ? [x, 0, c0] : [c0, 0, x]; return [Math.round((q[0] + m) * 255), Math.round((q[1] + m) * 255), Math.round((q[2] + m) * 255)]; }
+    // вид перекраски: [тон, насыщенность, яркость] для бирюзовой формы; grey: светлые волосы становятся седыми
+    var TINT = { up: [224, 0.62, 0.5], coat: [232, 0.3, 0.42], away: [14, 0.95, 0.92], coach: [232, 0.3, 0.42] }, RC = {};
+    function recolor(name, kind) {
+      var id = name + '|' + kind; if (RC[id]) return RC[id]; var im = typeof img === 'function' && img(name); if (!im || !im.complete || !im.naturalWidth) return null;
+      try { var cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; var x = cv.getContext('2d'); x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, cv.width, cv.height), p = d.data, T = TINT[kind], i, q, o;
+        for (i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; q = hsl(p[i], p[i + 1], p[i + 2]);
+          if (q[0] >= 160 && q[0] <= 202 && q[1] > 0.25) { o = rgb(T[0], Math.min(1, q[1] * T[1]), Math.min(1, q[2] * T[2])); p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2]; }
+          else if (kind === 'coach' && q[0] >= 40 && q[0] <= 64 && q[1] > 0.5 && q[2] > 0.4) { o = rgb(215, 0.12, Math.min(1, q[2] * 1.12)); p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2]; } }
+        x.putImageData(d, 0, 0); cv.complete = true; cv.naturalWidth = cv.width; cv.naturalHeight = cv.height; RC[id] = cv; return cv; } catch (e) { return im; }
+    }
+    function sky(c, top, bot, h) { var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, top); g.addColorStop(1, bot); c.fillStyle = g; c.fillRect(0, 0, 320, h); }
+    function floorFade(c, col, y) { var g = c.createLinearGradient(0, y, 0, 480); g.addColorStop(0, col); g.addColorStop(1, '#0e0c18'); c.fillStyle = g; c.fillRect(0, y, 320, 480 - y); }
+    function seatBench(c, col, x0, x1) { A(c, '#000000', 0.35, x0 + 1, 214, x1 - x0 - 2, 4); R(c, INK, x0 - 1, 183, x1 - x0 + 2, 9); R(c, col, x0, 184, x1 - x0, 6); R(c, sh(col, 0.3), x0, 184, x1 - x0, 1); R(c, sh(col, -0.4), x0, 190, x1 - x0, 2); [x0 + 9, Math.round((x0 + x1) / 2), x1 - 15].forEach(function (lx) { R(c, sh(col, -0.55), lx, 192, 6, 22); }); }
+    var ALT = {
+      bus: function (c, fx) { var t = fx ? fx.t : 0, k, x;
+        R(c, '#1b1930', 0, 0, 320, 480); R(c, '#2a2742', 0, 60, 320, 130); R(c, '#3a3658', 0, 60, 320, 4); R(c, '#12101f', 0, 0, 320, 60);
+        for (k = 0; k < 4; k++) { x = 70 + k * 64; R(c, INK, x - 1, 79, 58, 62); R(c, '#0b1026', x, 80, 56, 60); for (var s = 0; s < 5; s++) A(c, '#ffffff', 0.6, x + (s * 23 + k * 7) % 54, 84 + (s * 17) % 30, 1, 1);
+          var lx = (t * 46 + k * 90 + 20) % 200 - 40; if (lx > x - 20 && lx < x + 56) A(c, '#feae34', 0.7, Math.max(x, lx), 118, Math.min(14, x + 56 - Math.max(x, lx)), 3);
+          R(c, '#161a38', x, 128, 56, 12); R(c, '#5a6988', x + 27, 80, 2, 60); A(c, '#ffffff', 0.07, x + 4, 82, 8, 56); }
+        R(c, '#8b9bb4', 60, 70, 260, 2); for (k = 0; k < 5; k++) R(c, '#8b9bb4', 96 + k * 50, 70, 2, 8);
+        for (k = 0; k < 4; k++) { x = 86 + k * 55; R(c, INK, x - 1, 123, 50, 68); R(c, '#733e39', x, 124, 48, 66); R(c, '#9e2835', x + 3, 127, 42, 30); R(c, sh('#733e39', -0.3), x + 40, 124, 8, 66); R(c, '#c0cbdc', x + 12, 124, 24, 5); }
+        R(c, INK, 84, 189, 226, 9); R(c, '#9e2835', 85, 190, 224, 6); R(c, sh('#9e2835', 0.25), 85, 190, 224, 1); R(c, '#12101f', 85, 198, 224, 20);
+        floorFade(c, '#26233a', 218); for (k = 0; k < 8; k++) A(c, '#000000', 0.2, 0, 228 + k * 14, 320, 1); R(c, '#fee761', 60, 222, 260, 2);
+        A(c, '#fff7d6', 0.08 + 0.02 * Math.sin(t * 3), 60, 60, 260, 160); },
+      away: function (c, fx, key) { var a = recolor('room_cold.png', 'away') || recolor('room_warm.png', 'away'); if (a) c.drawImage(a, 0, 0); else R(c, '#3b2a2a', 0, 0, 320, 480); A(c, '#0e0c18', 0.12, 0, 0, 320, 480);
+        R(c, INK, 16, 88, 46, 16); R(c, '#f4f4f4', 17, 89, 44, 14); c.fillStyle = INK; c.font = '6px "Press Start 2P", monospace'; c.textBaseline = 'top'; c.fillText('ГОСТИ', 22, 93); },
+      office: function (c) { var k;
+        sky(c, '#23283f', '#3a4466', 190); for (k = 0; k < 320; k += 24) A(c, '#000000', 0.08, k, 0, 1, 190); R(c, '#5a6988', 0, 166, 320, 3);
+        R(c, INK, 95, 60, 110, 74); R(c, '#f4f4f4', 97, 62, 106, 70); R(c, '#c0cbdc', 97, 128, 106, 4); R(c, '#e43b44', 149, 62, 2, 66); R(c, '#0099db', 122, 62, 1, 66); R(c, '#0099db', 177, 62, 1, 66);
+        c.strokeStyle = '#e43b44'; c.lineWidth = 1; c.beginPath(); c.arc(150, 95, 12, 0, 6.3); c.stroke(); [[110, 80], [128, 108], [168, 84], [186, 110]].forEach(function (q, n) { R(c, n % 2 ? '#0099db' : '#e43b44', q[0], q[1], 5, 5); }); R(c, INK, 115, 84, 12, 1); R(c, INK, 172, 90, 1, 18);
+        R(c, INK, 214, 64, 54, 60); R(c, '#8a5a44', 215, 65, 52, 58); for (k = 0; k < 3; k++) { R(c, sh('#8a5a44', -0.4), 217, 68 + k * 19, 48, 15); for (var f = 0; f < 6; f++) R(c, ['#e43b44', '#feae34', '#2ce8f5', '#c0cbdc', '#63c74d', '#b55088'][(f + k) % 6], 219 + f * 8, 70 + k * 19, 6, 13); }
+        R(c, INK, 276, 70, 34, 44); R(c, '#0b1026', 278, 72, 30, 40); for (k = 0; k < 7; k++) R(c, '#3a4466', 278, 74 + k * 6, 30, 2);
+        R(c, '#fee761', 110, 140, 22, 3); R(c, INK, 150, 140, 30, 12); R(c, '#feae34', 152, 142, 10, 8); R(c, '#c0cbdc', 166, 142, 12, 8);
+        floorFade(c, '#3b3352', 190); for (k = 0; k < 320; k += 32) A(c, '#000000', 0.14, k, 190, 1, 290); seatBench(c, '#5a6988', 86, 232); },
+      officeFront: function (c) { A(c, '#000000', 0.35, 236, 262, 76, 4); R(c, INK, 233, 203, 80, 12); R(c, '#b86f50', 234, 204, 78, 9); R(c, sh('#b86f50', 0.25), 234, 204, 78, 1); R(c, sh('#b86f50', -0.45), 238, 213, 5, 50); R(c, sh('#b86f50', -0.45), 303, 213, 5, 50); R(c, sh('#b86f50', -0.3), 243, 213, 60, 26);
+        R(c, '#f4f4f4', 242, 198, 18, 6); R(c, '#c0cbdc', 244, 200, 12, 1); R(c, '#feae34', 266, 196, 12, 8); R(c, INK, 286, 186, 3, 18); R(c, '#63c74d', 280, 182, 16, 6); R(c, '#fee761', 282, 188, 12, 2); },
+      home: function (c, fx) { var k, t = fx ? fx.t : 0;
+        R(c, '#6b5444', 0, 0, 320, 190); for (k = 0; k < 320; k += 16) { A(c, '#000000', 0.08, k, 0, 1, 190); A(c, '#feae34', 0.12, k + 7, 40 + (k * 7) % 30, 2, 2); A(c, '#feae34', 0.12, k + 7, 110 + (k * 5) % 30, 2, 2); } R(c, '#4a3a30', 0, 166, 320, 24); R(c, '#8a6a50', 0, 164, 320, 2);
+        R(c, INK, 92, 62, 54, 70); R(c, '#0b1026', 94, 64, 50, 66); for (k = 0; k < 9; k++) A(c, '#ffffff', 0.7, 96 + (k * 19) % 46, 66 + (k * 13) % 40, 1, 1); for (k = 0; k < 6; k++) A(c, '#ffffff', 0.5, 96 + ((k * 31 + t * 6) % 46), 66 + ((k * 23 + t * 14) % 62), 1, 1); R(c, '#c0cbdc', 118, 64, 2, 66); R(c, '#c0cbdc', 94, 96, 50, 2); R(c, '#9e2835', 88, 58, 10, 78); R(c, '#9e2835', 142, 58, 10, 78); R(c, '#733e39', 86, 56, 68, 4);
+        R(c, INK, 170, 70, 44, 34); R(c, '#ead4aa', 172, 72, 40, 30); R(c, '#5a6988', 176, 78, 32, 18); for (k = 0; k < 5; k++) { R(c, '#2ce8f5', 178 + k * 6, 84, 4, 8); R(c, '#e8b796', 179 + k * 6, 81, 2, 3); } R(c, '#fee761', 186, 98, 12, 2);
+        R(c, INK, 230, 66, 22, 22); R(c, '#f4f4f4', 232, 68, 18, 18); R(c, INK, 240, 72, 1, 6); R(c, INK, 240, 77, 5, 1);
+        R(c, INK, 262, 92, 50, 6); R(c, '#8a5a44', 263, 93, 48, 4); R(c, '#fee761', 268, 80, 8, 12); R(c, '#feae34', 266, 78, 12, 3); R(c, '#c0cbdc', 284, 82, 8, 10); R(c, '#b86f50', 298, 84, 10, 8);
+        floorFade(c, '#5a4636', 190); for (k = 0; k < 8; k++) A(c, '#000000', 0.16, 0, 204 + k * 18, 320, 1); for (k = 0; k < 320; k += 46) A(c, '#000000', 0.14, k, 190, 1, 290);
+        A(c, '#000000', 0.35, 86, 214, 150, 4); R(c, INK, 83, 141, 154, 76); R(c, '#63503e', 84, 142, 152, 44); R(c, '#7a6450', 88, 146, 144, 36); R(c, '#63503e', 84, 184, 152, 10); R(c, sh('#63503e', 0.25), 84, 184, 152, 1); R(c, sh('#63503e', -0.4), 84, 194, 152, 20); R(c, '#9e2835', 92, 150, 20, 16); R(c, '#feae34', 206, 150, 20, 16);
+        glow(c, 200, 40, 150, 'rgba(254,200,120,' + (0.2 + 0.015 * Math.sin(t * 5)).toFixed(3) + ')'); R(c, '#3a4466', 190, 0, 20, 10); R(c, '#feae34', 186, 10, 28, 8); },
+      homeFront: function (c) { A(c, '#000000', 0.35, 238, 262, 74, 4); R(c, INK, 233, 205, 82, 10); R(c, '#f4f4f4', 234, 206, 80, 7); R(c, '#e43b44', 234, 211, 80, 2); R(c, sh('#8a5a44', -0.3), 240, 215, 5, 48); R(c, sh('#8a5a44', -0.3), 303, 215, 5, 48); R(c, '#c0cbdc', 240, 215, 68, 16); for (var k = 0; k < 6; k++) R(c, '#e43b44', 242 + k * 11, 217, 5, 5);
+        R(c, INK, 240, 190, 18, 16); R(c, '#2ce8f5', 241, 191, 16, 14); R(c, '#ffffff', 241, 191, 16, 3); R(c, INK, 257, 194, 5, 3); R(c, INK, 246, 187, 6, 4); R(c, '#f4f4f4', 266, 198, 8, 8); R(c, '#b86f50', 267, 199, 6, 2); R(c, '#ead4aa', 280, 199, 28, 7); R(c, INK, 282, 201, 14, 1); R(c, '#8b9bb4', 282, 203, 22, 1); },
+      flat: function (c, fx) { var k, t = fx ? fx.t : 0;
+        sky(c, '#15131f', '#2b2438', 190); R(c, INK, 84, 56, 110, 84); R(c, '#0b1026', 86, 58, 106, 80); for (k = 0; k < 9; k++) { var bh = 16 + (k * 23) % 40; R(c, '#1b2148', 88 + k * 12, 138 - bh, 10, bh); for (var w = 0; w < 4; w++) if ((k + w + Math.floor(t / 3 + k)) % 3) R(c, '#feae34', 90 + k * 12 + (w % 2) * 4, 138 - bh + 3 + Math.floor(w / 2) * 7, 2, 3); } R(c, '#3a4466', 138, 58, 2, 80); R(c, '#fee761', 170, 66, 8, 8); R(c, '#0b1026', 173, 64, 8, 8);
+        R(c, INK, 206, 66, 104, 5); R(c, '#feae34', 207, 67, 102, 3); for (k = 0; k < 4; k++) { var x = 214 + k * 24; R(c, '#fee761', x, 46, 14, 12); R(c, '#feae34', x + 10, 46, 4, 12); R(c, '#ffffff', x + 2, 48, 2, 6); R(c, '#fee761', x + 5, 58, 4, 5); R(c, '#feae34', x + 1, 63, 12, 3); R(c, '#fee761', x - 3, 48, 3, 6); R(c, '#fee761', x + 14, 48, 3, 6); }
+        for (k = 0; k < 8; k++) { R(c, INK, 208 + (k % 4) * 25, 80 + Math.floor(k / 4) * 28, 20, 22); R(c, k % 3 ? '#3a4466' : '#733e39', 209 + (k % 4) * 25, 81 + Math.floor(k / 4) * 28, 18, 20); R(c, '#fee761', 215 + (k % 4) * 25, 87 + Math.floor(k / 4) * 28, 6, 6); R(c, '#e43b44', 216 + (k % 4) * 25, 83 + Math.floor(k / 4) * 28, 4, 4); }
+        R(c, '#3b3352', 0, 150, 320, 40); floorFade(c, '#2a2438', 190); for (k = 0; k < 320; k += 40) A(c, '#ffffff', 0.04, k, 190, 20, 290);
+        A(c, '#000000', 0.35, 86, 214, 150, 4); R(c, INK, 83, 139, 154, 78); R(c, '#262b44', 84, 140, 152, 46); R(c, '#3a4466', 88, 144, 144, 38); for (k = 0; k < 3; k++) A(c, '#000000', 0.25, 134 + k * 48 - 48, 144, 1, 38); R(c, '#262b44', 84, 184, 152, 10); R(c, sh('#3a4466', 0.2), 84, 184, 152, 1); R(c, '#181425', 84, 194, 152, 20);
+        glow(c, 260, 60, 110, 'rgba(254,231,97,0.14)'); },
+      flatFront: function (c) { A(c, '#000000', 0.35, 238, 262, 74, 4); R(c, INK, 233, 207, 82, 6); A(c, '#c0e6ff', 0.55, 234, 208, 80, 4); R(c, '#8b9bb4', 240, 213, 3, 50); R(c, '#8b9bb4', 305, 213, 3, 50); R(c, INK, 256, 196, 12, 12); R(c, '#262b44', 257, 197, 10, 10); R(c, '#63c74d', 259, 192, 3, 5); R(c, '#feae34', 280, 201, 10, 6); },
+      hall: function (c, fx) { var k, t = fx ? fx.t : 0;
+        sky(c, '#2a3350', '#3f4a70', 190); R(c, '#2ce8f5', 0, 112, 320, 3); R(c, '#1f2740', 0, 115, 320, 75);
+        for (k = 0; k < 3; k++) { var x = 96 + k * 86; R(c, INK, x - 1, 61, 42, 130); R(c, '#5a6988', x, 62, 40, 128); R(c, '#3a4466', x + 4, 68, 32, 40); R(c, '#3a4466', x + 4, 116, 32, 66); R(c, '#fee761', x + 32, 126, 4, 4); R(c, INK, x + 8, 50, 24, 9); R(c, '#f4f4f4', x + 9, 51, 22, 7); R(c, INK, x + 12, 54, 16, 1); }
+        R(c, INK, 150, 76, 24, 12); R(c, '#63c74d', 151, 77, 22, 10); R(c, '#ffffff', 155, 81, 10, 2); R(c, '#ffffff', 163, 79, 2, 6); R(c, '#ffffff', 165, 80, 2, 4);
+        for (k = 0; k < 3; k++) { R(c, '#3a4466', 60 + k * 100, 0, 44, 4); R(c, '#fff7d6', 64 + k * 100, 4, 36, 3); glow(c, 82 + k * 100, 30, 120, 'rgba(220,235,255,' + (0.16 + (k === 1 ? 0.04 * Math.sin(t * 11) : 0)).toFixed(3) + ')'); }
+        floorFade(c, '#39405c', 190); for (k = 0; k < 320; k += 32) A(c, '#000000', 0.16, k, 190, 1, 290); for (k = 0; k < 9; k++) A(c, '#000000', 0.16, 0, 206 + k * 20, 320, 1); A(c, '#ffffff', 0.06, 0, 196, 320, 6);
+        seatBench(c, '#8a5a44', 86, 300); },
+      rink: function (c, fx) { ALT.ice(c, fx, 1); },
+      ice: function (c, fx, bench) { var k, t = fx ? fx.t : 0; bench = bench === 1;
+        R(c, '#0e0c18', 0, 0, 320, 480); for (k = 0; k < 5; k++) { R(c, '#1a1830', 0, 40 + k * 10, 320, 9); for (var s = 0; s < 20; s++) R(c, ['#262b44', '#3a4466', '#262b44', '#733e39'][(s + k) % 4], 4 + s * 16 + (k % 2) * 8, 42 + k * 10, 8, 5); }
+        for (k = 0; k < 3; k++) { R(c, '#fff7d6', 70 + k * 90, 6, 30, 4); glow(c, 85 + k * 90, 20, 130, 'rgba(210,235,255,' + (bench && k === 2 ? 0.05 + 0.04 * (Math.sin(t * 0.8) > 0.6 ? 0 : 1) : 0.2).toFixed(3) + ')'); }
+        R(c, INK, 0, 90, 320, 2); A(c, '#c0e6ff', 0.14, 0, 92, 320, 20); for (k = 0; k < 320; k += 40) R(c, '#8b9bb4', k, 92, 1, 20); R(c, '#f4f4f4', 0, 112, 320, 14); R(c, '#fee761', 0, 124, 320, 3); R(c, '#e43b44', 0, 112, 320, 2);
+        var g = c.createLinearGradient(0, 127, 0, 480); g.addColorStop(0, '#b8d6ee'); g.addColorStop(0.35, '#e4eef8'); g.addColorStop(1, '#ffffff'); c.fillStyle = g; c.fillRect(0, 127, 320, 353);
+        R(c, '#e43b44', 0, 150, 320, 2); c.strokeStyle = 'rgba(228,59,68,.7)'; c.lineWidth = 2; c.beginPath(); c.ellipse(196, 250, 70, 26, 0, 0, 6.3); c.stroke(); R(c, '#e43b44', 193, 248, 6, 4); R(c, '#0099db', 0, 300, 320, 3);
+        for (k = 0; k < 14; k++) A(c, '#ffffff', 0.7, (k * 71) % 320, 160 + (k * 53) % 240, 18 + (k * 7) % 20, 1); for (k = 0; k < 9; k++) A(c, '#5a6988', 0.25, (k * 97) % 300, 170 + (k * 41) % 220, 14, 1);
+        if (bench) { R(c, INK, 78, 150, 242, 70); R(c, '#f4f4f4', 80, 152, 240, 34); R(c, '#fee761', 80, 182, 240, 4); R(c, '#e43b44', 80, 152, 240, 2); for (k = 0; k < 6; k++) A(c, '#000000', 0.12, 80 + k * 44, 152, 1, 34); R(c, '#262b44', 80, 186, 240, 34); floorFade(c, '#262b44', 220); for (k = 0; k < 320; k += 28) A(c, '#000000', 0.2, k, 220, 1, 260); seatBench(c, '#c98a5e', 86, 300);
+          R(c, INK, 240, 222, 26, 20); R(c, '#5a6988', 241, 223, 24, 18); for (k = 0; k < 5; k++) R(c, INK, 244 + k * 4, 219 + (k % 2), 4, 2); R(c, INK, 272, 236, 5, 2); R(c, INK, 282, 240, 5, 2); }
+        else { A(c, '#000000', 0.12, 60, 216, 220, 6); } },
+      stands: function (c, fx) { var k, r, t = fx ? fx.t : 0;
+        R(c, '#12101f', 0, 0, 320, 480); for (r = 0; r < 6; r++) { var y = 56 + r * 22; R(c, '#1d1b33', 0, y, 320, 22); for (k = 0; k < 11; k++) { var x = 60 + k * 24 + (r % 2) * 12; R(c, INK, x - 1, y + 3, 20, 18); R(c, '#3b55b8', x, y + 4, 18, 16); R(c, sh('#3b55b8', -0.3), x + 13, y + 4, 5, 16); if ((k * 7 + r * 5) % 9 < 2) { R(c, ['#e8b796', '#d9a066'][k % 2], x + 5, y - 4, 8, 8); R(c, ['#9e2835', '#262b44', '#feae34'][(k + r) % 3], x + 3, y + 4, 12, 12); } } }
+        R(c, INK, 84, 187, 226, 9); R(c, '#3b55b8', 85, 188, 224, 6); R(c, sh('#3b55b8', 0.3), 85, 188, 224, 1); R(c, '#12101f', 85, 196, 224, 22);
+        R(c, '#1d1b33', 0, 218, 320, 30); R(c, '#8b9bb4', 0, 246, 320, 3); for (k = 0; k < 320; k += 30) R(c, '#8b9bb4', k, 232, 2, 16); R(c, '#8b9bb4', 0, 232, 320, 2);
+        var g = c.createLinearGradient(0, 249, 0, 480); g.addColorStop(0, '#8fb8e0'); g.addColorStop(1, '#ffffff'); c.fillStyle = g; c.fillRect(0, 249, 320, 231); R(c, '#e43b44', 0, 290, 320, 3); for (k = 0; k < 4; k++) { var px = (k * 83 + t * (10 + k * 6)) % 320; R(c, k % 2 ? '#2ce8f5' : '#e43b44', px, 310 + k * 18, 6, 9); R(c, '#e8b796', px + 1, 306 + k * 18, 4, 4); }
+        glow(c, 160, 300, 220, 'rgba(210,235,255,0.2)'); },
+      stone: function (c, fx) { var k, t = fx ? fx.t : 0;
+        var g = c.createLinearGradient(0, 0, 0, 480); g.addColorStop(0, '#2a3350'); g.addColorStop(0.45, '#7a6f96'); g.addColorStop(0.62, '#feae34'); g.addColorStop(0.63, '#dfe9f5'); g.addColorStop(1, '#b8c8e0'); c.fillStyle = g; c.fillRect(0, 0, 320, 480);
+        for (k = 0; k < 24; k++) A(c, '#ffffff', 0.5, (k * 53) % 320, (k * 37) % 170, 1, 1); glow(c, 232, 170, 120, 'rgba(255,247,214,0.42)');
+        for (k = 0; k < 7; k++) { var x = 30 + k * 38 + (k % 2) * 9, h = 70 + (k * 29) % 50; R(c, '#f4f4f4', x, 302 - h, 4, h); R(c, INK, x, 302 - h + 12 + (k * 7) % 20, 4, 2); R(c, INK, x, 302 - h + 40 + (k * 5) % 14, 4, 3); R(c, '#3a4466', x - 8, 302 - h - 6, 20, 2); R(c, '#3a4466', x - 5, 302 - h + 6, 6, 1); R(c, '#3a4466', x + 4, 302 - h + 16, 8, 1); }
+        c.fillStyle = '#dfe9f5'; c.beginPath(); c.moveTo(0, 302); c.quadraticCurveTo(160, 286, 320, 300); c.lineTo(320, 480); c.lineTo(0, 480); c.closePath(); c.fill(); for (k = 0; k < 12; k++) A(c, '#8b9bb4', 0.3, (k * 61) % 300, 320 + (k * 43) % 120, 16, 1);
+        A(c, '#5a6988', 0.3, 196, 344, 56, 5); R(c, INK, 201, 285, 44, 62); R(c, '#5a6988', 203, 287, 40, 60); R(c, '#8b9bb4', 203, 287, 40, 3); R(c, '#3a4466', 237, 287, 6, 60); R(c, '#f4f4f4', 201, 282, 44, 4);
+        R(c, '#c0cbdc', 222, 296, 2, 26); R(c, '#c0cbdc', 216, 320, 8, 3); R(c, '#c0cbdc', 210, 330, 26, 1); R(c, '#c0cbdc', 213, 334, 20, 1);
+        R(c, INK, 194, 345, 58, 6); R(c, '#8b9bb4', 195, 346, 56, 4); },
+      stoneFront: function (c, fx, st, i, n) { if (i >= 1 || n <= 1) [[206, '#fee761'], [220, '#fee761'], [234, '#fee761']].forEach(function (m) { R(c, '#e43b44', m[0] + 1, 339, 4, 6); R(c, INK, m[0] - 1, 343, 8, 8); R(c, m[1], m[0], 344, 6, 6); R(c, '#ffffff', m[0] + 1, 345, 2, 2); }); if (fx) snow(c, fx.t); }
+    };
+    function poster(c) { R(c, '#3a4466', 52, 322, 3, 26); R(c, '#3a4466', 86, 322, 3, 26); R(c, INK, 44, 256, 54, 70); R(c, '#9e2835', 46, 258, 50, 66);
+      var b = img('ch_prince_stand.png'), f = img('fc_prince_smirk_c.png'); if (b && b.complete) { c.drawImage(b, 61, 262, 20, 42); if (f && f.complete) c.drawImage(f, 61, 262, 20, f.naturalHeight / 2); }
+      R(c, '#733e39', 46, 300, 50, 24); R(c, '#fee761', 50, 304, 42, 3); R(c, '#ffffff', 54, 311, 34, 2); R(c, '#ffffff', 58, 316, 26, 2);
+      [[150, '#9e2835'], [232, '#9e2835']].forEach(function (q) { R(c, q[1], q[0], 318, 5, 16); R(c, '#ffffff', q[0], 322, 5, 2); R(c, '#ffffff', q[0], 328, 5, 2); R(c, '#5a6988', q[0] - 6, 316, 17, 2); }); }
+    // кто как выглядит в этой сцене: форма верхнего клуба, рост героя по годам, пальто на прощании, седой Штанга в пути Деда
+    function castFix(st, key, isSt, isStone) {
+      var n = parseInt(key, 10), k, on = [];
+      if (st.you && st.you.art) { if (upClub(key)) st.you.tint = 'up'; if (n >= 21) st.you.grow = n >= 41 ? 1.15 : 1.08; }
+      if (key.charAt(0) === '0' && st.sht) st.sht.tint = 'coach';
+      if (/^(home|flat|stands|office|bus|hall)$/.test(BGK[key] || '')) ['you', 'sht', 'bat'].forEach(function (q) { if (st[q] && !st[q].tint) st[q].tint = 'coat'; });
+      if (key === '59a' || key === '60d') { if (st.sht) st.sht.tint = 'coat'; if (st.bat) st.bat.tint = 'coat'; }
+      if (st.mal) { st.mal.sc = 0.86; st.mal.shirt = '#2ce8f5'; }
+      if (isSt) { for (k in st) if (st[k].on && st[k].x != null && k !== 'ded') on.push(k); on.sort(function (a, b) { return st[a].x - st[b].x; });
+        if (on.length >= 3 || isStone) on.forEach(function (q, j) { st[q].x = (isStone ? [42, 94, 146] : [42, 106, 170])[j] || 170; });
+        if (isStone && st.ded && st.ded.on) { st.ded.x = 196; st.ded.y = 182; st.ded.ghost = true; } }
+    }
     function hub(c, i, key, fx) {
       if (!key) DATA.home = (typeof pxHub === 'function' && pxHub()) || { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [128, 130, 'sit'], bat: [180, 130, 'sit'], ded: [234, 128, 'cross'] }, lines: homeLines() };
-      var sc = DATA[key || 'home'], n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0], k, t, isSt = sc.bg === 'street', bx0 = key ? 80 : 99, bx1 = key ? 300 : 291;
+      var sc = DATA[key || 'home'], n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0], k, t, bgk = key ? BGK[key] : '', isStone = bgk === 'stone', isSt = sc.bg === 'street' || isStone, alt = !isSt && bgk && ALT[bgk] ? bgk : '', bx0 = key ? 80 : 99, bx1 = key ? 300 : 291;
       if (key) for (k in st) { st[k].pose = st[k].pose || 'stand'; scenePos(st[k], isSt); }
+      if (key) castFix(st, key, isSt, isStone);
+      if (key && who === 'ded' && st.ded.art && sc.lines[i][3] === 'hard' && !st.ded.ghost) st.ded.pose = 'point';
       // фон раздевалки от художника: assets/room_warm.png и room_cold.png. Лавка на нём ниже на 6 точек
-      var art = isSt ? null : img(sc.warm === false ? 'room_cold.png' : 'room_warm.png'); if (art) for (k in st) if (st[k].y != null) st[k].y += 6;
-      ZM = key ? (isSt ? { z: 1.4, ox: 28, oy: 74 } : { z: 1.4, ox: 82, oy: 34 }) : { z: 1, ox: 0, oy: 0 };
+      var rn = sc.warm === false ? 'room_cold.png' : 'room_warm.png', art = isSt || alt ? null : key && upClub(key) ? recolor(rn, 'up') : img(rn); if (art || alt) for (k in st) if (st[k].y != null && !st[k].ghost) st[k].y += 6;
+      ZM = key ? (isSt ? { z: 1.5, ox: 36, oy: 96 } : { z: 1.5, ox: 85, oy: 44 }) : { z: 1, ox: 0, oy: 0 };
       if (fx) { var z1 = ZM.z * (1 + Math.min(0.07, fx.t * 0.0035)); ZM = { z: z1, ox: ZM.ox + (320 / ZM.z - 320 / z1) / 2, oy: ZM.oy + (480 / ZM.z - 480 / z1) * (isSt ? 0.62 : 0.3) }; alive(st, who, fx); }
       var sw = fx ? Math.sin(fx.t * 0.9) * 3 : 0, la = fx ? 0.2 + 0.015 * Math.sin(fx.t * 9) : 0.2; var bhx = (st[who].x + 18 - ZM.ox) * ZM.z, bhy = (st[who].y - 4 - ZM.oy) * ZM.z;
       c.imageSmoothingEnabled = false; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0e0c18'; c.fillRect(0, 0, 640, 960); zbase(c);
-      if (isSt) { street2(c); if (fx) streetFx(c, {}, fx.t); Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); if (fx) { streetFx(c, st, fx.t, true); snow(c, fx.t); } bubble(c, text(key, i), CAST[who].name, bhx, bhy, sc.lines[i][3], 44, true); ZM = { z: 1, ox: 0, oy: 0 }; c.setTransform(2, 0, 0, 2, 0, 0); return n; }
-      if (art) roomArt(c, art, st, fx, key); else {
+      if (isSt) { if (isStone) ALT.stone(c, fx); else { street2(c); if (fx) streetFx(c, {}, fx.t); if (key === '11a') poster(c); } Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); if (isStone) ALT.stoneFront(c, fx, st, i, n); else if (fx) { streetFx(c, st, fx.t, true); snow(c, fx.t); } bubble(c, text(key, i), CAST[who].name, bhx, bhy, sc.lines[i][3], 44, true); ZM = { z: 1, ox: 0, oy: 0 }; c.setTransform(2, 0, 0, 2, 0, 0); return n; }
+      var front = alt && ALT[alt + 'Front'];
+      if (alt) { ALT[alt](c, fx, key); Object.keys(st).sort(function (a, b) { return st[a].y - st[b].y; }).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); if (front) front(c, fx); }
+      else if (art) roomArt(c, art, st, fx, key); else {
       // стена
       var wg = c.createLinearGradient(0, 0, 0, 186); wg.addColorStop(0, '#1d1b33'); wg.addColorStop(1, '#3b3352'); c.fillStyle = wg; c.fillRect(0, 0, 320, 186);
       for (t = 0; t < 320; t += 20) A(c, '#000000', 0.1, t, 0, 1, 186); R(c, '#2ce8f5', 0, 60, 320, 2); R(c, '#0e0c18', 0, 62, 320, 2);
@@ -472,9 +598,11 @@
       c.fillStyle = 'rgba(223,233,245,.10)'; c.beginPath(); c.moveTo(58, 356); c.lineTo(262, 356); c.lineTo(300, 300); c.lineTo(20, 300); c.closePath(); c.fill();
       R(c, INK, 96, 336, 128, 18); R(c, '#63c74d', 98, 338, 124, 14); R(c, sh('#63c74d', -0.3), 98, 350, 124, 2);
       }
-      if (key) { c.fillStyle = 'rgba(14,12,24,.34)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); }
+      if (key) { c.fillStyle = 'rgba(14,12,24,.34)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]);
+        // говорящий справа стоит за доской или столом, а не поверх них
+        if (st[who].x + 40 > 232 && (front || art)) { c.save(); c.beginPath(); c.rect(230, front ? 186 : 189, 90, front ? 82 : 66); c.clip(); if (front) front(c, fx); else { var bi = img('room_board.png'); if (bi) c.drawImage(bi, 232, 189); } c.fillStyle = 'rgba(14,12,24,.34)'; c.fillRect(230, 186, 90, 84); c.restore(); } }
       bubble(c, text(key || 'home', i), CAST[who].name, bhx, bhy, sc.lines[i][3], key ? 44 : 36);
-      var zk = 2 * ZM.z; c.setTransform(1, 0, 0, 1, 0, 0); c.textBaseline = 'top'; c.textAlign = 'center'; c.fillStyle = INK; c.font = Math.round(8 * zk) + 'px "Press Start 2P", monospace'; c.fillText(String(S.num || ''), (101.5 - ZM.ox) * zk, ((art ? 103 : 134) - ZM.oy) * zk); c.font = Math.round(7 * zk) + 'px "Press Start 2P", monospace'; c.fillStyle = '#0e0c18'; if (!art) c.fillText('ВЫХОД НА ЛЁД', (160 - ZM.ox) * zk, (341.5 - ZM.oy) * zk); c.textAlign = 'left'; c.setTransform(2, 0, 0, 2, 0, 0); ZM = { z: 1, ox: 0, oy: 0 };
+      var zk = 2 * ZM.z; c.setTransform(1, 0, 0, 1, 0, 0); c.textBaseline = 'top'; c.textAlign = 'center'; c.fillStyle = INK; c.font = Math.round(8 * zk) + 'px "Press Start 2P", monospace'; if (!art && !alt) c.fillText(String(S.num || ''), (101.5 - ZM.ox) * zk, (134 - ZM.oy) * zk); c.font = Math.round(7 * zk) + 'px "Press Start 2P", monospace'; c.fillStyle = '#0e0c18'; if (!art && !alt) c.fillText('ВЫХОД НА ЛЁД', (160 - ZM.ox) * zk, (341.5 - ZM.oy) * zk); c.textAlign = 'left'; c.setTransform(2, 0, 0, 2, 0, 0); ZM = { z: 1, ox: 0, oy: 0 };
       return n;
     }
     function text(key, i) { return DATA[key].lines[i][1].replace('{name}', S.name ? S.name + '.' : 'Меня зовут...'); }
