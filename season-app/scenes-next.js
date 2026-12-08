@@ -57,9 +57,11 @@
       if (!b || !b.complete || !b.naturalWidth) return false;
       var off = o.art === 'hero' ? (p === 'stand' ? 15 : 9) : o.art === 'anna' ? 6 : 0, t, g = o.grow || 1;
       if (g !== 1) { c.save(); c.translate(x + 8, y + 41); c.scale(g, g); c.translate(-(x + 8), -(y + 41)); }
-      if (!o.ghost) A(c, '#000000', 0.3, x - 2, y + 39, 20, 3);
+      if (!o.ghost) A(c, '#000000', 0.3, x - 2, y + (o.art === 'prince' && (o.pose === 'sit' || o.pose === 'slump') ? 37 : 39), 20, 3);
       if (o.ghost) c.globalAlpha = 0.5;
-      c.drawImage(b, x - 2, y - 1, 20, 42);
+      // у Принца сидячей фигуры нет: берём стоячую без четырёх рядов ног, ступни там же, где у сидящих
+      if (o.art === 'prince' && (o.pose === 'sit' || o.pose === 'slump')) { c.drawImage(b, 0, 0, 40, 66, x - 2, y - 1, 20, 33); c.drawImage(b, 0, 70, 40, 14, x - 2, y + 32, 20, 7); }
+      else c.drawImage(b, x - 2, y - 1, 20, 42);
       if (f && f.complete && f.naturalWidth) c.drawImage(f, x - 2, y - 1 + off / 2, 20, f.naturalHeight / 2);
       if (p === 'slump' && (t = o.tint ? recolor('ch_hero_slump_top.png', o.tint) : img('ch_hero_slump_top.png')) && t.complete) c.drawImage(t, x - 2, y - 1, 20, 42);
       c.globalAlpha = 1;
@@ -110,6 +112,7 @@
       [40, 280].forEach(function (lx) { R(c, '#5a6988', lx, 60, 3, 100); R(c, '#fee761', lx - 6, 56, 15, 5); var lg = c.createRadialGradient(lx, 62, 2, lx, 120, 90); lg.addColorStop(0, 'rgba(254,231,97,0.35)'); lg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = lg; c.fillRect(0, 40, 320, 180); });
     }
     // Пузырь: крупный текст, табличка с именем говорящего, хвост тянется к его голове
+    function bubbleN(c, text, fs) { var n = 0, line = ''; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.font = '600 ' + fs + 'px Handjet, "Arial Narrow", sans-serif'; text.split(' ').forEach(function (w) { var t = line ? line + ' ' + w : w; if (c.measureText(t).width > 572 && line) { n++; line = w; } else line = t; }); c.restore(); return n + (line ? 1 : 0); }
     function bubble(c, text, name, hx, hy, kind, fs, low) {
       fs = fs || 36; var FNT = '600 ' + fs + 'px Handjet, "Arial Narrow", sans-serif', lh = fs / 2;
       c.setTransform(1, 0, 0, 1, 0, 0); c.font = FNT; c.textBaseline = 'top';
@@ -332,9 +335,9 @@
         return MR(7).ft ? [['you', 'Принц смотрит мимо меня. Значит, будет жёстко.', 'you=stern pr=stern', 'low'], ['pr', 'Играй.', 'pr=stern you=stern:anger']] : [['pr', 'Постарайся. Мне там одному скучно.', 'pr=smirk you=wow:bang'], ['you', 'Постараюсь. Ты только не зевай.', 'you=smirk pr=norm']]; }, lines: [['pr', '...', '']] },
       '12b': { title: 'ПОСЛЕ ПРОСМОТРА', bg: 'room', warm: true, cast: { you: [70, 102, 'sit'], sht: [140, 102, 'sit'], bat: [10, 102, 'sit'], ded: [256, 114, 'cross'] }, make: function () {
         var gave = DI('last') === 0, best = DI('coach') !== 2 && DI('truth') !== 2, L = [];
-        if (gave) L.push(['sht', 'Она зашла. Ты видел? Она зашла.', 'sht=wow:bang:sit+up you=joy:laugh bat=smirk ded=stern']);
+        if (gave) L.push(['sht', 'Она зашла. Ты видел? Она зашла.', 'sht=wow:bang:sit+up you=joy:laugh:sit+up bat=smirk ded=stern']);
         else { L.push(['sht', 'Я бы тоже бросил.', 'sht=norm you=sad:sweat bat=norm ded=stern']); L.push(['you', 'Нет. Ты бы отдал.', 'you=sad:dots sht=smirk', 'low']); }
-        L.push(['bat', 'Ко мне подошёл человек из взрослой команды. Три года я ждал от них звонка. А он взял и приехал сам.', 'bat=wow you=wow:bang sht=wow:bang ded=smirk']);
+        L.push(['bat', 'Ко мне подошёл человек из взрослой команды. Три года я ждал от них звонка. А он взял и приехал сам.', 'bat=wow you=wow:bang:sit sht=wow:bang:sit ded=smirk']);
         L.push(['bat', best ? 'Они смотрели, как я веду молодых. Мне было кого вести. Спасибо, Малой.' : 'Они смотрели, как я веду молодых. Ты мне работу не облегчал. Но спасибо.', 'bat=smirk you=joy sht=joy']);
         L.push(['ded', 'Просили передать: забирать тебя пока рано. Я ответил, что однажды они про тебя уже так писали. Смеялись не все.', 'ded=smirk you=smirk sht=joy:laugh']);
         return L; }, lines: [['bat', '...', '']] },
@@ -344,9 +347,9 @@
         L.push(['ded', MR(7).ft ? 'В дерби ты подрался. Красиво. Больше не надо.' : 'В дерби тебя выводили три периода. Из себя ты не вышел.', 'ded=smirk you=smirk sht=smirk']);
         L.push(['ded', DI('last') === 0 ? 'На просмотре, при скаутах, ты отдал. Я тридцать лет в хоккее. Я такое видел раза три.' : 'На просмотре ты бросил сам. Я бы в твои годы тоже бросил. Потому я и тренер, а не игрок.', 'ded=stern you=norm sht=norm']);
         L.push(['ded', bz >= 2 ? 'И ' + bz + (bz < 5 ? ' гола' : ' голов') + ' с сиреной. Я думал, часы сломались.' : bz === 1 ? 'И гол с сиреной. Один. Я запомнил.' : (MR(5).flows >= 2 ? 'Когда у тебя всё получалось, я писал в блокнот. Я не пишу в блокнот.' : 'За сезон ты ни разу не хлопнул дверью. Я считал.'), 'ded=smirk you=joy sht=joy:laugh bat=smirk']);
-        L.push(['sht', 'Какой он теперь Малой. Он меня на полголовы перерос, я мерил.', 'sht=smirk you=wow bat=smirk ded=stern']);
-        L.push(['bat', nk === 'Малой' ? 'Тогда по фамилии. Заслужил.' : 'Тогда ' + nk + '. Трибуны давно так зовут.', 'bat=smirk you=joy:bang sht=joy']);
-        L.push(['ded', 'Меня зовут обратно. Я сказал: приду, когда там начнут растить разных.', 'ded=stern you=wow sht=wow bat=norm']);
+        L.push(['sht', 'Какой он теперь Малой. За сезон вымахал, скоро меня догонит. Я мерил.', 'sht=smirk you=wow bat=smirk ded=stern']);
+        L.push(['bat', nk === 'Малой' ? 'Тогда по фамилии. Заслужил.' : 'Тогда ' + nk + '. Трибуны давно так зовут.', 'bat=smirk you=joy:bang:sit+up sht=joy']);
+        L.push(['ded', 'Меня зовут обратно. Я сказал: приду, когда там начнут растить разных.', 'ded=stern you=wow::sit sht=wow bat=norm']);
         L.push(['ded', 'Обещали подумать. Значит, я здесь надолго.', 'ded=smirk you=joy sht=joy:laugh bat=smirk']);
         L.push(['you', 'Телефон. Одно слово: «Обмен».', 'you=wow:bang sht=wow bat=norm ded=stern', 'low']);
         return L; }, lines: [['ded', '...', '']] }
@@ -433,7 +436,7 @@
     // ---------- правки 9 декабря: свои фоны под сцены не в раздевалке, перекраска формы, рост героя ----------
     // какой фон у сцены: по ключу. Нет в списке: раздевалка или улица, как раньше
     var BGK = { '27a': 'bus', '37a': 'bus', '54k': 'bus', '34a': 'bus', '3a': 'away', '3b': 'away', '4a': 'away', '17a': 'away', '25a': 'away', '11p': 'away', '11b': 'away',
-      '16c': 'office', '41a': 'office', '45a': 'office', '35a': 'home', '41c': 'home', '31b': 'flat', '58a': 'hall', '12k': 'hall', '7m': 'rink', '24m': 'rink', '20p': 'rink', '60b': 'rink', '30b': 'stands', '60d': 'stone' };
+      '16c': 'office', '41a': 'office', '45a': 'office', '35a': 'home', '41c': 'home', '31b': 'flat', '58a': 'hall', '12k': 'hall', '7m': 'rink', '24m': 'rink', '20p': 'rink', '60b': 'rink', '30b': 'stands', '60d': 'stone', '14a': 'myroom' };
     function upClub(key) { var n = parseInt(key, 10); return (n >= 21 && n <= 32) || key === '39b' || key === '40a' || key === '40b'; }
     function hsl(r, g, b) { r /= 255; g /= 255; b /= 255; var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0, s = 0; if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, s, l]; }
     function rgb(h, s, l) { var c0 = (1 - Math.abs(2 * l - 1)) * s, x = c0 * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c0 / 2, q = h < 60 ? [c0, x, 0] : h < 120 ? [x, c0, 0] : h < 180 ? [0, c0, x] : h < 240 ? [0, x, c0] : h < 300 ? [x, 0, c0] : [c0, 0, x]; return [Math.round((q[0] + m) * 255), Math.round((q[1] + m) * 255), Math.round((q[2] + m) * 255)]; }
@@ -484,6 +487,28 @@
         glow(c, 200, 40, 150, 'rgba(254,200,120,' + (0.2 + 0.015 * Math.sin(t * 5)).toFixed(3) + ')'); R(c, '#3a4466', 190, 0, 20, 10); R(c, '#feae34', 186, 10, 28, 8); },
       homeFront: function (c) { A(c, '#000000', 0.35, 238, 262, 74, 4); R(c, INK, 233, 205, 82, 10); R(c, '#f4f4f4', 234, 206, 80, 7); R(c, '#e43b44', 234, 211, 80, 2); R(c, sh('#8a5a44', -0.3), 240, 215, 5, 48); R(c, sh('#8a5a44', -0.3), 303, 215, 5, 48); R(c, '#c0cbdc', 240, 215, 68, 16); for (var k = 0; k < 6; k++) R(c, '#e43b44', 242 + k * 11, 217, 5, 5);
         R(c, INK, 240, 190, 18, 16); R(c, '#2ce8f5', 241, 191, 16, 14); R(c, '#ffffff', 241, 191, 16, 3); R(c, INK, 257, 194, 5, 3); R(c, INK, 246, 187, 6, 4); R(c, '#f4f4f4', 266, 198, 8, 8); R(c, '#b86f50', 267, 199, 6, 2); R(c, '#ead4aa', 280, 199, 28, 7); R(c, INK, 282, 201, 14, 1); R(c, '#8b9bb4', 282, 203, 22, 1); },
+      myroom: function (c, fx) { var k, t = fx ? fx.t : 0;
+        sky(c, '#1d2440', '#2e3a5e', 190); for (k = 0; k < 320; k += 18) A(c, '#ffffff', 0.04, k, 0, 2, 190); R(c, '#1a1f36', 0, 180, 320, 10); R(c, '#4a5a86', 0, 178, 320, 2);
+        R(c, INK, 92, 62, 54, 70); R(c, '#0b1026', 94, 64, 50, 66); for (k = 0; k < 9; k++) A(c, '#ffffff', 0.7, 96 + (k * 19) % 46, 66 + (k * 13) % 40, 1, 1); for (k = 0; k < 6; k++) A(c, '#ffffff', 0.5, 96 + ((k * 31 + t * 6) % 46), 66 + ((k * 23 + t * 14) % 62), 1, 1);
+        c.fillStyle = '#fee761'; c.beginPath(); c.arc(132, 78, 6, 0, 6.3); c.fill(); c.fillStyle = '#0b1026'; c.beginPath(); c.arc(135, 76, 5, 0, 6.3); c.fill();
+        R(c, '#c0cbdc', 118, 64, 2, 66); R(c, '#c0cbdc', 94, 96, 50, 2); R(c, '#2ce8f5', 88, 58, 9, 78); R(c, sh('#2ce8f5', -0.3), 95, 58, 2, 78); R(c, '#2ce8f5', 143, 58, 9, 78); R(c, sh('#2ce8f5', -0.3), 143, 58, 2, 78); R(c, '#5a6988', 86, 56, 68, 3);
+        // вымпел клуба и расписание над кроватью
+        R(c, INK, 165, 62, 34, 4); R(c, '#2ce8f5', 166, 66, 32, 26); c.fillStyle = '#2ce8f5'; c.beginPath(); c.moveTo(166, 92); c.lineTo(182, 108); c.lineTo(198, 92); c.closePath(); c.fill(); R(c, '#ffffff', 176, 72, 12, 12); R(c, sh('#2ce8f5', -0.45), 179, 75, 6, 6);
+        R(c, INK, 210, 64, 34, 44); R(c, '#f4f4f4', 211, 65, 32, 42); R(c, '#e43b44', 211, 65, 32, 6); for (k = 0; k < 12; k++) R(c, k < 8 ? '#63c74d' : k === 8 ? '#fee761' : '#c0cbdc', 214 + (k % 4) * 7, 75 + Math.floor(k / 4) * 10, 5, 7);
+        // полка: шайба, кубок, книги
+        R(c, INK, 254, 96, 52, 5); R(c, '#8a5a44', 255, 97, 50, 3); R(c, INK, 259, 91, 9, 5); R(c, '#fee761', 274, 82, 8, 9); R(c, '#feae34', 272, 80, 12, 3); R(c, '#feae34', 276, 91, 4, 5); R(c, '#e43b44', 289, 84, 4, 12); R(c, '#0099db', 293, 86, 4, 10); R(c, '#63c74d', 297, 83, 4, 13);
+        // клюшка у стены
+        R(c, INK, 226, 112, 4, 80); R(c, '#b86f50', 227, 113, 2, 78); R(c, INK, 218, 190, 12, 5); R(c, '#f4f4f4', 219, 191, 10, 3);
+        floorFade(c, '#3a3350', 190); for (k = 0; k < 8; k++) A(c, '#000000', 0.16, 0, 204 + k * 18, 320, 1); for (k = 0; k < 320; k += 46) A(c, '#000000', 0.14, k, 190, 1, 290);
+        // коврик и баул
+        A(c, '#2ce8f5', 0.18, 110, 226, 120, 30); A(c, '#ffffff', 0.08, 116, 230, 108, 2); A(c, '#ffffff', 0.08, 116, 250, 108, 2);
+        A(c, '#000000', 0.35, 88, 216, 44, 4); R(c, INK, 87, 196, 44, 22); R(c, '#9e2835', 88, 197, 42, 20); R(c, '#e43b44', 88, 197, 42, 6); R(c, '#fee761', 96, 208, 24, 2); R(c, INK, 98, 191, 20, 6); R(c, '#9e2835', 100, 193, 16, 3);
+        glow(c, 286, 176, 120, 'rgba(254,200,120,' + (0.2 + 0.012 * Math.sin(t * 5)).toFixed(3) + ')'); },
+      // кровать и лампа на тумбочке: перед людьми
+      myroomFront: function (c) { A(c, '#000000', 0.35, 250, 264, 70, 4); R(c, INK, 273, 198, 26, 20); R(c, '#8a5a44', 274, 199, 24, 18); R(c, sh('#8a5a44', -0.3), 274, 207, 24, 1); R(c, '#fee761', 284, 202, 4, 2);
+        R(c, INK, 284, 186, 3, 12); R(c, '#feae34', 278, 177, 16, 10); R(c, '#fee761', 280, 179, 12, 6);
+        R(c, INK, 247, 216, 73, 50); R(c, '#f4f4f4', 248, 217, 72, 10); R(c, '#2ce8f5', 248, 227, 72, 26); R(c, sh('#2ce8f5', -0.25), 248, 247, 72, 6); R(c, '#ffffff', 248, 232, 72, 2); R(c, sh('#8a5a44', -0.3), 248, 253, 72, 12);
+        R(c, INK, 251, 208, 24, 10); R(c, '#ffffff', 252, 209, 22, 8); R(c, '#c0cbdc', 252, 215, 22, 2); },
       flat: function (c, fx) { var k, t = fx ? fx.t : 0;
         sky(c, '#15131f', '#2b2438', 190); R(c, INK, 84, 56, 110, 84); R(c, '#0b1026', 86, 58, 106, 80); for (k = 0; k < 9; k++) { var bh = 16 + (k * 23) % 40; R(c, '#1b2148', 88 + k * 12, 138 - bh, 10, bh); for (var w = 0; w < 4; w++) if ((k + w + Math.floor(t / 3 + k)) % 3) R(c, '#feae34', 90 + k * 12 + (w % 2) * 4, 138 - bh + 3 + Math.floor(w / 2) * 7, 2, 3); } R(c, '#3a4466', 138, 58, 2, 80); R(c, '#fee761', 170, 66, 8, 8); R(c, '#0b1026', 173, 64, 8, 8);
         R(c, INK, 206, 66, 104, 5); R(c, '#feae34', 207, 67, 102, 3); for (k = 0; k < 4; k++) { var x = 214 + k * 24; R(c, '#fee761', x, 46, 14, 12); R(c, '#feae34', x + 10, 46, 4, 12); R(c, '#ffffff', x + 2, 48, 2, 6); R(c, '#fee761', x + 5, 58, 4, 5); R(c, '#feae34', x + 1, 63, 12, 3); R(c, '#fee761', x - 3, 48, 3, 6); R(c, '#fee761', x + 14, 48, 3, 6); }
@@ -530,10 +555,19 @@
       var b = img('ch_prince_stand.png'), f = img('fc_prince_smirk_c.png'); if (b && b.complete) { c.drawImage(b, 61, 262, 20, 42); if (f && f.complete) c.drawImage(f, 61, 262, 20, f.naturalHeight / 2); }
       R(c, '#733e39', 46, 300, 50, 24); R(c, '#fee761', 50, 304, 42, 3); R(c, '#ffffff', 54, 311, 34, 2); R(c, '#ffffff', 58, 316, 26, 2);
       [[150, '#9e2835'], [232, '#9e2835']].forEach(function (q) { R(c, q[1], q[0], 318, 5, 16); R(c, '#ffffff', q[0], 322, 5, 2); R(c, '#ffffff', q[0], 328, 5, 2); R(c, '#5a6988', q[0] - 6, 316, 17, 2); }); }
+    // прощание: та же раздевалка, но на месте Деда его портрет с чёрной лентой, гвоздики и свеча; свет приглушён
+    function farewell(c, fx) { var t = fx ? fx.t : 0, f = img('fc_grandfather_norm_c.png'), fl = 0.75 + 0.25 * Math.sin(t * 9) * Math.sin(t * 3.7);
+      A(c, '#0e0c18', 0.22, 0, 0, 320, 480);
+      R(c, INK, 249, 142, 30, 43); R(c, '#b86f50', 250, 143, 28, 41); R(c, '#ead4aa', 253, 146, 22, 35); if (f && f.complete && f.naturalWidth) c.drawImage(f, 254, 152, 20, f.naturalHeight / 2); R(c, '#3a4466', 256, 168, 16, 13);
+      c.fillStyle = INK; c.beginPath(); c.moveTo(266, 184); c.lineTo(278, 172); c.lineTo(278, 178); c.lineTo(272, 184); c.closePath(); c.fill();
+      [[226, 180], [232, 177]].forEach(function (q) { R(c, '#3e8948', q[0], q[1] + 3, 16, 1); R(c, '#e43b44', q[0] - 4, q[1] + 1, 5, 5); R(c, '#9e2835', q[0] - 3, q[1] + 2, 2, 2); });
+      R(c, '#f4f4f4', 286, 174, 4, 11); R(c, '#c0cbdc', 289, 174, 1, 11); R(c, '#feae34', 287, 170, 2, 4); R(c, '#fee761', 287, 171, 2, 2); glow(c, 288, 170, 34, 'rgba(254,200,120,' + (0.3 * fl).toFixed(3) + ')'); }
     // кто как выглядит в этой сцене: форма верхнего клуба, рост героя по годам, пальто на прощании, седой Штанга в пути Деда
     function castFix(st, key, isSt, isStone) {
       var n = parseInt(key, 10), k, on = [];
-      if (st.you && st.you.art) { if (upClub(key)) st.you.tint = 'up'; if (n >= 21) st.you.grow = n >= 41 ? 1.15 : 1.08; }
+      if (st.you && st.you.art) { if (upClub(key)) st.you.tint = 'up'; if (n >= 21) st.you.grow = n >= 41 ? 1.15 : 1.08;
+        // стоячая фигура героя ниже остальных на девять рядов: подтягиваем, чтобы рядом с Аней он не был ей по плечо
+        if (st.you.pose !== 'sit' && st.you.pose !== 'slump') st.you.grow = (st.you.grow || 1) * 1.12; }
       if (key.charAt(0) === '0' && st.sht) st.sht.tint = 'coach';
       if (/^(home|flat|stands|office|bus|hall)$/.test(BGK[key] || '')) ['you', 'sht', 'bat'].forEach(function (q) { if (st[q] && !st[q].tint) st[q].tint = 'coat'; });
       if (key === '59a' || key === '60d') { if (st.sht) st.sht.tint = 'coat'; if (st.bat) st.bat.tint = 'coat'; }
@@ -544,10 +578,11 @@
     }
     function hub(c, i, key, fx) {
       if (!key) DATA.home = (typeof pxHub === 'function' && pxHub()) || { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [128, 130, 'sit'], bat: [180, 130, 'sit'], ded: [234, 128, 'cross'] }, lines: homeLines() };
-      var sc = DATA[key || 'home'], n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0], k, t, bgk = key ? BGK[key] : '', isStone = bgk === 'stone', isSt = sc.bg === 'street' || isStone, alt = !isSt && bgk && ALT[bgk] ? bgk : '', bx0 = key ? 80 : 99, bx1 = key ? 300 : 291;
+      var sc = DATA[key || 'home'], n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0], k, t, bgk = key ? BGK[key] : '', isStone = bgk === 'stone', isSt = (sc.bg === 'street' && !(bgk && ALT[bgk])) || isStone, alt = !isSt && bgk && ALT[bgk] ? bgk : '', bx0 = key ? 80 : 99, bx1 = key ? 300 : 291;
       if (key) for (k in st) { st[k].pose = st[k].pose || 'stand'; scenePos(st[k], isSt); }
       if (key) castFix(st, key, isSt, isStone);
       if (key && who === 'ded' && st.ded.art && sc.lines[i][3] === 'hard' && !st.ded.ghost) st.ded.pose = 'point';
+      if (key && !isSt) { var bb = 2 * (15 + bubbleN(c, text(key, i), 44) * 22 + 8) + 4; for (k in st) if (st[k].emote && st[k].y != null && (st[k].y + 6 - 44) * 3 - 6 * 9 < bb) st[k].emote = ''; }
       // фон раздевалки от художника: assets/room_warm.png и room_cold.png. Лавка на нём ниже на 6 точек
       var rn = sc.warm === false ? 'room_cold.png' : 'room_warm.png', art = isSt || alt ? null : key && upClub(key) ? recolor(rn, 'up') : img(rn); if (art || alt) for (k in st) if (st[k].y != null && !st[k].ghost) st[k].y += 6;
       ZM = key ? (isSt ? { z: 1.5, ox: 36, oy: 96 } : { z: 1.5, ox: 85, oy: 44 }) : { z: 1, ox: 0, oy: 0 };
@@ -557,7 +592,7 @@
       if (isSt) { if (isStone) ALT.stone(c, fx); else { street2(c); if (fx) streetFx(c, {}, fx.t); if (key === '11a') poster(c); } Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); if (isStone) ALT.stoneFront(c, fx, st, i, n); else if (fx) { streetFx(c, st, fx.t, true); snow(c, fx.t); } bubble(c, text(key, i), CAST[who].name, bhx, bhy, sc.lines[i][3], 44, true); ZM = { z: 1, ox: 0, oy: 0 }; c.setTransform(2, 0, 0, 2, 0, 0); return n; }
       var front = alt && ALT[alt + 'Front'];
       if (alt) { ALT[alt](c, fx, key); Object.keys(st).sort(function (a, b) { return st[a].y - st[b].y; }).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); if (front) front(c, fx); }
-      else if (art) roomArt(c, art, st, fx, key); else {
+      else if (art) { roomArt(c, art, st, fx, key); if (key === '59a') farewell(c, fx); } else {
       // стена
       var wg = c.createLinearGradient(0, 0, 0, 186); wg.addColorStop(0, '#1d1b33'); wg.addColorStop(1, '#3b3352'); c.fillStyle = wg; c.fillRect(0, 0, 320, 186);
       for (t = 0; t < 320; t += 20) A(c, '#000000', 0.1, t, 0, 1, 186); R(c, '#2ce8f5', 0, 60, 320, 2); R(c, '#0e0c18', 0, 62, 320, 2);
