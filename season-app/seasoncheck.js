@@ -11,7 +11,7 @@ const { chromium } = require('playwright'); const D = __dirname; const OUT = pro
   const play = async (you, riv) => {
     for (let i = 0; i < 500; i++) {
       if (await p.$('[data-act="season"].btn')) return true;
-      await p.evaluate(([y, r]) => { const g = window.__mvp.g(); if (!g) return; if (g.inner && !(g.inner.out > 0)) g.inner.t = 60; if (g.pause > 0) g.pause = Math.min(g.pause, 0.2); g.fightDone = true; if (g.lesson < 9) g.lesson = 9; if (g.segLen && g.t < g.segLen - 1.2 && g.puck && g.puck.s !== 'fly') g.t = g.segLen - 1.2; g.you = y; g.riv = r; g.narrow = 5; g.shots = 6; }, [you, riv]);
+      await p.evaluate(([y, r]) => { const g = window.__mvp.g(); if (!g) return; if (g.inner && !(g.inner.out > 0)) g.inner.t = 60; if (g.pause > 0) { g.pauseHold = false; g.pause = Math.min(g.pause, 0.2); } g.fightDone = true; if (g.lesson < 9) g.lesson = 9; if (g.segLen && g.t < g.segLen - 1.2 && g.puck && g.puck.s !== 'fly') g.t = g.segLen - 1.2; g.you = y; g.riv = r; g.narrow = 5; g.shots = 6; }, [you, riv]);
       const bs = await p.$$(sel); if (!(await p.$('#rink')) && bs.length) await bs[0].click().catch(() => {});
       await p.waitForTimeout(120);
     }

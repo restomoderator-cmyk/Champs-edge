@@ -9,7 +9,7 @@ const { chromium } = require('playwright'); const D = __dirname; const OUT = pro
     await p.goto('file://' + D + '/test-next.html'); await p.evaluate(s => { localStorage.removeItem('ce-season-mvp-log-3'); localStorage.setItem('ce-season-mvp-3', s); }, JSON.stringify(base)); await p.reload(); await p.waitForTimeout(500);
     if (await p.$('.hs[data-act="matches"]')) await p.click('.hs[data-act="matches"]'); await p.waitForTimeout(200); await p.click('.node[data-act="match"][data-m="' + id + '"]');
     for (let i = 0; i < 60; i++) { if (await p.$('#rink')) break; const bs = await p.$$('button.btn'); if (bs.length) await bs[0].click().catch(() => {}); await p.waitForTimeout(200); }
-    await p.waitForFunction(() => { const g = window.__mvp.g(); if (g && g.pause > 0) g.pause = Math.min(g.pause, 0.1); return g && g.puck && g.puck.s === 'ready' && g.pause <= 0; }, null, { timeout: 25000 });
+    await p.waitForFunction(() => { const g = window.__mvp.g(); if (g && g.pause > 0) { g.pauseHold = false; g.pause = Math.min(g.pause, 0.1); } return g && g.puck && g.puck.s === 'ready' && g.pause <= 0; }, null, { timeout: 25000 });
   };
   const G = f => p.evaluate(f);
   // 1. обычный матч третьего пути: кнопка есть, правило объявлено
