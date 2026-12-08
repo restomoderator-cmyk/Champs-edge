@@ -46,7 +46,7 @@ rep("  function save() { if (SIM) return; try { localStorage.setItem(KEY, JSON.s
   function cloudFlush() { if (clBusy || !clDirty) return; clBusy = true; clDirty = false; CL.doc('season/state').set({ ts: S.ts || 0, json: JSON.stringify(S) }).catch(function () {}).then(function () { clBusy = false; if (clDirty) cloudSave(); }); }
   function cloudLog() { if (!CL || !clReady || lgT || !LB.length) return; lgT = setTimeout(function () { lgT = 0; if (lgBusy) return cloudLog(); lgBusy = true; var id = lgId, n = LB.length; CL.doc('log/' + id).set({ t0: T0, n: n, d: DEV, json: JSON.stringify(LB.slice(0, n)) }).then(function () { if (n >= 250) { LB = LB.slice(n); lgId = 'c' + Date.now(); } }).catch(function () {}).then(function () { lgBusy = false; if (LB.length > n || (n >= 250 && LB.length)) cloudLog(); }); }, 5000); }
   try { if (window.claude && window.claude.use) window.claude.use('db').then(function (db) { if (!db) return; CL = db; return db.doc('season/state').get().then(function (sn) { var d = sn.exists ? sn.data() : null; if (d && d.json && (d.ts || 0) > TS0 && !G) { var o = JSON.parse(d.json); S = blank(); for (var k in o) S[k] = o[k]; try { localStorage.setItem(KEY, d.json); } catch (e) {} if (view === 'home') home(); } clReady = true; if ((S.ts || 0) > ((d && d.ts) || 0)) cloudSave(); cloudLog(); }); }).catch(function () {}); } catch (e) {}""")
-rep("LOG.push(r); if (LOG.length > 3000) LOG.shift();","LOG.push(r); if (LOG.length > 3000) LOG.shift(); LB.push(r); cloudLog();")
+rep("LOG.push(r); if (LOG.length > 3000) LOG.shift();","LOG.push(r); if (LOG.length > 3000) LOG.shift(); LB.push(r); cloudLog(); if (typeof tsetMark === 'function') tsetMark(e, r);")
 # Сцены между матчами (scenes-next.js): перед матчами 1-4 и после матчей 3 и 4
 import os as _os
 rep("  function runMatch(id) {", open(_os.path.dirname(_os.path.abspath(__file__)) + '/scenes-next.js', encoding='utf-8').read() + "  function runMatch(id) {")
@@ -389,7 +389,7 @@ fin("    g.T += dt;\n    var teaching", "    g.T += dt; lsTick(g, dt); if (g.pau
 fin("* (g.darkK || 1)", "* (g.lsK || 1) * (g.darkK || 1)")
 fin("g.riv++; g.rivGoals.push({ at: g.T, cooled: false });", "g.riv++; g.rivGoals.push({ at: g.T, cooled: false }); lsRivGoal(g);")
 fin("    save(); log(M.id, 'fight', { r: kind,", "    lsFight(kind, f); save(); log(M.id, 'fight', { r: kind,")
-fin("if (g.msgT > 0 && g.pause <= 0) { cx.font = '14px", "if (g.pause <= 0) lsDraw(g); if (g.msgT > 0 && g.pause <= 0) { cx.font = '14px")
+fin("if (g.msgT > 0 && g.pause <= 0) { cx.font = '14px", "if (g.pause <= 0) lsDraw(g); if (g.msgT > 0 && g.pause <= 0 && !g.dk && !g.cn) { cx.font = '14px")
 fin("if (coreBtnOn() && q[0] > CB.x()", "if (lsTap(q)) return; if (coreBtnOn() && q[0] > CB.x()")
 fin("{ lastL = 0; useWord(); }", "{ lastL = 0; if (!lsWord()) useWord(); }")
 fin("function between(ns) {\n    cancelAnimationFrame(raf);", "function between(ns) {\n    cancelAnimationFrame(raf);\n    if (lsLocker(ns)) return;")

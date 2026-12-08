@@ -35,6 +35,7 @@ for(;;){ if(++guard>9000){console.log('GUARD');break;}
   await p.waitForTimeout(50);continue;}
  box=null;aiming=false;await allUp();
  if(await has('.final')){if(process.env.MAXM&&++played>+process.env.MAXM)break;const t=await p.locator('.tag').first().textContent();console.log(t,'|',(await p.locator('.final').textContent()).trim().slice(0,12),'| звёзд',await p.locator('.star.on').count());if(await has('[data-act="after"]'))await click('[data-act="after"]');else await click('[data-act="go"]');continue;}
+ if(await has('[data-skip5]')){await click('[data-skip5]');continue;}
  if(await has('[data-act="after"]')){await click('[data-act="after"]');continue;}
  if(await has('[data-act="choose"]')){const n=await p.locator('[data-act="choose"]').count();await click(`[data-act="choose"][data-i="${Math.floor(Math.random()*n)}"]`);continue;}
  if(await has('[data-act="decided"]')){await click('[data-act="decided"]');continue;}

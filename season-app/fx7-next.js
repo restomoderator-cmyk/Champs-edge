@@ -12,7 +12,7 @@
     // клюшка позади тела: когда руки подняты или заняты
     if (arms === 'up') { Q(K, -1, -5 + by, 30, 4); Q(WD, 0, -4 + by, 28, 2); Q(K, 26, -5 + by, 5, 9); Q('#feae34', 27, -4 + by, 3, 7); }
     if (arms === 'ear' || arms === 'pump') { line(WD, 16, 15 + by, 22, 27 + Math.min(by, 2)); Q(K, 22, 26 + Math.min(by, 2), 7, 4); Q('#feae34', 23, 27 + Math.min(by, 2), 5, 2); }
-    if (arms === 'point') { line(WD, 4, 14 + by, -2, 27); Q(K, -7, 26, 7, 4); Q('#feae34', -6, 27, 5, 2); }
+    if (arms === 'point' || arms === 'aim') { line(WD, 4, 14 + by, -2, 27); Q(K, -7, 26, 7, 4); Q('#feae34', -6, 27, 5, 2); }
     if (arms === 'stick' || arms === 'shoot') { var sx = arms === 'shoot' ? 4 : 0; for (i = 0; i < 12; i++) Q(WD, 17 + sx + Math.floor(i * 0.6), 15 + by + i, 2, 1); Q(K, 23 + sx, 26 + by, 7, 4); Q('#feae34', 24 + sx, 27 + by, 5, 2); }
     if (arms === 'lift') { var lf = Math.max(0, Math.min(1, o.lift || 0)), ex = Math.round(24 + 4 * lf), ey = Math.round(27 - 19 * lf) + by; line(WD, 17, 14 + by, ex, ey); Q(K, ex - 1, ey - 1, 7, 4); Q('#feae34', ex, ey, 5, 2); }
     // ноги
@@ -20,7 +20,7 @@
     else if (legs === 'a') { leg(0, 1); leg(11, -2); } else if (legs === 'b') { leg(3, -2); leg(14, 1); } else if (legs === 'glide') { leg(1, 0); leg(13, -1); } else if (legs === 'tuck') { leg(2, -4); leg(11, -5); } else { leg(3, 0); leg(11, 0); }
     // дальняя рука за телом
     if (arms === 'up') { Q(K, -1, 0 + by, 5, 12); Q(J, 0, 5 + by, 3, 6); Q(GL, 0, 1 + by, 3, 4); }
-    if (arms === 'point') { Q(K, 1, 12 + by, 5, 6); Q(GL, 2, 13 + by, 3, 4); }
+    if (arms === 'point' || arms === 'aim') { Q(K, 1, 12 + by, 5, 6); Q(GL, 2, 13 + by, 3, 4); }
     // штаны, свитер
     Q(K, 2, 19 + by, 13, 7); Q('#262b44', 3, 19 + by, 11, 6); Q('#3a4466', 3, 19 + by, 11, 1);
     Q(K, 1, 9 + by, 15, 11); Q(J, 2, 10 + by, 13, 9); Q(JD, 2, 10 + by, 2, 9); Q(TR, 2, 16 + by, 13, 2);
@@ -34,6 +34,7 @@
     else if (arms === 'up') { Q(K, 13, -1 + by, 6, 13); Q(J, 14, 5 + by, 4, 6); Q(GL, 14, 0 + by, 4, 4); }
     else if (arms === 'ear') { Q(K, -1, 3 + by, 7, 11); Q(J, 0, 9 + by, 4, 4); Q(GL, 0, 4 + by, 5, 4); Q('#f2c9a0', 2, 6 + by, 2, 2); Q(K, 12, 12 + by, 6, 6); Q(J, 13, 13 + by, 3, 4); Q(GL, 15, 13 + by, 3, 4); }
     else if (arms === 'point') { Q(K, 11, 10 + by, 15, 6); Q(J, 12, 11 + by, 8, 4); Q(GL, 20, 11 + by, 5, 4); Q(GL, 25, 12 + by, 2, 2); }
+    else if (arms === 'aim') { var av = o.aim || [1, 0], al = Math.hypot(av[0], av[1]) || 1, ax = av[0] / al, ay = av[1] / al; line(K, 11, 10 + by, Math.round(11 + ax * 12), Math.round(10 + by + ay * 12), 6); line(J, 12, 11 + by, Math.round(12 + ax * 9), Math.round(11 + by + ay * 9), 4); Q(GL, Math.round(12 + ax * 11), Math.round(11 + by + ay * 11), 5, 5); }
     else if (arms === 'pump') { var pu = o.pump ? 4 : 0; Q(K, 14, -3 + by + pu, 6, 15); Q(J, 15, 4 + by + pu, 4, 7); Q(GL, 15, -2 + by + pu, 4, 5); }
     c.save(); c.imageSmoothingEnabled = false; c.translate(Math.round(x), Math.round(y)); if (o.rot) c.rotate(o.rot); c.scale(o.flip ? -1 : 1, 1); c.drawImage(FIGCV, Math.round(-33 * z), Math.round(-34 * z), Math.round(66 * z), Math.round(66 * z)); c.restore();
   }
@@ -78,17 +79,17 @@
       else { px = L(236, 262, seg(0.84, 1)); py = L(134, 150, seg(0.84, 1)); o = { legs: figStride(t, 8), arms: 'pump', pump: Math.floor(t * 6) % 2, smile: 1 }; cap = 'ТРИБУНА ЗАМОЛЧАЛА'; hype = 0.1; }
       cfx = L(130, 226, ez(seg(0.1, 0.84))); cfy = L(170, 100, ez(seg(0, 0.3))); cz = 1.9;
     } else if (k === 'point') {
-      var mx, my = 146, mo;
-      if (u < 0.3) { px = 124; py = 146; o = { legs: 'glide', arms: 'point', smile: 1 }; mx = L(262, 244, seg(0, 0.3)); mo = { legs: figStride(t + 0.3, 10), arms: 'stick', flip: 1 }; cap = '«ЭТО ЕГО ПАС»'; fxs.push(['arrow', px + 24, mx - 22, py - 12]); }
-      else if (u < 0.56) { px = L(124, 160, ez(seg(0.3, 0.56))); py = 146; o = { legs: figStride(t, 9), arms: 'point', smile: 1 }; mx = L(250, 196, ez(seg(0.3, 0.56))); mo = { legs: figStride(t + 0.3, 9), arms: 'up', flip: 1, smile: 1 }; cap = '«ЭТО ЕГО ПАС»'; }
-      else { var jb = Math.abs(Math.sin(seg(0.56, 1) * Math.PI * 3)) * 9; px = 162; py = 146 - jb; o = { legs: jb > 3 ? 'tuck' : 'stand', arms: 'up', smile: 1 }; mx = 194; my = 146 - Math.abs(Math.sin(seg(0.56, 1) * Math.PI * 3 + 0.5)) * 8; mo = { legs: 'stand', arms: 'up', flip: 1, smile: 1 }; cap = 'ГОЛ НА ДВОИХ'; hype = 1; if (u < 0.7) fxs.push(['stars', 178, 126, seg(0.56, 0.7)]); }
-      mate = [mx, my, mo]; cfx = L(190, 178, ez(seg(0, 0.56))); cfy = 96; cz = L(1.6, 2.05, ez(seg(0.2, 0.6)));
+      var mx, my, mo;
+      if (u < 0.4) { px = 132; py = 130; mx = L(236, 214, seg(0, 0.4)); my = L(206, 196, seg(0, 0.4)); o = { legs: 'glide', arms: u < 0.08 ? 'up' : 'aim', aim: [mx - px, my - py], smile: 1 }; mo = { legs: figStride(t + 0.3, 10), arms: 'stick', flip: 1 }; cap = '«ЭТО ЕГО ПАС»'; if (u >= 0.08) fxs.push(['aimline', px + 20, py - 2, mx - 14, my - 22]); }
+      else if (u < 0.6) { px = L(132, 160, ez(seg(0.4, 0.6))); py = L(130, 146, ez(seg(0.4, 0.6))); mx = L(214, 196, ez(seg(0.4, 0.6))); my = L(196, 146, ez(seg(0.4, 0.6))); o = { legs: figStride(t, 9), arms: 'aim', aim: [mx - px, my - py + 0.01], smile: 1 }; mo = { legs: figStride(t + 0.3, 9), arms: 'up', flip: 1, smile: 1 }; cap = '«ЭТО ЕГО ПАС»'; }
+      else { var jb = Math.abs(Math.sin(seg(0.6, 1) * Math.PI * 3)) * 9; px = 162; py = 146 - jb; o = { legs: jb > 3 ? 'tuck' : 'stand', arms: 'up', smile: 1 }; mx = 194; my = 146 - Math.abs(Math.sin(seg(0.6, 1) * Math.PI * 3 + 0.5)) * 8; mo = { legs: 'stand', arms: 'up', flip: 1, smile: 1 }; cap = 'ГОЛ НА ДВОИХ'; hype = 1; if (u < 0.74) fxs.push(['stars', 178, 126, seg(0.6, 0.74)]); }
+      mate = [mx, my, mo]; cfx = L(184, 178, ez(seg(0, 0.56))); cfy = L(130, 96, ez(seg(0.4, 0.6))); cz = L(1.6, 2.05, ez(seg(0.2, 0.6)));
     } else {
       if (u < 0.34) { var s2 = seg(0, 0.34); s2 = s2 * s2; px = L(70, 168, s2); py = L(250, 150, s2); o = { legs: figStride(t, 13), arms: 'stick', rot: 0.12 }; cap = 'РАЗГОН К СТЕКЛУ'; hype = 0.7; fxs.push(['speed', px, py]); }
-      else if (u < 0.5) { var s3 = seg(0.34, 0.5); px = L(168, 186, s3); py = L(150, 120, s3) - Math.sin(s3 * Math.PI) * 22; o = { legs: 'tuck', arms: 'up', back: 1 }; cap = 'ПРЫЖОК!'; hype = 0.9; }
-      else if (u < 0.84) { var s4 = seg(0.5, 0.84); px = 186; py = 112 + Math.abs(Math.sin(s4 * Math.PI * 4)) * -5; o = { legs: 'tuck', arms: 'up', back: 1 }; cap = 'В СТЕКЛО!'; hype = 1; slam = s4 < 0.5; shake = s4 < 0.25 ? Math.round(Math.sin(t * 60) * 3 * (1 - s4 * 4)) : 0; fxs.push(['bang', px, s4]); }
-      else { px = L(186, 200, seg(0.84, 1)); py = L(112, 150, eo(seg(0.84, 1))); o = { legs: 'stand', arms: 'up', smile: 1, flip: 0 }; cap = 'ТВОЯ ШАЙБА'; hype = 1; }
-      cfx = L(110, 184, ez(seg(0, 0.4))); cfy = L(180, 86, ez(seg(0.1, 0.5))); cz = L(1.5, 2.05, ez(seg(0.2, 0.5)));
+      else if (u < 0.5) { var s3 = seg(0.34, 0.5); px = L(168, 186, s3); py = L(150, 62, s3) - Math.sin(s3 * Math.PI) * 26; o = { legs: 'tuck', arms: 'up', back: 1 }; cap = 'ПРЫЖОК НА БОРТ!'; hype = 0.9; }
+      else if (u < 0.84) { var s4 = seg(0.5, 0.84); px = 186; py = 62 - Math.abs(Math.sin(s4 * Math.PI * 4)) * 4; o = { legs: 'stand', arms: 'up', back: 1 }; cap = 'НА БОРТУ, В СТЕКЛО!'; hype = 1; slam = s4 < 0.5; shake = s4 < 0.25 ? Math.round(Math.sin(t * 60) * 3 * (1 - s4 * 4)) : 0; fxs.push(['bang', px, s4]); }
+      else { px = L(186, 200, seg(0.84, 1)); py = L(62, 150, eo(seg(0.84, 1))); o = { legs: u < 0.94 ? 'tuck' : 'stand', arms: 'up', smile: 1, flip: 0 }; cap = 'ТВОЯ ШАЙБА'; hype = 1; }
+      cfx = L(110, 184, ez(seg(0, 0.4))); cfy = L(180, 72, ez(seg(0.1, 0.5))); cz = L(1.5, 2.05, ez(seg(0.2, 0.5)));
     }
     B('#0e0c18', 0, 0, 320, 340); c.save(); c.beginPath(); c.rect(8, 34, 304, 272); c.clip(); c.translate(160 + shake, 170); c.scale(cz, cz); c.translate(-Math.round(cfx), -Math.round(cfy));
     // лёд, линии, царапины
@@ -97,13 +98,14 @@
     for (i = 0; i < fxs.length; i++) { var q = fxs[i];
       if (q[0] === 'trail') { c.fillStyle = 'rgba(143,184,216,.7)'; c.fillRect(q[1], 168, q[2] - q[1] - 10, 2); c.fillRect(q[1] + 6, 173, q[2] - q[1] - 22, 2); }
       if (q[0] === 'speed') { for (var sl = 0; sl < 5; sl++) { c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(Math.round(q[1] - 36 - sl * 7 - (t * 90 % 12)), Math.round(q[2] - 14 + sl * 9 + sl * 4), 16 + sl * 3, 2); } } }
-    shadow(px, k === 'jump' ? (u < 0.34 ? py + 26 : u < 0.84 ? 142 : py + 26) : k === 'ear' ? py + 26 : k === 'knee' ? 168 : 172, 34);
-    if (mate) { shadow(mate[0], 172, 34); var mq = mate[2]; mq.jersey = '#e43b44'; mq.dark = '#9e2835'; mq.trim = '#fee761'; poseFig(c, mate[0], mate[1], mq); }
+    shadow(px, k === 'jump' ? (u < 0.34 ? py + 26 : u < 0.5 ? 150 : u < 0.84 ? 88 : 176) : k === 'ear' || k === 'point' ? py + 26 : k === 'knee' ? 168 : 172, 34);
+    if (mate) { shadow(mate[0], mate[1] + 26, 34); var mq = mate[2]; mq.jersey = '#e43b44'; mq.dark = '#9e2835'; mq.trim = '#fee761'; poseFig(c, mate[0], mate[1], mq); }
     poseFig(c, px, py, o);
     for (i = 0; i < fxs.length; i++) { var w = fxs[i];
       if (w[0] === 'spray') iceSpray(c, w[1], w[2], w[3], w[4], w[5], 3);
       if (w[0] === 'waves') { c.lineWidth = 2; for (var a = 0; a < 4; a++) { var rr = 10 + ((t * 26 + a * 11) % 44); c.strokeStyle = 'rgba(254,231,97,' + (0.9 - rr / 54).toFixed(2) + ')'; c.beginPath(); c.arc(w[1] - 8, 30, rr, Math.PI * 0.2, Math.PI * 0.8); c.stroke(); } txt(Math.floor(t * 5) % 2 ? 'У-У-У!' : 'У-У!', w[1] - 40, 40, '#c0cbdc'); }
       if (w[0] === 'arrow') { c.fillStyle = '#fee761'; for (var d = w[1]; d < w[2]; d += 10) c.fillRect(Math.round(d + (t * 40 % 10)), w[3], 5, 2); c.fillRect(w[2] - 2, w[3] - 3, 3, 8); c.fillRect(w[2] + 1, w[3] - 1, 3, 4); }
+      if (w[0] === 'aimline') { c.save(); c.strokeStyle = '#fee761'; c.lineWidth = 2; c.setLineDash([6, 5]); c.lineDashOffset = -t * 40; c.beginPath(); c.moveTo(w[1], w[2]); c.lineTo(w[3], w[4]); c.stroke(); c.restore(); }
       if (w[0] === 'stars') { for (var st = 0; st < 8; st++) { var an = st * 0.785, rd = 6 + w[3] * 26; B(st % 2 ? '#fee761' : '#ffffff', w[1] + Math.cos(an) * rd, w[2] + Math.sin(an) * rd, 3, 3); } }
       if (w[0] === 'bang') { if (w[2] < 0.3) { c.fillStyle = 'rgba(255,255,255,' + (0.7 * (1 - w[2] / 0.3)).toFixed(2) + ')'; c.fillRect(w[1] - 46, 34, 92, 38); } c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; for (var g2 = 0; g2 < 3; g2++) { var ro = 16 + ((t * 40 + g2 * 14) % 40); c.beginPath(); c.arc(w[1], 60, ro, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); } } }
     c.restore();
