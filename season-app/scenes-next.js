@@ -539,7 +539,7 @@
       if (key === '59a' || key === '60d') { if (st.sht) st.sht.tint = 'coat'; if (st.bat) st.bat.tint = 'coat'; }
       if (st.mal) { st.mal.sc = 0.86; st.mal.shirt = '#2ce8f5'; }
       if (isSt) { for (k in st) if (st[k].on && st[k].x != null && k !== 'ded') on.push(k); on.sort(function (a, b) { return st[a].x - st[b].x; });
-        if (on.length >= 3 || isStone) on.forEach(function (q, j) { st[q].x = (isStone ? [42, 94, 146] : [42, 106, 170])[j] || 170; });
+        if (on.length >= 3 || isStone) on.forEach(function (q, j) { st[q].x = (isStone ? [50, 100, 150] : [46, 108, 170])[j] || 170; });
         if (isStone && st.ded && st.ded.on) { st.ded.x = 196; st.ded.y = 182; st.ded.ghost = true; } }
     }
     function hub(c, i, key, fx) {
