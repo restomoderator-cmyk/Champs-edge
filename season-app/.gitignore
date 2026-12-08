@@ -6,3 +6,7 @@ check.js
 season-next.html
 test-next.html
 check-next.js
+
+# файлы художника хранятся в репозитории (иначе пропадут вместе с контейнером)
+!assets/*.png
+!art/**/*.png
