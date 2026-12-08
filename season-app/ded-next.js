@@ -288,8 +288,8 @@
   setTimeout(function () {
     if (typeof SCENE === 'undefined' || !SCENE.data) return;
     // свои герои сцен: тренер подписан «ТЫ», у каждого мальчика своё прозвище и своя майка, отец подписан «ОТЕЦ»
-    SCENE.cast.dt = { name: 'ТЫ', shirt: '#3a4466', hair: '#c0cbdc', beard: true }; SCENE.cast.otc = { name: 'ОТЕЦ', shirt: '#733e39', hair: '#3e2731', stubble: true };
-    SCENE.cast.d0 = { name: 'ТИХИЙ', shirt: '#2ce8f5', hair: '#b86f50' }; SCENE.cast.d1 = { name: 'ПОРОХ', shirt: '#2ce8f5', hair: '#e43b44' }; SCENE.cast.d2 = { name: 'ТРИБУНА', shirt: '#2ce8f5', hair: '#181425' };
+    SCENE.cast.dt = { skin: 'dt', name: 'ТЫ', shirt: '#3a4466', hair: '#c0cbdc', beard: true }; SCENE.cast.otc = { skin: 'otc', name: 'ОТЕЦ', shirt: '#733e39', hair: '#3e2731', stubble: true };
+    SCENE.cast.d0 = { skin: 'd0', sc: 0.88, name: 'ТИХИЙ', shirt: '#2ce8f5', hair: '#b86f50' }; SCENE.cast.d1 = { skin: 'd1', sc: 0.88, name: 'ПОРОХ', shirt: '#2ce8f5', hair: '#e43b44' }; SCENE.cast.d2 = { skin: 'd2', sc: 0.88, name: 'ТРИБУНА', shirt: '#2ce8f5', hair: '#181425' };
     var POS = { dt: [256, 114, 'cross'], boy: [140, 102, 'sit'], sht: [70, 102, 'sit'], otc: [10, 114, 'cross'] };
     function reg(b, key, title, who, lines) {
       var c = {}, mp = { ded: 'dt', mal: 'd' + b, bat: 'otc', sht: 'sht' };

@@ -1,9 +1,9 @@
   /* ---------- сцены путей 2 и 3: первая редакция. Ключ: номер матча + a (перед матчем), b (после), c (после решения) ---------- */
-  SCENE.cast.kor = { name: 'КОРОЛЬ', shirt: '#fee761', hair: '#181425', stubble: true };
-  SCENE.cast.kep = { name: 'КЭП', shirt: '#3a4466', hair: '#8b9bb4', stubble: true };
-  SCENE.cast.shef = { name: 'ШЕФ', shirt: '#262b44', hair: '#181425', suit: true, glasses: true, calm: true };
-  SCENE.cast.mal = { name: 'МАЛОЙ', shirt: '#e43b44', hair: '#feae34' };
-  SCENE.cast.prez = { name: 'ПРЕЗИДЕНТ', shirt: '#733e39', hair: '#c0cbdc', suit: true };
+  SCENE.cast.kor = { skin: 'kor', name: 'КОРОЛЬ', shirt: '#fee761', hair: '#181425', stubble: true };
+  SCENE.cast.kep = { skin: 'kep', name: 'КЭП', shirt: '#3a4466', hair: '#8b9bb4', stubble: true };
+  SCENE.cast.shef = { skin: 'shef', name: 'ШЕФ', shirt: '#262b44', hair: '#181425', suit: true, glasses: true, calm: true };
+  SCENE.cast.mal = { skin: 'mal', name: 'МАЛОЙ', shirt: '#e43b44', hair: '#feae34' };
+  SCENE.cast.prez = { skin: 'prez', name: 'ПРЕЗИДЕНТ', shirt: '#733e39', hair: '#c0cbdc', suit: true };
   (function () {
     var SEAT = [[70, 102, 'sit'], [140, 102, 'sit'], [10, 102, 'sit'], [256, 114, 'cross']], STR = [[96, 118, 'stand'], [176, 118, 'stand'], [246, 118, 'stand']];
     function cast(who, st) { var c = {}; who.split(' ').forEach(function (w, i) { c[w] = (st ? STR : SEAT)[i]; }); return c; }

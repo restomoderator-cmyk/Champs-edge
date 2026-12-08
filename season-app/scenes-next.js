@@ -48,30 +48,73 @@
       if (a === 'anna') return p === 'cross' || o.emo === 'stern' || o.emo === 'smirk' ? 'pockets' : 'stand';
       return 'stand';
     }
+    // облики: кто из персонажей без своей фигуры художника на чьей фигуре нарисован. Волосы и форма перекрашиваются
+    var SKINS = { kor: 'dad', kep: 'barbell', shef: 'prince', mal: 'hero', prez: 'dad', dt: 'grandfather', otc: 'dad', d0: 'hero', d1: 'hero', d2: 'hero' };
+    var HAIR0 = { hero: '#b86f50', dad: '#3e2731', barbell: '#feae34', grandfather: '#c0cbdc', prince: '#262b44', anna: '#9e2835' }, SK = {};
+    function hex3(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+    // перекраска фигуры: base чья фигура, hair новый цвет волос (или ''), shirt новый цвет формы (или ''), opt: s без щетины, k без красных полос
+    function skinned(name, base, hair, shirt, opt) {
+      var id = name + '|' + hair + '|' + shirt + '|' + opt; if (SK[id]) return SK[id]; var im = img(name); if (!im || !im.complete || !im.naturalWidth) return null;
+      try { var cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; var g = cv.getContext('2d'); g.drawImage(im, 0, 0); var d = g.getImageData(0, 0, cv.width, cv.height), q = d.data, i, r, gg, bl, v, n, H = hair ? hex3(hair) : null, T = shirt ? (typeof shirt === 'string' ? hsl.apply(null, hex3(shirt)) : shirt) : null, hx;
+        function put(c3, k) { q[i] = Math.max(0, Math.min(255, Math.round(c3[0] * k))); q[i + 1] = Math.max(0, Math.min(255, Math.round(c3[1] * k))); q[i + 2] = Math.max(0, Math.min(255, Math.round(c3[2] * k))); }
+        for (i = 0; i < q.length; i += 4) { if (!q[i + 3]) continue; r = q[i]; gg = q[i + 1]; bl = q[i + 2]; hx = (r << 16) | (gg << 8) | bl; v = hsl(r, gg, bl);
+          if (H) { n = 0;
+            if (base === 'hero') n = hx === 0x3c1c0f ? 1 : hx === 0x4c3426 ? 1.25 : 0;
+            else if (base === 'dad') n = hx === 0x3c1c0f ? 1 : hx === 0x4d2a1c ? 1.25 : 0;
+            else if (base === 'barbell') n = v[0] >= 40 && v[0] <= 64 && v[1] > 0.5 ? (v[2] > 0.8 ? 1.3 : 1) : 0;
+            else if (base === 'prince') n = hx === 0x353535 ? 1 : hx === 0x4c4b4b ? 1.2 : hx === 0x555252 ? 1.3 : hx === 0x707070 ? 1.5 : 0;
+            else if (base === 'grandfather') n = hx === 0xc0cbdc || hx === 0xc0cbdb ? 1 : hx === 0x747f90 ? 0.65 : hx === 0xf6f7f8 ? 1.25 : 0;
+            if (n) { put(H, n); continue; } }
+          if (opt.indexOf('s') >= 0 && (hx === 0xc0997f || hx === 0x614d3f)) { q[i] = 0xe8; q[i + 1] = 0xb7; q[i + 2] = 0x96; continue; }
+          if (opt.indexOf('k') >= 0 && hx === 0xe43b44) { q[i] = 0x26; q[i + 1] = 0x2b; q[i + 2] = 0x44; continue; }
+          if (T && v[0] >= 160 && v[0] <= 202 && v[1] > 0.25) { n = T.length === 3 && typeof shirt !== 'string' ? rgb(T[0], Math.min(1, v[1] * T[1]), Math.min(1, v[2] * T[2])) : rgb(T[0], Math.min(1, v[1] * T[1] / 0.91), Math.min(1, v[2] * T[2] / 0.57)); q[i] = n[0]; q[i + 1] = n[1]; q[i + 2] = n[2]; } }
+        g.putImageData(d, 0, 0); cv.complete = true; cv.naturalWidth = cv.width; cv.naturalHeight = cv.height; SK[id] = cv; return cv; } catch (e) { return im; }
+    }
     function manArt(c, x, y, o) {
-      if (!o.art || typeof img !== 'function') return false;
+      if (typeof img !== 'function' || o.long && !o.art) return false;
+      // чья фигура: своя, по облику, или по приметам (борода: Дед, щетина: Батя, иначе герой)
+      var base = o.art || SKINS[o.skin] || (o.beard ? 'grandfather' : o.stubble ? 'dad' : o.glasses ? 'prince' : 'hero'), own = !!o.art, sit = o.pose === 'sit' || o.pose === 'slump';
+      var hair = !own && o.hair && o.hair !== HAIR0[base] ? o.hair : '', shirt = o.tint ? TINT[o.tint] : (base === 'hero' || base === 'dad' || base === 'barbell') && o.shirt && o.shirt !== '#2ce8f5' ? o.shirt : '';
+      var opt = (o.skin === 'prez' ? 's' : '') + (o.suit && base === 'prince' ? 'k' : '') + (o.tint === 'coach' ? 'c' : '');
       // у героя «строгое» лицо художника читается как улыбка: на злых и обиженных репликах берём хмурое
-      var p = artPose(o), emo = o.emo || 'norm'; if (o.art === 'hero' && emo === 'stern') emo = 'sad';
-      var bn = 'ch_' + o.art + '_' + p + '.png', fn = 'fc_' + o.art + '_' + emo + '_' + (o.talk ? 'o' : 'c') + '.png'; if (!img(fn)) fn = 'fc_' + o.art + '_norm_c.png';
-      var b = o.tint ? recolor(bn, o.tint) : img(bn), f = o.tint === 'coach' ? recolor(fn, 'coach') : img(fn);
+      var pa = { art: base, pose: o.pose, arm: o.arm, emo: o.emo }, p = artPose(pa), emo = o.emo || 'norm'; if (base === 'hero' && emo === 'stern') emo = 'sad'; if (o.calm && emo === 'joy') emo = 'smirk';
+      // герой стоя в форме: фигуры нет, собираем из сидячей с длинными ногами. Стоячая фигура художника в куртке остаётся для улицы (o.coat)
+      var uni = base === 'hero' && p === 'stand' && !o.coat; if (uni) p = o.arm === 'up' ? 'up' : 'sit';
+      var cut = (base === 'prince' || base === 'grandfather') && sit;
+      var bn = 'ch_' + base + '_' + p + '.png', fn = 'fc_' + base + '_' + emo + '_' + (o.talk ? 'o' : 'c') + '.png'; if (!img(fn)) fn = 'fc_' + base + '_norm_c.png';
+      function get(nm) { if (o.tint === 'coach') return recolor(nm, 'coach'); return hair || shirt || opt ? skinned(nm, base, hair, shirt, opt) : img(nm); }
+      var b = get(bn), f = get(fn);
       if (!b || !b.complete || !b.naturalWidth) return false;
-      var off = o.art === 'hero' ? (p === 'stand' ? 15 : 9) : o.art === 'anna' ? 6 : 0, t, g = o.grow || 1;
+      var off = base === 'hero' ? (p === 'stand' ? 15 : 9) : base === 'anna' ? 6 : 0, t, g = (o.grow || 1) * (o.sc || 1), fy = y - 1 + off / 2, sy = cut ? 37 : uni ? 41 : 39;
       if (g !== 1) { c.save(); c.translate(x + 8, y + 41); c.scale(g, g); c.translate(-(x + 8), -(y + 41)); }
-      if (!o.ghost) A(c, '#000000', 0.3, x - 2, y + (o.art === 'prince' && (o.pose === 'sit' || o.pose === 'slump') ? 37 : 39), 20, 3);
+      if (!o.ghost) A(c, '#000000', 0.3, x - 2, y + sy, 20, 3);
       if (o.ghost) c.globalAlpha = 0.5;
-      // у Принца сидячей фигуры нет: берём стоячую без четырёх рядов ног, ступни там же, где у сидящих
-      if (o.art === 'prince' && (o.pose === 'sit' || o.pose === 'slump')) { c.drawImage(b, 0, 0, 40, 66, x - 2, y - 1, 20, 33); c.drawImage(b, 0, 70, 40, 14, x - 2, y + 32, 20, 7); }
+      // сидячей фигуры у Принца и Деда нет: берём стоячую без четырёх рядов ног, ступни там же, где у сидящих
+      if (cut) { c.drawImage(b, 0, 0, 40, 66, x - 2, y - 1, 20, 33); c.drawImage(b, 0, 70, 40, 14, x - 2, y + 32, 20, 7); }
+      else if (uni) { c.drawImage(b, 0, 0, 40, 66, x - 2, y - 1, 20, 33); c.drawImage(b, 0, 66, 40, 4, x - 2, y + 32, 20, 6.5); c.drawImage(b, 0, 70, 40, 5, x - 2, y + 38.5, 20, 2.5); }
       else c.drawImage(b, x - 2, y - 1, 20, 42);
-      if (f && f.complete && f.naturalWidth) c.drawImage(f, x - 2, y - 1 + off / 2, 20, f.naturalHeight / 2);
-      if (p === 'slump' && (t = o.tint ? recolor('ch_hero_slump_top.png', o.tint) : img('ch_hero_slump_top.png')) && t.complete) c.drawImage(t, x - 2, y - 1, 20, 42);
+      if (f && f.complete && f.naturalWidth) c.drawImage(f, x - 2, fy, 20, f.naturalHeight / 2);
+      if (p === 'slump' && (t = get('ch_hero_slump_top.png')) && t.complete) c.drawImage(t, x - 2, y - 1, 20, 42);
+      // приметы поверх фигуры: очки, рубашка с галстуком, щетина
+      if (o.glasses) { var gy = fy + (base === 'prince' ? 6 : 5.5); R(c, INK, x + 2, gy, 5, 0.5); R(c, INK, x + 8, gy, 5, 0.5); R(c, INK, x + 2, gy + 2, 5, 0.5); R(c, INK, x + 8, gy + 2, 5, 0.5); R(c, INK, x + 2, gy, 0.5, 2.5); R(c, INK, x + 6.5, gy, 2, 0.5); R(c, INK, x + 6.5, gy, 0.5, 2.5); R(c, INK, x + 8, gy, 0.5, 2.5); R(c, INK, x + 12.5, gy, 0.5, 2.5); }
+      if (o.suit) { var pz = base === 'prince', ty = y + (pz ? 16.5 : 15.5), th = pz ? 5 : 9.5; R(c, '#f4f4f4', x + 5.5, ty, 5.5, th); R(c, '#e43b44', x + 7.5, ty + 0.5, 1.5, th + (pz ? 2 : -1)); R(c, '#9e2835', x + 7, ty + 0.5, 2.5, 1.5); }
+      if (o.stubble && base !== 'dad') A(c, '#3e2731', 0.28, x + 3, fy + (base === 'barbell' ? 11 : 9.5), 10, 3);
       c.globalAlpha = 1;
       if (o.emote && !o.ghost) emote(c, o.emote, x + 15, y - 9 + off / 2);
       if (g !== 1) c.restore();
       return true;
     }
-    function man(c, x, y, o) {
+    // предмет в руке: лист или блокнот (PROPS: в какой сцене, у кого и на каких репликах)
+    var PROPS = { '13a': [['you', 'paper', 2, 99]], '14a': [['you', 'paper', 0, 0]], '16c': [['you', 'paper', 0, 2]], '35a': [['ded', 'paper', 1, 2]], '41c': [['ded', 'note', 0, 99]], '59a': [['bat', 'note', 2, 2], ['you', 'note', 3, 99]], '17k': [['ded', 'note', 6, 6]], '12m': [['sht', 'note', 0, 1]],
+      '0d0p': [['dt', 'note', 5, 5]], '0d0s4': [['dt', 'note', 0, 0]], '0d1p': [['dt', 'note', 5, 5]], '0d2p': [['dt', 'note', 5, 5]] };
+    function prop(c, x, y, o) { var px = x + 12, py = y + (o.pose === 'cross' || o.pose === 'point' ? 17 : 21);
+      R(c, INK, px - 0.5, py - 0.5, 7, 8);
+      if (o.prop === 'paper') { R(c, '#f4f4f4', px, py, 6, 7); R(c, '#8b9bb4', px + 1, py + 1.5, 4, 0.5); R(c, '#8b9bb4', px + 1, py + 3, 4, 0.5); R(c, '#e43b44', px + 1, py + 4.5, 3, 1); }
+      else { R(c, '#733e39', px, py, 6, 7); R(c, '#b86f50', px, py, 1, 7); R(c, '#fee761', px + 2, py + 1.5, 3, 1); R(c, '#f4f4f4', px + 5.5, py + 0.5, 0.5, 6); } }
+    function man(c, x, y, o) { man0(c, x, y, o); if (o.prop) prop(c, x, y, o); }
+    function man0(c, x, y, o) {
       if (manArt(c, x, y, o)) return;
-      if (o.sc && !o._s) { c.save(); c.translate(x + 8, y + 40); c.scale(o.sc, o.sc); c.translate(-(x + 8), -(y + 40)); o._s = 1; man(c, x, y, o); o._s = 0; c.restore(); return; }
+      if (o.sc && !o._s) { c.save(); c.translate(x + 8, y + 40); c.scale(o.sc, o.sc); c.translate(-(x + 8), -(y + 40)); o._s = 1; man0(c, x, y, o); o._s = 0; c.restore(); return; }
       var S0 = o.shirt, D = sh(S0, -0.3), L = sh(S0, 0.25), P = '#262b44', sit = o.pose === 'sit' || o.pose === 'slump', by = y + 12, hx = x + 2, hy = y;
       A(c, '#000000', 0.3, x - 2, y + (sit ? 33 : 39), 20, 3);
       if (sit) { R(c, P, x + 1, by + 13, 14, 5); R(c, sh(P, 0.2), x + 1, by + 13, 14, 1); R(c, P, x + 2, by + 18, 5, 6); R(c, P, x + 9, by + 18, 5, 6); R(c, INK, x + 1, by + 23, 6, 3); R(c, INK, x + 9, by + 23, 6, 3); }
@@ -580,7 +623,8 @@
       if (!key) DATA.home = (typeof pxHub === 'function' && pxHub()) || { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [128, 130, 'sit'], bat: [180, 130, 'sit'], ded: [234, 128, 'cross'] }, lines: homeLines() };
       var sc = DATA[key || 'home'], n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0], k, t, bgk = key ? BGK[key] : '', isStone = bgk === 'stone', isSt = (sc.bg === 'street' && !(bgk && ALT[bgk])) || isStone, alt = !isSt && bgk && ALT[bgk] ? bgk : '', bx0 = key ? 80 : 99, bx1 = key ? 300 : 291;
       if (key) for (k in st) { st[k].pose = st[k].pose || 'stand'; scenePos(st[k], isSt); }
-      if (key) castFix(st, key, isSt, isStone);
+      if (key) { if (st.you) st.you.coat = true; castFix(st, key, isSt, isStone); }
+      if (key && PROPS[key]) PROPS[key].forEach(function (q) { if (st[q[0]] && i >= q[2] && i <= q[3]) st[q[0]].prop = q[1]; });
       if (key && who === 'ded' && st.ded.art && sc.lines[i][3] === 'hard' && !st.ded.ghost) st.ded.pose = 'point';
       if (key && !isSt) { var bb = 2 * (15 + bubbleN(c, text(key, i), 44) * 22 + 8) + 4; for (k in st) if (st[k].emote && st[k].y != null && (st[k].y + 6 - 44) * 3 - 6 * 9 < bb) st[k].emote = ''; }
       // фон раздевалки от художника: assets/room_warm.png и room_cold.png. Лавка на нём ниже на 6 точек

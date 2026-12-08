@@ -144,7 +144,7 @@
     function B(cl, x, y, w, h) { c.fillStyle = cl; c.fillRect(Math.round(x), Math.round(y), w, h); }
     function Al(cl, a, x, y, w, h) { c.globalAlpha = a; B(cl, x, y, w, h); c.globalAlpha = 1; }
     function fig(x, y, z, o) { c.save(); c.translate(Math.round(x), Math.round(y)); c.scale(z, z); man(c, 0, 0, o); c.restore(); }
-    function who(k, x, y, z, o) { var b = CS[k] || {}, q = { shirt: b.shirt, hair: b.hair, beard: b.beard, stubble: b.stubble }; for (var a in o) q[a] = o[a]; fig(x, y, z, q); }
+    function who(k, x, y, z, o) { var b = CS[k] || {}, q = { shirt: b.shirt, hair: b.hair, beard: b.beard, stubble: b.stubble, art: b.art, skin: b.skin }; for (var a in o) q[a] = o[a]; fig(x, y, z, q); }
     function me(x, y, z, o) { var q = { shirt: YOU.shirt, hair: YOU.hair, blink: blink }; for (var a in o) q[a] = o[a]; fig(x, y, z, q); }
     function glow(x, y, r, col) { var g = c.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
     function T(tx, x, y, col, sz) { c.font = (sz || 8) + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.fillText(tr(tx), x, y); }
