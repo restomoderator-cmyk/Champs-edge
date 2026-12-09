@@ -682,18 +682,4 @@ fin("if (p.assist) say('ГОЛЕВОЙ ПАС!', '#2ce8f5', 1.6, 'ВРАТАРЬ
 fin("<div class=\"coach\" id=\"coach\" hidden></div></div>';", "<div class=\"coach\" id=\"coach\" hidden></div>' + p3Btn() + '</div>';")
 fin("M.about + pxAbout()", "M.about + pxAbout() + p3About()")
 fin("if (dedAct(a, el) || netAct(a, el)", "if (p3Act(a) || dedAct(a, el) || netAct(a, el)")
-# баланс путей 2 и 3 (матчи 21-60): числа уровня пути лежат в T.px (paths-next.js). От счёта и хода матча не зависят, путь 1 не трогают
-fin("function HK() { return ", "function HK() { if (M.id > 20) return T.px.hk; return ")
-fin("g.press + tv('push') * (SID(M.id) <= 3 ? 1 : 1.3))", "g.press + tv('push') * (SID(M.id) <= 3 ? 1 : 1.3) * (M.id > 20 ? T.px.push : 1))")
-fin("var sl = SEG === 35 ? tv('segT') : SEG;", "var sl = SEG === 35 ? tv('segT') * pxSegK() : SEG;")
-fin("if (!teaching && !g.so && live) g.t += dt;", "if (!teaching && !g.so && live) g.t += dt; else if (!teaching && !g.so && pxCelT(g)) g.t += dt;")
-fin("if (!teaching && !g.so && !g.soPend && live && !g.cele) { var inPlay = !!(g.play || g.reb || g.rebShot); g.press += g.rate * (", "if (!teaching && !g.so && !g.soPend && (live && !g.cele || pxCelP(g, live))) { var inPlay = !!(g.play || g.reb || g.rebShot || g.cele); g.press += pxRateK() * g.rate * (")
-fin("    if (g.press >= 1 && !g.so && !g.soPend) { g.press = 0; g.flow = 0;", "    if (g.press >= 1 && !g.so && !g.soPend && pxOwnSave(g)) g.press = 0;\n    if (g.press >= 1 && !g.so && !g.soPend) { g.press = 0; g.flow = 0;")
-fin("if (p.t <= 0 && !danger()) { g.puck = { s: 'ready' };", "if (p.t <= 0 && !danger() && pxMateGoal(g)) { } else if (p.t <= 0 && !danger()) { g.puck = { s: 'ready' };")
-fin("k === 'easy' ? T.easyK : 1; }", "k === 'easy' ? (M && M.id > 20 ? T.px.easyK : T.easyK) : 1; }")
-# только для расчёта (боты): матч в режиме «смена полегче» (cfg.mode = 'easy') и с кнопкой «Метеор» (cfg.met = 1). В самой игре ничего не меняют
-fin("function modeOf() { return !SIM && S.mode && M && S.mode.id === M.id ? S.mode.k : ''; }", "function modeOf() { return SIM ? SIM.mode || '' : S.mode && M && S.mode.id === M.id ? S.mode.k : ''; }")
-fin("result: null, cx: cfg && cfg.cx, cy: cfg && cfg.cy };", "result: null, cx: cfg && cfg.cx, cy: cfg && cfg.cy, mode: cfg && cfg.mode, met: cfg && cfg.met };")
-fin("if (G.pause <= 0 && !simPlay(G, dt, bot)) f(G, dt); update(dt);", "if (SIM.met && G.pause <= 0 && G.puck.s === 'ready') p3Meteor(); if (G.pause <= 0 && !simPlay(G, dt, bot)) f(G, dt); update(dt);")
-fin("&& M.id !== P3FIN && !M.record && !SIM; }", "&& M.id !== P3FIN && !M.record && (!SIM || !!SIM.met); }")
 open(p,'w',encoding='utf-8').write(s)
