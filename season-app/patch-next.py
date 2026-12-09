@@ -273,7 +273,7 @@ fin("matchTips(); mirStart(G); run(); }", "matchTips(); mirStart(G); fx3Start(G)
 fin("var q = pos(e); rageTap(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}", "var q = pos(e); rageTap(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}\n      if (fx3Down()) return;")
 fin("cv.addEventListener('pointerup', function (e) { e.preventDefault(); up(e, false); });", "cv.addEventListener('pointerup', function (e) { e.preventDefault(); if (fx3Up()) return; up(e, false); });")
 fin("    var g = G, m = M; cancelAnimationFrame(raf); breathSound(false);\n    var r = { coreUsed:", "    var g = G, m = M; cancelAnimationFrame(raf); breathSound(false); if (g.night && !SIM) return nightEnd(g);\n    var r = { coreUsed:")
-fin("    if (!nx) h += '<p class=\"note\" style=\"text-align:center\">' + (typeof dedOpen", "    h += nightBtn();\n    if (!nx) h += '<p class=\"note\" style=\"text-align:center\">' + (typeof dedOpen")
+fin("    if (!nx) h += typeof dedOpen", "    h += nightBtn();\n    if (!nx) h += typeof dedOpen")
 fin("tg('voice', S.voice !== false,", "micBtn() + tg('voice', S.voice !== false,")
 
 # волна 4
@@ -494,15 +494,16 @@ rep("  function runMatch(id) {", """  /* ---------- правки экранов:
   function uiPlanLine(m) { return (m.startScore ? 'Начинали при ' + m.startScore[0] + ':' + m.startScore[1] + '. ' : '') + 'Ты доиграл период до сирены.'; }
   // после отрисовки экрана: метка «листай», если текст ниже края; раздевалка ужимается под высоту экрана
   function uiAfterScreen() {
-    try { uiStar3(); var st = document.getElementById('stage'); if (!st) return; var hb = st.querySelector('.hub'); if (hb && view === 'home') return uiHubFit();
-      var cue = function () { if (st.classList) st.classList.toggle('stage--more', st.scrollHeight - st.scrollTop - st.clientHeight > 14); };
+    try { uiStar3(); var st = document.getElementById('stage'); if (!st) return; var hb = st.querySelector('.hub'); if (hb && view === 'home') { setTimeout(function () { if (view === 'home') uiHubFit(); }, 400); return uiHubFit(); }
+      var cue = function () { if (!st.classList) return; var rest = st.scrollHeight - st.scrollTop - st.clientHeight; if (!st.classList.contains('stage--scroll')) { if (rest <= 14) return; st.classList.add('stage--scroll'); } st.classList.toggle('stage--more', rest > 14); };
       st.addEventListener('scroll', cue, { passive: true }); cue(); setTimeout(cue, 350);
     } catch (e) {}
   }
   function uiHubFit() {
     try { var st = document.getElementById('stage'), hub = st && st.querySelector('.hub'); if (!hub || (hub.classList && hub.classList.contains('scn'))) return; hub.style.width = '';
-      var room = st.getBoundingClientRect().bottom - hub.getBoundingClientRect().top - 16, hh = hub.getBoundingClientRect().height;
-      if (room > 120 && hh > room) hub.style.width = Math.max(190, Math.floor((room - 8) / 1.5)) + 'px';
+      var hr = hub.getBoundingClientRect(), si = hub.parentNode, below = si && si.getBoundingClientRect ? Math.max(0, si.getBoundingClientRect().bottom - hr.bottom) : 0, room = st.getBoundingClientRect().bottom - hr.top - 12 - below, hh = hr.height;
+      if (room > 120 && hh > room) hub.style.width = Math.max(Math.min(264, hr.width), Math.floor((room - 8) / 1.5)) + 'px';
+      var dr = hub.querySelector('.hdoor'); if (dr) { dr.style.bottom = ''; var H2 = hub.clientHeight, dt = dr.offsetTop; if (H2 > 0 && dt < H2 * 0.765) dr.style.bottom = Math.max(4, Math.round(H2 * 0.289 - dr.offsetHeight)) + 'px'; } // кнопка либо целиком ниже таблички двери, либо закрывает её целиком
     } catch (e) {}
   }
   // телефон набок: игра встаёт на паузу, поверх экрана просьба повернуть обратно
@@ -584,7 +585,7 @@ html, body { margin: 0; padding: 0; }
 .hdoor { padding: 10px 8px 12px; gap: 5px; }
 .hdoor span { font-family: var(--body); font-size: calc(16px * var(--k)); line-height: 1.05; letter-spacing: .03em; }
 .hdoor[data-replay] { animation: none; }
-.hded { position: absolute; left: 8%; right: 8%; bottom: 24%; background: var(--cyan); color: var(--ink); border: 0; padding: 10px 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: inset 0 4px 0 #ffffff, inset 0 -5px 0 #1a9aa5, 0 0 0 3px #0e0c18, 0 6px 0 3px #0e0c18; }
+.hded { align-self: stretch; margin: 3px 3px 9px; background: var(--cyan); color: var(--ink); border: 0; padding: 10px 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: inset 0 4px 0 #ffffff, inset 0 -5px 0 #1a9aa5, 0 0 0 3px #0e0c18, 0 6px 0 3px #0e0c18; }
 .hded b { font-family: var(--head); font-size: calc(13px * var(--k)); line-height: 1.4; text-align: center; }
 .hded span { font-family: var(--body); font-size: calc(16px * var(--k)); line-height: 1.05; letter-spacing: .03em; text-align: center; }
 .hrow .btn { font-size: 11px; }
@@ -608,11 +609,12 @@ button.opt[data-act="choose"]:not(:has(.dch)) { min-height: 52px; justify-conten
 .app:has(.resmark) .foot .btn--ghost { flex: 1 1 0; }
 .app:has(.resmark) .foot .note { flex: 1 1 100%; font-size: 19px; }
 .foot { padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
-.stage--more::after { content: '▼ ЛИСТАЙ'; position: sticky; bottom: 2px; align-self: center; flex: none; margin-top: -30px; font-family: var(--head); font-size: 11px; line-height: 1; color: var(--ink); background: var(--yellow); padding: 6px 10px; box-shadow: 0 3px 0 #0e0c18; z-index: 4; pointer-events: none; }
+.stage--scroll::after { content: '▼ ЛИСТАЙ'; position: sticky; bottom: -16px; align-self: stretch; flex: none; height: 26px; margin-bottom: -16px; box-sizing: border-box; font-family: var(--head); font-size: 11px; line-height: 24px; text-align: center; color: var(--yellow); background: var(--ink); border-top: 2px solid var(--slate); z-index: 4; pointer-events: none; visibility: hidden; }
+.stage--more::after { visibility: visible; }
 .coach[hidden] { display: none !important; }
-.hub { width: min(100%, calc((100dvh - 240px) / 1.5)); }
+.hub { width: min(100%, max(264px, calc((100dvh - 240px) / 1.5))); }
 .hub.scn { width: min(100%, calc((100dvh - 100px) / 1.5)); }
-.coach--low { top: var(--cgap, 0px); bottom: auto; transform: translate(-50%, -100%); }
+.coach--low { top: var(--cmid, 20%); bottom: auto; transform: translateX(-50%); width: min(94%, 420px); }
 .coach--low canvas { display: none; }
 .coach--low.coach--show { display: block; }
 .rinkwrap.cut .coach, .rinkwrap.cut #metbtn, .rinkwrap.cut #metcap { visibility: hidden; }
@@ -668,7 +670,6 @@ fin("<p class=\"note\">Уговор с Дедом:", "<p class=\"note\">Угов
 # доверие Малого (путь 3): голова партнёра на льду, плашка в решениях, подсказка перед матчем
 fin("if (M.mateHead) g.mheat = Math.min(1, g.mheat + 0.4);", "if (M.mateHead) g.mheat = Math.min(1, g.mheat + 0.4 * pxMateK());")
 fin("f: S.form == null ? 1 : S.form, h: G", "f: S.form == null ? 1 : S.form, ml: (S.p3 || {}).mal || 0, h: G")
-fin("mt('ФОРМА', a.f - b.f);", "mt('ФОРМА', a.f - b.f); mt('МАЛОЙ', a.ml - b.ml);")
 fin("(M.once ? 'ОДИН ШАНС: этот матч нельзя переиграть. ' : '') + M.about]", "(M.once ? 'ОДИН ШАНС: этот матч нельзя переиграть. ' : '') + M.about + pxAbout()]")
 # своя механика пути 3 (p3-next.js): кнопка «Метеор», рост Малого, финальный вратарь
 fin("var sure = top && !S.firstTop && !SIM; if (sure) { S.firstTop = true; save(); ang = Math.atan2((g.gx + GW / 2 < 160 ? 192 : 128) - s[0], s[1] - GOAL_Y); }", "var sure = top && !S.firstTop && !SIM; if (sure) { S.firstTop = true; save(); ang = Math.atan2((g.gx + GW / 2 < 160 ? 192 : 128) - s[0], s[1] - GOAL_Y); } g.malSelf = 0; if (!sure && !slap && p3Shot(g)) { sure = true; ang = Math.atan2((g.gx + GW / 2 < 160 ? 192 : 128) - s[0], s[1] - GOAL_Y); }")

@@ -123,7 +123,7 @@
     if (g.dekeN) h += '<p class="line">Коронный финт «' + esc(dekeLabel()) + '»: попыток ' + g.dekeN + ', голов ' + (g.dekeG || 0) + '. Первый за матч это верный гол, дальше вратарь его уже видел и может взять.</p>';
     else if (g.dekeFail) h += '<p class="line">Финт «' + esc(dekeLabel()) + '» сорвался: ты пробовал его с горячей головой. Сначала остынь, потом жми.</p>';
     if (g.pdN) h += '<p class="line">Партнёр ' + g.pdN + ' ' + (g.pdN === 1 ? 'раз' : g.pdN < 5 ? 'раза' : 'раз') + ' сыграл по твоему рисунку «' + esc(S.pdName || 'Комбинация') + '».</p>';
-    var nd = null; DEKES.forEach(function (d) { if (d[2] === m.id) nd = d; }); if (nd) h += '<section class="panel"><p class="lead">Штанга: «Покажу один трюк. ' + nd[1] + '. ' + nd[3] + ' Только он не выходит, когда голова горит».</p><p class="note">Перед следующим матчем Штанга покажет его на льду.</p></section>';
+    var nd = null; DEKES.forEach(function (d) { if (d[2] === m.id) nd = d; }); if (nd) h += '<section class="panel"><p class="lead">' + shtNm() + ': «Покажу один трюк. ' + nd[1] + '. ' + nd[3] + ' Только он не выходит, когда голова горит».</p><p class="note">Перед следующим матчем Штанга покажет его на льду.</p></section>';
     return h;
   }
   function fx4Home() { return typeof tsetPanel === 'function' ? tsetPanel() : ''; }
@@ -266,11 +266,11 @@
   var DKT = null, DKRAF = 0;
   function dekeTry(k, m) {
     var d = null; DEKES.forEach(function (q) { if (q[0] === k) d = q; }); if (!d) return; cancelAnimationFrame(DKRAF); view = 'dktry'; if (!spr.me) spr.me = mk({ jersey: '#e43b44', jerseyDark: '#9e2835', trim: '#ffffff', beard: null, letter: null }); if (!spr.def) spr.def = mk({ jersey: '#3b55b8', jerseyDark: '#1b2a6b', trim: '#feae34', beard: null, letter: null }); DKT = { k: k, t: -1, D: 3.6, name: (S.deke === k && S.dekeName) || d[1], m: m, last: 0 }; S.deke = k; save();
-    screen('ФИНТ', '<span class="tag">ТРЕНИРОВКА СО ШТАНГОЙ</span><canvas id="dk5" width="640" height="680" style="width:100%;max-width:340px;align-self:center;image-rendering:pixelated;border:3px solid #3a4466" role="img" aria-label="Сцена финта"></canvas><p class="lead" id="dk5t">Штанга встал в ворота. «Давай, жми. Пока голова холодная».</p><button class="btn" type="button" data-act="dkgo" id="dk5b">ФИНТ</button>',
+    screen('ФИНТ', '<span class="tag">' + (shtOn() ? 'ТРЕНИРОВКА СО ШТАНГОЙ' : 'ТРЕНИРОВКА ФИНТА') + '</span><canvas id="dk5" width="640" height="680" style="width:100%;max-width:340px;align-self:center;image-rendering:pixelated;border:3px solid #3a4466" role="img" aria-label="Сцена финта"></canvas><p class="lead" id="dk5t">' + shtNm() + ' встал в ворота. «Давай, жми. Пока голова холодная».</p><button class="btn" type="button" data-act="dkgo" id="dk5b">ФИНТ</button>',
       (m ? '<button class="btn btn--ghost" type="button" data-act="match" data-m="' + m + '" data-skip5="1">НА ЛЁД ▶</button>' : '') + '<button class="btn btn--ghost" type="button" data-act="lab">ВЫБРАТЬ ФИНТ И ИМЯ</button>');
     function fr(now) { var c = document.getElementById('dk5'), q = DKT; if (!c || !q || view !== 'dktry') return; var dt = Math.min(0.05, (now - (q.last || now)) / 1000); q.last = now;
       if (q.t >= 0 && q.t < q.D) { q.t += dt; if (!q.snd && q.t > 0.25) { q.snd = 1; (SX[q.k] || SX.lac)(); } if (q.t >= q.D * 0.86 && !q.gl) { q.gl = 1; SX.dGoal(); buzz(30); }
-        if (q.t >= q.D) { var tx = document.getElementById('dk5t'), bt = document.getElementById('dk5b'); if (tx) tx.textContent = 'Штанга: «Видал? Вот так. На льду кнопка ФИНТ появится рядом с рукой, в их зоне. Один раз за период. Закипишь: не выйдет».'; if (bt) bt.textContent = 'ЕЩЁ РАЗ'; } }
+        if (q.t >= q.D) { var tx = document.getElementById('dk5t'), bt = document.getElementById('dk5b'); if (tx) tx.textContent = shtNm() + ': «Видал? Вот так. На льду кнопка ФИНТ появится рядом с рукой, в их зоне. Один раз за период. Закипишь: не выйдет».'; if (bt) bt.textContent = 'ЕЩЁ РАЗ'; } }
       var x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); dkPaint(x, q.k, Math.max(0, Math.min(q.t, q.D)), q.D, q.name, true);
       // до нажатия сцена не должна выглядеть зависшей: мигает подпись, кнопка «дышит»
       var bt2 = document.getElementById('dk5b'), wait = q.t < 0, ph = Math.floor(now / 380) % 2;

@@ -84,7 +84,7 @@
     if (g.sit || g.empty) { g.msg = g.empty ? 'ПУСТЫЕ ВОРОТА' : g.sit === 'pp' ? 'БОЛЬШИНСТВО' : 'МЕНЬШИНСТВО'; g.msgC = '#fee761'; g.msgT = 2.4; g.sub = g.empty ? 'СОПЕРНИК СНЯЛ ВРАТАРЯ И ДАВИТ СИЛЬНЕЕ' : g.sit === 'pp' ? 'У НИХ НА ОДНОГО МЕНЬШЕ: ПАС БЫСТРЕЕ' : 'ВАС МЕНЬШЕ: ШАЙБА РЕДКО, ДАВЛЕНИЕ ВЫШЕ'; }
     g.ch = null; marks(); g.puck = { s: 'in', t: 0.6 }; g.breath = 0; g.breathing = false; g.wasFull = false; g.over = 0; g.px = 160; g.py = SY(); g.mate = SY() > 600 ? { x: 30 - EX + Math.random() * (260 + 2 * EX), y: WH() - 96 + Math.random() * 62 } : { x: WH() > H ? 290 + EX : 30, y: SY() > 320 ? WH() - 200 : 300 }; g.cam = null; g.playSeg++; PL = PR = null;
   }
-  function fit() { var w = document.getElementById('wrap'); if (!w || !cv) return; var cs = getComputedStyle(w), aw = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2, ah = w.clientHeight - parseFloat(cs.paddingBottom) - 8, k = Math.max(0.4, Math.min(aw / W, ah / H)); EX = SIM ? 0 : Math.max(0, Math.min(28, Math.floor((aw - W * k) / (2 * k)))); if (cv.width !== W + 2 * EX) cv.width = W + 2 * EX; cv.style.width = Math.floor((W + 2 * EX) * k) + 'px'; cv.style.height = Math.floor(H * k) + 'px'; try { w.style.setProperty('--cgap', Math.max(0, cv.offsetTop) + 'px'); } catch (e) {} }
+  function fit() { var w = document.getElementById('wrap'); if (!w || !cv) return; var cs = getComputedStyle(w), aw = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2, ah = w.clientHeight - parseFloat(cs.paddingBottom) - 8, k = Math.max(0.4, Math.min(aw / W, ah / H)); EX = SIM ? 0 : Math.max(0, Math.min(28, Math.floor((aw - W * k) / (2 * k)))); if (cv.width !== W + 2 * EX) cv.width = W + 2 * EX; cv.style.width = Math.floor((W + 2 * EX) * k) + 'px'; cv.style.height = Math.floor(H * k) + 'px'; try { w.style.setProperty('--cgap', Math.max(0, cv.offsetTop) + 'px'); w.style.setProperty('--cmid', Math.max(0, cv.offsetTop) + Math.floor(H * k * 0.19) + 'px'); } catch (e) {} }
   window.addEventListener('resize', fit);
 
   // английский черновик: матчи 1-7 и общие экраны. Чего нет в таблице, остаётся по-русски. Ключи до трёх букв заменяются только целиком
@@ -378,7 +378,7 @@
     if (g.rivGoals.length && g.firstAfter === null) { g.firstAfter = withBreath; g.firstAfterBreath = withBreath; }
     log(M.id, 'shot', { width: Math.round(spx * 2), breath: +b.toFixed(2), top: top, heat: +g.heat.toFixed(2), aimed: A.moved, slap: slap, far: far, one: one });
     g.breath = 0; g.over = 0; g.wasFull = false; g.breathing = false; breathSound(false); SFX.shot();
-    if (!slap && !A.armed) { if (++g.noAim >= 3 && g.lesson >= 9 && !M.noHints && !SIM) { g.noAim = -6; g.tipQ.push({ a: 'ВЕДИ ПАЛЕЦ, ЧТОБЫ ПРИЦЕЛИТЬСЯ', b: 'Веди палец броска вбок: метка в воротах едет за ним. Не двигаешь: бросок идёт прямо в центр.', t: 5 }); } } else if (A.armed) g.noAim = Math.min(0, g.noAim);
+    if (!slap && !A.armed) { if (++g.noAim >= 3 && g.lesson >= 9 && !M.noHints && !SIM) { g.noAim = -6; g.tipQ.push({ a: 'ВЕДИ ПАЛЕЦ, ЧТОБЫ ПРИЦЕЛИТЬСЯ', b: 'Веди палец броска вбок: метка в воротах едет за ним. Не двигаешь: бросок идёт прямо в центр.', t: 4 }); } } else if (A.armed) g.noAim = Math.min(0, g.noAim);
     if (g.lesson === 3 && slap) { g.lesson = 9; S.taught = true; save(); }
     if (g.lesson === 1) { if (withBreath) g.lesson = 2; else if (++g.l1 >= 6) g.lesson = 2; }
   }
@@ -421,7 +421,7 @@
     mirror: ['ВРАТАРЬ-ЗЕРКАЛО', 'Он идёт за твоим прицелом, пока ты держишь палец. После выдоха плавно сдвинь прицел и сразу бросай. Резкий рывок пальцем собьёт выдох.'],
     noise: ['ШУМ ТРИБУН', 'Линия дрожит. Короткий тап пальцем, которым ведёшь игрока: твоё слово уберёт шум.'] };
   function tipOnce(k) { if (!G || M.noHints || SIM) return; S.tips = S.tips || {}; if (S.tips[k]) return; S.tips[k] = 1; save(); G.tipQ.push({ a: TIPS[k][0], b: TIPS[k][1], t: Math.max(6, TIPS[k][1].split(' ').length * 0.45), hold: 1 }); }
-  function matchTips() { if (M.id >= 7 && !SIM) { G.know = knowSide(M.id); if (G.know) G.tipQ.push({ a: 'ОН ИЗУЧИЛ ТЕБЯ', b: 'Ты чаще бьёшь ' + (G.know > 0 ? 'вправо' : 'влево') + '. Их вратарь ждёт там. Удиви его.', t: 5 }); } if (M.id >= 3) tipOnce('aim'); if (M.flow) tipOnce('flow'); if (M.oneT) tipOnce('oneT'); if (M.mateHead) tipOnce('mate'); if (G.mg && G.mg.mirror) tipOnce('mirror'); }
+  function matchTips() { if (M.id >= 7 && !SIM) { G.know = knowSide(M.id); if (G.know) G.tipQ.push({ a: 'ОН ИЗУЧИЛ ТЕБЯ', b: 'Ты чаще бьёшь ' + (G.know > 0 ? 'вправо' : 'влево') + '. Их вратарь ждёт там. Удиви его.', t: 4 }); } if (M.id >= 3) tipOnce('aim'); if (M.flow) tipOnce('flow'); if (M.oneT) tipOnce('oneT'); if (M.mateHead) tipOnce('mate'); if (G.mg && G.mg.mirror) tipOnce('mirror'); }
   function useWord() {
     var g = G; if (!g || g.pause > 0 || !(g.noise > 0)) return;
     g.noise = 0; g.shield = skv('word', [4.5, 6.5, 8.5, 11]); g.trig++; if (g.tip && g.tip.a === TIPS.noise[0]) g.tip.t = 0; log(M.id, 'word'); g.hush = 0.7; say(String(S.reset && S.reset.w ? S.reset.w : 'Здесь').toUpperCase() + '!', '#2ce8f5', 1.4, 'ТИШИНА'); SFX.full(); buzz(15); return true;

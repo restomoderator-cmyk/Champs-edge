@@ -8,12 +8,12 @@
   var CHV = { 'Верность команде': 'c', 'Ответственность': 'c', 'Честность': 'c', 'Уважение': 'c', 'Дисциплина': 'm', 'Трудолюбие': 'm', 'Любопытство': 'm', 'Спокойствие': 'm', 'Смирение': 'm', 'Смелость': 'b', 'Упорство': 'b', 'Радость игры': 'b' };
   var CHRF = null;
   function chrOf(o) { var n = { c: 0, m: 0, b: 0 }, k, best = 0, out = []; (o.vals || []).forEach(function (v) { if (CHV[v]) n[CHV[v]]++; }); for (k in n) best = Math.max(best, n[k]); if (!best) return []; for (k in n) if (n[k] === best) out.push(k); return out; }
-  function chrNow() { if (CHRF) return CHRF; if (SIM) return null; var q = S.chr; if (!q || (q.c + q.m + q.b) < 3) return null; var a = [['c', q.c], ['m', q.m], ['b', q.b]].sort(function (x, y) { return y[1] - x[1]; }); return a[0][1] >= a[1][1] + 1 ? a[0][0] : null; }
+  function chrNow() { if (CHRF) return CHRF; if (SIM) return null; var q = S.chr; if (!q || (q.c + q.m + q.b) < 3) return null; var a = [['c', q.c], ['m', q.m], ['b', q.b]].sort(function (x, y) { return y[1] - x[1]; }); return a[0][1] >= a[1][1] + 1 ? a[0][0] : S.chrK && CHR[S.chrK] ? S.chrK : null; } // сложившийся характер держится, пока другой не выйдет вперёд (S.chrK)
   // решение сделано: очко характеру, строка на экране «ты выбрал». Если характер сложился или сменился, игра говорит об этом вслух
   function chrAdd(o, lines) {
     if (SIM) return; var ks = chrOf(o); if (!ks.length) return; var was = chrNow(); S.chr = S.chr || { c: 0, m: 0, b: 0 }; ks.forEach(function (k) { S.chr[k] += 1 / ks.length; });
     lines.push(ks.length === 1 ? 'Так поступил бы ' + CHR[ks[0]].n[0] + CHR[ks[0]].n.slice(1).toLowerCase() + '.' : 'Этот выбор между характерами: ' + ks.map(function (k) { return CHR[k].n[0] + CHR[k].n.slice(1).toLowerCase(); }).join(' и ') + '.');
-    var now = chrNow(); if (now && now !== was) { lines.push('Твой характер сложился: ' + CHR[now].n + '. На льду: ' + CHR[now].plus + '. Цена: ' + CHR[now].minus + '.'); S.chrNew = 1; }
+    var now = chrNow(); if (now) S.chrK = now; if (now && now !== was) { lines.push('Твой характер сложился: ' + CHR[now].n + '. На льду: ' + CHR[now].plus + '. Цена: ' + CHR[now].minus + '.'); S.chrNew = 1; }
   }
   // сила и цена на льду. Действуют с пятого матча, как доверие и раздевалка
   function chrApply(id) {

@@ -474,7 +474,7 @@
       if (fx) for (t = 0; t < 16; t++) A(c, '#fff7d6', 0.3 + 0.2 * Math.sin(fx.t * 1.3 + t), 84 + (t * 47 + fx.t * 3 + Math.sin(fx.t * 0.6 + t) * 5) % 190, 20 + (t * 31 + fx.t * (2 + t % 3)) % 150, 1, 1);
       Object.keys(st).sort(function (a, b) { return st[a].y - st[b].y; }).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); });
       if ((im = img(!key && typeof skPts === 'function' && skPts() > 0 ? 'room_board_hi.png' : 'room_board.png'))) c.drawImage(im, 232, 189);
-      if ((im = img('room_sign_ru.png'))) c.drawImage(im, 97, 344);
+      if (!key && (im = img('room_sign_ru.png'))) c.drawImage(im, 97, 344); // табличка двери только в раздевалке: в сценах на её месте кнопка «пропустить»
     }
     // ---------- правки 9 декабря: свои фоны под сцены не в раздевалке, перекраска формы, рост героя ----------
     // какой фон у сцены: по ключу. Нет в списке: раздевалка или улица, как раньше
@@ -675,7 +675,7 @@
       R(c, '#181425', 58, 356, 204, 18); for (k = 0; k < 25; k++) R(c, ['#e43b44', '#feae34', '#2ce8f5', '#c0cbdc', '#5a6988', '#9e2835'][k % 6], 61 + k * 8, 359 + (k % 2) * 6, 6, 6); R(c, '#ffffff', 57, 374, 206, 4); R(c, '#fee761', 57, 378, 206, 2);
       R(c, '#e43b44', 53, 404, 214, 3); R(c, '#0099db', 46, 446, 228, 3); A(c, '#ffffff', 0.5, 70, 384, 60, 2); A(c, '#ffffff', 0.5, 180, 420, 70, 2);
       c.fillStyle = 'rgba(223,233,245,.10)'; c.beginPath(); c.moveTo(58, 356); c.lineTo(262, 356); c.lineTo(300, 300); c.lineTo(20, 300); c.closePath(); c.fill();
-      R(c, INK, 96, 336, 128, 18); R(c, '#63c74d', 98, 338, 124, 14); R(c, sh('#63c74d', -0.3), 98, 350, 124, 2);
+      if (!key) { R(c, INK, 96, 336, 128, 18); R(c, '#63c74d', 98, 338, 124, 14); R(c, sh('#63c74d', -0.3), 98, 350, 124, 2); } // табличка двери только в раздевалке: в сценах на её месте кнопка «пропустить»
       }
       if (key) { c.fillStyle = 'rgba(14,12,24,.34)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]);
         // говорящий справа стоит за доской или столом, а не поверх них

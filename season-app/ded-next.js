@@ -235,9 +235,7 @@
   // экран пути Деда: внизу одна кнопка, знак «листай», если текст не влез; top прижимает блок к верху
   function dedPage(title, body, foot, top) {
     screen(title, body, foot); if (SIM || typeof document === 'undefined') return; var s = document.getElementById('stage'), q = s && s.querySelector('.stage__in'); if (!s) return; if (top && q) q.style.marginBlock = '0 auto';
-    setTimeout(function () { if (!s.parentNode || s.scrollHeight - s.clientHeight - s.scrollTop < 16) return; var m = document.createElement('div'); m.textContent = '▼ ЛИСТАЙ'; m.setAttribute('aria-hidden', 'true');
-      m.style.cssText = 'position:sticky;bottom:0;flex:0 0 auto;height:30px;margin-top:-30px;font-family:var(--head);font-size:11px;line-height:34px;text-align:center;color:#fee761;background:linear-gradient(rgba(24,20,37,0),rgba(24,20,37,.96) 60%);pointer-events:none';
-      s.appendChild(m); s.addEventListener('scroll', function () { if (s.scrollHeight - s.clientHeight - s.scrollTop < 16) m.style.display = 'none'; }); }, 80);
+    if (typeof uiAfterScreen === 'function') uiAfterScreen();
   }
   // на кнопке ответа точка в конце не нужна
   function dedLab(t) { return String(t).replace(/\.(»?)$/, '$1'); }
