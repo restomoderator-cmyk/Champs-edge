@@ -4,7 +4,7 @@
      Путь 3: лидер без слов, чёрная работа, перерыв в тихой раздевалке. Плюс обещанное: твой фокус остужает партнёра. ---------- */
   var LS = { 25: 'hear', 26: 'provok', 28: 'tunnel', 30: 'task', 32: 'ghost', 47: 'dirty', 48: 'gesture' }, LSCOOL = { 36: 1, 44: 1, 50: 1 };
   var LSRULE = {
-    provok: ['lsProvok', 'Новое: провокатор. Он зацепит тебя нарочно. Ответишь: удалят обоих. Замрёшь в фокусе: удалят только его.'],
+    provok: ['lsProvok', 'Новое: провокатор. Он зацепит тебя нарочно. Ответишь: удалят обоих. Нажмёшь «Удержаться» или замрёшь в фокусе: удалят только его.'],
     tunnel: ['lsTunnel', 'Новое: туннель. Под давлением края льда темнеют, и партнёра не видно. Полный фокус возвращает обзор.'],
     task: ['lsTask', 'Новое: задание вместо счёта. Табло закрыто. Твоё дело на матч: шесть бросков в полном фокусе.'],
     hear: ['lsHear', 'Новое: что слышать. Трибуны кричат красным, тренер говорит белым. Дождись белой реплики тренера и нажми кнопку «УСЛЫШАТЬ ТРЕНЕРА» слева: голова остынет. На красные крики не нажимай: от них голова греется. На каждый раз одна попытка.'],
@@ -16,10 +16,10 @@
   function lsOf(m) { return lsPath(m) > 1 ? LS[m.id] || null : null; }
   function lsCool(m) { return lsPath(m) > 1 && !!LSCOOL[m.id]; }
   // картинка к матчу путей 2 и 3: новый урок или то, чем этот матч отличается
-  var LSAUTO = { so: 'Один на один с вратарём. Одна попытка.', pp: 'Вы в большинстве: пас быстрее, на тебя никто не идёт.', pk: 'Вы в меньшинстве: шайба приходит редко, потеря дорогая.', empty: 'Ведёшь перед концовкой: вратаря снимут, давление вырастет.', tired: 'Ты устал: фокус набирается дольше.',
+  var LSAUTO = { so: 'Один на один с вратарём. Одна попытка.', pp: 'Вы в большинстве: пас быстрее, на тебя никто не идёт.', pk: 'Вы в меньшинстве: шайбу ждать дольше, потеря дорогая.', empty: 'Ведёшь перед концовкой: вратаря снимут, давление вырастет.', tired: 'Ты устал: фокус набирается дольше.',
     mate: 'Голова партнёра горячая: пас не дойдёт. Твой гол её остужает.', noise: 'Трибуны гудят, прицел дрожит: нажми дважды левым пальцем.', hold: 'Голова тёплая с первой секунды: начни с фокуса.', mirror: 'Вратарь идёт за прицелом: поймал фокус, сдвинь и сразу бей.', clock: 'Вратарь замирает у штанги: бей в дальний угол, пока стоит.' };
   function lsRule(m) { if (lsPath(m) < 2) return null; var k = lsOf(m); if (k) return LSRULE[k]; if (lsCool(m)) return LSRULE.mcool;
-    var a = m.onlySO ? 'so' : m.sit && m.sit[0] === m.sit[1] && m.sit[1] === m.sit[2] && m.sit[0] ? m.sit[0] : m.emptyNet ? 'empty' : m.tired ? 'tired' : m.mateHead ? 'mate' : m.noise ? 'noise' : m.startHeat ? 'hold' : m.rival === 'Зеркало' ? 'mirror' : m.rival === 'Часы' ? 'clock' : null;
+    var a = m.onlySO ? 'so' : m.sit && m.sit[0] === m.sit[1] && m.sit[1] === m.sit[2] && m.sit[0] ? m.sit[0] : m.emptyNet ? 'empty' : m.tired ? 'tired' : m.mateHead ? 'mate' : m.noise ? 'noise' : m.startHeat ? 'hold' : (m.rival === 'Двойник' || m.rival === 'Зеркало') ? 'mirror' : m.rival === 'Часы' ? 'clock' : null;
     return a && LSAUTO[a] ? [a, LSAUTO[a], 1] : null; }
   // после матча-урока одна строка на итоге: что это был за приём и где он пригодится
   var LSWHY = { hear: 'В шуме важен один голос. Ты учился слышать тренера: пригодится на любом выезде, где трибуны кричат против тебя.',
@@ -30,7 +30,10 @@
     gesture: 'Партнёра поднимает стук клюшкой, а не речь. Пригодится всегда, когда рядом кто-то опустил голову.',
     dirty: 'Лечь под бросок больно, зато остывает вся пятёрка. Пригодится, когда давят и забить не дают.',
     mcool: 'Твой фокус остужает и партнёра. Пригодится в матчах, где его голова греется быстрее твоей.' };
-  function lsWhy(m) { if (SIM || !m) return ''; var k = lsOf(m) || (lsCool(m) ? 'mcool' : null); return k && LSWHY[k] ? '<p class="line"><b>ЗАЧЕМ ЭТО БЫЛО.</b> ' + LSWHY[k] + '</p>' : ''; }
+  function lsWhy(m) { if (SIM || !m) return ''; var k = lsOf(m) || (lsCool(m) ? 'mcool' : null), pv = S.pvk && S.pvk.id === m.id ? S.pvk.r : '';
+    if (k === 'provok' && pv === 'fought') return '<p class="line"><b>ЗАЧЕМ ЭТО БЫЛО.</b> На зацеп ты ответил ударом: удалили обоих, доверие тренера упало, третьей звезды нет. Второй ход был на той же карточке: «Удержаться». Тогда удаляют только его.</p>';
+    if (k === 'provok' && pv === 'none') return '<p class="line"><b>ЗАЧЕМ ЭТО БЫЛО.</b> Ты не ответил на зацеп, но и не удержался в фокусе: время вышло, судья развёл обоих. Нажмёшь «Удержаться»: удалят только его.</p>';
+    return k && LSWHY[k] ? '<p class="line"><b>ЗАЧЕМ ЭТО БЫЛО.</b> ' + LSWHY[k] + '</p>' : ''; }
   function lsBrief(m) { var r = lsRule(m); return r ? showTag(r[0], r[1]) : ''; }
   // жест: два быстрых нажатия левым пальцем или кнопка в режиме одной руки. true: урок забрал жест себе
   function lsWord() { var g = G, k = g && M ? lsOf(M) : null, L = g && g.ls; if (!k || !L || g.pause > 0) return false;
@@ -51,10 +54,19 @@
   function lsTap(q) { var g = G, b = lsBtnOn(); if (!b || !(q[0] > LSB.x() && q[0] < LSB.x() + LSB.w && q[1] > LSB.y && q[1] < LSB.y + LSB.h)) return false; var L = g.ls || (g.ls = {});
     if (lsOf(M) === 'dirty' && g.press >= 0.6 && !(L.cd > 0)) { g.press = Math.max(0, g.press - 0.35); g.heat = Math.min(1, g.heat + 0.06); L.cd = 10; L.five = 3; L.n = (L.n || 0) + 1; if (M.mateHead) g.mheat = Math.max(0, g.mheat - 0.2); g.cheer = 6; g.shake = 0.2; say('ЛЁГ ПОД БРОСОК', '#63c74d', 1.6, 'ПЯТЁРКА ОСТЫЛА: ФОКУС БЫСТРЕЕ'); SFX.post(); buzz([30, 20, 30]); log(M.id, 'ls_dirty', { n: L.n }); }
     else if (!lsWord()) useWord(); return true; }
-  function lsFight(kind, f) { if (G && M && lsOf(M) === 'provok' && kind === 'walk' && f && f.calm >= 1.3) { G.ls = G.ls || {}; G.ls.pp = 12; G.ls.ppSay = true; log(M.id, 'ls_provok', { ok: 1 }); } }
+  function lsFight(kind, f) { if (G && M && !SIM) { G.provHeld = kind === 'walk' && !!f && f.calm >= 1.3; S.pvk = { id: M.id, r: kind !== 'walk' ? 'fought' : G.provHeld ? 'held' : 'none' }; }
+    if (G && M && lsOf(M) === 'provok' && kind !== 'walk') log(M.id, 'ls_provok', { ok: 0 });
+    if (G && M && lsOf(M) === 'provok' && kind === 'walk' && f && f.calm >= 1.3) { G.ls = G.ls || {}; G.ls.pp = 12; G.ls.ppSay = true; log(M.id, 'ls_provok', { ok: 1 }); } }
   function lsRivGoal(g) { var k = lsOf(M), L = g.ls || (g.ls = {}); if (k === 'ghost') { L.gh = true; L.ghT = 0; } if (k === 'gesture' && !SIM && !(L.gw > 0)) { g.mheat = Math.min(1, g.mheat + 0.1); L.gw = 4; L.up = 0; L.down = 0; } }
   function lsMiss(kind) { var g = G, k = g && M ? lsOf(M) : null; if (k === 'gesture' && kind === 'badpass' && !SIM) { var L = g.ls || (g.ls = {}); if (!(L.gw > 0)) { L.gw = 4; L.up = 0; L.down = 0; } } }
+  // V66: тренировка без соперника. Включается флагом матча solo: true или record: true у матчей путей 2-3
+  function soloOn() { return !SIM && !!M && !!G && !G.daily && (!!M.solo || (typeof uiTrain === 'function' && uiTrain())); }
+  function soloGoal() { return M.topGoal || 5; }
+  function soloTick(g) { if (g.mate) g.mate.x = g.mate.x < 160 ? -EX - 70 : W + EX + 70; g.playNext = null; g.playAnn = false; g.zoneNext = false; g.ch = null; if (g.defs.length) g.defs = []; g.shadow = false; g.shadowMsg = 0; if (g.streak >= 2) g.streak = 0; g.know = 0; g.press = 0;
+    if (!g.soloOk && g.tops >= soloGoal()) { g.soloOk = 1; g.cheer = 8; say('ЦЕЛЬ ВЗЯТА', '#63c74d', 2.2, 'ИДЕАЛЬНЫХ БРОСКОВ: ' + g.tops + '. МОЖНО ЕЩЁ'); SFX.full(); } }
+  function soloDraw(g) { if (g.so || g.pause > 0 || g.cn || g.dk) return; var n = g.tops || 0, ok = n >= soloGoal(); cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'top'; R(OUT, W / 2 - 116, 6, 232, 22); R(ok ? '#63c74d' : '#262b44', W / 2 - 114, 8, 228, 18); cx.font = '10px "Press Start 2P", monospace'; cx.fillStyle = ok ? OUT : '#fee761'; cx.fillText(tr('ИДЕАЛЬНЫХ: ' + n + ' ИЗ ' + soloGoal()), W / 2, 12, 222); cx.restore(); }
   function lsTick(g, dt) {
+    if (soloOn()) soloTick(g);
     if (M.mateHead && lsCool(M) && g.breathing && g.mheat > 0) { g.mheat = Math.max(0, g.mheat - 0.25 * dt); g.mcoolT = 0.4; if (!g.mcoolSaid && !SIM && g.mheat >= 0.3 && g.msgT <= 0) { g.mcoolSaid = true; say('ПАРТНЁР ОСТЫВАЕТ', '#2ce8f5', 1.6, 'ТВОЙ ФОКУС ОСТУЖАЕТ И ЕГО'); } }
     if (g.mcoolT > 0) g.mcoolT -= dt;
     if (g.ls && g.ls.lkSeg != null && g.seg !== g.ls.lkSeg) { g.ls.lkSeg = null; g.lsK = 1; }
@@ -67,7 +79,8 @@
       if (full) { if (L.tk > 0.3 && !SIM) say('ОБЗОР ВЕРНУЛСЯ', '#2ce8f5', 1.3, 'ПОЛНЫЙ ФОКУС РАСКРЫВАЕТ ЛЁД'); L.clear = 7; }
       if (L.tk > 0.5 && !L.said && !SIM) { L.said = true; say('ТУННЕЛЬ', '#e43b44', 2, 'ПОЛНЫЙ ФОКУС ВЕРНЁТ ОБЗОР'); } }
     else if (k === 'task') { if (!SIM && els && els.you && els.you.style && els.you.style.visibility !== 'hidden') { els.you.style.visibility = 'hidden'; els.riv.style.visibility = 'hidden'; }
-      if (!L.done && g.breathShots >= 6) { L.done = true; g.cheer = 10; if (!SIM) { say('ЗАДАНИЕ СДЕЛАНО', '#63c74d', 2, 'ШЕСТЬ БРОСКОВ В ФОКУСЕ. СЧЁТ УВИДИШЬ В КОНЦЕ'); SFX.full(); } log(M.id, 'ls_task'); } }
+      if (L.doneT > 0) L.doneT -= dt;
+      if (!L.done && g.breathShots >= 6) { L.done = true; g.cheer = 10; if (!SIM) { L.doneT = 3; say('ЗАДАНИЕ СДЕЛАНО', '#63c74d', 2.4, 'ЭТО ТРЕТЬЯ ЗВЕЗДА. СЧЁТ УВИДИШЬ В КОНЦЕ'); SFX.full(); } log(M.id, 'ls_task'); } }
     else if (k === 'hear' && !SIM) { if (L.next == null) L.next = g.T + 7;
       if (!L.hw && g.T >= L.next && g.pause <= 0 && !g.fight && !g.cn && !g.dk && !g.calm && !g.inner && !g.dedSc) { var J = ['МАЗИЛА!', 'ДОМОЙ!', 'КУДА ТЫ БЬЁШЬ!', 'СЛАБАК!', 'УУУУ!', 'НЕ ТВОЙ ДЕНЬ!'], C = ['Жди угол', 'Не спеши', 'Голову выше', 'Сначала фокус'], ci = 1 + Math.floor(Math.random() * 2), list = [];
         /* O13: сначала один или два крика трибун, потом слово тренера. Тренер первым не говорит: есть время понять, что началось */
@@ -83,11 +96,12 @@
   // рисуется поверх льда, в координатах экрана
   function lsBtnDraw(g, b) { var bl = Math.floor(g.T * 4) % 2; cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'top'; R(OUT, LSB.x() - 3, LSB.y - 3, LSB.w + 6, LSB.h + 6); R(b[2] ? '#8b9bb4' : bl ? '#fee761' : '#ffffff', LSB.x(), LSB.y, LSB.w, LSB.h); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = OUT; cx.fillText(tr(b[0]), LSB.x() + LSB.w / 2, LSB.y + 11); cx.fillText(tr(b[1]), LSB.x() + LSB.w / 2, LSB.y + 25); cx.restore(); }
   function lsDraw(g) { var cam = WH() > H && g.cam != null ? Math.round(g.cam) : 0, i;
+    if (soloOn()) soloDraw(g);
     if (M.mateHead && g.mcoolT > 0 && g.mate) { var my0 = g.mate.y - cam; cx.strokeStyle = '#2ce8f5'; cx.lineWidth = 2; cx.strokeRect(g.mate.x - 21, my0 - 41, 42, 12); if (Math.floor(g.T * 6) % 2) { R('#2ce8f5', g.mate.x - 26, my0 - 46, 3, 3); R('#2ce8f5', g.mate.x + 23, my0 - 34, 3, 3); } }
     var k = lsOf(M), L = g.ls; if (!k || !L || g.so) { var b0 = !g.so && lsBtnOn(); if (b0) lsBtnDraw(g, b0); return; }
     if (k === 'tunnel' && L.tk > 0.02) { var tw = Math.round((W / 2 - 46 + EX) * L.tk), gr = cx.createLinearGradient(-EX, 0, -EX + tw, 0); gr.addColorStop(0, 'rgba(14,12,24,.97)'); gr.addColorStop(0.75, 'rgba(14,12,24,.9)'); gr.addColorStop(1, 'rgba(14,12,24,0)'); cx.fillStyle = gr; cx.fillRect(-EX, 0, tw, H);
       var gr2 = cx.createLinearGradient(W + EX, 0, W + EX - tw, 0); gr2.addColorStop(0, 'rgba(14,12,24,.97)'); gr2.addColorStop(0.75, 'rgba(14,12,24,.9)'); gr2.addColorStop(1, 'rgba(14,12,24,0)'); cx.fillStyle = gr2; cx.fillRect(W + EX - tw, 0, tw, H); }
-    if (k === 'task') { var n = Math.min(6, g.breathShots || 0); R(OUT, W / 2 - 116, 6, 232, 22); R(L.done ? '#63c74d' : '#262b44', W / 2 - 114, 8, 228, 18); cx.font = '10px "Press Start 2P", monospace'; cx.fillStyle = L.done ? OUT : '#fee761'; cx.fillText(tr('ЗАДАНИЕ: ' + n + ' ИЗ 6 В ФОКУСЕ'), W / 2, 12, 222); }
+    if (k === 'task' && !(L.done && !(L.doneT > 0))) { var n = Math.min(6, g.breathShots || 0); R(OUT, W / 2 - 116, 6, 232, 22); R(L.done ? '#63c74d' : '#262b44', W / 2 - 114, 8, 228, 18); cx.font = '10px "Press Start 2P", monospace'; cx.fillStyle = L.done ? OUT : '#fee761'; cx.fillText(tr('ЗАДАНИЕ: ' + n + ' ИЗ 6 В ФОКУСЕ'), W / 2, 12, 222); }
     if (k === 'hear' && L.hw && L.hw.list[L.hw.i]) { var w = L.hw.list[L.hw.i], u = L.hw.t / 1.5, hd = !!L.hw.end, hb = Math.floor(g.T * 4) % 2;
       /* O13: верхняя строка прямо говорит, что делать сейчас; крик трибун красной строкой в зоне подсказки, слово тренера белой репликой в зоне реплики */
       if (u3Is('top', 'ls')) u3Line(tr(hd ? (L.hw.got ? 'УСЛЫШАЛ ТРЕНЕРА' : L.hw.miss ? 'ТРЕНЕР УЖЕ СКАЗАЛ' : 'ЭТО БЫЛИ ТРИБУНЫ') : w.c ? 'ГОВОРИТ ТРЕНЕР: ЖМИ «УСЛЫШАТЬ»' : 'КРИЧАТ ТРИБУНЫ: НЕ ЖМИ'), U3TOP, hd ? '#262b44' : w.c ? (hb ? '#fee761' : '#ffffff') : '#9e2835', hd ? '#c0cbdc' : w.c ? OUT : '#ffffff');

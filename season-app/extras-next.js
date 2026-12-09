@@ -26,8 +26,28 @@
   function nickWhy(k) { return { 'Драчун': 'две драки за сезон', 'Последняя Секунда': 'три гола с сиреной', 'Связной': 'три гола в касание', 'Ледяной': 'голова почти не горит', 'Снайпер': 'шесть идеальных бросков за матч', 'Чайник': 'голова кипит по пятнадцать секунд за матч', 'Малой': 'пока так' }[k] || ''; }
   function aggAfter(g, r) {
     var a = S.ag = S.ag || {}, was = crowdNick(); a.games = (a.games || 0) + 1; a.tops = (a.tops || 0) + r.tops; a.hot = (a.hot || 0) + r.hot; a.goals = (a.goals || 0) + r.you; a.buzz = (a.buzz || 0) + (g.buzz || 0); a.one = (a.one || 0) + (g.oneGoals || 0); if (g.fightDone && g.fightWin != null || g.fought) a.fights = (a.fights || 0) + (g.fought ? 1 : 0);
-    var now = crowdNick(); return now !== was ? now : '';
+    var now = crowdNick(); return now !== was && !(M && M.id > 20) ? now : ''; /* V24, V31: прозвища-достижения первого пути («Связной», «Последняя Секунда», «Драчун») объявляются только в первом пути. Дальше прозвище даёт сюжет (heroNick) */
   }
+  // V143, V144: кто сейчас тренер героя. На льду: тренер идущего матча; в раздевалке: тренер ближайшего матча карьеры. Путь 1: Дед, «Звезда Столицы»: Шеф, «Малая Медведица» и путь 3: Батя
+  function coachNm(id) { var n = 'Дед'; try { if (!id) id = M && G && view === 'play' && !G.daily && !G.night ? M.id : typeof pxNx === 'function' ? pxNx() : 1; if (typeof pxWho === 'function') n = pxWho(id, 'Дед') || 'Дед'; } catch (e) {} return n; }
+  // V113: задание для «Характера» под льдом. Показывается одно задание и стоит на месте; следующее встаёт, только когда поступок засчитан (половина или полный заряд) или «Характер» потрачен.
+  // Раньше текст менялся по таймеру каждые 3,5 с. Строка в 10 px, в две строки, вплотную под кнопками
+  function chrTask(g) {
+    var ks = [], k; (S.values || []).forEach(function (v) { for (k in DEEDS) if (DEEDS[k].indexOf(v) >= 0 && ks.indexOf(k) < 0) ks.push(k); }); if (!ks.length) return '';
+    var q = g.chT; if (!q) q = g.chT = { i: 0, dc: g.deedC || 0, core: !!g.core }; if ((g.deedC || 0) !== q.dc || (q.core && !g.core)) q.i++; q.dc = g.deedC || 0; q.core = !!g.core;
+    return SHORT[ks[q.i % ks.length]] || '';
+  }
+  function chrStrip(g) {
+    if (SIM || !g || !M || !S.values) return; var t = chrTask(g); if (!t || g.night || !(SID(M.id) >= 2 && S.values.length && !g.core && g.pause <= 0 && !M.noHints)) return;
+    var hy = g.strip ? 366 : 441, w = W - 16 + 2 * EX, fs = 10, ls;
+    function fit(s) { var ws = s.split(' '), L = [], cur = '', i, c; for (i = 0; i < ws.length; i++) { c = cur ? cur + ' ' + ws[i] : ws[i]; if (cur && cx.measureText(c).width > w - 10) { L.push(cur); cur = ws[i]; } else cur = c; } if (cur) L.push(cur); return L; }
+    cx.save(); cx.globalAlpha = 1; cx.textAlign = 'center'; cx.textBaseline = 'top'; cx.font = u3F(10); ls = fit(tr('ЗАРЯД ХАРАКТЕРА:') + ' ' + tr(t)); if (ls.length > 2) ls = fit(tr(t)); if (ls.length > 2) { fs = 8; cx.font = u3F(8); ls = fit(tr(t)).slice(0, 2); }
+    R('#181425', 8 - EX, hy, w, 29); R('#2ce8f5', 8 - EX, hy, w, 1); cx.fillStyle = '#2ce8f5'; ls.forEach(function (l, i) { cx.fillText(l, W / 2, hy + (ls.length === 1 ? 10 : 4 + i * 13), w - 6); });
+    cx.restore();
+  }
+  // V157: ноль в шрифте «Handjet» нарисован с чертой внутри и в мелком тексте читается как восьмёрка («серия 1:0» как «1:8», «20%» как «28%»).
+  // Поверх шрифта подключается один знак: тот же ноль без черты (контур буквы О из того же шрифта, та же ширина). Остальные знаки не меняются. Не загрузился: всё остаётся как было
+  (function () { try { if (typeof FontFace !== 'function' || typeof document === 'undefined' || !document.fonts || !document.fonts.add) return; var z0 = new FontFace('Handjet', 'url("data:font/woff2;base64,d09GMgABAAAAAAHAAAoAAAAAA9QAAAF4AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAqDFIULATYCJAMQCwoABCAFSAcgGxAEIB4HuRnzkuGnY/BFi4f3p6/n2i9jbKMk0OLZaE3xKR4Y6NAfQj5PF2thN44q3poVkLV0c4qpGLOhCQ71/A/n9lflLDkI4HLg//eLxjJ+xDl14fM3jRIME4gGB55iZIFiEO5yPkuxFsPiwwNS18f4ooXhF0MF2ZVe1bUYdQf1h486PjlFL5XK6eJHxfx1HwT0GW6i0I8MOYblAsOSAkkSKP//rwHeB0FI2nbn3ku8wnsM82GNUom4dKvG7V0bLelT9EajUVT2SyLk//sf4MlP5JMFef7SkJYmbZUVddR0nK1R5y+nyF/S0qSlSVtFW0XHGR1ndK0FJNBT0FPQhz701wHJVRl8GTBqQ8ALWavgDIln/x+6rocf0lsEMu9Wn2/c07f0tT2fq+HTucHn1cO/m1PRaD2H4F0MPcXy8K/kAmZb6iniWVnc/D/stuSlNMhZyHPjMmRm5SJ1CNO4Xy3Ta9omd4UFPrUHQhuHgTQ29wjwt4yaAQ==")', { unicodeRange: 'U+30' }); z0.load().then(function (f) { try { document.fonts.add(f); } catch (e) {} }, function () {}); } catch (e) {} })();
   // соперник изучил тебя: если ты бьёшь в одну сторону, его вратарь ждёт там
   function knowSide(id) { var h = S.hab || {}, s = 0, n = 0; for (var k in h) if (+k < id) { s += h[k][0]; n++; } return n >= 3 && Math.abs(s / n) >= 0.25 ? (s > 0 ? 1 : -1) : 0; }
   // повтор и «чёрный ящик» на экране итога
@@ -121,7 +141,7 @@
   function skills(msg) {
     skMigrate(); view = 'skills'; if (S.skBack && !msg) { msg = 'Уровни теперь стоят 1, 2 и 3 очка. Все очки вернулись: распредели заново.'; S.skBack = false; save(); } var pts = skPts(); if (!SIM) { S.ft = S.ft || {}; if (S.ft.sk !== pts) { S.ft.sk = pts; save(); } } /* O3: раздел открыт, кнопка «Навыки» больше не мерцает, пока не придут новые очки */ var rec = S.rec && ((S.sk && S.sk[S.rec.k]) || 0) < 3 ? S.rec : null;
     var h = '<div class="skhead"><span>ОЧКИ РАЗВИТИЯ</span><b>' + pts + '</b></div>' + (msg ? '<p class="note" style="color:#63c74d">' + msg + '</p>' : '') +
-      (rec ? '<section class="panel skrec"><b>ДЕД СОВЕТУЕТ: ' + skName(rec.k).toUpperCase() + '</b><p>' + rec.why + (rec.used ? ' Ты послушал.' : ' Решать тебе: это твой путь.') + '</p></section>' : '') +
+      (rec ? '<section class="panel skrec"><b>' + coachNm().toUpperCase() + ' СОВЕТУЕТ: ' + skName(rec.k).toUpperCase() + '</b><p>' + rec.why + (rec.used ? ' Ты послушал.' : ' Решать тебе: это твой путь.') + '</p></section>' : '') +
       '<p class="note">Очко дают за матч, за вторую и третью звезду и за решение по характеру. Первый уровень стоит 1 очко, второй 2, третий 3. Всё прокачать не получится: выбирай, каким хоккеистом быть.</p>';
     SKILLS.forEach(function (b) { h += '<h2 class="h2 sk-' + b[0] + '">' + b[1] + '</h2>';
       b[2].forEach(function (q) { var lv = (S.sk && S.sk[q[0]]) || 0, can = lv < 3 && pts >= skCost(lv), isRec = rec && rec.k === q[0];
@@ -130,7 +150,7 @@
     screen('НАВЫКИ', h, '<button class="btn btn--ghost" type="button" data-act="home">◀ В РАЗДЕВАЛКУ</button>');
   }
   function skUp(k) { S.sk = S.sk || {}; if ((S.sk[k] || 0) >= 3 || skPts() < skCost(S.sk[k] || 0)) return skills(); S.sk[k] = (S.sk[k] || 0) + 1; var msg = skName(k) + ': уровень ' + S.sk[k] + '.';
-    if (S.rec && S.rec.k === k && !S.rec.used) { S.rec.used = true; S.trust = Math.min(3, (S.trust || 0) + 1); msg += ' Послушал тренера: доверие +1.'; }
+    if (S.rec && S.rec.k === k && !S.rec.used) { S.rec.used = true; S.trust = Math.min(3, (S.trust || 0) + 1); msg += ' Послушал тренера (' + coachNm() + '): доверие +1.'; }
     save(); log(0, 'skill', { k: k, lv: S.sk[k] }); var st = document.getElementById('stage'), y = st ? st.scrollTop : 0; skills(msg); st = document.getElementById('stage'); if (st) st.scrollTop = y; }
   /* ---------- раздевалка как меню: всё, что нажимается, подсвечено ---------- */
   function replayId() { var ok = function (id) { var m = MATCHES[id - 1]; return m && S.done[id] && id <= LIMIT && !(m.once && !S.allm); }; if (S.lp && ok(S.lp.id)) return S.lp.id; for (var i = Math.min(LIMIT, MATCHES.length); i >= 1; i--) if (ok(i)) return i; return 0; }
@@ -239,7 +259,7 @@
     screen(ofW.toUpperCase(), '<span class="tag">ДЕД ПРЕДЛАГАЕТ</span><h1 class="h1">' + (!hard ? 'ДВА ПОРАЖЕНИЯ ПОДРЯД' : l2 ? (of.again ? 'ПЕРВОЕ ЗВЕНО ТЫ ТОЖЕ ПРОШЁЛ' : 'ВТОРОЕ ЗВЕНО ТЫ ПРОШЁЛ') : 'ЛЕГКО БЫЛО?') + '</h1><p class="lead">' + (!hard ? 'Дам тебе смену полегче. За такой матч максимум две звезды.' : l2 ? (of.again ? 'Выпускаю против их первого звена ещё раз. ' : 'Выпускаю тебя против их первого звена. ') + 'Победишь: четвёртая звезда и репутация.' : 'Выпускаю тебя против их второго звена. Победишь: четвёртая звезда.') + '</p>' + showTag(!hard ? 'of0' : l2 ? 'of2' : 'of1') +
       '<button class="opt" type="button" data-act="offer" data-v="yes"><b>' + (!hard ? 'ДАВАЙ ПОЛЕГЧЕ' : l2 ? 'ДАВАЙ ПЕРВОЕ ЗВЕНО' : 'ДАВАЙ ВТОРОЕ ЗВЕНО') + '</b></button><button class="opt" type="button" data-act="offer" data-v="no"><b>' + (hard ? 'НЕ СЕГОДНЯ' : 'ИГРАЮ КАК ЕСТЬ') + '</b></button><p class="note">Это только на один матч. Никто не подкручивает игру за твоей спиной: всё, что меняется, ' + ofW + ' говорит вслух.</p>');
   }
-  function keepNote() { return S.keep ? '<div id="keep5"><p class="note">Уговор с Дедом: в следующем матче снова их первое звено.</p><button class="btn btn--ghost" type="button" data-act="keepoff">ХВАТИТ ПЕРВОГО ЗВЕНА</button></div>' : S.keepEnd ? '<p class="note">Уговор закончен: Дед вернул обычные смены.</p>' : ''; }
+  function keepNote() { return S.keep ? '<div id="keep5"><p class="note">Уговор с Дедом: в следующем матче снова их первое звено.</p><button class="btn btn--ghost" type="button" data-act="keepoff">ХВАТИТ ПЕРВОГО ЗВЕНА</button></div>' : S.keepEnd ? '<p class="note">Уговор закончен: ' + coachNm() + ' вернул обычные смены.</p>' : ''; }
   function modeNote(id) { return modeNote0(id) + keepNote(); }
   function modeNote0(id) { var w = S.modeWas, l3 = S.modeLvWas === 3, zv = l3 ? 'лучшую пятёрку' : S.modeLvWas === 2 ? 'первое звено' : 'второе звено'; return w === 'hard' ? (S.s4 && S.s4[id] ? '<p class="line">Четвёртая звезда ★: ты обыграл их ' + zv + '.' + (S.modeLvWas >= 2 ? ' Репутация +1.' : '') + '</p>' : '<p class="note">' + (l3 ? 'Их лучшая пятёрка оказалась сильнее.' : 'Их ' + zv + ' оказалось сильнее.') + ' Четвёртая звезда ждёт.</p>') : w === 'easy' ? '<p class="note">Смена полегче: за этот матч максимум две звезды.</p>' : ''; }
   var VMEAN = { 'Трудолюбие': 'доделываю, даже когда не идёт', 'Честность': 'признаю свою ошибку сразу', 'Смелость': 'бросаю, когда на мне защитник', 'Дисциплина': 'делаю одно и то же перед каждым броском', 'Верность команде': 'играю на партнёра, а не на себя', 'Спокойствие': 'остываю сразу после пропущенной', 'Любопытство': 'пробую новое, а не жду', 'Упорство': 'забиваю после двух промахов', 'Ответственность': 'отвечаю за пропущенную следующим броском', 'Уважение': 'не спорю с судьёй и партнёром', 'Радость игры': 'играю, потому что нравится', 'Смирение': 'принимаю решение тренера и работаю дальше' };

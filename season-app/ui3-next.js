@@ -20,8 +20,8 @@
   var U3Z = { top: '', hint: '', ov: true }, U3TOP = 4, U3SAY = 30, U3HY = 110;
   function u3Zones(g) {
     var z = U3Z, L = g.ls, k = typeof lsOf === 'function' && L ? lsOf(M) : ''; z.top = ''; z.hint = ''; z.ov = !!(g.calm || g.inner || g.dedSc || g.fight || g.cn || g.dk || g.pause > 0); if (z.ov) return;
-    z.top = g.so ? 'so' : (k === 'task' || (k === 'provok' && L.pp > 0) || (k === 'dirty' && L.five > 0) || (k === 'hear' && L.hw)) ? 'ls' : g.rew ? 'rew' : g.u4role > 0 ? 'role' : '';
-    if (!z.top) { var sh = !!(g.shadow && M.id >= 4 && !g.night), gk = !!u3GkText(g); z.top = sh && gk ? (Math.floor(g.T / 4) % 2 ? 'gk' : 'shadow') : sh ? 'shadow' : gk ? 'gk' : g.zoneA > 0 ? 'zone' : ''; }
+    z.top = g.so ? 'so' : ((typeof soloOn === 'function' && soloOn()) || (k === 'task' && !(L.done && !(L.doneT > 0))) || (k === 'provok' && L.pp > 0) || (k === 'dirty' && L.five > 0) || (k === 'hear' && L.hw)) ? 'ls' : g.rew ? 'rew' : g.u4role > 0 ? 'role' : '';
+    if (!z.top) { var sh = !!(g.shadow && g.u3shT > 0 && M.id >= 4 && !g.night), gk = !!u3GkText(g); z.top = sh && gk ? (Math.floor(g.T / 4) % 2 ? 'gk' : 'shadow') : sh ? 'shadow' : gk ? 'gk' : g.zoneA > 0 ? 'zone' : ''; }
     z.hint = k === 'hear' && L.hw && !L.hw.end ? 'hear' : g.nudge > 0 && g.core ? 'nudge' : g.dekeNo > 0 && typeof dekeOn === 'function' && dekeOn(g) ? 'deke' : k === 'gesture' && L.gw > 0 && !S.one ? 'gesture' : g.play && g.play.rt && !g.play.pass ? 'combo' : g.exh > 0.05 ? 'exh' : g.noise > 0 ? 'chant' : '';
   }
   function u3Is(zone, kind) { return !SIM && !U3Z.ov && U3Z[zone] === kind; }
@@ -45,7 +45,7 @@
   function u3Begin(g) {
     U3S = []; U3Z.top = ''; U3Z.hint = ''; U3Z.ov = true; U3HY = 110; if (SIM || !g || !M) return;
     var now = performance.now(), d = Math.max(0, Math.min(0.1, (now - (g.u3n || now)) / 1000)); g.u3n = now;
-    if (!(g.pause > 0) && !g.fight && !g.cn && !g.dk && !g.so) { if (g.u3seg !== g.seg) { g.u3you = g.u3seg == null ? 4.5 : 2.5; g.u3seg = g.seg; g.u4role = u4IsD() && !g.night && !(g.daily && g.daily.ded) ? 4 : 0; } if (g.u3you > 0) g.u3you -= d; if (g.u4role > 0) g.u4role -= d; }
+    if (!(g.pause > 0) && !g.fight && !g.cn && !g.dk && !g.so) { if (g.shadow && !g.u3sh) { g.u3sh = 1; if (g.u3shSeg !== g.seg) { g.u3shSeg = g.seg; g.u3shT = 6; } } else if (!g.shadow) { g.u3sh = 0; g.u3shT = 0; } if (g.u3shT > 0) g.u3shT -= d; if (g.gkHitT > 0) g.gkHitT -= d; if (g.u3gkT > 0) g.u3gkT -= d; if (g.u3seg !== g.seg) { g.u3gkT = g.u3seg == null ? 7 : 4; g.u3you = g.u3seg == null ? 4.5 : 2.5; g.u3seg = g.seg; g.u4role = u4IsD() && !g.night && !(g.daily && g.daily.ded) ? 4 : 0; } if (g.u3you > 0) g.u3you -= d; if (g.u4role > 0) g.u4role -= d; }
     if (g.pause > 0) { if (g.wipe > 0 && g.pauseText) g.wipe = 0; return; } // карточка открылась в момент смены кадра: белая заливка не прячет каток под ней
     U3DY = 0; u3Dom(els.coach); if (U3S.length && U3S[0][3] > 142 && U3S[0][1] < 200) { U3DY = Math.round(U3S[0][3] - 142); if (U3DY > 70) U3DY = U3S[0][1] - 72 > 4 ? Math.round(U3S[0][1] - 72 - 146) : 70; } /* большая карточка с картинкой: заголовок встаёт над ней */ if (g.strip) u3Put(8, 406, W - 16, 30); /* жёлтая подсказка дошла до заголовка события: заголовок встаёт под неё */
     u3Zones(g); if (U3S.length && U3S[0][1] < U3HY + 22 && U3S[0][3] > U3HY) U3HY = Math.round(U3S[0][3]) + 4; /* жёлтая подсказка обучения заняла строку подсказки: строка встаёт сразу под неё */
@@ -57,7 +57,8 @@
     if (typeof lsBtnOn === 'function' && !g.so && lsBtnOn()) u3Put(LSB.x() - 3, LSB.y - 3, LSB.w + 6, LSB.h + 6);
     if (typeof dekeOn === 'function' && dekeOn(g)) u3Put(DKB.x() - 3, DKB.y - 3, DKB.w + 6, DKB.h + 6);
     if (SID(M.id) >= 2 && S.values.length && !g.core && !M.noHints) u3Put(-EX, g.strip ? 370 : 442, W + 2 * EX, 22);
-    if (typeof lsOf === 'function' && g.ls) { var k = lsOf(M); if (k === 'task' || (k === 'provok' && g.ls.pp > 0) || (k === 'dirty' && g.ls.five > 0)) u3Put(W / 2 - 118, 4, 236, 26); }
+    if (typeof lsOf === 'function' && g.ls) { var k = lsOf(M); if ((k === 'task' && !(g.ls.done && !(g.ls.doneT > 0))) || (k === 'provok' && g.ls.pp > 0) || (k === 'dirty' && g.ls.five > 0)) u3Put(W / 2 - 118, 4, 236, 26); }
+    if (typeof soloOn === 'function' && soloOn()) u3Put(W / 2 - 118, 4, 236, 26);
     if (g.rew) u3Put(-EX, 4, W + 2 * EX, 22);
     if (g.so) u3Put(W / 2 - 100, 4, 200, 66);
   }
@@ -75,12 +76,13 @@
     R('#fee761', x - w / 2, y, w, 14); R('#fee761', x - 5, y + 14, 10, 3); R('#fee761', x - 3, y + 17, 6, 3); R('#fee761', x - 1, y + 20, 2, 2); cx.fillStyle = OUT; cx.fillText(t, x, y + 2); cx.textAlign = 'left'; }
   // особенность вратаря из карточки матча: коротко над воротами, пока идёт игра. Только то, что уже работает в матче
   function u3GkText(g) {
-    if (!M || !(M.id > 20) || g.daily || g.so || g.empty) return ''; var mg = g.mg || M.g || {}, nm = String(M.rival || 'ВРАТАРЬ').toUpperCase(), sg = M.segG;
+    if (!M || !(M.id > 20) || g.daily || g.so || g.empty || (typeof soloOn === 'function' && soloOn())) return ''; var mg = g.mg || M.g || {}, nm = 'ВРАТАРЬ', sg = M.segG, hit = g.gkHitT > 0, on = g.u3gkT > 0 || hit;
+    if (g.know && !mg.mirror && !mg.clock && !(sg && sg[0] && sg[2] && sg[2].gain > sg[0].gain) && !(typeof p3On === 'function' && typeof P3FIN !== 'undefined' && p3On() && M.id === P3FIN)) { if (hit && g.gkHit === (g.know > 0 ? 1 : -1)) return 'ВРАТАРЬ ЖДАЛ ТЕБЯ ' + (g.know > 0 ? 'СПРАВА: БЕЙ ВЛЕВО' : 'СЛЕВА: БЕЙ ВПРАВО'); return g.u3gkT > 0 ? 'ВРАТАРЬ ЖДЁТ БРОСОК ' + (g.know > 0 ? 'ВПРАВО' : 'ВЛЕВО') : ''; }
+    if (!on) return '';
     if (typeof p3On === 'function' && typeof P3FIN !== 'undefined' && p3On() && M.id === P3FIN) return nm + ': БЕЙ С ХОЛОДНОЙ ГОЛОВОЙ';
     if (sg && sg[0] && sg[2] && sg[2].gain > sg[0].gain) return g.seg >= 2 ? nm + ' УСТАЛ: БРОСАЙ' : nm + ' УСТАНЕТ К 3-МУ ПЕРИОДУ';
     if (mg.mirror) return nm + ' ЕДЕТ ЗА ПРИЦЕЛОМ';
     if (mg.clock) return nm + ' ЗАМИРАЕТ У ШТАНГИ';
-    if (g.know) return nm + ' ЖДЁТ БРОСОК ' + (g.know > 0 ? 'ВПРАВО' : 'ВЛЕВО');
     return ''; }
   function u3Gk(g) {
     if (SIM || U3Z.ov) return; var top = U3Z.top, t = top === 'role' ? 'ТЫ В ЗАЩИТЕ' : top === 'gk' ? u3GkText(g) : ''; if (!t) return; var c = u3Cam(g); cx.save(); cx.translate(0, c);

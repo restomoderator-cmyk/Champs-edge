@@ -422,7 +422,7 @@
       var L = [], last = S.lp ? S.lp.id : S.last && S.last.id, win = S.lp ? S.lp.win : last && S.res && S.res[last], nk = (typeof crowdNick === 'function') ? crowdNick() : 'Малой';
       if (!S.done || !S.done[1]) return [['sht', 'Новенький? Садись, не съедим. Наверное.', 'sht=joy bat=norm'], ['bat', 'Клюшку держи крюком вниз. Остальному научим.', 'bat=smirk'], ['ded', 'Меньше разговоров. Через десять минут выход.', 'ded=stern::cross', 'hard']];
       if (last) L.push(win ? ['sht', 'Вот это мы вчера! Я, правда, опять в штангу. Но красиво.', 'sht=joy:laugh:sit+up bat=smirk'] : ['sht', 'Проиграли. Зато я нашёл, где у них в буфете пирожки.', 'sht=smirk bat=stern']);
-      if (nk !== 'Малой') L.push(['bat', 'Слышал, как тебя зовут трибуны? ' + nk + '. Здесь ты всё равно Малой.', 'bat=smirk sht=joy']);
+      if (nk !== 'Малой' && !(typeof pxNx === 'function' && pxNx() > 20)) L.push(['bat', 'Слышал, как тебя зовут трибуны? ' + nk + '. Здесь ты всё равно Малой.', 'bat=smirk sht=joy']);
       if ((S.trust || 0) >= 2) L.push(['ded', 'Концовку оставляю за тобой. Не заставь пожалеть.', 'ded=stern::cross', 'hard']); else if (!(S.trust || 0) && S.done[4]) L.push(['ded', 'Голову остуди. Потом поговорим про игровое время.', 'ded=stern::cross', 'hard']);
       if ((S.room || 0) >= 2) L.push(['sht', 'С тобой удобно играть. Ты там, куда я отдаю.', 'sht=joy']); else if (S.done[4]) L.push(['sht', 'Ты только не убегай вперёд. Я же пас отдаю, а не открытку шлю.', 'sht=smirk bat=joy:laugh']);
       if ((S.rep || 0) >= 2) L.push(['bat', 'Внизу пацаны автограф просили. Не у меня.', 'bat=smirk sht=wow']);
@@ -703,12 +703,13 @@
     if (view !== 'scene' || !document.getElementById('cine')) { view = 'scene'; SC.start = Date.now();
       screen(sc.title, '<div class="cine" id="cine"><div class="cinetop">' + sc.title + '</div><div class="cinepic"><canvas id="scn" width="640" height="960" data-act="scn" role="img"></canvas></div>' +
         '<div class="cinebot" data-act="scn"><b id="cinewho"></b><p class="cinetxt"><span id="cinea"></span><span id="cinez"></span></p>' +
-        scnTone() + '<div class="cinenav"><button class="cinebtn" type="button" data-act="scnback" id="scnback">◀</button><div class="cinedots" id="scndots"></div><button class="cinebtn" type="button" data-act="scnskip">ПРОПУСТИТЬ ▶▶</button></div></div></div>', ''); }
+        '<div class="scnhint" id="scnhint" style="position:static;margin:0 0 6px"></div>' + scnTone() + '<div class="cinenav"><button class="cinebtn" type="button" data-act="scnback" id="scnback">◀</button><div class="cinedots" id="scndots"></div><button class="cinebtn" type="button" data-act="scnskip">ПРОПУСТИТЬ ▶▶</button></div></div></div>', ''); }
     SC.still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); SC.t0 = Date.now(); SC.full = true; SC.shown = -1;
     document.getElementById('cinewho').textContent = SCENE.cast[who].name; document.getElementById('cinewho').className = 'cw-' + who;
     document.getElementById('scn').setAttribute('aria-label', SCENE.cast[who].name + ': ' + SCENE.text(SC.key, SC.i));
     var d = ''; for (var k = 0; k < n; k++) d += '<i' + (k === SC.i ? ' class="on"' : k < SC.i ? ' class="was"' : '') + '></i>'; document.getElementById('scndots').innerHTML = d;
     document.getElementById('scnback').style.visibility = SC.i === 0 ? 'hidden' : 'visible';
+    var ch5 = document.getElementById('scnhint'); if (ch5) ch5.textContent = SC.i === n - 1 ? 'НАЖМИ: ДАЛЬШЕ ▶▶' : 'НАЖМИ, ЧТОБЫ ЛИСТАТЬ ▶'; /* V152: в сценах во весь экран та же подсказка, что и в сценах в рамке */
     cineDraw(); if (!SC.still && !SC.loop) { SC.loop = true; requestAnimationFrame(cineLoop); }
   }
   // три цвета облачка объясняются один раз, в первой сцене, которую видит игрок

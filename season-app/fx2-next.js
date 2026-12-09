@@ -21,7 +21,7 @@
   }
   function fx2Result(g, r, m) {
     var h = '';
-    if (g.best) h += '<p class="line">Комментатор: «' + esc(crowdNick()) + '! ' + esc(g.best.label) + '! Запомните этот номер».</p><button class="opt" type="button" data-act="card"><b>КАРТОЧКА ГОЛА ▶</b></button><div id="cardbox"></div>';
+    if (g.best) h += '<p class="line">Комментатор: «' + esc(nickNow()) + '! ' + esc(g.best.label) + '! Запомните этот номер».</p><button class="opt" type="button" data-act="card"><b>КАРТОЧКА ГОЛА ▶</b></button><div id="cardbox"></div>';
     if (g.rw && r.you < r.riv && !m.once && !m.record && !m.series && !m.onlySO && !m.bench1 && SID(m.id) >= 5) { REW = { id: m.id, seg: g.rw.seg, t: g.rw.t, you: g.rw.you, riv: g.rw.riv, press: g.rw.press, len: g.rw.len, dy: g.rw.dy, dr: g.rw.dr, trk: g.rw.trk };
       h += '<section class="panel panel--hot"><h2 class="h2">ДЕД СТАВИТ ЗАПИСЬ НА ПАУЗУ</h2><p>«Вот тут ты закипел». ' + (REW.seg + 1) + ' период, счёт ' + REW.you + ':' + REW.riv + '. За следующие ' + Math.round(REW.len) + ' с: ты забил ' + REW.dy + ', они ' + REW.dr + '.</p><button class="btn" type="button" data-act="rew">А ЕСЛИ БЫ: ПЕРЕИГРАТЬ С ХОЛОДНОЙ ГОЛОВОЙ ▶</button></section>'; } else REW = null;
     return h;

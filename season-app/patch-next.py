@@ -483,7 +483,7 @@ rep("  function runMatch(id) {", """  /* ---------- правки экранов:
   // тренировка новых путей (флаг record): без табло соперника и давления
   function uiMatchDom() {
     if (SIM || !uiTrain()) return;
-    try { var b = app.querySelector('.board'); if (!b) return; b.classList.add('board--tr'); var s = b.querySelector('span'); if (s && s.firstChild && s.firstChild.nodeType === 3) s.firstChild.nodeValue = 'ГОЛЫ'; var em = b.querySelector('em'); if (em) em.textContent = 'ТРЕНИРОВКА'; } catch (e) {}
+    try { var b = app.querySelector('.board'); if (!b) return; b.classList.add('board--tr'); var s = b.querySelector('span'); if (s && s.firstChild && s.firstChild.nodeType === 3) s.firstChild.nodeValue = 'ИДЕАЛЬНЫХ'; var em = b.querySelector('em'); if (em) em.textContent = 'ЦЕЛЬ: ' + (M.topGoal || 5); } catch (e) {}
   }
   // третья звезда не повторяет первую
   function uiStar3() { var D = 'Остудил голову после каждой пропущенной'; MATCHES.forEach(function (m) { if (m && m.star3 === D) { m.star3 = 'Голова горела меньше десяти секунд'; m.s3 = function (r) { return r.hot < 10; }; } }); }
@@ -519,7 +519,7 @@ rep("  function runMatch(id) {", """  /* ---------- правки экранов:
   function runMatch(id) {""")
 # голоса скамейки
 rep("g.barkCd > 0 || g.so) return; g.bark = { who: who,", "g.barkCd > 0 || g.so) return; who = uiWho(who); if (!who) return; g.bark = { who: who,")
-rep("if (!SIM) { g.bark = { who: 'ДЕД', text: 'Молодчики, парни, проявили характер!!', t: 2.6 }; g.barkCd = 5.5; }", "if (!SIM && uiCoachName()) { g.bark = { who: uiCoachName(), text: 'Молодчики, парни, проявили характер!!', t: 2.6 }; g.barkCd = 5.5; }")
+rep("if (!SIM) { g.bark = { who: 'ДЕД', text: 'Молодчики, парни, проявили характер!!', t: 2.6 }; g.barkCd = 5.5; }", "if (!SIM && uiCoachName() && g.coreSaid !== g.seg && g.riv - g.you < 3) { g.coreSaid = g.seg; var cbL = ['Вот это характер!', 'Собрались. Играем дальше.', 'Голова на месте. Работаем.', 'Так держать, парни!', 'Вижу характер. Молодцы.']; g.coreSayN = ((g.coreSayN == null ? Math.floor(Math.random() * cbL.length) : g.coreSayN) + 1) % cbL.length; g.bark = { who: uiCoachName(), text: cbL[g.coreSayN], t: 2.6 }; g.barkCd = 5.5; }")
 rep("g.hotRun2 > 8 && SID(M.id) >= 2 && SID(M.id) <= 4 && g.hintSeg", "g.hotRun2 > 8 && SID(M.id) >= 2 && g.hintSeg")
 rep("dtx = tr('ДЕД') + ': «'", "dtx = tr(uiCoachName() || 'ТЫ') + ': «'")
 # один вид выхода из матча: экран «ПАУЗА»
@@ -706,7 +706,7 @@ fin("      default: x = r.e;", "      case 'glory': x = 'слава: ' + r.v + '
 assert s.count("<span class=\"tag\">ДЕД ПРЕДЛАГАЕТ</span>") == 2
 s = s.replace("<span class=\"tag\">ДЕД ПРЕДЛАГАЕТ</span>", "<span class=\"tag\">' + pxWho(of.id, 'ДЕД') + ' ПРЕДЛАГАЕТ</span>")
 fin("(serOpen ? '<button class=\"btn\" type=\"button\" data-act=\"go\"", "(serOpen && !mwF ? '<button class=\"btn\" type=\"button\" data-act=\"go\"")
-fin("<p class=\"note\">Уговор с Дедом:", "<p class=\"note\">Уговор с ' + ({ 'Дед': 'Дедом', 'Шеф': 'Шефом', 'Батя': 'Батей' })[pxWho(next() || 60, 'Дед')] + ':")
+fin("<p class=\"note\">Уговор с Дедом:", "<p class=\"note\">Уговор с ' + ({ 'Дед': 'Дедом', 'Шеф': 'Шефом', 'Батя': 'Батей' })[pxWho(typeof pxNx === 'function' ? pxNx() : next() || 60, 'Дед')] + ':")
 # доверие Малого (путь 3): голова партнёра на льду, плашка в решениях, подсказка перед матчем
 fin("if (M.mateHead) g.mheat = Math.min(1, g.mheat + 0.4);", "if (M.mateHead) g.mheat = Math.min(1, g.mheat + 0.4 * pxMateK());")
 fin("f: S.form == null ? 1 : S.form, h: G", "f: S.form == null ? 1 : S.form, ml: (S.p3 || {}).mal || 0, h: G")
@@ -728,11 +728,36 @@ fin("'<section class=\"panel panel--hot\"><h2 class=\"h2\">ЗВЁЗДЫ ДАЮТ
 # ===== круг 5 (eng5): правки по готовому тексту =====
 # T11: гол партнёра с паса героя в журнале не выдаётся за гол героя
 fin("      case 'goal': x = 'ГОЛ' + (", "      case 'goal': x = r.mate ? 'ГОЛ ПАРТНЁРА с твоего паса' : 'ГОЛ' + (")
+# V110: «соперник завёлся» читался как голы соперника
+fin("СОПЕРНИК ЗАВЁЛСЯ", "ТЕБЯ ВЗЯЛИ ПОД ОПЕКУ")
+fin("'ТРИ ГОЛА ПОДРЯД: ЛИЧНЫЙ ЗАЩИТНИК, ДАВЛЕНИЕ ВТРОЕ'", "'ТЫ ЗАБИЛ ТРИ ПОДРЯД: ЛИЧНЫЙ ЗАЩИТНИК, ДАВЛЕНИЕ ВТРОЕ'")
+# T12: экран-список после перерисовки не прыгает в начало (общая функция screen)
+fin("function screen(title, body, foot) { app.innerHTML = ", "var SCRK = '';\n  function screen(title, body, foot) { var scS = null, scY = 0, scK = title + '|' + view + '|' + String(body).slice(0, 40).replace(/[0-9]+/g, ''); try { scS = document.getElementById('stage'); scY = scS && scK === SCRK && !{ review: 1, film: 1, scene: 1, world: 1, decide: 1, decided: 1, result: 1, quit: 1 }[view] ? scS.scrollTop : 0; } catch (e) {} SCRK = scK; app.innerHTML = ")
+fin(" + hx(foot) + '</div>' : ''); uiAfterScreen(); }", " + hx(foot) + '</div>' : ''); uiAfterScreen(); if (scY > 0) try { scS = document.getElementById('stage'); if (scS) scS.scrollTop = scY; } catch (e) {} }")
+# T16: в паузе строки «Финт» и «Празднование» (функции pz* в engine-next.js), журнал
+fin("    if (a === 'quitno') { rebuildMatchDom(); return run(); }", "    if (a === 'quitno') { rebuildMatchDom(); return run(); }\n    if (a === 'pzlist') return pzList(el.getAttribute('data-k'));\n    if (a === 'pzback') { view = 'quit'; return quit(); }\n    if (a === 'pzset') { pzSet(el.getAttribute('data-k'), el.getAttribute('data-v')); rebuildMatchDom(); return run(); }")
+fin("      default: x = r.e;", "      case 'pause_set': x = 'в паузе сменил ' + (r.k === 'deke' ? 'финт' : 'празднование') + ': ' + r.v; break;\n      default: x = r.e;")
+# T17: вратарь у ближней штанги берёт всё, кроме дальнего угла; причина сейва написана
+fin("        if (p.dkS && !g.empty) saved = true;", "        if (p.dkS && !g.empty) saved = true; if (!SIM && g.wrapT > 0 && !g.empty && !g.so && !p.sure && !p.deke && !p.assist && inNet && (g.wrapS < 0 ? p.x < (NET_L + NET_R) / 2 : p.x > (NET_L + NET_R) / 2)) { saved = true; p.wrapS = 1; }")
+fin("else if (saved && inNet) miss('СЕЙВ', p.hotS ?", "else if (saved && inNet) miss('СЕЙВ', p.wrapS ? 'ВРАТАРЬ ДЕРЖАЛ БЛИЖНЮЮ ШТАНГУ: ОТКРЫТ БЫЛ ДАЛЬНИЙ УГОЛ' : p.hotS ?")
+# V71 и T8: карточка буллитов без предсказания, с правилом «только вперёд»
+fin("'Один бросок, одна попытка. Твой вратарь пропустит две из трёх: тебе нужны все три или серия пойдёт дальше.'", "'Три попытки у тебя, три у соперника, бросаете по очереди. У кого голов больше, тот и взял матч. Едешь только вперёд и в стороны. Встанешь надолго: попытка сгорит.'")
+fin("'По три попытки. Твой вратарь пропустит первую и возьмёт две следующие. Забей больше одной.'", "'По три попытки, бросаете по очереди. У кого голов больше, тот и победил. Едешь только вперёд и в стороны. Встанешь надолго: попытка сгорит.'")
+# V40 (просьба story5): вратарь «Зеркало» теперь «Двойник»; «зеркало» остаётся словом про черты героя.
+# Замены мягкие (без assert): часть строк живёт в чужих модулях и может поменяться
+for _a, _b in [("rival: 'Зеркало'", "rival: 'Двойник'"), ("name: 'Зеркало'", "name: 'Двойник'"), ("'Утёс', 'Зеркало',", "'Утёс', 'Двойник',"), ("m11.rival = 'Зеркало'", "m11.rival = 'Двойник'"),
+               ("Вратарь «Зеркало»", "Вратарь «Двойник»"), ("ВРАТАРЬ-ЗЕРКАЛО", "ВРАТАРЬ-ДВОЙНИК"), ("ЗЕРКАЛО ЧИТАЕТ ЩЕЛЧОК", "ДВОЙНИК ЧИТАЕТ ЩЕЛЧОК"), ("'«Зеркало» медленнее", "'«Двойник» медленнее"),
+               ("['Зеркало', 'The Mirror']", "['Зеркало', 'The Mirror'], ['Двойник', 'The Double']"), ("['ЗЕРКАЛО', 'THE MIRROR']", "['ЗЕРКАЛО', 'THE MIRROR'], ['ДВОЙНИК', 'THE DOUBLE']")]:
+    s = s.replace(_a, _b)
+# T11/T17: журнал: «попросил шайбу обратно» (раньше читалось как пас героя партнёру)
+fin("': вернул пас партнёру'", "': попросил шайбу обратно' + (r.rim ? ', пас вдоль борта за ворота' : '')")
 # ONLY_P2=1: сборка для тестеров с путём 2, без пути 3 и пути Деда
 if _os.environ.get('ONLY_P2'):
     fin("var LIMIT = S.allm ? 99 : 60;", "var LIMIT = S.allm ? 99 : 40;")
     fin("function dedOpen() { return MATCHES.length > 40 && !!(S.path3 || S.allm); }", "function dedOpen() { return false; }")
     fin("['fin', 'ФИНАЛ: МАТЧИ 19–20', 'Два последних матча пути и конец истории.', 19, 20]];", "['fin', 'ФИНАЛ: МАТЧИ 19–20', 'Два последних матча пути и конец истории.', 19, 20], ['p2', 'ПУТЬ 2: МАТЧИ 21–40', 'Длинный набор, около часа: новая команда, новый тренер, слава и её цена. Матчи 1–20 считаются пройденными.', 21, 40]];")
     fin("fin: [['deke', 'Коронный финт на льду'],", "p2: [['play', 'Гол в выходе 2 в 1 или 2 в 0'], ['deke', 'Коронный финт на льду'], ['one', 'Бросок в касание'], ['word', 'Своё слово, когда трибуны гудят'], ['lab', 'Планшет: посмотреть финты, нарисовать комбинацию']],\n    fin: [['deke', 'Коронный финт на льду'],")
+    # V12: после матча 40 раздевалка остаётся раздевалкой пути 2 (клуб и звание держит pxEndN в paths-next.js), строка честная
+    fin("Все готовые матчи пройдены. Продолжение в работе.", "Путь 2 пройден. Продолжение в работе.")
     fin("var TNOTE = { mid:", "var TNOTE = { p2: 'В этом наборе открыто всё из первого пути. В матчах есть решения: читай плашки под вариантами.', mid:")
 open(p,'w',encoding='utf-8').write(s)

@@ -31,7 +31,7 @@
     if (ex && !g.inner && !g.dedSc && g.pause <= 0 && !g.fight) { g.heat = Math.max(0, g.heat - 0.2 * dt); g.exhS = (g.exhS || 0) + dt; }
     if (g.night && !g.done && g.seg >= 2 && g.t >= g.segLen - 0.1 && g.puck.s !== 'fly' && g.pause <= 0) { g.done = true; g.pause = 1.6; g.pauseHold = false; g.pauseText = ['ФОНАРЬ МИГНУЛ', 'Пора домой.']; PL = PR = null; breathSound(false); }
     if (g.night && g.night.solo && g.mate) { g.mate.x = g.mate.x < 160 ? -EX - 70 : W + EX + 70; g.playNext = null; g.zoneNext = false; g.ch = null; if (g.defs.length) g.defs = []; } /* O4: один во дворе: ни партнёра, ни вбрасывания с ним, ни соперника */
-    if (g.night) g.shadow = false;
+    if (g.night) { g.shadow = false; g.zoneNext = false; g.bark = null; g.barkCd = 9; var ycap = g.night.rec ? 'ДВОР · НА РЕКОРД' : 'ДВОР · БЕЗ СЧЁТА'; if (typeof els !== 'undefined' && els && els.cap && els.cap.textContent !== ycap) els.cap.textContent = ycap; } /* T6, V150: во дворе нет реплик, вбрасываний в зоне и подписи «ПЕРИОД» */
     if (g.night) g.night.sn.forEach(function (f) { f[1] += f[2] * dt; f[0] += Math.sin(f[1] / 20 + f[3]) * 8 * dt; if (f[1] > H) { f[1] = -4; f[0] = -EX + Math.random() * (W + 2 * EX); } });
   }
   // --- «Стоп, дышим»: Дед останавливает матч и дышит вместе с игроком (решения владельца 7 декабря)
@@ -58,7 +58,7 @@
       if (AWAY) { T('ПАУЗА', 190, '#fee761', true); T('МАТЧ СТОИТ. КОСНИСЬ ЭКРАНА', 216, '#c0cbdc'); }
       else { T('МАТЧ СТОЯЛ, ПОКА ТЕБЯ НЕ БЫЛО', 170, '#c0cbdc'); cx.font = '40px "Press Start 2P", monospace'; cx.fillStyle = '#fee761'; cx.fillText(String(Math.max(1, Math.ceil(C.cd))), W / 2, 204); T('ПРОДОЛЖАЕМ', 268, '#ffffff'); }
       cx.restore(); return; }
-    T('ДЕД: СТОП', 96, '#fee761', true);
+    T(coachNm().toUpperCase() + ': СТОП', 96, '#fee761', true); /* V144: останавливает нынешний тренер */
     if (C.mode === 'red') { T('ГОЛОВА КРАСНАЯ.', 124, '#e43b44'); T('С ТАКОЙ ГОЛОВОЙ ПРИЦЕЛ ГУЛЯЕТ.', 140, '#c0cbdc'); }
     else { T('ДВА ПОРАЖЕНИЯ ПОДРЯД,', 124, '#c0cbdc'); T('И ОБА С ГОРЯЧЕЙ ГОЛОВОЙ.', 140, '#e43b44'); T('СНАЧАЛА ДЫШИМ, ПОТОМ ИГРАЕМ.', 156, '#c0cbdc'); }
     var px = W / 2, py = 268, done = C.out > 0, k = done ? 1 : C.hold;
@@ -214,13 +214,14 @@
   // двор идёт на площадке рекордного матча, но в журнале это не матч: события двора пишутся как «двор»
   var logYard0 = log; log = function (m, e, d) { if (G && G.night && m && !SIM) { var q = { yard: 1 }; if (d) for (var k in d) q[k] = d[k]; return logYard0(0, e, q); } logYard0(m, e, d); };
   function nightGo(solo) { var id = 0; MATCHES.forEach(function (m) { if (m.record && !id) id = m.id; }); if (!id) return; startMatch(id); if (!G) return; for (var li = LOG.length - 1; li >= 0 && li > LOG.length - 6; li--) if (LOG[li].m === id && (LOG[li].e === 'start' || LOG[li].e === 'open')) { LOG[li].m = 0; LOG[li].yard = 1; } var sn = []; for (var i = 0; i < 46; i++) sn.push([-EX + Math.random() * (W + 2 * EX), Math.random() * H, 14 + Math.random() * 22, Math.random() * 6]);
-    G.night = { sn: sn, solo: !!solo }; S.nightSolo = solo ? 1 : 0; save(); G.tipQ = []; G.tip = null; G.pause = 2.6; G.pauseHold = false; G.pauseText = ['ДВОР ЗА ГАРАЖАМИ', solo ? 'Фонарь, снег, старые ворота. Ты один. Бросай сколько хочешь.' : 'Фонарь, снег, старые ворота. Счёта нет. Бросай сколько хочешь.']; log(id, 'night', { solo: solo ? 1 : 0 });
+    G.night = { sn: sn, solo: !!solo }; S.nightSolo = solo ? 1 : 0; save(); G.tipQ = []; G.tip = null; G.pause = 2.6; G.pauseHold = false; G.pauseText = ['ДВОР ЗА ГАРАЖАМИ', solo ? 'Фонарь, снег, старые ворота. Ты один. Счёта нет. Бросай, пока не мигнёт фонарь.' : 'Фонарь, снег, старые ворота. Счёта нет. Бросай, пока не мигнёт фонарь.']; log(id, 'night', { solo: solo ? 1 : 0 });
+    G.seg = 2; G.segLen = Math.round(G.segLen * 3); /* V150: двор это один длинный отрезок без периодов и перерывов. Время то же, что раньше шло на три периода; фонарь мигает в конце */
     var hl = document.querySelectorAll('.hud *'); for (var j = 0; j < hl.length; j++) if (!hl[j].children.length && /ТРЕНИРОВКА/.test(hl[j].textContent)) hl[j].textContent = 'ДВОР ЗА ГАРАЖАМИ';
-    var hq = document.querySelectorAll('.board > span:not(.t), .pacecap > span:last-child, .pace--riv'); for (j = 0; j < hq.length; j++) hq[j].style.visibility = 'hidden'; }
+    var hq = document.querySelectorAll('.board > span:not(.t), .board .t, .pacecap > span:last-child, .pace--riv'); /* V150: во дворе нет ни счёта, ни таймера: конец виден по фонарю */ for (j = 0; j < hq.length; j++) hq[j].style.visibility = 'hidden'; }
   function nightEnd(g) {
     if (g.night && g.night.rec) return yardEnd(g);
     var n = S.nightN || 0, sh = g.shots; cancelAnimationFrame(raf); G = null; PL = PR = null; micClose(); S.nightN = n + 1; save(); view = 'night';
-    screen('ДВОР', '<span class="tag">ДВОР ЗА ГАРАЖАМИ</span><h1 class="h1">ТИХО</h1><p class="lead">Ты бросил ' + sh + ' ' + (sh % 10 === 1 && sh % 100 !== 11 ? 'раз' : sh % 10 >= 2 && sh % 10 <= 4 && (sh % 100 < 10 || sh % 100 > 20) ? 'раза' : 'раз') + '. Никто не считал, сколько зашло.</p><p class="line">' + NIGHTS[n % NIGHTS.length] + '</p><p class="note">Штанга: «Сюда приходят не за счётом. Сюда приходят, когда голова холодная. Или чтобы она такой стала».</p>',
+    screen('ДВОР', '<span class="tag">ДВОР ЗА ГАРАЖАМИ</span><h1 class="h1">ТИХО</h1><p class="lead">Ты бросил ' + sh + ' ' + (sh % 10 === 1 && sh % 100 !== 11 ? 'раз' : sh % 10 >= 2 && sh % 10 <= 4 && (sh % 100 < 10 || sh % 100 > 20) ? 'раза' : 'раз') + '. Никто не считал, сколько зашло.</p><p class="line">' + NIGHTS[n % NIGHTS.length] + '</p><p class="note">' + (g.night && g.night.solo ? 'Сюда приходят не за счётом. Сюда приходят, когда голова холодная. Или чтобы она такой стала.' : 'Штанга: «Сюда приходят не за счётом. Сюда приходят, когда голова холодная. Или чтобы она такой стала».') + '</p>',
       '<button class="btn" type="button" data-act="home">В РАЗДЕВАЛКУ</button>');
   }
   var NLC = null;
@@ -243,8 +244,8 @@
     var cxx = -EX + 98 + 7 + 3 * 12, cyy = by - 70 + 6 + 2 * 11, look = Math.floor(T / 2.5) % 3 === 0 ? 1 : 0; R('#fee761', cxx, cyy, 6, 6); R('#181425', cxx + 1 + look, cyy + 2, 4, 4); R('#181425', cxx + 1 + look, cyy + 1, 1, 1); R('#181425', cxx + 4 + look, cyy + 1, 1, 1); R('#63c74d', cxx + 2 + look, cyy + 3, 1, 1);
     // гирлянда на балконе третьего дома
     var gx0 = -EX + 210 + 6, gy0 = by - 52 + 6 + 2 * 11 + 8, ph = Math.floor(T * 3); R('#0c0e1e', gx0, gy0 - 1, 40, 1); for (i = 0; i < 8; i++) R(['#e43b44', '#63c74d', '#fee761', '#2ce8f5'][(i + ph) % 4], gx0 + 1 + i * 5, gy0 + (i % 2), 2, 2);
-    // под конец из окна зовут домой
-    if (g.seg >= 2 && g.segLen - g.t < 8 && !g.done) { var hx = -EX + 7 + 3 * 12, hy = by - 58 + 6 + 2 * 11; R('#ffffff', hx, hy, 6, 6); R('#181425', hx + 2, hy + 2, 3, 4); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; var ht = tr('МАЛОЙ, ДОМОЙ!'), hw = cx.measureText(ht).width + 10, hcx = Math.max(-EX + hw / 2 + 6, hx + 3); R('#181425', hcx - hw / 2 - 1, hy - 19, hw + 2, 15); R('#ffffff', hcx - hw / 2, hy - 18, hw, 13); R('#ffffff', hx + 1, hy - 5, 3, 3); cx.fillStyle = '#181425'; cx.fillText(ht, hcx, hy - 15); cx.textAlign = 'left'; }
+    // под конец в окне первого дома загорается свет: пора домой
+    if (g.seg >= 2 && g.segLen - g.t < 8 && !g.done) { var hx = -EX + 7 + 3 * 12, hy = by - 58 + 6 + 2 * 11; R('#ffffff', hx, hy, 6, 6); R('#181425', hx + 2, hy + 2, 3, 4); } /* T6: в окне загорается свет и видна фигура, слов нет */
   }
   function nightDraw(g) {
     var c = g.cam || 0, i, yd = img('yard.png'); cx.save(); cx.globalAlpha = 1;
@@ -265,6 +266,7 @@
     cx.drawImage(NLC, -EX, 0);
     R('#181425', lx, 0, 5, ly + 2); R('#3a4466', lx + 1, 0, 2, ly); R('#181425', lx - 16, ly - 2, 20, 4); R('#3a4466', lx - 15, ly - 1, 18, 2); R('#181425', lx - 20, ly + 1, 12, 7); R('#fee761', lx - 19, ly + 3, 10, 4); R('#ffffff', lx - 17, ly + 4, 6, 2);
     cx.fillStyle = 'rgba(255,255,255,.85)'; g.night.sn.forEach(function (f, k) { cx.fillRect(Math.round(f[0]), Math.round(f[1]), k % 3 ? 2 : 3, k % 3 ? 2 : 3); });
+    R('#51576e', -EX, g.strip ? 366 : 441, W + 2 * EX, 29); /* V150: во дворе нет строки «задание для характера»: место под кнопками закрыто цветом ночного льда */
     cx.restore(); if (g.night.rec) yardHud(g);
   }
   function fx3Draw(g) {
@@ -296,7 +298,7 @@
     if (g.exhS >= 1) h += '<p class="line">Настоящий выдох: ' + Math.round(g.exhS) + ' с. Голова остывала от твоего дыхания.</p>';
     if (g.nightNew) h += '<section class="panel"><p class="lead">Штанга, шёпотом: «Три матча с холодной головой. Приходи вечером за гаражи. Только никому».</p><p class="note">В раздевалке появилась кнопка «Двор за гаражами».</p></section>';
     if (fearGet() == null && sid < 20) h += fearPanel();
-    if (g.hotSeen && S.mic == null && sid >= 2) h += '<section class="panel" id="micbox"><p class="lead">Дед: «Голова сегодня горела. Попробуй остудить её по-настоящему: поднеси телефон и медленно выдохни».</p><p class="note">Нужен микрофон. Сначала спроси разрешения у родителя. Звук не записывается и не уходит с телефона. Кнопка фокуса работает как раньше.</p><button class="opt" type="button" data-act="micon"><b>ВКЛЮЧИТЬ ВЫДОХ</b></button><button class="opt" type="button" data-act="micno"><b>НЕ НАДО</b></button></section>';
+    if (g.hotSeen && S.mic == null && sid >= 2) h += '<section class="panel" id="micbox"><p class="lead">' + coachNm(m.id) + ': «Голова сегодня горела. Попробуй остудить её по-настоящему: поднеси телефон и медленно выдохни».</p><p class="note">Нужен микрофон. Сначала спроси разрешения у родителя. Звук не записывается и не уходит с телефона. Кнопка фокуса работает как раньше.</p><button class="opt" type="button" data-act="micon"><b>ВКЛЮЧИТЬ ВЫДОХ</b></button><button class="opt" type="button" data-act="micno"><b>НЕ НАДО</b></button></section>';
     return h;
   }
   function micAsk(box) {
@@ -304,7 +306,7 @@
       if (box) box.innerHTML = hx('<p class="lead">' + (ok ? 'Выдох включён. Когда голова горит, медленно выдохни в телефон. Короткий резкий выдох не считается.' : 'Микрофон здесь недоступен. Кнопка фокуса работает как раньше. Включить выдох можно в настройках.') + '</p>'); });
   }
   function fx3Act(a, el) {
-    if (a === 'fear') { fearSet(+el.getAttribute('data-i')); var fb = document.getElementById('fearbox'); if (fb) fb.innerHTML = hx('<p class="lead">Дед: «Запомнил. Никому не скажу. Этот голос ещё придёт. Будем готовы».</p>'); return true; }
+    if (a === 'fear') { fearSet(+el.getAttribute('data-i')); var fb = document.getElementById('fearbox'); if (fb) fb.innerHTML = hx('<p class="lead">' + coachNm() + ': «Запомнил. Никому не скажу. Этот голос ещё придёт. Будем готовы».</p>'); return true; }
     if (a === 'micon') { micAsk(document.getElementById('micbox')); return true; }
     if (a === 'micno') { S.mic = false; save(); var mb = document.getElementById('micbox'); if (mb) mb.innerHTML = hx('<p class="note">Хорошо. Включить выдох можно в настройках.</p>'); return true; }
     if (a === 'mictgl') { if (S.mic === true) { S.mic = false; micClose(); save(); settings(); } else micOpen(function (ok) { S.mic = !!ok; MICNO = !ok; save(); micClose(); settings(); if (!ok) { var n = document.createElement('p'); n.className = 'note'; n.textContent = 'Микрофон здесь недоступен.'; var st = document.getElementById('stage'); if (st) st.appendChild(n); } }); return true; }
