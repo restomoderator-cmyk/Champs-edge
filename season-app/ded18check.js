@@ -13,7 +13,7 @@ const { chromium } = require('playwright'); const D = process.argv[2] || __dirna
       if (opt) { await opt.click(); picks++; await p.waitForTimeout(250); const s2 = await p.evaluate(() => { const g = window.__mvp.g(); return g && g.dedSc ? g.dedSc.r : -9; }); if (s2 !== picks) { console.log('FAIL слово со скамейки не дошло: после нажатия ' + picks + ' счётчик ' + s2 + ', экран: ' + (await p.innerText('body')).slice(0, 80).replace(/\n+/g, ' | ')); await b.close(); process.exit(1); } continue; }
       if (end) { await end.click(); ended = true; await p.waitForTimeout(300); continue; }
     } else if (st.g && st.done) { back = !!(await p.$('#rink')); break; }
-    else if (!st.g || !(await p.$('#rink'))) { const hd = await p.$('.hdoor'); if (hd) await hd.click().catch(() => {}); else { let bs = await p.$$('button.btn'); if (!bs.length) bs = await p.$$('button.opt'); if (bs.length) await bs[0].click().catch(() => {}); } }
+    else if (!st.g || !(await p.$('#rink'))) { const hd = await p.$('.hdoor'); if (hd) await hd.click().catch(() => {}); else { let bs = await p.$$('button[data-act="match"]'); if (!bs.length) bs = await p.$$('button.btn'); if (!bs.length) bs = await p.$$('button.opt'); if (bs.length) await bs[0].click().catch(() => {}); } }
     await p.waitForTimeout(150);
   }
   if (process.env.DBG) console.log(JSON.stringify(await p.evaluate(() => { const g = window.__mvp.g(); return g ? { seg: g.seg, t: g.t, ps: g.puck && g.puck.s, les: g.lesson, pause: g.pause, dd: g.dedDone, id: (window.__mvp.s().done||{})[18] } : null; })), (await p.innerText('body')).slice(0, 300).replace(/\n+/g, ' | '));
