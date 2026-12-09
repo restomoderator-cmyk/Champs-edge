@@ -72,7 +72,7 @@ rep("screen('СЕЗОН', h, '<button class=\"btn btn--ghost\" type=\"button\" d
 rep("  function runMatch(id) {", open(_os.path.dirname(_os.path.abspath(__file__)) + '/extras-next.js', encoding='utf-8').read() + "  function runMatch(id) {")
 rep("    if (a === 'scn') return scnNext();", "    if (a === 'table') return leagueTable();\n    if (a === 'home') return home();\n    if (a === 'scn') return scnNext();")
 rep("'<button class=\"btn btn--ghost\" type=\"button\" data-act=\"stars\">МОИ ЗВЁЗДЫ И РЕШЕНИЯ</button>", "'<button class=\"btn btn--ghost\" type=\"button\" data-act=\"table\">ТАБЛИЦА ЛИГИ</button><button class=\"btn btn--ghost\" type=\"button\" data-act=\"stars\">МОИ ЗВЁЗДЫ И РЕШЕНИЯ</button>")
-rep("'<span>РАЗДЕВАЛКА</span>' + pips(S.room) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) +", "'<span>РАЗДЕВАЛКА</span>' + pips(S.room) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) + '<span>ПРОЗВИЩЕ</span><span style=\"color:#fee761\">' + crowdNick().toUpperCase() + '</span>' +")
+rep("'<span>РАЗДЕВАЛКА</span>' + pips(S.room) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) +", "'<span>РАЗДЕВАЛКА</span>' + pips(S.room) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) + '<span>ПРОЗВИЩЕ</span><span style=\"color:#fee761\">' + nickNow().toUpperCase() + '</span>' +")
 # Вторая пачка фишек: живая раздевалка на главном экране, празднование, матч «один шанс»
 rep("h = '<span class=\"tag\">ПУТЬ 1 · ТАЛАНТ</span><h1 class=\"h1\">СЕЗОН</h1>';", "h = '<span class=\"tag\">ПУТЬ 1 · ТАЛАНТ</span><h1 class=\"h1\">СЕЗОН</h1><canvas id=\"homeroom\" width=\"640\" height=\"440\" data-act=\"roomtap\" style=\"width:100%;height:auto;border:4px solid var(--slate);cursor:pointer\" role=\"img\" aria-label=\"Раздевалка\"></canvas><p class=\"note\">Нажми на раздевалку: послушай, о чём говорят.</p>';")
 rep("    if (a === 'table') return leagueTable();", "    if (a === 'table') return leagueTable();\n    if (a === 'roomtap') { HOMEQ++; return homeRoom(); }\n    if (a === 'celenext') { var ci = 0; CELE.forEach(function (q, i) { if (q[0] === celeKind()) ci = i; }); S.cele = CELE[(ci + 1) % CELE.length][0]; save(); return settings(); }")
@@ -519,7 +519,7 @@ rep("  function runMatch(id) {", """  /* ---------- правки экранов:
   function runMatch(id) {""")
 # голоса скамейки
 rep("g.barkCd > 0 || g.so) return; g.bark = { who: who,", "g.barkCd > 0 || g.so) return; who = uiWho(who); if (!who) return; g.bark = { who: who,")
-rep("if (!SIM) { g.bark = { who: 'ДЕД', text: 'Молодчики, парни, проявили характер!!', t: 2.6 }; g.barkCd = 5.5; }", "if (!SIM && uiCoachName() && g.coreSaid !== g.seg && g.riv - g.you < 3) { g.coreSaid = g.seg; var cbL = ['Вот это характер!', 'Собрались. Играем дальше.', 'Голова на месте. Работаем.', 'Так держать, парни!', 'Вижу характер. Молодцы.']; g.coreSayN = ((g.coreSayN == null ? Math.floor(Math.random() * cbL.length) : g.coreSayN) + 1) % cbL.length; g.bark = { who: uiCoachName(), text: cbL[g.coreSayN], t: 2.6 }; g.barkCd = 5.5; }")
+rep("if (!SIM) { g.bark = { who: 'ДЕД', text: 'Молодчики, парни, проявили характер!!', t: 2.6 }; g.barkCd = 5.5; }", "if (!SIM && uiCoachName() && g.coreSaid !== g.seg && g.you >= g.riv) { g.coreSaid = g.seg; var cbL = ['Вот это характер!', 'Собрались. Играем дальше.', 'Голова на месте. Работаем.', 'Так держать, парни!', 'Вижу характер. Молодцы.']; g.coreSayN = ((g.coreSayN == null ? Math.floor(Math.random() * cbL.length) : g.coreSayN) + 1) % cbL.length; g.bark = { who: uiCoachName(), text: cbL[g.coreSayN], t: 2.6 }; g.barkCd = 5.5; }")
 rep("g.hotRun2 > 8 && SID(M.id) >= 2 && SID(M.id) <= 4 && g.hintSeg", "g.hotRun2 > 8 && SID(M.id) >= 2 && g.hintSeg")
 rep("dtx = tr('ДЕД') + ': «'", "dtx = tr(uiCoachName() || 'ТЫ') + ': «'")
 # один вид выхода из матча: экран «ПАУЗА»
@@ -528,7 +528,7 @@ rep("var qn = performance.now(); if (!(G.quitT && qn - G.quitT < 2500)) { G.quit
 rep("<span><b id=\"sRiv\">0</b>' + M.team.toUpperCase() + '</span></div>'", "<span><b id=\"sRiv\">0</b><em>' + M.team.toUpperCase() + '</em></span></div>'")
 rep("fit(); bind(); if (G) marks();", "uiMatchDom(); fit(); bind(); if (G) marks();")
 rep("'ПЕРИОД ' + (g.seg + 1) + ' / 3'", "(uiTrain() ? 'ПОДХОД ' : 'ПЕРИОД ') + (g.seg + 1) + ' / 3'")
-rep("nextPuck(T.goalT); if (WH() > H && !g.so && g.seg !== 3 && g.lesson >= 9 && SY() > 600) {", "nextPuck(T.goalT); if (WH() > H && !g.so && g.seg !== 3 && g.lesson >= 9 && SY() > 600 && !uiTrain()) {")
+rep("nextPuck(T.goalT); if (WH() > H && !g.so && g.seg !== 3 && g.lesson >= 9 && SY() > 600) {", "nextPuck(T.goalT); if (WH() > H && !g.so && g.seg !== 3 && g.lesson >= 9 && SY() > 600 && !uiTrain() && !alone()) {")
 rep("if (first && SID(m.id) >= 4) worldAfter(m, r, n, g);", "if (first && SID(m.id) >= 4 && !uiTrain(m)) worldAfter(m, r, n, g);")
 rep("      resMore(fxResult(g, r, m) + ", "      resMore(uiPlanQuiet(g, r, m) + fxResult(g, r, m) + ")
 # переигровка: решение на льду не меняет сохранённые значения (находка 56)
@@ -616,6 +616,11 @@ button.opt[data-act="choose"]:not(:has(.dch)) { min-height: 52px; justify-conten
 .app:has(.resmark) .foot .btn--ghost { flex: 1 1 0; }
 .app:has(.resmark) .foot .note { flex: 1 1 100%; font-size: 19px; }
 .foot { padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+.foot { flex: none; }
+.app { max-height: 100dvh; }
+.app:has(.resmark) .foot { gap: 6px; padding-top: 6px; }
+.app:has(.resmark) .foot .btn { min-height: 46px; padding-block: 8px; }
+.app:has(.resmark) .foot .note { font-size: 17px; line-height: 1.05; }
 .stage--scroll::after { content: '▼ ЛИСТАЙ'; position: sticky; bottom: -16px; align-self: stretch; flex: none; height: 26px; margin-bottom: -16px; box-sizing: border-box; font-family: var(--head); font-size: 11px; line-height: 24px; text-align: center; color: var(--yellow); background: var(--ink); border-top: 2px solid var(--slate); z-index: 4; pointer-events: none; visibility: hidden; }
 .stage--more::after { visibility: visible; }
 .stage--scroll::after { content: none; display: none; }
@@ -751,6 +756,12 @@ for _a, _b in [("rival: 'Зеркало'", "rival: 'Двойник'"), ("name: '
     s = s.replace(_a, _b)
 # T11/T17: журнал: «попросил шайбу обратно» (раньше читалось как пас героя партнёру)
 fin("': вернул пас партнёру'", "': попросил шайбу обратно' + (r.rim ? ', пас вдоль борта за ворота' : '')")
+# O2: подписи зон (вратарь, «ТЫ», «ГОЛОВА ГРЕЕТСЯ») последним проходом кадра
+fin("    u3So(g); uiDrawEnd(g);", "    u3Flush(g); u3So(g); uiDrawEnd(g);")
+# подпись причины под заголовком события: не мельче 10 px, до трёх строк
+fin("if (ls.length > 2) { cx.font = '8px \"Press Start 2P\", monospace'; lh = 12; ls = uiLines(t, W - 28 + 2 * EX); } if (ls.length > 2) ls = [ls[0], ls.slice(1).join(' ')];", "if (ls.length > 3) ls = [ls[0], ls[1], ls.slice(2).join(' ')];")
+# O4: один во дворе или на тренировке: скамейка молчит
+fin("who = uiWho(who); if (!who) return; g.bark = { who: who,", "who = uiWho(who); if (!who || alone()) return; g.bark = { who: who,")
 # ONLY_P2=1: сборка для тестеров с путём 2, без пути 3 и пути Деда
 if _os.environ.get('ONLY_P2'):
     fin("var LIMIT = S.allm ? 99 : 60;", "var LIMIT = S.allm ? 99 : 40;")

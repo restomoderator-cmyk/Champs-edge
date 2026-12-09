@@ -42,15 +42,23 @@
     R('#e43b44', NET_L - 4, y - 2, 4, 38); R('#e43b44', NET_R, y - 2, 4, 38); R('#e43b44', NET_L - 4, y + 32, NET_R - NET_L + 8, 4);
     R(OUT, gx - 1, gy - 1, GW + 2, 32); R('#e43b44', gx, gy, GW, 14); R('#ffffff', gx, gy + 14, GW, 16); R(OUT, gx + 21, gy + 14, 2, 16); R(OUT, gx + 13, gy - 14, 18, 15); R('#f4f4f4', gx + 14, gy - 13, 16, 13); R('#e43b44', gx + 14, gy - 13, 16, 3); R(OUT, gx - 8, gy + 3, 10, 14); R('#feae34', gx - 7, gy + 4, 8, 12); R(OUT, gx + GW - 2, gy + 2, 11, 12); R('#c0cbdc', gx + GW - 1, gy + 3, 9, 10);
   }
+  // O2: подписи зон рисуются последним проходом кадра (поверх игроков и затемнений), место под них занимается сразу
+  var U3Q = [];
+  function u3Later(fn) { if (SIM) return; U3Q.push([cx.getTransform ? cx.getTransform() : null, fn]); }
+  function u3Flush(g) { var q = U3Q; U3Q = []; if (SIM || !g || g.pause > 0 || g.fight || g.cn || g.dk) return; for (var i = 0; i < q.length; i++) { cx.save(); if (q[i][0]) cx.setTransform(q[i][0]); cx.globalAlpha = 1; cx.textBaseline = 'top'; q[i][1](); cx.restore(); } cx.textAlign = 'left'; }
+  // подпись не ложится на других игроков: прямоугольник в координатах катка
+  function u3OnMan(g, x, y, w, h) { function hit(bx, by) { return x < bx + 50 && x + w > bx && y < by + 52 && y + h > by; } var i, d = g.defs || []; for (i = 0; i < d.length; i++) if (hit(d[i].x, d[i].y - 12)) return true; if (g.ch && hit(g.ch.x - 25, g.ch.y - 27)) return true;
+    return !!(g.mate && !g.so && !(g.night && g.night.solo) && !(typeof soloOn === 'function' && soloOn()) && hit(g.mate.x - 25, g.mate.y - 27)); }
   function u3Begin(g) {
-    U3S = []; U3Z.top = ''; U3Z.hint = ''; U3Z.ov = true; U3HY = 110; if (SIM || !g || !M) return;
+    U3Q = []; U3S = []; U3Z.top = ''; U3Z.hint = ''; U3Z.ov = true; U3HY = 110; if (SIM || !g || !M) return;
     var now = performance.now(), d = Math.max(0, Math.min(0.1, (now - (g.u3n || now)) / 1000)); g.u3n = now;
     if (!(g.pause > 0) && !g.fight && !g.cn && !g.dk && !g.so) { if (g.shadow && !g.u3sh) { g.u3sh = 1; if (g.u3shSeg !== g.seg) { g.u3shSeg = g.seg; g.u3shT = 6; } } else if (!g.shadow) { g.u3sh = 0; g.u3shT = 0; } if (g.u3shT > 0) g.u3shT -= d; if (g.gkHitT > 0) g.gkHitT -= d; if (g.u3gkT > 0) g.u3gkT -= d; if (g.u3seg !== g.seg) { g.u3gkT = g.u3seg == null ? 7 : 4; g.u3you = g.u3seg == null ? 4.5 : 2.5; g.u3seg = g.seg; g.u4role = u4IsD() && !g.night && !(g.daily && g.daily.ded) ? 4 : 0; } if (g.u3you > 0) g.u3you -= d; if (g.u4role > 0) g.u4role -= d; }
     if (g.pause > 0) { if (g.wipe > 0 && g.pauseText) g.wipe = 0; return; } // карточка открылась в момент смены кадра: белая заливка не прячет каток под ней
     U3DY = 0; u3Dom(els.coach); if (U3S.length && U3S[0][3] > 142 && U3S[0][1] < 200) { U3DY = Math.round(U3S[0][3] - 142); if (U3DY > 70) U3DY = U3S[0][1] - 72 > 4 ? Math.round(U3S[0][1] - 72 - 146) : 70; } /* большая карточка с картинкой: заголовок встаёт над ней */ if (g.strip) u3Put(8, 406, W - 16, 30); /* жёлтая подсказка дошла до заголовка события: заголовок встаёт под неё */
+    if (WH() > H && !g.so) { var gb3 = 114 - u3Cam(g); if (146 + U3DY < gb3 + 4 && 146 + U3DY + 24 > 40 - u3Cam(g)) U3DY = gb3 + 4 - 146; } /* O2: ворота на экране под заголовком события: заголовок встаёт под ворота */
     u3Zones(g); if (U3S.length && U3S[0][1] < U3HY + 22 && U3S[0][3] > U3HY) U3HY = Math.round(U3S[0][3]) + 4; /* жёлтая подсказка обучения заняла строку подсказки: строка встаёт сразу под неё */
     if (U3Z.hint && U3HY + 24 > 146 + U3DY) { if (U3HY > 176) U3Z.hint = ''; else U3DY = U3HY + 24 - 146; }
-    if (g.msgT > 0 && !g.dk && !g.cn) u3Put(-EX, 146 + U3DY, W + 2 * EX, g.sub ? (g.subK ? 86 : 64) : 20);
+    if (g.msgT > 0 && !g.dk && !g.cn) u3Put(-EX, 146 + U3DY, W + 2 * EX, g.sub ? (g.subK ? 100 : 78) : 20);
     u3Dom(document.getElementById('metbtn')); u3Dom(document.getElementById('metcap'));
     if (SID(M.id) >= 2 && S.values.length > 0 && !g.fight && !g.so && !g.inner && !g.calm) u3Put(CB.x() - 3, CB.y - 3, CB.w + 6, CB.h + 6);
     if (passOn() || backOn()) u3Put(PB.x() - 3, PB.y - 3, PB.w + 6, PB.h + 6);
@@ -64,16 +72,18 @@
   }
   // подпись над головой героя: прижата к внутреннему краю катка, не рисуется под заголовком события и под карточкой
   function u3Head(g, t, y, col) {
-    if (u3Card(g) || g.cn || g.dk) return; if (g.mate && !g.so && Math.abs(g.px - g.mate.x) < 96 && y > g.mate.y + 16 && y < g.mate.y + 52) return;
-    cx.font = u3F(10); cx.textAlign = 'center'; var w = cx.measureText(t).width, x = Math.round(Math.max(12 - EX + w / 2, Math.min(W + EX - 12 - w / 2, g.px))), sy = y - u3Cam(g);
-    if (!u3Hit(x - w / 2, sy - 1, w, 12)) { u3Put(x - w / 2, sy - 1, w, 12); cx.fillStyle = OUT; cx.fillText(t, x + 1, y + 1); cx.fillStyle = col; cx.fillText(t, x, y); }
-    cx.textAlign = 'left'; }
+    if (u3Card(g) || g.cn || g.dk) return;
+    cx.font = u3F(10); cx.textAlign = 'center'; var w = cx.measureText(t).width, x = Math.round(Math.max(12 - EX + w / 2, Math.min(W + EX - 12 - w / 2, g.px)));
+    if (u3OnMan(g, x - w / 2, y - 1, w, 12)) { y = Math.round(g.py + 30); if (u3OnMan(g, x - w / 2, y - 1, w, 12)) { cx.textAlign = 'left'; return; } } /* O2: над головой стоит другой игрок: подпись уходит под героя или пропускает кадр */
+    var sy = y - u3Cam(g); cx.textAlign = 'left';
+    if (!u3Hit(x - w / 2, sy - 1, w, 12)) { u3Put(x - w / 2, sy - 1, w, 12); u3Later(function () { cx.font = u3F(10); cx.textAlign = 'center'; cx.fillStyle = OUT; cx.fillText(t, x + 1, y + 1); cx.fillStyle = col; cx.fillText(t, x, y); }); } }
   // стрелка «ТЫ»: первые секунды матча и коротко в начале каждого периода
   function u3You(g, jy) {
     if (SIM || !(g.u3you > 0) || g.so || g.fight || g.pause > 0 || g.cn || g.dk || (g.daily && g.daily.ded) || (g.cele && g.celA > 0)) return;
-    var t = tr('ТЫ'), b = Math.round(Math.abs(Math.sin(g.T * 6)) * 3), x = Math.round(g.px), y = Math.round(g.py - 50 - jy) - (g.heat >= 0.33 && !M.blind ? 42 : 28) - b; cx.font = u3F(10); cx.textAlign = 'center'; var w = Math.round(cx.measureText(t).width) + 10;
-    R(OUT, x - w / 2 - 2, y - 2, w + 4, 18); R(OUT, x - 7, y + 16, 14, 3); R(OUT, x - 5, y + 19, 10, 3); R(OUT, x - 3, y + 22, 6, 2);
-    R('#fee761', x - w / 2, y, w, 14); R('#fee761', x - 5, y + 14, 10, 3); R('#fee761', x - 3, y + 17, 6, 3); R('#fee761', x - 1, y + 20, 2, 2); cx.fillStyle = OUT; cx.fillText(t, x, y + 2); cx.textAlign = 'left'; }
+    var t = tr('ТЫ'), b = Math.round(Math.abs(Math.sin(g.T * 6)) * 3), x = Math.round(g.px), y = Math.round(g.py - 50 - jy) - (g.heat >= 0.33 && !M.blind ? 42 : 28) - b; cx.font = u3F(10); cx.textAlign = 'center'; var w = Math.round(cx.measureText(t).width) + 10; cx.textAlign = 'left';
+    if (u3OnMan(g, x - w / 2 - 2, y - 2, w + 4, 26)) return;
+    u3Later(function () { cx.font = u3F(10); cx.textAlign = 'center'; R(OUT, x - w / 2 - 2, y - 2, w + 4, 18); R(OUT, x - 7, y + 16, 14, 3); R(OUT, x - 5, y + 19, 10, 3); R(OUT, x - 3, y + 22, 6, 2);
+      R('#fee761', x - w / 2, y, w, 14); R('#fee761', x - 5, y + 14, 10, 3); R('#fee761', x - 3, y + 17, 6, 3); R('#fee761', x - 1, y + 20, 2, 2); cx.fillStyle = OUT; cx.fillText(t, x, y + 2); }); }
   // особенность вратаря из карточки матча: коротко над воротами, пока идёт игра. Только то, что уже работает в матче
   function u3GkText(g) {
     if (!M || !(M.id > 20) || g.daily || g.so || g.empty || (typeof soloOn === 'function' && soloOn())) return ''; var mg = g.mg || M.g || {}, nm = 'ВРАТАРЬ', sg = M.segG, hit = g.gkHitT > 0, on = g.u3gkT > 0 || hit;
@@ -85,8 +95,8 @@
     if (mg.clock) return nm + ' ЗАМИРАЕТ У ШТАНГИ';
     return ''; }
   function u3Gk(g) {
-    if (SIM || U3Z.ov) return; var top = U3Z.top, t = top === 'role' ? 'ТЫ В ЗАЩИТЕ' : top === 'gk' ? u3GkText(g) : ''; if (!t) return; var c = u3Cam(g); cx.save(); cx.translate(0, c);
-    if (top === 'role') u3Line(tr(t), U3TOP, '#fee761', OUT); else u3Line(tr(t), U3TOP, 'rgba(24,20,37,.92)', '#fee761'); cx.restore(); }
+    if (SIM || U3Z.ov) return; var top = U3Z.top, t = top === 'role' ? 'ТЫ В ЗАЩИТЕ' : top === 'gk' ? u3GkText(g) : ''; if (!t) return; var c = u3Cam(g); u3Put(W / 2 - 118, U3TOP, 236, 22);
+    u3Later(function () { cx.translate(0, c); if (top === 'role') u3Line(tr(t), U3TOP, '#fee761', OUT); else u3Line(tr(t), U3TOP, 'rgba(24,20,37,.92)', '#fee761'); }); }
   // плашка с текстом по центру на свободной высоте (подсказки «жми характер», слово тренера и похожие)
   function u3Plate(t, y, dir, bg, fg) { u3Font(t, W - 28 + 2 * EX); cx.textAlign = 'center'; var w = Math.round(cx.measureText(t).width) + 14, yy = u3Y(W / 2 - w / 2 - 2, y, w + 4, 22, dir); if (yy > -99) { R(OUT, W / 2 - w / 2 - 2, yy, w + 4, 22); R(bg, W / 2 - w / 2, yy + 2, w, 18); cx.fillStyle = fg; cx.fillText(t, W / 2, yy + 7); } cx.textAlign = 'left'; }
   function u3Chips(o) { try { return typeof chipsOf === 'function' ? '<div class="u3ch">' + chipsOf(o) + '</div>' : ''; } catch (e) { return ''; } }
