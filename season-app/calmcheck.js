@@ -13,7 +13,7 @@ const { chromium } = require('playwright'); const D = __dirname; const SH = proc
     for (let i = 0; i < 160; i++) {
       const g = await p.evaluate(() => { const g = window.__mvp.g(); if (g) { if (g.pause > 0) g.pause = Math.min(g.pause, 0.2); if (g.lesson < 9) g.lesson = 9; } return !!g; });
       if (g && (await p.$('#rink'))) break;
-      const hd = await p.$('.hdoor'); if (hd) await hd.click().catch(() => {}); else { let bs = await p.$$('button.btn'); if (!bs.length) bs = await p.$$('button.opt'); if (bs.length) await bs[0].click().catch(() => {}); }
+      const hd = await p.$('.hdoor'), sk = await p.$('button[data-skip5]'); if (sk) await sk.click().catch(() => {}); else if (hd) await hd.click().catch(() => {}); else { let bs = await p.$$('button.btn'); if (!bs.length) bs = await p.$$('button.opt'); if (bs.length) await bs[0].click().catch(() => {}); }
       await p.waitForTimeout(150);
     }
   };
@@ -73,7 +73,7 @@ const { chromium } = require('playwright'); const D = __dirname; const SH = proc
   const deke = async (rnd) => { await ready(p); return await p.evaluate(async (rnd) => { const g = window.__mvp.g(); window.__dkRnd = () => rnd; g.heat = 0; g.breath = 1; g.dekeUsed = false; g.px = 160; g.py = 300; const y0 = g.you, n0 = (g.kc && g.kc.save) || 0; const cv = document.getElementById('rink'), bx = cv.getBoundingClientRect(); return { y0, n0 }; }, rnd); };
   await deke(0.99);
   // кнопку финта жмём через саму игру: координаты кнопки зависят от стороны руки
-  const pressDeke = async () => { const bx = await (await p.$('#rink')).boundingBox(); const k = bx.width / 320; for (let tr = 0; tr < 10; tr++) for (const x of [64]) { await ready(p); await p.evaluate(() => { const g = window.__mvp.g(); if (g.pause > 0) g.pause = 0.01; g.tip = null; g.heat = 0; g.breath = 1; g.px = 160; g.py = 300; g.vx = 0; g.vy = 0; }); await p.mouse.click(bx.x + x * k, bx.y + 418 * k); await p.waitForTimeout(120); if (await p.evaluate(() => !!window.__mvp.g().dk)) return true; } return false; };
+  const pressDeke = async () => { const bx = await (await p.$('#rink')).boundingBox(); const k = bx.width / 320; for (let tr = 0; tr < 10; tr++) for (const x of [154, 170, 186, 64]) { await ready(p); await p.evaluate(() => { const g = window.__mvp.g(); if (g.pause > 0) g.pause = 0.01; g.tip = null; g.heat = 0; g.breath = 1; g.px = 160; g.py = 300; g.vx = 0; g.vy = 0; }); await p.mouse.click(bx.x + x * k, bx.y + 418 * k); await p.waitForTimeout(120); if (await p.evaluate(() => !!(window.__mvp.g().dk || window.__mvp.g().dkI))) return true; } return false; };
   let pd = await pressDeke(); await p.waitForTimeout(4200);
   r = await p.evaluate(() => { const g = window.__mvp.g(); return { n: g.dekeN, gl: g.dekeG || 0 }; });
   ck('первый финт за матч: верный гол', pd && r.n === 1 && r.gl === 1, JSON.stringify(r) + ' pd=' + pd);
