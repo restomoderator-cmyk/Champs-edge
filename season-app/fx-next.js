@@ -97,7 +97,7 @@
     if (SIM || M.id < 9 || (M.noise && M.id < 19)) return;
     cx.save(); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
     R('#181425', 14, -24, 44, 15); R('#ffffff', 15, -23, 42, 13); cx.fillStyle = '#e43b44'; cx.fillText('№' + (S.num || '9'), 36, -16);
-    if (M.id >= 14 && !M.noise) { var nk = crowdNick().toUpperCase(), bw = Math.min(150, nk.length * 8 + 12); R('#181425', W - 14 - bw, -24, bw, 15); R('#fee761', W - 13 - bw, -23, bw - 2, 13); cx.fillStyle = '#181425'; cx.fillText(nk, W - 14 - bw / 2, -16); }
+    if (M.id >= 14 && !M.noise) { var nk = nickNow().toUpperCase(), bw = Math.min(150, nk.length * 8 + 12); R('#181425', W - 14 - bw, -24, bw, 15); R('#fee761', W - 13 - bw, -23, bw - 2, 13); cx.fillStyle = '#181425'; cx.fillText(nk, W - 14 - bw / 2, -16); }
     cx.restore();
   }
   // своя сирена гола: до четырёх звуков
@@ -128,7 +128,7 @@
     return h;
   }
   function paperMake(g, r, m) {
-    if (SIM || m.record) return; var nk = crowdNick().toUpperCase(), tm = (m.myTeam || TEAM).toUpperCase(), rv = m.team.toUpperCase(), win = r.you > r.riv, h;
+    if (SIM || m.record) return; var nk = nickNow().toUpperCase(), tm = (m.myTeam || TEAM).toUpperCase(), rv = m.team.toUpperCase(), win = r.you > r.riv, h;
     if (win && g.buzzWin) h = nk + ' ВЫРВАЛ ПОБЕДУ С СИРЕНОЙ';
     else if (win && r.you - r.riv >= 4) h = '«' + tm + '» РАЗГРОМИЛ «' + rv + '»';
     else if (win && g.endHow) h = 'ПОБЕДА' + g.endHow + ': ' + nk + ' НЕ ДРОГНУЛ';

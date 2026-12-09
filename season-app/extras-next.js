@@ -22,7 +22,7 @@
   // O5: прозвище героя сейчас. В путях 2 и 3 его даёт сюжет: heroNick() из paths-next.js возвращает [слово, скандирование по слогам], например ['Метеор', 'МЕ-ТЕ-ОР']. Функции нет или она молчит: прежнее прозвище трибун и «МА-ЛОЙ»
   function nickHero() { var n = null; try { n = typeof heroNick === 'function' ? heroNick() : null; } catch (e) {} return n && n[0] ? n : null; }
   function nickNow() { var n = nickHero(); return n ? String(n[0]) : crowdNick(); }
-  function nickChant() { var n = nickHero(), c = String(n && n[1] ? n[1] : n ? n[0] : 'МА-ЛОЙ').toUpperCase().split('-').filter(Boolean); return c.length ? c : ['МА', 'ЛОЙ']; }
+  function nickChant() { var n = nickHero(); if (n && String(n[0]) === crowdNick()) n = null; /* первый путь: чужие трибуны кричат «МА-ЛОЙ», как раньше */ var c = String(n && n[1] ? n[1] : n ? n[0] : 'МА-ЛОЙ').toUpperCase(); if (c === 'МАЛОЙ') c = 'МА-ЛОЙ'; c = c.split('-').filter(Boolean); return c.length ? c : ['МА', 'ЛОЙ']; }
   function nickWhy(k) { return { 'Драчун': 'две драки за сезон', 'Последняя Секунда': 'три гола с сиреной', 'Связной': 'три гола в касание', 'Ледяной': 'голова почти не горит', 'Снайпер': 'шесть идеальных бросков за матч', 'Чайник': 'голова кипит по пятнадцать секунд за матч', 'Малой': 'пока так' }[k] || ''; }
   function aggAfter(g, r) {
     var a = S.ag = S.ag || {}, was = crowdNick(); a.games = (a.games || 0) + 1; a.tops = (a.tops || 0) + r.tops; a.hot = (a.hot || 0) + r.hot; a.goals = (a.goals || 0) + r.you; a.buzz = (a.buzz || 0) + (g.buzz || 0); a.one = (a.one || 0) + (g.oneGoals || 0); if (g.fightDone && g.fightWin != null || g.fought) a.fights = (a.fights || 0) + (g.fought ? 1 : 0);
@@ -66,7 +66,7 @@
     function row(a, b, me) { return '<span style="color:' + (me ? '#fee761' : '#fff') + '">' + esc(a) + '</span><b style="color:' + (me ? '#fee761' : '#c0cbdc') + '">' + b + '</b>'; }
     screen('ТАБЛИЦА', '<span class="tag">ЮНИОРСКАЯ ЛИГА · СЫГРАНО ' + n + '</span><h1 class="h1">ТАБЛИЦА</h1><section class="panel"><h2 class="h2">КОМАНДЫ · ОЧКИ</h2><div class="stats">' + T2.map(function (q, i) { return row((i + 1) + '. ' + q[0], q[1], q[0] === TEAM); }).join('') + '</div></section>' +
       '<section class="panel"><h2 class="h2">БОМБАРДИРЫ · ГОЛЫ</h2><div class="stats">' + SC.map(function (q, i) { return row((i + 1) + '. ' + q[0], q[1], q[0].indexOf('№ ' + (S.num || '9')) > 0 && q[0].indexOf('«') < 0); }).join('') + '</div></section>' +
-      (nickHero() ? '<p class="note">Трибуны зовут тебя: ' + esc(nickNow()) + '.</p>' : '<p class="note">В раздевалке ты Малой.' + (crowdNick() !== 'Малой' ? ' Трибуны зовут тебя: ' + crowdNick() + '. Причина: ' + nickWhy(crowdNick()) + '.' : '') + '</p>'), '<button class="btn" type="button" data-act="home">НАЗАД</button>');
+      (nickNow() !== crowdNick() ? '<p class="note">Трибуны зовут тебя: ' + esc(nickNow()) + '.</p>' : '<p class="note">В раздевалке ты Малой.' + (crowdNick() !== 'Малой' ? ' Трибуны зовут тебя: ' + crowdNick() + '. Причина: ' + nickWhy(crowdNick()) + '.' : '') + '</p>'), '<button class="btn" type="button" data-act="home">НАЗАД</button>');
   }
   /* ---------- смысл на льду: решения поверх площадки, реплики партнёров, блокнот ---------- */
   var ICE = null, _decideScreen = decide;

@@ -28,7 +28,7 @@ const ck = (t, ok, x) => { n++; if (!ok) fails++; console.log((ok ? 'ok   ' : 'F
   // что слышать
   r = await ice(p, 25); await G(p, 'g.rate = 0; L.next = g.T; '); await p.waitForTimeout(400); await G(p, 'L.hw.list = [{ t: "МАЗИЛА!" }, { c: 1, t: "Жди угол" }, { t: "ДОМОЙ!" }]; L.hw.i = 0; L.hw.t = 0;'); await p.waitForTimeout(150);
   v = await p.evaluate(() => { const g = window.__mvp.g(), h0 = g.heat; const took = window.__ls.word(); return [took, g.heat > h0]; }); ck('что слышать: жест на крик трибун греет голову', v[0] && v[1], JSON.stringify(v));
-  await G(p, 'L.hw.i = 1; L.hw.t = 0;'); v = await p.evaluate(() => { const g = window.__mvp.g(); const took = window.__ls.word(); return [took, g.cheer > 5, g.ls.got]; }); ck('что слышать: жест на голос тренера ускоряет фокус', v[0] && v[1] && v[2] === 1 && r[0] === 'lsHear', JSON.stringify(v));
+  await G(p, 'L.hw.end = 0; L.hw.bad = false; L.hw.i = 1; L.hw.t = 0;'); v = await p.evaluate(() => { const g = window.__mvp.g(); const took = window.__ls.word(); return [took, g.cheer > 5, g.ls.got]; }); ck('что слышать: жест на голос тренера ускоряет фокус', v[0] && v[1] && v[2] === 1 && r[0] === 'lsHear', JSON.stringify(v));
   // призрак ошибки
   r = await ice(p, 32); await G(p, 'g.rate = 0; g.heat = 0.2; g.press = 1; g.rate = 0;'); await p.waitForTimeout(900); v = await G(p, 'return [L.gh, g.riv]; '); ck('призрак: появляется после пропущенной', v[0] === true && r[0] === 'lsGhost', JSON.stringify(v));
   await G(p, 'g.pause = 0; g.wasFull = true;'); await p.waitForTimeout(500); v = await G(p, 'return L.gh;'); ck('призрак: полный фокус его отпускает', v === false, v);

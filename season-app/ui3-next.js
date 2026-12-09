@@ -32,7 +32,7 @@
   function u3Say(g, t) { if (SIM || U3Z.ov || g.so || (g.bark && g.bark.t > 0)) return; u3Line(t, U3SAY + 8, '#fee761', OUT); }
   function u3BarkOn(g) { return !!(g.bark && g.bark.t > 0) || g.dedT > 0; }
   // ===== O17: герой-защитник начинает каждую атаку от своих ворот =====
-  function u4IsD() { return S.role === 'D' || S.roleTmp === 'D'; }
+  function u4IsD() { return S.role === 'D'; } // в матче 40 роль меняется перед третьим периодом (S.roleTmp хранит прежнюю), поэтому зона и подпись пересчитываются в начале каждого периода
   // своя зона добавляется к длинному льду: не в первом матче-обучении, не на тренировке на рекорд и не во дворе
   function u4Zone(m) { return u4IsD() && !S.short && m && SID(m.id) !== 1 && !m.record ? 200 : 0; }
   // свои ворота и свой вратарь у нижнего борта (координаты льда, камера уже учтена)
