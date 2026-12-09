@@ -1,5 +1,5 @@
   // ===== волна 5: подсказки к фишкам, «сообщить о проблеме», ход теста, книга находок, свои звуки =====
-  var VER5 = 91, F5 = { inner: false, ded: false }, OWNK = 'ce-season-own';
+  var VER5 = 92, F5 = { inner: false, ded: false }, OWNK = 'ce-season-own';
   function ft(k) { if (SIM) return; S.ft = S.ft || {}; if (!S.ft[k]) { S.ft[k] = 1; save(); } }
   function tip5(k, a, b) { if (!G || SIM || M.noHints) return; S.tips = S.tips || {}; if (S.tips[k]) return; S.tips[k] = 1; save(); G.tipQ.push({ a: a, b: b, t: Math.max(6, b.split(' ').length * 0.45), hold: 1 }); }
   function scr5() { return Math.round(window.innerWidth) + 'x' + Math.round(window.innerHeight); }
