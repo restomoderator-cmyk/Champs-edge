@@ -74,7 +74,7 @@
   // что новые пути меняют на льду. Всё объявлено: в описании матча, в зеркале или в сцене перед игрой
   function pxStart(g, id) {
     if (S.roleTmp) { S.role = S.roleTmp; S.roleTmp = null; }
-    var p = pxPath(id), m = MATCHES[id - 1]; if (p === 1) return;
+    var p = pxPath(id), m = MATCHES[id - 1]; if (PXFS && !SIM) pxFameSeen(); if (p === 1) return; if (id === 39 && !g.daily) TEAM = PX_TOP;
     // V71: карточка буллитов не объявляет исход заранее; в каком из трёх бросков вратарь героя выручит, заранее не известно
     if (m.onlySO && !SIM) { if (g.pauseText && g.pauseText[1]) g.pauseText[1] = String(g.pauseText[1]).replace(/\s*Твой вратарь пропустит[^.]*\./, ' У соперника тоже три попытки. У кого голов больше, тот и взял матч.'); if (id === 24) { m.soSeq = [1, 1, 1]; m.soSeq[Math.floor(Math.random() * 3)] = 0; } }
     if (p === 2 && !pxLow(id) && S.p2 && S.p2.g) { g.breathK *= 1 + 0.04 * S.p2.g; g.heat = Math.max(g.heat, 0.05 * S.p2.g); }
@@ -141,9 +141,12 @@
   }
   function px40Goals(n) { return n > 1 ? ' ' + n + ' ' + pxPl(n, 'шайбу', 'шайбы', 'шайб') : ''; }
   function px40End(g, ot) { var n = g.you + 1 - g.riv, was = g.you + ':' + g.riv; g.riv = g.you + 1; g.px40 = ot ? 'ot' : n; g.nextSeg = null; g.so = null; g.soPend = null; g.done = true; if (SIM) return false;
-    g.pause = 3; g.pauseText = ot ? ['ОВЕРТАЙМ', 'К сирене ты сравнял: ' + was + '. В овертайме Король ' + ((S.p2 || {}).king ? 'отдал на пустой угол, но партнёр не попал' : 'бросил сам и не забил') + '. В ответ «Сталевары» убежали втроём, пока ваша пятёрка менялась, и забили.'] : ['ПОСЛЕДНЯЯ МИНУТА', 'За минуту до сирены вы вели ' + was + '. Твоя смена кончилась, и концовку ты смотрел со скамейки. Хромая пара защитников не удержала: «Сталевары» забили' + px40Goals(n) + '.'];
+    g.pause = 3; g.pauseText = ot ? ['ОВЕРТАЙМ', 'К сирене ты сравнял: ' + was + '. В овертайме Король ' + ((S.p2 || {}).king ? 'отдал на пустой угол, но партнёр не попал' : 'бросил сам и не забил') + '. В ответ «Сталевары» убежали втроём, пока ваша пятёрка менялась, и забили.'] : ['ПОСЛЕДНЯЯ МИНУТА', 'За минуту до сирены вы вели ' + was + '. ' + (S.role === 'D' ? 'Ты был на льду, но в защите вас осталось двое, и напарник хромал. «Сталевары» давили впятером и забили' : 'Твоя смена кончилась, и концовку ты смотрел со скамейки. Хромая пара защитников не удержала: «Сталевары» забили') + px40Goals(n) + '.'];
+    g.px40s = 1;
     if (typeof uiCardHold === 'function') uiCardHold(); return true; }
-  var pxFin0 = finish; finish = function () { if (px40On() && G.you >= G.riv && px40End(G, false)) return; return pxFin0(); };
+  // порядок концовки: сначала карточка «ПОСЛЕДНЯЯ МИНУТА» (или «ОВЕРТАЙМ»), потом финальная сирена. Сирену движка при победном счёте перехватывает обёртка update
+  var pxFin0 = finish; finish = function () { if (px40On() && G.you >= G.riv && px40End(G, false)) return; if (px40On() && G.px40s === 1 && !SIM) { G.px40s = 2; G.pauseHold = false; G.pause = 1.2; G.pauseText = ['ФИНАЛЬНАЯ СИРЕНА', '']; return; } return pxFin0(); };
+  var pxUpd0 = update; update = function (dt) { var r = pxUpd0(dt), g = G; if (!SIM && g && g.done && !g.px40s && g.you > g.riv && g.pause > 0 && g.pauseText && g.pauseText[0] === 'ФИНАЛЬНАЯ СИРЕНА' && px40On()) px40End(g, false); return r; };
   var pxBtw0 = between; between = function (ns) { if (px40On()) { if (ns === 3) { if (px40End(G, true)) return; return finish(); } if (ns === 1) return px40Mid(G); }
     // V80: то, о чём потом спросит Шеф, происходит на льду и видно игроку: карточка перед третьим периодом, который команда играет в меньшинстве
     if (M && M.id === 28 && ns === 2 && !SIM && G && !G.daily) { var r28 = pxBtw0(ns); if (G && G.pauseText && G.pauseText[0] === 'СКАМЕЙКА') { G.pause = 4.8; G.pauseText = ['УДАЛЕНИЕ', 'В конце второго периода тебя ударили по рукам после свистка. Ты отмахнулся клюшкой: так, как показывал Король. Судья увидел только тебя. Третий период команда играет в меньшинстве.']; if (typeof uiCardHold === 'function') uiCardHold(); } return r28; }
@@ -706,7 +709,10 @@
   // звание одно на отрезок истории: первый сезон наверху, второй, командировка вниз, возвращение, новый клуб, буква
   // V89..V93: карточка матча 32 называет настоящий счёт прошлого матча (S.mr[31]); разгром 0:7 в ней отдельный матч за кадром
   function px32Txt() { var m = MATCHES[31], q = (S.mr || {})[31]; if (!m || m.id !== 32 || SIM) return; m.about = (q && q.you != null && q.riv != null && S.done[31] ? (q.you > q.riv ? 'Матч вчетвером вы взяли ' : 'Матч вчетвером вы отдали ') + q.you + ':' + q.riv + '. На следующий день был ещё один выезд, уже за кадром: там вас разгромили 0:7.' : 'Вчера на выезде вас разгромили 0:7. Тот матч остался за кадром.') + ' Сегодня снова игра.'; }
-  function pxNick() { pxRoleBack(); pxSerTxt(); px32Txt(); px33Txt(); TEAM = pxTeamNow(); var nx = pxNx(); return nx > 48 ? 'КАПИТАН' : nx > 40 ? 'СТАРШИЙ' : nx > 20 ? (pxLow(nx) ? 'В «МЕДВЕДИЦЕ»' : nx > 38 ? 'ВЕРНУЛСЯ' : S.p2 && S.p2.gift >= 5 && S.p2.g > 0 ? 'МЕТЕОР' : nx > 28 ? 'ВТОРОЙ ГОД' : 'НОВИЧОК') : 'МАЛОЙ'; }
+  // V29/V30: в шапке прозвище (heroNick) и статус в клубе идут разными строками; статус подписан «В КЛУБЕ:», чтобы его не читали как прозвище
+  function pxNick() { pxRoleBack(); pxSerTxt(); px32Txt(); px33Txt(); TEAM = pxTeamNow(); var nx = pxNx(); if (nx <= 20) return 'МАЛОЙ';
+    var w = String(heroNick(nx)[0]).toUpperCase(), st = nx > 48 ? 'КАПИТАН' : nx > 40 ? 'СТАРШИЙ' : pxLow(nx) ? 'ОТПРАВЛЕН ВНИЗ' : nx > 38 ? 'ВЕРНУЛСЯ' : nx > 28 ? 'ВТОРОЙ ГОД' : 'ПЕРВЫЙ ГОД';
+    return w + (st === w ? '' : '</span><span class="hrole" id="pxstat">В КЛУБЕ: ' + st); }
   // верхняя строка раздевалки во втором пути: шкала «Слава» (0..5) и состояние «Зеркала» рядом с доверием, раздевалкой и репутацией.
   // Строка-объяснение видна при первом появлении и открывается нажатием на шкалу (data-act="pxfame", приходит через p3Act в p3-next.js)
   function pxMirN() { return P2().mir.filter(function (x) { return !x; }).length; }
@@ -715,11 +721,13 @@
       (d ? ' Зеркало: потускнело черт ' + d + ' из 3, кнопке «Характер» на льду нужно на ' + d + ' ' + pxPl(d, 'поступок', 'поступка', 'поступков') + ' больше. Черту гасит выбор славы, зажигает честный поступок.' : ' Зеркало ясное: все три твои черты горят. Черту гасит выбор славы вместо своих.'); }
   function pxFameRow() {
     if (SIM || view !== 'home' || typeof document === 'undefined' || pxPath(pxNx()) !== 2 || !S.role) return; var hp = document.querySelector('.hcard .hpips'); if (!hp || document.getElementById('pxfame')) return;
-    var p = P2(), d = pxMirN(), t = S.tips = S.tips || {}, first = !t.pxfame, mc = d ? (d > 2 ? '#e43b44' : '#feae34') : '#2ce8f5', mw = d ? (d > 2 ? 'ТЁМНОЕ' : 'МУТНОЕ') : 'ЯСНОЕ', mp = '<span class="pips">' + p.mir.map(function (x) { return '<i style="background:' + (x ? '#2ce8f5' : '#0e0c18') + ';border-color:' + (x ? '#2ce8f5' : '#5a6988') + '"></i>'; }).join('') + '</span>', at = ' data-act="pxfame" role="button" tabindex="0" style="cursor:pointer';
-    hp.insertAdjacentHTML('beforeend', '<span id="pxfame"' + at + '" aria-label="Слава: ' + p.g + ' из 5. Нажми, чтобы прочитать, что она меняет">СЛАВА' + gpips(p.g) + '</span><span id="pxmir"' + at + ';color:' + mc + '" aria-label="Зеркало ' + mw.toLowerCase() + ': горит черт ' + (3 - d) + ' из 3. Нажми, чтобы прочитать, что это значит">ЗЕРКАЛО: ' + mw + mp + ' ▸</span>');
+    var p = P2(), d = pxMirN(), t = S.tips = S.tips || {}, first = !t.pxfame, mc = d ? (d > 2 ? '#e43b44' : '#feae34') : '#2ce8f5', mw = d ? (d > 2 ? 'ТЁМНОЕ' : 'МУТНОЕ') : 'ЯСНОЕ', mp = '<span class="pips">' + p.mir.map(function (x) { return '<i style="background:' + (x ? '#2ce8f5' : '#0e0c18') + ';border-color:' + (x ? '#2ce8f5' : '#5a6988') + '"></i>'; }).join('') + '</span>', at = ' data-act="pxfame" role="button" tabindex="0" style="cursor:pointer;white-space:nowrap';
+    hp.insertAdjacentHTML('beforeend', '<span id="pxfame"' + at + '" aria-label="Слава: ' + p.g + ' из 5. Нажми, чтобы прочитать, что она меняет">СЛАВА' + gpips(p.g) + '</span><span id="pxmir"' + at + ';color:' + mc + '" aria-label="Зеркало ' + mw.toLowerCase() + ': горит черт ' + (3 - d) + ' из 3. Нажми, чтобы прочитать, что это значит">ЗЕРКАЛО' + mp + '▸</span>');
     hp.parentNode.insertAdjacentHTML('beforeend', '<p class="note" id="pxfamep" style="grid-column:1/-1;margin:0"' + (first ? '' : ' hidden') + '>' + pxFameTxt() + '</p>');
-    if (first) { t.pxfame = 1; save(); } }
-  function pxFameTap() { var e = typeof document !== 'undefined' && document.getElementById('pxfamep'); if (e) { e.hidden = !e.hidden; if (typeof uiHubFit === 'function') { try { uiHubFit(); } catch (x) {} } } }
+    if (first) PXFS = 1; }
+  var PXFS = 0;
+  function pxFameSeen() { var t = S.tips = S.tips || {}; PXFS = 0; if (!t.pxfame) { t.pxfame = 1; save(); } }
+  function pxFameTap() { pxFameSeen(); var e = typeof document !== 'undefined' && document.getElementById('pxfamep'); if (e) { e.hidden = !e.hidden; if (typeof uiHubFit === 'function') { try { uiHubFit(); } catch (x) {} } } }
   // V12: в сборке «только путь 2» после матча 40 раздевалка остаётся раздевалкой пути 2 и честно говорит, что дальше пока ничего нет
   function pxEndNote() { if (SIM || typeof document === 'undefined' || next() || pxEndN() > 40 || !S.done[40]) return; var ps = document.querySelectorAll('p'), i; for (i = 0; i < ps.length; i++) if (/Все готовые матчи пройдены/.test(ps[i].textContent)) ps[i].textContent = 'Путь 2 пройден. Продолжение в работе.'; }
   var pxHome0 = home; home = function () { var r = pxHome0.apply(this, arguments); try { pxFameRow(); pxEndNote(); } catch (e) {} return r; };
