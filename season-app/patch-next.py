@@ -725,6 +725,9 @@ fin("M.about + pxAbout()", "M.about + pxAbout() + p3About()")
 fin("if (dedAct(a, el) || netAct(a, el)", "if (p3Act(a) || dedAct(a, el) || netAct(a, el)")
 # третий круг: после урока одна строка «зачем это было» (lessons-next.js)
 fin("'<section class=\"panel panel--hot\"><h2 class=\"h2\">ЗВЁЗДЫ ДАЮТ ЗА ГОЛОВУ, А НЕ ЗА СЧЁТ</h2>' +", "lsWhy(m) + '<section class=\"panel panel--hot\"><h2 class=\"h2\">ЗВЁЗДЫ ДАЮТ ЗА ГОЛОВУ, А НЕ ЗА СЧЁТ</h2>' +")
+# ===== круг 5 (eng5): правки по готовому тексту =====
+# T11: гол партнёра с паса героя в журнале не выдаётся за гол героя
+fin("      case 'goal': x = 'ГОЛ' + (", "      case 'goal': x = r.mate ? 'ГОЛ ПАРТНЁРА с твоего паса' : 'ГОЛ' + (")
 # ONLY_P2=1: сборка для тестеров с путём 2, без пути 3 и пути Деда
 if _os.environ.get('ONLY_P2'):
     fin("var LIMIT = S.allm ? 99 : 60;", "var LIMIT = S.allm ? 99 : 40;")

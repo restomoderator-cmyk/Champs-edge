@@ -310,11 +310,11 @@
     if (ps.t > 0) return true;
     if (ps.ph === 'back') { pl.pass = null; if (pl.k === '21') { pl.one = true; if (g.ch) g.ch.v = 30; } else { pl.one = true; pl.gk = 'mate'; pl.gt = T.gk20[0] * 0.7 + Math.random() * T.gk20[1]; } g.puck = { s: 'ready' }; g.recvAge = 0; g.recv = 0.35; g.clock = pl.k === '21' && !(pl.n > 1) ? 6 : Math.max(g.clock, 2.2); g.grace = 1.8; SFX.pass(); buzz(10); return true; }
     if (pl.k === '21') { if (ps.ph === 'to') { var c21 = g.ch, dm21 = c21 ? Math.hypot(c21.x - g.mate.x, c21.y - g.mate.y) : 999, de21 = c21 ? Math.hypot(c21.x - g.px, c21.y - g.py) : 999, far21 = g.mate.y >= 420;
-        if (!SIM && !far21 && dm21 > 96 && de21 < dm21) { var gc21 = g.gx + GW / 2, sx21 = g.mate.x + 20, sy21 = g.mate.y + 20, ok21 = Math.abs(gc21 - g.px) <= Math.abs(gc21 - g.mate.x), tx21 = ok21 ? (gc21 < 160 ? 192 : 128) : gc21, an21 = Math.atan2(tx21 - sx21, sy21 - GOAL_Y);
+        if (!SIM && !far21 && dm21 > 96) { var gc21 = g.gx + GW / 2, sx21 = g.mate.x + 20, sy21 = g.mate.y + 20, ok21 = Math.abs(gc21 - g.px) <= Math.abs(gc21 - g.mate.x), tx21 = ok21 ? (gc21 < 160 ? 192 : 128) : gc21, an21 = Math.atan2(tx21 - sx21, sy21 - GOAL_Y);
           if (!ok21) pl.msg = 'ВРАТАРЬ ЖДАЛ ПАС: НАДО БЫЛО БИТЬ САМОМУ'; log(M.id, 'play_mate', { ok: ok21 ? 1 : 0 });
           g.puck = { s: 'fly', x: sx21, y: sy21, vx: Math.sin(an21) * FLY * 1.4, vy: -Math.cos(an21) * FLY * 1.4, sure: false, open: ok21, one: true, pierce: 0, skip: 0, slap: false, from: 200, top: false, breath: true, wide: false, first: false, press: false, assist: true };
           pl.pass = null; g.trail = []; SFX.shot(); return true; }
-        pl.pass = { ph: 'hold', t: 0.6, t0: 0.6 }; SFX.pass(); if (!SIM) say('ПАРТНЁР ВЕРНЁТ', '#fee761', 1, far21 ? 'ДО ВОРОТ ДАЛЕКО: ОН НЕ БРОСАЕТ' : 'ЗАЩИТНИК НА НЁМ: ОН НЕ БРОСАЕТ'); } else pl.pass = { ph: 'back', t: 0.3, t0: 0.3 }; return true; }
+        pl.pass = { ph: 'hold', t: 0.6, t0: 0.6 }; SFX.pass(); if (!SIM) say('ПАРТНЁР ВЕРНЁТ', '#fee761', 1, far21 ? 'ДО ВОРОТ ДАЛЕКО: ОН НЕ БРОСАЕТ' : 'ЗАЩИТНИК УСПЕЛ К НЕМУ: ОН НЕ БРОСАЕТ'); } else pl.pass = { ph: 'back', t: 0.3, t0: 0.3 }; return true; }
     if (ps.ph === 'to' && !SIM && !(pl.pgk === 'me' && pl.pgt > T.gk20[2])) { pl.pass = { ph: 'hold', t: 0.75, t0: 0.75 }; SFX.pass(); return true; }
     // 2 в 0: партнёр бьёт в касание. Вратарь был на тебе: гол. Вратарь ждал пас: сейв
     var sx = g.mate.x + 20, sy = g.mate.y + 20, goal = pl.pgk ? pl.pgk === 'me' && pl.pgt > T.gk20[2] : Math.random() < 0.5, tx = goal ? (g.gx + GW / 2 < 160 ? 192 : 128) : g.gx + GW / 2, ang = Math.atan2(tx - sx, sy - GOAL_Y);
@@ -542,11 +542,11 @@
         if (p.dkS && !g.empty) saved = true;
         g.glg = { t: 0.45, d: p.x < g.gx + GW / 2 ? -1 : 1, ok: saved && inNet };
         if (inNet && !saved) {
-          if (!g.so) g.you++; g.press = Math.max(0, g.press - tv('goalPush')); g.goals++; g.streak++; if (g.streak >= 3 && !g.shadow && !g.night && M.id >= 2 && !g.so && g.lesson >= 9) { g.shadow = true; g.shadowMsg = 2.4; log(M.id, 'shadow_on'); } if (p.breath) g.breathGoals++; g.gheat = Math.min(1, g.gheat + G.mg.gain); log(M.id, 'goal', { top: !!p.top, breath: !!p.breath });
+          if (!g.so) g.you++; g.press = Math.max(0, g.press - tv('goalPush')); g.goals++; g.streak++; if (g.streak >= 3 && !g.shadow && !g.night && M.id >= 2 && !g.so && g.lesson >= 9) { g.shadow = true; g.shadowMsg = 2.4; log(M.id, 'shadow_on'); } if (p.breath) g.breathGoals++; g.gheat = Math.min(1, g.gheat + G.mg.gain); log(M.id, 'goal', p.assist ? { top: false, breath: false, mate: 1 } : { top: !!p.top, breath: !!p.breath });
           g.stop = p.top ? 0.16 : 0.1; g.jump = 0.5; g.net = 0.5; buzz(p.top ? [20, 30, 60] : 30);
           if (g.seg >= 2) g.goalsEnd = (g.goalsEnd || 0) + 1;
           var buzzer = !g.so && g.seg < 3 && g.segLen - g.t <= 1; if (buzzer) { g.buzz = (g.buzz || 0) + 1; if (g.you <= g.riv + 1) g.buzzWin = true; } if (g.crowd) g.cheer = 6; crowdMood(buzzer ? 1.8 : p.top ? 1.4 : 1.1); if (g.streak >= 2 && !M.noise) g.wave = 1.6;
-          if (p.top) g.topRow++; else g.topRow = 0; if (p.one) g.oneGoals++; if (M.mateHead) g.mheat = Math.max(0, g.mheat - 0.3);
+          if (p.top) g.topRow++; else g.topRow = 0; if (p.one) g.oneGoals++; if (p.one && !p.assist) g.oneMine = (g.oneMine || 0) + 1; if (M.mateHead) g.mheat = Math.max(0, g.mheat - 0.3);
           if (p.top) { g.tops++; burst(p.x, 70, 30, ['#2ce8f5', '#ffffff', '#fee761']); g.flash = 0.3; say(Math.min(p.x - NET_L, NET_R - p.x) < 18 ? 'ДЕВЯТКА!' : Math.abs(p.x - (g.gx + GW / 2)) < GW / 2 + 4 ? 'НАД ПЛЕЧОМ!' : p.x < g.gx ? 'НАД БЛИНОМ!' : 'НАД ЛОВУШКОЙ!', '#2ce8f5', 1.5, 'ВЫДОХНУЛ И ПОПАЛ'); SFX.top(); }
           else { burst(p.x, 70, 16, ['#fee761', '#feae34', '#ffffff']); say('ГОЛ', '#63c74d', 1.2, p.breath ? 'С ВЫДОХОМ' : ''); SFX.goal(g.streak); }
           bark(p.top ? 'ШТАНГА' : 'БАТЯ', p.top ? ['Красиво!', 'Вот это бросок!', 'Я так не умею!'] : ['Годится.', 'Есть!', 'Так и надо.']);
@@ -555,8 +555,8 @@
           if (g.missRow >= 2 && p.breath) deed('grit'); if (p.press) deed('brave'); if (p.first) deed('resp'); if (g.streak >= 2) deed('joy'); g.missRow = 0;
           if (p.sure) g.sub = hands('ВОТ ЧТО ДАЁТ ПОЛНЫЙ ВЫДОХ');
           if (p.postIn) { say('ОТ ШТАНГИ И В ВОРОТА!', '#fee761', 1.5, 'ПОВЕЗЛО. ТАК ТОЖЕ БЫВАЕТ'); SFX.post(); log(M.id, 'post_in'); }
-          if (p.one && !p.top && !p.postIn) say('В КАСАНИЕ!', '#fee761', 1.4, 'ПОКА ВРАТАРЬ НЕ ВСТАЛ');
-          if (p.assist) say('ГОЛЕВОЙ ПАС!', '#2ce8f5', 1.6, 'ВРАТАРЬ БЫЛ НА ТЕБЕ. ТЫ ОТДАЛ'); else if (p.reb) say('ДОБИЛ!', '#fee761', 1.5, 'ПЕРВЫМ НА ОТСКОКЕ'); else if (g.play && g.play.k === '21' && g.play.one) say('СТЕНКА!', '#2ce8f5', 1.6, 'ОТДАЛ, ОТКРЫЛСЯ, ЗАБИЛ'); else if (g.play && g.play.k === '20' && g.play.gk === 'mate') say('ГОЛ', '#63c74d', 1.5, 'ВРАТАРЬ ЖДАЛ ПАС. ТЫ БРОСИЛ САМ');
+          if (p.one && !p.top && !p.postIn && !p.assist) say('В КАСАНИЕ!', '#fee761', 1.4, 'ПОКА ВРАТАРЬ НЕ ВСТАЛ');
+          if (p.assist) say('ГОЛЕВОЙ ПАС!', '#2ce8f5', 1.6, 'ВРАТАРЬ БЫЛ НА ТЕБЕ. ТЫ ОТДАЛ'); else if (p.reb) say('ДОБИЛ!', '#fee761', 1.5, 'ПЕРВЫМ НА ОТСКОКЕ'); else if (g.play && g.play.k === '21' && g.play.one) say('СТЕНКА!', '#2ce8f5', 1.6, 'ОТДАЛ, ОТКРЫЛСЯ, ЗАБИЛ'); else if (g.play && g.play.k === '20' && g.play.one && g.play.n > 0) say('СТЕНКА!', '#2ce8f5', 1.6, 'ОТДАЛ, ПОЛУЧИЛ ОБРАТНО, ЗАБИЛ'); else if (g.play && g.play.k === '20' && g.play.gk === 'mate') say('ГОЛ', '#63c74d', 1.5, 'ВРАТАРЬ ЖДАЛ ПАС. ТЫ БРОСИЛ САМ');
           if (g.play || p.reb || p.assist) log(M.id, 'play_goal', { k: p.assist ? 'assist' : p.reb ? 'reb' : g.play.k });
           if (g.empty && !buzzer && !p.postIn) say(p.assist ? 'ГОЛЕВОЙ ПАС!' : 'ГОЛ', p.assist ? '#2ce8f5' : '#63c74d', 1.4, 'В ПУСТЫЕ ВОРОТА');
           if (M.flow && g.topRow >= 3 && !(g.flow > 0)) { g.flow = skv('flow', [8, 10, 12, 14]); g.flows++; g.topRow = 0; log(M.id, 'flow'); say('ПОТОК', '#2ce8f5', 1.8, 'ВОСЕМЬ СЕКУНД: ВЫДОХ И ПАС БЫСТРЕЕ'); SFX.core(); }
@@ -979,7 +979,7 @@
     // раздевалка: партнёры смотрят, играешь ли ты с ними
     var ran = g.icOwn || 0;
     if (ran >= 2) ch('room', 'Раздевалка', -1, 'Штанга', 'Ты убегал вперёд, а пас ловили чужие. Жди нас.');
-    else if (ran === 0 && ((g.oneGoals || 0) >= 1 || (g.five || 0) >= 20)) ch('room', 'Раздевалка', 1, 'Штанга', (g.oneGoals || 0) >= 1 ? 'Гол в касание с моего паса. Вот это связка.' : 'Всю скамейку обхлопал. С тобой весело.');
+    else if (ran === 0 && ((g.oneGoals || 0) >= 1 || (g.five || 0) >= 20)) ch('room', 'Раздевалка', 1, 'Штанга', (g.oneMine || 0) >= 1 ? 'Гол в касание с моего паса. Вот это связка.' : (g.oneGoals || 0) >= 1 ? 'Отдал мне на пустой угол. Вот это связка.' : 'Всю скамейку обхлопал. С тобой весело.');
     // репутация: трибуны помнят яркое
     if (g.buzzWin || (g.endHow && win) || (g.fightWin && win)) ch('rep', 'Репутация', 1, 'Трибуны', g.buzzWin ? 'Гол с сиреной, и счёт твой. Запомнили номер.' : g.endHow && win ? 'Вытащил в концовке. Запомнили номер.' : 'И подрался, и выиграл. Запомнили номер.');
     else if (r.riv - r.you >= 4) ch('rep', 'Репутация', -1, 'Трибуны', 'Крупно проиграли. Свистят.');
