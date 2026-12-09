@@ -467,6 +467,8 @@
     // комната художника: фон целиком, поверх живые детали (календарь по пройденным матчам, пустой шкафчик без подарков, люди, вывеска)
     function roomArt(c, art, st, fx, key) {
       var k, t, im; c.drawImage(art, 0, 0);
+      // левая ножка лавки на рисунке попадает под сидящего с краю и читается как третья нога: закрываем её соседним куском пола (файл художника не меняется)
+      for (k in st) if (st[k].on && st[k].x != null && !st[k].ghost && st[k].x < 112 && st[k].x + 40 > 100) { c.drawImage(art, 112, 196, 12, 18, 100, 196, 12, 18); break; }
       c.fillStyle = INK; c.font = '8px "Press Start 2P", monospace'; c.textBaseline = 'top'; c.textAlign = 'center'; c.fillText(String(S.num || ''), 101.5, 103); c.textAlign = 'left';
       var dn = 0; for (k in (S.done || {})) if (S.done[k]) dn++;
       for (k = 0; k < 9; k++) { var qx = 267 + (k % 3) * 14, qy = 76 + Math.floor(k / 3) * 16; R(c, k < dn ? '#63c74d' : k === dn ? '#fee761' : '#ffffff', qx, qy, 12, 14); R(c, '#e43b44', qx + 4, qy - 1, 4, 3); if (k < dn) { R(c, '#ffffff', qx + 5, qy + 4, 4, 1); R(c, '#ffffff', qx + 3, qy + 5, 6, 1); R(c, '#ffffff', qx + 3, qy + 6, 2, 2); } }
@@ -701,7 +703,7 @@
     if (view !== 'scene' || !document.getElementById('cine')) { view = 'scene'; SC.start = Date.now();
       screen(sc.title, '<div class="cine" id="cine"><div class="cinetop">' + sc.title + '</div><div class="cinepic"><canvas id="scn" width="640" height="960" data-act="scn" role="img"></canvas></div>' +
         '<div class="cinebot" data-act="scn"><b id="cinewho"></b><p class="cinetxt"><span id="cinea"></span><span id="cinez"></span></p>' +
-        '<div class="cinenav"><button class="cinebtn" type="button" data-act="scnback" id="scnback">◀</button><div class="cinedots" id="scndots"></div><button class="cinebtn" type="button" data-act="scnskip">ПРОПУСТИТЬ ▶▶</button></div></div></div>', ''); }
+        scnTone() + '<div class="cinenav"><button class="cinebtn" type="button" data-act="scnback" id="scnback">◀</button><div class="cinedots" id="scndots"></div><button class="cinebtn" type="button" data-act="scnskip">ПРОПУСТИТЬ ▶▶</button></div></div></div>', ''); }
     SC.still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); SC.t0 = Date.now(); SC.full = true; SC.shown = -1;
     document.getElementById('cinewho').textContent = SCENE.cast[who].name; document.getElementById('cinewho').className = 'cw-' + who;
     document.getElementById('scn').setAttribute('aria-label', SCENE.cast[who].name + ': ' + SCENE.text(SC.key, SC.i));
@@ -709,13 +711,15 @@
     document.getElementById('scnback').style.visibility = SC.i === 0 ? 'hidden' : 'visible';
     cineDraw(); if (!SC.still && !SC.loop) { SC.loop = true; requestAnimationFrame(cineLoop); }
   }
+  // три цвета облачка объясняются один раз, в первой сцене, которую видит игрок
+  function scnTone() { var t = S.tips || {}; if (t.tone && !(SC && SC.tone)) return ''; if (SC) SC.tone = 1; return '<div class="scntone" id="scntone"><span><i style="background:#ffffff"></i>белое: обычная реплика</span><span><i style="background:#fee761"></i>жёлтое: важное</span><span><i style="background:#c0cbdc"></i>серое: вполголоса</span></div>'; }
   function scnShow() {
     if (SC.cine) return cineShow();
     var sc = SCENE.data[SC.key], n = sc.lines.length, last = SC.i === n - 1;
     if (view !== 'scene' || !document.getElementById('scn')) { view = 'scene';
       screen(sc.title, '<div class="hub scn"><canvas id="scn" width="640" height="960" data-act="scn" role="img" style="cursor:pointer"></canvas>' +
         '<button class="scnmini scnmini--skip" type="button" data-act="scnskip">ПРОПУСТИТЬ ▶▶</button><button class="scnmini scnmini--back" type="button" data-act="scnback" id="scnback">◀</button>' +
-        '<div class="scndots" id="scndots"></div><div class="scnhint" id="scnhint"></div></div>', ''); }
+        '<div class="scndots" id="scndots"></div><div class="scnhint" id="scnhint"></div>' + scnTone() + '</div>', ''); }
     var cvs = document.getElementById('scn'); SCENE.hub(cvs.getContext('2d'), SC.i, SC.key);
     cvs.setAttribute('aria-label', SCENE.cast[sc.lines[SC.i][0]].name + ': ' + SCENE.text(SC.key, SC.i));
     var d = ''; for (var k = 0; k < n; k++) d += '<i' + (k === SC.i ? ' class="on"' : k < SC.i ? ' class="was"' : '') + '></i>'; document.getElementById('scndots').innerHTML = d;
@@ -725,4 +729,4 @@
   function scnMark() { if (!SC) return; var now = Date.now(); SC.ms = SC.ms || []; if (SC.rt0) SC.ms[SC.i] = (SC.ms[SC.i] || 0) + (now - SC.rt0); SC.rt0 = now; }
   function scnNext() { if (!SC) return; scnMark(); if (SC.cine && !SC.full) { SC.full = true; return cineDraw(); } if (SC.i < SCENE.data[SC.key].lines.length - 1) { SC.i++; return scnShow(); } scnEnd(false); }
   function scnBack() { scnMark(); if (SC && SC.i > 0) { SC.i--; scnShow(); } }
-  function scnEnd(skipped) { if (!SC) return; scnMark(); var d = SC.done; S.sc = S.sc || {}; S.sc[SC.key] = 1; save(); try { var ls = SCENE.data[SC.key].lines || [], ms = [], ch = [], tot = 0; for (var qi = 0; qi < ls.length; qi++) { var mv = SC.ms && SC.ms[qi] ? Math.round(SC.ms[qi] / 100) / 10 : 0; ms.push(mv); tot += mv; ch.push(String(ls[qi][1] || '').length); } log(parseInt(SC.key, 10), 'scene_read', { k: SC.key, s: Math.round(tot * 10) / 10, ms: ms, ch: ch, skip: skipped ? SC.i + 1 : 0 }); } catch (e) {} if (skipped) log(parseInt(SC.key, 10), 'scene_skip', { k: SC.key, at: SC.i + 1 }); SC = null; d(); }
+  function scnEnd(skipped) { if (!SC) return; scnMark(); var d = SC.done; S.sc = S.sc || {}; S.sc[SC.key] = 1; if (SC.tone) { S.tips = S.tips || {}; S.tips.tone = 1; } save(); try { var ls = SCENE.data[SC.key].lines || [], ms = [], ch = [], tot = 0; for (var qi = 0; qi < ls.length; qi++) { var mv = SC.ms && SC.ms[qi] ? Math.round(SC.ms[qi] / 100) / 10 : 0; ms.push(mv); tot += mv; ch.push(String(ls[qi][1] || '').length); } log(parseInt(SC.key, 10), 'scene_read', { k: SC.key, s: Math.round(tot * 10) / 10, ms: ms, ch: ch, skip: skipped ? SC.i + 1 : 0 }); } catch (e) {} if (skipped) log(parseInt(SC.key, 10), 'scene_skip', { k: SC.key, at: SC.i + 1 }); SC = null; d(); }

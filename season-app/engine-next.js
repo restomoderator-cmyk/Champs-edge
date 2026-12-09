@@ -93,7 +93,7 @@
     ['ЗЕРКАЛО', 'THE MIRROR'], ['ЧАСЫ', 'THE CLOCK'], ['СТЕНА', 'THE WALL'], ['Серия идёт до ', 'First to '], [' побед.', ' wins.'], ['Силы не восстановились: выдох длиннее, чем в прошлой игре.', 'You have not recovered: the exhale is longer than last game.'],
     ['ЗВЁЗДЫ', 'STARS'], ['Звёзд: ', 'Stars: '], ['. Какие именно, покажет следующая игра в этом матче.', '. The next game in this match will show which ones.'], ['Серые звёзды можно взять, переиграв матч. Решения при переигровке остаются прежними.', 'Grey stars can be earned by replaying the match. Your choices stay the same on a replay.'], ['Пока пусто. Сыграй первый матч.', 'Nothing yet. Play your first match.'],
     ['В ЗОНЕ', 'IN THE ZONE'], ['ПОСЛЕДНЯЯ МИНУТА', 'THE LAST MINUTE'], ['ПАРТНЁР ОШИБСЯ', 'A TEAMMATE SLIPPED'], ['БЕЗ ПОДСКАЗОК', 'NO HINTS'], ['ПРОСМОТР', 'THE SHOWCASE'], ['ЛИШНИЙ ИГРОК', 'MAN ADVANTAGE'], ['ВЧЕТВЕРОМ', 'FOUR ON THE ICE'], ['ВТОРОЙ ДЕНЬ', 'BACK-TO-BACK'], ['НА СЛЕДУЮЩИЙ ДЕНЬ', 'THE DAY AFTER'], ['ШЕСТОЙ ПОЛЕВОЙ', 'EXTRA ATTACKER'], ['ЧУЖОЙ ЛЁД', 'THEIR ICE'], ['ШТРАФНОЙ ДЕНЬ', 'PENALTY DAY'], ['ТРЕНИРОВКА: РЕКОРД', 'PRACTICE: RECORD'], ['СЕРИЯ ДО ДВУХ ПОБЕД', 'BEST OF THREE'], ['ТРЕНИРОВКА', 'PRACTICE'],
-    ['Маяк', 'Lighthouse'], ['МАЯК', 'LIGHTHOUSE'], ['Полюс', 'Pole'], ['ПОЛЮС', 'POLE'], ['Утёс', 'Cliff'], ['УТЁС', 'CLIFF'], ['Туман', 'Fog'], ['ТУМАН', 'FOG'], ['Северная Звезда', 'North Star'], ['СЕВЕРНАЯ ЗВЕЗДА', 'NORTH STAR'], ['Свои', 'Teammates'], ['СВОИ', 'TEAMMATES'], ['Часы', 'The Clock'], ['Зеркало', 'The Mirror'], ['Главный соперник', 'Your toughest rival'],
+    ['Сфинкс', 'Sphinx'], ['СФИНКС', 'SPHINX'], ['Маяк', 'Lighthouse'], ['МАЯК', 'LIGHTHOUSE'], ['Полюс', 'Pole'], ['ПОЛЮС', 'POLE'], ['Утёс', 'Cliff'], ['УТЁС', 'CLIFF'], ['Туман', 'Fog'], ['ТУМАН', 'FOG'], ['Северная Звезда', 'North Star'], ['СЕВЕРНАЯ ЗВЕЗДА', 'NORTH STAR'], ['Свои', 'Teammates'], ['СВОИ', 'TEAMMATES'], ['Часы', 'The Clock'], ['Зеркало', 'The Mirror'], ['Главный соперник', 'Your toughest rival'],
     ['Новое: поток. Три идеальных гола подряд, и на восемь секунд выдох и пас становятся быстрее. Любой промах или гол соперника его обрывает.', 'New: flow. Three perfect goals in a row, and for eight seconds your exhale and the passes get faster. Any miss or goal against ends it.'],
     ['Вошёл в поток', 'Got into flow'], ['ТВОЙ ЛУЧШИЙ МАТЧ', 'YOUR BEST GAME'], ['Вспомни свой лучший матч и что ты делал за час до него. Три вещи. Это начало твоего ритуала.', 'Remember your best game and what you did in the hour before it. Three things. That is the start of your routine.'],
     ['Что ты делаешь перед игрой, когда всё получается? Собери свой ритуал.', 'What do you do before a game when everything works? Build your routine.'], ['ОДНА И ТА ЖЕ РАЗМИНКА', 'THE SAME WARM-UP EVERY TIME'], ['НАУШНИКИ И ТИШИНА', 'HEADPHONES AND QUIET'], ['ТРИ МЕДЛЕННЫХ ВЫДОХА У БОРТА', 'THREE SLOW EXHALES AT THE BOARDS'], ['Это теперь твой ритуал перед игрой', 'This is now your pre-game routine'], ['Холодный старт', 'A cool start'], [' · ПЕРЕД ИГРОЙ', ' · BEFORE THE GAME'],
@@ -288,13 +288,13 @@
   function backOn() { var g = G, pl = g && g.play; return !!pl && pl.k === '20' && !!pl.pass && pl.pass.ph === 'hold' && g.pause <= 0; }
   function playBack() { var g = G, pl = g.play; if (!backOn()) return false; if (passNet()) { say('ВОРОТА МЕШАЮТ', '#fee761', 1.1, 'ПАС СКВОЗЬ СЕТКУ НЕ ПРОЙДЁТ: ПАРТНЁР БРОСИТ САМ'); buzz(20); return false; } pl.pass = { ph: 'back', t: 0.25, t0: 0.25 }; SFX.pass(); buzz(10); log(M.id, 'play_back', { k: pl.k, n: pl.n || 0 }); return true; }
   function playPass() { var g = G, pl = g.play; if (!passOn()) return false;
-    if (passNet()) { say('ВОРОТА МЕШАЮТ', '#fee761', 1.1, 'ПАС СКВОЗЬ СЕТКУ НЕ ПРОЙДЁТ: ВЫЕДЬ ИЗ-ЗА ВОРОТ'); buzz(20); return false; }
+    if (passNet()) { say('ВОРОТА МЕШАЮТ', '#fee761', 1.1, 'ПАС СКВОЗЬ СЕТКУ НЕ ПРОЙДЁТ: ВЫЕЗЖАЙ ИЗ-ЗА ВОРОТ'); buzz(20); return false; }
     var st = stick(); for (var k = 0.1; k <= 0.9; k += 0.05) if (hitDef(st[0] + (g.mate.x - st[0]) * k, st[1] + (g.mate.y - st[1]) * k)) { PR = null; breathSound(false); pl.msg = 'ЗАЩИТНИК СТОЯЛ НА ЛИНИИ ПАСА'; miss('ПЕРЕХВАТ', pl.msg, false, 'icept'); return true; }
     PR = null; breathSound(false); g.breath = 0; g.wasFull = false; g.puck = { s: 'wait' }; pl.one = false; pl.n = (pl.n || 0) + 1; pl.pass = { ph: 'to', t: 0.25, t0: 0.25, fx: st[0], fy: st[1] }; pl.pgk = pl.gk; pl.pgt = pl.gt; SFX.pass(); buzz(10); log(M.id, 'play_pass', { k: pl.k, n: pl.n, gk: pl.gk || null, left: pl.gt != null ? +pl.gt.toFixed(2) : null }); return true; }
   function playTap(q) { var x = PB.x(); if (backOn()) { if ((q[0] >= W / 2) !== !!S.lefty || (q[0] > x - 6 && q[0] < x + PB.w + 6 && q[1] > PB.y - 6 && q[1] < PB.y + PB.h + 6)) { playBack(); return true; } return false; } if (!passOn()) return false; if (q[0] < x - 6 || q[0] > x + PB.w + 6 || q[1] < PB.y - 6 || q[1] > PB.y + PB.h + 6) return false; playPass(); return true; }
   function rebStart(p) { var g = G; if (!playOn() || p.reb || p.assist || g.reb || playSet().indexOf('reb') < 0 || Math.random() >= 0.45) return false;
     g.reb = { x: Math.max(50, Math.min(270, p.x + (Math.random() < 0.5 ? -1 : 1) * (30 + Math.random() * 40))), y: 150 + Math.random() * 40, t: skv('reb', [2, 2.4, 2.8, 3.2]), t0: skv('reb', [2, 2.4, 2.8, 3.2]) }; g.puck = { s: 'wait' }; g.gfreeze = 2.4; g.ch = null; PR = null; breathSound(false);
-    say('ОТСКОК!', '#fee761', 1, 'ЕДЬ К ШАЙБЕ И СРАЗУ БЕЙ'); SFX.post(); log(M.id, 'rebound'); playTip('reb'); return true; }
+    say('ОТСКОК!', '#fee761', 1, 'КАТИ К ШАЙБЕ И СРАЗУ БЕЙ'); SFX.post(); log(M.id, 'rebound'); playTip('reb'); return true; }
   // шаг ситуации. Возвращает true, если состояние шайбы сменилось и кадр надо закончить
   function playStep(dt) { var g = G, pl = g.play, st = stick();
     if (g.reb) { g.reb.t -= dt; if (Math.hypot(st[0] - g.reb.x, st[1] - g.reb.y) < 30) { g.reb = null; g.puck = { s: 'ready' }; g.recvAge = 0; g.recv = 0.35; g.clock = 1.8; g.grace = 1.3; g.rebShot = true; SFX.pass(); buzz(10); return true; }
@@ -339,8 +339,8 @@
   // буллиты: темп соперника объявлен заранее, как и красные метки
   function soShot() { var g = G; g.noise = 0; g.shadow = false; g.ch = null; say('БУЛЛИТ ' + ((g.so && g.so.n || 0) + 1), '#fee761', 1.6, 'ТИШИНА. ТОЛЬКО ТЫ И ВРАТАРЬ'); g.px = 160; g.py = 330; g.vx = 0; g.vy = 0; g.ax = 1; g.ay = 0; g.puck = { s: 'in', t: 0.8 }; marks(); }
   function soResult(sc) {
-    var g = G, so = g.so, r = so.n < 3 ? (M.soSeq || [1, 0, 0])[so.n] : (so.n % 2 === 0 ? 1 : 0); if (sc) so.you++; so.riv += r; so.n++; marks();
-    g.pause = 2.4; g.pauseText = [sc ? 'ТЫ ЗАБИЛ' : 'НЕ ЗАБИЛ', 'Соперник: ' + (r ? 'гол' : 'сейв твоего вратаря') + '. Буллиты ' + so.you + ':' + so.riv];
+    var g = G, so = g.so, r = so.n < 3 ? (M.soSeq || [1, 0, 0])[so.n] : (so.n % 2 === 0 ? 1 : 0); if (sc) so.you++; so.riv += r; so.n++; (so.h = so.h || []).push([sc ? 1 : 0, r]); marks();
+    g.pause = 2.4; g.pauseText = [sc ? 'ТЫ ЗАБИЛ' : 'НЕ ЗАБИЛ', 'Ты: ' + (sc ? 'гол' : 'мимо') + '. Соперник: ' + (r ? 'гол' : 'сейв твоего вратаря') + '. Буллиты ' + so.you + ':' + so.riv];
     if (so.n >= 3 && so.you !== so.riv) { if (so.you > so.riv) g.you++; else g.riv++; g.endHow = ' ПО БУЛЛИТАМ'; g.done = true; } else g.afterPause = soShot;
   }
   function breathT() { var y = stick()[1]; return (G.flow > 0 ? 0.6 : 1) * G.breathK * skv('focus', [1.08, 1, 0.93, 0.87]) * (0.4 + 0.72 * Math.max(0, Math.min(1, (y - 140) / 260))); }
@@ -564,7 +564,7 @@
         } else { if (inNet) g.gheat = Math.min(1, g.gheat + G.mg.shotGain);
           if (saved && inNet && WH() > H && !g.so && g.lesson >= 9 && M.id > 1) g.zoneNext = true;
           if (saved && inNet && g.mg.mirror && !S.mirTaught && !SIM && !g.so) { S.mirTaught = true; save(); g.pauseHold = true; g.pauseAge = 0; g.pause = 6; g.pauseText = ['ВРАТАРЬ-ЗЕРКАЛО', 'Он едет за твоим прицелом. После выдоха сдвинь прицел в другой угол и сразу отпускай.', 'mirror']; }
-          if (saved && inNet && p.dkS) miss('СЕЙВ', 'ВРАТАРЬ УЖЕ ВИДЕЛ ЭТОТ ФИНТ: ВТОРОЙ РАЗ ЗА МАТЧ ОН ЕГО ЖДЁТ', false, 'save'); else if (saved && inNet && rebStart(p)) { } else if (saved && inNet) miss('СЕЙВ', WH() > H && p.from >= 400 ? 'ИЗДАЛЕКА ВРАТАРЬ ВСЁ ВИДИТ: ЗАЕДЬ ЗА СИНЮЮ' : p.noAimFull ? 'ВЫДОХ БЫЛ, ПРИЦЕЛА НЕТ: ТЯНИ ПАЛЕЦ В УГОЛ' : seen ? (g.mg.mirror ? 'ЗЕРКАЛО ЧИТАЕТ ЩЕЛЧОК: НУЖЕН ПРИЦЕЛ' : 'ХОЛОДНЫЙ ВРАТАРЬ ВИДИТ ЩЕЛЧОК ИЗДАЛЕКА') : !p.top && p.from < 230 ? 'ВБЛИЗИ ВРАТАРЬ ВЫХОДИТ: НУЖЕН ТОЧНЫЙ ВЫДОХ' : p.top ? 'БРОСИЛ ПРЯМО ВО ВРАТАРЯ: ЦЕЛЬСЯ В УГОЛ' : g.gheat < 0.33 ? 'ВРАТАРЬ ХОЛОДНЫЙ: ОН УСПЕЛ' : 'ВРАТАРЬ БЫЛ НА ЛИНИИ', false, 'save');
+          if (saved && inNet && p.dkS) miss('СЕЙВ', 'ВРАТАРЬ УЖЕ ВИДЕЛ ЭТОТ ФИНТ: ВТОРОЙ РАЗ ЗА МАТЧ ОН ЕГО ЖДЁТ', false, 'save'); else if (saved && inNet && rebStart(p)) { } else if (saved && inNet) miss('СЕЙВ', WH() > H && p.from >= 400 ? 'ИЗДАЛЕКА ВРАТАРЬ ВСЁ ВИДИТ: ЗАЕЗЖАЙ ЗА СИНЮЮ' : p.noAimFull ? 'ВЫДОХ БЫЛ, ПРИЦЕЛА НЕТ: ТЯНИ ПАЛЕЦ В УГОЛ' : seen ? (g.mg.mirror ? 'ЗЕРКАЛО ЧИТАЕТ ЩЕЛЧОК: НУЖЕН ПРИЦЕЛ' : 'ХОЛОДНЫЙ ВРАТАРЬ ВИДИТ ЩЕЛЧОК ИЗДАЛЕКА') : !p.top && p.from < 230 ? 'ВБЛИЗИ ВРАТАРЬ ВЫХОДИТ: НУЖЕН ТОЧНЫЙ ВЫДОХ' : p.top ? 'БРОСИЛ ПРЯМО ВО ВРАТАРЯ: ЦЕЛЬСЯ В УГОЛ' : g.gheat < 0.33 ? 'ВРАТАРЬ ХОЛОДНЫЙ: ОН УСПЕЛ' : 'ВРАТАРЬ БЫЛ НА ЛИНИИ', false, 'save');
           else if (Math.abs(p.x - NET_L) < 9 || Math.abs(p.x - NET_R) < 9) miss('ШТАНГА!', p.wide ? 'ЛИНИЯ БЫЛА ШИРОКОЙ' : 'ЧУТЬ ТОЧНЕЕ', true, 'post');
           else miss('МИМО', p.wide ? 'ЛИНИЯ БЫЛА ШИРОКОЙ: ЗАМРИ ПЕРЕД БРОСКОМ' : 'ЛИНИЯ СМОТРЕЛА МИМО ВОРОТ', false, 'wide'); }
       }
@@ -641,7 +641,7 @@
   function bench(g) {
     var k = g.benchK || 0, e = k * k * (3 - 2 * k);
     R('#b86f50', -EX, 466, 9, 236); R('#8a5140', 7 - EX, 466, 2, 236); if (e <= 0.01) return;
-    BENCH.forEach(function (y, i) { var b = g.bump && g.bump[i] > 0 ? Math.round(Math.sin(g.bump[i] / 0.3 * Math.PI) * 6) : 0, x = Math.round(-46 + 48 * e) - EX; skater(img('mate.png') || spr.me, x, y - 27 - b, 0, false, i * 0.41); R(OUT, x + 37, y - 8 - b, 10, 9); R('#feae34', x + 38, y - 7 - b, 8, 7); });
+    BENCH.forEach(function (y, i) { var b = g.bump && g.bump[i] > 0 ? Math.round(Math.sin(g.bump[i] / 0.3 * Math.PI) * 6) : 0, x = Math.round(-36 + 58 * e) - EX; skater(img('mate.png') || spr.me, x, y - 27 - b, 0, false, i * 0.41); R(OUT, x + 37, y - 8 - b, 10, 9); R('#feae34', x + 38, y - 7 - b, 8, 7); });
     R('#b86f50', -EX, 466, 9, 236); R('#8a5140', 7 - EX, 466, 2, 236);
   }
   /* ---------- провокация и шуточная драка: раз за матч, начать её сам игрок не может, только ответить ---------- */
@@ -938,7 +938,6 @@
     if (id === 4 && !S.life[4]) return life(4, home);
     if (id > 4 && MATCHES[id - 1].life && !S.life[id]) return life(id, function () { after(id); });
     if (MATCHES[id - 1].pathEnd === true && !S.path1) return pathEnd();
-    if (MATCHES[id - 1].pathEnd === 2 && !S.path2) return pathEnd2();
     home();
   }
   // левая половина льда: палец ведёт игрока, два быстрых тапа включают стержень. Правая: оттяжка, выдох, бросок
@@ -1158,59 +1157,6 @@
   var VET = { gain: 0.12, shotGain: 0, cool: 0.14, speed: 1.15 }, VET3 = { gain: 0.3, shotGain: 0, cool: 0.06, speed: 0.85 }, LEGEND = { gain: 0.1, shotGain: 0, cool: 0.16, speed: 1.2, mirror: true };
   function story2(o) { var m = { flow: true, oneT: true, riv: [[12, 28], [10, 24], [8, 20, 30]], defs: [2, 2, 2], chase: [36, 40, 44], tune: { topR: 16, rateK: 0.62, push: 0.2, goalPush: 0.05, gsp: 1, segT: 35, paceK: 1.3, chaseM: null } }; for (var k in o) if (k !== 'tune') m[k] = o[k]; if (o.tune) for (k in o.tune) m.tune[k] = o.tune[k]; MATCHES.push(m); }
   function d3(id, key, q, opts, done, tag) { decide(id, key, q, opts.map(function (o) { return { label: o[0], dots: o[1], vals: o[2], apply: o[3] }; }), done, tag); }
-  story2({ id: 22, name: 'ДЕБЮТ', team: 'Сталевары', myTeam: 'Горняки', rival: 'Ветеран', g: VET, segG: [VET, VET, VET3],
-    about: 'Первый матч во взрослой лиге. В воротах Ветеран: холодный и быстрый, но к третьему отрезку устаёт. Терпение в начале, броски в конце.',
-    star3: 'Половина голов в третьем отрезке', s3: function (r) { return r.goals > 0 && r.goalsEnd * 2 >= r.goals; },
-    pre: function (done) { d3(22, 'routine', 'Взрослая раздевалка. До выхода двадцать минут. Что ты делаешь?', [
-      ['СВОЙ РИТУАЛ, КАК ВСЕГДА', [['Голова', 2]], ['Дисциплина', 'Спокойствие', 'Трудолюбие'], function () { preSet(22, { heat: 0, breathK: 0.95 }); return ['Холодный старт: ритуал работает и здесь']; }],
-      ['СМОТРЮ, ЧТО ДЕЛАЮТ ВЕТЕРАНЫ', [['Раздевалка', 1], ['Голова', 1]], ['Любопытство', 'Уважение', 'Смирение'], function () { preSet(22, { heat: 0.2 }); S.room = Math.min(3, S.room + 1); return ['Раздевалка +1: тебя заметили', 'Но свой ритуал ты пропустил: голова тёплая']; }],
-      ['СИЖУ В ТЕЛЕФОНЕ, ЧТОБЫ НЕ НЕРВНИЧАТЬ', [['Голова', 2]], ['Радость игры'], function () { preSet(22, { heat: 0.35 }); return ['Тёплый старт: волнение никуда не делось']; }]], done, 'МАТЧ 22 · ПЕРЕД ИГРОЙ'); } });
-  story2({ id: 23, name: 'БУЛЛИТ', team: 'Буровики', myTeam: 'Горняки', rival: 'Часы', g: CLOCK3, onlySO: true, soSeq: [1, 1, 0], defs: [0, 0, 0], chase: [0, 0, 0], tune: { gsp: 1.25 },
-    about: 'Матч решается в серии буллитов. Один на один, шесть секунд на бросок. Здесь нет ничего, кроме тебя, вратаря и твоей головы.',
-    star3: 'Забил два буллита', s3: function (r) { return r.goals >= 2; },
-    pre: function (done) { d3(23, 'look', 'Ты едешь к центру. На что смотришь?', [
-      ['НА ТОЧКУ НА ЛЬДУ, КАК В СБРОСЕ', [['Голова', 2]], ['Спокойствие', 'Дисциплина', 'Смирение'], function () { preSet(23, { heat: 0 }); return ['Холодная голова: ты здесь, а не на табло']; }],
-      ['НА ВРАТАРЯ', [['Голова', 1]], ['Смелость', 'Любопытство'], function () { preSet(23, { heat: 0.2 }); return ['Голова чуть теплее: он тоже смотрит на тебя']; }],
-      ['НА ТАБЛО И ТРИБУНЫ', [['Голова', 2]], ['Радость игры'], function () { preSet(23, { heat: 0.4 }); return ['Тёплая голова: ты уже думаешь о результате']; }]], done, 'МАТЧ 23 · ПЕРЕД БРОСКОМ'); } });
-  story2({ id: 24, name: 'ОБМЕН', team: 'Горняки', myTeam: 'Буровики', rival: 'Горячий', g: HOT, tune: { paceK: 1.55 },
-    about: 'Тебя обменяли. Новая команда, раздевалка с нуля, пасов пока мало. А напротив твой бывший клуб.',
-    star3: 'Не больше двух потерь', s3: function (r) { return r.losses <= 2; },
-    pre: function (done) { d3(24, 'trade', 'Утром тебе сообщили об обмене. Вечером первый вопрос от журналиста.', [
-      ['«СПАСИБО КЛУБУ И ПАРТНЁРАМ»', [['Репутация', 2]], ['Уважение', 'Смирение', 'Верность команде'], function () { preSet(24, { heat: 0.15 }); S.room = 0; S.rep = Math.min(3, (S.rep || 0) + 1); return ['Репутация +1', 'Раздевалка с нуля: в новой команде тебя ещё не знают']; }],
-      ['«БЕЗ КОММЕНТАРИЕВ»', [['Голова', 1]], ['Спокойствие', 'Дисциплина'], function () { preSet(24, { heat: 0.25 }); S.room = 0; return ['Раздевалка с нуля', 'Голова тёплая: ты это не прожил, а отложил']; }],
-      ['«ОНИ ЕЩЁ ПОЖАЛЕЮТ»', [['Репутация', 1], ['Голова', 2]], ['Смелость', 'Честность'], function () { preSet(24, { heat: 0.45 }); S.room = 0; S.rep = Math.max(0, (S.rep || 0) - 1); return ['Репутация −1', 'Раздевалка с нуля', 'Голова горячая: ты вышел доказывать, а не играть']; }]], done, 'МАТЧ 24 · НАКАНУНЕ'); } });
-  story2({ id: 25, name: 'МИКРОФОН', team: 'Маяк', myTeam: 'Буровики', rival: 'Стена', g: WALL, startHeat: 0.3,
-    about: 'Вчера вас разгромили. Сегодня снова матч, а перед ним пресс-конференция. У каждого ответа своя цена.',
-    star3: 'Остудил голову после каждой пропущенной', s3: function (r) { return r.cooledAll; },
-    pre: function (done) { d3(25, 'press', 'Журналист: «Что вчера случилось?»', [
-      ['«Я СЫГРАЛ ПЛОХО. ИСПРАВЛЮ»', [['Доверие', 2], ['Голова', 1]], ['Честность', 'Ответственность', 'Смелость'], function () { preSet(25, { heat: 0.2 }); S.trust = Math.min(3, S.trust + 1); return ['Доверие +1: тренер услышал', 'Голова тёплая: ты взял на себя много']; }],
-      ['«КОМАНДА НЕ БЫЛА ГОТОВА»', [['Раздевалка', 2]], ['Честность'], function () { preSet(25, { heat: 0 }); S.room = Math.max(0, S.room - 1); return ['Раздевалка −1: партнёры это прочитают', 'Тебе самому легче: голова холодная']; }],
-      ['«ЗАВТРА НОВЫЙ МАТЧ»', [['Голова', 1]], ['Спокойствие', 'Смирение', 'Дисциплина'], function () { preSet(25, { heat: 0.1 }); return ['Ничего не изменилось: ты ничего не сказал', 'Голова почти холодная']; }]], done, 'МАТЧ 25 · ПРЕСС-КОНФЕРЕНЦИЯ'); } });
-  story2({ id: 26, name: 'СЕРИЯ 1:3', team: 'Айсберг', myTeam: 'Буровики', rival: 'Зеркало', g: MIRROR, series: 4, seriesStart: [1, 3], mateHead: true, chase: [33, 37, 41], tune: { rateK: 0.55 },
-    about: 'Плей-офф. Серия до четырёх побед, и вы проигрываете 1:3. Любое поражение заканчивает сезон. Силы от игры к игре не возвращаются.',
-    star3: 'Партнёр кипел меньше десяти секунд', s3: function (r) { return r.mateHot < 10; },
-    pre: function (done) { d3(26, 'speech', 'Раздевалка перед пятой игрой. Все молчат. Кто-то должен сказать.', [
-      ['«ОДНА СМЕНА. ПОТОМ СЛЕДУЮЩАЯ»', [['Раздевалка', 2]], ['Спокойствие', 'Дисциплина', 'Верность команде'], function () { preSet(26, { heat: 0 }); S.room = Math.min(3, S.room + 1); return ['Раздевалка +1: стало тише и собраннее']; }],
-      ['«НАМ НЕЧЕГО ТЕРЯТЬ»', [['Голова', 1]], ['Смелость', 'Радость игры'], function () { preSet(26, { heat: 0.15 }); return ['Команда оживилась', 'Голова чуть теплее: азарт тоже греет']; }],
-      ['МОЛЧУ: Я НЕ КАПИТАН', [['Раздевалка', 1]], ['Смирение'], function () { preSet(26, { heat: 0.1 }); S.room = Math.max(0, S.room - 1); return ['Раздевалка −1: слова ждали от тебя']; }]], done, 'МАТЧ 26 · РАЗДЕВАЛКА'); } });
-  story2({ id: 27, name: 'СЕДЬМОЙ МАТЧ', team: 'Северная Звезда', myTeam: 'Буровики', rival: 'Легенда', g: LEGEND, noise: [1, 0, 1], mateHead: true, pathEnd: 2, chase: [34, 38, 42], tune: { topR: 17, rateK: 0.56, paceK: 1.22 },
-    about: 'Седьмой матч финала. В воротах Легенда: читает прицел, быстрый, почти не греется. Всё, что собрано за два пути, пригодится.',
-    star3: 'Вошёл в поток или забил в касание', s3: function (r) { return r.flows >= 1 || r.oneGoals >= 1; } });
-  // обычные матчи второго пути: те же ситуации, новые вратари. Открываются после дебюта
-  function pool2(id, name, team, rival, about, g, o) { pool(id, name, team, rival, about, g, o); var m = MATCHES[MATCHES.length - 1]; m.pool2 = true; m.myTeam = 'Буровики'; }
-  pool2(28, 'БОЛЬШИНСТВО ПРОТИВ ВЕТЕРАНА', 'Сталевары', 'Ветеран', 'Весь матч в большинстве против вратаря, который устаёт к третьему отрезку. Не спеши в начале.', VET,
-    { segG: [VET, VET, VET3], sit: ['pp', 'pp', 'pp'], star3: 'Половина голов в третьем отрезке', s3: function (r) { return r.goals > 0 && r.goalsEnd * 2 >= r.goals; }, tune: { rateK: 1.1, paceK: 1.9, segT: 28 } });
-  pool2(29, 'ВЧЕТВЕРОМ ПРОТИВ ЛЕГЕНДЫ', 'Северная Звезда', 'Легенда', 'Меньшинство против лучшего вратаря лиги. Шайба приходит редко, каждая на вес золота.', LEGEND,
-    { sit: ['pk', 'pk', 'pk'], chase: [29, 33, 37], star3: 'Не больше двух потерь', s3: function (r) { return r.losses <= 2; }, tune: { rateK: 0.3 } });
-  pool2(30, 'ПУСТЫЕ ВОРОТА ВЕТЕРАНА', 'Маяк', 'Ветеран', 'Если ведёшь перед концовкой, соперник снимает вратаря. Ворота пустые, давление в полтора раза выше.', VET,
-    { segG: [VET, VET, VET3], emptyNet: true, star3: 'Ни одной потери в концовке', s3: function (r) { return r.lossesEnd === 0; }, tune: { rateK: 0.7 } });
-  pool2(31, 'СЕРИЯ ДО ТРЁХ ПОБЕД', 'Айсберг', 'Стена', 'Серия до трёх побед. Силы от игры к игре не возвращаются: распредели голову на всю серию.', WALL,
-    { series: 3, star3: 'Остудил голову после каждой пропущенной', s3: function (r) { return r.cooledAll; } });
-  function pathEnd2() {
-    var won = (S.res || {})[27] === 1; S.path2 = { cup: won }; save(); log(27, 'path_end', { sc: won ? 1 : 0 }); view = 'world';
-    screen('ИТОГ ПУТИ', '<span class="tag">ПУТЬ 2 · ГЕРОЙ · ИТОГ</span><h1 class="h1">' + (won ? 'КУБОК' : 'ФИНАЛ БЕЗ КУБКА') + '</h1><p class="lead">' + (won ? 'Ты поднимаешь кубок над головой. Завтра будет новое утро и новый вопрос: что дальше.' : 'Вы были в одном матче от кубка. Это остаётся с тобой, как и всё, чему ты научился по дороге.') + '</p>' +
-      '<section class="panel"><p>Карьера идёт дальше в обоих случаях. Третий путь, «Легенда», пока не собран.</p></section>', '<button class="btn" type="button" data-act="home">ДАЛЬШЕ ▶</button>');
-  }
   window.__seasonMatches = MATCHES; window.__seasonLimit = LIMIT;
 
   /* ---------- боты-тестировщики: матч считается без экрана и без ожидания ---------- */

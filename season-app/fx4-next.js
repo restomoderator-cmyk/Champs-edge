@@ -1,7 +1,9 @@
   // ===== волна 4: коронный финт, планшет тренера, дуэль буллитов, вызов по коду =====
   var DEKES = [['lac', 'ЛАКРОСС', 7, 'Объезжаешь ворота, поднимаешь шайбу на крюк и кладёшь её в дальний угол под перекладину из-за спины вратаря.'], ['spin', 'СПИНОРАМА', 12, 'Защитник идёт на тебя, ты разворачиваешься вокруг него и бросаешь в ближний угол.'], ['fake', 'ЛОЖНЫЙ ЗАМАХ', 16, 'Замах в один угол. Вратарь падает туда, а шайба уходит в другой.']],
     DNAMES = ['МОЛНИЯ', 'ТИХИЙ ЛЁД', 'ДЕВЯТКА', 'СЕВЕРНЫЙ', 'ШЁПОТ', 'ХОЛОДНЫЙ'], PNAMES = ['ВЕЕР', 'КРЮК', 'ЗА ВОРОТА', 'ДАЛЬНЯЯ ШТАНГА', 'ТИХАЯ', 'СЕВЕР'],
-    DKB = { x: function () { return S.lefty ? W - 118 + EX : 10 - EX; }, y: 396, w: 108, h: 44 };
+    DKB = { x: function () { return S.lefty ? CB.x() + CB.w + 6 : CB.x() - 6 - 84; }, y: 396, w: 84, h: 44 }; // кнопка стоит у середины нижнего края, вплотную к «Характеру»: большой палец движения там не лежит
+  // кружок джойстика не рисуется поверх кнопки «ФИНТ»: если палец встал рядом, кружок показан сбоку от неё (управление то же)
+  function fx4Joy(x, y) { var g = G; if (!g || SIM || !dekeOn(g)) return [x, y]; var x0 = DKB.x() - 27, x1 = DKB.x() + DKB.w + 27, y0 = DKB.y - 27; if (x <= x0 || x >= x1 || y <= y0) return [x, y]; var dl = x - x0, dr = x1 - x, du = y - y0; return du <= dl && du <= dr ? [x, y0] : dl <= dr ? [x0, y] : [x1, y]; }
   function dekeOpen(d) { return !!S.done[d[2]]; }
   function dekeCur() { var c = null; DEKES.forEach(function (d) { if (dekeOpen(d) && (!c || S.deke === d[0])) c = d; }); return c; }
   function dekeLabel() { var d = dekeCur(); return d ? (S.dekeName || d[1]) : ''; }
@@ -110,13 +112,13 @@
   function fx4Draw(g) {
     var c = g.cam || 0, pl = g.play, i;
     if (pl && pl.rt && !pl.pass) { var P = pl.rt.pts; cx.save(); cx.setLineDash([4, 4]); cx.lineWidth = 2; cx.strokeStyle = 'rgba(44,232,245,.75)'; cx.beginPath(); cx.moveTo(P[0][0] + 20, P[0][1] + 20 - c); for (i = 1; i < P.length; i++) cx.lineTo(P[i][0] + 20, P[i][1] + 20 - c); cx.stroke(); cx.setLineDash([]);
-      cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.fillStyle = '#2ce8f5'; cx.fillText(tr(S.pdName || 'КОМБИНАЦИЯ'), 160, 92); cx.restore(); }
+      cx.font = '10px "Press Start 2P", monospace'; cx.textAlign = 'center'; var pdy = u3Y(40, 90, 240, 14, 1); if (pdy > -99) { cx.fillStyle = '#181425'; cx.fillText(tr(S.pdName || 'КОМБИНАЦИЯ'), 161, pdy + 3); cx.fillStyle = '#2ce8f5'; cx.fillText(tr(S.pdName || 'КОМБИНАЦИЯ'), 160, pdy + 2); } cx.restore(); }
     if (g.cn) { cx.save(); cx.globalAlpha = 1; cx.fillStyle = 'rgba(14,12,24,.96)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.translate(0, 64); celPaint(cx, g.cn.k, g.cn.t, g.cn.D, CELN[g.cn.k] || ''); cx.restore(); return; }
     if (g.dk) { cx.save(); cx.globalAlpha = 1; cx.fillStyle = 'rgba(14,12,24,.96)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.translate(0, 64); DKMIR = !!g.dk.mir; dkPaint(cx, g.dk.k, g.dk.t, g.dk.D, dekeLabel(), false, g.dk.fail); DKMIR = false; cx.restore(); return; }
-    if (dekeOn(g)) { var x = DKB.x(), ok = g.heat < 0.2 && g.breath >= 0.95, hot = g.heat >= 0.2; cx.save(); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center';
+    if (dekeOn(g)) { var x = DKB.x(), ok = g.heat < 0.2 && g.breath >= 0.95, hot = g.heat >= 0.2; cx.save(); cx.font = '10px "Press Start 2P", monospace'; cx.textAlign = 'center'; R(OUT, x - 3, DKB.y - 3, DKB.w + 6, DKB.h + 6);
       R(ok ? '#124e89' : '#262b44', x, DKB.y, DKB.w, DKB.h); R(ok ? '#2ce8f5' : g.dekeNo > 0 ? '#e43b44' : '#5a6988', x, DKB.y, DKB.w, 2); if (ok && Math.floor(g.T * 4) % 2) { R('#ffffff', x - 2, DKB.y - 2, DKB.w + 4, 2); R('#ffffff', x - 2, DKB.y + DKB.h, DKB.w + 4, 2); R('#ffffff', x - 2, DKB.y, 2, DKB.h); R('#ffffff', x + DKB.w, DKB.y, 2, DKB.h); }
-      cx.fillStyle = ok ? '#ffffff' : '#c0cbdc'; cx.fillText(tr('ФИНТ'), x + DKB.w / 2, DKB.y + 10); cx.fillStyle = ok ? '#2ce8f5' : hot ? '#ff8a90' : '#c0cbdc'; cx.fillText(tr(ok ? 'ЖМИ' : hot ? 'ОСТУДИ ГОЛОВУ' : 'НУЖЕН ФОКУС'), x + DKB.w / 2, DKB.y + 26);
-      if (g.dekeNo > 0) { var nt = hot ? 'ГОЛОВА ГОРИТ: ФИНТ НЕ ВЫЙДЕТ' : 'СНАЧАЛА ПОЛНЫЙ ФОКУС'; cx.textAlign = 'center'; R('rgba(24,20,37,.9)', 40, DKB.y - 22, 240, 16); cx.fillStyle = '#e43b44'; cx.fillText(tr(nt), 160, DKB.y - 18); } cx.restore(); }
+      cx.fillStyle = ok ? '#ffffff' : '#c0cbdc'; cx.fillText(tr('ФИНТ'), x + DKB.w / 2, DKB.y + 8); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = ok ? '#2ce8f5' : hot ? '#ff8a90' : '#c0cbdc'; cx.fillText(tr(ok ? 'ЖМИ' : hot ? 'ОСТЫНЬ' : 'ЖДИ ФОКУС'), x + DKB.w / 2, DKB.y + 27, DKB.w - 6);
+      if (g.dekeNo > 0) { var nt = tr(hot ? 'ГОЛОВА ГОРИТ: ФИНТ НЕ ВЫЙДЕТ' : 'СНАЧАЛА ПОЛНЫЙ ФОКУС'), nw = Math.round(cx.measureText(nt).width) + 16, ny = u3Y(160 - nw / 2, DKB.y - 24, nw, 18, -1); if (ny > -99) { R('rgba(24,20,37,.94)', 160 - nw / 2, ny, nw, 18); cx.fillStyle = '#ff8a90'; cx.fillText(nt, 160, ny + 5); } } cx.restore(); }
   }
   function fx4Result(g, r, m) {
     if (SIM) return ''; var h = '';
@@ -270,7 +272,7 @@
       (m ? '<button class="btn btn--ghost" type="button" data-act="match" data-m="' + m + '" data-skip5="1">НА ЛЁД ▶</button>' : '') + '<button class="btn btn--ghost" type="button" data-act="lab">ВЫБРАТЬ ФИНТ И ИМЯ</button>');
     function fr(now) { var c = document.getElementById('dk5'), q = DKT; if (!c || !q || view !== 'dktry') return; var dt = Math.min(0.05, (now - (q.last || now)) / 1000); q.last = now;
       if (q.t >= 0 && q.t < q.D) { q.t += dt; if (!q.snd && q.t > 0.25) { q.snd = 1; (SX[q.k] || SX.lac)(); } if (q.t >= q.D * 0.86 && !q.gl) { q.gl = 1; SX.dGoal(); buzz(30); }
-        if (q.t >= q.D) { var tx = document.getElementById('dk5t'), bt = document.getElementById('dk5b'); if (tx) tx.textContent = shtNm() + ': «Видал? Вот так. На льду кнопка ФИНТ появится рядом с рукой, в их зоне. Один раз за период. Закипишь: не выйдет».'; if (bt) bt.textContent = 'ЕЩЁ РАЗ'; } }
+        if (q.t >= q.D) { var tx = document.getElementById('dk5t'), bt = document.getElementById('dk5b'); if (tx) tx.textContent = shtNm() + ': «Видал? Вот так. На льду кнопка ФИНТ появится внизу по центру, в их зоне. Один раз за период. Закипишь: не выйдет».'; if (bt) bt.textContent = 'ЕЩЁ РАЗ'; } }
       var x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); dkPaint(x, q.k, Math.max(0, Math.min(q.t, q.D)), q.D, q.name, true);
       // до нажатия сцена не должна выглядеть зависшей: мигает подпись, кнопка «дышит»
       var bt2 = document.getElementById('dk5b'), wait = q.t < 0, ph = Math.floor(now / 380) % 2;

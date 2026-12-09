@@ -187,7 +187,6 @@ fin("Характер это твоя опора. Голова горит? Сп�
 fin("Сброс это короткий ритуал после ошибки: движение, выдох, слово. Три секунды.", "Перезагрузка: три секунды после ошибки. Движение, выдох, слово.")
 fin("То же самое после пропущенной шайбы или потери. Всегда одинаково, чтобы срабатывало само.", "Делай её после каждой пропущенной шайбы или потери. Всегда одинаково: тогда она сработает сама.")
 fin("Три вопроса. Ошибка это материал, а не приговор.", "Три вопроса. Ошибку разбирают, а не носят с собой.")
-fin("Голова тёплая: ты это не прожил, а отложил", "Голова тёплая: обида никуда не делась")
 fin("Раздели лист пополам. Слева: что в твоей игре живёт само. Справа: что держится на силе воли. Выбери одно из правого столбца на эту неделю.", "Раздели лист пополам. Слева: что в игре получается само. Справа: что получается, только когда заставляешь себя. Выбери одно справа на эту неделю. Например: «не опускать голову после потери».")
 fin("'ОДНА МИКРОПРИВЫЧКА'", "'ОДНА ПРИВЫЧКА'")
 fin("Выбери одну маленькую привычку на неделю и привяжи её к тому, что уже делаешь каждый день. Одну, а не три.", "Выбери одну маленькую привычку на неделю и делай её сразу после того, что и так делаешь каждый день. Например: зашнуровал коньки, сказал своё слово. Одну, а не три.")
@@ -464,7 +463,7 @@ rep("  function runMatch(id) {", """  /* ---------- правки экранов:
   }
   // карточка на паузе: заголовок переносится, текст всегда помещается в рамку катка
   function uiLines(text, maxW) { var ls = [], line = ''; String(text == null ? '' : text).split(' ').forEach(function (w) { var tl = line ? line + ' ' + w : w; if (cx.measureText(tl).width > maxW && line) { ls.push(line); line = w; } else line = tl; }); if (line) ls.push(line); return ls; }
-  function uiSub(t) { cx.font = '8px "Press Start 2P", monospace'; var ls = uiLines(t, W - 28 + 2 * EX), w = 0; if (ls.length > 2) ls = [ls[0], ls.slice(1).join(' ')]; ls.forEach(function (l) { w = Math.max(w, cx.measureText(l).width); }); var sw = Math.min(W - 8 + 2 * EX, w + 14); R('#181425', W / 2 - sw / 2, 172, sw, 6 + 12 * ls.length); cx.fillStyle = '#ffffff'; ls.forEach(function (l, i) { cx.fillText(l, W / 2, 177 + i * 12, W - 16 + 2 * EX); }); return ls.length; }
+  function uiSub(t) { cx.font = '10px "Press Start 2P", monospace'; var ls = uiLines(t, W - 28 + 2 * EX), w = 0, lh = 14; if (ls.length > 2) { cx.font = '8px "Press Start 2P", monospace'; lh = 12; ls = uiLines(t, W - 28 + 2 * EX); } if (ls.length > 2) ls = [ls[0], ls.slice(1).join(' ')]; ls.forEach(function (l) { w = Math.max(w, cx.measureText(l).width); }); var sw = Math.min(W - 8 + 2 * EX, w + 14); R('#181425', W / 2 - sw / 2, 172, sw, 8 + lh * ls.length); cx.fillStyle = '#ffffff'; ls.forEach(function (l, i) { cx.fillText(l, W / 2, 177 + i * lh, W - 16 + 2 * EX); }); return lh * ls.length / 12; }
   function uiCard(g) {
     var pt = g.pauseText, psh = pt[2] && SHOWS[pt[2]] ? pt[2] : null, hold = !!g.pauseHold, F = 'px "Press Start 2P", monospace', body = hands(pt[1]) || '';
     cx.fillStyle = 'rgba(24,20,37,.88)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.textAlign = 'center';
@@ -495,7 +494,10 @@ rep("  function runMatch(id) {", """  /* ---------- правки экранов:
   // после отрисовки экрана: метка «листай», если текст ниже края; раздевалка ужимается под высоту экрана
   function uiAfterScreen() {
     try { uiStar3(); var st = document.getElementById('stage'); if (!st) return; var hb = st.querySelector('.hub'); if (hb && view === 'home') { setTimeout(function () { if (view === 'home') uiHubFit(); }, 400); return uiHubFit(); }
-      var cue = function () { if (!st.classList) return; var rest = st.scrollHeight - st.scrollTop - st.clientHeight; if (!st.classList.contains('stage--scroll')) { if (rest <= 14) return; st.classList.add('stage--scroll'); } st.classList.toggle('stage--more', rest > 14); };
+      if (view === 'world' && app.querySelector('.hud__t') && /ИТОГ ПУТИ/.test(app.querySelector('.hud__t').textContent)) st.classList.add('stage--sum'); // итог пути: плотная вёрстка, чтобы помещался на невысоком экране
+      // метка «листай» стоит отдельной полосой под текстом, а не поверх последней строки
+      var cue = function () { if (!st.classList || !st.parentNode) return; var rest = st.scrollHeight - st.scrollTop - st.clientHeight, mo = document.getElementById('uimore'); if (!st.classList.contains('stage--scroll')) { if (rest <= 14) return; st.classList.add('stage--scroll'); }
+        if (!mo && rest > 14) { mo = document.createElement('div'); mo.id = 'uimore'; mo.className = 'uimore'; mo.textContent = '▼ ЛИСТАЙ'; st.parentNode.insertBefore(mo, st.nextSibling); } if (mo) mo.hidden = !(rest > 14); st.classList.toggle('stage--more', rest > 14); };
       st.addEventListener('scroll', cue, { passive: true }); cue(); setTimeout(cue, 350);
     } catch (e) {}
   }
@@ -611,6 +613,19 @@ button.opt[data-act="choose"]:not(:has(.dch)) { min-height: 52px; justify-conten
 .foot { padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
 .stage--scroll::after { content: '▼ ЛИСТАЙ'; position: sticky; bottom: -16px; align-self: stretch; flex: none; height: 26px; margin-bottom: -16px; box-sizing: border-box; font-family: var(--head); font-size: 11px; line-height: 24px; text-align: center; color: var(--yellow); background: var(--ink); border-top: 2px solid var(--slate); z-index: 4; pointer-events: none; visibility: hidden; }
 .stage--more::after { visibility: visible; }
+.stage--scroll::after { content: none; display: none; }
+.uimore { flex: none; height: 24px; box-sizing: border-box; font-family: var(--head); font-size: 11px; line-height: 22px; text-align: center; color: var(--yellow); background: var(--ink); border-top: 2px solid var(--slate); pointer-events: none; }
+.uimore[hidden] { display: none; }
+.stage--sum { padding-block: 8px; }
+.stage--sum .stage__in { gap: 7px; }
+.stage--sum .h1 { font-size: 15px; margin: 0; }
+.stage--sum .lead { font-size: 21px; line-height: 1.08; }
+.stage--sum .panel { padding: 7px 10px; gap: 4px; font-size: 19px; line-height: 1.08; }
+.stage--sum .panel p { margin: 0; }
+.stage--sum .stats { gap: 2px 10px; font-size: 18px; }
+.scntone { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; padding: 6px 8px; font-size: 18px; line-height: 1.1; color: var(--mist); background: rgba(14,12,24,.9); }
+.scntone i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border: 2px solid #0e0c18; outline: 1px solid var(--slate); vertical-align: -1px; }
+.hub.scn .scntone { position: absolute; left: 6px; right: 6px; bottom: 100px; border: 2px solid var(--slate); z-index: 3; pointer-events: none; }
 .coach[hidden] { display: none !important; }
 .hub { width: min(100%, max(264px, calc((100dvh - 240px) / 1.5))); }
 .hub.scn { width: min(100%, calc((100dvh - 100px) / 1.5)); }
@@ -635,6 +650,22 @@ button.opt[data-act="choose"]:not(:has(.dch)) { min-height: 52px; justify-conten
 }
 </style>""")
 
+# третий круг правок (ui3-next.js): места надписей на льду, стрелка «ТЫ», значок вратаря, кнопка «ФИНТ» над джойстиком
+rep("  function runMatch(id) {", open(_os.path.dirname(_os.path.abspath(__file__)) + '/ui3-next.js', encoding='utf-8').read() + "  function runMatch(id) {")
+rep("    recFrame(G);", "    recFrame(G); u3Begin(G);")
+rep("    uiDrawEnd(g);\n    var left = Math.max(0, Math.ceil(g.segLen - g.t))", "    u3So(g); uiDrawEnd(g);\n    var left = Math.max(0, Math.ceil(g.segLen - g.t))")
+rep("rp0 = uiRpSnap(d), lines = o.apply() || [], spirit = ", "rp0 = uiRpSnap(d), u3ch = u3Chips(o), lines = o.apply() || [], spirit = ")
+rep("'<span class=\"tag\">ТЫ ВЫБРАЛ</span><h1 class=\"h1\">' + o.label + '</h1>' + lines.map(function (l) { return '<p class=\"line\">' + l + '</p>'; }).join(''),", "'<span class=\"tag\">ТЫ ВЫБРАЛ</span><h1 class=\"h1\">' + o.label + '</h1>' + u3ch + (lines.length ? '<section class=\"panel\"><h2 class=\"h2\">ЧТО ИЗМЕНИЛОСЬ</h2>' + lines.map(function (l) { return '<p class=\"line\">' + l + '</p>'; }).join('') + '</section>' : ''),")
+rep("if (g.msgT > 0 && g.pause <= 0 && !g.dk && !g.cn) { cx.font = '14px", "if (g.msgT > 0 && g.pause <= 0 && !g.dk && !g.cn) { cx.save(); cx.translate(0, U3DY); cx.font = '14px")
+rep("missIcon(g.subK, W / 2 - 9, 196 + (sbn - 1) * 12); } }", "missIcon(g.subK, W / 2 - 9, 196 + (sbn - 1) * 12); } cx.restore(); cx.textAlign = 'center'; }")
+rep("if (hh >= 0.33) { cx.font = '8px \"Press Start 2P\", monospace'; cx.textAlign = 'center'; var hly = hy0 - 13; if (g.mate && !g.so && Math.abs(g.px - g.mate.x) < 96 && hly > g.mate.y + 16 && hly < g.mate.y + 52) hly = -99; cx.fillStyle = OUT; cx.fillText(tr(hh >= 0.66 ? 'ГОЛОВА ГОРИТ' : 'ГОЛОВА ГРЕЕТСЯ'), uiCx(g.px, 60) + 1, hly + 1); cx.fillStyle = hc; cx.fillText(tr(hh >= 0.66 ? 'ГОЛОВА ГОРИТ' : 'ГОЛОВА ГРЕЕТСЯ'), uiCx(g.px, 60), hly); cx.textAlign = 'left'; } }", "if (hh >= 0.33) u3Head(g, tr(hh >= 0.66 ? 'ГОЛОВА ГОРИТ' : 'ГОЛОВА ГРЕЕТСЯ'), hy0 - 15, hc); }")
+rep("    if (g.grace > 0) { cx.strokeStyle", "    u3You(g, jy);\n    if (g.grace > 0) { cx.strokeStyle")
+rep("    g.defs.forEach(function (d) { skater(img('defender.png')", "    u3Gk(g);\n    g.defs.forEach(function (d) { skater(img('defender.png')")
+rep("if (SID(M.id) <= 12 && !(g.play && g.puck.s === 'ready')) { cx.font = '8px \"Press Start 2P\", monospace'; cx.textAlign = 'center'; var mtn = tr(g.daily && g.daily.ded ? 'ПАРТНЁР' : 'ШТАНГА'), mtw = cx.measureText(mtn).width + 8; cx.globalAlpha = 0.85; R(OUT, g.mate.x - mtw / 2, g.mate.y + 28, mtw, 12); cx.globalAlpha = 1; cx.fillStyle = '#2ce8f5'; cx.fillText(mtn, g.mate.x, g.mate.y + 30);", "if (SID(M.id) <= 12 && !(g.play && g.puck.s === 'ready') && !u3Card(g)) { cx.font = u3F(10); cx.textAlign = 'center'; var mtn = tr(g.daily && g.daily.ded ? 'ПАРТНЁР' : 'ШТАНГА'), mtw = cx.measureText(mtn).width + 8; cx.globalAlpha = 0.85; R(OUT, g.mate.x - mtw / 2, g.mate.y + 28, mtw, 14); cx.globalAlpha = 1; cx.fillStyle = '#2ce8f5'; cx.fillText(mtn, g.mate.x, g.mate.y + 30);")
+rep("cx.beginPath(); cx.arc(PL.ox, PL.oy, 22, 0, 6.3); cx.stroke(); var lx = PL.x - PL.ox, ly = PL.y - PL.oy, ll = Math.hypot(lx, ly) || 1, lk = Math.min(1, 22 / ll); cx.fillStyle = 'rgba(0,153,219,.8)'; cx.beginPath(); cx.arc(PL.ox + lx * lk, PL.oy + ly * lk, 8, 0, 6.3); cx.fill(); }", "var jo = fx4Joy(PL.ox, PL.oy); cx.beginPath(); cx.arc(jo[0], jo[1], 22, 0, 6.3); cx.stroke(); var lx = PL.x - PL.ox, ly = PL.y - PL.oy, ll = Math.hypot(lx, ly) || 1, lk = Math.min(1, 22 / ll); cx.fillStyle = 'rgba(0,153,219,.8)'; cx.beginPath(); cx.arc(jo[0] + lx * lk, jo[1] + ly * lk, 8, 0, 6.3); cx.fill(); }")
+rep("cx.font = '8px \"Press Start 2P\", monospace'; cx.textAlign = 'center'; var hy = g.strip ? 372 : 444; R('rgba(24,20,37,.82)', 8 - EX, hy, W - 16 + 2 * EX, 18); cx.fillStyle = '#2ce8f5'; cx.fillText('ХАРАКТЕР: ' + shortOf(hv), W / 2, hy + 5, W - 24); }", "cx.textAlign = 'center'; var hy = g.strip ? 370 : 444, hvt = shortOf(hv); R('rgba(24,20,37,.92)', 8 - EX, hy, W - 16 + 2 * EX, 25); cx.font = u3F(8); cx.fillStyle = '#c0cbdc'; cx.fillText(tr('ЗАДАНИЕ ДЛЯ ХАРАКТЕРА:'), W / 2, hy + 3); u3Font(hvt, W - 24 + 2 * EX); cx.fillStyle = '#2ce8f5'; cx.fillText(hvt, W / 2, hy + 13, W - 24 + 2 * EX); cx.textAlign = 'left'; }")
+rep("{ cx.font = '8px \"Press Start 2P\", monospace'; cx.textAlign = 'center'; var ndt = tr('ГОЛОВА ГОРИТ: ЖМИ «ХАРАКТЕР»'), ndw = cx.measureText(ndt).width + 14; R(OUT, W / 2 - ndw / 2 - 2, 70, ndw + 4, 20); R(Math.floor(g.T * 4) % 2 ? '#2ce8f5' : '#ffffff', W / 2 - ndw / 2, 72, ndw, 16); cx.fillStyle = '#181425'; cx.fillText(ndt, W / 2, 76); }", "u3Plate(tr('ГОЛОВА ГОРИТ: ЖМИ «ХАРАКТЕР»'), 66, 1, Math.floor(g.T * 4) % 2 ? '#2ce8f5' : '#ffffff', '#181425');")
+rep("cx.font = '8px \"Press Start 2P\", monospace'; cx.textAlign = 'center'; var dww = cx.measureText(dtx).width + 16; R(OUT, W / 2 - dww / 2 - 2, 60, dww + 4, 22); R('#fee761', W / 2 - dww / 2, 62, dww, 18); cx.fillStyle = OUT; cx.fillText(dtx, W / 2, 68); cx.textAlign = 'left'; }", "u3Plate(dtx, 60, 1, '#fee761', OUT); }")
 # NO_P23=1: сборка для выкладки без путей 2 и 3 (всё ниже пропускается)
 if _os.environ.get('NO_P23'):
     open(p,'w',encoding='utf-8').write(s); raise SystemExit
@@ -647,7 +678,7 @@ fin("window.__seasonLimit = LIMIT", "window.__seasonLimit = 20")
 fin("matchTips(); mirStart(G); fx3Start(G); run(); }", "pxStart(G, id); matchTips(); mirStart(G); fx3Start(G); run(); }")
 fin("  function after(id) {\n    pick = {};", "  function after(id) {\n    pick = {}; pxHomeFix();\n    if (id > 20 && !S.done[id] && !SIM) return pxRetry(id);")
 fin("    if (scnWant(id + 'c')) return playScene(id + 'c', function () { after(id); });", "    if (pxPost(id)) return;\n    if (scnWant(id + 'c')) return playScene(id + 'c', function () { after(id); });")
-fin("    if (MATCHES[id - 1].pathEnd === 2 && !S.path2) return pathEnd2();", "    if (pxAfter(id)) return;\n    if (uiNextA(id)) return;\n    if (pxEnd(id)) return;")
+fin("    if (MATCHES[id - 1].pathEnd === true && !S.path1) return pathEndNew();\n", "    if (MATCHES[id - 1].pathEnd === true && !S.path1) return pathEndNew();\n    if (pxAfter(id)) return;\n    if (uiNextA(id)) return;\n    if (pxEnd(id)) return;\n")
 fin("se.over = se.w >= m.series || se.l >= m.series;", "se.over = se.w >= (m.seriesW || m.series) || se.l >= m.series;")
 assert s.count("(se ? se.w >= m.series : r.you > r.riv)") == 2
 s = s.replace("(se ? se.w >= m.series : r.you > r.riv)", "(se ? se.w >= (m.seriesW || m.series) : r.you > r.riv)")
@@ -683,4 +714,6 @@ fin("if (p.assist) say('ГОЛЕВОЙ ПАС!', '#2ce8f5', 1.6, 'ВРАТАРЬ
 fin("<div class=\"coach\" id=\"coach\" hidden></div></div>';", "<div class=\"coach\" id=\"coach\" hidden></div>' + p3Btn() + '</div>';")
 fin("M.about + pxAbout()", "M.about + pxAbout() + p3About()")
 fin("if (dedAct(a, el) || netAct(a, el)", "if (p3Act(a) || dedAct(a, el) || netAct(a, el)")
+# третий круг: после урока одна строка «зачем это было» (lessons-next.js)
+fin("'<section class=\"panel panel--hot\"><h2 class=\"h2\">ЗВЁЗДЫ ДАЮТ ЗА ГОЛОВУ, А НЕ ЗА СЧЁТ</h2>' +", "lsWhy(m) + '<section class=\"panel panel--hot\"><h2 class=\"h2\">ЗВЁЗДЫ ДАЮТ ЗА ГОЛОВУ, А НЕ ЗА СЧЁТ</h2>' +")
 open(p,'w',encoding='utf-8').write(s)

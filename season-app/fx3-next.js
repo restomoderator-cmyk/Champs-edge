@@ -176,7 +176,7 @@
     else { var Q = DEDQ[d.r]; h = '<p class="note">' + (d.r === 0 ? 'Дед: «Сядь. Смотри на Новенького. Теперь Малой он. Скажи ему то, что нужно».' : d.said) + '</p><p class="lead">' + Q[0] + '</p>' + Q[1].map(function (x, i) { return '<button class="opt" type="button" style="padding:9px 10px;margin:4px 0;min-height:0" data-act="ded" data-i="' + i + '"><b>' + x[0] + '</b></button>'; }).join(''); }
     o.innerHTML = hx(h);
   }
-  function dedStart(g) { PL = PR = null; if (g.bark) g.bark.t = 0; breathSound(false); g.breathing = false; g.dedSc = { r: 0, heat: 0.8, show: 0.8, t: 0, said: '' }; dedShow(g); log(M.id, 'ded_on'); }
+  function dedStart(g) { PL = PR = null; g.msgT = 0; if (g.bark) g.bark.t = 0; breathSound(false); g.breathing = false; g.dedSc = { r: 0, heat: 0.8, show: 0.8, t: 0, said: '' }; dedShow(g); log(M.id, 'ded_on'); }
   function dedPick(i) { var g = G, d = g && g.dedSc; if (!d || d.r >= 3) return; var o = DEDQ[d.r][1][i]; if (!o) return; d.heat = Math.max(0, Math.min(1, d.heat + o[1])); d.said = o[2]; d.r++; if (o[1] < 0) SFX.full(); else SFX.bad(); dedShow(g); }
   function dedEnd() {
     var g = G, d = g && g.dedSc, o = document.getElementById('fx3ov'); if (o && o.parentNode) o.parentNode.removeChild(o); if (g && g.bark) g.bark.t = 0; if (!d) return;
@@ -189,8 +189,10 @@
     [[c0, 2, 3, 0], [c0.sh, 2, 3, 0], [c0.idle, 2, 3, 1], [c0.fr[1], 3, 2, 1], [c0.fr[2], 3, 2, 1]].forEach(function (q) { var d = q[0].getContext('2d'); d.fillStyle = '#fee761'; d.fillRect(q[1] + 4, q[2] + 1 + q[3], 9, 2); d.fillRect(q[1] + 4, q[2] + 4 + q[3], 9, 1); d.fillStyle = '#feae34'; d.fillRect(q[1] + 4, q[2] + 3 + q[3], 9, 1); });
     spr.rook = c0; return c0;
   }
+  // верх панели с ответами в координатах катка: Новенький катается в видимой части льда, а не под панелью
+  function dedTop() { try { var o = document.getElementById('fx3ov'), r = o && o.getBoundingClientRect(), c = cv && cv.getBoundingClientRect(); if (r && c && c.height) return Math.max(70, Math.min(H, (r.top - c.top) / c.height * H)); } catch (e) {} return 300; }
   function dedDraw(g) {
-    var d = g.dedSc, x = 160 + Math.sin(d.t * 1.3) * 60, y = 150 + Math.sin(d.t * 0.9) * 24; d.show += (d.heat - d.show) * 0.06;
+    var d = g.dedSc, top = dedTop(), ym = Math.max(64, Math.min(150, 38 + (top - 38) * 0.55)), ya = Math.max(4, Math.min(24, (top - 38) * 0.18)), x = 160 + Math.sin(d.t * 1.3) * 60, y = ym + Math.sin(d.t * 0.9) * ya; d.show += (d.heat - d.show) * 0.06;
     cx.save(); cx.globalAlpha = 1; cx.fillStyle = 'rgba(8,8,20,.6)'; cx.fillRect(-EX, 0, W + 2 * EX, H);
     var q = cx.createRadialGradient(x, y, 4, x, y, 46); q.addColorStop(0, 'rgba(228,59,68,' + (0.75 * d.show).toFixed(2) + ')'); q.addColorStop(1, 'rgba(228,59,68,0)'); cx.fillStyle = q; cx.fillRect(x - 50, y - 50, 100, 100);
     if (spr.me) { var rk = rookSpr(), jx = d.show > 0.6 ? Math.round(Math.sin(d.t * 40)) : 0; if (rk.fr) skater(rk, x - 25 + jx, y - 27, d.t * 6, true, 0); else cx.drawImage(rk, Math.round(x - 25 + jx), Math.round(y - 27)); if (d.show > 0.6) { R('#e43b44', Math.round(x) - 14 + jx, Math.round(y) - 34, 2, 4); R('#e43b44', Math.round(x) - 9 + jx, Math.round(y) - 37, 2, 5); R('#e43b44', Math.round(x) - 4 + jx, Math.round(y) - 34, 2, 4); } }

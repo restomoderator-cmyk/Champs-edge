@@ -132,11 +132,11 @@
     var a = AIR; cancelAnimationFrame(ARAF); if (!a) return friendScreen(); var w = a.sc[0] > a.sc[1] ? 0 : 1, ai = a.mode === 'ai'; view = 'airend'; AIR = null;
     S.air = S.air || { n: 0, w: 0 }; S.air.n++; if (ai && w === 0) S.air.w++; save();
     if (a.net) { netLeave(); return screen('ПО СЕТИ', '<span class="tag">АЭРОХОККЕЙ ПО СЕТИ</span><div class="final">' + a.sc[0] + ' : ' + a.sc[1] + '<small>ТЫ · ДРУГ</small></div>' +
-      '<p class="lead">' + (a.left ? 'Друг вышел из игры. Партия не доиграна.' : w ? 'Победил друг. Баул несёшь ты.' : 'Ты победил. Баул несёт друг.') + '</p>' +
+      '<p class="lead">' + (a.left ? 'Друг вышел из игры. Партия не доиграна.' : w ? 'Победил друг. Сумку с формой несёшь ты.' : 'Ты победил. Сумку с формой несёт друг.') + '</p>' +
       '<p class="note">' + (a.left ? 'Так бывает: пропала связь или друг закрыл игру.' : a.heat[1 - w] > 0.5 ? 'Проигравший доигрывал с горячей головой: вратарь был меньше. Секунда на месте, и он бы вырос.' : 'Оба держали голову холодной. Так и надо.') + '</p>',
       '<button class="btn" type="button" data-act="nethub">ЕЩЁ ИГРА ПО СЕТИ</button><button class="opt" type="button" data-act="friend"><b>НАЗАД</b></button><button class="opt" type="button" data-act="home"><b>В РАЗДЕВАЛКУ</b></button>'); }
     screen('ДВОР', '<span class="tag">АЭРОХОККЕЙ ВО ДВОРЕ</span><div class="final">' + a.sc[0] + ' : ' + a.sc[1] + '<small>' + (ai ? 'ТЫ · ШТАНГА' : 'КРАСНЫЙ · СИНИЙ') + '</small></div>' +
-      '<p class="lead">' + (ai ? (w ? 'Штанга: «Баул несёшь ты. Реванш?»' : 'Штанга: «Баул несу я. Реванш!»') : (w ? 'Победил синий.' : 'Победил красный.') + ' Кто проиграл, тот тащит баул.') + '</p>' +
+      '<p class="lead">' + (ai ? (w ? 'Штанга: «Сумку несёшь ты. Реванш?»' : 'Штанга: «Сумку несу я. Реванш!»') : (w ? 'Победил синий.' : 'Победил красный.') + ' Кто проиграл, тот тащит сумку с формой.') + '</p>' +
       '<p class="note">' + (a.heat[1 - w] > 0.5 ? 'Проигравший доигрывал с горячей головой: вратарь был меньше. Секунда на месте, и он бы вырос.' : 'Оба держали голову холодной. Так и надо.') + '</p>',
       '<button class="btn" type="button" data-act="air" data-m="' + a.mode + '">РЕВАНШ</button><button class="opt" type="button" data-act="friend"><b>НАЗАД</b></button><button class="opt" type="button" data-act="home"><b>В РАЗДЕВАЛКУ</b></button>');
   }
