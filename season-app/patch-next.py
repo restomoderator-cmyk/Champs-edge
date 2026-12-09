@@ -273,7 +273,7 @@ fin("matchTips(); mirStart(G); run(); }", "matchTips(); mirStart(G); fx3Start(G)
 fin("var q = pos(e); rageTap(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}", "var q = pos(e); rageTap(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}\n      if (fx3Down()) return;")
 fin("cv.addEventListener('pointerup', function (e) { e.preventDefault(); up(e, false); });", "cv.addEventListener('pointerup', function (e) { e.preventDefault(); if (fx3Up()) return; up(e, false); });")
 fin("    var g = G, m = M; cancelAnimationFrame(raf); breathSound(false);\n    var r = { coreUsed:", "    var g = G, m = M; cancelAnimationFrame(raf); breathSound(false); if (g.night && !SIM) return nightEnd(g);\n    var r = { coreUsed:")
-fin("    if (!nx) h += '<p class=\"note\" style=\"text-align:center\">Все готовые матчи", "    h += nightBtn();\n    if (!nx) h += '<p class=\"note\" style=\"text-align:center\">Все готовые матчи")
+fin("    if (!nx) h += '<p class=\"note\" style=\"text-align:center\">' + (typeof dedOpen", "    h += nightBtn();\n    if (!nx) h += '<p class=\"note\" style=\"text-align:center\">' + (typeof dedOpen")
 fin("tg('voice', S.voice !== false,", "micBtn() + tg('voice', S.voice !== false,")
 
 # волна 4
@@ -361,7 +361,7 @@ fin("      case 'any_match':", "      case 'scene_read': x = 'сцена ' + r.k
 fin(", с горячей головой ' + r.hotSec + ' с,", ", с горячей головой ' + r.hotSec + ' с, бросков ' + (r.shots || 0) + ', из них в фокусе ' + p(r.fShare || 0) + ', с горячей головой ' + p(r.hShare || 0) + ',")
 # сцены «перед матчем» показываются после предыдущего матча; «Играть» ведёт на лёд
 fin("    if (scnWant(id + 'a')) return playScene(id + 'a', function () { runMatch(id); });\n    if (scnWant(id + 'p')) return playScene(id + 'p', function () { runMatch(id); });", "    if ((id - 1) % 20 === 0) { if (scnWant(id + 'a')) return playScene(id + 'a', function () { runMatch(id); });\n    if (scnWant(id + 'p')) return playScene(id + 'p', function () { runMatch(id); }); }\n    else ['a', 'p'].forEach(function (q) { if (scnWant(id + q)) { S.sc = S.sc || {}; S.sc[id + q] = 1; save(); log(id, 'scene_late', { k: id + q }); } });")
-fin("    if (SID(id) === 2 && !S.fix) return review(0, home);", "    var nxs = id + 1; if (id % 20 !== 0 && MATCHES[nxs - 1] && S.done[id] && next() === nxs) { if (scnWant(nxs + 'a')) return playScene(nxs + 'a', function () { after(id); }); if (scnWant(nxs + 'p')) return playScene(nxs + 'p', function () { after(id); }); }\n    if (SID(id) === 2 && !S.fix) return review(0, home);")
+fin("    if (SID(id) === 2 && !S.fix) return review(0, home);", "    var nxs = id + 1; if (id <= 20 && id % 20 !== 0 && MATCHES[nxs - 1] && S.done[id] && next() === nxs) { if (scnWant(nxs + 'a')) return playScene(nxs + 'a', function () { after(id); }); if (scnWant(nxs + 'p')) return playScene(nxs + 'p', function () { after(id); }); }\n    if (SID(id) === 2 && !S.fix) return review(0, home);")
 fin("    if (SID(id) === 1 && !S.life[1]) return life(1, home);", "    if (SID(id) === 1 && !S.life[1]) return life(1, function () { after(id); });")
 fin("    if (SID(id) === 2 && !S.fix) return review(0, home);", "    if (SID(id) === 2 && !S.fix) return review(0, function () { after(id); });")
 # Показ вместо текста, второй этап: характер, перезагрузка, правило матча, шкалы решений, разбор, «В жизни», Дед, буллиты, значки промахов
@@ -425,6 +425,15 @@ fin("{ t: SC.still ? 0 : (now - SC.start) / 1000, typing: !SC.full });\n    if (
 # ===== UI-FIX (TEST-PATHS, раздел 5): читаемость, размеры экрана, плашки, голоса скамейки. Стоит до NO_P23: попадает в обе сборки =====
 rep("  function runMatch(id) {", """  /* ---------- правки экранов: помощники ---------- */
   function uiTrain(m) { m = m || M; return !!m && !!m.record && m.id > 20; }
+  // переигровка пройденного матча: решение на льду действует в этом матче, но сохранённые доверие, раздевалка, репутация, характер, слава и запись решения остаются прежними
+  var UIRPK = ['trust', 'room', 'rep', 'chr', 'chrNew', 'dec', 'di', 'p2', 'p3'];
+  function uiRpSnap(d) { if (SIM || !G || !G.rp || G.daily || !M || !d || d.mid !== M.id || d.key === 'cele') return null; var o = {}; UIRPK.forEach(function (k) { o[k] = S[k] === undefined ? undefined : JSON.stringify(S[k]); }); return o; }
+  function uiRpBack(o, lines) { if (!o) return; UIRPK.forEach(function (k) { if (o[k] === undefined) delete S[k]; else S[k] = JSON.parse(o[k]); }); for (var i = lines.length - 1; i >= 0; i--) if (/(Доверие|Раздевалка|Репутация|Слава)[^:.]* [+−-][0-9]|Так поступил бы|между характерами|характер сложился/.test(lines[i])) lines.splice(i, 1); lines.push('Переигровка: доверие, раздевалка и характер остаются как после первой игры.'); }
+  // пути 2 и 3: сцена «a» следующего матча идёт после зеркала и подарка, а не сразу за сценами «b/c» (находка 79). Перед ней утренняя сцена характера этого матча (пометка pre, находка 80)
+  function uiNextA(id) { if (SIM || id <= 20 || !S.done[id]) return false; var k, nxs = id + 1, back = function () { after(id); };
+    for (k in SCENE.data) if (SCENE.data[k].pre && parseInt(k, 10) === id && scnWant(k)) { playScene(k, back); return true; }
+    if (id % 20 !== 0 && MATCHES[nxs - 1] && next() === nxs) { if (scnWant(nxs + 'a')) { playScene(nxs + 'a', back); return true; } if (scnWant(nxs + 'p')) { playScene(nxs + 'p', back); return true; } }
+    return false; }
   function uiPl(n, one, few, many) { var a = Math.abs(n) % 100, b = a % 10; return n + ' ' + (a > 10 && a < 20 ? many : b === 1 ? one : b >= 2 && b <= 4 ? few : many); }
   function uiCx(x, half) { return Math.max(half - EX + 2, Math.min(W + EX - half - 2, x)); }
   // чей голос со скамейки: только те, кто сидит на этой скамейке в текущем пути. Пустая строка: молчим (тренировка в одиночку)
@@ -432,6 +441,7 @@ rep("  function runMatch(id) {", """  /* ---------- правки экранов:
     if (!M || !G || !who) return who; var u = String(who).toUpperCase();
     if (G.daily && G.daily.ded) return u === 'ДЕД' ? 'ТЫ' : 'СКАМЕЙКА';
     if (uiTrain()) return '';
+    if (G.daily && G.daily.sz && typeof pxNx === 'function' && typeof pxWho === 'function' && pxNx() > 20) return u === 'ДЕД' ? pxWho(pxNx(), 'ДЕД') : u === 'ШТАНГА' ? pxWho(pxNx(), 'Штанга').toUpperCase() : who;
     if (M.id > 20 && M.id <= 40 && !(M.id >= 33 && M.id <= 38)) { if (u === 'ДЕД') return 'ШЕФ'; if (u === 'ШТАНГА') return 'ПРИНЦ'; if (u === 'БАТЯ') return 'СКАМЕЙКА'; }
     if (M.id > 20 && u === 'ДЕД') return 'БАТЯ';
     return who;
@@ -479,6 +489,8 @@ rep("  function runMatch(id) {", """  /* ---------- правки экранов:
   // третья звезда не повторяет первую
   function uiStar3() { var D = 'Остудил голову после каждой пропущенной'; MATCHES.forEach(function (m) { if (m && m.star3 === D) { m.star3 = 'Голова горела меньше десяти секунд'; m.s3 = function (r) { return r.hot < 10; }; } }); }
   function uiPlan(m) { return !!m && !!m.stepBack; }
+  // итог запланированного поражения: модули не добавляют своих упрёков (перемотка «вот тут ты закипел», стекло, совет с микрофоном, заголовок газеты про горячие головы)
+  function uiPlanQuiet(g, r, m) { if (!uiPlan(m) || r.you > r.riv) return ''; g.rw = null; g.rage = 0; g.hotSeen = false; g.dekeFail = 0; if (g.jdone && !g.jdone.c) g.jdone = null; if (S.paper && S.paper.id === m.id && /ПОДВЕЛИ/.test(S.paper.h || '')) { S.paper.h = S.paper.h.replace(/УСТУПИЛ: .*$/, 'УСТУПИЛ, НО БИЛСЯ ДО СИРЕНЫ'); save(); } return ''; }
   function uiPlanLine(m) { return (m.startScore ? 'Начинали при ' + m.startScore[0] + ':' + m.startScore[1] + '. ' : '') + 'Ты доиграл период до сирены.'; }
   // после отрисовки экрана: метка «листай», если текст ниже края; раздевалка ужимается под высоту экрана
   function uiAfterScreen() {
@@ -515,6 +527,13 @@ rep("fit(); bind(); if (G) marks();", "uiMatchDom(); fit(); bind(); if (G) marks
 rep("'ПЕРИОД ' + (g.seg + 1) + ' / 3'", "(uiTrain() ? 'ПОДХОД ' : 'ПЕРИОД ') + (g.seg + 1) + ' / 3'")
 rep("nextPuck(T.goalT); if (WH() > H && !g.so && g.seg !== 3 && g.lesson >= 9 && SY() > 600) {", "nextPuck(T.goalT); if (WH() > H && !g.so && g.seg !== 3 && g.lesson >= 9 && SY() > 600 && !uiTrain()) {")
 rep("if (first && SID(m.id) >= 4) worldAfter(m, r, n, g);", "if (first && SID(m.id) >= 4 && !uiTrain(m)) worldAfter(m, r, n, g);")
+rep("      resMore(fxResult(g, r, m) + ", "      resMore(uiPlanQuiet(g, r, m) + fxResult(g, r, m) + ")
+# переигровка: решение на льду не меняет сохранённые значения (находка 56)
+rep("lines = o.apply() || [], spirit = ", "rp0 = uiRpSnap(d), lines = o.apply() || [], spirit = ")
+rep("    chrAdd(o, lines);\n    if (spirit && S.values.length) {", "    chrAdd(o, lines); uiRpBack(rp0, lines);\n    if (spirit && S.values.length) {")
+rep("S.dec = S.dec || {}; S.dec[d.mid + ':' + d.key] = o.label; S.di = S.di || {}; S.di[d.key] = i; save();", "if (!rp0) { S.dec = S.dec || {}; S.dec[d.mid + ':' + d.key] = o.label; S.di = S.di || {}; S.di[d.key] = i; } save();")
+# тренировка новых путей: трибун нет, значит и рёва после гола нет
+rep("function roar(v) { var n = noise(", "function roar(v) { if (G && view === 'play' && uiTrain()) return; var n = noise(")
 # плашки и вставки
 rep("var c = els.coach; if (!title) { c.hidden = true; return; }", "var c = els.coach; if (!title || uiCoachOff()) { c.hidden = true; return; }")
 rep("    var left = Math.max(0, Math.ceil(g.segLen - g.t))", "    uiDrawEnd(g);\n    var left = Math.max(0, Math.ceil(g.segLen - g.t))")
@@ -528,15 +547,13 @@ rep("(!win && !m.record ? '<p class=\"line\">' + lossWhy(g, r) + '</p>'", "(!win
 rep("function ch(k, name, v, who, quote) { if (v > 0 && S.upAt[k] === m.id - 1) return;", "function ch(k, name, v, who, quote) { if (v < 0 && uiPlan(m) && !win) return; if (v > 0 && S.upAt[k] === m.id - 1) return;")
 rep("S.last = { id: m.id, d: d, seen: false };", "if (uiPlan(m) && !win) d.push('Трибуны стоят. За такой период не свистят.'); S.last = { id: m.id, d: d, seen: false };")
 rep("(foot ? '<div class=\"foot gut\">' + hx(foot) + '</div>' : ''); }", "(foot ? '<div class=\"foot gut\">' + hx(foot) + '</div>' : ''); uiAfterScreen(); }")
-# после 60 матчей главный экран зовёт в путь Деда
-rep("    if (!nx) h += '<p class=\"note\" style=\"text-align:center\">Все готовые матчи пройдены. Продолжение в работе.</p>';", "    if (!nx) h += '<p class=\"note\" style=\"text-align:center\">' + (typeof dedOpen === 'function' && dedOpen() ? 'Сезон пройден. Дальше: «Ты теперь Дед», три истории и 18 игр.' : 'Все готовые матчи пройдены. Продолжение в работе.') + '</p>';")
 # заголовок события и пояснение помещаются в каток: длинный заголовок мельче, пояснение в две строки
 rep("cx.font = '14px \"Press Start 2P\", monospace'; cx.fillStyle = OUT; cx.fillText(g.msg, W / 2 + 2, 152); cx.fillStyle = g.msgC; cx.fillText(g.msg, W / 2, 150);", "cx.font = '14px \"Press Start 2P\", monospace'; if (cx.measureText(g.msg).width > W - 8 + 2 * EX) cx.font = '10px \"Press Start 2P\", monospace'; cx.fillStyle = OUT; cx.fillText(g.msg, W / 2 + 2, 152); cx.fillStyle = g.msgC; cx.fillText(g.msg, W / 2, 150);")
 rep("var sw = Math.min(W - 8, cx.measureText(g.sub).width + 14); R('#181425', W / 2 - sw / 2, 172, sw, 18); cx.fillStyle = '#ffffff'; cx.fillText(g.sub, W / 2, 177, W - 16); if (g.subK) missIcon(g.subK, W / 2 - 9, 196);", "var sbn = uiSub(g.sub); if (g.subK) missIcon(g.subK, W / 2 - 9, 196 + (sbn - 1) * 12);")
 # решение без плашек: подсказка про плашки не показывается, кнопки ниже
 rep("'<p class=\"note\">Плашки показывают, что изменится. Если выбор окажется по твоему характеру, кнопка «Характер» зарядится.</p>');", "'<p class=\"note\" id=\"decnote\">Плашки показывают, что изменится. Если выбор окажется по твоему характеру, кнопка «Характер» зарядится.</p>'); try { var dn0 = document.getElementById('decnote'); if (dn0 && !document.querySelector('#stage .dch')) dn0.textContent = 'Если выбор окажется по твоему характеру, кнопка «Характер» зарядится.'; } catch (e) {}")
 # журнал тестера: русские названия новых событий
-rep("      case 'quit': x = 'вышел из матча'; break;", "      case 'quit': x = 'вышел из матча'; break;\n      case 'meteor': x = '«Метеор»: бросает сам' + (r.n ? ', раз за матч: ' + r.n : ''); break;\n      case 'mal_feed': x = 'голевой пас Малому, всего ' + r.feed; break;\n      case 'ls_hear': x = 'урок «Что слышать»: ' + (r.ok ? 'получилось' : 'не вышло'); break;\n      case 'ls_provok': x = 'урок «Провокатор»: ' + (r.ok ? 'не ответил' : 'ответил'); break;\n      case 'ls_task': x = 'урок «Задача вместо счёта»'; break;\n      case 'ls_ghost': x = 'урок «Микрофон»: держал фокус ' + r.sec + ' с'; break;\n      case 'ls_gesture': x = 'урок «Лидер без слов»: ' + (r.ok ? 'получилось' : 'не вышло'); break;\n      case 'ls_dirty': x = 'урок «Чёрная работа»: ' + r.n; break;\n      case 'ls_locker': x = 'перерыв в раздевалке'; break;\n      case 'ls_locker_pick': x = 'перерыв в раздевалке: вариант ' + (r.i + 1); break;\n      case 'ded_book': x = 'блокнот Деда: записей ' + r.n; break;\n      case 'daily_start': x = 'матч дня начался'; break;\n      case 'nv_open': x = 'вратарь устал: открылся после ' + r.n + ' бросков'; break;", 1)
+rep("      case 'quit': x = 'вышел из матча'; break;", "      case 'quit': x = 'вышел из матча'; break;\n      case 'meteor': x = '«Метеор»: бросает сам' + (r.n ? ', раз за матч: ' + r.n : ''); break;\n      case 'mal_feed': x = 'голевой пас Малому, всего ' + r.feed; break;\n      case 'ls_hear': x = 'урок «Что слышать»: ' + (r.ok ? 'получилось' : 'не вышло'); break;\n      case 'ls_provok': x = 'урок «Провокатор»: ' + (r.ok ? 'не ответил' : 'ответил'); break;\n      case 'ls_task': x = 'урок «Задача вместо счёта»'; break;\n      case 'ls_ghost': x = 'урок «Микрофон»: держал фокус ' + r.sec + ' с'; break;\n      case 'ls_gesture': x = 'урок «Лидер без слов»: ' + (r.ok ? 'получилось' : 'не вышло'); break;\n      case 'ls_dirty': x = 'урок «Чёрная работа»: ' + r.n; break;\n      case 'ls_locker': x = 'перерыв в раздевалке'; break;\n      case 'ls_locker_pick': x = 'перерыв в раздевалке: вариант ' + (r.i + 1); break;\n      case 'round_lost': x = 'раунд плей-офф проигран: история идёт дальше'; break;\n      case 'px_skip': x = 'идёт дальше без победы после поражений подряд: ' + r.n; break;\n      case 'ded_book': x = 'блокнот Деда: записей ' + r.n; break;\n      case 'daily_start': x = 'матч дня начался'; break;\n      case 'nv_open': x = 'вратарь устал: открылся после ' + r.n + ' бросков'; break;", 1)
 # «История»: ролики путей (сцены пути Деда добавляет ded-next.js)
 rep("    return '<section class=\"panel\"><h2 class=\"h2\">ИСТОРИЯ: ПЕРЕСМОТРИ СЦЕНЫ</h2>' + h + '</section>'; }", "    var rt = S.tips || {}, rl = ''; if (typeof reelGo === 'function') [['reel1', 21, 'СЕМЬ ЛЕТ'], ['reel2', 41, 'ТРИ ГОДА'], ['reel3', 60, 'ПОСЛЕДНЯЯ АТАКА']].forEach(function (q) { if (rt[q[0]]) rl += '<button class=\"btn btn--ghost\" type=\"button\" data-act=\"uireel\" data-m=\"' + q[1] + '\" style=\"margin-bottom:6px\">▶ РОЛИК «' + q[2] + '»</button>'; });\n    if (rl) h += '<p class=\"note\" style=\"margin:10px 0 4px\">РОЛИКИ</p>' + rl;\n    return '<section class=\"panel\"><h2 class=\"h2\">ИСТОРИЯ: ПЕРЕСМОТРИ СЦЕНЫ</h2>' + h + '</section>'; }")
 rep("    if (a === 'pro6re') { proPlay(starsScreen); return true; }", "    if (a === 'pro6re') { proPlay(starsScreen); return true; }\n    if (a === 'uireel') { if (typeof reelGo === 'function') reelGo(+el.getAttribute('data-m'), starsScreen); return true; }")
@@ -628,7 +645,7 @@ fin("window.__seasonLimit = LIMIT", "window.__seasonLimit = 20")
 fin("matchTips(); mirStart(G); fx3Start(G); run(); }", "pxStart(G, id); matchTips(); mirStart(G); fx3Start(G); run(); }")
 fin("  function after(id) {\n    pick = {};", "  function after(id) {\n    pick = {}; pxHomeFix();\n    if (id > 20 && !S.done[id] && !SIM) return pxRetry(id);")
 fin("    if (scnWant(id + 'c')) return playScene(id + 'c', function () { after(id); });", "    if (pxPost(id)) return;\n    if (scnWant(id + 'c')) return playScene(id + 'c', function () { after(id); });")
-fin("    if (MATCHES[id - 1].pathEnd === 2 && !S.path2) return pathEnd2();", "    if (pxAfter(id)) return;\n    if (pxEnd(id)) return;")
+fin("    if (MATCHES[id - 1].pathEnd === 2 && !S.path2) return pathEnd2();", "    if (pxAfter(id)) return;\n    if (uiNextA(id)) return;\n    if (pxEnd(id)) return;")
 fin("se.over = se.w >= m.series || se.l >= m.series;", "se.over = se.w >= (m.seriesW || m.series) || se.l >= m.series;")
 assert s.count("(se ? se.w >= m.series : r.you > r.riv)") == 2
 s = s.replace("(se ? se.w >= m.series : r.you > r.riv)", "(se ? se.w >= (m.seriesW || m.series) : r.you > r.riv)")

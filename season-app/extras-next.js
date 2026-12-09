@@ -213,11 +213,11 @@
   function chipsOf(o) {
     if (o._ch != null) return o._ch; var keep = JSON.stringify(S), g0 = {}, k, id = D ? D.mid : 0, st = MATCHES.map(function (m) { return m.star3; });
     if (G) for (k in G) { if (G[k] == null || typeof G[k] !== 'object') g0[k] = G[k]; }
-    function snap() { return { t: S.trust || 0, r: S.room || 0, p: S.rep || 0, f: S.form == null ? 1 : S.form, h: G ? G.heat : 0, pr: G ? G.press : 0, fa: G ? !!G.fast : false, se: G ? !!G.shortEnd : false, ph: S.pre && S.pre[id] && S.pre[id].heat != null ? S.pre[id].heat : null }; }
+    function snap() { return { t: S.trust || 0, r: S.room || 0, p: S.rep || 0, f: S.form == null ? 1 : S.form, h: G ? G.heat : 0, pr: G ? G.press : 0, fa: G ? !!G.fast : false, se: G ? !!G.shortEnd : false, ph: S.pre && S.pre[id] && S.pre[id].heat != null ? S.pre[id].heat : null, gl: S.p2 ? S.p2.g || 0 : 0, dm: S.p2 && S.p2.mir ? S.p2.mir.filter(function (x) { return !x; }).length : 0, ml: S.p3 ? S.p3.mal || 0 : 0 }; }
     var b = snap(), a = b, c = []; try { o.apply(); a = snap(); } catch (e) {}
     function chip(cls, t) { c.push('<span class="dch dch--' + cls + '">' + t + '</span>'); }
     function mt(n, d) { if (d) chip(d > 0 ? 'up' : 'dn', n + (d > 0 ? ' ▲ +' : ' ▼ −') + Math.abs(d)); }
-    function sc(n, x, y) { if (x !== y) c.push(scaleChip(n, x, y)); } sc('ДОВЕРИЕ', b.t, a.t); sc('РАЗДЕВАЛКА', b.r, a.r); sc('РЕПУТАЦИЯ', b.p, a.p); mt('ФОРМА', a.f - b.f);
+    function sc(n, x, y) { if (x !== y) c.push(scaleChip(n, x, y)); } sc('ДОВЕРИЕ', b.t, a.t); sc('РАЗДЕВАЛКА', b.r, a.r); sc('РЕПУТАЦИЯ', b.p, a.p); mt('ФОРМА', a.f - b.f); mt('СЛАВА', a.gl - b.gl); mt('ДОВЕРИЕ МАЛОГО', a.ml - b.ml); if (a.dm > b.dm) chip('dn', 'ЗЕРКАЛО ▼ ЧЕРТА ТУСКНЕЕТ'); if (a.dm < b.dm) chip('up', 'ЗЕРКАЛО ▲ ЧЕРТА ГОРИТ');
     var hd = a.ph !== b.ph && a.ph != null ? (a.ph > 0.1 ? 1 : -1) : a.h > b.h + 0.01 ? 1 : a.h < b.h - 0.01 ? -1 : 0;
     if (hd) c.push(headChip(hd > 0));
     if (a.pr > b.pr + 0.01) c.push(headChip(true, 'ДАВЛЕНИЕ')); if (a.fa && !b.fa) chip('up', 'ПАС БЫСТРЕЕ'); if (a.se && !b.se) chip('dn', 'КОНЦОВКА КОРОЧЕ');
@@ -272,7 +272,7 @@
       hs(12, 205, 58, 38, '', 'data-act="settings"', 'НАСТРОЙКИ', 'Настройки') +
       hs(232, 189, 46, 54, skPts() > 0 ? 'hs--new' : '', 'data-act="skills"', skPts() > 0 ? 'НАВЫКИ · ' + skPts() : 'НАВЫКИ', 'Навыки: очков развития ' + skPts()) +
       (rid ? '<button class="hdoor" type="button" data-act="match" data-m="' + rid + '"' + (nx ? '' : ' data-replay="1"') + ' aria-label="Выйти на лёд: матч ' + rid + '"><b>▶ ' + (nx ? 'ИГРАТЬ' : 'ПЕРЕИГРАТЬ') + '</b><span>МАТЧ ' + rid + ' · ' + MATCHES[rid - 1].name + '</span></button>' : '') + '</div>';
-    if (!nx) h += '<p class="note" style="text-align:center">Все готовые матчи пройдены. Продолжение в работе.</p>';
+    if (!nx) h += '<p class="note" style="text-align:center">' + (typeof dedOpen === 'function' && dedOpen() ? 'Сезон пройден. Дальше: «Ты теперь Дед», три истории и 18 игр.' : 'Все готовые матчи пройдены. Продолжение в работе.') + '</p>';
     screen('СЕЗОН', h, ''); homeRoom(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(homeRoom);
   }
   // тренер кричит со скамейки: голова выезжает из-за левого края экрана, рядом облачко
@@ -295,4 +295,7 @@
     if (r.shots < 6) return 'Ты бросил всего ' + r.shots + (r.shots >= 2 && r.shots <= 4 ? ' раза' : ' раз') + '. Пока шайба у тебя без броска, соперник давит. Бросай раньше.';
     return 'Соперник забил ' + r.riv + '. Его давление росло быстрее, чем ты бросал: следи за красной полосой сверху.'; }
   // новые сцены: кнопка на главном экране, смотреть по желанию
-  function scenesNew() { var out = [], nx = next(); for (var k in SCENE.data) { if (k === 'home' || (S.sc && S.sc[k])) continue; var id = parseInt(k, 10), ok = (k.slice(-1) === 'a' || k.slice(-1) === 'p') ? (S.done[id] || nx === id) : !!S.done[id]; if (ok && id <= LIMIT) out.push(k); } return out; }
+  function scenesNew() { var out = [], nx = next(); for (var k in SCENE.data) { if (k === 'home' || (S.sc && S.sc[k])) continue; var id = parseInt(k, 10), ok = (k.slice(-1) === 'a' || k.slice(-1) === 'p') ? (S.done[id] || nx === id) : !!S.done[id]; if (ok && id <= LIMIT) out.push(k); }
+    // сцены характера путей 2 и 3 добавляются в список позже остальных: ставим их перед сценами следующих матчей
+    out.filter(function (q) { return parseInt(q, 10) > 20 && SCENE.data[q].chr; }).forEach(function (q) { var n = parseInt(q, 10), i = out.indexOf(q), j; out.splice(i, 1); for (j = 0; j < out.length; j++) if (parseInt(out[j], 10) > n) break; out.splice(j, 0, q); });
+    return out; }

@@ -480,7 +480,7 @@
     // какой фон у сцены: по ключу. Нет в списке: раздевалка или улица, как раньше
     var BGK = { '27a': 'bus', '37a': 'bus', '54k': 'bus', '34a': 'bus', '3a': 'away', '3b': 'away', '4a': 'away', '17a': 'away', '25a': 'away', '11p': 'away', '11b': 'away',
       '16c': 'office', '41a': 'office', '45a': 'office', '35a': 'home', '41c': 'home', '31b': 'flat', '58a': 'hall', '12k': 'hall', '7m': 'rink', '24m': 'rink', '20p': 'rink', '60b': 'rink', '30b': 'stands', '60d': 'stone', '14a': 'myroom' };
-    function upClub(key) { var n = parseInt(key, 10); return (n >= 21 && n <= 32) || key === '39b' || key === '40a' || key === '40b'; }
+    function upClub(key) { var n = parseInt(key, 10); return (n >= 21 && n <= 32) || key === '33a' || key === '39b' || key === '40a' || key === '40b'; }
     function hsl(r, g, b) { r /= 255; g /= 255; b /= 255; var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0, s = 0; if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, s, l]; }
     function rgb(h, s, l) { var c0 = (1 - Math.abs(2 * l - 1)) * s, x = c0 * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c0 / 2, q = h < 60 ? [c0, x, 0] : h < 120 ? [x, c0, 0] : h < 180 ? [0, c0, x] : h < 240 ? [0, x, c0] : h < 300 ? [x, 0, c0] : [c0, 0, x]; return [Math.round((q[0] + m) * 255), Math.round((q[1] + m) * 255), Math.round((q[2] + m) * 255)]; }
     // вид перекраски: [тон, насыщенность, яркость] для бирюзовой формы; grey: светлые волосы становятся седыми

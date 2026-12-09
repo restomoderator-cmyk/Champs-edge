@@ -6,6 +6,8 @@
   var SZL = [['ГОРОДСКАЯ ЛИГА', 1], ['ОБЛАСТНАЯ ЛИГА', 1.1], ['ВЫСШАЯ ЛИГА', 1.2], ['КУБОК', 1.3]];
   var SZT = ['Докеры', 'Маяк', 'Айсберг', 'Ледокол', 'Прибой', 'Кедры', 'Вьюга', 'Кометы', 'Полюс', 'Утёс', 'Туман'];
   var SZME = 'Северный Ветер', SZFIX = null;
+  // в путях 2 и 3 герой взрослый: сезон идёт за его нынешний клуб
+  function szMe() { var t = typeof pxTeamNow === 'function' ? pxTeamNow() || SZME : SZME; return S.sz && S.sz.teams && S.sz.teams.some(function (x) { return x.n === t; }) ? SZME : t; }
   var SZEV = [
     { q: 'В твоё звено ставят новичка. Он быстрый, но теряется, когда на него кричат. Перед игрой он смотрит на тебя.', tag: 'НОВИЧОК В ЗВЕНЕ', o: [
       ['«ИГРАЙ ПРОСТО. ОШИБЁШЬСЯ: Я ПОДСТРАХУЮ»', [['Раздевалка', 1]], ['Верность команде', 'Ответственность', 'Уважение'], { pass: 0.9 }, 'Три матча пас идёт быстрее: новичок играет смело.'],
@@ -22,12 +24,12 @@
   function szOpen() { return !!S.done[20] || !!S.allm; }
   function szPool() { return MATCHES.filter(function (m) { return m.id >= 5 && m.id <= 20 && !m.record && !m.series && !m.once && !m.onlySO && !m.pathEnd && !m.pool; }).map(function (m) { return m.id; }); }
   function szNew(lg, n) {
-    var names = SZT.slice(), teams = [], i; for (i = names.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = names[i]; names[i] = names[j]; names[j] = t; }
+    var me0 = typeof pxTeamNow === 'function' ? pxTeamNow() : SZME, names = SZT.filter(function (x) { return x !== me0; }), teams = [], i; for (i = names.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = names[i]; names[i] = names[j]; names[j] = t; }
     for (i = 0; i < 7; i++) teams.push({ n: names[i], p: 0, g: 0, r: +(0.36 + 0.3 * i / 6).toFixed(2) });
     var ord = []; for (i = 0; i < 14; i++) ord.push(i % 7); var pool = szPool(), ids = []; for (i = 0; i < 16; i++) ids.push(pool[(n * 5 + i * 3) % pool.length]);
     S.sz = { n: n, lg: lg, i: 0, me: { p: 0, g: 0 }, teams: teams, ord: ord, ids: ids, st: 0, ev: 0, mod: null, po: null, fin: null }; save(); return S.sz;
   }
-  function szTable(z) { var a = z.teams.map(function (t) { return { n: t.n, p: t.p, g: t.g, me: 0 }; }); a.push({ n: SZME, p: z.me.p, g: z.me.g, me: 1 }); a.sort(function (x, y) { return y.p - x.p || y.me - x.me || (x.n < y.n ? -1 : 1); }); return a; }
+  function szTable(z) { var a = z.teams.map(function (t) { return { n: t.n, p: t.p, g: t.g, me: 0 }; }); a.push({ n: szMe(), p: z.me.p, g: z.me.g, me: 1 }); a.sort(function (x, y) { return y.p - x.p || y.me - x.me || (x.n < y.n ? -1 : 1); }); return a; }
   function szPlace(z) { var a = szTable(z); for (var i = 0; i < a.length; i++) if (a[i].me) return i + 1; return 8; }
   // остальные команды играют свой тур между собой: побеждает чаще та, у кого сила выше. К игроку это не привязано
   function szRound(z, rival) {
@@ -55,7 +57,7 @@
   }
   function szStart() {
     var z = S.sz, id = z.ids[z.po ? 14 + z.po.s : z.i], rv = z.po ? z.po.r[z.po.s] : z.teams[z.ord[z.i]].n, K = SZL[z.lg][1] * (z.po ? 1.08 : 1), m = MATCHES[id - 1];
-    DSNAP = JSON.stringify(S); SZFIX = { id: id, team: m.team, my: m.myTeam, soft: T.soft[id] }; m.team = rv; m.myTeam = SZME; T.soft[id] = (T.soft[id] || 1) * K;
+    DSNAP = JSON.stringify(S); SZFIX = { id: id, team: m.team, my: m.myTeam, soft: T.soft[id] }; m.team = rv; m.myTeam = szMe(); T.soft[id] = (T.soft[id] || 1) * K;
     startMatch(id); if (!G) { szUnfix(); DSNAP = null; return; }
     for (var li = LOG.length - 1; li >= 0 && li > LOG.length - 6; li--) if (LOG[li].m === id && (LOG[li].e === 'start' || LOG[li].e === 'open')) { LOG[li].m = 0; LOG[li].sz = 1; }
     G.daily = { sz: 1, k: 0 }; G.tipQ = []; G.tip = null; var md = z.mod && z.mod.left > 0 ? z.mod.k : null;
@@ -76,11 +78,11 @@
       z.me.g++; if (win) z.me.p += 2; szRound(z, z.ord[z.i]); z.teams[z.ord[z.i]].g++; if (!win) z.teams[z.ord[z.i]].p += 2; z.i++;
       if (z.i >= 14) { var pl = szPlace(z), a = szTable(z);
         if (pl > 4) szFinish(z, pl + ' место, без плей-офф', false, 'Сезон закончен на ' + pl + ' месте. В плей-офф идут четверо. Лига остаётся твоей.');
-        else { var opp = a[4 - pl].n === SZME ? a[3].n : a[4 - pl].n, oth = a.filter(function (t, i) { return i < 4 && !t.me && t.n !== opp; }), fin = oth[Math.random() < 0.5 ? 0 : 1].n; z.po = { s: 0, r: [opp, fin] }; lines.push('Сезон закончен на ' + pl + ' месте. Ты в плей-офф. Полуфинал: ' + opp + '.'); } }
+        else { var opp = a[4 - pl].n === szMe() ? a[3].n : a[4 - pl].n, oth = a.filter(function (t, i) { return i < 4 && !t.me && t.n !== opp; }), fin = oth[Math.random() < 0.5 ? 0 : 1].n; z.po = { s: 0, r: [opp, fin] }; lines.push('Сезон закончен на ' + pl + ' месте. Ты в плей-офф. Полуфинал: ' + opp + '.'); } }
     }
     save(); logDay0(0, 'sz_end', { n: z.n, lg: z.lg, i: z.i, you: r.you, riv: r.riv, stars: n, fin: z.fin ? z.fin.r : '' }); view = 'szend';
     screen('ИТОГ', '<span class="tag' + (win ? '' : ' tag--red') + '">СЕЗОН ' + z.n + ' · ' + SZL[z.lg][0] + ' · ' + (win ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ') + '</span>' +
-      '<div class="final">' + r.you + ' : ' + r.riv + '<small>' + SZME.toUpperCase() + ' · ' + String(rv).toUpperCase() + '</small></div>' +
+      '<div class="final">' + r.you + ' : ' + r.riv + '<small>' + szMe().toUpperCase() + ' · ' + String(rv).toUpperCase() + '</small></div>' +
       '<p class="lead">Звёзд за голову: ' + n + ' из 3.' + (r.hot >= 10 ? ' Голова горела ' + r.hot + ' с.' : '') + '</p>' + lines.map(function (l) { return '<p class="line">' + l + '</p>'; }).join('') + (z.fin ? '<p class="line">' + z.fin.t + '</p>' : ''),
       '<button class="btn" type="button" data-act="season">К ТАБЛИЦЕ ▶</button>');
   }

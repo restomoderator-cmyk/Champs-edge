@@ -84,9 +84,9 @@
   }
   // перерыв: тихая раздевалка. Один раз за путь 3, когда горим в две шайбы, или в матче 54
   function lsLocker(ns) { if (SIM || !M || !G || G.lsLk || lsPath(M) !== 3 || ns < 1 || ns > 2 || S.lk) return false; if (!(G.riv - G.you >= 2 || (M.id === 54 && ns === 1))) return false;
-    G.lsLk = true; S.lk = 1; save(); pick.lk = { ns: ns }; view = 'locker'; log(M.id, 'ls_locker');
-    screen('ПЕРЕРЫВ', '<span class="tag">РАЗДЕВАЛКА · СЧЁТ ' + G.you + ':' + G.riv + '</span><h1 class="h1">В РАЗДЕВАЛКЕ ТИХО</h1>' + showTag('lsLocker', 'Все смотрят в пол. Говорить никто не хочет. Сделай одно дело, без слов.') +
-      [['ПРОЙТИ ПО КРУГУ И СТУКНУТЬ КАЖДОГО ПО ЩИТКАМ'], ['СЕСТЬ РЯДОМ С САМЫМ МЛАДШИМ'], ['СМОТРЕТЬ В ПОЛ, КАК ВСЕ']].map(function (o, i) { return '<button class="opt" type="button" data-act="lsl" data-i="' + i + '"><b>' + o[0] + '</b></button>'; }).join(''), ''); return true; }
+    var dn = G.riv > G.you; G.lsLk = true; S.lk = 1; save(); pick.lk = { ns: ns }; view = 'locker'; log(M.id, 'ls_locker');
+    screen('ПЕРЕРЫВ', '<span class="tag">РАЗДЕВАЛКА · СЧЁТ ' + G.you + ':' + G.riv + '</span><h1 class="h1">В РАЗДЕВАЛКЕ ТИХО</h1>' + showTag('lsLocker', dn ? 'Все смотрят в пол. Говорить никто не хочет. Сделай одно дело, без слов.' : 'Счёт держится, но никто не говорит: все устали. Сделай одно дело, без слов.') +
+      [['ПРОЙТИ ПО КРУГУ И СТУКНУТЬ КАЖДОГО ПО ЩИТКАМ'], ['СЕСТЬ РЯДОМ С САМЫМ МЛАДШИМ'], [dn ? 'СМОТРЕТЬ В ПОЛ, КАК ВСЕ' : 'СИДЕТЬ МОЛЧА, КАК ВСЕ']].map(function (o, i) { return '<button class="opt" type="button" data-act="lsl" data-i="' + i + '"><b>' + o[0] + '</b></button>'; }).join(''), ''); return true; }
   function lsLockerPick(i) { var g = G, lk = pick.lk || { ns: 1 }, L = g.ls || (g.ls = {}), t; lk.i = i;
     if (i === 0) { g.mheat = Math.max(0, (g.mheat || 0) - 0.3); S.room = Math.min(3, (S.room || 0) + 1); L.lkK = 0.85; t = 'Пять стуков по щиткам. Головы поднялись у всех. Следующий период соперник давит слабее: вас снова пятеро.'; }
     else if (i === 1) { g.mheat = Math.max(0, (g.mheat || 0) - 0.6); t = 'Ты сел рядом и ничего не сказал. Он выдохнул. Его голова холодная: пас от него дойдёт.'; }
@@ -140,7 +140,7 @@
   if (typeof window !== 'undefined') window.__ls = { of: lsOf, rule: lsRule, st: function () { return G && G.ls; }, word: lsWord, tap: lsTap, lb: LSB, pl: function () { return PL; } };
   // путь «Ты теперь Дед»: от чего шкала мальчика падает и растёт
   SHOWS.dedRule = [9, function (c, t) { var st = t < 3 ? 0 : t < 6 ? 1 : 2, u = t - st * 3, v0 = [0.8, 0.55, 0.3][st], v1 = [0.55, 0.3, 0.6][st], v = shL(v0, v1, shK(u, 1.2, 2.2)), i; shGk(c, 63); shMan(c, 70, 52); shPuck(c, 74, 57);
-    shBox(c, 20, 174, 280, 12, '#262b44'); shBox(c, 20, 174, Math.round(280 * v), 12, v >= 0.6 ? '#e43b44' : v >= 0.4 ? '#feae34' : '#63c74d'); shT(c, 'ЕГО ШКАЛА', 70, 64, '#262b44');
-    if (st === 0) { shWord(c, 'ТВОЁ СЛОВО', 40, 40); shT(c, 'СЛОВО ТРЕНЕРА: ВНИЗ', 70, 86, '#63c74d'); }
-    else if (st === 1) { shHeat(c, 0.15, 70, 52); for (i = 0; i < 3; i++) if (u > 0.3 + i * 0.3) shStar(c, 96 + i * 12, 40, '#fee761'); shT(c, 'ХОЛОДНАЯ ГОЛОВА, 3 ЗВЕЗДЫ: ВНИЗ', 70, 86, '#63c74d'); }
-    else { shHeat(c, 0.9, 70, 52); shT(c, 'ГОЛОВА ГОРЕЛА 10 СЕКУНД: ВВЕРХ', 70, 86, '#e43b44'); } }];
+    shBox(c, 20, 174, 280, 12, '#262b44'); shBox(c, 20, 174, Math.round(280 * v), 12, v >= 0.6 ? '#e43b44' : v >= 0.4 ? '#feae34' : '#63c74d');
+    if (st === 0) shWord(c, '...', 40, 40);
+    else if (st === 1) { shHeat(c, 0.15, 70, 52); for (i = 0; i < 3; i++) if (u > 0.3 + i * 0.3) shStar(c, 96 + i * 12, 40, '#fee761'); }
+    else shHeat(c, 0.9, 70, 52); }];

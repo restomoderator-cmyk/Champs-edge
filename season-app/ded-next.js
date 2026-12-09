@@ -228,20 +228,15 @@
     DSTORY.forEach(function (st, b) { var ks = [dedKey(b, 'p')].concat(st.steps.map(function (e, i) { return dedKey(b, 's' + i); })).filter(function (k) { return S.sc[k] && SCENE.data[k]; }); if (!ks.length) return;
       q += '<p class="note" style="margin:10px 0 4px">' + st.nick.toUpperCase() + '</p>' + ks.map(function (k) { return '<button class="btn btn--ghost" type="button" data-act="scnre" data-k="' + k + '" style="margin-bottom:6px">▶ ' + (k.slice(-1) === 'p' ? 'ЗНАКОМСТВО' : SCENE.data[k].title) + '</button>'; }).join(''); });
     return q ? h + '<section class="panel"><h2 class="h2">ИСТОРИЯ: ТЫ ТЕПЕРЬ ДЕД</h2>' + q + '</section>' : h; }; }
-  // вставка «Теперь ты Дед» в матче 18: кнопки не прижаты к краю, портрет со скамейки не остаётся висеть
-  if (typeof dedShow === 'function') { var ded18S0 = dedShow; dedShow = function (g) { ded18S0(g); var o = document.getElementById('fx3ov'); if (o) o.style.padding = '8px 10px 16px'; if (g && g.bark) g.bark.t = 0; }; }
-  if (typeof dedEnd === 'function') { var ded18E0 = dedEnd; dedEnd = function () { if (G && G.bark) G.bark.t = 0; return ded18E0(); }; }
   // ключ от двора в путях 2 и 3: Деда в той раздевалке нет. В пути 3 ключ передаёт Батя, в пути 2 он лежит в шкафчике с запиской
   if (typeof introNext === 'function' && typeof pxPath === 'function') { var dedIN0 = introNext; introNext = function () { var r = dedIN0(), id, bat; if (!r || r.k !== 'iNight') return r; id = (typeof next === 'function' && next()) || 60; if (pxPath(id) === 1) return r;
     bat = pxPath(id) === 3 || (typeof pxLow === 'function' && pxLow(id)); r.who = bat ? 'БАТЯ' : 'ЗАПИСКА';
     r.p = bat ? '«Три матча с холодной головой. Держи». Батя кладёт на скамейку ржавый ключ. «Дед просил отдать. Двор за гаражами: вы там начинали, когда борта были из снега. Счёта там нет. Трибун тоже. Сходи, побросай для себя».' : 'В шкафчике лежит ржавый ключ и записка от Деда: «Три матча с холодной головой. Держи. Двор за гаражами: мы там начинали, когда борта были из снега. Счёта там нет. Трибун тоже. Сходи, побросай для себя».'; return r; }; }
-  // все матчи пройдены: вместо строки «продолжение в работе» раздевалка зовёт в истории мальчиков
-  if (typeof home === 'function') { var dedHome0 = home; home = function () { var r = dedHome0.apply(this, arguments); try { if (!SIM && view === 'home' && dedOpen()) { var ps = app.querySelectorAll('p.note'), i; for (i = 0; i < ps.length; i++) if (ps[i].textContent.indexOf('Все готовые матчи пройдены') >= 0) ps[i].outerHTML = '<button class="opt" type="button" data-act="dedhub"><b>ТЫ ТЕПЕРЬ ДЕД ▶</b><span>Три истории мальчиков: 18 игр.</span></button>'; } } catch (e) {} return r; }; }
   // экран пути Деда: внизу одна кнопка, знак «листай», если текст не влез; top прижимает блок к верху
   function dedPage(title, body, foot, top) {
     screen(title, body, foot); if (SIM || typeof document === 'undefined') return; var s = document.getElementById('stage'), q = s && s.querySelector('.stage__in'); if (!s) return; if (top && q) q.style.marginBlock = '0 auto';
     setTimeout(function () { if (!s.parentNode || s.scrollHeight - s.clientHeight - s.scrollTop < 16) return; var m = document.createElement('div'); m.textContent = '▼ ЛИСТАЙ'; m.setAttribute('aria-hidden', 'true');
-      m.style.cssText = 'position:sticky;bottom:0;flex:0 0 auto;height:30px;margin-top:-30px;font-family:var(--head);font-size:8px;line-height:34px;text-align:center;color:#fee761;background:linear-gradient(rgba(24,20,37,0),rgba(24,20,37,.96) 60%);pointer-events:none';
+      m.style.cssText = 'position:sticky;bottom:0;flex:0 0 auto;height:30px;margin-top:-30px;font-family:var(--head);font-size:11px;line-height:34px;text-align:center;color:#fee761;background:linear-gradient(rgba(24,20,37,0),rgba(24,20,37,.96) 60%);pointer-events:none';
       s.appendChild(m); s.addEventListener('scroll', function () { if (s.scrollHeight - s.clientHeight - s.scrollTop < 16) m.style.display = 'none'; }); }, 80);
   }
   // на кнопке ответа точка в конце не нужна

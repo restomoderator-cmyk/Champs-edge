@@ -28,13 +28,15 @@
     spr.me = mk({ jersey: '#e43b44', jerseyDark: '#9e2835', trim: '#ffffff', beard: null, letter: null });
     spr.def = mk({ jersey: '#3b55b8', jerseyDark: '#1b2a6b', trim: '#feae34', beard: null, letter: null });
     spr.ch = id === 2 ? mk({ jersey: '#f77622', jerseyDark: '#b86f50', trim: '#181425', beard: null, letter: null }) : spr.def;
-    rebuildMatchDom();
+    rebuildMatchDom(); G.rp = !SIM && !!S.done[id];
     var pe = (S.pre && S.pre[id]) || {}; G.heat = pe.heat || 0; G.breathK = pe.breathK || 1;
     if (M.series && !SIM) { S.ser = S.ser || {}; var s0 = S.ser[id]; if (s0 && s0.over) { s0 = S.ser[id] = { w: (M.seriesStart || [0, 0])[0], l: (M.seriesStart || [0, 0])[1], g: 0 }; } if (s0) G.breathK *= 1 + 0.07 * (s0.g || 0); }
     if (M.tired) G.breathK *= 1.15; if (M.startHeat) G.heat = Math.max(G.heat, M.startHeat);
     if (id > 4) { var fm = S.form == null ? 1 : S.form; G.breathK *= 1.07 - 0.07 * fm; G.passK = S.room >= 2 ? 0.85 : S.room === 0 ? 1.1 : 1; G.teamPass = S.room >= 2; G.longEnd = S.trust >= 2; G.crowd = (S.rep || 0) >= 2; G.shortEnd = S.trust === 0; }
     if (typeof chrApply === 'function') chrApply(id);
-    if (M.onlySO) { setSeg(0); G.so = { n: 0, you: 0, riv: 0 }; G.defs = []; G.puck = { s: 'wait' }; marks(); G.pause = 3.2; G.pauseText = ['БУЛЛИТЫ', 'Один бросок, одна попытка. Твой вратарь пропустит две из трёх: тебе нужны все три или серия пойдёт дальше.']; G.afterPause = soShot; return run(); }
+    if (M.onlySO) { setSeg(0); G.so = { n: 0, you: 0, riv: 0 }; G.defs = []; G.puck = { s: 'wait' }; marks(); G.pause = 3.2; G.pauseText = ['БУЛЛИТЫ', 'Один бросок, одна попытка. Твой вратарь пропустит две из трёх: тебе нужны все три или серия пойдёт дальше.']; G.afterPause = soShot;
+      if (!SIM && M.pre && !(S.pre && S.pre[id])) { draw(); return M.pre(function () { var pe3 = (S.pre && S.pre[id]) || {}; if (pe3.heat) G.heat = Math.max(G.heat, pe3.heat); if (pe3.breathK && !G.preK) { G.preK = true; G.breathK *= pe3.breathK; } rebuildMatchDom(); run(); }); }
+      return run(); }
     if (M.bench1) return benchFirst();
     setSeg(0);
     function kick() { var pe2 = (S.pre && S.pre[id]) || {}; if (pe2.heat) G.heat = Math.max(G.heat, pe2.heat); if (pe2.breathK && !G.preK) { G.preK = true; G.breathK *= pe2.breathK; }
@@ -447,8 +449,9 @@
     if (!teaching && !g.so && live) g.t += dt;
     if (g.soPend) { g.soPend.t -= dt; if (g.soPend.t <= 0) { var sp0 = g.soPend; g.soPend = null; if (sp0.end) { g.done = true; g.endHow = ' В ОВЕРТАЙМЕ'; g.pause = 1.4; g.pauseText = [sp0.lose ? 'ПОРАЖЕНИЕ В ОВЕРТАЙМЕ' : 'ПОБЕДА В ОВЕРТАЙМЕ', '']; return; } return soResult(sp0.sc); } }
     // сирена ждёт, пока шайба долетит
-    if (g.t >= g.segLen && p.s !== 'fly' && !g.so && !g.soPend) { breathSound(false); g.breathing = false; g.breath = 0; PL = PR = null; SFX.end();
-      if (g.seg >= 2 && g.you !== g.riv) { g.done = true; g.pause = 1.2; g.pauseText = ['ФИНАЛЬНАЯ СИРЕНА', '']; }
+    if (g.t >= g.segLen && p.s !== 'fly' && !g.so && !g.soPend) { breathSound(false); g.breathing = false; g.breath = 0; PL = PR = null; var utr = typeof uiTrain === 'function' && uiTrain(); if (utr) SFX.tap(); else SFX.end();
+      if (utr) { if (g.seg >= 2) { g.done = true; g.pause = 1.2; g.pauseText = ['ТРЕНИРОВКА ОКОНЧЕНА', '']; } else { g.nextSeg = g.seg + 1; g.pause = 1.0; g.pauseText = ['ПЕРЕДЫШКА', '']; } }
+      else if (g.seg >= 2 && g.you !== g.riv) { g.done = true; g.pause = 1.2; g.pauseText = ['ФИНАЛЬНАЯ СИРЕНА', '']; }
       else if (g.seg === 2) { log(M.id, 'overtime'); g.nextSeg = 3; g.pause = 1.0; g.pauseText = ['СИРЕНА', 'Ничья.']; }
       else if (g.seg === 3) { log(M.id, 'shootout'); g.so = { n: 0, you: 0, riv: 0 }; g.t = 0; g.defs = []; g.ch = null; g.puck = { s: 'wait' }; marks(); g.pause = 3.4; g.pauseText = ['БУЛЛИТЫ', 'По три попытки. Твой вратарь пропустит первую и возьмёт две следующие. Забей больше одной.']; g.afterPause = soShot; }
       else { g.nextSeg = g.seg + 1; g.pause = 1.0; g.pauseText = ['СКАМЕЙКА', '']; }
@@ -587,6 +590,7 @@
       { label: '«МОЯ ОШИБКА. СЛЕДУЮЩУЮ СМЕНУ ЗАБИРАЕМ»', dots: [['Раздевалка', 2]], vals: ['Ответственность', 'Верность команде', 'Честность', 'Уважение', 'Смелость'], apply: function () { S.room = Math.min(3, S.room + 1); return ['Раздевалка +1: взял на себя и не стал искать виноватых']; } },
       { label: 'МОЛЧА ВЫДОХНУ И СОБЕРУСЬ', dots: [['Голова', 2]], vals: ['Спокойствие', 'Дисциплина', 'Смирение'], apply: function () { G.heat = Math.max(0, G.heat - 0.35); return ['Голова холоднее на старте отрезка', 'Раздевалка без изменений: партнёр остался один со своей ошибкой']; } }], go, 'МАТЧ 3 · СКАМЕЙКА');
     G.pause = 2.4; G.pauseText = ns === 3 ? ['ОВЕРТАЙМ', 'Ничьих в хоккее нет. Двадцать секунд до первого гола. Давление соперника растёт: потеряешь шайбу, забьют тебе.'] : ['СКАМЕЙКА', ns === 1 ? (M.id === 1 ? 'Дальше соперник тоже атакует. Красная полоса сверху: его давление. Каждая твоя потеря её толкает.' : 'Второй отрезок.') : 'Последний отрезок.' + (M.chase && M.chase[ns] ? (M.id === 2 ? ' Оранжевый защитник' : ' Один из защитников') + ' идёт на тебя: уезжай.' : '')];
+    if (typeof uiTrain === 'function' && uiTrain()) { G.pause = 1.2; G.pauseText = ['ПОДХОД ' + (ns + 1), '']; }
     var keepSeg = ns; G.afterPause = function () { setSeg(keepSeg); }; run();
   }
   // фигурка для кадров катания: та же, что на сайте, но ноги ставятся по кадру (2: толчок левой, 3: толчок правой)
@@ -615,6 +619,7 @@
     if (!CROWD) { CROWD = []; var sd = 5; for (var r = 0; r < 5; r++) for (var x = -30; x < 350; x += 9) { sd = (sd * 16807) % 2147483647; CROWD.push([x + (r % 2) * 4, -58 + r * 12, ['#3a4466', '#5a6988', '#9e2835', '#2c7f8a', '#b86f50', '#e43b44', '#feae34', '#c0cbdc'][sd % 8], sd % 7]); } }
     if (g.night) { R('#0b0e2a', -EX, -62, W + 2 * EX, 70); R('#c0cbdc', -EX, 0, W + 2 * EX, 2); R('#ffffff', -EX, 2, W + 2 * EX, 6); R('#8b9bb4', -EX, 6, W + 2 * EX, 2); return; }
     R('#0e0c18', -EX, -62, W + 2 * EX, 70);
+    if (typeof uiTrain === 'function' && uiTrain()) { R('#c0cbdc', -EX, 0, W + 2 * EX, 2); R('#ffffff', -EX, 2, W + 2 * EX, 6); R('#8b9bb4', -EX, 6, W + 2 * EX, 2); return; }  // тренировка: трибуны пустые
     // настроение трибун: g.cw > 0 радуются, g.cw < 0 притихли. На чужой арене всё наоборот
     var mood = g.cw || 0, joy = mood > 0 ? Math.min(1, mood) : 0, low = mood < 0 ? Math.min(1, -mood) : 0, nzOn = g.noise > 0, hushOn = !nzOn && g.shield > 0 && !!M.noise, tense = !joy && !low && g.press > 0.7 && g.puck.s !== 'in', wave = g.wave > 0 ? (1.6 - g.wave) / 1.6 * 420 - 40 : -999;
     CROWD.forEach(function (q) { var inW = Math.abs(q[0] - wave) < 26, up = nzOn || joy && (q[3] % 4 !== 0) || inW || (g.fight && q[3] % 2) || (g.jump > 0 && q[3] % 2), qc = nzOn && q[3] % 3 !== 0 ? '#e43b44' : hushOn ? '#5a6988' : q[2];

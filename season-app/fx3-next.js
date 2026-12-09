@@ -169,17 +169,17 @@
     ['Он промахнулся по пустым воротам и бьёт клюшкой об лёд.', [['ЗАБУДЬ. СЛЕДУЮЩАЯ ШАЙБА.', -0.3, 'Он кивнул и поехал на свою точку.'], ['ТЫ ЧТО ТВОРИШЬ?!', 0.2, 'Он сжался. Теперь он боится ошибиться ещё раз.'], ['С ТАКИХ НЕ МАЖУТ!', 0.25, 'Он это и сам знает. Стало только хуже.']]],
     ['На вбрасывании соперник что-то шепчет ему. Новенький краснеет.', [['ОТВЕТЬ ЕМУ!', 0.25, 'Он ответил. Соперник этого и ждал.'], ['МОЛЧИ И ТЕРПИ.', 0.05, 'Он молчит, но внутри кипит. Терпеть не значит остыть.'], ['СМОТРИ НА ШАЙБУ. ОН ПУСТОЙ ШУМ.', -0.3, 'Он опустил глаза на шайбу. Шёпот перестал работать.']]]];
   function dedShow(g) {
-    var d = g.dedSc, w = document.getElementById('wrap'), o = document.getElementById('fx3ov'), h; if (!w) return;
+    var d = g.dedSc, w = document.getElementById('wrap'), o = document.getElementById('fx3ov'), h; if (g.bark) g.bark.t = 0; if (!w) return;
     if (!o) { o = document.createElement('div'); o.id = 'fx3ov'; o.style.cssText = 'position:absolute;left:0;right:0;bottom:0;padding:8px 10px 16px;background:rgba(24,20,37,.96);z-index:6;max-height:86%;overflow:auto'; w.appendChild(o); }
     if (d.r >= 3) { var c = d.heat < 0.45, hot = d.heat >= 0.75;
       h = '<p class="note">' + d.said + '</p><p class="lead">' + (c ? 'Новенький остыл и забил. Первая шайба в лиге. Он смотрит на скамейку: на тебя.' : hot ? 'Он сорвался. Удаление. Соперник теперь давит сильнее.' : 'Он доиграл смену. Без гола, но и без удаления.') + '</p><p class="note">Дед: «' + (c ? 'Слышал, что ты ему говорил. Где-то я это уже слышал' : 'Слова со скамейки тоже бросок. Целься') + '».</p><button class="btn" type="button" data-act="dedend">НА ЛЁД ▶</button>'; }
     else { var Q = DEDQ[d.r]; h = '<p class="note">' + (d.r === 0 ? 'Дед: «Сядь. Смотри на Новенького. Теперь Малой он. Скажи ему то, что нужно».' : d.said) + '</p><p class="lead">' + Q[0] + '</p>' + Q[1].map(function (x, i) { return '<button class="opt" type="button" style="padding:9px 10px;margin:4px 0;min-height:0" data-act="ded" data-i="' + i + '"><b>' + x[0] + '</b></button>'; }).join(''); }
     o.innerHTML = hx(h);
   }
-  function dedStart(g) { PL = PR = null; breathSound(false); g.breathing = false; g.dedSc = { r: 0, heat: 0.8, show: 0.8, t: 0, said: '' }; dedShow(g); log(M.id, 'ded_on'); }
+  function dedStart(g) { PL = PR = null; if (g.bark) g.bark.t = 0; breathSound(false); g.breathing = false; g.dedSc = { r: 0, heat: 0.8, show: 0.8, t: 0, said: '' }; dedShow(g); log(M.id, 'ded_on'); }
   function dedPick(i) { var g = G, d = g && g.dedSc; if (!d || d.r >= 3) return; var o = DEDQ[d.r][1][i]; if (!o) return; d.heat = Math.max(0, Math.min(1, d.heat + o[1])); d.said = o[2]; d.r++; if (o[1] < 0) SFX.full(); else SFX.bad(); dedShow(g); }
   function dedEnd() {
-    var g = G, d = g && g.dedSc, o = document.getElementById('fx3ov'); if (o && o.parentNode) o.parentNode.removeChild(o); if (!d) return;
+    var g = G, d = g && g.dedSc, o = document.getElementById('fx3ov'); if (o && o.parentNode) o.parentNode.removeChild(o); if (g && g.bark) g.bark.t = 0; if (!d) return;
     g.dedSc = null; g.dedDone = true; g.dedRes = { h: Math.round(d.heat * 100), c: d.heat < 0.45 ? 1 : d.heat >= 0.75 ? -1 : 0 }; S.dedSc = g.dedRes; log(M.id, 'ded_off', g.dedRes);
     if (g.dedRes.c > 0) { g.you++; say('ГОЛ НОВЕНЬКОГО', '#63c74d', 1.8, 'ТВОИ СЛОВА СРАБОТАЛИ'); SFX.goal(1); crowdMood(1); } else if (g.dedRes.c < 0) { g.press = Math.min(1, g.press + 0.3); say('УДАЛЕНИЕ', '#e43b44', 1.8, 'НОВЕНЬКИЙ СОРВАЛСЯ'); }
   }
