@@ -269,8 +269,8 @@
   }
   function fx3Draw(g) {
     if (g.night) nightDraw(g);
-    if (g.shadow && M.id >= 4 && !g.so && !g.night) { cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; var at = tr('СОПЕРНИК ЗАВЁЛСЯ'), aw = cx.measureText(at).width + 10; R('#181425', W / 2 - aw / 2 - 1, 3, aw + 2, 15); R(Math.floor(g.T * 3) % 2 ? '#e43b44' : '#9e2835', W / 2 - aw / 2, 4, aw, 13); cx.fillStyle = '#ffffff'; cx.fillText(at, W / 2, 7); cx.textAlign = 'left'; }
-    if (g.exh > 0.05 && !g.inner) { cx.save(); cx.globalAlpha = g.exh; cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; R('rgba(24,20,37,.82)', 110, 84, 100, 16); cx.fillStyle = '#8be9fd'; cx.fillText(tr('ВЫДОХ'), W / 2, 88); cx.restore(); }
+    if (g.shadow && M.id >= 4 && !g.so && !g.night && u3Is('top', 'shadow')) { cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; var at = tr('СОПЕРНИК ЗАВЁЛСЯ'), aw = cx.measureText(at).width + 10; R('#181425', W / 2 - aw / 2 - 1, 3, aw + 2, 15); R(Math.floor(g.T * 3) % 2 ? '#e43b44' : '#9e2835', W / 2 - aw / 2, 4, aw, 13); cx.fillStyle = '#ffffff'; cx.fillText(at, W / 2, 7); cx.textAlign = 'left'; }
+    if (g.exh > 0.05 && !g.inner) { cx.save(); cx.globalAlpha = g.exh; u3Hint('exh', tr('ВЫДОХ'), '#262b44', '#8be9fd'); cx.restore(); }
     if (g.dedSc) dedDraw(g);
     if (g.inner) innerDraw(g);
     if (g.calm) calmDraw(g);

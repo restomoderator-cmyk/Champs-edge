@@ -19,6 +19,10 @@
     if ((a.fights || 0) >= 2) return 'Драчун'; if ((a.buzz || 0) >= 3) return 'Последняя Секунда'; if ((a.one || 0) >= 3) return 'Связной';
     if (n >= 3 && (a.hot || 0) / n < 3) return 'Ледяной'; if ((a.tops || 0) / n >= 6) return 'Снайпер'; if ((a.hot || 0) / n >= 15) return 'Чайник'; return 'Малой';
   }
+  // O5: прозвище героя сейчас. В путях 2 и 3 его даёт сюжет: heroNick() из paths-next.js возвращает [слово, скандирование по слогам], например ['Метеор', 'МЕ-ТЕ-ОР']. Функции нет или она молчит: прежнее прозвище трибун и «МА-ЛОЙ»
+  function nickHero() { var n = null; try { n = typeof heroNick === 'function' ? heroNick() : null; } catch (e) {} return n && n[0] ? n : null; }
+  function nickNow() { var n = nickHero(); return n ? String(n[0]) : crowdNick(); }
+  function nickChant() { var n = nickHero(), c = String(n && n[1] ? n[1] : n ? n[0] : 'МА-ЛОЙ').toUpperCase().split('-').filter(Boolean); return c.length ? c : ['МА', 'ЛОЙ']; }
   function nickWhy(k) { return { 'Драчун': 'две драки за сезон', 'Последняя Секунда': 'три гола с сиреной', 'Связной': 'три гола в касание', 'Ледяной': 'голова почти не горит', 'Снайпер': 'шесть идеальных бросков за матч', 'Чайник': 'голова кипит по пятнадцать секунд за матч', 'Малой': 'пока так' }[k] || ''; }
   function aggAfter(g, r) {
     var a = S.ag = S.ag || {}, was = crowdNick(); a.games = (a.games || 0) + 1; a.tops = (a.tops || 0) + r.tops; a.hot = (a.hot || 0) + r.hot; a.goals = (a.goals || 0) + r.you; a.buzz = (a.buzz || 0) + (g.buzz || 0); a.one = (a.one || 0) + (g.oneGoals || 0); if (g.fightDone && g.fightWin != null || g.fought) a.fights = (a.fights || 0) + (g.fought ? 1 : 0);
@@ -62,7 +66,7 @@
     function row(a, b, me) { return '<span style="color:' + (me ? '#fee761' : '#fff') + '">' + esc(a) + '</span><b style="color:' + (me ? '#fee761' : '#c0cbdc') + '">' + b + '</b>'; }
     screen('ТАБЛИЦА', '<span class="tag">ЮНИОРСКАЯ ЛИГА · СЫГРАНО ' + n + '</span><h1 class="h1">ТАБЛИЦА</h1><section class="panel"><h2 class="h2">КОМАНДЫ · ОЧКИ</h2><div class="stats">' + T2.map(function (q, i) { return row((i + 1) + '. ' + q[0], q[1], q[0] === TEAM); }).join('') + '</div></section>' +
       '<section class="panel"><h2 class="h2">БОМБАРДИРЫ · ГОЛЫ</h2><div class="stats">' + SC.map(function (q, i) { return row((i + 1) + '. ' + q[0], q[1], q[0].indexOf('№ ' + (S.num || '9')) > 0 && q[0].indexOf('«') < 0); }).join('') + '</div></section>' +
-      '<p class="note">В раздевалке ты Малой.' + (crowdNick() !== 'Малой' ? ' Трибуны зовут тебя: ' + crowdNick() + '. Причина: ' + nickWhy(crowdNick()) + '.' : '') + '</p>', '<button class="btn" type="button" data-act="home">НАЗАД</button>');
+      (nickHero() ? '<p class="note">Трибуны зовут тебя: ' + esc(nickNow()) + '.</p>' : '<p class="note">В раздевалке ты Малой.' + (crowdNick() !== 'Малой' ? ' Трибуны зовут тебя: ' + crowdNick() + '. Причина: ' + nickWhy(crowdNick()) + '.' : '') + '</p>'), '<button class="btn" type="button" data-act="home">НАЗАД</button>');
   }
   /* ---------- смысл на льду: решения поверх площадки, реплики партнёров, блокнот ---------- */
   var ICE = null, _decideScreen = decide;
@@ -97,13 +101,12 @@
   }
   // реплики партнёров поверх игры: коротко, не чаще раза в пять секунд
   function bark(who, list) { var g = G; if (!g || SIM || M.noHints || M.blind || g.barkCd > 0 || g.so) return; g.bark = { who: who, text: list[Math.floor(Math.random() * list.length)], t: 2 }; g.barkCd = 5.5; }
-  function barkDraw(g) { if (!g.bark || g.bark.t <= 0 || g.fight) return; if (g.bark.who === 'ДЕД') return coachDraw(g); cx.font = '10px "Press Start 2P", monospace'; cx.textAlign = 'left';
-    /* реплика не заходит под кнопку «Характер»: место слева (или справа у левши), длинный текст переносится */
-    var btn = M.id >= 2 && S.values && S.values.length > 0 && !g.so, xL = 8 - EX, xR = W + EX - 8; if (btn) { if (S.lefty) xL = CB.x() + CB.w + 6; else xR = CB.x() - 6; }
-    var nm = tr(g.bark.who) + ':', w1 = cx.measureText(nm).width, maxw = xR - xL - 18 - w1, ws = tr(g.bark.text).split(' '), ls = [], cur = '', q, t, ww = 0;
+  function barkDraw(g) { if (!g.bark || g.bark.t <= 0 || g.fight || U3Z.ov) return; if (g.bark.who === 'ДЕД') return coachDraw(g); cx.font = '10px "Press Start 2P", monospace'; cx.textAlign = 'left';
+    /* O2: реплика скамейки стоит там же, где реплика тренера: под табло у левого борта. Внизу остаются только кнопки */
+    var xL = 8 - EX, nm = tr(g.bark.who) + ':', w1 = cx.measureText(nm).width, maxw = W + 2 * EX - 16 - 22 - w1, ws = tr(g.bark.text).split(' '), ls = [], cur = '', q, t, ww = 0;
     for (q = 0; q < ws.length; q++) { t = cur ? cur + ' ' + ws[q] : ws[q]; if (cur && cx.measureText(t).width > maxw) { ls.push(cur); cur = ws[q]; } else cur = t; } if (cur) ls.push(cur);
     for (q = 0; q < ls.length; q++) ww = Math.max(ww, cx.measureText(ls[q]).width);
-    var bw = w1 + ww + 22, bh = 8 + ls.length * 14, bx = Math.min(Math.max(xL, W / 2 - bw / 2), Math.max(xL, xR - bw)), by = u3Y(bx - 2, 412 - bh - 2, bw + 4, bh + 4, -1) + 2; if (by < -99) return; /* место под репликой занято кнопкой или подсказкой: реплика встаёт выше */
+    var bw = w1 + ww + 22, bh = 8 + ls.length * 14, bx = xL + 2, by = U3SAY + 4; u3Put(bx - 2, by - 2, bw + 4, bh + 4);
     R(OUT, bx - 2, by - 2, bw + 4, bh + 4); R('#262b44', bx, by, bw, bh); cx.fillStyle = '#2ce8f5'; cx.fillText(nm, bx + 6, by + 6); cx.fillStyle = '#ffffff'; for (q = 0; q < ls.length; q++) cx.fillText(ls[q], bx + 12 + w1, by + 6 + q * 14); }
   /* ---------- шкафчик: подарки со сроком службы ---------- */
   function invHtml() { invGive(); var inv = S.inv || {}, ks = Object.keys(ITEMS).filter(function (k) { return inv[k]; }); S.invNew = false;
@@ -276,7 +279,7 @@
     screen('СЕЗОН', h, ''); homeRoom(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(homeRoom);
   }
   // тренер кричит со скамейки: голова выезжает из-за левого края экрана, рядом облачко
-  function coachDraw(g) { var t = g.bark.t, k = Math.min(1, (2 - Math.min(2, t)) / 0.18 + (t > 2 ? 1 : 0), t / 0.18), sl = Math.round((1 - Math.min(1, k)) * -46), x = 8 - EX + sl, y = u3Y(-EX, 6, W + 2 * EX, 58, 1) + 4, open = Math.floor(g.T * 9) % 2, sh = Math.round(Math.sin(g.T * 30) * (t > 1.5 ? 1 : 0));
+  function coachDraw(g) { var t = g.bark.t, k = Math.min(1, (2 - Math.min(2, t)) / 0.18 + (t > 2 ? 1 : 0), t / 0.18), sl = Math.round((1 - Math.min(1, k)) * -46), x = 8 - EX + sl, y = U3SAY + 4, open = Math.floor(g.T * 9) % 2, sh = Math.round(Math.sin(g.T * 30) * (t > 1.5 ? 1 : 0));
     R(OUT, x - 4, y - 4, 44, 50); R('#3a4466', x, y + 30, 36, 14); R('#e43b44', x + 14, y + 30, 6, 14); R('#e8b796', x + 4 + sh, y + 4, 30, 28); R('#c0cbdc', x + 2 + sh, y, 34, 8); R('#c0cbdc', x + 2 + sh, y + 6, 5, 10); R('#c0cbdc', x + 31 + sh, y + 6, 5, 8);
     R(OUT, x + 12 + sh, y + 12, 8, 3); R(OUT, x + 24 + sh, y + 12, 8, 3); R(OUT, x + 14 + sh, y + 15, 4, 4); R(OUT, x + 26 + sh, y + 15, 4, 4); R('#c0cbdc', x + 8 + sh, y + 22, 26, 10); R(OUT, x + 16 + sh, y + 24, 12, open ? 6 : 3); if (open) R('#e43b44', x + 18 + sh, y + 26, 8, 3);
     if (k < 1) return; cx.font = '10px "Press Start 2P", monospace'; cx.textAlign = 'left'; var maxW = W + EX - (x + 50) - 26, ls = [], line = ''; tr(g.bark.text).split(' ').forEach(function (w) { var q = line ? line + ' ' + w : w; if (cx.measureText(q).width > maxW && line) { ls.push(line); line = w; } else line = q; }); if (line) ls.push(line);

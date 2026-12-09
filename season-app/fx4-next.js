@@ -142,13 +142,13 @@
   function fx4Draw(g) {
     var c = g.cam || 0, pl = g.play, i;
     if (pl && pl.rt && !pl.pass) { var P = pl.rt.pts; cx.save(); cx.setLineDash([4, 4]); cx.lineWidth = 2; cx.strokeStyle = 'rgba(44,232,245,.75)'; cx.beginPath(); cx.moveTo(P[0][0] + 20, P[0][1] + 20 - c); for (i = 1; i < P.length; i++) cx.lineTo(P[i][0] + 20, P[i][1] + 20 - c); cx.stroke(); cx.setLineDash([]);
-      cx.font = '10px "Press Start 2P", monospace'; cx.textAlign = 'center'; var pdy = u3Y(40, 90, 240, 14, 1); if (pdy > -99) { cx.fillStyle = '#181425'; cx.fillText(tr(S.pdName || 'КОМБИНАЦИЯ'), 161, pdy + 3); cx.fillStyle = '#2ce8f5'; cx.fillText(tr(S.pdName || 'КОМБИНАЦИЯ'), 160, pdy + 2); } cx.restore(); }
+      cx.restore(); u3Hint('combo', tr(S.pdName || 'КОМБИНАЦИЯ'), '#262b44', '#2ce8f5'); }
     if (g.cn) { cx.save(); cx.globalAlpha = 1; cx.fillStyle = 'rgba(14,12,24,.96)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.translate(0, 64); celPaint(cx, g.cn.k, g.cn.t, g.cn.D, CELN[g.cn.k] || ''); cx.restore(); return; }
     if (g.dk) { cx.save(); cx.globalAlpha = 1; cx.fillStyle = 'rgba(14,12,24,.96)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.translate(0, 64); DKMIR = !!g.dk.mir; dkPaint(cx, g.dk.k, g.dk.t, g.dk.D, dekeLabel(), false, g.dk.fail); DKMIR = false; cx.restore(); return; }
     if (dekeOn(g)) { var x = DKB.x(), ok = g.heat < 0.2 && g.breath >= 0.95, hot = g.heat >= 0.2; cx.save(); cx.font = '10px "Press Start 2P", monospace'; cx.textAlign = 'center'; R(OUT, x - 3, DKB.y - 3, DKB.w + 6, DKB.h + 6);
       R(ok ? '#124e89' : '#262b44', x, DKB.y, DKB.w, DKB.h); R(ok ? '#2ce8f5' : g.dekeNo > 0 ? '#e43b44' : '#5a6988', x, DKB.y, DKB.w, 2); if (ok && Math.floor(g.T * 4) % 2) { R('#ffffff', x - 2, DKB.y - 2, DKB.w + 4, 2); R('#ffffff', x - 2, DKB.y + DKB.h, DKB.w + 4, 2); R('#ffffff', x - 2, DKB.y, 2, DKB.h); R('#ffffff', x + DKB.w, DKB.y, 2, DKB.h); }
       cx.fillStyle = ok ? '#ffffff' : '#c0cbdc'; cx.fillText(tr('ФИНТ'), x + DKB.w / 2, DKB.y + 8); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = ok ? '#2ce8f5' : hot ? '#ff8a90' : '#c0cbdc'; cx.fillText(tr(ok ? 'ЖМИ' : hot ? 'ОСТЫНЬ' : 'ЖДИ ФОКУС'), x + DKB.w / 2, DKB.y + 27, DKB.w - 6);
-      if (g.dekeNo > 0) { var nt = tr(hot ? 'ГОЛОВА ГОРИТ: ФИНТ НЕ ВЫЙДЕТ' : 'СНАЧАЛА ПОЛНЫЙ ФОКУС'), nw = Math.round(cx.measureText(nt).width) + 16, ny = u3Y(160 - nw / 2, DKB.y - 24, nw, 18, -1); if (ny > -99) { R('rgba(24,20,37,.94)', 160 - nw / 2, ny, nw, 18); cx.fillStyle = '#ff8a90'; cx.fillText(nt, 160, ny + 5); } } cx.restore(); }
+      cx.restore(); if (g.dekeNo > 0) u3Hint('deke', tr(hot ? 'ГОЛОВА ГОРИТ: ФИНТ НЕ ВЫЙДЕТ' : 'СНАЧАЛА ПОЛНЫЙ ФОКУС'), '#262b44', '#ff8a90'); }
   }
   function fx4Result(g, r, m) {
     if (SIM) return ''; var h = '';

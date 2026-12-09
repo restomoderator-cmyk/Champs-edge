@@ -11,12 +11,45 @@
   function u3Card(g) { return !!g && g.pause > 0 && !!g.pauseText; }
   function u3Cam(g) { return WH() > H && g.cam != null ? Math.round(g.cam) : 0; }
   function u3Dom(el) { try { if (!el || el.hidden || !cv) return; var r = el.getBoundingClientRect(), c = cv.getBoundingClientRect(); if (!r.height || !c.height || !c.width) return; var kx = c.width / (W + 2 * EX), ky = c.height / H; u3Put((r.left - c.left) / kx - EX - 2, (r.top - c.top) / ky - 2, r.width / kx + 4, r.height / ky + 4); } catch (e) {} }
+  // ===== круг 4 (O2): одна система мест. У каждого вида сообщения своё постоянное место, в зоне в кадре одно сообщение: чьё, решает u3Zones по приоритету =====
+  //  ВЕРХНЯЯ СТРОКА (y 4):  справки матча. Табло буллитов > полоса урока > «а если бы» > роль («ТЫ В ЗАЩИТЕ») > «соперник завёлся» и особенность вратаря (чередуются по 4 с) > «зона»
+  //  РЕПЛИКА (y 30..92, от левого борта): тренер или скамейка, всегда здесь; слово тренера («ЗДЕСЬ!») тоже здесь, когда реплики нет
+  //  ПОДСКАЗКА (y 110, одна строка): крик трибун в уроке «Что слышать» > «жми характер» > отказ финта > жест партнёра > название комбинации > «выдох» > скандирование трибун
+  //  СОБЫТИЕ (y 146..232): заголовок события и причина промаха (одно сообщение, новое заменяет старое)
+  // Поверх вставок, паузы, стычки, «стопа» Деда и внутреннего льда зоны молчат.
+  var U3Z = { top: '', hint: '', ov: true }, U3TOP = 4, U3SAY = 30, U3HY = 110;
+  function u3Zones(g) {
+    var z = U3Z, L = g.ls, k = typeof lsOf === 'function' && L ? lsOf(M) : ''; z.top = ''; z.hint = ''; z.ov = !!(g.calm || g.inner || g.dedSc || g.fight || g.cn || g.dk || g.pause > 0); if (z.ov) return;
+    z.top = g.so ? 'so' : (k === 'task' || (k === 'provok' && L.pp > 0) || (k === 'dirty' && L.five > 0) || (k === 'hear' && L.hw)) ? 'ls' : g.rew ? 'rew' : g.u4role > 0 ? 'role' : '';
+    if (!z.top) { var sh = !!(g.shadow && M.id >= 4 && !g.night), gk = !!u3GkText(g); z.top = sh && gk ? (Math.floor(g.T / 4) % 2 ? 'gk' : 'shadow') : sh ? 'shadow' : gk ? 'gk' : g.zoneA > 0 ? 'zone' : ''; }
+    z.hint = k === 'hear' && L.hw && !L.hw.end ? 'hear' : g.nudge > 0 && g.core ? 'nudge' : g.dekeNo > 0 && typeof dekeOn === 'function' && dekeOn(g) ? 'deke' : k === 'gesture' && L.gw > 0 && !S.one ? 'gesture' : g.play && g.play.rt && !g.play.pass ? 'combo' : g.exh > 0.05 ? 'exh' : g.noise > 0 ? 'chant' : '';
+  }
+  function u3Is(zone, kind) { return !SIM && !U3Z.ov && U3Z[zone] === kind; }
+  // одна строка в верхней зоне и одна строка в зоне подсказки: общий вид (тёмная рамка, 10 px, по центру)
+  function u3Line(t, y, bg, fg) { u3Font(t, W - 28 + 2 * EX); cx.textAlign = 'center'; var w = Math.round(cx.measureText(t).width) + 14; R(OUT, W / 2 - w / 2 - 2, y, w + 4, 22); R(bg, W / 2 - w / 2, y + 2, w, 18); cx.fillStyle = fg; cx.fillText(t, W / 2, y + 7); cx.textAlign = 'left'; u3Put(W / 2 - w / 2 - 2, y, w + 4, 22); }
+  function u3Hint(kind, t, bg, fg) { if (u3Is('hint', kind)) u3Line(t, U3HY, bg || '#262b44', fg || '#fee761'); }
+  // слово тренера одной строкой в зоне реплики (когда самой реплики на экране нет)
+  function u3Say(g, t) { if (SIM || U3Z.ov || g.so || (g.bark && g.bark.t > 0)) return; u3Line(t, U3SAY + 8, '#fee761', OUT); }
+  function u3BarkOn(g) { return !!(g.bark && g.bark.t > 0) || g.dedT > 0; }
+  // ===== O17: герой-защитник начинает каждую атаку от своих ворот =====
+  function u4IsD() { return S.role === 'D' || S.roleTmp === 'D'; }
+  // своя зона добавляется к длинному льду: не в первом матче-обучении, не на тренировке на рекорд и не во дворе
+  function u4Zone(m) { return u4IsD() && !S.short && m && SID(m.id) !== 1 && !m.record ? 200 : 0; }
+  // свои ворота и свой вратарь у нижнего борта (координаты льда, камера уже учтена)
+  function u4OwnNet(g) {
+    var b = WH(), y = b - 80, gx = 138, gy = y - 40; R('#bcd3ee', 102, y - 56, 116, 54); R('#e43b44', 102, y - 56, 116, 2); R('#e43b44', 102, y - 56, 2, 54); R('#e43b44', 216, y - 56, 2, 54); R('#e43b44', 8 - EX, y - 3, W - 16 + 2 * EX, 3);
+    R(OUT, NET_L - 4, y - 2, NET_R - NET_L + 8, 38); R('#ffffff', NET_L, y, NET_R - NET_L, 32); for (var i = NET_L + 8; i < NET_R; i += 10) R('#c0cbdc', i, y, 1, 32); for (var j = y + 8; j < y + 32; j += 8) R('#c0cbdc', NET_L, j, NET_R - NET_L, 1);
+    R('#e43b44', NET_L - 4, y - 2, 4, 38); R('#e43b44', NET_R, y - 2, 4, 38); R('#e43b44', NET_L - 4, y + 32, NET_R - NET_L + 8, 4);
+    R(OUT, gx - 1, gy - 1, GW + 2, 32); R('#e43b44', gx, gy, GW, 14); R('#ffffff', gx, gy + 14, GW, 16); R(OUT, gx + 21, gy + 14, 2, 16); R(OUT, gx + 13, gy - 14, 18, 15); R('#f4f4f4', gx + 14, gy - 13, 16, 13); R('#e43b44', gx + 14, gy - 13, 16, 3); R(OUT, gx - 8, gy + 3, 10, 14); R('#feae34', gx - 7, gy + 4, 8, 12); R(OUT, gx + GW - 2, gy + 2, 11, 12); R('#c0cbdc', gx + GW - 1, gy + 3, 9, 10);
+  }
   function u3Begin(g) {
-    U3S = []; if (SIM || !g || !M) return;
+    U3S = []; U3Z.top = ''; U3Z.hint = ''; U3Z.ov = true; U3HY = 110; if (SIM || !g || !M) return;
     var now = performance.now(), d = Math.max(0, Math.min(0.1, (now - (g.u3n || now)) / 1000)); g.u3n = now;
-    if (!(g.pause > 0) && !g.fight && !g.cn && !g.dk && !g.so) { if (g.u3seg !== g.seg) { g.u3you = g.u3seg == null ? 4.5 : 2.5; g.u3seg = g.seg; } if (g.u3you > 0) g.u3you -= d; }
+    if (!(g.pause > 0) && !g.fight && !g.cn && !g.dk && !g.so) { if (g.u3seg !== g.seg) { g.u3you = g.u3seg == null ? 4.5 : 2.5; g.u3seg = g.seg; g.u4role = u4IsD() && !g.night && !(g.daily && g.daily.ded) ? 4 : 0; } if (g.u3you > 0) g.u3you -= d; if (g.u4role > 0) g.u4role -= d; }
     if (g.pause > 0) { if (g.wipe > 0 && g.pauseText) g.wipe = 0; return; } // карточка открылась в момент смены кадра: белая заливка не прячет каток под ней
     U3DY = 0; u3Dom(els.coach); if (U3S.length && U3S[0][3] > 142 && U3S[0][1] < 200) { U3DY = Math.round(U3S[0][3] - 142); if (U3DY > 70) U3DY = U3S[0][1] - 72 > 4 ? Math.round(U3S[0][1] - 72 - 146) : 70; } /* большая карточка с картинкой: заголовок встаёт над ней */ if (g.strip) u3Put(8, 406, W - 16, 30); /* жёлтая подсказка дошла до заголовка события: заголовок встаёт под неё */
+    u3Zones(g); if (U3S.length && U3S[0][1] < U3HY + 22 && U3S[0][3] > U3HY) U3HY = Math.round(U3S[0][3]) + 4; /* жёлтая подсказка обучения заняла строку подсказки: строка встаёт сразу под неё */
+    if (U3Z.hint && U3HY + 24 > 146 + U3DY) { if (U3HY > 176) U3Z.hint = ''; else U3DY = U3HY + 24 - 146; }
     if (g.msgT > 0 && !g.dk && !g.cn) u3Put(-EX, 146 + U3DY, W + 2 * EX, g.sub ? (g.subK ? 86 : 64) : 20);
     u3Dom(document.getElementById('metbtn')); u3Dom(document.getElementById('metcap'));
     if (SID(M.id) >= 2 && S.values.length > 0 && !g.fight && !g.so && !g.inner && !g.calm) u3Put(CB.x() - 3, CB.y - 3, CB.w + 6, CB.h + 6);
@@ -50,9 +83,8 @@
     if (g.know) return nm + ' ЖДЁТ БРОСОК ' + (g.know > 0 ? 'ВПРАВО' : 'ВЛЕВО');
     return ''; }
   function u3Gk(g) {
-    if (SIM || g.pause > 0 || g.fight || g.cn || g.dk || g.calm || g.dedSc || g.inner) return; var t = u3GkText(g); if (!t) return; t = tr(t); u3Font(t, W - 28 + 2 * EX); cx.textAlign = 'center';
-    var w = Math.round(cx.measureText(t).width) + 12, sy = u3Y(W / 2 - w / 2, 4, w, 16, 1), y = sy + u3Cam(g); if (sy < -99 || sy > 90) { cx.textAlign = 'left'; return; }
-    R('rgba(24,20,37,.9)', W / 2 - w / 2, y, w, 16); cx.fillStyle = '#fee761'; cx.fillText(t, W / 2, y + 4); cx.textAlign = 'left'; }
+    if (SIM || U3Z.ov) return; var top = U3Z.top, t = top === 'role' ? 'ТЫ В ЗАЩИТЕ' : top === 'gk' ? u3GkText(g) : ''; if (!t) return; var c = u3Cam(g); cx.save(); cx.translate(0, c);
+    if (top === 'role') u3Line(tr(t), U3TOP, '#fee761', OUT); else u3Line(tr(t), U3TOP, 'rgba(24,20,37,.92)', '#fee761'); cx.restore(); }
   // плашка с текстом по центру на свободной высоте (подсказки «жми характер», слово тренера и похожие)
   function u3Plate(t, y, dir, bg, fg) { u3Font(t, W - 28 + 2 * EX); cx.textAlign = 'center'; var w = Math.round(cx.measureText(t).width) + 14, yy = u3Y(W / 2 - w / 2 - 2, y, w + 4, 22, dir); if (yy > -99) { R(OUT, W / 2 - w / 2 - 2, yy, w + 4, 22); R(bg, W / 2 - w / 2, yy + 2, w, 18); cx.fillStyle = fg; cx.fillText(t, W / 2, yy + 7); } cx.textAlign = 'left'; }
   function u3Chips(o) { try { return typeof chipsOf === 'function' ? '<div class="u3ch">' + chipsOf(o) + '</div>' : ''; } catch (e) { return ''; } }

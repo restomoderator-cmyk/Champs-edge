@@ -33,7 +33,7 @@
     if (g.zoneA > 0) {
       vg = cx.createRadialGradient(cxp, cy, 45, cxp, cy, 210); vg.addColorStop(0, 'rgba(8,12,34,0)'); vg.addColorStop(1, 'rgba(8,12,34,' + (0.9 * g.zoneA).toFixed(2) + ')');
       cx.fillStyle = vg; cx.fillRect(-EX, 0, W + 2 * EX, H);
-      cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(44,232,245,' + (0.9 * g.zoneA).toFixed(2) + ')'; cx.fillText(tr('ЗОНА'), W / 2, 30);
+      cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(44,232,245,' + (0.9 * g.zoneA).toFixed(2) + ')'; if (u3Is('top', 'zone')) cx.fillText(tr('ЗОНА'), W / 2, 10);
     }
     if (g.heat >= 0.66 && !M.blind && g.pause <= 0 && !g.so) {
       var hk = (g.heat - 0.66) / 0.34, pu = 0.5 + 0.5 * Math.sin(g.T * 9), r0 = 170 - 80 * hk - 8 * pu;
@@ -71,7 +71,7 @@
     if (!S.judge && M.oid === 7 && g.seg === 1 && !g.so && !g.judgeP && g.segLen - g.t > 7) g.judgeP = 1.6;
     if (S.horn && S.horn.length && S.sound) setTimeout(function () { hornPlay(S.horn); }, 320);
     if (S.sound && S.voice !== false && !M.noise && SID(M.id) >= 2 && window.speechSynthesis && window.SpeechSynthesisUtterance) {
-      try { if (!speechSynthesis.speaking) { var u = new SpeechSynthesisUtterance('Гол! Номер ' + (S.num || '9') + ', ' + crowdNick() + '!'); u.lang = 'ru-RU'; u.rate = 1.1; u.pitch = 0.8; u.volume = 0.9; speechSynthesis.speak(u); } } catch (e) {}
+      try { if (!speechSynthesis.speaking) { var u = new SpeechSynthesisUtterance('Гол! Номер ' + (S.num || '9') + ', ' + nickNow() + '!'); u.lang = 'ru-RU'; u.rate = 1.1; u.pitch = 0.8; u.volume = 0.9; speechSynthesis.speak(u); } } catch (e) {}
     }
   }
   function judgeCall(g) {
