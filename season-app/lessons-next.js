@@ -62,7 +62,7 @@
   // V66: тренировка без соперника. Включается флагом матча solo: true или record: true у матчей путей 2-3
   function soloOn() { return !SIM && !!M && !!G && !G.daily && (!!M.solo || (typeof uiTrain === 'function' && uiTrain())); }
   function soloGoal() { return M.topGoal || 5; }
-  function soloTick(g) { if (g.mate) g.mate.x = g.mate.x < 160 ? -EX - 70 : W + EX + 70; g.playNext = null; g.playAnn = false; g.zoneNext = false; g.ch = null; if (g.defs.length) g.defs = []; g.shadow = false; g.shadowMsg = 0; if (g.streak >= 2) g.streak = 0; g.know = 0; g.press = 0;
+  function soloTick(g) { if (!PL && !KEYS.l && !KEYS.r && !KEYS.u && !KEYS.d) { g.ax = 0; g.ay = 0; } /* на тренировке герой без касания стоит, а не катится сам */ if (g.mate) g.mate.x = g.mate.x < 160 ? -EX - 70 : W + EX + 70; g.playNext = null; g.playAnn = false; g.zoneNext = false; g.ch = null; if (g.defs.length) g.defs = []; g.shadow = false; g.shadowMsg = 0; if (g.streak >= 2) g.streak = 0; g.know = 0; g.press = 0;
     if (!g.soloOk && g.tops >= soloGoal()) { g.soloOk = 1; g.cheer = 8; say('ЦЕЛЬ ВЗЯТА', '#63c74d', 2.2, 'ИДЕАЛЬНЫХ БРОСКОВ: ' + g.tops + '. МОЖНО ЕЩЁ'); SFX.full(); } }
   function soloDraw(g) { if (g.so || g.pause > 0 || g.cn || g.dk) return; var n = g.tops || 0, ok = n >= soloGoal(); cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'top'; R(OUT, W / 2 - 116, 6, 232, 22); R(ok ? '#63c74d' : '#262b44', W / 2 - 114, 8, 228, 18); cx.font = '10px "Press Start 2P", monospace'; cx.fillStyle = ok ? OUT : '#fee761'; cx.fillText(tr('ИДЕАЛЬНЫХ: ' + n + ' ИЗ ' + soloGoal()), W / 2, 12, 222); cx.restore(); }
   function lsTick(g, dt) {

@@ -47,6 +47,8 @@
   function u3Later(fn) { if (SIM) return; U3Q.push([cx.getTransform ? cx.getTransform() : null, fn]); }
   function u3Flush(g) { var q = U3Q; U3Q = []; if (SIM || !g || g.pause > 0 || g.fight || g.cn || g.dk) return; for (var i = 0; i < q.length; i++) { cx.save(); if (q[i][0]) cx.setTransform(q[i][0]); cx.globalAlpha = 1; cx.textBaseline = 'top'; q[i][1](); cx.restore(); } cx.textAlign = 'left'; }
   // подпись не ложится на других игроков: прямоугольник в координатах катка
+  // заголовок события лёг на игрока: под ним тёмная плашка, как под второй строкой. Плашка держится, пока сообщение на экране
+  function u3MsgPlate(g) { var w = cx.measureText(g.msg).width, x = W / 2 - w / 2, y = 146 + U3DY + u3Cam(g); if (g.u3pl !== g.msg) { if (!(u3OnMan(g, x, y, w, 20) || (x < g.px + 26 && x + w > g.px - 25 && y < g.py + 27 && y + 20 > g.py - 27))) return; g.u3pl = g.msg; } R('rgba(24,20,37,.86)', x - 6, 145, w + 12, 23); }
   function u3OnMan(g, x, y, w, h) { function hit(bx, by) { return x < bx + 50 && x + w > bx && y < by + 52 && y + h > by; } var i, d = g.defs || []; for (i = 0; i < d.length; i++) if (hit(d[i].x, d[i].y - 12)) return true; if (g.ch && hit(g.ch.x - 25, g.ch.y - 27)) return true;
     return !!(g.mate && !g.so && !(g.night && g.night.solo) && !(typeof soloOn === 'function' && soloOn()) && hit(g.mate.x - 25, g.mate.y - 27)); }
   function u3Begin(g) {

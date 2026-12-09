@@ -26,7 +26,7 @@
     var g = G; if (!g || SIM) return;
     S.pt = (S.pt || 0) + Math.min(dt || 0, 0.1);
     if (!g.f5 && (g.T || 0) > 0.3) { g.f5 = 1;
-      if (g.night) { SX.night(); ft('night'); tip5('night5', 'ДВОР ЗА ГАРАЖАМИ', 'Здесь нет счёта и трибун. Бросай для себя, пока не мигнёт фонарь.'); }
+      if (g.night) { SX.night(); ft('night'); /* вводная карточка двора одна: её ставит nightGo */ }
       else if (g.rew) { ft('rew'); tip5('rew5', 'ПЕРЕМОТКА', 'Тот же момент матча, но голова холодная. Посмотри, что изменится. В таблицу это не идёт.'); }
       else { S.tt = S.tt || {}; var t = S.tt[M.id] = S.tt[M.id] || [0, 0, 0, 0, 0]; t[0]++; S.cur = M.id; S.lm = M.id; S.v = VER5; S.scr = scr5(); save(); } }
     if (!!g.inner !== F5.inner) { F5.inner = !!g.inner; if (g.inner) { SX.inner(); ft('inner'); } else SX.innerOut(); }

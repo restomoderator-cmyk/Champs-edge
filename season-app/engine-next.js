@@ -50,7 +50,8 @@
   // один на льду: двор без партнёра или тренировка без соперников. Ни партнёра, ни скамейки, ни празднования
   function alone() { return !!(G && G.night && G.night.solo) || (typeof soloOn === 'function' && soloOn()); }
   function quit() { if (view === 'play' && G && !SIM && !(G.pause > 0)) { var qn = performance.now(); if (!(G.quitT && qn - G.quitT < 2500)) { G.quitT = qn; say('ВЫЙТИ ИЗ МАТЧА?', '#fee761', 2.2, 'НАЖМИ «НАЗАД» ЕЩЁ РАЗ'); return; } } cancelAnimationFrame(raf); breathSound(false); PL = PR = null; if (G) G.breathing = false; view = 'quit';
-    screen('ПАУЗА', '<span class="tag tag--red">ПАУЗА</span><h1 class="h1">ВЫЙТИ ИЗ МАТЧА?</h1><p class="lead">Счёт этого матча не сохранится.</p>' + pzRows(), '<button class="btn" type="button" data-act="quitno">ПРОДОЛЖИТЬ МАТЧ</button><button class="btn btn--ghost" type="button" data-act="quityes">ВЫЙТИ</button>'); }
+    var pzr = pzRows(); /* в паузе есть смена финта и празднования: экран озаглавлен как пауза, а не как выход */
+    screen('ПАУЗА', '<span class="tag tag--red">ПАУЗА</span><h1 class="h1">' + (pzr ? 'МАТЧ НА ПАУЗЕ' : 'ВЫЙТИ ИЗ МАТЧА?') + '</h1><p class="lead">' + (pzr ? 'Можно сменить финт или празднование и играть дальше. Если выйдешь, счёт этого матча не сохранится.' : 'Счёт этого матча не сохранится.') + '</p>' + pzr, '<button class="btn" type="button" data-act="quitno">ПРОДОЛЖИТЬ МАТЧ</button><button class="btn btn--ghost" type="button" data-act="quityes">ВЫЙТИ</button>'); }
   // T16: в паузе можно сменить финт и празднование (из открытых). Выбрал: вернулся в матч
   function pzDekes() { try { return typeof DEKES !== 'undefined' && typeof dekeOpen === 'function' && !(G && G.daily && G.daily.ded) ? DEKES.filter(dekeOpen) : []; } catch (e) { return []; } }
   function pzCeles() { return typeof CELE !== 'undefined' && (S.celeAsk || S.cele) ? CELE : []; }
@@ -58,8 +59,9 @@
     if (dc) h += '<button class="opt" type="button" data-act="pzlist" data-k="deke"><b>ФИНТ: ' + dc[1] + '</b><span>' + (ds.length > 1 ? 'Сменить на этот матч и дальше' : 'Пока открыт один финт') + '</span></button>';
     if (cs.length) h += '<button class="opt" type="button" data-act="pzlist" data-k="cele"><b>ПРАЗДНОВАНИЕ: ' + cs.filter(function (q) { return q[0] === celeKind(); })[0][1] + '</b><span>Сменить</span></button>';
     return h; }
+  var PZC = { knee: 'Едешь вдоль борта на одном колене.', ear: 'Подъезжаешь к трибуне и слушаешь, как она шумит.', point: 'Показываешь на того, кто отдал пас: гол общий.', jump: 'С разгона прыгаешь на борт к болельщикам.' };
   function pzList(k) { var L = k === 'deke' ? pzDekes() : pzCeles(), cur = k === 'deke' ? (dekeCur() || [])[0] : celeKind(), h = '<span class="tag">ПАУЗА</span><h1 class="h1">' + (k === 'deke' ? 'ТВОЙ ФИНТ' : 'ТВОЁ ПРАЗДНОВАНИЕ') + '</h1>'; view = 'quit';
-    L.forEach(function (q) { h += '<button class="opt" type="button" data-act="pzset" data-k="' + k + '" data-v="' + q[0] + '"><b>' + (q[0] === cur ? '● ' : '') + q[1] + '</b>' + (k === 'deke' && q[3] ? '<span>' + q[3] + '</span>' : '') + '</button>'; });
+    L.forEach(function (q) { h += '<button class="opt" type="button" data-act="pzset" data-k="' + k + '" data-v="' + q[0] + '"><b>' + (q[0] === cur ? '● ' : '') + q[1] + '</b>' + (k === 'deke' && q[3] ? '<span>' + q[3] + '</span>' : k !== 'deke' && PZC[q[0]] ? '<span>' + PZC[q[0]] + '</span>' : '') + '</button>'; });
     screen('ПАУЗА', h + '<p class="note">Выбери: матч продолжится сразу.</p>', '<button class="btn btn--ghost" type="button" data-act="pzback">НАЗАД</button>'); }
   function pzSet(k, v) { if (k === 'deke') { if (S.deke !== v) { S.deke = v; S.dekeName = null; } } else S.cele = v; save(); log(M ? M.id : 0, 'pause_set', { k: k, v: v }); }
   // матч 4: первый отрезок игрок смотрит со скамейки и принимает одно решение
@@ -311,7 +313,7 @@
   function rimPt(mx, my, sx, sy, side, k) { var bx = rimX(side), by = 58; return k < 0.5 ? [mx + (bx - mx) * k * 2, my + (by - my) * k * 2] : [bx + (sx - bx) * (k * 2 - 1), by + (sy - by) * (k * 2 - 1)]; }
   // герой с шайбой за линией ворот: вратарь прижимается к ближней штанге и держит её ещё 0,6 с после выезда. Открыт только дальний угол
   function wrapStep(g, p, gs, dt) { if (SIM || WH() === H || g.so || g.soPend || g.empty || g.lesson < 9 || g.night) { g.wrapT = 0; return false; }
-    if (p.s === 'ready' && g.py < 100) { g.wrapS = g.px + 20 < 160 ? -1 : 1; g.wrapT = 0.6; if (!g.wrapSaid && g.msgT <= 0.2) { g.wrapSaid = 1; say('ВРАТАРЬ У БЛИЖНЕЙ ШТАНГИ', '#fee761', 1.5, 'ВЫЕЗЖАЙ: ОТКРЫТ ТОЛЬКО ДАЛЬНИЙ УГОЛ'); } }
+    if (p.s === 'ready' && g.py < 100) { g.wrapS = g.px + 20 < 160 ? -1 : 1; g.wrapT = 0.6; if (!g.wrapSaid && g.msgT <= 0.2 && !g.dkI && !g.dk && !g.cn && !(g.play && g.play.pass)) { /* подсказка только когда герой с шайбой за воротами и не идёт финт */ g.wrapSaid = 1; say('ВРАТАРЬ У БЛИЖНЕЙ ШТАНГИ', '#fee761', 1.5, 'ВЫЕЗЖАЙ: ОТКРЫТ ТОЛЬКО ДАЛЬНИЙ УГОЛ'); } }
     else if (g.wrapT > 0 && p.s !== 'fly') { g.wrapT -= dt; if (p.s !== 'ready') g.wrapT = 0; }
     if (p.s !== 'ready' && p.s !== 'fly') g.wrapSaid = 0;
     if (!(g.wrapT > 0)) return false; var tx = g.wrapS < 0 ? NET_L : NET_R - GW, d = tx - g.gx; g.gx += (d > 0 ? 1 : -1) * Math.min(Math.abs(d), gs * 1.4 * dt); g.gdir = -g.wrapS; return true; }
@@ -743,7 +745,7 @@
     if (arms) { P(OUT, 5, 6, 9, 4); P('#f4f4f4', 6, 7, 6, 2); P('#f2c9a0', 12, 7, 2, 2); } else { P(OUT, 5, 8, 4, 8); P('#f4f4f4', 6, 9, 2, 6); }
     P(OUT, -4, -2, 9, 9); P('#f2c9a0', -3, 1, 7, 5); P('#181425', -3, -1, 7, 3); P(OUT, 2, 3, 1, 1); if (arms) { P('#c0cbdc', 4, 4, 3, 1); } }
   function fightDraw() { var g = G, f = g.fight, me = img(S.role === 'D' ? 'hero_d.png' : 'hero_f.png') || spr.me, he = img('defender.png') || spr.def;
-    cx.fillStyle = 'rgba(14,12,24,.72)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.textAlign = 'center';
+    cx.fillStyle = 'rgba(14,12,24,.9)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.textAlign = 'center';
     function T1(t, y, c, sz) { cx.font = (sz || 14) + 'px "Press Start 2P", monospace'; cx.fillStyle = OUT; cx.fillText(t, W / 2 + 2, y + 2); cx.fillStyle = c; cx.fillText(t, W / 2, y); }
     function arena() { cx.fillStyle = 'rgba(223,233,245,.92)'; cx.beginPath(); cx.ellipse(W / 2, 222, 132 + EX, 78, 0, 0, 6.3); cx.fill(); cx.fillStyle = 'rgba(160,185,215,.5)'; cx.beginPath(); cx.ellipse(W / 2, 262, 96, 12, 0, 0, 6.3); cx.fill();
       [[30, 268, '#b86f50', 52, 4], [240, 276, '#b86f50', 50, 4], [34, 246, '#e43b44', 14, 11], [52, 282, '#e43b44', 14, 11], [270, 250, '#3b55b8', 14, 11], [252, 286, '#3b55b8', 14, 11]].forEach(function (o) { R(OUT, o[0] - 1, o[1] - 1, o[3] + 2, o[4] + 2); R(o[2], o[0], o[1], o[3], o[4]); });

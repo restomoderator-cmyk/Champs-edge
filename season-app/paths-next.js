@@ -724,10 +724,13 @@
     var p = P2(), d = pxMirN(), t = S.tips = S.tips || {}, first = !t.pxfame, mc = d ? (d > 2 ? '#e43b44' : '#feae34') : '#2ce8f5', mw = d ? (d > 2 ? 'ТЁМНОЕ' : 'МУТНОЕ') : 'ЯСНОЕ', mp = '<span class="pips">' + p.mir.map(function (x) { return '<i style="background:' + (x ? '#2ce8f5' : '#0e0c18') + ';border-color:' + (x ? '#2ce8f5' : '#5a6988') + '"></i>'; }).join('') + '</span>', at = ' data-act="pxfame" role="button" tabindex="0" style="cursor:pointer;white-space:nowrap';
     hp.insertAdjacentHTML('beforeend', '<span id="pxfame"' + at + '" aria-label="Слава: ' + p.g + ' из 5. Нажми, чтобы прочитать, что она меняет">СЛАВА' + gpips(p.g) + '</span><span id="pxmir"' + at + ';color:' + mc + '" aria-label="Зеркало ' + mw.toLowerCase() + ': горит черт ' + (3 - d) + ' из 3. Нажми, чтобы прочитать, что это значит">ЗЕРКАЛО' + mp + '▸</span>');
     hp.parentNode.insertAdjacentHTML('beforeend', '<p class="note" id="pxfamep" style="grid-column:1/-1;margin:0"' + (first ? '' : ' hidden') + '>' + pxFameTxt() + '</p>');
-    if (first) PXFS = 1; }
+    if (first) { PXFS = 1; pxFameFit(); } }
+  // объяснение шкал не сдвигает дверь матча под край экрана: если места нет, оно ложится поверх раздевалки и убирается нажатием
+  function pxFameFit() { try { var e = document.getElementById('pxfamep'), dr = document.querySelector('.hub .hdoor'); if (!e || e.hidden || !dr || e.getAttribute('data-act')) return; if (typeof uiHubFit === 'function') uiHubFit(); if (dr.getBoundingClientRect().bottom <= window.innerHeight - 2) return;
+      e.parentNode.style.position = 'relative'; e.style.cssText = 'position:absolute;left:-3px;right:-3px;top:100%;z-index:6;margin:0;padding:8px 10px;background:#262b44;border:3px solid #5a6988;cursor:pointer'; e.setAttribute('data-act', 'pxfame'); e.insertAdjacentHTML('beforeend', ' <b>Нажми сюда, чтобы скрыть.</b>'); if (typeof uiHubFit === 'function') uiHubFit(); } catch (x) {} }
   var PXFS = 0;
   function pxFameSeen() { var t = S.tips = S.tips || {}; PXFS = 0; if (!t.pxfame) { t.pxfame = 1; save(); } }
-  function pxFameTap() { pxFameSeen(); var e = typeof document !== 'undefined' && document.getElementById('pxfamep'); if (e) { e.hidden = !e.hidden; if (typeof uiHubFit === 'function') { try { uiHubFit(); } catch (x) {} } } }
+  function pxFameTap() { pxFameSeen(); var e = typeof document !== 'undefined' && document.getElementById('pxfamep'); if (e) { e.hidden = !e.hidden; if (typeof uiHubFit === 'function') { try { uiHubFit(); } catch (x) {} } pxFameFit(); } }
   // V12: в сборке «только путь 2» после матча 40 раздевалка остаётся раздевалкой пути 2 и честно говорит, что дальше пока ничего нет
   function pxEndNote() { if (SIM || typeof document === 'undefined' || next() || pxEndN() > 40 || !S.done[40]) return; var ps = document.querySelectorAll('p'), i; for (i = 0; i < ps.length; i++) if (/Все готовые матчи пройдены/.test(ps[i].textContent)) ps[i].textContent = 'Путь 2 пройден. Продолжение в работе.'; }
   var pxHome0 = home; home = function () { var r = pxHome0.apply(this, arguments); try { pxFameRow(); pxEndNote(); } catch (e) {} return r; };

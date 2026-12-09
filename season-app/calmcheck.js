@@ -11,13 +11,13 @@ const { chromium } = require('playwright'); const D = __dirname; const SH = proc
   };
   const toIce = async (p) => {
     for (let i = 0; i < 160; i++) {
-      const g = await p.evaluate(() => { const g = window.__mvp.g(); if (g) { if (g.pause > 0) g.pause = Math.min(g.pause, 0.2); if (g.lesson < 9) g.lesson = 9; } return !!g; });
+      const g = await p.evaluate(() => { const g = window.__mvp.g(); if (g) { if (g.pause > 0) { g.pauseHold = false; g.pause = Math.min(g.pause, 0.2); } if (g.lesson < 9) g.lesson = 9; } return !!g; });
       if (g && (await p.$('#rink'))) break;
       const hd = await p.$('.hdoor'), sk = await p.$('button[data-skip5]'); if (sk) await sk.click().catch(() => {}); else if (hd) await hd.click().catch(() => {}); else { let bs = await p.$$('button.btn'); if (!bs.length) bs = await p.$$('button.opt'); if (bs.length) await bs[0].click().catch(() => {}); }
       await p.waitForTimeout(150);
     }
   };
-  const ready = async (p) => { for (let i = 0; i < 120; i++) { const ok = await p.evaluate(() => { const g = window.__mvp.g(); if (!g) return false; if (g.pause > 0) g.pause = Math.min(g.pause, 0.1); g.tip = null; g.playNext = null; return g.puck.s === 'ready' && g.pause <= 0 && !g.play && !g.reb && !g.calm && !g.inner; }); if (ok) return true; await p.waitForTimeout(150); } return false; };
+  const ready = async (p) => { for (let i = 0; i < 120; i++) { const ok = await p.evaluate(() => { const g = window.__mvp.g(); if (!g) return false; if (g.pause > 0) { g.pauseHold = false; g.pause = Math.min(g.pause, 0.1); } /* карточки, которые ждут нажатия, проверка закрывает сама */ g.tip = null; g.playNext = null; return g.puck.s === 'ready' && g.pause <= 0 && !g.play && !g.reb && !g.calm && !g.inner; }); if (ok) return true; await p.waitForTimeout(150); } return false; };
   const shot = async (p, name) => { if (SH) await p.screenshot({ path: SH + '/' + name + '.png' }); };
   const hold = async (p, ms) => { const bx = await (await p.$('#rink')).boundingBox(); await p.mouse.move(bx.x + bx.width * 0.7, bx.y + bx.height * 0.7); await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up(); };
 
@@ -68,18 +68,18 @@ const { chromium } = require('playwright'); const D = __dirname; const SH = proc
   ck('три выдоха сделаны: матч начался, счётчик горячих поражений сброшен', !r.calm && r.hotL === 0, JSON.stringify(r));
   await p.close();
 
-  // 5. финт: первый за матч верный, второй вратарь может взять и говорит почему
+  // 5. финт (лакросс): с холодной головой гол, с тёплой вратарь успевает к штанге и игра говорит почему
   p = await open(8); await toIce(p); await ready(p);
   const deke = async (rnd) => { await ready(p); return await p.evaluate(async (rnd) => { const g = window.__mvp.g(); window.__dkRnd = () => rnd; g.heat = 0; g.breath = 1; g.dekeUsed = false; g.px = 160; g.py = 300; const y0 = g.you, n0 = (g.kc && g.kc.save) || 0; const cv = document.getElementById('rink'), bx = cv.getBoundingClientRect(); return { y0, n0 }; }, rnd); };
   await deke(0.99);
   // кнопку финта жмём через саму игру: координаты кнопки зависят от стороны руки
-  const pressDeke = async () => { const bx = await (await p.$('#rink')).boundingBox(); const k = bx.width / 320; for (let tr = 0; tr < 10; tr++) for (const x of [154, 170, 186, 64]) { await ready(p); await p.evaluate(() => { const g = window.__mvp.g(); if (g.pause > 0) g.pause = 0.01; g.tip = null; g.heat = 0; g.breath = 1; g.px = 160; g.py = 300; g.vx = 0; g.vy = 0; }); await p.mouse.click(bx.x + x * k, bx.y + 418 * k); await p.waitForTimeout(120); if (await p.evaluate(() => !!(window.__mvp.g().dk || window.__mvp.g().dkI))) return true; } return false; };
+  const pressDeke = async (heat) => { const bx = await (await p.$('#rink')).boundingBox(); const k = bx.width / 320; for (let tr = 0; tr < 10; tr++) for (const x of [154, 170, 186, 64]) { await ready(p); await p.evaluate((heat) => { const g = window.__mvp.g(); if (g.pause > 0) g.pause = 0.01; g.tip = null; g.heat = heat || 0; g.breath = 1; g.px = 160; g.py = 300; g.vx = 0; g.vy = 0; }, heat); await p.mouse.click(bx.x + x * k, bx.y + 418 * k); await p.waitForTimeout(120); if (await p.evaluate(() => !!(window.__mvp.g().dk || window.__mvp.g().dkI))) return true; } return false; };
   let pd = await pressDeke(); await p.waitForTimeout(4200);
   r = await p.evaluate(() => { const g = window.__mvp.g(); return { n: g.dekeN, gl: g.dekeG || 0 }; });
   ck('первый финт за матч: верный гол', pd && r.n === 1 && r.gl === 1, JSON.stringify(r) + ' pd=' + pd);
-  await p.waitForTimeout(2500); await deke(0.1); pd = await pressDeke(); await p.waitForTimeout(3300); await shot(p, 'deke-save'); await p.waitForTimeout(900);
+  await p.waitForTimeout(2500); await deke(0.1); pd = await pressDeke(0.3); /* T3: холодный лакросс всегда гол; вратарь успевает только при тёплой голове */ await p.waitForTimeout(3300); await shot(p, 'deke-save'); await p.waitForTimeout(900);
   r = await p.evaluate(() => { const g = window.__mvp.g(); const L = window.__mvp.log(); const last = L.filter(e => e.e === 'miss').slice(-1)[0] || {}; return { n: g.dekeN, gl: g.dekeG || 0, sub: g.sub, why: last.why || last.w || '', kind: last.k || last.kind || '' }; });
-  ck('второй финт за матч вратарь взял и игра сказала почему', pd && r.n === 2 && r.gl === 1 && /ВИДЕЛ ЭТОТ ФИНТ/.test(String(r.sub) + String(r.why)), JSON.stringify(r) + ' pd=' + pd);
+  ck('второй финт за матч при тёплой голове вратарь взял и игра сказала почему', pd && r.n === 2 && r.gl === 1 && /ГОЛОВА ТЁПЛАЯ/.test(String(r.sub) + String(r.why)), JSON.stringify(r) + ' pd=' + pd);
   await p.close();
 
   // 6. настройки не прыгают в начало; вход в середину не тянет очередь чужих сцен
