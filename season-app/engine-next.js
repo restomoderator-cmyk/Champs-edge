@@ -36,8 +36,8 @@
     if (id > 4) { var fm = S.form == null ? 1 : S.form; G.breathK *= 1.07 - 0.07 * fm; G.passK = S.room >= 2 ? 0.85 : S.room === 0 ? 1.1 : 1; G.teamPass = S.room >= 2; G.longEnd = S.trust >= 2; G.crowd = (S.rep || 0) >= 2; G.shortEnd = S.trust === 0; }
     if (typeof chrApply === 'function') chrApply(id);
     if (M.onlySO) { setSeg(0); G.so = { n: 0, you: 0, riv: 0 }; G.defs = []; G.puck = { s: 'wait' }; marks(); G.pause = 3.2; G.pauseText = ['БУЛЛИТЫ', 'Один бросок, одна попытка. Твой вратарь пропустит две из трёх: тебе нужны все три или серия пойдёт дальше.']; G.afterPause = soShot;
-      if (!SIM && M.pre && !(S.pre && S.pre[id])) { draw(); return M.pre(function () { var pe3 = (S.pre && S.pre[id]) || {}; if (pe3.heat) G.heat = Math.max(G.heat, pe3.heat); if (pe3.breathK && !G.preK) { G.preK = true; G.breathK *= pe3.breathK; } rebuildMatchDom(); run(); }); }
-      return run(); }
+      if (!SIM && M.pre && !(S.pre && S.pre[id])) { draw(); return M.pre(function () { var pe3 = (S.pre && S.pre[id]) || {}; if (pe3.heat) G.heat = Math.max(G.heat, pe3.heat); if (pe3.breathK && !G.preK) { G.preK = true; G.breathK *= pe3.breathK; } rebuildMatchDom(); if (typeof pxStart === 'function') pxStart(G, id); run(); }); }
+      if (!SIM && typeof pxStart === 'function') pxStart(G, id); return run(); }
     if (M.bench1) return benchFirst();
     setSeg(0);
     function kick() { var pe2 = (S.pre && S.pre[id]) || {}; if (pe2.heat) G.heat = Math.max(G.heat, pe2.heat); if (pe2.breathK && !G.preK) { G.preK = true; G.breathK *= pe2.breathK; }
@@ -586,7 +586,7 @@
           if (p.assist) say('ГОЛЕВОЙ ПАС!', '#2ce8f5', 1.6, 'ВРАТАРЬ БЫЛ НА ТЕБЕ. ТЫ ОТДАЛ'); else if (p.reb) say('ДОБИЛ!', '#fee761', 1.5, 'ПЕРВЫМ НА ОТСКОКЕ'); else if (g.play && g.play.k === '21' && g.play.one) say('СТЕНКА!', '#2ce8f5', 1.6, 'ОТДАЛ, ОТКРЫЛСЯ, ЗАБИЛ'); else if (g.play && g.play.k === '20' && g.play.one && g.play.n > 0) say('СТЕНКА!', '#2ce8f5', 1.6, 'ОТДАЛ, ПОЛУЧИЛ ОБРАТНО, ЗАБИЛ'); else if (g.play && g.play.k === '20' && g.play.gk === 'mate') say('ГОЛ', '#63c74d', 1.5, 'ВРАТАРЬ ЖДАЛ ПАС. ТЫ БРОСИЛ САМ');
           if (g.play || p.reb || p.assist) log(M.id, 'play_goal', { k: p.assist ? 'assist' : p.reb ? 'reb' : g.play.k });
           if (g.empty && !buzzer && !p.postIn) say(p.assist ? 'ГОЛЕВОЙ ПАС!' : 'ГОЛ', p.assist ? '#2ce8f5' : '#63c74d', 1.4, 'В ПУСТЫЕ ВОРОТА');
-          if (M.flow && g.topRow >= 3 && !(g.flow > 0)) { g.flow = skv('flow', [8, 10, 12, 14]); g.flows++; g.topRow = 0; log(M.id, 'flow'); say('ПОТОК', '#2ce8f5', 1.8, alone() ? 'ВОСЕМЬ СЕКУНД: ФОКУС БЫСТРЕЕ' : 'ВОСЕМЬ СЕКУНД: ВЫДОХ И ПАС БЫСТРЕЕ'); SFX.core(); }
+          if (M.flow && !g.so && g.topRow >= 3 && !(g.flow > 0)) { g.flow = skv('flow', [8, 10, 12, 14]); g.flows++; g.topRow = 0; log(M.id, 'flow'); say('ПОТОК', '#2ce8f5', 1.8, alone() ? 'ВОСЕМЬ СЕКУНД: ФОКУС БЫСТРЕЕ' : 'ВОСЕМЬ СЕКУНД: ВЫДОХ И ПАС БЫСТРЕЕ'); SFX.core(); }
           nextPuck(T.goalT); if (WH() > H && !g.so && g.seg !== 3 && g.lesson >= 9 && SY() > 600) { g.cele = { n: 0 }; g.celK = celeKind(); var cbig = g.goals === 1 || (g.seg === 2 && g.you - g.riv >= 0 && g.you - g.riv <= 1); g.celD = 1.9; g.celA = g.celD; if (!SIM && cbig && typeof celPaint === 'function') g.cn = { k: g.celK, t: 0, D: 2.8 }; if (g.celK === 'ear' && M.noise && g.earSeg !== g.seg) { g.earSeg = g.seg; g.nz = Math.min(g.nz, 1.5); g.gheat = Math.min(1, g.gheat + 0.15); } if (g.celK === 'point' && M.mateHead) g.mheat = Math.max(0, g.mheat - 0.2); g.bump = [0, 0, 0, 0, 0]; G.puck.cut = true; G.puck.t = Math.max(G.puck.t, 2.7); }
           if (g.so) { g.puck = { s: 'wait' }; g.soPend = { t: 1.3, sc: true }; } else if (g.seg === 3) { g.puck = { s: 'wait' }; g.soPend = { t: 1.3, end: true }; }
         } else { if (inNet) g.gheat = Math.min(1, g.gheat + G.mg.shotGain);
@@ -696,14 +696,14 @@
     return true; }
   function fightEnd(kind) { var g = G, f = g.fight; f.ph = 'out'; f.t = 3.6; f.res = kind; PL = PR = null;
     if (kind !== 'walk') f.fin = kind === 'win' ? (f.hood ? 'hood' : f.hits >= (f.hits + f.miss) * 0.75 ? 'ko' : 'win') : (Math.abs(f.hits - f.miss) <= 2 ? 'laugh' : 'down');
-    if (kind === 'walk') { g.heat = Math.max(0, g.heat - 0.45); g.gheat = Math.min(1, g.gheat + 0.3); S.trust = Math.min(3, (S.trust || 0) + 1); SFX.full(); }
+    if (kind === 'walk' && f.none) SFX.tap(); else if (kind === 'walk') { g.heat = Math.max(0, g.heat - 0.45); g.gheat = Math.min(1, g.gheat + 0.3); S.trust = Math.min(3, (S.trust || 0) + 1); SFX.full(); }
     else { S.trust = Math.max(0, (S.trust || 0) - 1); S.room = Math.min(3, (S.room || 0) + 1); g.t = Math.min(g.segLen - 1, g.t + 6); g.press = Math.min(0.95, g.press + 0.12);
       if (kind === 'win') { g.fightWin = true; g.heat = Math.min(g.heat, 0.4); g.gheat = Math.min(1, g.gheat + 0.5); SFX.top(); } else { g.heat = 1; SFX.riv(); } }
     save(); log(M.id, 'fight', { r: kind, hits: f.hits || 0, fin: f.fin || null }); }
   function fightStep(dt) { var g = G, f = g.fight; g.T += dt; if (g.shake > 0) g.shake -= dt; g.parts.forEach(function (q) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 520 * dt; q.l -= dt; }); g.parts = g.parts.filter(function (q) { return q.l > 0; });
     f.t -= dt;
     if (f.ph === 'prov') { var held = f.hold || (PR && Math.hypot(PR.ox - PR.x, PR.oy - PR.y) >= 12); if (held) { f.calm += dt; if (!f.snd) { f.snd = true; breathSound(true); } } else { f.calm = Math.max(0, f.calm - dt * 2); if (f.snd) { f.snd = false; breathSound(false); } }
-      if (f.calm >= 1.3) { breathSound(false); return fightEnd('walk'); } if (f.t <= 0) { breathSound(false); return fightEnd('walk'); } }
+      if (f.calm >= 1.3) { breathSound(false); return fightEnd('walk'); } if (f.t <= 0) { breathSound(false); f.none = true; g.provNone = true; /* время вышло: ни награды, ни штрафа */ return fightEnd('walk'); } }
     else if (f.ph === 'brawl') { f.beat += dt; if (f.pop > 0) f.pop -= dt; if (f.ouch > 0) f.ouch -= dt; if (f.dodge > 0) f.dodge -= dt; if (f.stag > 0) f.stag -= dt; f.knock = (f.knock || 0) + dt; if (f.knock >= 0.29) { f.knock = 0; SFX.pass(); }
       f.words.forEach(function (w) { w.y -= 46 * dt; w.l -= dt; }); f.words = f.words.filter(function (w) { return w.l > 0; });
       if (!f.hHe && f.hits >= 4) { f.hHe = true; f.fly.push({ x: W / 2 + 70, y: 150, vx: 46, vy: -300, c: '#f4f4f4', s: '#3b55b8' }); SFX.post(); }
@@ -784,7 +784,8 @@
       [['L', 10 - EX, 96 + EX, tr('ЛЕВОЙ'), '#fee761'], ['C', 112, 96, tr(f.side === 'G' ? 'ХВАТАЙ!' : 'УКЛОН'), f.side === 'G' ? '#2ce8f5' : '#e43b44'], ['R', 214, 96 + EX, tr('ПРАВОЙ'), '#fee761']].forEach(function (b) { var on = need === b[0]; R(OUT, b[1] - 3, 327, b[2] + 6, 86); R(on ? (act ? b[4] : '#5a4a3a') : '#262b44', b[1], 330, b[2], 80); if (on && act) R('#ffffff', b[1], 330, b[2], 5); cx.font = '9px "Press Start 2P", monospace'; cx.fillStyle = on ? (b[0] === 'C' && f.side === 'D' ? '#ffffff' : OUT) : '#5a6988'; cx.fillText(b[3], b[1] + b[2] / 2, 365); });
       cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#63c74d'; cx.fillText(tr('ТВОИ') + ' ' + f.hits, 90, 304); cx.fillStyle = '#e43b44'; cx.fillText(tr('ЕГО') + ' ' + f.miss, 230, 304);
       R('#262b44', 60, 430, 200, 8); R('#fee761', 60, 430, Math.max(0, 200 * f.t / 12), 8); }
-    else { var r = f.res, fin = f.fin, el = 3.6 - f.t; if (r === 'walk') { cx.drawImage(me, 109, 150, 102, 108); T1(tr('НЕ ОТВЕТИЛ'), 96, '#2ce8f5'); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; cx.fillText(tr('ТРИБУНЫ СВИСТЯТ. ТРЕНЕР КИВАЕТ'), W / 2, 284); cx.fillStyle = '#63c74d'; cx.fillText(tr('ДОВЕРИЕ +1 · ИХ ВРАТАРЬ ЗАКИПАЕТ'), W / 2, 304); }
+    else { var r = f.res, fin = f.fin, el = 3.6 - f.t; if (r === 'walk' && f.none) { cx.drawImage(me, 109, 150, 102, 108); T1(tr('ВРЕМЯ ВЫШЛО'), 96, '#fee761'); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; cx.fillText(tr('СУДЬЯ РАЗВЁЛ ОБОИХ'), W / 2, 284); cx.fillText(tr('НИ НАГРАДЫ, НИ ШТРАФА'), W / 2, 304); }
+      else if (r === 'walk') { cx.drawImage(me, 109, 150, 102, 108); T1(tr('НЕ ОТВЕТИЛ'), 96, '#2ce8f5'); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; cx.fillText(tr('ТРИБУНЫ СВИСТЯТ. ТРЕНЕР КИВАЕТ'), W / 2, 284); cx.fillStyle = '#63c74d'; cx.fillText(tr('ДОВЕРИЕ +1 · ИХ ВРАТАРЬ ЗАКИПАЕТ'), W / 2, 304); }
       else { arena(); helmets(); var hop2 = Math.round(Math.abs(Math.sin(g.T * 7)) * 6), fall = Math.min(1, el / 0.35), rin = Math.min(1, el / 0.8);
         if (fin === 'ko') { fighter(W / 2 - 50, 154 - hop2, 1, '#e43b44', '#9e2835', !f.hMe, 0, false, { up: true }); lying(W / 2 + 70, 268, 1.57 * fall, '#3b55b8', '#1b2a6b', false); if (fall >= 1) stars(W / 2 + 118, 236); }
         else if (fin === 'hood') { fighter(W / 2 - 50, 154 - hop2, 1, '#e43b44', '#9e2835', !f.hMe, 0, false, { up: true }); fighter(W / 2 + 60 + Math.round(Math.sin(g.T * 9) * 12), 154, Math.floor(g.T * 3) % 2 ? 1 : -1, '#3b55b8', '#1b2a6b', false, Math.floor(g.T * 6) % 3, false, { hood: true }); stars(W / 2 + 60, 140); }
