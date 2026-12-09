@@ -82,7 +82,7 @@
     if (g.sit || g.empty) { g.msg = g.empty ? 'ПУСТЫЕ ВОРОТА' : g.sit === 'pp' ? 'БОЛЬШИНСТВО' : 'МЕНЬШИНСТВО'; g.msgC = '#fee761'; g.msgT = 2.4; g.sub = g.empty ? 'СОПЕРНИК СНЯЛ ВРАТАРЯ И ДАВИТ СИЛЬНЕЕ' : g.sit === 'pp' ? 'У НИХ НА ОДНОГО МЕНЬШЕ: ПАС БЫСТРЕЕ' : 'ВАС МЕНЬШЕ: ШАЙБА РЕДКО, ДАВЛЕНИЕ ВЫШЕ'; }
     g.ch = null; marks(); g.puck = { s: 'in', t: 0.6 }; g.breath = 0; g.breathing = false; g.wasFull = false; g.over = 0; g.px = 160; g.py = SY(); g.mate = SY() > 600 ? { x: 30 - EX + Math.random() * (260 + 2 * EX), y: WH() - 96 + Math.random() * 62 } : { x: WH() > H ? 290 + EX : 30, y: SY() > 320 ? WH() - 200 : 300 }; g.cam = null; g.playSeg++; PL = PR = null;
   }
-  function fit() { var w = document.getElementById('wrap'); if (!w || !cv) return; var cs = getComputedStyle(w), aw = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2, ah = w.clientHeight - parseFloat(cs.paddingBottom) - 8, k = Math.max(0.4, Math.min(aw / W, ah / H)); EX = SIM ? 0 : Math.max(0, Math.min(28, Math.floor((aw - W * k) / (2 * k)))); if (cv.width !== W + 2 * EX) cv.width = W + 2 * EX; cv.style.width = Math.floor((W + 2 * EX) * k) + 'px'; cv.style.height = Math.floor(H * k) + 'px'; }
+  function fit() { var w = document.getElementById('wrap'); if (!w || !cv) return; var cs = getComputedStyle(w), aw = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2, ah = w.clientHeight - parseFloat(cs.paddingBottom) - 8, k = Math.max(0.4, Math.min(aw / W, ah / H)); EX = SIM ? 0 : Math.max(0, Math.min(28, Math.floor((aw - W * k) / (2 * k)))); if (cv.width !== W + 2 * EX) cv.width = W + 2 * EX; cv.style.width = Math.floor((W + 2 * EX) * k) + 'px'; cv.style.height = Math.floor(H * k) + 'px'; try { w.style.setProperty('--cgap', Math.max(0, cv.offsetTop) + 'px'); } catch (e) {} }
   window.addEventListener('resize', fit);
 
   // английский черновик: матчи 1-7 и общие экраны. Чего нет в таблице, остаётся по-русски. Ключи до трёх букв заменяются только целиком
@@ -636,7 +636,7 @@
   function bench(g) {
     var k = g.benchK || 0, e = k * k * (3 - 2 * k);
     R('#b86f50', -EX, 466, 9, 236); R('#8a5140', 7 - EX, 466, 2, 236); if (e <= 0.01) return;
-    BENCH.forEach(function (y, i) { var b = g.bump && g.bump[i] > 0 ? Math.round(Math.sin(g.bump[i] / 0.3 * Math.PI) * 6) : 0, x = Math.round(-46 + 37 * e) - EX; skater(img('mate.png') || spr.me, x, y - 27 - b, 0, false, i * 0.41); R(OUT, x + 49, y - 8 - b, 10, 9); R('#ffffff', x + 50, y - 7 - b, 8, 7); });
+    BENCH.forEach(function (y, i) { var b = g.bump && g.bump[i] > 0 ? Math.round(Math.sin(g.bump[i] / 0.3 * Math.PI) * 6) : 0, x = Math.round(-46 + 48 * e) - EX; skater(img('mate.png') || spr.me, x, y - 27 - b, 0, false, i * 0.41); R(OUT, x + 37, y - 8 - b, 10, 9); R('#feae34', x + 38, y - 7 - b, 8, 7); });
     R('#b86f50', -EX, 466, 9, 236); R('#8a5140', 7 - EX, 466, 2, 236);
   }
   /* ---------- провокация и шуточная драка: раз за матч, начать её сам игрок не может, только ответить ---------- */
@@ -876,8 +876,7 @@
     cx.textAlign = 'center';
     if (g.msgT > 0 && g.pause <= 0) { cx.font = '14px "Press Start 2P", monospace'; cx.fillStyle = OUT; cx.fillText(g.msg, W / 2 + 2, 152); cx.fillStyle = g.msgC; cx.fillText(g.msg, W / 2, 150);
       if (g.sub) { cx.font = '8px "Press Start 2P", monospace'; var sw = Math.min(W - 8, cx.measureText(g.sub).width + 14); R('#181425', W / 2 - sw / 2, 172, sw, 18); cx.fillStyle = '#ffffff'; cx.fillText(g.sub, W / 2, 177, W - 16); } }
-    if (g.pause > 0 && g.pauseText) { cx.fillStyle = 'rgba(24,20,37,.88)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.font = '14px "Press Start 2P", monospace'; cx.fillStyle = '#fee761'; var psh = g.pauseText[2] && SHOWS[g.pauseText[2]] ? g.pauseText[2] : null; cx.fillText(g.pauseText[0], W / 2, psh ? 104 : 190); if (psh) showDraw(cx, psh, 20, 122, 280);
-      cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#ffffff'; wrap(hands(g.pauseText[1]), W / 2, psh ? 336 : 224, 280, 15); if (g.pauseHold && g.pauseAge > 0.9 && Math.floor(g.T * 2 + g.pauseAge * 2) % 2 === 0) { cx.fillStyle = '#2ce8f5'; cx.fillText(tr('НАЖМИ, ЧТОБЫ ПРОДОЛЖИТЬ'), W / 2, psh ? 392 : 340); } }
+    uiCutTop(g); if (g.pause > 0 && g.pauseText) uiCard(g);
     cx.textAlign = 'left';
     var left = Math.max(0, Math.ceil(g.segLen - g.t)), tm = '0:' + ('0' + left).slice(-2);
     if (els.time.textContent !== tm) els.time.textContent = tm;

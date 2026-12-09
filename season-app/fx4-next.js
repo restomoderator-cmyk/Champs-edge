@@ -13,7 +13,7 @@
     PL = PR = null; breathSound(false); g.breathing = false; buzz([15, 30, 15]); S.dekes = (S.dekes || 0) + 1; log(M.id, 'deke', { k: k });
   }
   function fx4Hold(dt) {
-    var g = G; if (g && !SIM && g.cn) { g.cn.t += dt; if (g.cn.t >= g.cn.D) { g.cn = null; g.celA = Math.min(g.celA || 0, 0.25); } return true; }
+    var g = G; if (g && !SIM && g.cn) { if (g.msgT > 0) { g.uiMsg = [g.msg, g.msgC, g.msgT, g.sub, g.subK]; g.msgT = 0; } g.cn.t += dt; if (g.cn.t >= g.cn.D) { g.cn = null; g.celA = Math.min(g.celA || 0, 0.25); if (g.uiMsg) { g.msg = g.uiMsg[0]; g.msgC = g.uiMsg[1]; g.msgT = g.uiMsg[2]; g.sub = g.uiMsg[3]; g.subK = g.uiMsg[4]; g.uiMsg = null; } } return true; }
     if (!g || SIM || !g.dk) return false; var d = g.dk; d.t += dt;
     if (d.fail) { // горячая голова: финт срывается на глазах. Шайба остаётся у игрока, попытка не сгорает
       if (!d.snd && d.t > 1) { d.snd = 1; SFX.bad(); buzz(40); }
@@ -114,8 +114,8 @@
     if (g.cn) { cx.save(); cx.globalAlpha = 1; cx.fillStyle = 'rgba(14,12,24,.96)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.translate(0, 64); celPaint(cx, g.cn.k, g.cn.t, g.cn.D, CELN[g.cn.k] || ''); cx.restore(); return; }
     if (g.dk) { cx.save(); cx.globalAlpha = 1; cx.fillStyle = 'rgba(14,12,24,.96)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.translate(0, 64); DKMIR = !!g.dk.mir; dkPaint(cx, g.dk.k, g.dk.t, g.dk.D, dekeLabel(), false, g.dk.fail); DKMIR = false; cx.restore(); return; }
     if (dekeOn(g)) { var x = DKB.x(), ok = g.heat < 0.2 && g.breath >= 0.95, hot = g.heat >= 0.2; cx.save(); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center';
-      R(ok ? 'rgba(18,78,137,.92)' : 'rgba(38,43,68,.8)', x, DKB.y, DKB.w, DKB.h); R(ok ? '#2ce8f5' : g.dekeNo > 0 ? '#e43b44' : '#5a6988', x, DKB.y, DKB.w, 2); if (ok && Math.floor(g.T * 4) % 2) { R('#ffffff', x - 2, DKB.y - 2, DKB.w + 4, 2); R('#ffffff', x - 2, DKB.y + DKB.h, DKB.w + 4, 2); R('#ffffff', x - 2, DKB.y, 2, DKB.h); R('#ffffff', x + DKB.w, DKB.y, 2, DKB.h); }
-      cx.fillStyle = ok ? '#ffffff' : '#8b9bb4'; cx.fillText(tr('ФИНТ'), x + DKB.w / 2, DKB.y + 10); cx.fillStyle = ok ? '#2ce8f5' : hot ? '#e43b44' : '#8b9bb4'; cx.fillText(tr(ok ? 'ЖМИ' : hot ? 'ЗАКИПЕЛ: НЕТ' : 'НУЖЕН ФОКУС'), x + DKB.w / 2, DKB.y + 26);
+      R(ok ? '#124e89' : '#262b44', x, DKB.y, DKB.w, DKB.h); R(ok ? '#2ce8f5' : g.dekeNo > 0 ? '#e43b44' : '#5a6988', x, DKB.y, DKB.w, 2); if (ok && Math.floor(g.T * 4) % 2) { R('#ffffff', x - 2, DKB.y - 2, DKB.w + 4, 2); R('#ffffff', x - 2, DKB.y + DKB.h, DKB.w + 4, 2); R('#ffffff', x - 2, DKB.y, 2, DKB.h); R('#ffffff', x + DKB.w, DKB.y, 2, DKB.h); }
+      cx.fillStyle = ok ? '#ffffff' : '#c0cbdc'; cx.fillText(tr('ФИНТ'), x + DKB.w / 2, DKB.y + 10); cx.fillStyle = ok ? '#2ce8f5' : hot ? '#ff8a90' : '#c0cbdc'; cx.fillText(tr(ok ? 'ЖМИ' : hot ? 'ОСТУДИ ГОЛОВУ' : 'НУЖЕН ФОКУС'), x + DKB.w / 2, DKB.y + 26);
       if (g.dekeNo > 0) { var nt = hot ? 'ГОЛОВА ГОРИТ: ФИНТ НЕ ВЫЙДЕТ' : 'СНАЧАЛА ПОЛНЫЙ ФОКУС'; cx.textAlign = 'center'; R('rgba(24,20,37,.9)', 40, DKB.y - 22, 240, 16); cx.fillStyle = '#e43b44'; cx.fillText(tr(nt), 160, DKB.y - 18); } cx.restore(); }
   }
   function fx4Result(g, r, m) {

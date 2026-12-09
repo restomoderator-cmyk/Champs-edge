@@ -422,6 +422,200 @@ fin("  function cineDraw() {", """  var SCNSH = [[/выдохни, скажи с
 fin("SCENE.hub(cvs.getContext('2d'), SC.i, SC.key);", "SCENE.hub(cvs.getContext('2d'), SC.i, SC.key); scnTick();")
 fin("{ t: SC.still ? 0 : (now - SC.start) / 1000, typing: !SC.full });\n    if (n !== SC.shown)", "{ t: SC.still ? 0 : (now - SC.start) / 1000, typing: !SC.full }); scnInset(cv.getContext('2d'), tx);\n    if (n !== SC.shown)")
 
+# ===== UI-FIX (TEST-PATHS, раздел 5): читаемость, размеры экрана, плашки, голоса скамейки. Стоит до NO_P23: попадает в обе сборки =====
+rep("  function runMatch(id) {", """  /* ---------- правки экранов: помощники ---------- */
+  function uiTrain(m) { m = m || M; return !!m && !!m.record && m.id > 20; }
+  function uiPl(n, one, few, many) { var a = Math.abs(n) % 100, b = a % 10; return n + ' ' + (a > 10 && a < 20 ? many : b === 1 ? one : b >= 2 && b <= 4 ? few : many); }
+  function uiCx(x, half) { return Math.max(half - EX + 2, Math.min(W + EX - half - 2, x)); }
+  // чей голос со скамейки: только те, кто сидит на этой скамейке в текущем пути. Пустая строка: молчим (тренировка в одиночку)
+  function uiWho(who) {
+    if (!M || !G || !who) return who; var u = String(who).toUpperCase();
+    if (G.daily && G.daily.ded) return u === 'ДЕД' ? 'ТЫ' : 'СКАМЕЙКА';
+    if (uiTrain()) return '';
+    if (M.id > 20 && M.id <= 40 && !(M.id >= 33 && M.id <= 38)) { if (u === 'ДЕД') return 'ШЕФ'; if (u === 'ШТАНГА') return 'ПРИНЦ'; if (u === 'БАТЯ') return 'СКАМЕЙКА'; }
+    if (M.id > 20 && u === 'ДЕД') return 'БАТЯ';
+    return who;
+  }
+  function uiCoachName() { return uiWho(typeof pxWho === 'function' && M ? pxWho(M.id, 'ДЕД') : 'ДЕД'); }
+  // плашка-подсказка не показывается поверх вставок, пауз, стычек и празднования, и на тренировке
+  function uiCoachOff() { var g = G; if (!g || !M || g.lesson < 9) return false; return uiTrain() || g.pause > 0 || !!g.cn || !!g.dk || !!g.fight || !!g.calm || !!g.dedSc || !!g.inner || g.celA > 0; }
+  function uiDrawEnd(g) {
+    if (SIM || !g || !els.coach || !els.coach.setAttribute) return;
+    var cut = !!(g.cn || g.dk); if (cut !== !!g.uiCut) { g.uiCut = cut; var w = document.getElementById('wrap'); if (w && w.classList) w.classList.toggle('cut', cut); }
+    if (els.coach.hidden === false && uiCoachOff()) els.coach.hidden = true;
+    if (UIMQ && UIMQ.matches) uiRot();
+    if (g.uiHoldMax) { if (!(g.pause > 0) || !g.pauseHold) g.uiHoldMax = 0; else if (g.pauseAge > g.uiHoldMax) { g.uiHoldMax = 0; g.pauseHold = false; g.pause = 0.12; } }
+  }
+  // вставка гола или финта рисуется последней: кнопки, реплики и вспышки её не закрывают
+  function uiCutTop(g) {
+    if (SIM || !g || !(g.cn || g.dk)) return;
+    if (g.cn && typeof celPaint === 'function') { cx.save(); cx.globalAlpha = 1; cx.fillStyle = 'rgba(14,12,24,.96)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.translate(0, 64); celPaint(cx, g.cn.k, g.cn.t, g.cn.D, CELN[g.cn.k] || ''); cx.restore(); }
+    else if (g.dk && typeof dkPaint === 'function') { cx.save(); cx.globalAlpha = 1; cx.fillStyle = 'rgba(14,12,24,.96)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.translate(0, 64); DKMIR = !!g.dk.mir; dkPaint(cx, g.dk.k, g.dk.t, g.dk.D, dekeLabel(), false, g.dk.fail); DKMIR = false; cx.restore(); }
+  }
+  // карточка на паузе: заголовок переносится, текст всегда помещается в рамку катка
+  function uiLines(text, maxW) { var ls = [], line = ''; String(text == null ? '' : text).split(' ').forEach(function (w) { var tl = line ? line + ' ' + w : w; if (cx.measureText(tl).width > maxW && line) { ls.push(line); line = w; } else line = tl; }); if (line) ls.push(line); return ls; }
+  function uiSub(t) { cx.font = '8px "Press Start 2P", monospace'; var ls = uiLines(t, W - 28 + 2 * EX), w = 0; if (ls.length > 2) ls = [ls[0], ls.slice(1).join(' ')]; ls.forEach(function (l) { w = Math.max(w, cx.measureText(l).width); }); var sw = Math.min(W - 8 + 2 * EX, w + 14); R('#181425', W / 2 - sw / 2, 172, sw, 6 + 12 * ls.length); cx.fillStyle = '#ffffff'; ls.forEach(function (l, i) { cx.fillText(l, W / 2, 177 + i * 12, W - 16 + 2 * EX); }); return ls.length; }
+  function uiCard(g) {
+    var pt = g.pauseText, psh = pt[2] && SHOWS[pt[2]] ? pt[2] : null, hold = !!g.pauseHold, F = 'px "Press Start 2P", monospace', body = hands(pt[1]) || '';
+    cx.fillStyle = 'rgba(24,20,37,.88)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.textAlign = 'center';
+    cx.font = 14 + F; var tl = uiLines(pt[0], W - 12 + 2 * EX);
+    var fs = 10, lh = 17; cx.font = fs + F; var bl = uiLines(body, 292); if (bl.length > (psh ? 3 : 6)) { fs = 8; lh = 15; cx.font = fs + F; bl = uiLines(body, 284); }
+    var head = tl.length * 20 + (psh ? 212 : 14), foot = hold ? 26 : 0;
+    if (head + bl.length * lh + foot > H - 20) lh = 13; if (head + bl.length * lh + foot > H - 20) lh = 12;
+    var y0 = psh ? 104 : 190; if (y0 + head + bl.length * lh + foot > H - 10) y0 = Math.max(8, H - 10 - head - bl.length * lh - foot);
+    var yy = y0 + head, mx = Math.max(1, Math.floor((H - 6 - foot - yy) / lh)); if (bl.length > mx) { bl = bl.slice(0, mx); bl[mx - 1] = bl[mx - 1].replace(/.{0,3}$/, '...'); }
+    cx.font = 14 + F; cx.fillStyle = '#fee761'; tl.forEach(function (l, i) { cx.fillText(l, W / 2, y0 + i * 20); });
+    if (psh) showDraw(cx, psh, 20, y0 + tl.length * 20 - 2, 280);
+    cx.font = fs + F; cx.fillStyle = '#ffffff'; bl.forEach(function (l, i) { cx.fillText(l, W / 2, yy + i * lh); });
+    if (hold && g.pauseAge > 0.9 && Math.floor(g.T * 2 + g.pauseAge * 2) % 2 === 0) { cx.font = 8 + F; cx.fillStyle = '#2ce8f5'; cx.fillText(tr('НАЖМИ, ЧТОБЫ ПРОДОЛЖИТЬ'), W / 2, Math.min(H - 16, Math.max(psh ? 392 : 340, yy + bl.length * lh + 8))); }
+  }
+  // длинная карточка перед матчем новых путей ждёт касания (но не дольше, чем нужно на чтение с запасом)
+  function uiCardHold() { if (SIM || !G || !M || !(M.id > 20) || G.daily || !G.pauseText || !(G.pause > 0)) return; var n = String(G.pauseText[1] || '').length; if (n > 110) { G.pauseHold = true; G.pauseAge = 0; G.uiHoldMax = Math.max(8, Math.min(30, n * 0.09)); } }
+  // тренировка новых путей (флаг record): без табло соперника и давления
+  function uiMatchDom() {
+    if (SIM || !uiTrain()) return;
+    try { var b = app.querySelector('.board'); if (!b) return; b.classList.add('board--tr'); var s = b.querySelector('span'); if (s && s.firstChild && s.firstChild.nodeType === 3) s.firstChild.nodeValue = 'ГОЛЫ'; var em = b.querySelector('em'); if (em) em.textContent = 'ТРЕНИРОВКА'; } catch (e) {}
+  }
+  // третья звезда не повторяет первую
+  function uiStar3() { var D = 'Остудил голову после каждой пропущенной'; MATCHES.forEach(function (m) { if (m && m.star3 === D) { m.star3 = 'Голова горела меньше десяти секунд'; m.s3 = function (r) { return r.hot < 10; }; } }); }
+  function uiPlan(m) { return !!m && !!m.stepBack; }
+  function uiPlanLine(m) { return (m.startScore ? 'Начинали при ' + m.startScore[0] + ':' + m.startScore[1] + '. ' : '') + 'Ты доиграл период до сирены.'; }
+  // после отрисовки экрана: метка «листай», если текст ниже края; раздевалка ужимается под высоту экрана
+  function uiAfterScreen() {
+    try { uiStar3(); var st = document.getElementById('stage'); if (!st) return; var hb = st.querySelector('.hub'); if (hb && view === 'home') return uiHubFit();
+      var cue = function () { if (st.classList) st.classList.toggle('stage--more', st.scrollHeight - st.scrollTop - st.clientHeight > 14); };
+      st.addEventListener('scroll', cue, { passive: true }); cue(); setTimeout(cue, 350);
+    } catch (e) {}
+  }
+  function uiHubFit() {
+    try { var st = document.getElementById('stage'), hub = st && st.querySelector('.hub'); if (!hub || (hub.classList && hub.classList.contains('scn'))) return; hub.style.width = '';
+      var room = st.getBoundingClientRect().bottom - hub.getBoundingClientRect().top - 16, hh = hub.getBoundingClientRect().height;
+      if (room > 120 && hh > room) hub.style.width = Math.max(190, Math.floor((room - 8) / 1.5)) + 'px';
+    } catch (e) {}
+  }
+  // телефон набок: игра встаёт на паузу, поверх экрана просьба повернуть обратно
+  var UIMQ = null; try { UIMQ = window.matchMedia ? window.matchMedia('(orientation: landscape) and (max-height: 500px) and (min-width: 560px)') : null; } catch (e) {}
+  function uiRot() { try { if (UIMQ && UIMQ.matches && view === 'play' && G && !SIM && !navigator.webdriver) quit(); } catch (e) {} }
+  (function () { try {
+    if (UIMQ) { if (UIMQ.addEventListener) UIMQ.addEventListener('change', uiRot); else if (UIMQ.addListener) UIMQ.addListener(uiRot); }
+    if (!document.getElementById('uirot')) { var d = document.createElement('div'); d.id = 'uirot'; d.setAttribute('role', 'alert'); d.innerHTML = '<b>ПОВЕРНИ ТЕЛЕФОН</b><span>Игра идёт вертикально. Матч стоит на паузе.</span>'; document.body.appendChild(d); }
+    window.addEventListener('resize', function () { if (view === 'home') uiHubFit(); });
+  } catch (e) {} })();
+  function runMatch(id) {""")
+# голоса скамейки
+rep("g.barkCd > 0 || g.so) return; g.bark = { who: who,", "g.barkCd > 0 || g.so) return; who = uiWho(who); if (!who) return; g.bark = { who: who,")
+rep("if (!SIM) { g.bark = { who: 'ДЕД', text: 'Молодчики, парни, проявили характер!!', t: 2.6 }; g.barkCd = 5.5; }", "if (!SIM && uiCoachName()) { g.bark = { who: uiCoachName(), text: 'Молодчики, парни, проявили характер!!', t: 2.6 }; g.barkCd = 5.5; }")
+rep("g.hotRun2 > 8 && SID(M.id) >= 2 && SID(M.id) <= 4 && g.hintSeg", "g.hotRun2 > 8 && SID(M.id) >= 2 && g.hintSeg")
+rep("dtx = tr('ДЕД') + ': «'", "dtx = tr(uiCoachName() || 'ТЫ') + ': «'")
+# один вид выхода из матча: экран «ПАУЗА»
+rep("var qn = performance.now(); if (!(G.quitT && qn - G.quitT < 2500)) { G.quitT = qn; say('ВЫЙТИ ИЗ МАТЧА?', '#fee761', 2.2, 'НАЖМИ «НАЗАД» ЕЩЁ РАЗ'); return; } ", "G.quitT = performance.now(); ")
+# табло: длинное имя соперника не ломает строку; тренировка без соперника
+rep("<span><b id=\"sRiv\">0</b>' + M.team.toUpperCase() + '</span></div>'", "<span><b id=\"sRiv\">0</b><em>' + M.team.toUpperCase() + '</em></span></div>'")
+rep("fit(); bind(); if (G) marks();", "uiMatchDom(); fit(); bind(); if (G) marks();")
+rep("'ПЕРИОД ' + (g.seg + 1) + ' / 3'", "(uiTrain() ? 'ПОДХОД ' : 'ПЕРИОД ') + (g.seg + 1) + ' / 3'")
+rep("nextPuck(T.goalT); if (WH() > H && !g.so && g.seg !== 3 && g.lesson >= 9 && SY() > 600) {", "nextPuck(T.goalT); if (WH() > H && !g.so && g.seg !== 3 && g.lesson >= 9 && SY() > 600 && !uiTrain()) {")
+rep("if (first && SID(m.id) >= 4) worldAfter(m, r, n, g);", "if (first && SID(m.id) >= 4 && !uiTrain(m)) worldAfter(m, r, n, g);")
+# плашки и вставки
+rep("var c = els.coach; if (!title) { c.hidden = true; return; }", "var c = els.coach; if (!title || uiCoachOff()) { c.hidden = true; return; }")
+rep("    var left = Math.max(0, Math.ceil(g.segLen - g.t))", "    uiDrawEnd(g);\n    var left = Math.max(0, Math.ceil(g.segLen - g.t))")
+rep("ruleFix(); }", "ruleFix(); uiCardHold(); }")
+rep("cx.fillText(tr(hh >= 0.66 ? 'ГОЛОВА ГОРИТ' : 'ГОЛОВА ГРЕЕТСЯ'), g.px + 1, hly + 1); cx.fillStyle = hc; cx.fillText(tr(hh >= 0.66 ? 'ГОЛОВА ГОРИТ' : 'ГОЛОВА ГРЕЕТСЯ'), g.px, hly);", "cx.fillText(tr(hh >= 0.66 ? 'ГОЛОВА ГОРИТ' : 'ГОЛОВА ГРЕЕТСЯ'), uiCx(g.px, 60) + 1, hly + 1); cx.fillStyle = hc; cx.fillText(tr(hh >= 0.66 ? 'ГОЛОВА ГОРИТ' : 'ГОЛОВА ГРЕЕТСЯ'), uiCx(g.px, 60), hly);")
+# итог матча
+rep("var g = G, m = M; cancelAnimationFrame(raf); breathSound(false);", "var g = G, m = M; uiStar3(); cancelAnimationFrame(raf); breathSound(false);")
+rep("screen('ИТОГ', '<span class=\"tag' + (win ? '' : ' tag--red') + '\">МАТЧ '", "screen('ИТОГ', '<i class=\"resmark\" hidden></i><span class=\"tag' + (win ? '' : ' tag--red') + '\">МАТЧ '")
+rep("'<div class=\"final\">' + r.tops + '<small>ИДЕАЛЬНЫХ БРОСКОВ · РЕКОРД '", "'<div class=\"final\">' + r.tops + '<small>' + uiPl(r.tops, 'ИДЕАЛЬНЫЙ БРОСОК', 'ИДЕАЛЬНЫХ БРОСКА', 'ИДЕАЛЬНЫХ БРОСКОВ').replace(/^[0-9]+ /, '') + ' · РЕКОРД '")
+rep("(!win && !m.record ? '<p class=\"line\">' + lossWhy(g, r) + '</p>'", "(!win && !m.record ? '<p class=\"line\">' + (uiPlan(m) ? uiPlanLine(m) : lossWhy(g, r)) + '</p>'")
+rep("function ch(k, name, v, who, quote) { if (v > 0 && S.upAt[k] === m.id - 1) return;", "function ch(k, name, v, who, quote) { if (v < 0 && uiPlan(m) && !win) return; if (v > 0 && S.upAt[k] === m.id - 1) return;")
+rep("S.last = { id: m.id, d: d, seen: false };", "if (uiPlan(m) && !win) d.push('Трибуны стоят. За такой период не свистят.'); S.last = { id: m.id, d: d, seen: false };")
+rep("(foot ? '<div class=\"foot gut\">' + hx(foot) + '</div>' : ''); }", "(foot ? '<div class=\"foot gut\">' + hx(foot) + '</div>' : ''); uiAfterScreen(); }")
+# после 60 матчей главный экран зовёт в путь Деда
+rep("    if (!nx) h += '<p class=\"note\" style=\"text-align:center\">Все готовые матчи пройдены. Продолжение в работе.</p>';", "    if (!nx) h += '<p class=\"note\" style=\"text-align:center\">' + (typeof dedOpen === 'function' && dedOpen() ? 'Сезон пройден. Дальше: «Ты теперь Дед», три истории и 18 игр.' : 'Все готовые матчи пройдены. Продолжение в работе.') + '</p>';")
+# заголовок события и пояснение помещаются в каток: длинный заголовок мельче, пояснение в две строки
+rep("cx.font = '14px \"Press Start 2P\", monospace'; cx.fillStyle = OUT; cx.fillText(g.msg, W / 2 + 2, 152); cx.fillStyle = g.msgC; cx.fillText(g.msg, W / 2, 150);", "cx.font = '14px \"Press Start 2P\", monospace'; if (cx.measureText(g.msg).width > W - 8 + 2 * EX) cx.font = '10px \"Press Start 2P\", monospace'; cx.fillStyle = OUT; cx.fillText(g.msg, W / 2 + 2, 152); cx.fillStyle = g.msgC; cx.fillText(g.msg, W / 2, 150);")
+rep("var sw = Math.min(W - 8, cx.measureText(g.sub).width + 14); R('#181425', W / 2 - sw / 2, 172, sw, 18); cx.fillStyle = '#ffffff'; cx.fillText(g.sub, W / 2, 177, W - 16); if (g.subK) missIcon(g.subK, W / 2 - 9, 196);", "var sbn = uiSub(g.sub); if (g.subK) missIcon(g.subK, W / 2 - 9, 196 + (sbn - 1) * 12);")
+# решение без плашек: подсказка про плашки не показывается, кнопки ниже
+rep("'<p class=\"note\">Плашки показывают, что изменится. Если выбор окажется по твоему характеру, кнопка «Характер» зарядится.</p>');", "'<p class=\"note\" id=\"decnote\">Плашки показывают, что изменится. Если выбор окажется по твоему характеру, кнопка «Характер» зарядится.</p>'); try { var dn0 = document.getElementById('decnote'); if (dn0 && !document.querySelector('#stage .dch')) dn0.textContent = 'Если выбор окажется по твоему характеру, кнопка «Характер» зарядится.'; } catch (e) {}")
+# журнал тестера: русские названия новых событий
+rep("      case 'quit': x = 'вышел из матча'; break;", "      case 'quit': x = 'вышел из матча'; break;\n      case 'meteor': x = '«Метеор»: бросает сам' + (r.n ? ', раз за матч: ' + r.n : ''); break;\n      case 'mal_feed': x = 'голевой пас Малому, всего ' + r.feed; break;\n      case 'ls_hear': x = 'урок «Что слышать»: ' + (r.ok ? 'получилось' : 'не вышло'); break;\n      case 'ls_provok': x = 'урок «Провокатор»: ' + (r.ok ? 'не ответил' : 'ответил'); break;\n      case 'ls_task': x = 'урок «Задача вместо счёта»'; break;\n      case 'ls_ghost': x = 'урок «Микрофон»: держал фокус ' + r.sec + ' с'; break;\n      case 'ls_gesture': x = 'урок «Лидер без слов»: ' + (r.ok ? 'получилось' : 'не вышло'); break;\n      case 'ls_dirty': x = 'урок «Чёрная работа»: ' + r.n; break;\n      case 'ls_locker': x = 'перерыв в раздевалке'; break;\n      case 'ls_locker_pick': x = 'перерыв в раздевалке: вариант ' + (r.i + 1); break;\n      case 'ded_book': x = 'блокнот Деда: записей ' + r.n; break;\n      case 'daily_start': x = 'матч дня начался'; break;\n      case 'nv_open': x = 'вратарь устал: открылся после ' + r.n + ' бросков'; break;", 1)
+# «История»: ролики путей (сцены пути Деда добавляет ded-next.js)
+rep("    return '<section class=\"panel\"><h2 class=\"h2\">ИСТОРИЯ: ПЕРЕСМОТРИ СЦЕНЫ</h2>' + h + '</section>'; }", "    var rt = S.tips || {}, rl = ''; if (typeof reelGo === 'function') [['reel1', 21, 'СЕМЬ ЛЕТ'], ['reel2', 41, 'ТРИ ГОДА'], ['reel3', 60, 'ПОСЛЕДНЯЯ АТАКА']].forEach(function (q) { if (rt[q[0]]) rl += '<button class=\"btn btn--ghost\" type=\"button\" data-act=\"uireel\" data-m=\"' + q[1] + '\" style=\"margin-bottom:6px\">▶ РОЛИК «' + q[2] + '»</button>'; });\n    if (rl) h += '<p class=\"note\" style=\"margin:10px 0 4px\">РОЛИКИ</p>' + rl;\n    return '<section class=\"panel\"><h2 class=\"h2\">ИСТОРИЯ: ПЕРЕСМОТРИ СЦЕНЫ</h2>' + h + '</section>'; }")
+rep("    if (a === 'pro6re') { proPlay(starsScreen); return true; }", "    if (a === 'pro6re') { proPlay(starsScreen); return true; }\n    if (a === 'uireel') { if (typeof reelGo === 'function') reelGo(+el.getAttribute('data-m'), starsScreen); return true; }")
+# стили: минимум 11 px для всего, что читают; экран итога без прокрутки; плашка над катком; планшет; телефон набок
+rep("</style>", """/* --- UI-FIX --- */
+:root { --k: 1; }
+html, body { margin: 0; padding: 0; }
+.app { height: 100dvh; }
+.hud__t { font-size: calc(11px * var(--k)); white-space: normal; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.chip { font-size: calc(11px * var(--k)); }
+.h2, .tag, .keys b, .opt b, .node b, .meters span, .more summary, .hstrip, .hpips span, .hbadge, .skhead, .skrec b, .skrow .grow b, .cinebot b, .coach b { font-size: calc(11px * var(--k)); }
+.tag { line-height: 1.5; }
+.final small { font-size: calc(11px * var(--k)); line-height: 1.6; margin-top: 6px; }
+.board { font-size: calc(11px * var(--k)); }
+.board > span { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
+.board > span:last-child { justify-content: flex-end; }
+.board > span.t { display: block; }
+.board em { font-style: normal; font-family: var(--body); font-size: calc(19px * var(--k)); line-height: .95; letter-spacing: .03em; min-width: 0; white-space: normal; text-align: right; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.board b { position: relative; display: inline-block; min-width: 1ch; }
+.board b[style*="hidden"]::after { content: '?'; visibility: visible; position: absolute; left: 0; right: 0; top: 0; text-align: center; color: var(--dim); }
+.board--tr #sRiv { display: none; }
+.board--tr ~ .pace--riv, .board--tr ~ .pacecap span:last-child { visibility: hidden; }
+.pacecap { font-family: var(--body); font-size: calc(16px * var(--k)); letter-spacing: .04em; line-height: 1; }
+.hrole { font-family: var(--body); font-size: calc(15px * var(--k)); line-height: 1; letter-spacing: .03em; }
+.hwho { gap: 3px; }
+.hcard .hpips span { font-family: var(--body); font-size: calc(14px * var(--k)); letter-spacing: .03em; }
+.hs span { font-family: var(--body); font-size: calc(15px * var(--k)); line-height: 1.05; letter-spacing: .03em; padding: 3px 6px; }
+.hdoor { padding: 10px 8px 12px; gap: 5px; }
+.hdoor span { font-family: var(--body); font-size: calc(16px * var(--k)); line-height: 1.05; letter-spacing: .03em; }
+.hdoor[data-replay] { animation: none; }
+.hded { position: absolute; left: 8%; right: 8%; bottom: 24%; background: var(--cyan); color: var(--ink); border: 0; padding: 10px 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: inset 0 4px 0 #ffffff, inset 0 -5px 0 #1a9aa5, 0 0 0 3px #0e0c18, 0 6px 0 3px #0e0c18; }
+.hded b { font-family: var(--head); font-size: calc(13px * var(--k)); line-height: 1.4; text-align: center; }
+.hded span { font-family: var(--body); font-size: calc(16px * var(--k)); line-height: 1.05; letter-spacing: .03em; text-align: center; }
+.hrow .btn { font-size: 11px; }
+.skbtn, .skbtn:disabled { font-size: 11px !important; min-width: 76px !important; }
+.dch { font-size: 11px; height: 24px; }
+.scnmini { font-size: 11px; min-height: 40px; color: #ffffff; }
+.scnmini--back { font-size: 12px; }
+.scnhint { font-size: 11px; }
+.cinetop { font-size: 11px; }
+.cinebtn { font-size: 11px; color: var(--mist); min-height: 40px; }
+button.opt[data-act="choose"]:not(:has(.dch)) { min-height: 52px; justify-content: center; }
+.resmore > summary.opt { min-height: 44px; justify-content: center; padding: 8px 12px; }
+.app:has(.resmark) .stage { padding-block: 10px; }
+.app:has(.resmark) .stage__in { gap: 8px; }
+.app:has(.resmark) .line { font-size: 23px; }
+.app:has(.resmark) .panel { padding: 8px 10px; gap: 5px; }
+.app:has(.resmark) .star { grid-template-columns: 24px 1fr; gap: 8px; font-size: 20px; line-height: 1.05; }
+.app:has(.resmark) .star i { font-size: 22px; }
+.app:has(.resmark) .foot { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
+.app:has(.resmark) .foot .btn { flex: 1.2 1 0; width: auto; min-width: 0; padding-inline: 8px; }
+.app:has(.resmark) .foot .btn--ghost { flex: 1 1 0; }
+.app:has(.resmark) .foot .note { flex: 1 1 100%; font-size: 19px; }
+.foot { padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+.stage--more::after { content: '▼ ЛИСТАЙ'; position: sticky; bottom: 2px; align-self: center; flex: none; margin-top: -30px; font-family: var(--head); font-size: 11px; line-height: 1; color: var(--ink); background: var(--yellow); padding: 6px 10px; box-shadow: 0 3px 0 #0e0c18; z-index: 4; pointer-events: none; }
+.coach[hidden] { display: none !important; }
+.hub { width: min(100%, calc((100dvh - 240px) / 1.5)); }
+.hub.scn { width: min(100%, calc((100dvh - 100px) / 1.5)); }
+.coach--low { top: var(--cgap, 0px); bottom: auto; transform: translate(-50%, -100%); }
+.coach--low canvas { display: none; }
+.coach--low.coach--show { display: block; }
+.rinkwrap.cut .coach, .rinkwrap.cut #metbtn, .rinkwrap.cut #metcap { visibility: hidden; }
+#uirot { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  #uirot { display: flex; position: fixed; inset: 0; z-index: 300; background: var(--ink); flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }
+  #uirot b { font-family: var(--head); font-size: 16px; font-weight: 400; line-height: 1.6; color: var(--yellow); }
+  #uirot span { font-size: 24px; color: var(--mist); }
+}
+@media (max-height: 640px) { .stage:has(.hub) { padding-block: 8px; } .hcard { padding: 5px 10px; } }
+@media (min-width: 700px) and (min-height: 860px) {
+  :root { --k: 1.25; }
+  body { font-size: 27px; }
+  .app, .cine { max-width: min(96vw, 68dvh); }
+  .h1 { font-size: 21px; } .btn { font-size: 14px; min-height: 60px; } .hnick { font-size: 14px; } .hdoor b { font-size: 19px; } .board b { font-size: 22px; } .board .t { font-size: 15px; }
+  .note { font-size: 30px; } .lead { font-size: 36px; } .line { font-size: 34px; } .card { font-size: 27px; } .coach p, .coach--low p { font-size: 24px; } .opt .dots { font-size: 23px; }
+  .dch, .scnmini, .scnhint, .cinetop, .cinebtn, .hrow .btn { font-size: 13px; } .stats b { font-size: 14px; }
+}
+</style>""")
+
 # NO_P23=1: сборка для выкладки без путей 2 и 3 (всё ниже пропускается)
 if _os.environ.get('NO_P23'):
     open(p,'w',encoding='utf-8').write(s); raise SystemExit

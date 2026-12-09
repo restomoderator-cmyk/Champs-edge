@@ -142,8 +142,8 @@
   }
   function introShow(r, m) {
     S.tips[r.k] = 1; save(); view = 'intro5'; log(m || 0, 'intro', { k: r.k, h: r.h });
-    screen('РАЗДЕВАЛКА', '<span class="tag">' + r.who + '</span><h1 class="h1">' + r.h + '</h1><p class="lead">' + r.p + '</p><button class="opt" type="button" data-act="' + r.act + '"' + (r.dk ? ' data-k="' + r.dk + '" data-m="' + m + '"' : '') + ' style="border-color:#fee761"><b>' + r.b + '</b><span>' + r.s + '</span></button>',
-      '<button class="btn" type="button" data-act="match" data-m="' + m + '" data-skip5="1">ПОТОМ. НА ЛЁД ▶</button>');
+    screen('РАЗДЕВАЛКА', '<span class="tag">' + r.who + '</span><h1 class="h1">' + r.h + '</h1><p class="lead">' + r.p + '</p><p class="note">' + r.s + '</p>',
+      '<button class="btn" type="button" data-act="' + r.act + '"' + (r.dk ? ' data-k="' + r.dk + '" data-m="' + m + '"' : '') + '>' + r.b + '</button><button class="btn btn--ghost" type="button" data-act="match" data-m="' + m + '" data-skip5="1">ПОТОМ. НА ЛЁД ▶</button>');
   }
   // кнопки фишек стоят прямо в раздевалке, а не под ней
   function fx5Hub(hs) {
@@ -152,7 +152,7 @@
     if (S.done[4]) h += hs(244, 286, 72, 30, f.lab ? '' : 'hs--new', 'data-act="lab"', 'ПЛАНШЕТ', 'Планшет тренера и финты');
     if (S.night) h += hs(4, 250, 56, 30, f.night ? '' : 'hs--new', 'data-act="night"', 'ДВОР', 'Двор за гаражами: ночной каток');
     if (S.done[4]) h += hs(124, 286, 72, 30, (S.daily || {})[dayKey()] ? '' : 'hs--new', 'data-act="daily"', 'МАТЧ ДНЯ', 'Матч дня: один матч в сутки, одна попытка в зачёт');
-    if (typeof dedOpen === 'function' && dedOpen()) h += hs(64, 250, 56, 30, f.dedhub ? '' : 'hs--new', 'data-act="dedhub"', 'ДЕД', 'Ты теперь Дед: истории мальчиков, которых ты растишь');
+    if (typeof dedOpen === 'function' && dedOpen()) h += !next() && (S.dedHist || []).length < 3 ? '<button class="hded" type="button" data-act="dedhub" aria-label="Ты теперь Дед: три истории, 18 игр"><b>ТЫ ТЕПЕРЬ ДЕД ▶</b><span>ТРИ ИСТОРИИ · 18 ИГР</span></button>' : hs(64, 250, 56, 30, f.dedhub ? '' : 'hs--new', 'data-act="dedhub"', 'ДЕД', 'Ты теперь Дед: истории мальчиков, которых ты растишь');
     if (szOpen()) h += hs(124, 250, 72, 30, f.sz ? '' : 'hs--new', 'data-act="season"', 'СЕЗОНЫ', 'Сезон за сезоном: таблица лиги и плей-офф');
     if (S.done[1]) h += hs(244, 250, 72, 30, weekNew() || !f.week ? 'hs--new' : '', 'data-act="week"', 'НЕДЕЛЯ', 'Моя неделя: три матча и одно дело');
     return h;

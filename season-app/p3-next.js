@@ -1,7 +1,8 @@
   /* ---------- Своя механика третьего пути (решение владельца, 7 декабря) ----------
      Соблазн снова стать «Метеором» теперь есть прямо на льду.
      1. Кнопка «МЕТЕОР» (с матча 45, после афиши). Нажал: ближайший бросок за шесть секунд почти наверняка гол.
-        Цена объявлена до первой игры и на самой кнопке: партнёры 40 секунд не открываются, голова Малого греется, его рост откатывается на шаг.
+        Цена объявлена в матче 45 и написана на самой кнопке: своя голова греется, партнёры 40 секунд не открываются, голова Малого греется, его рост откатывается на шаг.
+        Счётчик нажатий лежит в S.p3.metN, ответ про афишу (матч 45) в S.p3.post. Старое общее поле S.p3.met больше не пишется: из него один раз читается запасное значение.
      2. Рост Малого. Каждый голевой пас в третьем пути растит его (два паса: ступень, всего пять). В плей-офф выросший Малой
         иногда забивает сам, даже когда вратарь ждал пас. Шанс объявлен перед матчем.
      3. Финал (матч 60). Вратаря пробивает только холодная голова. Кнопки «Метеор» в финале нет. Правило объявлено перед матчем.
@@ -9,16 +10,26 @@
   var P3PO = [55, 56, 57, 58, 60], P3FIN = 60;
   function p3On() { return !!M && typeof pxPath === 'function' && pxPath(M.id) === 3; }
   function p3Grow() { return Math.min(5, Math.floor(((S.p3 || {}).feed || 0) / 2)); }
-  function p3MetOn() { return p3On() && M.id >= 45 && M.id !== P3FIN && !SIM; }
-  function p3Btn() { return p3MetOn() ? '<button type="button" id="metbtn" data-act="meteor" aria-label="Метеор: сольный проход. Партнёры перестают открываться, голова Малого греется" style="position:absolute;left:6px;top:6px;z-index:4;font:8px \'Press Start 2P\',monospace;padding:8px 6px;background:#181425;color:#fee761;border:2px solid #fee761;line-height:1.4;text-align:center">МЕТЕОР<br><span id="metcap" style="color:#8b9bb4;font-size:6px">САМ</span></button>' : ''; }
-  function p3BtnCap() { var e = document.getElementById('metcap'), g = G; if (!e || !g) return; var left = Math.ceil((g.metCd || 0) - g.T); e.textContent = g.metT > g.T ? 'БРОСАЙ' : left > 0 ? left + ' С' : 'САМ'; e.parentNode.style.opacity = left > 0 && !(g.metT > g.T) ? '0.45' : '1'; }
+  function p3MetOn() { return p3On() && M.id >= 45 && M.id !== P3FIN && !M.record && !SIM; }
+  // сколько раз нажат «Метеор». В старых сохранениях счётчик лежал в том же поле, что и ответ про афишу: вычитаем его
+  function p3MetN() { var p = S.p3 || {}; if (p.metN != null) return p.metN; var po = (S.di || {}).poster; return Math.max(0, (p.met || 0) - (po == null ? 0 : po)); }
+  var P3COST = 'цена: голова +<br>пас −40 с, Малой −1';
+  // кнопка: название 11 px, цена и отсчёт на ней же. У левши кнопка справа (текст карточки переворачивается сам)
+  function p3Btn() { return p3MetOn() ? '<button type="button" id="metbtn" data-act="meteor" aria-label="Метеор: сольный проход. Цена: твоя голова греется, партнёры 40 секунд не открываются, голова Малого греется, его рост откатывается на шаг" style="position:absolute;' + (S.lefty ? 'right' : 'left') + ':6px;top:6px;z-index:4;min-width:92px;padding:7px 6px 5px;background:#181425;color:#fee761;border:2px solid #fee761;text-align:center"><b style="display:block;font:400 11px/1.5 \'Press Start 2P\',monospace">МЕТЕОР</b><span id="metcap" style="display:block;font:15px/1.05 Handjet,\'Arial Narrow\',sans-serif;color:#dfe9f5">' + P3COST + '</span></button>' : ''; }
+  // подпись: цена, пока готов; «бросай», пока идёт окно; отсчёт, пока отдыхает. На отдыхе кнопка не ловит касания: палец проходит на лёд
+  function p3BtnCap() { var e = document.getElementById('metcap'), g = G; if (!e || !g) return; var b = e.parentNode, left = Math.ceil((g.metCd || 0) - g.T), on = g.metT > g.T, rest = left > 0 && !on, t = on ? 'БРОСАЙ САМ!' : rest ? 'отдыхает:<br>ещё ' + left + ' с' : g.metLate > g.T ? 'до сирены<br>меньше 6 с' : P3COST;
+    if (e.getAttribute('data-t') !== t) { e.setAttribute('data-t', t); e.innerHTML = t; } b.style.opacity = rest ? '0.55' : '1'; b.style.pointerEvents = rest ? 'none' : 'auto'; }
   function p3Meteor() {
     var g = G; if (!g || !p3MetOn() || g.pause > 0 || g.so) return;
-    if (g.metCd > g.T) return say('МЕТЕОР ОТДЫХАЕТ', '#8b9bb4', 1.2, 'ЕЩЁ ' + Math.ceil(g.metCd - g.T) + ' С');
-    var p = P3(); p.met = (p.met || 0) + 1; p.feed = Math.max(0, (p.feed || 0) - 2); g.metN = (g.metN || 0) + 1;
-    g.metT = g.T + 6; g.metCd = g.T + 45; g.metNo = g.T + 40; if (M.mateHead) g.mheat = Math.min(1, g.mheat + 0.3);
+    if (g.metT > g.T) return;
+    if (g.metCd > g.T) { if (!g.metRest) { g.metRest = 1; say('МЕТЕОР ОТДЫХАЕТ', '#8b9bb4', 1.2, 'ОТСЧЁТ НА КНОПКЕ'); } return p3BtnCap(); }
+    // окно шесть секунд: под самую сирену не начинается и ничего не стоит
+    if (g.segLen && g.segLen - g.t < 6) { g.metLate = g.T + 2; return p3BtnCap(); }
+    var p = P3(); p.metN = p3MetN() + 1; p.feed = Math.max(0, (p.feed || 0) - 2); g.metN = (g.metN || 0) + 1;
+    // цена есть всегда, даже когда рост Малого на нуле: своя голова греется на четверть шкалы
+    g.metT = g.T + 6; g.metCd = g.T + 45; g.metNo = g.T + 40; g.heat = Math.min(1, g.heat + 0.25); if (M.mateHead) g.mheat = Math.min(1, g.mheat + 0.3);
     if (g.play && !g.play.pass) g.play = null;
-    say('МЕТЕОР', '#fee761', 1.8, 'БРОСАЙ САМ. ПАРТНЁРЫ ВСТАЛИ' + (M.mateHead ? ', ГОЛОВА МАЛОГО ГРЕЕТСЯ' : '')); buzz([20, 30, 20]); save(); log(M.id, 'meteor', { n: g.metN, all: p.met }); p3BtnCap();
+    say('МЕТЕОР', '#fee761', 1.8, 'БРОСАЙ САМ. ГОЛОВА ГРЕЕТСЯ, ПАРТНЁРЫ ВСТАЛИ'); buzz([20, 30, 20]); save(); log(M.id, 'meteor', { n: g.metN, all: p.metN }); p3BtnCap();
   }
   // бросок под «Метеором»: 85% верный гол в свободный угол
   function p3Shot(g) { g.metShot = 0; if (!(g.metT > g.T)) return false; g.metT = 0; if (Math.random() >= 0.85) return false; g.metShot = 1; return true; }
@@ -36,19 +47,20 @@
   // финал: вратаря пробивает только холодная голова
   function p3Cold(g) { return p3On() && M.id === P3FIN && !g.so && g.heat >= 0.33; }
   function p3ColdSay(g) { say('СЕЙВ', '#e43b44', 1.6, 'ЭТОГО ВРАТАРЯ ПРОБИВАЕТ ТОЛЬКО ХОЛОДНАЯ ГОЛОВА'); }
+  // карточка перед матчем. «Метеор» объясняется один раз, в матче 45: дальше цена написана на самой кнопке. Рост Малого объясняется в матче 44, шанс его гола объявляется в каждом матче плей-офф
   function p3About() {
     if (!p3On()) return ''; var s = '', gr = p3Grow();
-    if (M.id === P3FIN) return ' Правило финала: этого вратаря пробивает только холодная голова. Бросок с тёплой или горячей головой он ловит всегда. Кнопки «Метеор» сегодня нет.';
-    if (M.id >= 45) s += ' Слева вверху кнопка «МЕТЕОР»: бросок за шесть секунд почти наверняка гол. Цена: партнёры 40 секунд не открываются, голова Малого греется, его рост откатывается на шаг.';
-    if (P3PO.indexOf(M.id) >= 0 && gr > 0) s += ' Малой вырос на ' + gr + ' из 5: с шансом ' + gr * 10 + '% он забивает сам, даже когда вратарь ждал пас.';
-    else if (M.id >= 43) s += ' Каждый твой голевой пас растит Малого: сейчас ' + gr + ' из 5.';
+    if (M.id === P3FIN) return ' Правило финала: их вратаря пробивает только холодная голова. Тёплую и горячую он ловит всегда. Кнопки «Метеор» сегодня нет.';
+    if (M.id === 44) s += ' Новое: каждый твой голевой пас растит Малого.';
+    if (M.id === 45) s += ' Новое: слева вверху кнопка «МЕТЕОР». Нажал: бросок за 6 секунд почти наверняка гол. Цена: твоя голова греется, партнёры 40 секунд не открываются, Малой теряет шаг роста.';
+    if (P3PO.indexOf(M.id) >= 0 && gr > 0) s += ' Малой вырос на ' + gr + ' из 5: с шансом ' + gr * 10 + '% он забьёт сам.';
     return s;
   }
   function p3Sum() {
-    var p = S.p3 || {}, gr = p3Grow(), mt = p.met || 0;
-    return '<section class="panel"><h2 class="h2">МЕТЕОР И МАЛОЙ</h2><div class="stats"><span>Малой вырос на твоих пасах</span><b>' + gr + ' из 5</b><span>Метеором ты выходил</span><b>' + mt + ' раз</b></div><p>' +
-      (mt === 0 ? 'Афиши обещали городу Метеора. Город его так и не дождался. Зато дождался команды.' : mt <= 4 ? 'Пару раз ты всё-таки дал трибунам Метеора. Малой это видел. Видел и то, что ты каждый раз возвращался в пас.' : 'Трибуны получили своего Метеора. Малой смотрел на это с лавки и учился тому, чему ты учить не собирался.') + '</p></section>';
+    var p = S.p3 || {}, gr = p3Grow(), mt = p3MetN(), po = p.post != null ? p.post : (S.di || {}).poster, k = mt % 100, j = mt % 10;
+    return '<section class="panel"><h2 class="h2">МЕТЕОР И МАЛОЙ</h2><div class="stats"><span>Малой вырос на твоих пасах</span><b>' + gr + ' из 5</b><span>Кнопку «Метеор» ты нажал</span><b>' + mt + (j >= 2 && j <= 4 && !(k > 10 && k < 15) ? ' раза' : ' раз') + '</b></div><p>' +
+      (mt === 0 ? (po === 0 ? 'Афиши с Метеором ты попросил снять. Город его так и не увидел. Зато увидел команду.' : 'Афиши обещали городу Метеора. Город его так и не дождался. Зато дождался команды.') : mt === 1 ? 'Один раз ты всё-таки дал трибунам Метеора. Малой это видел. Видел и то, что ты вернулся в пас.' : mt <= 4 ? 'Пару раз ты всё-таки дал трибунам Метеора. Малой это видел. Видел и то, что ты каждый раз возвращался в пас.' : 'Трибуны получили своего Метеора. Малой смотрел на это с лавки и учился тому, чему ты учить не собирался.') + '</p></section>';
   }
   if (typeof setInterval === 'function') setInterval(function () { if (view === 'play' && G && !SIM) p3BtnCap(); }, 400);
-  function p3Act(a) { if (a === 'meteor') { p3Meteor(); return true; } return false; }
-  if (typeof window !== 'undefined') window.__p3 = { grow: p3Grow, on: p3MetOn, st: function () { return S.p3; }, shot: p3Shot, cold: p3Cold, goal: p3GoalSay, sum: p3Sum, about: p3About, mal: p3MalGoal };
+  function p3Act(a) { if (a === 'meteor') { p3Meteor(); return true; } if (a === 'pxskip' && typeof pxSkip === 'function') { pxSkip(); return true; } return false; }
+  if (typeof window !== 'undefined') window.__p3 = { grow: p3Grow, on: p3MetOn, st: function () { return S.p3; }, shot: p3Shot, cold: p3Cold, goal: p3GoalSay, sum: p3Sum, about: p3About, mal: p3MalGoal, metN: p3MetN };

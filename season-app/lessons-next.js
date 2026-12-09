@@ -30,8 +30,8 @@
     return false; }
   function lsBtnOn() { var g = G; if (!g || !M || g.fight || g.pause > 0 || g.so) return null; var k = lsOf(M), L = g.ls || {};
     if (k === 'dirty' && g.press >= 0.6 && !(L.cd > 0)) return ['ЛЕЧЬ ПОД', 'БРОСОК'];
-    if (S.one && k === 'hear' && L.hw) return ['УСЛЫШАТЬ', 'ТРЕНЕРА'];
-    if (S.one && k === 'gesture' && L.gw > 0) return ['СТУКНУТЬ', 'КЛЮШКОЙ'];
+    if (k === 'hear' && L.hw) return ['УСЛЫШАТЬ', 'ТРЕНЕРА'];
+    if (k === 'gesture' && L.gw > 0) return ['СТУКНУТЬ', 'КЛЮШКОЙ'];
     if (S.one && g.noise > 0) return ['ТВОЁ', 'СЛОВО'];
     return null; }
   var LSB = { x: function () { return S.lefty ? W - 118 + EX : 10 - EX; }, y: 342, w: 108, h: 44 };
