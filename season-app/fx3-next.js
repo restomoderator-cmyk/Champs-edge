@@ -30,7 +30,8 @@
     var ex = S.mic === true && micUpd(dt); g.exh = ex ? Math.min(1, (g.exh || 0) + dt * 3) : Math.max(0, (g.exh || 0) - dt * 3);
     if (ex && !g.inner && !g.dedSc && g.pause <= 0 && !g.fight) { g.heat = Math.max(0, g.heat - 0.2 * dt); g.exhS = (g.exhS || 0) + dt; }
     if (g.night && !g.done && g.seg >= 2 && g.t >= g.segLen - 0.1 && g.puck.s !== 'fly' && g.pause <= 0) { g.done = true; g.pause = 1.6; g.pauseHold = false; g.pauseText = ['ФОНАРЬ МИГНУЛ', 'Пора домой.']; PL = PR = null; breathSound(false); }
-    if (g.night && g.night.solo && g.mate) { g.mate.x = g.mate.x < 160 ? -EX - 70 : W + EX + 70; g.playNext = null; }
+    if (g.night && g.night.solo && g.mate) { g.mate.x = g.mate.x < 160 ? -EX - 70 : W + EX + 70; g.playNext = null; g.zoneNext = false; g.ch = null; if (g.defs.length) g.defs = []; } /* O4: один во дворе: ни партнёра, ни вбрасывания с ним, ни соперника */
+    if (g.night) g.shadow = false;
     if (g.night) g.night.sn.forEach(function (f) { f[1] += f[2] * dt; f[0] += Math.sin(f[1] / 20 + f[3]) * 8 * dt; if (f[1] > H) { f[1] = -4; f[0] = -EX + Math.random() * (W + 2 * EX); } });
   }
   // --- «Стоп, дышим»: Дед останавливает матч и дышит вместе с игроком (решения владельца 7 декабря)

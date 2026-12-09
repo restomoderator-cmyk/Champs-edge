@@ -11,11 +11,39 @@
   // Коронный финт это зрелищный гол: короткая сцена в замедлении, потом шайба в сетке.
   // Условие честное: один раз за период, голова холодная, фокус полный. Закипел: финта нет.
   function dekeUse(g) {
-    var d = dekeCur(), k = d[0]; g.dekeUsed = true; g.dekeN = (g.dekeN || 0) + 1; g.dekeK = k; g.dk = { k: k, t: 0, D: 3.4, snd: 0, mir: k === 'lac' && g.px + 20 < 160 }; g.dekeNo = 0; g.tip = null; g.tipQ = []; coach(null);
-    PL = PR = null; breathSound(false); g.breathing = false; buzz([15, 30, 15]); S.dekes = (S.dekes || 0) + 1; log(M.id, 'deke', { k: k });
+    var d = dekeCur(), k = d[0], mir = k === 'lac' && g.px + 20 < 160, big = dekeBig(g, k); g.dekeUsed = true; g.dekeN = (g.dekeN || 0) + 1; g.dekeK = k; g.dekeNo = 0;
+    if (big) { g.dk = { k: k, t: 0, D: 3.4, snd: 0, mir: mir }; g.tip = null; g.tipQ = []; coach(null); breathSound(false); g.breathing = false; S.dkSeen = S.dkSeen || {}; S.dkSeen[k] = 1; }
+    else { var tx = k === 'lac' ? (mir ? NET_L - 44 : NET_R + 4) : k === 'spin' ? Math.max(100, Math.min(180, g.px)) : 140, ty = k === 'lac' ? 84 : k === 'spin' ? Math.max(124, Math.min(170, g.py - 60)) : 130; g.dkI = { k: k, t: 0, D: 1.15, snd: 0, mir: mir, x0: g.px, y0: g.py, tx: tx, ty: ty, seg: g.seg, dir: g.px < 160 ? 1 : -1 }; g.grace = Math.max(g.grace || 0, 1.4); breathSound(false); g.breathing = false; }
+    PL = PR = null; buzz([15, 30, 15]); S.dekes = (S.dekes || 0) + 1; log(M.id, 'deke', { k: k, ice: big ? 0 : 1 });
+  }
+  // O8: окно-вставка с картинкой только при первом исполнении каждого финта, на последних секундах периода и когда гол решает матч. В остальных случаях финт идёт прямо на льду, игра не встаёт
+  function dekeBig(g, k) { if (!(S.dkSeen && S.dkSeen[k])) return true; if (g.segLen - g.t <= 6) return true; var df = g.you - g.riv; return g.seg >= 2 && (df === 0 || df === -1); }
+  // конец финта (и в окне, и на льду): настоящая шайба влетает под перекладину, дальше гол считает сама игра
+  function dekeShot(g, k, mir) {
+    var tx = k === 'lac' ? (mir ? NET_R - 8 : NET_L + 8) : NET_L + 8; g.trail = []; g.dkGoal = { n: g.goals, t: 1.5 }; var seenN = (g.dekeN || 1) - 1, dkS = !g.empty && seenN > 0 && (window.__dkRnd ? window.__dkRnd() : Math.random()) < (seenN === 1 ? 0.5 : 0.75); if (!g.empty) g.gx = dkS ? Math.max(NET_L, Math.min(NET_R - GW, tx - GW / 2)) : k === 'lac' && mir ? NET_L + 4 : NET_R - GW - 4;
+    g.puck = { s: 'fly', x: tx, y: GOAL_Y + 10, vx: 0, vy: -FLY, dkS: dkS, sure: !dkS, open: !dkS, one: false, pierce: 0, skip: 0, slap: false, from: 200, top: true, breath: true, wide: false, first: false, press: false, assist: false, deke: true };
+  }
+  // финт на льду: герой сам проезжает короткую фигуру к воротам (чуть больше секунды), пальцы в это время не ведут. Сорвался розыгрыш (сирена, свисток): финт пропал
+  function dekeIce(g, dt) {
+    var q = g.dkI; if (g.puck.s !== 'ready' || g.seg !== q.seg || g.pause > 0 || g.fight || g.so) { g.dkI = null; return; }
+    q.t += dt; PL = PR = null; var u = Math.min(1, q.t / q.D), e = u * u * (3 - 2 * u);
+    g.px = q.x0 + (q.tx - q.x0) * e + (q.k === 'spin' ? Math.sin(u * Math.PI) * 24 * q.dir : q.k === 'fake' ? Math.sin(u * Math.PI * 2) * 10 * q.dir : 0); g.py = q.y0 + (q.ty - q.y0) * e; g.vx = 0; g.vy = 0; g.grace = Math.max(g.grace || 0, 0.3); if (g.clock < 2) g.clock = 2;
+    if (!q.snd && q.t > 0.2) { q.snd = 1; (SX[q.k] || SX.lac)(); }
+    if (q.t >= q.D) { g.dkI = null; dekeShot(g, q.k, q.mir); }
+  }
+  // рисунок героя во время финта на льду (вместо обычной фигурки): лакросс несёт шайбу на крюке, спинорама крутится, ложный замах машет в одну сторону и бросает в другую
+  function dkIceDraw(g, jy) {
+    var q = g.dkI, u = Math.min(1, q.t / q.D), z = 1.9, fy = g.py + 27 - jy, o = { z: z, legs: figStride(q.t, 12), arms: 'stick', smile: 1 }, i;
+    if (q.k === 'spin') { o.legs = 'glide'; o.flip = Math.floor(u * 6) % 2 === 1; o.rot = Math.sin(u * Math.PI * 2) * 0.3; cx.strokeStyle = 'rgba(44,232,245,.8)'; cx.lineWidth = 3; for (i = 0; i < 2; i++) { cx.beginPath(); cx.arc(g.px, fy - 26, 26 + i * 8, u * 12.6 + i * 3.1, u * 12.6 + i * 3.1 + 2.2); cx.stroke(); } }
+    else if (q.k === 'fake') { if (u < 0.55) { o.arms = 'pump'; o.pump = 1; o.rot = -0.16 * q.dir; o.flip = q.dir < 0; } else { o.arms = 'shoot'; o.rot = 0.18 * q.dir; o.flip = q.dir > 0; } }
+    else { o.arms = 'lift'; o.lift = Math.sin(u * Math.PI); o.rot = (q.tx < q.x0 ? -0.14 : 0.14); o.flip = q.tx < q.x0; }
+    for (i = 1; i <= 3; i++) { var ub = Math.max(0, u - i * 0.07), eb = ub * ub * (3 - 2 * ub); cx.fillStyle = 'rgba(44,232,245,' + (0.22 - i * 0.05).toFixed(2) + ')'; cx.fillRect(Math.round(q.x0 + (q.tx - q.x0) * eb - 9), Math.round(q.y0 + (q.ty - q.y0) * eb - 12), 18, 34); }
+    if (typeof iceSpray === 'function') iceSpray(cx, g.px - q.dir * 14, fy - 4, -q.dir, q.t * 2.2, 8, 3);
+    cx.fillStyle = 'rgba(58,68,102,.28)'; cx.fillRect(Math.round(g.px - 20), Math.round(fy - 2), 40, 5); poseFig(cx, g.px, fy - 15 * z, o);
   }
   function fx4Hold(dt) {
     var g = G; if (g && !SIM && g.cn) { if (g.msgT > 0) { g.uiMsg = [g.msg, g.msgC, g.msgT, g.sub, g.subK]; g.msgT = 0; } g.cn.t += dt; if (g.cn.t >= g.cn.D) { g.cn = null; g.celA = Math.min(g.celA || 0, 0.25); if (g.uiMsg) { g.msg = g.uiMsg[0]; g.msgC = g.uiMsg[1]; g.msgT = g.uiMsg[2]; g.sub = g.uiMsg[3]; g.subK = g.uiMsg[4]; g.uiMsg = null; } } return true; }
+    if (g && !SIM && g.dkI) { dekeIce(g, dt); return false; }
     if (!g || SIM || !g.dk) return false; var d = g.dk; d.t += dt;
     if (d.fail) { // горячая голова: финт срывается на глазах. Шайба остаётся у игрока, попытка не сгорает
       if (!d.snd && d.t > 1) { d.snd = 1; SFX.bad(); buzz(40); }
@@ -23,15 +51,17 @@
       return true; }
     if (!d.snd && d.t > 0.25) { d.snd = 1; (SX[d.k] || SX.lac)(); }
     if (d.t >= d.D * 0.84) { // сцена кончилась: настоящая шайба влетает под перекладину, дальше гол считает сама игра
-      var tx = d.k === 'lac' ? (d.mir ? NET_R - 8 : NET_L + 8) : NET_L + 8; g.dk = null; g.trail = []; g.dkGoal = { n: g.goals, t: 1.5 }; var seenN = (g.dekeN || 1) - 1, dkS = !g.empty && seenN > 0 && (window.__dkRnd ? window.__dkRnd() : Math.random()) < (seenN === 1 ? 0.5 : 0.75); if (!g.empty) g.gx = dkS ? Math.max(NET_L, Math.min(NET_R - GW, tx - GW / 2)) : d.k === 'lac' && d.mir ? NET_L + 4 : NET_R - GW - 4;
-      g.puck = { s: 'fly', x: tx, y: GOAL_Y + 10, vx: 0, vy: -FLY, dkS: dkS, sure: !dkS, open: !dkS, one: false, pierce: 0, skip: 0, slap: false, from: 200, top: true, breath: true, wide: false, first: false, press: false, assist: false, deke: true };
+      g.dk = null; dekeShot(g, d.k, d.mir);
     }
     return true;
   }
   function fx4Down(q) {
-    var g = G; if (!g || SIM) return false; if (g.cn) { if (g.cn.t > 0.5) g.cn.t = g.cn.D; return true; } if (g.dk) return true; if (!dekeOn(g)) return false; var x = DKB.x(); if (q[0] < x || q[0] > x + DKB.w || q[1] < DKB.y || q[1] > DKB.y + DKB.h) return false;
+    var g = G; if (!g || SIM) return false; if (g.cn) { if (g.cn.t > 0.5) g.cn.t = g.cn.D; return true; } if (g.dk || g.dkI) return true; if (!dekeOn(g)) return false; var x = DKB.x(); if (q[0] < x || q[0] > x + DKB.w || q[1] < DKB.y || q[1] > DKB.y + DKB.h) return false;
     if (g.heat < 0.2 && g.breath >= 0.95) { dekeUse(g); return true; }
-    if (g.heat >= 0.2 && !(g.dekeCd > 0)) { g.dekeCd = 8; g.dekeFail = (g.dekeFail || 0) + 1; g.dk = { k: dekeCur()[0], t: 0, D: 2.1, snd: 0, fail: 1 }; PL = PR = null; coach(null); breathSound(false); g.breathing = false; log(M.id, 'dekefail', { h: +g.heat.toFixed(2) }); return true; }
+    if (g.heat >= 0.2 && !(g.dekeCd > 0)) { g.dekeCd = 8; g.dekeFail = (g.dekeFail || 0) + 1; log(M.id, 'dekefail', { h: +g.heat.toFixed(2) });
+      if (!(S.dkSeen && S.dkSeen.fail)) { S.dkSeen = S.dkSeen || {}; S.dkSeen.fail = 1; g.dk = { k: dekeCur()[0], t: 0, D: 2.1, snd: 0, fail: 1 }; PL = PR = null; coach(null); breathSound(false); g.breathing = false; }
+      else { g.dekeNo = 2.2; g.shake = Math.max(g.shake || 0, 0.25); SFX.bad(); buzz(40); g.barkCd = 0; bark('ШТАНГА', ['На горячую не выйдет!', 'Остынь, потом фокусы!', 'Я так два раза упал!']); } /* O8: срыв в окне показан один раз, дальше причина пишется на льду */
+      return true; }
     if (!(g.dekeNo > 0)) g.dekeNo = 1.6; return false;
   }
   // рисует сцену финта в своей системе координат 320 на 340: годится и для льда, и для тренировки со Штангой
@@ -136,7 +166,7 @@
     if (!LABK || (cur && LABSET)) LABK = cur ? cur[0] : DEKES[0][0]; LABSET = false;
     h += DEKES.map(function (d) { var op = dekeOpen(d), on = cur && cur[0] === d[0], see = LABK === d[0]; return '<button class="opt" type="button" data-act="' + (op ? 'dekeset' : 'dekeprev') + '" data-k="' + d[0] + '"' + (see ? ' style="border-color:#2ce8f5"' : op ? '' : ' style="opacity:.75"') + '><b>' + (on ? '● ' : '') + d[1] + (op ? '' : ' · ОТКРОЕТСЯ ПОСЛЕ МАТЧА ' + d[2]) + (see ? ' · НА ЭКРАНЕ ▼' : ' · ПОСМОТРЕТЬ') + '</b><span>' + d[3] + '</span></button>'; }).join('');
     h += '<canvas id="labdk" width="640" height="680" style="display:block;width:100%;max-width:300px;margin:6px auto;image-rendering:pixelated;border:3px solid #3a4466" role="img" aria-label="Ролик финта"></canvas><p class="note">Раз в период, с холодной головой и полным фокусом. Первый финт за матч: гол. Второй и третий вратарь уже ждёт.</p>';
-    if (cur) h += '<span class="tag">ИМЯ ФИНТА</span><div>' + [cur[1]].concat(DNAMES).map(function (n, i) { var on = (S.dekeName || cur[1]) === n; return '<button class="opt" type="button" style="display:inline-block;width:auto;margin:3px;padding:8px 10px;min-height:0" data-act="dekename" data-n="' + n + '"><b>' + (on ? '● ' : '') + n + '</b></button>'; }).join('') + '</div>';
+    /* O7: выбора названия финта нет: у финта своё название. У старых сохранений их название (S.dekeName) остаётся, пока не выбран другой финт */
     h += '<span class="tag">ПЛАНШЕТ ТРЕНЕРА</span><p class="note">' + (S.pd ? 'Твоя комбинация «' + esc(S.pdName || 'Комбинация') + '» в игре: в выходах 2 в 1 и 2 в 0 партнёр едет по твоей линии.' : 'Нарисуй, куда ехать партнёру в выходах 2 в 1 и 2 в 0. На льду он поедет именно так.') + '</p><button class="opt" type="button" data-act="pdraw"><b>' + (S.pd ? 'ПЕРЕРИСОВАТЬ КОМБИНАЦИЮ ▶' : 'НАРИСОВАТЬ КОМБИНАЦИЮ ▶') + '</b></button>' + (S.pd ? '<button class="opt" type="button" data-act="pdel"><b>УБРАТЬ КОМБИНАЦИЮ</b></button>' : '');
     screen('ПЛАНШЕТ', h, '<button class="btn" type="button" data-act="home">В РАЗДЕВАЛКУ</button>');
     if (LABY) { var st0 = document.getElementById('stage'); if (st0) st0.scrollTop = LABY; LABY = 0; }

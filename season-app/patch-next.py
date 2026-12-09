@@ -587,6 +587,11 @@ html, body { margin: 0; padding: 0; }
 .hdoor { padding: 10px 8px 12px; gap: 5px; }
 .hdoor span { font-family: var(--body); font-size: calc(16px * var(--k)); line-height: 1.05; letter-spacing: .03em; }
 .hdoor[data-replay] { animation: none; }
+/* O3: в раздевалке мерцает только подпись кнопки, за которой есть новое непросмотренное; «Играть» выделена цветом, без мерцания */
+.hs span { animation: none; }
+.hs--new span { animation: hsl 1.2s steps(2, jump-none) infinite; }
+.hdoor { animation: none; }
+@media (prefers-reduced-motion: reduce) { .hs--new span { animation: none; } }
 .hded { align-self: stretch; margin: 3px 3px 9px; background: var(--cyan); color: var(--ink); border: 0; padding: 10px 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: inset 0 4px 0 #ffffff, inset 0 -5px 0 #1a9aa5, 0 0 0 3px #0e0c18, 0 6px 0 3px #0e0c18; }
 .hded b { font-family: var(--head); font-size: calc(13px * var(--k)); line-height: 1.4; text-align: center; }
 .hded span { font-family: var(--body); font-size: calc(16px * var(--k)); line-height: 1.05; letter-spacing: .03em; text-align: center; }

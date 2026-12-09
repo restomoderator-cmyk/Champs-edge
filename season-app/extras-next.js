@@ -116,7 +116,7 @@
   function invTgl(k) { var q = S.inv && S.inv[k]; if (q && q.left > 0) { q.on = !q.on; save(); log(0, 'item', { k: k, on: q.on, left: q.left }); } starsScreen(); }
   /* ---------- экран навыков: три ветки, очки развития, совет тренера ---------- */
   function skills(msg) {
-    skMigrate(); view = 'skills'; if (S.skBack && !msg) { msg = 'Уровни теперь стоят 1, 2 и 3 очка. Все очки вернулись: распредели заново.'; S.skBack = false; save(); } var pts = skPts(), rec = S.rec && ((S.sk && S.sk[S.rec.k]) || 0) < 3 ? S.rec : null;
+    skMigrate(); view = 'skills'; if (S.skBack && !msg) { msg = 'Уровни теперь стоят 1, 2 и 3 очка. Все очки вернулись: распредели заново.'; S.skBack = false; save(); } var pts = skPts(); if (!SIM) { S.ft = S.ft || {}; if (S.ft.sk !== pts) { S.ft.sk = pts; save(); } } /* O3: раздел открыт, кнопка «Навыки» больше не мерцает, пока не придут новые очки */ var rec = S.rec && ((S.sk && S.sk[S.rec.k]) || 0) < 3 ? S.rec : null;
     var h = '<div class="skhead"><span>ОЧКИ РАЗВИТИЯ</span><b>' + pts + '</b></div>' + (msg ? '<p class="note" style="color:#63c74d">' + msg + '</p>' : '') +
       (rec ? '<section class="panel skrec"><b>ДЕД СОВЕТУЕТ: ' + skName(rec.k).toUpperCase() + '</b><p>' + rec.why + (rec.used ? ' Ты послушал.' : ' Решать тебе: это твой путь.') + '</p></section>' : '') +
       '<p class="note">Очко дают за матч, за вторую и третью звезду и за решение по характеру. Первый уровень стоит 1 очко, второй 2, третий 3. Всё прокачать не получится: выбирай, каким хоккеистом быть.</p>';
@@ -270,7 +270,7 @@
       (sn.length ? hs(126, 130, 150, 88, 'hs--new', 'data-act="scnplay" data-k="' + sn[0] + '"', '! НОВАЯ СЦЕНА' + (sn.length > 1 ? ' · ' + sn.length : ''), 'Новая сцена сюжета') : hs(126, 130, 150, 88, 'hs--talk', 'data-act="roomtap"', 'ПОСЛУШАТЬ', 'Послушать, о чём говорят в раздевалке')) +
       hs(262, 72, 50, 54, '', 'data-act="matches"', 'МАТЧИ', 'Все матчи') +
       hs(12, 205, 58, 38, '', 'data-act="settings"', 'НАСТРОЙКИ', 'Настройки') +
-      hs(232, 189, 46, 54, skPts() > 0 ? 'hs--new' : '', 'data-act="skills"', skPts() > 0 ? 'НАВЫКИ · ' + skPts() : 'НАВЫКИ', 'Навыки: очков развития ' + skPts()) +
+      hs(232, 189, 46, 54, skPts() > 0 && (S.ft || {}).sk !== skPts() ? 'hs--new' : '', 'data-act="skills"', skPts() > 0 ? 'НАВЫКИ · ' + skPts() : 'НАВЫКИ', 'Навыки: очков развития ' + skPts()) +
       (rid ? '<button class="hdoor" type="button" data-act="match" data-m="' + rid + '"' + (nx ? '' : ' data-replay="1"') + ' aria-label="Выйти на лёд: матч ' + rid + '"><b>▶ ' + (nx ? 'ИГРАТЬ' : 'ПЕРЕИГРАТЬ') + '</b><span>МАТЧ ' + rid + ' · ' + MATCHES[rid - 1].name + '</span></button>' : '') + '</div>';
     if (!nx) h += typeof dedOpen === 'function' && dedOpen() && (S.dedHist || []).length < 3 ? '<button class="hded" type="button" data-act="dedhub" aria-label="Ты теперь Дед: три истории, 18 игр"><b>ТЫ ТЕПЕРЬ ДЕД ▶</b><span>СЕЗОН ПРОЙДЕН · ТРИ ИСТОРИИ · 18 ИГР</span></button>' : '<p class="note" style="text-align:center">' + (typeof dedOpen === 'function' && dedOpen() ? 'Сезон пройден. Дальше: «Ты теперь Дед», три истории и 18 игр.' : 'Все готовые матчи пройдены. Продолжение в работе.') + '</p>';
     screen('СЕЗОН', h, ''); homeRoom(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(homeRoom);

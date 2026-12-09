@@ -20,7 +20,7 @@
   }
   function dSnapBack() { if (!DSNAP) return; var o = JSON.parse(DSNAP), keep = {}, k; DKEEP.forEach(function (q) { if (q in S) keep[q] = S[q]; }); for (k in S) delete S[k]; for (k in o) S[k] = o[k]; for (k in keep) S[k] = keep[k]; DSNAP = null; }
   function dailyScreen() {
-    var k = dayKey(), id = dayMatch(k), d = (S.daily || {})[k], m = id ? MATCHES[id - 1] : null; view = 'daily'; ft('daily');
+    var k = dayKey(), id = dayMatch(k), d = (S.daily || {})[k], m = id ? MATCHES[id - 1] : null; view = 'daily'; ft('daily'); if (!SIM && S.ft && S.ft.dailyDay !== k) { S.ft.dailyDay = k; save(); }
     if (!m) return screen('МАТЧ ДНЯ', '<span class="tag">МАТЧ ДНЯ</span><h1 class="h1">ПОКА ЗАКРЫТО</h1><p class="lead">Матч дня откроется после четвёртого матча сезона.</p>', '<button class="btn" type="button" data-act="home">В РАЗДЕВАЛКУ</button>');
     var row = S.dayLast === k || S.dayLast === dayKey(Date.now() - 864e5) ? S.dayRow || 0 : 0;
     screen('МАТЧ ДНЯ', '<span class="tag">МАТЧ ДНЯ · ' + dayName(k).toUpperCase() + '</span><h1 class="h1">' + m.name + '</h1>' +
