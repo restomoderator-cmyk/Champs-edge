@@ -21,7 +21,8 @@ const KEY = 'ce-season-mvp-3';
   p.on('pageerror', e => { errs.push(e.message); flag('js_error', e.message); }); p.on('console', m => { if (m.type() === 'error') { errs.push('console: ' + m.text().slice(0, 200)); flag('console_error', m.text()); } });
   await p.goto('file://' + __dirname + '/test-next.html'); await p.waitForTimeout(600);
   const keys = await p.evaluate(() => window.__scr.keys()); keys.forEach(k => { if (parseInt(k) <= N) st0.sc[k] = 1; });
-  await p.evaluate(([k, s]) => { localStorage.removeItem('ce-season-mvp-log-3'); localStorage.setItem(k, s); }, [KEY, JSON.stringify(st0)]); await p.reload(); await p.waitForTimeout(700);
+  const stUse = E.STATE ? JSON.parse(fs.readFileSync(E.STATE, 'utf8')) : st0; if (E.STATE) stUse.sound = false;
+  await p.evaluate(([k, s]) => { localStorage.removeItem('ce-season-mvp-log-3'); localStorage.setItem(k, s); }, [KEY, JSON.stringify(stUse)]); await p.reload(); await p.waitForTimeout(700);
   if (!REAL) await p.evaluate(v => window.__mvp.seg(v), PLAY ? 22 : 35);
   const cdp = await ctx.newCDPSession(p); const pts = {}; let box = null, EX = 0;
   const X = v => box.x + (v + EX) / (320 + 2 * EX) * box.width, Y = v => box.y + v / 470 * box.height;
@@ -79,7 +80,7 @@ const KEY = 'ce-season-mvp-3';
     if (!nov) {
       if (st.noise > 0.3 && st.lesson >= 9) { await up(1); await tapL(LX, LY, 1); M.word++; await p.waitForTimeout(60); return; }
       if (st.core && st.heat >= 0.45 && st.lesson >= 9) { await tapL(320 - 64 + EX, 418, 4); M.core++; await p.waitForTimeout(150); return; }
-      if (await has('#metbtn:not([disabled])')) { const cap = await p.locator('#metcap').innerText().catch(() => ''); if (!/\d/.test(cap) && rnd() < 0.2) { await click('#metbtn'); M.met++; emit({ e: 'meteor_press', id: M.id, cap }); } }
+      if (!E.NOMET && await has('#metbtn:not([disabled])')) { const cap = await p.locator('#metcap').innerText().catch(() => ''); if (!/\d/.test(cap) && rnd() < 0.2) { await click('#metbtn'); M.met++; emit({ e: 'meteor_press', id: M.id, cap }); } }
     } else if (rnd() < 0.02) { await tapL(320 - 64 + EX, 418, 4); M.core++; } // новичок жмёт «Характер» наугад
     let dx = 0, dy = 0;
     if (nov) { if (Date.now() > wandT) { wand = [40 + rnd() * 240, 250 + rnd() * 170]; wandT = Date.now() + 900 + rnd() * 1500; } const tx = wand[0] - st.px, ty = wand[1] - st.py, td = Math.hypot(tx, ty); if (td > 14) { dx = tx / td * 0.6; dy = ty / td * 0.6; } }
@@ -154,6 +155,7 @@ const KEY = 'ce-season-mvp-3';
   await allUp(); const S = await p.evaluate(() => { const s = window.__mvp.s(); return { done: Object.keys(s.done || {}).length, stars: s.stars, res: s.res, p2: s.p2, p3: s.p3, path2: s.path2, path3: s.path3, role: s.role, num: s.num, trust: s.trust, room: s.room, rep: s.rep, ser: s.ser, dec: s.dec, lrow: s.lrow, offer: s.offer, ded: s.ded, dedHist: s.dedHist, dedSc: s.dedSc, tips: s.tips }; }).catch(() => null);
   Object.keys(scenes).forEach(k => { const s = scenes[k]; s.est = Math.round(s.lines.reduce((a, t) => a + Math.max((t || '').length * 0.03 + 0.3, (t || '').length / 15) + 0.5, 0)); s.sec = Math.round(s.ms / 1000); delete s.t0; });
   const wins = matches.filter(m => m.win).length; const sum = { run: { P, STYLE, REAL, SEED, FROM, TO, view: (+E.VW || 390) + 'x' + (+E.VH || 780) }, endWhy, min: Math.round((Date.now() - T0) / 6000) / 10, played: matches.length, wins, losses: matches.length - wins, doneTo: S ? S.done : 0, errors: errs, flags, matches: matches.map(m => ({ id: m.id, title: m.title, tag: m.tag, fin: m.fin, stars: m.stars, win: m.win, sec: m.sec, heatMax: +m.heatMax.toFixed(2), hot: m.hot, core: m.core, word: m.word, pass: m.pass, met: m.met, deke: m.deke, slap: m.slap, aim: m.aim, goals: m.goals || 0, shots: m.shots || 0, cards: m.cards, says: m.says, brk: m.brk, ov: m.ov,  p2: m.p2, p3: m.p3, lrow: m.lrow })), scenes, decisions, cards, says, barks, actions, state: S, shots: shot };
+  const sv = await p.evaluate(k => localStorage.getItem(k), KEY).catch(() => null); if (sv) fs.writeFileSync(OUT + 'save.json', sv);
   fs.writeFileSync(OUT + 'summary.json', JSON.stringify(sum, null, 1)); fs.writeFileSync(OUT + 'screens.json', JSON.stringify(screens, null, 1)); ev.end();
   console.log(JSON.stringify({ P, STYLE, REAL, SEED, endWhy, min: sum.min, played: sum.played, wins, done: sum.doneTo, flags: flags.length, errors: errs.length, shots: shot })); await b.close();
 })().catch(e => { console.error('BOT CRASH', e.message.slice(0, 500)); process.exit(2); });
