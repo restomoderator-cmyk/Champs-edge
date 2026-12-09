@@ -56,9 +56,9 @@
   // таблица лиги: чужие очки растут с числом сыгранных туров, твои от побед
   function leagueTable() {
     view = 'table'; var n = 0, w = 0, k; for (k in S.done) if (+k <= LIMIT) n++; for (k in (S.res || {})) if (+k <= LIMIT && S.res[k]) w++;
-    var T2 = [['Докеры', 0.74], ['Маяк', 0.66], ['Айсберг', 0.58], ['Ледокол', 0.5], ['Прибой', 0.44], ['Кедры', 0.38], ['Вьюга', 0.3], ['Кометы', 0.18]].map(function (q) { return [q[0], Math.round(n * 2 * q[1])]; }); T2.push([TEAM, w * 2]);
+    var T2 = [['Докеры', 0.74], ['Малая Медведица', 0.66], ['Айсберг', 0.58], ['Ледоруб', 0.5], ['Прибой', 0.44], ['Кедры', 0.38], ['Вьюга', 0.3], ['Кометы', 0.18]].map(function (q) { return [q[0], Math.round(n * 2 * q[1])]; }); T2.push([TEAM, w * 2]);
     T2.sort(function (a, b) { return b[1] - a[1] || (a[0] === TEAM ? -1 : 1); });
-    var gl = (S.ag && S.ag.goals) || 0, SC = [['Принц, «Докеры»', Math.round(n * 7.2) + 3], ['№ 88, «Маяк»', Math.round(n * 6.1) + 2], ['№ 27, «Айсберг»', Math.round(n * 5.4) + 1], ['Штанга, «' + TEAM + '»', Math.round(n * 3.1)], [(S.name || 'Ты') + ', № ' + (S.num || '9'), gl]].sort(function (a, b) { return b[1] - a[1]; });
+    var gl = (S.ag && S.ag.goals) || 0, SC = [['Принц, «Докеры»', Math.round(n * 7.2) + 3], ['№ 88, «Малая Медведица»', Math.round(n * 6.1) + 2], ['№ 27, «Айсберг»', Math.round(n * 5.4) + 1], ['Штанга, «' + TEAM + '»', Math.round(n * 3.1)], [(S.name || 'Ты') + ', № ' + (S.num || '9'), gl]].sort(function (a, b) { return b[1] - a[1]; });
     function row(a, b, me) { return '<span style="color:' + (me ? '#fee761' : '#fff') + '">' + esc(a) + '</span><b style="color:' + (me ? '#fee761' : '#c0cbdc') + '">' + b + '</b>'; }
     screen('ТАБЛИЦА', '<span class="tag">ЮНИОРСКАЯ ЛИГА · СЫГРАНО ' + n + '</span><h1 class="h1">ТАБЛИЦА</h1><section class="panel"><h2 class="h2">КОМАНДЫ · ОЧКИ</h2><div class="stats">' + T2.map(function (q, i) { return row((i + 1) + '. ' + q[0], q[1], q[0] === TEAM); }).join('') + '</div></section>' +
       '<section class="panel"><h2 class="h2">БОМБАРДИРЫ · ГОЛЫ</h2><div class="stats">' + SC.map(function (q, i) { return row((i + 1) + '. ' + q[0], q[1], q[0].indexOf('№ ' + (S.num || '9')) > 0 && q[0].indexOf('«') < 0); }).join('') + '</div></section>' +
