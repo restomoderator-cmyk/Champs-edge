@@ -55,7 +55,7 @@
   function shOffer(lv) { return [5.4, function (c, t) { var sp = [0.5, 1.2, 1.7, 2.4][lv], k = Math.min(1, t * 0.2 * sp), i, bl = Math.floor(t * 4) % 2;
     shPress(c, 0.12 + Math.min(0.85, t * 0.085 * sp)); shGk(c, 70 + Math.sin(t * (lv >= 3 ? 4.6 : lv === 2 ? 3.2 : 1.6)) * 14); shMan(c, shL(112, 86, k), shL(24, 44, k), '#3a4466'); if (lv >= 2) shMan(c, shL(30, 56, k), shL(22, 42, k), '#3a4466'); shMan(c, 70, 52); shPuck(c, 74, 57);
     shN(c, function () { c.fillStyle = lv ? '#e43b44' : '#63c74d'; for (i = 0; i < (lv || 1); i++) { var X = 250 + i * 18, Y = 20; c.beginPath(); if (lv) { c.moveTo(X, Y + 16); c.lineTo(X + 7, Y); c.lineTo(X + 14, Y + 16); } else { c.moveTo(X, Y); c.lineTo(X + 7, Y + 16); c.lineTo(X + 14, Y); } c.closePath(); c.fill(); } });
-    shT(c, lv ? 'ДАВЯТ СИЛЬНЕЕ' : 'ДАВЯТ СЛАБЕЕ', 118, 20, lv ? '#e43b44' : '#63c74d'); if (lv >= 2) shT(c, 'ВРАТАРЬ БЫСТРЕЕ', 70, 62, '#feae34');
+    shT(c, lv ? 'ДАВЯТ СИЛЬНЕЕ' : 'ДАВЯТ СЛАБЕЕ', 112, 20, /* V53: подпись целиком в кадре */ lv ? '#e43b44' : '#63c74d'); if (lv >= 2) shT(c, 'ВРАТАРЬ БЫСТРЕЕ', 70, 62, '#feae34');
     for (i = 0; i < 4; i++) { if (!lv && i === 3) break; shStar(c, (lv ? 34 : 44) + i * 20, 79, !lv && i === 2 ? '#3a4466' : i === 3 ? (bl ? '#fee761' : '#ffffff') : '#fee761'); } if (!lv) shX(c, 88, 84); }]; }
   SHOWS.of0 = shOffer(0); SHOWS.of1 = shOffer(1); SHOWS.of2 = shOffer(2); SHOWS.of3 = shOffer(3);
   // буллиты, овертайм, удаление
@@ -83,7 +83,8 @@
     else { R('#c0cbdc', x + 3, y + 3, 2, 10); R('#c0cbdc', x + 3, y + 12, 7, 2); R('#ffffff', x + 11, y + 9, 5, 3); R('#e43b44', x + 11, y + 3, 2, 2); R('#e43b44', x + 14, y + 3, 2, 2); R('#e43b44', x + 12, y + 5, 3, 1); } }
   // решения: последствие на шкалах. Три деления, изменившееся мигает
   function scaleChip(n, b, a) { var h = '<span class="dch dsc dch--' + (a > b ? 'up' : 'dn') + '"><em>' + n + '</em>'; for (var i = 0; i < 3; i++) h += '<i class="' + (i < Math.min(a, b) ? 'on' : i < Math.max(a, b) ? (a > b ? 'g' : 'l') : '') + '"></i>'; return h + '</span>'; }
-  function headChip(up, name) { return '<span class="dch dsc dch--' + (up ? 'hot' : 'cool') + '"><em>' + (name || 'ГОЛОВА') + '</em><b class="hb hb--' + (up ? 'up' : 'dn') + '"><u></u></b></span>'; }
+  // V43, V46: плашка головы и давления говорит словами и знаком, куда и насколько сдвинется шкала. lv: 1 чуть, 2 заметно, 3 намного. Переливающейся полоски больше нет
+  function headChip(up, name, lv) { var p = name === 'ДАВЛЕНИЕ', w = up ? (p ? 'ВЫШЕ' : 'ТЕПЛЕЕ') : (p ? 'НИЖЕ' : 'ХОЛОДНЕЕ'); return '<span class="dch dch--' + (up ? 'hot' : 'cool') + '">' + (name || 'ГОЛОВА') + (up ? ' ▲ ' : ' ▼ ') + (lv === 1 ? 'ЧУТЬ ' : lv === 3 ? 'НАМНОГО ' : '') + w + '</span>'; }
   // карточки «В жизни»: три кадра с фигурками. Кадр: [фон, [[x, кто, поза, значок над головой, рука]], {w: слово, i: значок, p: шайба}]
   var LIFEF = {
     'СВОЁ СЛОВО': [['ice', [[40, 'me', 0, 'dots']], { i: 'x' }], ['ice', [[40, 'me']], { w: '@' }], ['ice', [[40, 'me', 0, 0, 'up']], { i: 'ok', p: 1 }]],

@@ -12,7 +12,8 @@
   // решение сделано: очко характеру, строка на экране «ты выбрал». Если характер сложился или сменился, игра говорит об этом вслух
   function chrAdd(o, lines) {
     CHRSHOW = null; if (SIM) return; var ks = chrOf(o); if (!ks.length) return; var was = chrNow(); S.chr = S.chr || { c: 0, m: 0, b: 0 }; ks.forEach(function (k) { S.chr[k] += 1 / ks.length; });
-    lines.push(ks.length === 1 ? 'Так поступил бы ' + CHR[ks[0]].n[0] + CHR[ks[0]].n.slice(1).toLowerCase() + '.' : 'Этот выбор между характерами: ' + ks.map(function (k) { return CHR[k].n[0] + CHR[k].n.slice(1).toLowerCase(); }).join(' и ') + '.');
+    /* V48: строка говорит, что выбор делает с характером, а не «так поступил бы Капитан» при шапке «Мастер» */
+    var DT = { c: 'Капитану', m: 'Мастеру', b: 'Бойцу' }; lines.push(ks.length === 1 ? (was === ks[0] ? 'Этот выбор по твоему характеру: ' + CHR[was].n[0] + CHR[was].n.slice(1).toLowerCase() + '.' : 'Этот выбор тянет твой характер к ' + DT[ks[0]] + '.') : 'Этот выбор тянет твой характер и к ' + ks.map(function (k) { return DT[k]; }).join(', и к ') + '.');
     var now = chrNow(); if (now) S.chrK = now;
     // отдельный экран только в первый раз, когда характер сложился (S.chrSeen). Смена характера экраном не прерывает игру: показатель наверху раздевалки мерцает, пока его не откроют (S.chrNew, S.chrWas: кем был раньше).
     // Старое сохранение, где характер уже сложился, сюда приходит с was и без S.chrSeen: для него это смена, экрана нет

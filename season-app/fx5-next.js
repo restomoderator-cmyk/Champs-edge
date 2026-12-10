@@ -33,7 +33,7 @@
     if (!!g.dedSc !== F5.ded) { F5.ded = !!g.dedSc; if (g.dedSc) { SX.ded(); ft('ded'); } else SX.dedOk(); }
     if (g.dekeN && !g.dekeSnd) { g.dekeSnd = 1; ft('deke'); }
     if (g.pdN && !g.pdF) { g.pdF = 1; ft('pd'); tip5('pd5', 'ПАРТНЁР ИДЁТ ПО ТВОЕМУ РИСУНКУ', 'Он едет по линии с планшета, пока шайба у тебя. Отдай пас, когда он откроется.'); }
-    if (!(S.tips && S.tips.deke5) && g.pause <= 0 && !g.tip && !g.tipQ.length && g.heat < 0.4 && dekeOn(g)) tip5('deke5', 'КОРОННЫЙ ФИНТ ГОТОВ', 'Внизу по центру кнопка ФИНТ. Нажми, когда голова холодная и фокус полный: это гол. Один раз за период.');
+    if (!(S.tips && S.tips.deke5) && g.pause <= 0 && !g.tip && !g.tipQ.length && g.heat < 0.4 && dekeOn(g)) tip5('deke5', 'КОРОННЫЙ ФИНТ ГОТОВ', 'Внизу по центру кнопка ФИНТ. Нажми, когда голова холодная и фокус полный: так вратарю труднее всего. Один раз за период.');
   }
   function fx5Fin(g, r, m) {
     if (SIM || g.night || g.rew) return; S.tt = S.tt || {}; var t = S.tt[m.id] = S.tt[m.id] || [1, 0, 0, 0, 0];

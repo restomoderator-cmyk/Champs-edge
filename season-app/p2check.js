@@ -45,7 +45,7 @@ const { chromium } = require('playwright'); const D = __dirname; const SH = proc
 
   // V39: черта, потускневшая из-за ответа про Штангу, не загорается на следующем же экране; возвращается с выходом на лёд
   p = await open(38, { pre: {} }); await p.evaluate(() => window.__ms()[38].pre(function () { window.__pre39 = 1; })); await opt(p, 0); let t = await txt(p); await shot(p, 'v39-cena');
-  ck('V39: ответ про Штангу: цена названа', /одна твоя черта в зеркале тускнеет/.test(t), t.slice(0, 300));
+  ck('V39: ответ про Штангу: цена названа', /Цена: твоя черта «[^»]+» в зеркале тускнеет/.test(t), t.slice(0, 300));
   await next(p); await opt(p, 0); t = await txt(p); await shot(p, 'v39-pravda'); r = await p.evaluate(() => { const q = window.__mvp.s().p2; return [q.mir.join(''), q.lit39]; });
   ck('V39: правда в раздевалке сразу после этого: черта ещё не горит, игра говорит, когда вернётся', !/снова горит/.test(t) && /вернётся в зеркало с выходом на лёд/.test(t) && r[0].indexOf('0') >= 0 && r[1] === 1, t.slice(0, 300) + JSON.stringify(r));
   await next(p); await ice(p, 39); r = await p.evaluate(() => { const q = window.__mvp.s().p2; return [q.mir.join(''), q.lit39, q.gl]; });

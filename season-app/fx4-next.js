@@ -16,7 +16,7 @@
   function dekeUse(g, warm) {
     var d = dekeCur(), k = d[0], mir = k === 'lac' && g.px + 20 < 160, kn = g.dkK = g.dkK || {}, seenN = kn[k] || 0, sv = false, why = '';
     if (!g.empty) { if (k === 'lac') { sv = !!warm; why = 'ГОЛОВА ТЁПЛАЯ: ОБЪЕЗД ВЫШЕЛ МЕДЛЕННЫМ, ВРАТАРЬ УСПЕЛ К ШТАНГЕ'; } else { sv = seenN > 0 && (window.__dkRnd ? window.__dkRnd() : Math.random()) < (seenN === 1 ? 0.5 : 0.75); why = 'ВРАТАРЬ УЖЕ ВИДЕЛ ЭТОТ ФИНТ В ЭТОМ МАТЧЕ: ОН ЕГО ЖДАЛ'; } }
-    kn[k] = seenN + 1; g.dkPre = { sv: sv, why: sv ? why : '' }; var big = !warm && dekeBig(g, k); if (big) g.dkWinSeg = g.seg;
+    kn[k] = seenN + 1; g.dkPre = { sv: sv, why: sv ? why : '' }; var big = !warm && dekeBig(g, k); if (big) g.dkWinSeg = g.seg; g.dkWinT = g.T;
     g.dekeUsed = true; g.dekeN = (g.dekeN || 0) + 1; g.dekeK = k; g.dekeNo = 0;
     if (big) { g.dk = { k: k, t: 0, D: 3.4, snd: 0, mir: mir, sv: sv }; g.tip = null; g.tipQ = []; coach(null); breathSound(false); g.breathing = false; S.dkSeen = S.dkSeen || {}; S.dkSeen[k] = 1; }
     else { var tx = k === 'lac' ? (mir ? NET_L - 44 : NET_R + 4) : k === 'spin' ? Math.max(100, Math.min(180, g.px)) : 140, ty = k === 'lac' ? 84 : k === 'spin' ? Math.max(124, Math.min(170, g.py - 60)) : 130; g.dkI = { k: k, t: 0, D: warm ? 1.7 : 1.15, snd: 0, mir: mir, x0: g.px, y0: g.py, tx: tx, ty: ty, seg: g.seg, dir: g.px < 160 ? 1 : -1 }; g.grace = Math.max(g.grace || 0, 1.4); breathSound(false); g.breathing = false; }
@@ -146,7 +146,7 @@
   // гол, который выводит вперёд в третьем периоде. И не чаще одного раза за период. Во дворе и до выбора празднования окна нет. В остальных случаях герой празднует прямо на льду, игра идёт
   function celWin(g) {
     var c = g.cele; if (!c || c.w5) { if (g.cn && !g.cn.ok) g.cn = null; return; } c.w5 = 1; var k = g.celK || 'knee', first = !(S.celSeen && S.celSeen[k]);
-    var want = !g.night && !g.so && !!(S.cele || S.celeAsk) && g.cnSeg !== g.seg && typeof celPaint === 'function' && (first || g.segLen - g.t <= 6 || (g.seg === 2 && g.you - g.riv === 1));
+    var want = !g.night && !g.so && !!(S.cele || S.celeAsk) && g.cnSeg !== g.seg && typeof celPaint === 'function' && g.riv - g.you < 2 && !(g.dkWinT != null && g.T - g.dkWinT < 8) /* V132: за один гол одно окно: после вставки финта окна празднования нет */ && (first || g.segLen - g.t <= 6 || (g.seg === 2 && g.you - g.riv === 1));
     if (!want) { g.cn = null; return; }
     g.cn = { k: k, t: 0, D: 2.8, ok: 1 }; g.cnSeg = g.seg; if (first) { S.celSeen = S.celSeen || {}; S.celSeen[k] = 1; save(); }
   }

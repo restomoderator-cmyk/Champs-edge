@@ -59,11 +59,12 @@
     var g = G; if (!g || SIM) return;
     if (M.oid === 18 && i === 2) { g.dark = 1; g.darkK = 0.8; log(M.id, 'dark'); say('СВЕТ ПОГАС', '#fee761', 2.6, 'ХОЛОДНАЯ ГОЛОВА ВИДИТ ДАЛЬШЕ'); }
   }
-  // игра читает пальцы: пять быстрых ударов по экрану сразу после неудачи греют голову. Три касания за секунду бывают и у спокойного быстрого игрока (видео тестировщика 5 декабря)
+  // игра читает пальцы: семь быстрых ударов по экрану сразу после неудачи греют голову (V121: пять набирал и аккуратный игрок двумя пальцами), не чаще раза за период. Три касания за секунду бывают и у спокойного быстрого игрока (видео тестировщика 5 декабря)
   function rageTap() {
     var g = G; if (!g || SIM || SID(M.id) < 5 || g.so || g.fight || g.pause > 0 || !(g.rageWin > 0) || g.puck.s === 'ready') return;
     var now = g.T; g.rageT = (g.rageT || []).filter(function (t) { return now - t < 1.2; }); g.rageT.push(now);
-    if (g.rageT.length >= 5) { g.rageT = []; g.rage = (g.rage || 0) + 1; var w = g.rageWin; heatUp(0.07, 'rage'); g.rageWin = w; log(M.id, 'rage', { n: g.rage }); say('СТЕКЛО НЕ ВИНОВАТО', '#e43b44', 1.5, 'ТЫ КОЛОТИШЬ ПО ЭКРАНУ: ГОЛОВА ГРЕЕТСЯ'); }
+    if (g.rageSeg === g.seg) { g.rageT = []; return; } /* V121: не больше одного раза за период */
+    if (g.rageT.length >= 7) { g.rageT = []; g.rageSeg = g.seg; g.rage = (g.rage || 0) + 1; var w = g.rageWin; heatUp(0.07, 'rage'); g.rageWin = w; log(M.id, 'rage', { n: g.rage }); say('СТЕКЛО НЕ ВИНОВАТО', '#e43b44', 1.5, 'ТЫ КОЛОТИШЬ ПО ЭКРАНУ: ГОЛОВА ГРЕЕТСЯ'); }
   }
   // несправедливый судья: один раз за путь, в дерби, во втором периоде. Игра 20 секунд смотрит, что ты сделаешь
   function fxGoal(g) {
@@ -93,11 +94,12 @@
     if (!M.noise && M.id >= 9 && q[3] === 2) R('#2ce8f5', q[0] - 2, q[1] + 5, 12, 2);
     return false;
   }
+  function fxNickOn() { return !SIM && !!M && M.id >= 14 && !M.noise; } // плакат с прозвищем на трибуне справа
   function fxBanners(g) {
     if (SIM || M.id < 9 || (M.noise && M.id < 19)) return;
     cx.save(); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
     R('#181425', 14, -24, 44, 15); R('#ffffff', 15, -23, 42, 13); cx.fillStyle = '#e43b44'; cx.fillText('№' + (S.num || '9'), 36, -16);
-    if (M.id >= 14 && !M.noise) { var nk = nickNow().toUpperCase(), bw = Math.min(150, nk.length * 8 + 12); R('#181425', W - 14 - bw, -24, bw, 15); R('#fee761', W - 13 - bw, -23, bw - 2, 13); cx.fillStyle = '#181425'; cx.fillText(nk, W - 14 - bw / 2, -16); }
+    if (fxNickOn()) { var nk = nickNow().toUpperCase() + (g.chant > 0 ? '!' : ''), bw = Math.min(150, nk.length * 8 + 12), bj = g.chant > 0 ? Math.floor(g.T * 6) % 2 : 0; /* V26: когда трибуны скандируют, подпрыгивает этот же плакат, второй таблички с прозвищем нет */ R('#181425', W - 14 - bw, -24 - bj, bw, 15); R('#fee761', W - 13 - bw, -23 - bj, bw - 2, 13); cx.fillStyle = '#181425'; cx.fillText(nk, W - 14 - bw / 2, -16 - bj); }
     cx.restore();
   }
   // своя сирена гола: до четырёх звуков

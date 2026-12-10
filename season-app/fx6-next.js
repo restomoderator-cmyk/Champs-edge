@@ -88,13 +88,13 @@
     var a0 = Math.max(0, 1 - t / 0.5); if (a0 > 0) { c.fillStyle = 'rgba(14,12,24,' + a0.toFixed(2) + ')'; c.fillRect(0, 0, 320, 280); }
     if (t < 2.2) { var ta = Math.min(1, t / 0.4, (2.2 - t) / 0.4); c.globalAlpha = Math.max(0, ta); B('rgba(14,12,24,.82)', 0, 124, 320, 34); c.font = '16px "Press Start 2P", monospace'; c.fillStyle = '#fee761'; c.fillText(tr(PROR[si][0]), 160, 133); c.globalAlpha = 1; }
   }
-  function proText() { var p = PRO6, el = document.getElementById('pro6t'); if (!p || !el) return; var tx = tr(PROR[p.i][1][p.b]), n = p.full ? tx.length : Math.min(tx.length, Math.floor((Date.now() - p.bt0) / 32)); if (n >= tx.length) p.full = true; if (n !== p.shown) { p.shown = n; el.textContent = tx.slice(0, n); } }
+  function proText() { var p = PRO6, el = document.getElementById('pro6t'); if (!p || !el) return; var tx = tr(PROR[p.i][1][p.b]), n = p.full ? tx.length : Math.min(tx.length, Math.floor((Date.now() - p.bt0) / 16)) /* V15: печать вдвое быстрее */; if (n >= tx.length) p.full = true; if (n !== p.shown) { p.shown = n; el.textContent = tx.slice(0, n); } }
   function proFrame() {
     var p = PRO6, cv6 = document.getElementById('pro6'); if (!p || !cv6 || view !== 'prolog') return; var now = Date.now(), c = cv6.getContext('2d');
     c.setTransform(2, 0, 0, 2, 0, 0); (PROP || proPaint)(c, p.i, p.b, p.still ? 5 : (now - p.t0) / 1000, p.still ? 5 : (now - p.bt0) / 1000); proText();
     if (!p.still) PRAF6 = requestAnimationFrame(proFrame);
   }
-  function proDots() { var p = PRO6, d = '', el = document.getElementById('pro6d'); if (!el) return; for (var k = 0; k < PROR.length; k++) d += '<i' + (k === p.i ? ' class="on"' : k < p.i ? ' class="was"' : '') + '></i>'; el.innerHTML = d; var b = document.getElementById('pro6b'); if (b) b.textContent = p.i === PROR.length - 1 && p.b === PROR[p.i][1].length - 1 ? (PROK === 'prolog' ? 'В РАЗДЕВАЛКУ ▶' : PROK === 'reel3' ? 'ДАЛЬШЕ ▶' : 'ИГРАТЬ ▶') : 'ДАЛЬШЕ ▶'; }
+  function proDots() { var p = PRO6, d = '', el = document.getElementById('pro6d'); if (!el) return; for (var k = 0; k < PROR.length; k++) for (var j = 0; j < PROR[k][1].length; j++) d += '<i' + (k === p.i && j === p.b ? ' class="on"' : k < p.i || (k === p.i && j < p.b) ? ' class="was"' : '') + '></i>'; /* V162: точка на каждый экран текста, а не на сцену */ el.innerHTML = d; var b = document.getElementById('pro6b'); if (b) b.textContent = p.i === PROR.length - 1 && p.b === PROR[p.i][1].length - 1 ? (PROK === 'prolog' ? 'В РАЗДЕВАЛКУ ▶' : PROK === 'reel3' ? 'ДАЛЬШЕ ▶' : 'ИГРАТЬ ▶') : 'ДАЛЬШЕ ▶'; }
   function proPlay(done, key, reel, paint) {
     PROR = reel || PROS; PROP = paint || null; PROK = key || 'prolog';
     cancelAnimationFrame(PRAF6); view = 'prolog'; var now = Date.now();
@@ -106,7 +106,7 @@
   }
   function proEnd(skipped) { var p = PRO6; if (!p) return; cancelAnimationFrame(PRAF6); PRO6 = null; S.tips = S.tips || {}; S.tips[PROK] = 1; save(); if (skipped) log(PROK === 'reel1' ? 21 : PROK === 'reel2' ? 41 : PROK === 'reel3' ? 60 : 1, 'prolog_skip', { at: p.i + 1 }); view = ''; p.done(); }
   function proNext() {
-    var p = PRO6; if (!p) return; var now = Date.now();
+    var p = PRO6; if (!p) return; var now = Date.now(); if (now - (p.nt || 0) < 280) return; p.nt = now; /* V163: одно касание не засчитывается дважды (страница не пролетает за 0,3 с) */
     if (!p.full) { p.full = true; proText(); return; }
     if (p.b < PROR[p.i][1].length - 1) { p.b++; p.bt0 = now; } else if (p.i < PROR.length - 1) { p.i++; p.b = 0; p.t0 = p.bt0 = now; } else return proEnd(false);
     p.full = p.still; p.shown = -1; proDots(); if (p.still) proFrame();

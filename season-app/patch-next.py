@@ -378,7 +378,7 @@ fin("'<button class=\"opt\" type=\"button\" data-act=\"rev\" data-i=\"' + i + '\
 fin("G.pause = 3.2; G.pauseText = ['БУЛЛИТЫ', 'Один бросок, одна попытка. Твой вратарь пропустит две из трёх: тебе нужны все три или серия пойдёт дальше.'];", "G.pause = 4.8; G.pauseText = ['БУЛЛИТЫ', 'Один бросок, одна попытка. Твой вратарь пропустит две из трёх: тебе нужны все три или серия пойдёт дальше.', 'so'];")
 fin("g.pause = 3.4; g.pauseText = ['БУЛЛИТЫ', 'По три попытки. Твой вратарь пропустит первую и возьмёт две следующие. Забей больше одной.'];", "g.pause = 4.8; g.pauseText = ['БУЛЛИТЫ', 'По три попытки. Твой вратарь пропустит первую и возьмёт две следующие. Забей больше одной.', 'so'];")
 fin("G.pause = 2.4; G.pauseText = ns === 3 ? ['ОВЕРТАЙМ', 'Ничьих в хоккее нет. Двадцать секунд до первого гола. Давление соперника растёт: потеряешь шайбу, забьют тебе.']", "G.pause = ns === 3 ? 4.8 : 2.4; G.pauseText = ns === 3 ? ['ОВЕРТАЙМ', 'Ничьих в хоккее нет. Двадцать секунд до первого гола.', 'ot']")
-fin("g.pause = 3.6; g.pauseText = ['УДАЛЕНИЕ', 'Оба на скамейке штрафников. Команда играла без тебя: шесть секунд матча ушли, соперник давил. Доверие тренера ниже, раздевалка это запомнит.'];", "g.pause = 4.8; g.pauseText = ['УДАЛЕНИЕ', 'Шесть секунд команда играла без тебя. Доверие тренера ниже, раздевалка это запомнит.', 'pen'];")
+fin("g.pause = 3.6; g.pauseText = ['УДАЛЕНИЕ', 'Оба на скамейке штрафников. Команда играла без тебя: шесть секунд матча ушли, соперник давил. Доверие тренера ниже, раздевалка это запомнит.'];", "g.pause = 4.8; g.pauseText = ['УДАЛЕНИЕ', 'Пока ты сидел на скамейке штрафников, команда играла без тебя. Доверие тренера ниже, раздевалка это запомнит.', 'pen'];")
 fin("function say(m, c, d, sub) { m = hands(m); sub = hands(sub); G.msg = m;", "function say(m, c, d, sub) { m = hands(m); sub = hands(sub); G.subK = null; G.msg = m;")
 fin("say(text, soft ? '#fee761' : '#e43b44', 1.7, why); if (soft) SFX.post();", "say(text, soft ? '#fee761' : '#e43b44', 1.7, why); G.subK = kind; lsMiss(kind); if (soft) SFX.post();")
 fin("cx.fillText(g.sub, W / 2, 177, W - 16); } }", "cx.fillText(g.sub, W / 2, 177, W - 16); if (g.subK) missIcon(g.subK, W / 2 - 9, 196); } }")
@@ -588,8 +588,8 @@ html, body { margin: 0; padding: 0; }
 .hwho--chr { position: relative; }
 .hwho--chr > .hnick { padding-right: var(--hchr, 96px); min-height: 17px; }
 .hchr { position: absolute; right: 2px; top: 0; font-family: var(--body); font-size: calc(15px * var(--k)); line-height: 1; letter-spacing: .03em; white-space: nowrap; padding: 1px 6px 2px; background: #0e0c18; color: #2ce8f5; box-shadow: 0 0 0 2px #2ce8f5; cursor: pointer; }
-.hchr--none { color: #8b9bb4; box-shadow: 0 0 0 2px #5a6988; }
-.hwho--chr:has(.hchr--none) > .hnick { padding-right: 124px; }
+.hchr--none { color: #8b9bb4; box-shadow: 0 0 0 2px #5a6988; top: -4px; font-size: calc(13px * var(--k)); padding: 0 5px 1px; }
+.hwho--chr:has(.hchr--none) > .hnick { padding-right: 108px; }
 .hchr--new { background: #fee761; color: #181425; box-shadow: 0 0 0 2px #fee761; animation: hsl 1.2s steps(2, jump-none) infinite; }
 @media (prefers-reduced-motion: reduce) { .hchr--new { animation: none; } }
 .hcard .hpips span { font-family: var(--body); font-size: calc(14px * var(--k)); letter-spacing: .03em; }
@@ -792,6 +792,10 @@ fin("who = uiWho(who); if (!who) return; g.bark = { who: who,", "who = uiWho(who
 # ===== Круг 8 (находки с видео) =====
 # V83: темнота туннеля рисуется раньше кнопок, реплик и полосы задания
 fin("    if (!SIM) { fxDraw(g); fx2Draw(g); fx3Draw(g); fx4Draw(g); }", "    if (!SIM && g.pause <= 0 && typeof lsTunnel === 'function') lsTunnel(g);\n    if (!SIM) { fxDraw(g); fx2Draw(g); fx3Draw(g); fx4Draw(g); }")
+# V26: прозвище на полосе трибун одно: при скандировании прыгает плакат, центральная табличка рисуется только там, где плаката нет
+fin("    fxBanners(g);\n    if (g.chant > 0) { var cn = nickNow()", "    fxBanners(g);\n    if (g.chant > 0 && !(typeof fxNickOn === 'function' && fxNickOn())) { var cn = nickNow()")
+# V45: серая плашка «шкалы на месте»
+fin("</style>", ".dch--mute { color: #8b9bb4; border-color: #5a6988; }\n</style>")
 # ONLY_P2=1: сборка для тестеров с путём 2, без пути 3 и пути Деда
 if _os.environ.get('ONLY_P2'):
     fin("var LIMIT = S.allm ? 99 : 60;", "var LIMIT = S.allm ? 99 : 40;")

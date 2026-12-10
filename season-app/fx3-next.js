@@ -38,7 +38,7 @@
   // red: первые три раза за карьеру, когда голова стала красной: один выдох. stop: два поражения подряд с горячей головой: три выдоха перед матчем.
   // back: игра уходила с экрана. Матч стоял, по возвращении отсчёт 3, 2, 1.
   var AWAY = false;
-  function calmStart(g, mode) { PL = PR = null; breathSound(false); g.breathing = false; g.calm = { mode: mode, t: 0, n: 0, need: mode === 'stop' ? 3 : 1, hold: 0, down: null, out: 0, fl: 0, cd: 3 }; if (mode !== 'back') { buzz([40, 30, 40]); log(M.id, 'calm_on', { m: mode }); } }
+  function calmStart(g, mode) { PL = PR = null; breathSound(false); g.breathing = false; g.calm = { mode: mode, t: 0, n: 0, need: mode === 'stop' ? 3 : 1, hold: 0, down: null, out: 0, fl: 0, cd: 3, again: mode === 'red' && (S.calmN || 0) >= 1 }; if (mode !== 'back') { g.msgT = 0; g.sub = ''; if (g.bark) g.bark.t = 0; } /* V139: со второго раза карточка короткая; под карточкой не остаётся надписей прошлого события */ if (mode !== 'back') { buzz([40, 30, 40]); log(M.id, 'calm_on', { m: mode }); } }
   function calmUpd(g, dt) {
     var C = g.calm; C.t += dt; if (C.fl > 0) C.fl -= dt;
     if (C.mode === 'back') { if (AWAY) { C.cd = 3; return; } var was = Math.ceil(C.cd); C.cd -= dt; if (C.cd > 0 && Math.ceil(C.cd) !== was) buzz(10); if (C.cd <= 0) { g.calm = null; g.grace = Math.max(g.grace || 0, 1); } return; }
@@ -53,19 +53,21 @@
   function calmDraw(g) {
     var C = g.calm, F = '8px "Press Start 2P", monospace';
     function T(t, y, c, big) { cx.font = big ? '10px "Press Start 2P", monospace' : F; cx.fillStyle = c; cx.fillText(tr(t), W / 2, y); }
-    cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'top'; cx.globalAlpha = Math.min(0.9, 0.3 + C.t * 2); cx.fillStyle = '#04050a'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.globalAlpha = 1;
+    cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'top'; cx.globalAlpha = Math.min(C.mode === 'back' ? 0.9 : 0.97, 0.3 + C.t * 2); cx.fillStyle = '#04050a'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.globalAlpha = 1;
     if (C.mode === 'back') {
       if (AWAY) { T('ПАУЗА', 190, '#fee761', true); T('МАТЧ СТОИТ. КОСНИСЬ ЭКРАНА', 216, '#c0cbdc'); }
       else { T('МАТЧ СТОЯЛ, ПОКА ТЕБЯ НЕ БЫЛО', 170, '#c0cbdc'); cx.font = '40px "Press Start 2P", monospace'; cx.fillStyle = '#fee761'; cx.fillText(String(Math.max(1, Math.ceil(C.cd))), W / 2, 204); T('ПРОДОЛЖАЕМ', 268, '#ffffff'); }
       cx.restore(); return; }
     T(coachNm().toUpperCase() + ': СТОП', 96, '#fee761', true); /* V144: останавливает нынешний тренер */
-    if (C.mode === 'red') { T('ГОЛОВА КРАСНАЯ.', 124, '#e43b44'); T('С ТАКОЙ ГОЛОВОЙ ПРИЦЕЛ ГУЛЯЕТ.', 140, '#c0cbdc'); }
+    if (C.mode === 'red') { T('ГОЛОВА КРАСНАЯ.', 124, '#e43b44'); if (!C.again) T('С ТАКОЙ ГОЛОВОЙ ПРИЦЕЛ ГУЛЯЕТ.', 140, '#c0cbdc'); }
     else { T('ДВА ПОРАЖЕНИЯ ПОДРЯД,', 124, '#c0cbdc'); T('И ОБА С ГОРЯЧЕЙ ГОЛОВОЙ.', 140, '#e43b44'); T('СНАЧАЛА ДЫШИМ, ПОТОМ ИГРАЕМ.', 156, '#c0cbdc'); }
     var px = W / 2, py = 268, done = C.out > 0, k = done ? 1 : C.hold;
+    if (C.t >= 1.2 && !done && C.again) T('ПРИЖМИ ПАЛЕЦ: ОДИН ДЛИННЫЙ ВЫДОХ', 192, '#8be9fd'); else
     if (C.t >= 1.2 && !done) { T('ПРИЖМИ ПАЛЕЦ И ДЕРЖИ.', 184, '#8be9fd'); T(C.need > 1 ? 'ТРИ ДЛИННЫХ ВЫДОХА ВМЕСТЕ СО МНОЙ' : 'ОДИН ДЛИННЫЙ ВЫДОХ ВМЕСТЕ СО МНОЙ', 200, '#8be9fd'); }
     cx.strokeStyle = '#3a4466'; cx.lineWidth = 4; cx.beginPath(); cx.arc(px, py, 40, 0, 6.3); cx.stroke();
     cx.fillStyle = done ? 'rgba(99,199,77,.35)' : 'rgba(44,232,245,' + (0.12 + 0.3 * k).toFixed(2) + ')'; cx.beginPath(); cx.arc(px, py, 10 + 28 * k, 0, 6.3); cx.fill();
     cx.strokeStyle = done ? '#63c74d' : '#2ce8f5'; cx.lineWidth = 4; cx.beginPath(); cx.arc(px, py, 40, -Math.PI / 2, -Math.PI / 2 + 6.283 * k); cx.stroke();
+    if (done && C.again) T('ГОЛОВА ОСТЫЛА', 322, '#63c74d', true); else
     if (done) { T('ГОЛОВА ОСТЫЛА', 322, '#63c74d', true); T('В МАТЧЕ ТАК ЖЕ: ДЕРЖИ ПАЛЕЦ,', 346, '#c0cbdc'); T('ПОКА ФОКУС НЕ СТАНЕТ ПОЛНЫМ.', 362, '#c0cbdc'); T('ИЛИ ЖМИ КНОПКУ «ХАРАКТЕР».', 378, '#c0cbdc'); }
     else if (C.t >= 1.2) { T(C.need > 1 ? 'ВЫДОХ ' + Math.min(C.need, C.n + 1) + ' ИЗ ' + C.need : (C.down ? 'ВЫДЫХАЙ МЕДЛЕННО' : 'ПАЛЕЦ НА ЭКРАН'), 322, C.fl > 0 ? '#63c74d' : '#ffffff'); }
     cx.restore();

@@ -83,7 +83,7 @@
   function capSer(g) { if (!M || !M.series || typeof pxSerNow !== 'function' || SIM) return ''; var s = pxSerNow(M.id); return 'ИГРА ' + (s[0] + s[1] + 1) + ' · СЕРИЯ ' + s[0] + ':' + s[1]; }
   function capMore(g) { var a = capSer(g), b = capSit(g), t = els.cap.textContent; if (a) t = tr(a) + ' · ' + t.replace(' / 3', '/3'); if (b) t += ' · ' + tr(b); els.cap.textContent = t; els.cap.style.color = b ? '#fee761' : ''; }
   function marks() { marks0(); if (G && els && els.cap && els.cap.style) capMore(G); }
-  function marks0() { var g = G; els.cap.textContent = (modeOf() === 'hard' ? tr(modeLv() === 3 ? 'ЛУЧШАЯ ПЯТЁРКА · ' : modeLv() === 2 ? '1-Е ЗВЕНО · ' : '2-Е ЗВЕНО · ') : modeOf() === 'easy' ? tr('ПОЛЕГЧЕ · ') : '') + hands(g.so ? 'БУЛЛИТЫ ' + g.so.you + ':' + g.so.riv : g.seg === 3 ? 'ОВЕРТАЙМ' : 'ОТРЕЗОК ' + (g.seg + 1) + ' / 3'); }
+  function marks0() { var g = G; els.cap.textContent = (modeOf() === 'hard' ? tr(modeLv() === 3 ? 'ЛУЧШАЯ ПЯТЁРКА · ' : modeLv() === 2 ? '1-Е ЗВЕНО · ' : 'СИЛЬНОЕ ЗВЕНО · ') : modeOf() === 'easy' ? tr('ПОЛЕГЧЕ · ') : '') + hands(g.so ? 'БУЛЛИТЫ ' + g.so.you + ':' + g.so.riv : g.seg === 3 ? 'ОВЕРТАЙМ' : 'ОТРЕЗОК ' + (g.seg + 1) + ' / 3'); }
   function rebuildMatchDom() {
     view = 'play'; if (SIM) { els = { cap: {}, pf: { style: {} }, coach: { hidden: true, innerHTML: '', getAttribute: function () { return null; }, setAttribute: function () {} } }; return; }
     app.innerHTML = hud(M.name) + '<div class="gut"><div class="board"><span>ТЫ<b id="sYou">0</b></span><span class="t" id="sTime">0:35</span><span><b id="sRiv">0</b>' + M.team.toUpperCase() + '</span></div>' +
@@ -491,7 +491,9 @@
       else { g.nextSeg = g.seg + 1; g.pause = 1.0; g.pauseText = ['СКАМЕЙКА', '']; }
       return; }
     if (!teaching && !g.so && !g.soPend && live) { var inPlay = !!(g.play || g.reb || g.rebShot); g.press += g.rate * (M.id === 1 ? (WH() > H ? 2.6 : 1) : (WH() > H ? T.rateL * (playOn() ? T.playK : 1) : 1) * (T.soft[M.id] || 1) * modeK() * (0.85 + HK() * g.heat)) * dt; if (inPlay) g.press = Math.min(g.press, 0.96); } if (g.heat >= 0.5) g.hotPress = (g.hotPress || 0) + dt;
-    if (g.press >= 1 && !g.so && !g.soPend) { g.press = 0; g.flow = 0; g.topRow = 0; if (M.mateHead) g.mheat = Math.min(1, g.mheat + 0.4); g.riv++; g.rivGoals.push({ at: g.T, cooled: false }); g.firstAfter = null; heatUp(0.3, 'rival_goal'); boxEv(g, 'r'); crowdMood(-1.2); if (Math.random() < 0.5) bark('ДЕД', ['Голову остуди!', 'Забыли! Играем!', 'Фокус, я сказал!', 'Не кисни! Работай!']); else bark('БАТЯ', ['Забудь. Следующая.', 'Бывает. Дальше.', 'Голову вниз не опускай.']); if (g.shadow) { g.shadow = false; log(M.id, 'shadow_off'); } log(M.id, 'rival_goal'); say('СОПЕРНИК ЗАБИЛ', '#e43b44', 1.6, g.hotPress > 2 && HK() > 0 ? 'ГОРЯЧАЯ ГОЛОВА УСКОРИЛА ЕГО ДАВЛЕНИЕ' : 'ГОЛОВА НАГРЕЛАСЬ: ЛИНИЯ ШИРЕ'); g.hotPress = 0; SFX.riv();
+    if (g.press >= 1 && !g.so && !g.soPend) { g.press = 0; g.flow = 0; g.topRow = 0; if (M.mateHead) g.mheat = Math.min(1, g.mheat + 0.4); g.riv++; g.rivGoals.push({ at: g.T, cooled: false }); g.firstAfter = null; heatUp(0.3, 'rival_goal'); boxEv(g, 'r'); crowdMood(-1.2); if (g.bark && g.bark.t > 0 && g.bark.ev !== 'r') g.bark.t = 0; var bkR = g.bark, ldR = g.you - g.riv; /* V117: похвала за гол не висит на пропущенной; реплика смотрит на счёт: при запасе в две шайбы никто не говорит «не кисни» */
+        if (Math.random() < 0.5) bark('ДЕД', ldR >= 2 ? ['Голову остуди!', 'Забыли! Играем!', 'Ведём. Играем дальше!'] : ['Голову остуди!', 'Забыли! Играем!', 'Фокус, я сказал!', 'Не кисни! Работай!']); else bark('БАТЯ', ldR >= 2 ? ['Забудь. Следующая.', 'Бывает. Дальше.', 'Ведём. Спокойно.'] : ['Забудь. Следующая.', 'Бывает. Дальше.', 'Голову вниз не опускай.']);
+        if (g.bark && g.bark !== bkR) g.bark.ev = 'r'; if (g.shadow) { g.shadow = false; log(M.id, 'shadow_off'); } log(M.id, 'rival_goal'); say('СОПЕРНИК ЗАБИЛ', '#e43b44', 1.6, g.hotPress > 2 && HK() > 0 ? 'ГОРЯЧАЯ ГОЛОВА УСКОРИЛА ЕГО ДАВЛЕНИЕ' : 'ГОЛОВА НАГРЕЛАСЬ: ЛИНИЯ ШИРЕ'); g.hotPress = 0; SFX.riv();
       if (g.seg === 3) { PR = null; breathSound(false); g.puck = { s: 'wait' }; g.soPend = { t: 1.4, end: true, lose: true }; return; } }
     if (g.flow > 0) g.flow -= dt; g.recvAge += dt; if (M.mateHead) { g.mheat = Math.max(0, g.mheat - 0.02 * dt); if (g.mheat >= 0.5) g.mateHot += dt; }
     if (g.shield > 0) g.shield -= dt; if (g.noise > 0) g.noise -= dt;
@@ -508,7 +510,7 @@
     g.hotRun2 = g.heat >= 0.66 ? (g.hotRun2 || 0) + dt : 0; if (g.hotRun2 > 8 && M.id >= 2 && M.id <= 4 && g.hintSeg !== g.seg && g.pause <= 0 && !g.fight && !SIM) { g.hintSeg = g.seg; g.barkCd = 0; bark('ДЕД', [coreBtnOn() ? 'Голова горит! Жми «Характер»!' : 'Голова горит! Замри перед броском!']); if (g.bark) g.bark.t = 3.2; log(M.id, 'hot_hint', { core: coreBtnOn() ? 1 : 0 }); }
     g.rivGoals.forEach(function (r) { if (!r.cooled && g.heat < 0.33 && g.T - r.at <= 10) r.cooled = true; });
     if (g.barkCd > 0) g.barkCd -= dt; if (g.bark && g.bark.t > 0) g.bark.t -= dt;
-    if (g.shadowMsg > 0 && g.shSaid === g.seg) g.shadowMsg = 0; if (g.shadowMsg > 0 && g.msgT <= 0.2) { g.shSaid = g.seg; if (M.id >= 4) say('СОПЕРНИК ЗАВЁЛСЯ', '#e43b44', 2.2, 'ТРИ ГОЛА ПОДРЯД: ЛИЧНЫЙ ЗАЩИТНИК, ДАВЛЕНИЕ ВТРОЕ'); else say('ОПЕКУН!', '#e43b44', 1.8, 'ТРИ ГОЛА ПОДРЯД: К ТЕБЕ ПРИСТАВИЛИ ЛИЧНОГО ЗАЩИТНИКА'); g.shadowMsg = 0; }
+    if (g.shadowMsg > 0 && (g.shOnce || g.segLen - g.t < 3)) g.shadowMsg = 0; /* V110: объявление об опеке один раз за матч и не под самую сирену */ if (g.shadowMsg > 0 && g.msgT <= 0.2) { g.shSaid = g.seg; g.shOnce = 1; if (M.id >= 4) say('СОПЕРНИК ЗАВЁЛСЯ', '#e43b44', 2.2, 'ТРИ ГОЛА ПОДРЯД: ЛИЧНЫЙ ЗАЩИТНИК, ДАВЛЕНИЕ ВТРОЕ'); else say('ОПЕКУН!', '#e43b44', 1.8, 'ТРИ ГОЛА ПОДРЯД: К ТЕБЕ ПРИСТАВИЛИ ЛИЧНОГО ЗАЩИТНИКА'); g.shadowMsg = 0; }
     g.gheat = Math.max(0, g.gheat - G.mg.cool * dt); if (g.wipe > 0) g.wipe -= dt; if (g.cheer > 0) g.cheer -= dt; if (g.cw > 0) g.cw = Math.max(0, g.cw - dt * 0.45); else if (g.cw < 0) g.cw = Math.min(0, g.cw + dt * 0.45); if (g.wave > 0) g.wave -= dt;
     // движение: левый палец или клавиши; без них игрок катится сам
     var ix = 0, iy = 0;
@@ -583,7 +585,10 @@
           if (p.top) g.topRow++; else g.topRow = 0; if (p.one) g.oneGoals++; if (p.one && !p.assist) g.oneMine = (g.oneMine || 0) + 1; if (M.mateHead) g.mheat = Math.max(0, g.mheat - 0.3);
           if (p.top) { g.tops++; burst(p.x, 70, 30, ['#2ce8f5', '#ffffff', '#fee761']); g.flash = 0.3; say(Math.min(p.x - NET_L, NET_R - p.x) < 18 ? 'ДЕВЯТКА!' : Math.abs(p.x - (g.gx + GW / 2)) < GW / 2 + 4 ? 'НАД ПЛЕЧОМ!' : p.x < g.gx ? 'НАД БЛИНОМ!' : 'НАД ЛОВУШКОЙ!', '#2ce8f5', 1.5, 'ВЫДОХНУЛ И ПОПАЛ'); SFX.top(); }
           else { burst(p.x, 70, 16, ['#fee761', '#feae34', '#ffffff']); say('ГОЛ', '#63c74d', 1.2, p.breath ? 'С ВЫДОХОМ' : ''); SFX.goal(g.streak); }
-          bark(p.top ? 'ШТАНГА' : 'БАТЯ', p.top ? ['Красиво!', 'Вот это бросок!', 'Я так не умею!'] : ['Годится.', 'Есть!', 'Так и надо.']);
+          /* V117: реплика о прошлом событии (пропущенная, потеря) не висит на голе героя. V3: при отставании в две шайбы и больше скамейка не веселится */
+          if (g.bark && g.bark.t > 0 && g.bark.ev !== 'g') g.bark.t = 0; var bk0 = g.bark;
+          if (!g.so && g.riv - g.you >= 2) bark('БАТЯ', ['Ещё одну.', 'Отыгрываем. Дальше.', 'Одну вернули. Мало.']); else bark(p.top ? 'ШТАНГА' : 'БАТЯ', p.top ? ['Красиво!', 'Вот это бросок!', 'Я так не умею!'] : ['Годится.', 'Есть!', 'Так и надо.']);
+          if (g.bark && g.bark !== bk0) g.bark.ev = 'g';
           bestGoal(g, p, buzzer, buzzer ? 'ГОЛ С СИРЕНОЙ!' : g.msg || 'ГОЛ'); boxEv(g, 'g');
           if (buzzer) { burst(p.x, 70, 40, ['#fee761', '#ffffff', '#e43b44', '#2ce8f5']); g.flash = 0.4; g.jump = 1.2; say('ГОЛ С СИРЕНОЙ!', '#fee761', 2, 'НА ПОСЛЕДНЕЙ СЕКУНДЕ'); buzz([30, 40, 30, 40, 80]); log(M.id, 'buzzer'); }
           if (g.missRow >= 2 && p.breath) deed('grit'); if (p.press) deed('brave'); if (p.first) deed('resp'); if (g.streak >= 2) deed('joy'); g.missRow = 0;
@@ -594,7 +599,7 @@
           if (g.play || p.reb || p.assist) log(M.id, 'play_goal', { k: p.assist ? 'assist' : p.reb ? 'reb' : g.play.k });
           if (g.empty && !buzzer && !p.postIn) say(p.assist ? 'ГОЛЕВОЙ ПАС!' : 'ГОЛ', p.assist ? '#2ce8f5' : '#63c74d', 1.4, 'В ПУСТЫЕ ВОРОТА');
           if (M.flow && !g.so && g.topRow >= 3 && !(g.flow > 0)) { g.flow = skv('flow', [8, 10, 12, 14]); g.flows++; g.topRow = 0; log(M.id, 'flow'); say('ПОТОК', '#2ce8f5', 1.8, alone() ? 'ВОСЕМЬ СЕКУНД: ФОКУС БЫСТРЕЕ' : 'ВОСЕМЬ СЕКУНД: ВЫДОХ И ПАС БЫСТРЕЕ'); SFX.core(); }
-          nextPuck(T.goalT); if (WH() > H && !g.so && g.seg !== 3 && g.lesson >= 9 && SY() > 600) { g.cele = { n: 0 }; g.celK = celeKind(); var cbig = g.goals === 1 || (g.seg === 2 && g.you - g.riv >= 0 && g.you - g.riv <= 1); g.celD = 1.9; g.celA = g.celD; if (!SIM && cbig && typeof celPaint === 'function') g.cn = { k: g.celK, t: 0, D: 2.8 }; if (g.celK === 'ear' && M.noise && g.earSeg !== g.seg) { g.earSeg = g.seg; g.nz = Math.min(g.nz, 1.5); g.gheat = Math.min(1, g.gheat + 0.15); } if (g.celK === 'point' && M.mateHead) g.mheat = Math.max(0, g.mheat - 0.2); g.bump = [0, 0, 0, 0, 0]; G.puck.cut = true; G.puck.t = Math.max(G.puck.t, 2.7); }
+          nextPuck(T.goalT); if (WH() > H && !g.so && g.seg !== 3 && g.lesson >= 9 && SY() > 600) { g.cele = { n: 0 }; g.celK = celeKind(); var cbig = (g.goals === 1 && g.riv - g.you < 2) || (g.seg === 2 && g.you - g.riv >= 0 && g.you - g.riv <= 1); /* V3: при отставании в две шайбы и больше большой вставки празднования нет */ g.celD = 1.9; g.celA = g.celD; if (!SIM && cbig && typeof celPaint === 'function') g.cn = { k: g.celK, t: 0, D: 2.8 }; if (g.celK === 'ear' && M.noise && g.earSeg !== g.seg) { g.earSeg = g.seg; g.nz = Math.min(g.nz, 1.5); g.gheat = Math.min(1, g.gheat + 0.15); } if (g.celK === 'point' && M.mateHead) g.mheat = Math.max(0, g.mheat - 0.2); g.bump = [0, 0, 0, 0, 0]; G.puck.cut = true; G.puck.t = Math.max(G.puck.t, 2.7); }
           if (g.so) { g.puck = { s: 'wait' }; g.soPend = { t: 1.3, sc: true }; } else if (g.seg === 3) { g.puck = { s: 'wait' }; g.soPend = { t: 1.3, end: true }; }
         } else { if (inNet) g.gheat = Math.min(1, g.gheat + G.mg.shotGain);
           if (saved && inNet && WH() > H && !g.so && g.lesson >= 9 && M.id > 1) g.zoneNext = true;
@@ -658,7 +663,7 @@
     R('#0e0c18', -EX, -62, W + 2 * EX, 70);
     if (typeof uiTrain === 'function' && uiTrain()) { R('#c0cbdc', -EX, 0, W + 2 * EX, 2); R('#ffffff', -EX, 2, W + 2 * EX, 6); R('#8b9bb4', -EX, 6, W + 2 * EX, 2); return; }  // тренировка: трибуны пустые
     // настроение трибун: g.cw > 0 радуются, g.cw < 0 притихли. На чужой арене всё наоборот
-    var mood = g.cw || 0, joy = mood > 0 ? Math.min(1, mood) : 0, low = mood < 0 ? Math.min(1, -mood) : 0, nzOn = g.noise > 0, hushOn = !nzOn && g.shield > 0 && !!M.noise, tense = !joy && !low && g.press > 0.7 && g.puck.s !== 'in', wave = g.wave > 0 ? (1.6 - g.wave) / 1.6 * 420 - 40 : -999;
+    var mood = g.cw || 0, joy = mood > 0 ? Math.min(1, mood) : 0, low = mood < 0 ? Math.min(1, -mood) : 0, nzOn = g.noise > 0, hushOn = !nzOn && g.shield > 0 && !!M.noise && !(joy > 0) && !(g.jump > 0) && !g.done /* V7: после «своего слова» трибуны тихие, но на гол героя и под сирену они не гаснут */, tense = !joy && !low && g.press > 0.7 && g.puck.s !== 'in', wave = g.wave > 0 ? (1.6 - g.wave) / 1.6 * 420 - 40 : -999;
     CROWD.forEach(function (q) { var inW = Math.abs(q[0] - wave) < 26, up = nzOn || joy && (q[3] % 4 !== 0) || inW || (g.fight && q[3] % 2) || (g.jump > 0 && q[3] % 2), qc = nzOn && q[3] % 3 !== 0 ? '#e43b44' : hushOn ? '#5a6988' : q[2];
       var bob = nzOn ? 3 + (Math.floor((g.nzT || 0) / 0.225 + q[3] % 2) % 2) * 4 : hushOn ? -2 : up ? 3 + (Math.floor(g.T * 9 + q[3]) % 2) * 2 : low ? -2 : tense ? Math.floor(g.T * 7 + q[3]) % 2 : (Math.floor(g.T * 2 + q[3]) % 3 === 0 ? 1 : 0) + (g.noise > 0 && q[3] % 3 === 0 ? 2 : 0);
       R(qc, q[0], q[1] + 4 - bob, 8, 9); R('#e8b796', q[0] + 2, q[1] - bob, 4, 4);
@@ -974,7 +979,7 @@
       star(s1, r.rivGoals ? 'Остудил голову после каждой пропущенной' : 'Голова не перегревалась') +
       star(s2, 'Половина бросков с узкой линией') + star(s3, m.star3) + '</section>' +
       '<section class="panel"><div class="stats"><span>Бросков с узкой линией</span><b>' + r.narrow + ' / ' + r.shots + '</b><span>Голов с выдоха</span><b>' + r.breathGoals + ' / ' + r.goals + '</b><span>Идеальных бросков</span><b>' + r.tops + '</b><span>Секунд с горячей головой</span><b>' + r.hot + '</b></div></section>',
-      (serOpen ? '<button class="btn" type="button" data-act="go" data-m="' + m.id + '">СЛЕДУЮЩАЯ ИГРА СЕРИИ ▶</button>' : '<button class="btn" type="button" data-act="after" data-m="' + m.id + '">ДАЛЬШЕ ▶</button>' + (m.once ? '<p class="note">Один шанс: этот матч переиграть нельзя. Он остаётся в истории сезона таким.</p>' : '<button class="btn btn--ghost" type="button" data-act="go" data-m="' + m.id + '">ПЕРЕИГРАТЬ</button>')));
+      (serOpen ? '<button class="btn" type="button" data-act="go" data-m="' + m.id + '">СЛЕДУЮЩАЯ ИГРА СЕРИИ ▶</button>' : '<button class="btn" type="button" data-act="after" data-m="' + m.id + '">ДАЛЬШЕ ▶</button>' + (m.once ? '<p class="note">Один шанс: этот матч переиграть нельзя. Он остаётся в истории сезона таким.</p>' : m.id === 40 && m.stepBack ? '<p class="note">Финал сыгран, и его итог остаётся в истории. Сыграть этот матч ещё раз можно из раздевалки.</p>' /* V4 */ : '<button class="btn btn--ghost" type="button" data-act="go" data-m="' + m.id + '">ПЕРЕИГРАТЬ</button>')));
     extrasRun();
   }
   function after(id) {
@@ -1018,7 +1023,7 @@
     // раздевалка: партнёры смотрят, играешь ли ты с ними
     var ran = g.icOwn || 0;
     if (ran >= 2) ch('room', 'Раздевалка', -1, 'Штанга', 'Ты убегал вперёд, а пас ловили чужие. Жди нас.');
-    else if (ran === 0 && ((g.oneGoals || 0) >= 1 || (g.five || 0) >= 20)) ch('room', 'Раздевалка', 1, 'Штанга', (g.oneMine || 0) >= 1 ? 'Гол в касание с моего паса. Вот это связка.' : (g.oneGoals || 0) >= 1 ? 'Отдал мне на пустой угол. Вот это связка.' : 'Всю скамейку обхлопал. С тобой весело.');
+    else if (ran === 0 && ((g.oneGoals || 0) >= 1 || (g.five || 0) >= 20)) ch('room', 'Раздевалка', 1, 'Штанга', (g.oneMine || 0) >= 1 ? ['Гол в касание с моего паса. Вот это связка.', 'Я отдал, а ты даже не думал: сразу в ворота. Так и играем.', 'С моего паса и в одно касание. Давай ещё так.'][m.id % 3] : (g.oneGoals || 0) >= 1 ? ['Отдал мне на пустой угол. Вот это связка.', 'Ты увидел меня раньше вратаря. Спасибо за пас.', 'Пас на пустой угол, мне осталось подставить клюшку.'][m.id % 3] : ['Всю скамейку обхлопал. С тобой весело.', 'Ты каждого встретил у борта. Скамейка это любит.'][m.id % 2]); /* V58: одна и та же похвала не звучит слово в слово два матча подряд */
     // репутация: трибуны помнят яркое
     if (g.buzzWin || (g.endHow && win) || (g.fightWin && win)) ch('rep', 'Репутация', 1, 'Трибуны', g.buzzWin ? 'Гол с сиреной, и счёт твой. Запомнили номер.' : g.endHow && win ? 'Вытащил в концовке. Запомнили номер.' : 'И подрался, и выиграл. Запомнили номер.');
     else if (r.riv - r.you >= 4) ch('rep', 'Репутация', -1, 'Трибуны', 'Крупно проиграли. Свистят.');
@@ -1035,7 +1040,8 @@
     screen('МЕЖДУ МАТЧАМИ', '<span class="tag">МЕЖДУ МАТЧАМИ</span><h1 class="h1">ЧТО ИЗМЕНИЛОСЬ</h1>' +
       (d.length ? d.map(function (l) { return '<p class="line">' + l + '</p>'; }).join('') : '<p class="lead">Без перемен: всё осталось как было.</p>') +
       '<section class="panel"><div class="meters"><span>ДОВЕРИЕ</span>' + pips(S.trust || 0) + '<span>РАЗДЕВАЛКА</span>' + pips(S.room || 0) + '<span>РЕПУТАЦИЯ</span>' + pips(S.rep || 0) + '</div></section>' +
-      '<section class="panel"><h2 class="h2">В СЛЕДУЮЩЕМ МАТЧЕ</h2>' + worldLines().map(function (l) { return '<p>' + l + '</p>'; }).join('') + '</section>',
+      /* V57: блок короче. «В следующем матче» говорит только о шкалах, которые сейчас изменились; полный список стоит на карточке матча («С чем ты выходишь») */
+      (function () { var dj = d.join(' '), wl = worldLines().filter(function (l, i) { return dj.indexOf(['Доверие', 'Раздевалка', 'Репутация'][i]) >= 0; }); return wl.length ? '<section class="panel"><h2 class="h2">В СЛЕДУЮЩЕМ МАТЧЕ</h2>' + wl.map(function (l) { return '<p>' + l + '</p>'; }).join('') + '</section>' : ''; })(),
       '<button class="btn" type="button" data-act="after" data-m="' + id + '">ДАЛЬШЕ ▶</button>');
   }
 
