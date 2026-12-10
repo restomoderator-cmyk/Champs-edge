@@ -6,14 +6,14 @@
     m: { n: 'МАСТЕР', w: 'Мастера', how: 'Ты выбираешь фокус, точность и работу.', plus: 'фокус набирается быстрее', minus: 'пас идёт чуть медленнее: партнёры хуже тебя чувствуют', ded: 'Сто бросков после тренировки, и все с головой. Таких у меня было трое из ста. Остальные бросали, чтобы устать.' },
     b: { n: 'БОЕЦ', w: 'Бойца', how: 'Ты выбираешь смелость, упорство и злость под контролем.', plus: 'соперник давит на тебя слабее: ты не отступаешь', minus: 'на лёд ты выходишь с тёплой головой', ded: 'Злится, а играет. Таких у меня было трое из ста. Остальных злость возила, куда хотела.' } };
   var CHV = { 'Верность команде': 'c', 'Ответственность': 'c', 'Честность': 'c', 'Уважение': 'c', 'Дисциплина': 'm', 'Трудолюбие': 'm', 'Любопытство': 'm', 'Спокойствие': 'm', 'Смирение': 'm', 'Смелость': 'b', 'Упорство': 'b', 'Радость игры': 'b' };
-  var CHRF = null;
+  var CHRF = null, CHRSHOW = null;
   function chrOf(o) { var n = { c: 0, m: 0, b: 0 }, k, best = 0, out = []; (o.vals || []).forEach(function (v) { if (CHV[v]) n[CHV[v]]++; }); for (k in n) best = Math.max(best, n[k]); if (!best) return []; for (k in n) if (n[k] === best) out.push(k); return out; }
   function chrNow() { if (CHRF) return CHRF; if (SIM) return null; var q = S.chr; if (!q || (q.c + q.m + q.b) < 3) return null; var a = [['c', q.c], ['m', q.m], ['b', q.b]].sort(function (x, y) { return y[1] - x[1]; }); return a[0][1] >= a[1][1] + 1 ? a[0][0] : S.chrK && CHR[S.chrK] ? S.chrK : null; } // сложившийся характер держится, пока другой не выйдет вперёд (S.chrK)
   // решение сделано: очко характеру, строка на экране «ты выбрал». Если характер сложился или сменился, игра говорит об этом вслух
   function chrAdd(o, lines) {
-    if (SIM) return; var ks = chrOf(o); if (!ks.length) return; var was = chrNow(); S.chr = S.chr || { c: 0, m: 0, b: 0 }; ks.forEach(function (k) { S.chr[k] += 1 / ks.length; });
+    CHRSHOW = null; if (SIM) return; var ks = chrOf(o); if (!ks.length) return; var was = chrNow(); S.chr = S.chr || { c: 0, m: 0, b: 0 }; ks.forEach(function (k) { S.chr[k] += 1 / ks.length; });
     lines.push(ks.length === 1 ? 'Так поступил бы ' + CHR[ks[0]].n[0] + CHR[ks[0]].n.slice(1).toLowerCase() + '.' : 'Этот выбор между характерами: ' + ks.map(function (k) { return CHR[k].n[0] + CHR[k].n.slice(1).toLowerCase(); }).join(' и ') + '.');
-    var now = chrNow(); if (now) S.chrK = now; if (now && now !== was) { lines.push('Твой характер сложился: ' + CHR[now].n + '. На льду: ' + CHR[now].plus + '. Цена: ' + CHR[now].minus + '.'); S.chrNew = 1; }
+    var now = chrNow(); if (now) S.chrK = now; if (now && now !== was) { lines.push('Твой характер сложился' + (was ? ' по-новому' : '') + ': ' + CHR[now].n + '. Что это значит на льду, покажет следующий экран.'); S.chrNew = 1; CHRSHOW = { k: now, was: was }; } else CHRSHOW = null;
   }
   // сила и цена на льду. Действуют с пятого матча, как доверие и раздевалка
   function chrApply(id) {
@@ -39,7 +39,15 @@
   function chrOk(key) { var d = SCENE.data[key]; return !d || !d.chr || d.chr === (chrNow() || 'n'); }
   var scnWantC = scnWant; scnWant = function (key) { return chrOk(key) && scnWantC(key); };
   var scenesNewC = scenesNew; scenesNew = function () { return scenesNewC().filter(chrOk); };
-  function chrAct(a) { if (a === 'chr') { chrScreen(); return true; } return false; }
+  // V49: характер сложился или сменился. Сила и цена показаны отдельным экраном сразу после экрана «ты выбрал», а не строкой в общем списке
+  function chrCard(c) { var k = c.k;
+    screen('ХАРАКТЕР', '<span class="tag tag--red">' + (c.was ? 'ХАРАКТЕР СМЕНИЛСЯ' : 'ХАРАКТЕР СЛОЖИЛСЯ') + '</span><h1 class="h1" style="color:#fee761">ТВОЙ ХАРАКТЕР: ' + CHR[k].n + '</h1>' +
+      '<p class="lead">' + CHR[k].how + (c.was && CHR[c.was] ? ' Раньше твои решения вели к характеру ' + CHR[c.was].n + '. Теперь их больше здесь.' : ' Он сложился из твоих решений.') + '</p>' +
+      '<section class="panel panel--hot"><h2 class="h2">НА ЛЬДУ</h2><p>Сила: ' + CHR[k].plus + '.</p><p>Цена: ' + CHR[k].minus + '.</p><p class="note">Действует с пятого матча. Характер останется с тобой, пока решения не пойдут в другую сторону. Посмотреть его можно в раздевалке: нажми на свою карточку.</p></section>',
+      '<button class="btn" type="button" data-act="decided">ДАЛЬШЕ ▶</button>'); }
+  function chrAct(a) { if (a === 'chr') { chrScreen(); return true; }
+    if (a === 'decided' && CHRSHOW) { var c = CHRSHOW; CHRSHOW = null; if (!SIM && chrNow() === c.k) { chrCard(c); return true; } }
+    return false; }
   /* --- сцены характеров. Ключ: номер матча и буква (k капитан, m мастер, f боец). Появляются в раздевалке после матча --- */
   // сцены добавляются после того, как игра расставит матчи по порядку сезона: номера в ключах настоящие
   setTimeout(function () {

@@ -446,6 +446,7 @@ rep("  function runMatch(id) {", """  /* ---------- правки экранов:
     return who;
   }
   function uiCoachName() { return uiWho(typeof pxWho === 'function' && M ? pxWho(M.id, 'ДЕД') : 'ДЕД'); }
+  function uiWordWho() { var c = uiCoachName(); return c === 'ДЕД' || c === 'ТЫ' ? c : 'ТВОЁ СЛОВО'; }
   // плашка-подсказка не показывается поверх вставок, пауз, стычек и празднования, и на тренировке
   function uiCoachOff() { var g = G; if (!g || !M || g.lesson < 9) return false; return uiTrain() || g.pause > 0 || !!g.cn || !!g.dk || !!g.fight || !!g.calm || !!g.dedSc || !!g.inner || g.celA > 0; }
   function uiDrawEnd(g) {
@@ -521,7 +522,8 @@ rep("  function runMatch(id) {", """  /* ---------- правки экранов:
 rep("g.barkCd > 0 || g.so) return; g.bark = { who: who,", "g.barkCd > 0 || g.so) return; who = uiWho(who); if (!who) return; g.bark = { who: who,")
 rep("if (!SIM) { g.bark = { who: 'ДЕД', text: 'Молодчики, парни, проявили характер!!', t: 2.6 }; g.barkCd = 5.5; }", "if (!SIM && uiCoachName() && g.coreSaid !== g.seg && g.you >= g.riv) { g.coreSaid = g.seg; var cbL = ['Вот это характер!', 'Собрались. Играем дальше.', 'Голова на месте. Работаем.', 'Так держать, парни!', 'Вижу характер. Молодцы.']; g.coreSayN = ((g.coreSayN == null ? Math.floor(Math.random() * cbL.length) : g.coreSayN) + 1) % cbL.length; g.bark = { who: uiCoachName(), text: cbL[g.coreSayN], t: 2.6 }; g.barkCd = 5.5; }")
 rep("g.hotRun2 > 8 && SID(M.id) >= 2 && SID(M.id) <= 4 && g.hintSeg", "g.hotRun2 > 8 && SID(M.id) >= 2 && g.hintSeg")
-rep("dtx = tr('ДЕД') + ': «'", "dtx = tr(uiCoachName() || 'ТЫ') + ': «'")
+# V63: слово героя кричит только Дед (он его и дал). В путях 2 и 3 плашка подписана «ТВОЁ СЛОВО», а не именем тренера
+rep("dtx = tr('ДЕД') + ': «'", "dtx = tr(uiWordWho()) + ': «'")
 # один вид выхода из матча: экран «ПАУЗА»
 rep("var qn = performance.now(); if (!(G.quitT && qn - G.quitT < 2500)) { G.quitT = qn; say('ВЫЙТИ ИЗ МАТЧА?', '#fee761', 2.2, 'НАЖМИ «НАЗАД» ЕЩЁ РАЗ'); return; } ", "G.quitT = performance.now(); ")
 # табло: длинное имя соперника не ломает строку; тренировка без соперника
@@ -680,6 +682,17 @@ rep("cx.font = '8px \"Press Start 2P\", monospace'; cx.textAlign = 'center'; var
 rep("    view = 'decide';\n    screen('РЕШЕНИЕ', '<span class=\"tag tag--red\">'", "    view = 'decide'; if (scnDec(q, opts, tag)) return;\n    screen('РЕШЕНИЕ', '<span class=\"tag tag--red\">'")
 rep("    view = 'decided';\n    screen('РЕШЕНИЕ', '<span class=\"tag\">ТЫ ВЫБРАЛ</span>", "    view = 'decided'; if (scnDecided(o, u3ch, lines)) { D.after = function () { d.cb(i, !!spirit); }; return; }\n    screen('РЕШЕНИЕ', '<span class=\"tag\">ТЫ ВЫБРАЛ</span>")
 rep("</style>", ".cine--dec .cinepic { min-height: 110px; }\n.cinedec { flex: 0 1 auto; max-height: 70%; overflow-y: auto; background: #000; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; }\n.cineq { font-family: var(--body); font-size: calc(21px * var(--k, 1)); line-height: 1.1; color: #fff; margin: 0 0 2px; border-left: 4px solid var(--yellow); padding-left: 8px; }\n.cineq--me { color: var(--yellow); }\n.cinedec .opt { margin: 0; padding: 7px 9px; min-height: 0; }\n.cinedec .panel { margin: 0; padding: 8px 10px; }\n.cinedec .btn { margin-top: 2px; }\n</style>")
+# ===== Круг 6: сюжет видит лёд (V55, V56, V96). Стоит до NO_P23: попадает в обе сборки =====
+# V55: шкала на нуле, которая ни разу не поднималась (новый профиль), не описывается как наказание. S.wmx помнит, до скольки шкала доходила
+fin("  function worldLines() {", "  function worldNew(k) { var mx = S.wmx || (S.wmx = {}); if ((S[k] || 0) > (mx[k] || 0)) mx[k] = S[k] || 0; return !(S[k] || 0) && !mx[k]; }\n  function worldLines() {")
+fin("!S.trust ? 'в концовке тренер меняет тебя раньше'", "!S.trust ? (worldNew('trust') ? 'тренер к тебе ещё присматривается, смена обычная' : 'в концовке тренер меняет тебя раньше')")
+fin("!S.room ? 'пас запаздывает'", "!S.room ? (worldNew('room') ? 'партнёры к тебе ещё привыкают, пас идёт чуть медленнее' : 'пас запаздывает')")
+fin("!(S.rep || 0) ? 'трибуны молчат даже после твоего гола'", "!(S.rep || 0) ? (worldNew('rep') ? 'трибуны пока присматриваются' : 'трибуны молчат даже после твоего гола')")
+fin("if (nv !== o) { S[k] = nv; if (v > 0) S.upAt[k] = m.id;", "if (nv !== o) { worldNew(k); S[k] = nv; worldNew(k); if (v > 0) S.upAt[k] = m.id;")
+# V56: за перехваченные пасы раздевалка не упрекает, если голевых передач героя больше, чем перехватов
+fin("if (ran >= 2) ch('room', 'Раздевалка', -1,", "if (ran >= 2 && (g.asst || 0) <= ran) ch('room', 'Раздевалка', -1,")
+# V96: после поражения тренер хвалит за голову другими словами, без «концовка твоя»
+fin("'Голова холодная, задание выполнил. Концовка твоя.'", "(win ? 'Голова холодная, задание выполнил. Концовка твоя.' : 'Счёт не наш. Но голова была холодная, и задание ты выполнил. Так и держи.')")
 # NO_P23=1: сборка для выкладки без путей 2 и 3 (всё ниже пропускается)
 if _os.environ.get('NO_P23'):
     open(p,'w',encoding='utf-8').write(s); raise SystemExit
@@ -699,6 +712,12 @@ s = s.replace("(se ? se.w >= m.series : r.you > r.riv)", "(se ? se.w >= (m.serie
 fin("var first = !S.done[m.id] && !serOpen;", "var mwF = false; if (m.mustWin && !SIM && !S.done[m.id] && !serOpen && !(se ? se.w >= (m.seriesW || m.series) : r.you > r.riv)) { serOpen = true; mwF = true; } var first = !S.done[m.id] && !serOpen;")
 fin("'Серия идёт до ' + m.series + ' побед.'", "(m.seriesW ? 'Нужны победы подряд: ' + (m.seriesW - (m.seriesStart || [0, 0])[0]) + '.' : 'Серия идёт до ' + m.series + ' побед.')")
 fin("if (g.coreUsed && g.deedC < (SK('char') >= 2 ? 1 : 2)) {", "if (g.deedC < (g.coreUsed ? (SK('char') >= 2 ? 1 : 2) : 1) + pxDim()) {")
+# V34: черта, которая зарядила «Характер», в зеркале тусклая: игра говорит об этом сама, а не объявляет её просто «твоей»
+V34A = "if (g.msgT > 0.3) g.sub = 'ХАРАКТЕР ГОТОВ: ' + q.toUpperCase(); else say('ХАРАКТЕР ГОТОВ', '#2ce8f5', 1.8, q.toUpperCase());"
+fin(V34A, "var qd = pxDimV(q) ? ': ТУСКЛАЯ, НО ТВОЯ' : ''; if (g.msgT > 0.3) g.sub = qd ? q.toUpperCase() + qd : 'ХАРАКТЕР ГОТОВ: ' + q.toUpperCase(); else say('ХАРАКТЕР ГОТОВ', '#2ce8f5', 1.8, q.toUpperCase() + qd);")
+V34B = "lines.push('Характер готов: ты сыграл по-своему. Твоя черта: «' + spirit + '»');"
+assert s.count(V34B) >= 1
+fin(V34B, "lines.push('Характер готов: ты сыграл по-своему. Твоя черта: «' + spirit + '»' + (pxDimV(spirit, d.mid) ? '. В зеркале она пока тусклая, но всё ещё твоя: один поступок её не зажигает' : ''));")
 fin("  function bark(who, list) { var g = G;", "  function bark(who, list) { var g = G; if (M) who = pxWho(M.id, who);")
 fin("function ch(k, name, v, who, quote) {", "function ch(k, name, v, who, quote) { who = pxWho(m.id, who);")
 fin("      if (m.id > LIMIT && !POOLOPEN[m.id]) return;", "      if (m.id > LIMIT && !POOLOPEN[m.id]) return;\n      if (!S.allm && ((m.id > 20 && !S.done[20]) || (m.id > 40 && !S.done[40]))) return;\n      if (m.id === 21) h += '<span class=\"tag tag--red\">ПУТЬ 2 · ГЕРОЙ</span>';\n      if (m.id === 41) h += '<span class=\"tag tag--red\">ПУТЬ 3 · ЛЕГЕНДА</span>';")

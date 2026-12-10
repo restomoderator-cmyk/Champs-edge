@@ -61,20 +61,26 @@
     ['ПРОЗВИЩЕ НА ТАБЛО', 'Когда ты выходишь на лёд, табло арены больше не показывает фамилию. Там горит прозвище из газет.', 'Фамилию ты заработал. Прозвище тебе выдали.']];
   // запись о славе в журнал идёт после решения или матча: пробный прогон вариантов (плашки) её не трогает
   function gloryAdd(v, why) { var p = P2(), o = p.g; if (p.gz == null) p.gz = o; p.g = Math.max(0, Math.min(5, p.g + v)); if (p.g !== o) p.gy = why || ''; return p.g !== o; }
+  // V32: строка решения называет то, что случилось со шкалой на самом деле. Шкала полная: «на пределе», а не «+2»
+  function pxGloryFix(L, d) { if (!L || !L.map) return L; return L.map(function (l) { return String(l).replace(/Слава \+(\d)/, function (z, n) { return d >= +n ? z : d > 0 ? 'Слава +' + d + ', теперь она на пределе' : 'Слава уже на пределе, 5 из 5'; }); }); }
+  var pxD30 = d3; d3 = function (id, key, q, opts, done, tag) { return pxD30(id, key, q, pxPath(id) !== 2 ? opts : opts.map(function (o) { var f = o[3]; return typeof f !== 'function' ? o : [o[0], o[1], o[2], function () { var g0 = P2().g, L = f.apply(this, arguments); return pxGloryFix(L, P2().g - g0); }]; }), done, tag); };
   function pxGloryLog(m) { var p = S.p2; if (p && p.gz != null && p.g !== p.gz) { p.gz = p.g; pxLog0(m, 'glory', { v: p.g, why: p.gy || '' }); } }
   function mirDim(why) { var p = P2(), i = p.mir.indexOf(1); if (i >= 0) { p.mir[i] = 0; p.mw = why || ''; } return i >= 0; }
   function mirLit() { var p = P2(), i = p.mir.lastIndexOf(0); if (i >= 0) p.mir[i] = 1; return i >= 0; }
   // цена и награда решения названы сразу, в строках итога, а не только в зеркале
   function dimL(why, L) { return mirDim(why) ? L.concat(['Цена: одна твоя черта в зеркале тускнеет']) : L; }
   function litL(L) { return mirLit() ? L.concat(['Потускневшая черта в зеркале снова горит']) : L; }
+  // V34: черта v в зеркале сейчас тусклая (только путь 2). Сообщения «Характер готов» говорят об этом, а не молчат
+  function pxDimV(v, id) { if (SIM || !S.p2 || !S.p2.mir || pxPath(id || (M ? M.id : 0)) !== 2) return false; var i = (S.values || []).indexOf(v); return i >= 0 && !S.p2.mir[i]; }
   function pxDim() { if (!M || pxPath(M.id) !== 2 || SIM) return 0; return P2().mir.filter(function (x) { return !x; }).length; }
   function gpips(n) { var h = '<span class="pips">'; for (var i = 0; i < 5; i++) h += '<i' + (i < n ? ' class="on"' : '') + '></i>'; return h + '</span>'; }
   function gloryLine() { var g = P2().g; return g ? 'Слава ' + g + ' из 5: съёмки и вечера вместо тренировок. Фокус набирается на ' + (g * 4) + '% дольше, голова на старте теплее.' : 'Славы нет: фокус и голова такие, какими ты их натренировал.'; }
-  function mirLine() { var p = P2(), d = p.mir.filter(function (x) { return !x; }).length; return d ? 'Потускнело черт: ' + d + '. Чтобы кнопка «Характер» зарядилась на льду, нужно на ' + d + (d === 1 ? ' поступок' : ' поступка') + ' больше.' + (p.mw ? ' Последняя потускнела после ' + p.mw + '.' : '') : 'Все три черты горят: «Характер» заряжается как раньше.'; }
+  function mirLine() { var p = P2(), d = p.mir.filter(function (x) { return !x; }).length; return d ? 'Потускнело черт: ' + d + '. Тусклая черта остаётся твоей и на льду работает. Но чтобы кнопка «Характер» зарядилась, нужно на ' + d + (d === 1 ? ' поступок' : ' поступка') + ' больше.' + (p.mw ? ' Последняя потускнела после ' + p.mw + '.' : '') : 'Все три черты горят: «Характер» заряжается как раньше.'; }
   // что новые пути меняют на льду. Всё объявлено: в описании матча, в зеркале или в сцене перед игрой
   function pxStart(g, id) {
     if (S.roleTmp) { S.role = S.roleTmp; S.roleTmp = null; }
     var p = pxPath(id), m = MATCHES[id - 1]; if (PXFS && !SIM) pxFameSeen(); if (p === 1) return; if (id === 39 && !g.daily) TEAM = PX_TOP;
+    if (id === 39 && !SIM && !g.daily && S.p2 && S.p2.lit39) { S.p2.lit39 = 0; if (mirLit()) S.p2.gl = 'Перед пятой игрой ты сказал раздевалке правду и вышел с ней на лёд. Потускневшая черта снова горит.'; }
     // V71: карточка буллитов не объявляет исход заранее; в каком из трёх бросков вратарь героя выручит, заранее не известно
     if (m.onlySO && !SIM) { if (g.pauseText && g.pauseText[1]) g.pauseText[1] = String(g.pauseText[1]).replace(/\s*Твой вратарь пропустит[^.]*\./, ' У соперника тоже три попытки. У кого голов больше, тот и взял матч.'); if (id === 24) { m.soSeq = [1, 1, 1]; m.soSeq[Math.floor(Math.random() * 3)] = 0; } }
     if (p === 2 && !pxLow(id) && S.p2 && S.p2.g) { g.breathK *= 1 + 0.04 * S.p2.g; g.heat = Math.max(g.heat, 0.05 * S.p2.g); }
@@ -109,6 +115,8 @@
       // V70, T9, V76: чем на самом деле кончились буллиты (счёт серии, сколько голов с фокусом) и ответил ли герой на провокацию. Сцены читают это, а не предполагают
       if (m === 24 && G && G.so && !PXR) P2().so = [G.so.you, G.so.riv, G.breathGoals || 0];
       if (m === 26 && G && !PXR) P2().f26 = G.fought ? 1 : 0;
+      // V5: сцена 40b знает, забил ли герой сам в третьем периоде финала
+      if (m === 40 && G && !PXR) P2().g40 = Math.max(0, (G.goals || 0) - (G.asst || 0) - (G.px40g0 || 0));
       PX4 = !SIM && d && d.you > d.riv && mm && !mm.record && S.modeWas === 'hard' && S.s4 && S.s4[m] ? m : 0;
       if (d && pxPath(m) > 1) PXF = { id: m, you: d.you, riv: d.riv, cut: (G && G.px40) || 0, so: G && G.so ? [G.so.you, G.so.riv] : null, fought: !!(G && G.fought), bs: (G && G.breathShots) || 0 };
       save(); }
@@ -125,7 +133,7 @@
   function px40Role() { if (S.role === 'F' && !px40Fwd()) { S.roleTmp = 'F'; S.role = 'D'; } }
   function px40Why(n) { return 'два удаления подряд, одного защитника унесли, второй захромал. «Сталевары» забили ' + n + ' ' + pxPl(n, 'шайбу', 'шайбы', 'шайб') + '.'; }
   function px40Mid(g) {
-    var a = g.you, n = Math.max(3, Math.min(5, a - g.riv + 3)); g.riv += n; g.heat = Math.min(1, g.heat + 0.2);
+    var a = g.you, n = Math.max(3, Math.min(5, a - g.riv + 3)); g.riv += n; g.px40g0 = (g.goals || 0) - (g.asst || 0); /* V5: сколько шайб герой забил сам до третьего периода */ g.heat = Math.min(1, g.heat + 0.2);
     if (SIM) { px40Role(); return pxBtw0(2); }
     if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf); P2().m40 = [a, g.riv, n]; save(); pxLog0(40, 'px40_mid', { you: a, riv: g.riv, n: n });
     var go = function (i, spirit) { if (spirit) g.core = true; px40Role(); rebuildMatchDom(); pxBtw0(2);
@@ -206,13 +214,21 @@
   function pxLost(id) { var w = LOSTWHY[id]; if (!w || SIM || !S.done[id] || (S.res || {})[id] !== 0) return false; S.pxl = S.pxl || {}; if (S.pxl[id]) return false; S.pxl[id] = 1; save(); pxLog0(id, 'round_lost', {}); view = 'world';
     screen('РАУНД ПРОИГРАН', '<span class="tag tag--red">' + w[0] + '</span><h1 class="h1">РАУНД ПРОИГРАН</h1><p class="lead">' + w[1] + '</p><p class="note">В итоге пути этот раунд останется поражением. Карьеру проиграть нельзя.</p>', '<button class="btn" type="button" data-act="after" data-m="' + id + '">ДАЛЬШЕ ▶</button>'); return true; }
   function pxLostN(a, b) { var n = 0, k; for (k in LOSTWHY) if (+k >= a && +k <= b && S.done[k] && (S.res || {})[k] === 0) n++; return n; }
-  var pxAft0 = after; after = function (id) { if (pxLost(id)) return; return pxAft0(id); };
+  // V20: выигранная серия плей-офф отмечена своим экраном, один раз, сразу после итога последней игры
+  function pxWon(id) { var m = MATCHES[id - 1], se = S.ser && S.ser[id]; if (SIM || !m || !m.series || !se || !se.over || !S.done[id] || (S.res || {})[id] !== 1 || (S.pxs || {})[id] || se.w < m.series) return false; S.pxw = S.pxw || {}; if (S.pxw[id]) return false; S.pxw[id] = 1; save(); pxLog0(id, 'series_won', { w: se.w, l: se.l }); view = 'world';
+    screen('СЕРИЯ ВЗЯТА', '<span class="tag">' + (ROUND[id] || 'ПЛЕЙ-ОФФ').toUpperCase() + '</span><h1 class="h1" style="color:#fee761">СЕРИЯ ВЗЯТА ' + se.w + ':' + se.l + '</h1><p class="lead">Этот раунд плей-офф твоя команда прошла. Счёт в серии ' + se.w + ':' + se.l + ', и команда идёт дальше.</p><p class="note">Победа в серии останется в итоге пути.</p>', '<button class="btn" type="button" data-act="after" data-m="' + id + '">ДАЛЬШЕ ▶</button>'); return true; }
+  var pxAft0 = after; after = function (id) { if (pxLost(id) || pxWon(id)) return; return pxAft0(id); };
+  // V98: между первым матчем внизу и сценой «Сезон третий» проходит два года. Игрок видит это отдельной заставкой перед сценой 34a (нажатие «pxjump» приходит через p3Act в p3-next.js)
+  var PXJ = null, PXJN = false;
+  function pxJump() { var f = PXJ; PXJ = null; if (f) f(); else home(); }
+  function pxYears(key, go) { if (SIM || key !== '34a' || S.done[34] || (S.sc && S.sc['34a'])) return false; PXJ = go; view = 'world';
+    screen('ПРОШЛО ДВА ГОДА', '<span class="tag">«МАЛАЯ МЕДВЕДИЦА»</span><h1 class="h1">ПРОШЛО ДВА ГОДА</h1><p class="lead">Тот матч внизу оказался не последним. Наверх тебя не вернули, и ты отыграл в «Малой Медведице» два сезона. Сейчас идёт третий.</p>', '<button class="btn" type="button" data-act="pxjump">ДАЛЬШЕ ▶</button>'); return true; }
   // ролик нового пути идёт раньше его первой сцены; сцена 40a («после второго периода») идёт внутри матча 40, перед третьим периодом (px40Mid)
   function pxHeld(key) { var id = parseInt(key, 10); return (id === 21 || id === 41) && !S.done[id] && reelWant(id); }
   var pxSW0 = scnWant; scnWant = function (key) { if (key === '40a' || pxHeld(key)) return false; return pxSW0(key); };
   var pxSN0 = scenesNew; scenesNew = function () { return pxSN0().filter(function (k) { return !(k === '40a' && !S.done[40]) && !pxHeld(k); }); };
   // V22, V23: вопрос Шефа про Штангу (сцена 39a) и ответ героя идут подряд, в рамке той же сцены. Раздевалка меняется только после ответа
-  var pxPS0 = playScene; playScene = function (key, done) { if (key === '39a' && pxVouchWait() && next() === 39 && MATCHES[38] && MATCHES[38].id === 39) return pxPS0(key, function () { px39Vouch(function () { save(); if (typeof done === 'function') done(); }); }); return pxPS0(key, done); };
+  var pxPS0 = playScene; playScene = function (key, done) { if (!PXJN && pxYears(key, function () { PXJN = true; try { playScene(key, done); } finally { PXJN = false; } })) return; if (key === '39a' && pxVouchWait() && next() === 39 && MATCHES[38] && MATCHES[38].id === 39) return pxPS0(key, function () { px39Vouch(function () { save(); if (typeof done === 'function') done(); }); }); return pxPS0(key, done); };
   var pxRun0 = runMatch; runMatch = function (id) {
     // буллиты стартуют раньше, чем движок спрашивает решение перед матчем: спрашиваем его здесь
     if (!SIM && id === 24 && !S.done[24] && !(S.pre && S.pre[24]) && MATCHES[23].pre) return MATCHES[23].pre(function () { runMatch(24); });
@@ -429,7 +445,7 @@
       ['СМОТРЮ, ЧТО ДЕЛАЕТ КОРОЛЬ', [['Голова', 1]], ['Любопытство', 'Уважение'], function () { preSet(21, { heat: 0.2 }); gloryAdd(1, 'рядом с Королём'); return ['Король заметил и подмигнул. Слава +1', 'Свой ритуал ты пропустил: голова тёплая']; }],
       ['СИЖУ В ТЕЛЕФОНЕ: ОБО МНЕ УЖЕ ПИШУТ', [['Голова', 2]], [], function () { preSet(21, { heat: 0.35 }); gloryAdd(1, 'читал о себе'); return ['Слава +1: ты запомнил три заголовка', 'Тёплый старт: волнение никуда не делось']; }]], done, 'МАТЧ 21 · ПЕРЕД ИГРОЙ'); } });
   pxM({ id: 22, name: 'БОЛЬШИНСТВО', team: 'Рудокопы', rival: 'Ветеран', g: VET, segG: [VET, VET, VET3], sit: ['pp', 'pp', 'pp'], tune: { rateK: 1.1, paceK: 1.9, segT: 28 },
-    about: 'Первая неделя наверху. Тебя поставили в пятёрку большинства, рядом с Королём.', rule: 'Весь матч у вас лишний игрок. Ветеран в воротах устаёт к третьему периоду: в начале не спеши.',
+    about: 'Первая неделя наверху. Тебя поставили в пятёрку большинства, рядом с Королём.', rule: 'Весь матч у вас лишний игрок: пас быстрее, и перед воротами на одного защитника меньше. Соперник при этом убегает в контратаки и забивает не реже обычного. Ветеран в воротах устаёт к третьему периоду: в начале не спеши.',
     star3: 'Половина голов в третьем периоде', s3: function (r) { return r.goals > 0 && r.goalsEnd * 2 >= r.goals; } });
   pxM({ id: 23, st: 1, name: 'ЗОЛОТАЯ КЛЮШКА', team: 'Буровики', rival: 'Часы', g: CLOCK1, segG: [CLOCK1, CLOCK1, CLOCK3],
     life: { h: 'ЧТО НЕ ЗАВИСИТ ОТ ПОХВАЛЫ', t: 'Вспомни, за что тебя хвалили в последний раз. Теперь назови одно дело в своей игре, которое ты будешь делать так же хорошо, даже если его никто не заметит. Запиши его.' },
@@ -451,8 +467,8 @@
       ['ВЫХОЖУ К АНЕ', [], ['Верность команде', 'Уважение', 'Честность', 'Ответственность'], function () { P2().anya = 1; P2().met = 1; return ['Автобус с командой уехал без тебя', 'Вы гуляли до её поезда. Она ничего не поняла про буллиты и всё поняла про тебя']; }],
       ['ЕДУ С КОМАНДОЙ. АНЕ НАПИШУ', [], [], function () { gloryAdd(1, 'вечер с Королём'); return dimL('вечера с командой вместо Ани', ['Слава +1: утром в заголовках новое прозвище', 'Сообщение от Ани: «' + (g24 === 0 ? 'Я видела всё' : 'Я видела гол') + '. Поезд в шесть, не провожай»']); }]], done, 'МАТЧ 24 · ПОСЛЕ ИГРЫ'); } });
   pxM({ id: 25, name: 'ЧУЖОЙ ЛЁД', team: 'Утёс', rival: PX_MIRG, g: MIRROR, noise: [1, 0, 1], chase: [32, 36, 40],
-    about: 'Первый выезд после твоих буллитов. На чужой арене тебя теперь знают в лицо.', rule: 'Трибуны гудят в первом и третьем периоде. Вратарь идёт за твоим прицелом.',
-    star3: 'Трижды убрал шум своим словом', s3: function (r) { return r.trig >= 3; },
+    about: 'Первый выезд после твоих буллитов. На чужой арене тебя теперь знают в лицо.', rule: 'Трибуны гудят в первом и третьем периоде: шум убирает твоё слово, два быстрых нажатия левым пальцем. Вратарь идёт за твоим прицелом.',
+    star3: 'Трижды убрал шум своим словом (два быстрых нажатия левым пальцем)', s3: function (r) { return r.trig >= 3; },
     pre: function (done) { d3(25, 'bus', 'Городу нужен герой. Клуб уже продал твоё лицо для рекламы: подпись под этим пунктом ты поставил ещё летом. Выбрать можно только размер.', [
       ['ОДИН РОЛИК', [['Голова', 1]], ['Дисциплина', 'Смирение'], function () { preSet(25, { heat: 0.1 }); gloryAdd(1, 'реклама'); return ['Слава +1: съёмочный день вместо восстановления', 'Принц: «Год назад в этой рекламе снимался я. Улыбка та же»']; }],
       ['РОЛИК И ЛИЦО НА АВТОБУСАХ', [['Голова', 1]], [], function () { preSet(25, { heat: 0.2 }); gloryAdd(2, 'реклама на автобусах'); return ['Слава +2: на игру ты едешь мимо самого себя', 'Принц: «Краска на автобусах та же, что при мне»']; }],
@@ -550,7 +566,7 @@
       ['ПИШУ ДЛИННО: ПОЧЕМУ ВСЁ ТАК ВЫШЛО', [], [], function () { return ['Она прочитала и не ответила', 'Её рассказ ты так и не открыл']; }],
       ['«ПОМНЮ. ПРОЧИТАЮ»', [], ['Уважение'], function () { return ['Она: «Посмотрим»', 'Рассказ лежит в телефоне непрочитанным']; }]], done, 'МАТЧ 38 · ВЕЧЕР'); } });
   var TRUTH39 = [
-      ['«В ТОМ МАТЧЕ ВИНОВАТ БЫЛ Я. КЭП ВСТАЛ ЗА МЕНЯ»', [['Раздевалка', 2]], ['Честность', 'Ответственность', 'Смелость', 'Смирение'], function () { preSet(39, { heat: 0 }); S.room = Math.min(3, (S.room || 0) + 1); P2().told = 1; return litL(['Раздевалка +1: стало тихо, потом кто-то кивнул', 'Король слушал, глядя в пол']); }],
+      ['«В ТОМ МАТЧЕ ВИНОВАТ БЫЛ Я. КЭП ВСТАЛ ЗА МЕНЯ»', [['Раздевалка', 2]], ['Честность', 'Ответственность', 'Смелость', 'Смирение'], function () { preSet(39, { heat: 0 }); S.room = Math.min(3, (S.room || 0) + 1); P2().told = 1; var L39 = ['Раздевалка +1: стало тихо, потом кто-то кивнул', 'Король слушал, глядя в пол']; /* V39: черта, которая потускнела минуту назад из-за ответа про Штангу, возвращается не сразу, а с выходом на лёд (pxStart) */ if (P2().vouch != null && P2().vouch <= 0 && P2().mir.indexOf(0) >= 0) { P2().lit39 = 1; return L39.concat(['Потускневшая черта вернётся в зеркало, когда ты выйдешь на лёд: сказанное надо подтвердить игрой']); } return litL(L39); }],
       ['«ОДНА СМЕНА. ПОТОМ СЛЕДУЮЩАЯ»', [['Раздевалка', 1]], ['Спокойствие', 'Дисциплина', 'Верность команде'], function () { preSet(39, { heat: 0.1 }); return ['Стало собраннее', 'Главного ты так и не сказал']; }],
       ['МОЛЧУ: Я ТУТ НИКТО', [['Раздевалка', 1]], [], function () { preSet(39, { heat: 0.2 }); S.room = Math.max(0, (S.room || 0) - 1); return ['Раздевалка −1: слова ждали от тебя']; }]];
   pxM({ id: 39, st: 1, name: 'СЕРИЯ 1:3', team: PX_NEW, rival: PX_MIRG, g: MIRROR, series: 4, seriesW: 3, seriesStart: [1, 3], mustWin: true, mateHead: true, chase: [33, 37, 41], tune: { rateK: 0.55 },

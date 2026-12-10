@@ -7,7 +7,7 @@
     provok: ['lsProvok', 'Новое: провокатор. Он зацепит тебя нарочно. Ответишь: удалят обоих. Нажмёшь «Удержаться» или замрёшь в фокусе: удалят только его.'],
     tunnel: ['lsTunnel', 'Новое: туннель. Под давлением края льда темнеют, и партнёра не видно. Полный фокус возвращает обзор.'],
     task: ['lsTask', 'Новое: задание вместо счёта. Табло закрыто. Твоё дело на матч: шесть бросков в полном фокусе.'],
-    hear: ['lsHear', 'Новое: что слышать. Трибуны кричат красным, тренер говорит белым. Дождись белой реплики тренера и нажми кнопку «УСЛЫШАТЬ ТРЕНЕРА» слева: голова остынет. На красные крики не нажимай: от них голова греется. На каждый раз одна попытка.'],
+    hear: ['lsHear', 'Новое: что слышать. Трибуны кричат красным, тренер говорит белым. Дождись белой реплики тренера и нажми кнопку «УСЛЫШАТЬ ТРЕНЕРА» слева: голова остынет. На красные крики кнопку не нажимай: от этого голова греется. На каждый раз одна попытка. Своё слово против гула остаётся прежним: два быстрых нажатия левым пальцем, когда прицел дрожит. Оно уроку не мешает.'],
     ghost: ['lsGhost', 'Новое: призрак ошибки. Пропущенная шайба едет за тобой и греет голову, пока не сделаешь полный фокус.'],
     gesture: ['lsGesture', 'Новое: лидер без слов. Партнёр опустил голову: нажми дважды левым пальцем. Стук клюшкой поднимает его быстрее слов.'],
     dirty: ['lsDirty', 'Новое: чёрная работа. Давление высокое: жми «Лечь под бросок». Больно, зато вся пятёрка остывает.'],
@@ -36,10 +36,11 @@
     return k && LSWHY[k] ? '<p class="line"><b>ЗАЧЕМ ЭТО БЫЛО.</b> ' + LSWHY[k] + '</p>' : ''; }
   function lsBrief(m) { var r = lsRule(m); return r ? showTag(r[0], r[1]) : ''; }
   // жест: два быстрых нажатия левым пальцем или кнопка в режиме одной руки. true: урок забрал жест себе
-  function lsWord() { var g = G, k = g && M ? lsOf(M) : null, L = g && g.ls; if (!k || !L || g.pause > 0) return false;
-    if (k === 'hear' && L.hw) { var w = L.hw.list[L.hw.i]; if (L.hw.end) return true; /* O13: одна попытка на один раз. Результат уже показан, лишние нажатия ничего не считают */
+  // V62: урок «что слышать» принимает только свою кнопку (btn). Двойное нажатие в этом матче остаётся «своим словом» против гула трибун и попыткой урока не считается
+  function lsWord(btn) { var g = G, k = g && M ? lsOf(M) : null, L = g && g.ls; if (!k || !L || g.pause > 0) return false;
+    if (k === 'hear' && L.hw) { if (!btn) return false; var w = L.hw.list[L.hw.i]; if (L.hw.end) return true; /* O13: одна попытка на один раз. Результат уже показан, лишние нажатия ничего не считают */
       if (w && w.c) { L.hw.got = true; L.hw.end = g.T + 0.9; L.got = (L.got || 0) + 1; g.cheer = 8; g.heat = Math.max(0, g.heat - 0.15); say('УСЛЫШАЛ', '#2ce8f5', 1.8, 'ТРЕНЕР: «' + w.t.toUpperCase() + '». ГОЛОВА ОСТЫЛА'); SFX.full(); buzz(15); log(M.id, 'ls_hear', { ok: 1 }); }
-      else if (w) { L.hw.bad = true; L.hw.end = g.T + 1.8; heatUp(0.05, 'noise'); say('НЕ ВЫШЛО', '#e43b44', 2.8, L.hw.i < lsHearAt(L.hw) ? 'ТЫ НАЖАЛ НА КРИК ТРИБУН. ТРЕНЕР ЕЩЁ НЕ ГОВОРИЛ: ЖДИ БЕЛУЮ РЕПЛИКУ' : 'ТЫ НАЖАЛ НА КРИК ТРИБУН, А ТРЕНЕР ГОВОРИЛ: «' + lsHearT(L.hw).toUpperCase() + '»'); SFX.bad(); log(M.id, 'ls_hear', { ok: 0 }); } return true; }
+      else if (w) { L.hw.bad = true; L.hw.end = g.T + 1.8; heatUp(0.05, 'noise'); say('НЕ ВЫШЛО', '#e43b44', 2.8, L.hw.i < lsHearAt(L.hw) ? 'ТЫ НАЖАЛ КНОПКУ НА КРИК ТРИБУН. ТРЕНЕР ЕЩЁ НЕ ГОВОРИЛ: ЖДИ БЕЛУЮ РЕПЛИКУ' : 'ТЫ НАЖАЛ КНОПКУ НА КРИК ТРИБУН, А ТРЕНЕР ГОВОРИЛ: «' + lsHearT(L.hw).toUpperCase() + '»'); SFX.bad(); log(M.id, 'ls_hear', { ok: 0 }); } return true; }
     if (k === 'gesture' && L.gw > 0) { L.gw = 0; L.up = 4; L.gn = (L.gn || 0) + 1; g.mheat = Math.max(0, g.mheat - 0.4); say('ПАРТНЁР ПОДНЯЛ ГОЛОВУ', '#63c74d', 1.6, 'ЖЕСТ СИЛЬНЕЕ СЛОВ'); SFX.full(); buzz([15, 30, 15]); log(M.id, 'ls_gesture', { ok: 1 }); return true; }
     return false; }
   function lsHearAt(hw) { for (var i = 0; i < hw.list.length; i++) if (hw.list[i].c) return i; return -1; }
@@ -53,7 +54,7 @@
   var LSB = { x: function () { return S.lefty ? W - 118 + EX : 10 - EX; }, y: 342, w: 108, h: 44 };
   function lsTap(q) { var g = G, b = lsBtnOn(); if (!b || !(q[0] > LSB.x() && q[0] < LSB.x() + LSB.w && q[1] > LSB.y && q[1] < LSB.y + LSB.h)) return false; var L = g.ls || (g.ls = {});
     if (lsOf(M) === 'dirty' && g.press >= 0.6 && !(L.cd > 0)) { g.press = Math.max(0, g.press - 0.35); g.heat = Math.min(1, g.heat + 0.06); L.cd = 10; L.five = 3; L.n = (L.n || 0) + 1; if (M.mateHead) g.mheat = Math.max(0, g.mheat - 0.2); g.cheer = 6; g.shake = 0.2; say('ЛЁГ ПОД БРОСОК', '#63c74d', 1.6, 'ПЯТЁРКА ОСТЫЛА: ФОКУС БЫСТРЕЕ'); SFX.post(); buzz([30, 20, 30]); log(M.id, 'ls_dirty', { n: L.n }); }
-    else if (!lsWord()) useWord(); return true; }
+    else if (!lsWord(true)) useWord(); return true; }
   function lsFight(kind, f) { if (G && M && !SIM) { G.provHeld = kind === 'walk' && !!f && f.calm >= 1.3; S.pvk = { id: M.id, r: kind !== 'walk' ? 'fought' : G.provHeld ? 'held' : 'none' }; }
     if (G && M && lsOf(M) === 'provok' && kind !== 'walk') log(M.id, 'ls_provok', { ok: 0 });
     if (G && M && lsOf(M) === 'provok' && kind === 'walk' && f && f.calm >= 1.3) { G.ls = G.ls || {}; G.ls.pp = 12; G.ls.ppSay = true; log(M.id, 'ls_provok', { ok: 1 }); } }
@@ -104,7 +105,7 @@
     if (k === 'task' && !(L.done && !(L.doneT > 0))) { var n = Math.min(6, g.breathShots || 0); R(OUT, W / 2 - 116, 6, 232, 22); R(L.done ? '#63c74d' : '#262b44', W / 2 - 114, 8, 228, 18); cx.font = '10px "Press Start 2P", monospace'; cx.fillStyle = L.done ? OUT : '#fee761'; cx.fillText(tr('ЗАДАНИЕ: ' + n + ' ИЗ 6 В ФОКУСЕ'), W / 2, 12, 222); }
     if (k === 'hear' && L.hw && L.hw.list[L.hw.i]) { var w = L.hw.list[L.hw.i], u = L.hw.t / 1.5, hd = !!L.hw.end, hb = Math.floor(g.T * 4) % 2;
       /* O13: верхняя строка прямо говорит, что делать сейчас; крик трибун красной строкой в зоне подсказки, слово тренера белой репликой в зоне реплики */
-      if (u3Is('top', 'ls')) u3Line(tr(hd ? (L.hw.got ? 'УСЛЫШАЛ ТРЕНЕРА' : L.hw.miss ? 'ТРЕНЕР УЖЕ СКАЗАЛ' : 'ЭТО БЫЛИ ТРИБУНЫ') : w.c ? 'ГОВОРИТ ТРЕНЕР: ЖМИ «УСЛЫШАТЬ»' : 'КРИЧАТ ТРИБУНЫ: НЕ ЖМИ'), U3TOP, hd ? '#262b44' : w.c ? (hb ? '#fee761' : '#ffffff') : '#9e2835', hd ? '#c0cbdc' : w.c ? OUT : '#ffffff');
+      if (u3Is('top', 'ls')) u3Line(tr(hd ? (L.hw.got ? 'УСЛЫШАЛ ТРЕНЕРА' : L.hw.miss ? 'ТРЕНЕР УЖЕ СКАЗАЛ' : 'ЭТО БЫЛИ ТРИБУНЫ') : w.c ? 'ГОВОРИТ ТРЕНЕР: ЖМИ «УСЛЫШАТЬ»' : 'КРИЧАТ ТРИБУНЫ: КНОПКУ НЕ ЖМИ'), U3TOP, hd ? '#262b44' : w.c ? (hb ? '#fee761' : '#ffffff') : '#9e2835', hd ? '#c0cbdc' : w.c ? OUT : '#ffffff');
       if (w.c && !L.hw.bad) lsBubble(w.t.toUpperCase(), 8 - EX + Math.min(1, u * 5) * 16, U3SAY + 6, '#ffffff', typeof pxWho === 'function' ? pxWho(M.id, 'ДЕД') : 'ДЕД'); else if (!w.c && !hd) u3Hint('hear', '«' + tr(w.t) + '»', '#9e2835', '#ffffff'); cx.textAlign = 'center'; }
     if (k === 'ghost' && (L.gh || L.ghOut > 0)) { var a = L.gh ? 0.7 + 0.15 * Math.sin(g.T * 4) : Math.max(0, L.ghOut / 0.8) * 0.6, gx = Math.max(44 - EX, g.px - 40 + Math.sin(g.T * 2) * 6), gy = g.py - cam - 24 + Math.cos(g.T * 2.6) * 4 - (L.gh ? 0 : (0.8 - L.ghOut) * 40); cx.globalAlpha = a; R(OUT, gx - 14, gy - 9, 28, 18); R('#c0cbdc', gx - 12, gy - 7, 24, 11); R('#e43b44', gx - 12, gy - 7, 24, 4); R(OUT, gx - 4, gy - 1, 8, 3); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#c0cbdc'; cx.fillText(tr('ПРОПУСТИЛ'), gx, gy - 18); cx.globalAlpha = 1; }
     if (k === 'gesture' && g.mate) { var mx = g.mate.x, my = g.mate.y - cam; if (L.gw > 0) { R(OUT, mx - 8, my - 60, 16, 14); R('#c0cbdc', mx - 6, my - 58, 12, 4); R('#c0cbdc', mx - 3, my - 54, 6, 4); R('#c0cbdc', mx - 1, my - 50, 2, 2); if (!S.one && Math.floor(g.T * 3) % 2) { u3Hint('gesture', hands('ДВАЖДЫ ЛЕВЫМ: СТУКНИ КЛЮШКОЙ'), '#262b44', '#fee761'); cx.textAlign = 'center'; } }
