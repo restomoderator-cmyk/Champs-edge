@@ -53,3 +53,63 @@
 - «And the third period?» на «And do you know what happened in the third?»
 - «he'd put in the work» на «he had something to bring» или оставить (на выбор владельца).
 - Остальное годится.
+
+---
+
+# Полные английские тексты серий 2, 3, 4 к записи (10 декабря, команда владельца «делай три другие серии тоже»)
+
+Общие правила те же, что в начале файла. Музыка и её громкость как в русской серии, без выравнивания. Подпись «GRAMPS, the coach» была только в пилоте; здесь везде GRAMPS. Финальная карточка: принцип / EDGE SEASON / SEASON'S COMING / @edgechamps (в варианте для Instagram только принцип и @edgechamps).
+
+## Серия 2 (Овечкин). По русской второй сборке
+
+| № | Кто | Реплика |
+|---|---|---|
+| 1 | Gramps, крючок с первой секунды, печатается | How do you break a record you don't believe in? |
+| 2 | Kiddo | I've been on this shot for three days. Nothing. Not my thing. |
+| 3 | Gramps | Three whole days? Well, that is a long time. |
+| 4 | Gramps, байка одним куском | There was a kid named Sasha Ovechkin. At the family dacha he had a wooden net and ten pucks, and they put plastic bottles on the crossbar for him. And the rule was simple: until you knock them all down, you do not go out to play. At the Dynamo school he stayed after practice with his father: his father fed him pucks, and he kept shooting. And in the evenings the boys begged the rink man not to turn off the lights, so they could shoot some more. You think he already had that shot back then? At sixteen he did not have that shot yet. It came only after twenty. And in twenty sixteen, when he already had five hundred goals, they asked him if he would catch Gretzky's record. And do you know what he said? |
+| 5 | Gramps, цитата | "I think it's impossible." |
+| 6 | Gramps | On April sixth, twenty twenty-five, he shot from his spot in the left circle and scored number eight hundred ninety-five. One more than Gretzky. |
+| 7 | Kiddo | Wait. So he didn't even believe it himself? |
+| 8 | Gramps | He did not. He was not thinking about the record at all. He was thinking about the next bottle. |
+| 9 | (тренировка без слов) | |
+| 10 | Gramps | Today you knocked down one. Tomorrow you will knock down two. |
+| 11 | Gramps | The Japanese have a word for this: kaizen. And in plain words it means: a little better than yesterday. |
+| 12 | Kiddo | Every single day? |
+| 13 | Gramps | Every day. |
+| 14 | (карточка) | A little better than yesterday. / Every day. |
+
+Надписи: OLD TAPE; DACHA. 10 PUCKS / WOODEN NET, BOTTLES; KNOCK THEM ALL DOWN / OR NO PLAYING OUTSIDE; DYNAMO / AFTER PRACTICE; KEEP THE LIGHTS ON; AGE 16 / NO SHOT YET; счётчик AGE 16…20 / THE SHOT ARRIVES; 500 GOALS; 500 OF 894 / WAYNE GRETZKY'S RECORD; OVECHKIN, 2016; APRIL 6, 2025 / NINE YEARS LATER; THE LEFT CIRCLE; 894 / GRETZKY'S RECORD; 895 / ONE MORE; BOTTLES DOWN: 0, 1; TOMORROW: 2; KAIZEN / JAPANESE WORD; KAIZEN / A LITTLE BETTER THAN YESTERDAY.
+
+## Серия 4 (Эйрс). По русской второй сборке
+
+| № | Кто | Реплика |
+|---|---|---|
+| 1 | Gramps | Kiddo, on the ice! |
+| 2 | Kiddo | You said I'm the backup tonight! |
+| 3 | Gramps | Backup doesn't mean a night off. Lace up. And while you are lacing up, listen. |
+| 4 | Gramps | Do you know who once won a game in the best league in the world? A man who drove this machine and cleaned the ice. |
+| 5 | Gramps, байка одним куском | His name was David Ayres. He was forty-two years old, and he worked at a rink in Toronto. He used to be a goalie himself, but in two thousand four he had to give up his career. But he still went out on the ice: for many years he filled in for goalies at practice. And he was also on the arena's list as the emergency backup goalie, in case some team lost both of its goalies at once. And then, on February twenty-second, twenty twenty, the visiting team loses both goalies in one game. They tell him: suit up, you are going in. The very first shot on him goes in, and the second one goes in too. He said later that he was shaking through the whole second period and could not have stopped a puck if he had to. One of the players told him: "Just have fun. We don't care if you let ten goals in." And at the break he promised the room: "I'll be ready to go." And do you know what happened in the third? He stopped all seven shots, and the team won six to three. And the team he beat was the same guys he had helped at practice for many years. |
+| 6 | Kiddo | Wait. For years nobody called him, and he still showed up to practice? |
+| 7 | Gramps | He did. Nobody promised him that they would call. So when they called, he had something to bring. Now go, get on the ice. They are waiting for you. |
+| 8 | (игра без слов) | |
+| 9 | Gramps | Next time, lace up before they call you. |
+| 10 | (карточка) | Backup / doesn't mean / a night off. |
+
+Надписи: OLD TAPE; DAVID AYRES, 42 / RINK IN TORONTO; BEFORE 2004 / GOALIE; 2004; HOME TEAM PRACTICE / TORONTO; TORONTO ARENA / GOALIE LIST; GOALIES FOR TONIGHT: 1. STARTER 2. BACKUP 3. EMERGENCY; AWAY 3:1 HOME / FEB 22, 2020, TORONTO; SECOND PERIOD; VISITING PLAYER; INTERMISSION / AWAY LOCKER ROOM; THIRD PERIOD; SAVES: 1 OF 7 … 7 OF 7; AWAY 6:3 HOME / FINAL; TAKEAWAY; PASS; GOAL!. Слова «Zamboni» и названий клубов нет.
+
+## Серия 3 (Руа). По русской ТРЕТЬЕЙ сборке (крючок в первом кадре; русская третья сборка на паузе и владельцем в готовом виде не смотрена)
+
+| № | Кто | Реплика |
+|---|---|---|
+| 1 | Gramps, крючок с первой секунды | Kiddo, have you ever seen a goalie in the Cup Final wink at the man who just shot on him? |
+| 2 | Kiddo | Gramps, I just gave away a goal, and you're telling me about winking! |
+| 3 | Gramps | That is exactly why I am telling you. This was the great Patrick Roy. |
+| 4 | Gramps, байка одним куском | In the spring of ninety-three things were not going well for him, and he said later himself that he was not playing well. In January a Montreal newspaper asked the fans, and more than half of them said it was time to trade Roy. The playoffs began. Game one. Montreal leads two to nothing, and in the last two minutes Roy lets in two goals, and in overtime he lets in a third. In game two Montreal lost four to one. You think they put him on the bench? The coach came to him and said: "I'm going to live and die with you." And do you know what happened next? Ten overtimes in a row. And Montreal won all ten. And in the Final, in game four, with the score tied and one minute to go, he caught the puck, looked at the forward who was waiting for a rebound, and winked at him. Soon after, Montreal won the Cup, and the goalie was named the best player of the playoffs. |
+| 5 | Kiddo | Wait. They put three past him in game one, and then he was winking? |
+| 6 | Gramps | Exactly. Those three goals stayed in that game, and he did not stay there with them. Your shift is over too. The next one is about to start. |
+| 7 | (игра без слов) | |
+| 8 | Gramps | Just don't get cocky. |
+| 9 | (карточка) | Mess up. / Shake it off. / Play on. |
+
+Надписи: OLD TAPE; CUP FINAL. GAME 4 / SCORE 2:2; вставка ошибки Малого: GOAL AGAINST; MONTREAL, 1993 / GOALIE PATRICK ROY; SEASON NOT GOING WELL; JANUARY 1993 / NEWSPAPER POLL; OVER HALF WANT HIM TRADED; газета: NEWSPAPER / TRADE ROY? / FAN POLL / YES NO; GAME 1. SCORE 2:0 / MONTREAL LEADS; TWO MINUTES LEFT; OVERTIME; GAME 2. SCORE 1:4; DOWN 0:2 IN THE SERIES; LOCKER ROOM / AFTER GAME 2; COACH JACQUES DEMERS; OVERTIMES: N OF 10 / 1993 PLAYOFFS; MONTREAL WINS; CUP / MONTREAL, 1993; PLAYOFF MVP / GOALIE; NEW SHIFT; GIVEAWAY / MISTAKE; SHAKES IT OFF / KEEPS SKATING; TAKEAWAY / NEXT PUCK; PASS / TO A TEAMMATE; GOAL! / ASSIST: KIDDO; табло HOME и AWAY. Слов «Stanley Cup» и названия лиги на экране нет.
