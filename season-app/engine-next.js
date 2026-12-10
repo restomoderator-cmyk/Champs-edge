@@ -670,13 +670,13 @@
     R('#0e0c18', -EX, -62, W + 2 * EX, 70);
     if (typeof uiTrain === 'function' && uiTrain()) { R('#c0cbdc', -EX, 0, W + 2 * EX, 2); R('#ffffff', -EX, 2, W + 2 * EX, 6); R('#8b9bb4', -EX, 6, W + 2 * EX, 2); return; }  // тренировка: трибуны пустые
     // настроение трибун: g.cw > 0 радуются, g.cw < 0 притихли. На чужой арене всё наоборот
-    var mood = g.cw || 0, joy = mood > 0 ? Math.min(1, mood) : 0, low = mood < 0 ? Math.min(1, -mood) : 0, nzOn = g.noise > 0, hushOn = !nzOn && g.shield > 0 && !!M.noise && !(joy > 0) && !(g.jump > 0) && !g.done /* V7: после «своего слова» трибуны тихие, но на гол героя и под сирену они не гаснут */, tense = !joy && !low && g.press > 0.7 && g.puck.s !== 'in', wave = g.wave > 0 ? (1.6 - g.wave) / 1.6 * 420 - 40 : -999;
+    var mood = SIM ? g.cw || 0 : (g.cwS = (g.cwS || 0) + ((g.cw || 0) - (g.cwS || 0)) * 0.1) /* V161: настроение трибун меняется плавно, за полсекунды, а не одним кадром */, joy = mood > 0.06 ? Math.min(1, mood) : 0, low = mood < -0.06 ? Math.min(1, -mood) : 0, nzOn = g.noise > 0, hushOn = !nzOn && g.shield > 0 && !!M.noise && !(joy > 0) && !(g.jump > 0) && !g.done /* V7: после «своего слова» трибуны тихие, но на гол героя и под сирену они не гаснут */, tense = !joy && !low && g.press > 0.7 && g.puck.s !== 'in', wave = g.wave > 0 ? (1.6 - g.wave) / 1.6 * 420 - 40 : -999;
     CROWD.forEach(function (q) { var inW = Math.abs(q[0] - wave) < 26, up = nzOn || joy && (q[3] % 4 !== 0) || inW || (g.fight && q[3] % 2) || (g.jump > 0 && q[3] % 2), qc = nzOn && q[3] % 3 !== 0 ? '#e43b44' : hushOn ? '#5a6988' : q[2];
       var bob = nzOn ? 3 + (Math.floor((g.nzT || 0) / 0.225 + q[3] % 2) % 2) * 4 : hushOn ? -2 : up ? 3 + (Math.floor(g.T * 9 + q[3]) % 2) * 2 : low ? -2 : tense ? Math.floor(g.T * 7 + q[3]) % 2 : (Math.floor(g.T * 2 + q[3]) % 3 === 0 ? 1 : 0) + (g.noise > 0 && q[3] % 3 === 0 ? 2 : 0);
       R(qc, q[0], q[1] + 4 - bob, 8, 9); R('#e8b796', q[0] + 2, q[1] - bob, 4, 4);
       if (up) { R(qc, q[0] - 1, q[1] - 4 - bob, 2, 5); R(qc, q[0] + 7, q[1] - 4 - bob, 2, 5); if (joy && q[3] === 1) R(Math.floor(g.T * 8) % 2 ? '#fee761' : '#ffffff', q[0] - 2, q[1] - 9 - bob, 12, 4); }
       else if (low && q[3] % 3 === 0) R(q[2], q[0] + 1, q[1] - 1, 6, 3); });
-    cx.fillStyle = 'rgba(14,12,24,' + (hushOn ? 0.6 : nzOn ? 0 : low ? 0.5 : joy ? 0.05 : 0.28) + ')'; cx.fillRect(-EX, -62, W + 2 * EX, 64);
+    cx.fillStyle = 'rgba(14,12,24,' + (hushOn ? 0.6 : nzOn ? 0 : low ? 0.28 + 0.22 * low : joy ? 0.28 - 0.23 * joy : 0.28).toFixed(3) + ')'; cx.fillRect(-EX, -62, W + 2 * EX, 64);
     if (joy && Math.floor(g.T * 10) % 3 === 0) { cx.fillStyle = 'rgba(255,255,255,.9)'; for (var fz = 0; fz < 3; fz++) cx.fillRect(Math.floor(Math.random() * (W + 2 * EX)) - EX, -58 + Math.floor(Math.random() * 54), 3, 3); }
     R('#c0cbdc', -EX, 0, W + 2 * EX, 2); R('#ffffff', -EX, 2, W + 2 * EX, 6); R('#fee761', -EX, 6, W + 2 * EX, 2);
   }

@@ -731,7 +731,7 @@ fin("function ch(k, name, v, who, quote) {", "function ch(k, name, v, who, quote
 fin("      if (m.id > LIMIT && !POOLOPEN[m.id]) return;", "      if (m.id > LIMIT && !POOLOPEN[m.id]) return;\n      if (!S.allm && ((m.id > 20 && !S.done[20]) || (m.id > 40 && !S.done[40]))) return;\n      if (m.id === 21) h += '<span class=\"tag tag--red\">ПУТЬ 2 · ГЕРОЙ</span>';\n      if (m.id === 41) h += '<span class=\"tag tag--red\">ПУТЬ 3 · ЛЕГЕНДА</span>';")
 fin("      if (SID(m.id) === 22) h +=", "      if (false) h +=")
 fin("      if (SID(m.id) === 28) h +=", "      if (false) h +=")
-fin("for (var id2 = 1; id2 <= 20; id2++)", "for (var id2 = 1; id2 <= 60; id2++)")
+# (круг 8, V148: список истории теперь сам идёт по всем готовым матчам, текущий путь первым: extras-next.js storyHtml)
 fin("<p>В телефоне одно слово: «Обмен». Второй путь начнётся в команде, где играет Принц. Он ещё в работе.</p>", "<p>В телефоне одно слово: «Обмен». Тебя забирает лучшая команда лиги, та самая, где играет Принц. Второй путь, «Герой», ждёт в раздевалке.</p>")
 fin("<span class=\"hnick\">МАЛОЙ</span>", "<span class=\"hnick\">' + pxNick() + '</span>")
 fin("      default: x = r.e;", "      case 'glory': x = 'слава: ' + r.v + ' из 5' + (r.why ? ' (' + r.why + ')' : ''); break;\n      case 'gift': x = 'подарок славы № ' + r.n; break;\n      default: x = r.e;")

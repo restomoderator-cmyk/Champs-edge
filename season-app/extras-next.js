@@ -222,7 +222,11 @@
   // История: пересмотр уже виденных сцен
   function storyHtml() { var by = {}, any = false, k, h = ''; for (k in SCENE.data) { if (k === 'home' || !(S.sc && S.sc[k])) continue; var id = parseInt(k, 10); (by[id] = by[id] || []).push(k); any = true; }
     if (!any) return ''; var ord = { a: 0, p: 1, b: 2, c: 3 };
-    for (var id2 = 1; id2 <= 20; id2++) { if (!by[id2]) continue; by[id2].sort(function (x, y) { return ord[x.slice(-1)] - ord[y.slice(-1)]; }); var m = MATCHES[id2 - 1];
+    /* V148: история открывается на текущем пути: его сцены стоят первыми, прошлые пути ниже */
+    var cur = Math.ceil(((typeof pxNx === 'function' ? pxNx() : next()) || 20) / 20), ids = [], pw = 0; for (var q0 = 1; q0 <= MATCHES.length && q0 <= 60; q0++) if (by[q0]) ids.push(q0);
+    ids.sort(function (x, y) { return (Math.ceil(x / 20) === cur ? 0 : 1) - (Math.ceil(y / 20) === cur ? 0 : 1) || x - y; }); var many = ids.length && Math.ceil(ids[0] / 20) !== Math.ceil(ids[ids.length - 1] / 20);
+    for (var ii = 0; ii < ids.length; ii++) { var id2 = ids[ii]; by[id2].sort(function (x, y) { return ord[x.slice(-1)] - ord[y.slice(-1)]; }); var m = MATCHES[id2 - 1], pq = Math.ceil(id2 / 20);
+      if (many && pq !== pw) { pw = pq; h += '<h2 class="h2" style="margin-top:12px">ПУТЬ ' + pq + (pq === cur ? ' · СЕЙЧАС' : '') + '</h2>'; }
       h += '<p class="note" style="margin:10px 0 4px">МАТЧ ' + id2 + (m ? ' · ' + m.name : '') + '</p>' + by[id2].map(function (q) { return '<button class="btn btn--ghost" type="button" data-act="scnre" data-k="' + q + '" style="margin-bottom:6px">▶ ' + SCENE.data[q].title + '</button>'; }).join(''); }
     return '<section class="panel"><h2 class="h2">ИСТОРИЯ: ПЕРЕСМОТРИ СЦЕНЫ</h2>' + h + '</section>'; }
   // матч 8 «Без подсказок» по сценарию: решение, что делать с правдой, и третья звезда за холодную голову

@@ -713,7 +713,8 @@
     cineDraw(); if (!SC.still && !SC.loop) { SC.loop = true; requestAnimationFrame(cineLoop); }
   }
   // три цвета облачка объясняются один раз, в первой сцене, которую видит игрок
-  function scnTone() { var t = S.tips || {}; if (t.tone && !(SC && SC.tone)) return ''; if (SC) SC.tone = 1; return '<div class="scntone" id="scntone"><span><i style="background:#ffffff"></i>белое: обычная реплика</span><span><i style="background:#fee761"></i>жёлтое: важное</span><span><i style="background:#c0cbdc"></i>серое: вполголоса</span></div>'; }
+  function scnToneK() { var n = SC && SC.key ? parseInt(SC.key, 10) || 1 : 1, p = n > 60 ? 4 : Math.ceil(n / 20); return p <= 1 ? 'tone' : 'tone' + p; } /* V154: легенда цветов реплик повторяется в первой сцене каждого пути */
+  function scnTone() { var t = S.tips || {}; if (t[scnToneK()] && !(SC && SC.tone)) return ''; if (SC) SC.tone = 1; return '<div class="scntone" id="scntone"><span><i style="background:#ffffff"></i>белое: обычная реплика</span><span><i style="background:#fee761"></i>жёлтое: важное</span><span><i style="background:#c0cbdc"></i>серое: вполголоса</span></div>'; }
   function scnShow() {
     if (SC.cine) return cineShow();
     var sc = SCENE.data[SC.key], n = sc.lines.length, last = SC.i === n - 1;
@@ -742,4 +743,4 @@
   function scnMark() { if (!SC) return; var now = Date.now(); SC.ms = SC.ms || []; if (SC.rt0) SC.ms[SC.i] = (SC.ms[SC.i] || 0) + (now - SC.rt0); SC.rt0 = now; }
   function scnNext() { if (!SC) return; scnMark(); if (SC.cine && !SC.full) { SC.full = true; return cineDraw(); } if (SC.i < SCENE.data[SC.key].lines.length - 1) { SC.i++; return scnShow(); } scnEnd(false); }
   function scnBack() { scnMark(); if (SC && SC.i > 0) { SC.i--; scnShow(); } }
-  function scnEnd(skipped) { if (!SC) return; scnMark(); var d = SC.done; S.sc = S.sc || {}; S.sc[SC.key] = 1; if (SC.tone) { S.tips = S.tips || {}; S.tips.tone = 1; } save(); try { var ls = SCENE.data[SC.key].lines || [], ms = [], ch = [], tot = 0; for (var qi = 0; qi < ls.length; qi++) { var mv = SC.ms && SC.ms[qi] ? Math.round(SC.ms[qi] / 100) / 10 : 0; ms.push(mv); tot += mv; ch.push(String(ls[qi][1] || '').length); } log(parseInt(SC.key, 10), 'scene_read', { k: SC.key, s: Math.round(tot * 10) / 10, ms: ms, ch: ch, skip: skipped ? SC.i + 1 : 0 }); } catch (e) {} if (skipped) log(parseInt(SC.key, 10), 'scene_skip', { k: SC.key, at: SC.i + 1 }); SCL = { key: SC.key, t: Date.now() }; SC = null; d(); }
+  function scnEnd(skipped) { if (!SC) return; scnMark(); var d = SC.done; S.sc = S.sc || {}; S.sc[SC.key] = 1; if (SC.tone) { S.tips = S.tips || {}; S.tips[scnToneK()] = 1; } save(); try { var ls = SCENE.data[SC.key].lines || [], ms = [], ch = [], tot = 0; for (var qi = 0; qi < ls.length; qi++) { var mv = SC.ms && SC.ms[qi] ? Math.round(SC.ms[qi] / 100) / 10 : 0; ms.push(mv); tot += mv; ch.push(String(ls[qi][1] || '').length); } log(parseInt(SC.key, 10), 'scene_read', { k: SC.key, s: Math.round(tot * 10) / 10, ms: ms, ch: ch, skip: skipped ? SC.i + 1 : 0 }); } catch (e) {} if (skipped) log(parseInt(SC.key, 10), 'scene_skip', { k: SC.key, at: SC.i + 1 }); SCL = { key: SC.key, t: Date.now() }; SC = null; d(); }
