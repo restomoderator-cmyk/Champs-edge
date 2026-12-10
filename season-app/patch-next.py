@@ -35,7 +35,7 @@ rep("return brief(MATCHES[0]); }","if (S.askRole && G) { S.askRole = false; save
 rep("    if (a === 'stars') return starsScreen();","    if (a === 'savecode') return saveCode();\n    if (a === 'loadcode') { if (codeLoad(pick.code)) return home(); return saveCode('Код не подошёл. Проверь, что он скопирован целиком.'); }\n    if (a === 'stars') return starsScreen();")
 rep("case 'path_end':","case 'fast_entry': x = 'вход для теста: сразу на лёд'; break;\n      case 'path_end':")
 rep("fix: 1, world: 1, settings: 1, parent: 1 };","fix: 1, world: 1, settings: 1, parent: 1, savecode: 1 };")
-rep("'</b>«' + m.team + '» · вратарь ' + m.rival + '</span>","'</b>«' + m.team + '»' + cityOf(m.team) + ' · вратарь ' + m.rival + '</span>")
+rep("'</b>«' + m.team + '» · вратарь ' + m.rival + '</span>","'</b>«' + m.team + '»' + cityOf(m.team) + ' · ' + gkKind(m.rival) + '</span>")  # V115: тип вратаря словами, а не прозвище
 rep("Ты в команде «Северный Ветер».","Ты в команде «Северный Ветер» из Ледогорска.")
 rep("TEAM.toUpperCase() + '</span><span>ДОВЕРИЕ</span>'","TEAM.toUpperCase() + cityOf(TEAM).toUpperCase() + '</span><span>ДОВЕРИЕ</span>'")
 # Облако: прогресс и журнал копии дублируются в хранилище страницы, чтобы не пропадать при выходе
@@ -116,7 +116,7 @@ rep("    if (a === 'matches') return matchList();", "    if (a === 'matches') re
 rep("return; } var r = { t: Math.round((Date.now() - T0) / 100) / 10,", "return; } if (e === 'decision' && d && d.spirit && d.key) { S.decP = S.decP || {}; if (!S.decP[m + ':' + d.key]) { S.decP[m + ':' + d.key] = 1; S.skDec = (S.skDec || 0) + 1; } } var r = { t: Math.round((Date.now() - T0) / 100) / 10,")
 rep("</style>", ".skhead { display: flex; align-items: center; justify-content: space-between; background: #262b44; border: 3px solid var(--yellow); padding: 10px 12px; font-family: var(--head); font-size: 9px; color: var(--yellow); }\n.skhead b { font-size: 16px; color: var(--white); }\n.skrec { border-color: var(--yellow); }\n.skrec b { font-family: var(--head); font-size: 9px; color: var(--yellow); line-height: 1.5; }\n.skrow { display: flex; align-items: center; gap: 8px; background: #262b44; border: 3px solid var(--slate); padding: 8px 10px; }\n.skrow--rec { border-color: var(--yellow); }\n.skrow .grow { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }\n.skrow .grow b { font-family: var(--head); font-size: 8px; line-height: 1.5; color: var(--white); }\n.skrow .grow span { font-size: 18px; line-height: 1.1; color: var(--mist); }\n.skbtn { font-family: var(--head); font-size: 7px; line-height: 1.4; min-width: 58px; min-height: 44px; background: var(--gold); color: var(--ink); border: 0; box-shadow: inset 0 3px 0 var(--yellow), inset 0 -3px 0 #b86f50; cursor: pointer; }\n.skbtn:disabled { background: #3a4466; color: #8b9bb4; box-shadow: none; font-size: 7px; }\n.h2.sk-m { color: var(--cyan); }\n.h2.sk-a { color: var(--green); }\n.h2.sk-t { color: var(--gold); }\n</style>")
 # Инвентарь в шкафчике
-rep("var h = '<span class=\"tag\">БЛОКНОТ И ЗВЁЗДЫ</span>' + notesHtml(),", "var h = '<span class=\"tag\">ШКАФЧИК</span>' + invHtml() + notesHtml(),")
+rep("var h = '<span class=\"tag\">БЛОКНОТ И ЗВЁЗДЫ</span>' + notesHtml(),", "var h = '<span class=\"tag\">ШКАФЧИК</span>' + lockTop(),")  # V108: блокнот выше списка вещей (lockTop в extras-next.js)
 rep("    if (a === 'skills') return skills();", "    if (a === 'skills') return skills();\n    if (a === 'invtgl') return invTgl(el.getAttribute('data-k'));")
 # Экран сцены: на весь экран, как раздевалка
 rep("</style>", ".hub.scn { width: min(100%, calc((100dvh - 100px) / 1.5)); }\n.scnmini { position: absolute; font-family: var(--head); font-size: 7px; line-height: 1.3; background: rgba(14,12,24,.82); color: var(--mist); border: 2px solid var(--slate); padding: 9px 9px; min-height: 36px; cursor: pointer; }\n.scnmini--skip { right: 8px; bottom: 8px; }\n.scnmini--back { left: 8px; bottom: 54px; font-size: 10px; min-width: 40px; }\n.scndots { position: absolute; left: 0; right: 0; bottom: 58px; display: flex; justify-content: center; gap: 6px; pointer-events: none; }\n.scndots i { width: 10px; height: 10px; background: rgba(14,12,24,.7); border: 2px solid var(--mist); display: block; }\n.scndots i.on { background: var(--yellow); border-color: var(--yellow); }\n.scndots i.was { background: var(--mist); }\n.scnhint { position: absolute; left: 0; right: 0; bottom: 80px; text-align: center; font-family: var(--head); font-size: 7px; color: #ffffff; text-shadow: 0 2px 0 #0e0c18; pointer-events: none; animation: hsl 1.2s steps(2, jump-none) infinite; }\n@media (prefers-reduced-motion: reduce) { .scnhint { animation: none; } }\n</style>")
@@ -205,7 +205,7 @@ fin("(mineOf(o) ? '<span class=\"mine\">★ Твоя черта: ' + mineOf(o) +
 fin("Точки показывают, что изменится. Звезда: это по твоему характеру, такой выбор заряжает кнопку «Характер».", "Плашки показывают, что изменится. Если выбор окажется по твоему характеру, кнопка «Характер» зарядится.")
 assert chr(8212) not in s
 # История: пересмотр сцен из шкафчика
-fin("invHtml() + notesHtml(), any = false", "invHtml() + notesHtml() + storyHtml(), any = false")
+fin("lockTop(), any = false", "lockTop() + storyHtml(), any = false")
 fin("    if (a === 'scnskip') return scnEnd(true);", "    if (a === 'scnskip') return scnEnd(true);\n    if (a === 'scnre') return playScene(el.getAttribute('data-k'), starsScreen);")
 # Матчи 9-12: открыты, сцены с двузначными номерами, последняя атака, новый итог пути
 fin("var LIMIT = S.allm ? 99 : 8;", "var LIMIT = S.allm ? 99 : 20;")
@@ -256,7 +256,7 @@ fin("    if (g.chant > 0) { var cn = nickNow()", "    fxBanners(g);\n    if (g.c
 fin("    if (a === 'scnskip') return scnEnd(true);", "    if (a === 'scnskip') return scnEnd(true);\n    if (fxAct(a, el) || fx2Act(a, el)) return;")
 fin("(newNick ? '<p class=\"line\">Трибуны теперь зовут тебя: '", "fxResult(g, r, m) + (newNick ? '<p class=\"line\">Трибуны теперь зовут тебя: '")
 fin("    BEST = g.best || null; BOX = {", "    paperMake(g, r, m); fx2Fin(g, r, m);\n    BEST = g.best || null; BOX = {")
-fin("invHtml() + notesHtml() + storyHtml(), any = false", "invHtml() + notesHtml() + storyHtml() + paperBtn() + filmBtn(), any = false")
+fin("lockTop() + storyHtml(), any = false", "lockTop() + storyHtml() + paperBtn() + filmBtn(), any = false")
 fin("      '<button class=\"opt\" type=\"button\" data-act=\"celenext\">", "      tg('voice', S.voice !== false, 'ДИКТОР АРЕНЫ: ВКЛЮЧЁН. Объявляет твои голы', 'ДИКТОР АРЕНЫ: ВЫКЛЮЧЕН') + '<button class=\"opt\" type=\"button\" data-act=\"hornset\"><b>СИРЕНА ГОЛА: ' + (S.horn && S.horn.length ? 'СВОЯ' : 'ОБЫЧНАЯ') + '. Собрать свою</b></button>' +\n      '<button class=\"opt\" type=\"button\" data-act=\"celenext\">")
 fin("    if (g.sit || g.empty) log(M.id, 'sit', { s: g.empty ? 'empty' : g.sit });", "    if (g.sit || g.empty) log(M.id, 'sit', { s: g.empty ? 'empty' : g.sit });\n    fxSeg(i);")
 fin("+ extrasHtml() +", "+ extrasHtml() + fx2Result(g, r, m) +")

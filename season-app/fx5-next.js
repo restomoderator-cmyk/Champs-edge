@@ -137,9 +137,11 @@
   function shtNm() { return shtOn() ? 'Штанга' : 'Тренер'; }
   function introNext() {
     var t = S.tips = S.tips || {}, f = S.ft || {}, r = null, nx = (typeof next === 'function' && next()) || 60, p1 = typeof pxPath !== 'function' || pxPath(nx) === 1, sht = shtOn();
+    /* V138: карточки говорят голосом того, кто сейчас в раздевалке. Безымянного «тренера» нет: планшет даёт тот, кто тренирует сейчас (ключ от двора в путях 2 и 3 правит ded-next.js) */
+    var cn = typeof coachNm === 'function' ? coachNm(nx) : 'Дед', shef = cn === 'Шеф';
     if (S.night && !f.night && !t.iNight) r = { k: 'iNight', who: 'ДЕД', h: 'КЛЮЧ ОТ ДВОРА', p: '«Три матча с холодной головой. Держи». Дед кладёт на скамейку ржавый ключ. «Двор за гаражами. Мы там начинали, когда борта были из снега. Счёта там нет. Трибун тоже. Сходи, побросай для себя».', act: 'night', b: 'ВО ДВОР ▶', s: 'Ночной каток без счёта и давления.' };
     else if (S.done[2] && !f.friend && !t.iFriend && sht) r = { k: 'iFriend', who: 'ШТАНГА', h: 'БУЛЛИТЫ НА СПОР', p: (p1 ? '«Малой, есть минутка? Пять буллитов. Кто проиграл, тот тащит сумку с шайбами».' : '«Есть минутка? Пять буллитов. Кто проиграл, тот собирает шайбы».') + ' Штанга уже стучит клюшкой по льду. «Можно и с другом: телефон кладёте между собой, один бросает, другой в воротах».', act: 'friend', b: 'ИГРАТЬ С ДРУГОМ ▶', s: 'Дуэль вдвоём на одном телефоне или вызов по коду.' };
-    else if (S.done[4] && !f.lab && !t.iLab) r = { k: 'iLab', who: 'ТРЕНЕР', h: 'ПЛАНШЕТ', p: 'Тренер суёт тебе планшет и фломастер без колпачка. «Рисуй, куда ехать партнёру. Только не как в прошлый раз, когда вы оба уехали в буфет». Нарисуешь линию: партнёр поедет по ней, пока шайба у тебя.', act: 'lab', b: 'ОТКРЫТЬ ПЛАНШЕТ ▶', s: 'Нарисуй маршрут партнёру пальцем.' };
+    else if (S.done[4] && !f.lab && !t.iLab) r = { k: 'iLab', who: cn.toUpperCase(), h: 'ПЛАНШЕТ', p: (shef ? 'Шеф кладёт перед тобой планшет и фломастер. «Рисуйте, куда ехать партнёру. Я посмотрю».' : cn + ' суёт тебе планшет и фломастер без колпачка. «Рисуй, куда ехать партнёру. Только не как в прошлый раз, когда вы оба уехали в буфет».') + ' Нарисуешь линию: партнёр поедет по ней, пока шайба у тебя.', act: 'lab', b: 'ОТКРЫТЬ ПЛАНШЕТ ▶', s: 'Нарисуй маршрут партнёру пальцем.' };
     /* T5, V125, V129: карточек знакомства с финтом и пробной тренировки нет. О новом финте говорит итог матча, в котором он открылся; посмотреть и выбрать финт можно в планшете */
     return r;
   }
@@ -166,7 +168,7 @@
     screen('ДУЭЛЬ', '<span class="tag">КАК ИГРАТЬ</span><h1 class="h1">ДУЭЛЬ БУЛЛИТОВ</h1>' + '<div class="shows">' + showTag('duelS', m === 'pvp' ? 'Бросающий снизу: веди палец и отпусти.' : 'Твои пять бросков: веди палец и отпусти.', 1) + showTag('duelG', m === 'pvp' ? 'Вратарь сверху: веди палец влево и вправо.' : m === 'make' ? 'Друг встанет в ворота против твоих бросков.' : 'Ты вратарь: веди палец влево и вправо.', 1) + '</div><p class="lead">' + (m === 'pvp' ? 'Телефон лежит между вами. У вратаря есть кнопка ШУМ.' : m === 'make' ? 'Игра выдаст код из шести знаков. Скажи его другу.' : 'Сначала пять бросков друга, потом пять твоих.') + '</p><p class="note">Сети, чата и имён здесь нет.</p>' + (code ? '<input id="dcode" type="hidden" value="' + esc(code) + '">' : ''),
       '<button class="btn" type="button" data-act="' + (code ? 'dcodego' : 'duel') + '" data-m="' + esc(m) + '">ПОНЯТНО, ИГРАТЬ</button><button class="btn btn--ghost" type="button" data-act="friend">НАЗАД</button>');
   }
-  function fx5Door(el) { if (SIM || !el.classList || !el.classList.contains('hdoor') || el.getAttribute('data-replay')) return false; var ir = introNext(); if (!ir) return false; introShow(ir, el.getAttribute('data-m')); return true; }
+  function fx5Door(el) { if (SIM || !el.classList || !el.classList.contains('hdoor') || el.getAttribute('data-replay')) return false; var dm = +el.getAttribute('data-m'); if ((dm === 21 || dm === 41) && !S.done[dm]) return false; /* V138: первое нажатие «Играть» в новом пути ведёт к вступлению, а не к карточкам режимов. Карточки приходят со второго матча пути */ var ir = introNext(); if (!ir) return false; introShow(ir, el.getAttribute('data-m')); return true; }
   function fx5Act(a, el) {
     if (a === 'fbopen') { fbOpen(); return true; }
     if (a === 'fbpick') { fbPick(+el.getAttribute('data-i')); return true; }

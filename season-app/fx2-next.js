@@ -28,7 +28,7 @@
   }
   function fx2Fin(g, r, m) {
     if (SIM || !g.best) return; var q = g.bestQ || 0;
-    if (!S.bg || q >= (S.bg.q || 0)) S.bg = { q: q, id: m.id, label: g.best.label, top: g.best.top, score: g.best.score, per: g.best.per, fr: g.best.fr.map(function (f) { return { px: Math.round(f.px), py: Math.round(f.py), gx: Math.round(f.gx), d: f.d.map(function (a) { return [Math.round(a[0]), Math.round(a[1])]; }), c: f.c ? [Math.round(f.c[0]), Math.round(f.c[1])] : null, k: f.k ? [Math.round(f.k[0]), Math.round(f.k[1])] : null, f: f.f }; }) };
+    if (!S.bg || q >= (S.bg.q || 0)) S.bg = { q: q, id: m.id, label: g.best.label, top: g.best.top, score: g.best.score, per: g.best.per, wh: g.best.wh, fr: g.best.fr.map(function (f) { return { px: Math.round(f.px), py: Math.round(f.py), gx: Math.round(f.gx), d: f.d.map(function (a) { return [Math.round(a[0]), Math.round(a[1])]; }), c: f.c ? [Math.round(f.c[0]), Math.round(f.c[1])] : null, k: f.k ? [Math.round(f.k[0]), Math.round(f.k[1])] : null, f: f.f, m: f.m ? [Math.round(f.m[0]), Math.round(f.m[1])] : null }; }) };
   }
   // запись момента, когда голова закипела: счёт, давление и след игрока на следующие 30 секунд
   function rwUpd(g, dt) {

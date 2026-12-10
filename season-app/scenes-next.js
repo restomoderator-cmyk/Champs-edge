@@ -631,7 +631,7 @@
       if (key && who === 'ded' && st.ded.art && sc.lines[i][3] === 'hard' && !st.ded.ghost) st.ded.pose = 'point';
       if (key && !isSt) { var bb = 2 * (15 + bubbleN(c, text(key, i), 44) * 22 + 8) + 4; for (k in st) if (st[k].emote && st[k].y != null && (st[k].y + 6 - 44) * 3 - 6 * 9 < bb) st[k].emote = ''; }
       // фон раздевалки от художника: assets/room_warm.png и room_cold.png. Лавка на нём ниже на 6 точек
-      var rn = sc.warm === false ? 'room_cold.png' : 'room_warm.png', art = isSt || alt ? null : key && upClub(key) ? recolor(rn, 'up') : img(rn); if (art || alt) for (k in st) if (st[k].y != null && !st[k].ghost) st[k].y += 6;
+      var rn = sc.warm === false ? 'room_cold.png' : 'room_warm.png', art = isSt || alt ? null : (key ? upClub(key) : typeof pxUpNow === 'function' && pxUpNow()) ? recolor(rn, 'up') : img(rn); /* V156: раздевалка на главном экране того же цвета, что и сцены этого клуба */ if (art || alt) for (k in st) if (st[k].y != null && !st[k].ghost) st[k].y += 6;
       ZM = key ? (isSt ? { z: 1.5, ox: 36, oy: 96 } : { z: 1.5, ox: 85, oy: 44 }) : { z: 1, ox: 0, oy: 0 };
       if (fx) { var z1 = ZM.z * (1 + Math.min(0.07, fx.t * 0.0035)), cl = 1e9, cr = -1e9;
         /* V153: медленный наезд камеры не режет крайних героев. Кто целиком в кадре в начале сцены, остаётся в кадре: наезд останавливается раньше, кадр не уезжает за крайнюю фигуру */

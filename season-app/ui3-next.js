@@ -54,7 +54,7 @@
   function u3Begin(g) {
     U3Q = []; U3S = []; U3Z.top = ''; U3Z.hint = ''; U3Z.ov = true; U3HY = 110; if (SIM || !g || !M) return;
     var now = performance.now(), d = Math.max(0, Math.min(0.1, (now - (g.u3n || now)) / 1000)); g.u3n = now;
-    if (!(g.pause > 0) && !g.fight && !g.cn && !g.dk && !g.so) { if (g.shadow && !g.u3sh) { g.u3sh = 1; if (g.u3shSeg == null) { g.u3shSeg = g.seg; g.u3shT = 6; } /* V110: плашка опеки один раз за матч */ } else if (!g.shadow) { g.u3sh = 0; g.u3shT = 0; } if (g.u3shT > 0) g.u3shT -= d; if (g.gkHitT > 0) g.gkHitT -= d; if (g.u3gkT > 0) g.u3gkT -= d; if (g.u3seg !== g.seg) { g.u3gkT = g.u3seg == null ? 7 : 4; g.u3you = g.u3seg == null ? 4.5 : 2.5; g.u3seg = g.seg; g.u4role = u4IsD() && !g.night && !(g.daily && g.daily.ded) ? 4 : 0; } if (g.u3you > 0) g.u3you -= d; if (g.u4role > 0) g.u4role -= d; }
+    if (!(g.pause > 0) && !g.fight && !g.cn && !g.dk && !g.so) { if (g.shadow && !g.u3sh) { g.u3sh = 1; if (g.u3shSeg == null) { g.u3shSeg = g.seg; g.u3shT = 6; } /* V110: плашка опеки один раз за матч */ } else if (!g.shadow) { g.u3sh = 0; g.u3shT = 0; } if (g.u3shT > 0) g.u3shT -= d; if (g.gkHitT > 0) g.gkHitT -= d; if (g.u3gkT > 0) g.u3gkT -= d; if (g.u3ghT > 0 && u3Cam(g) < 40) g.u3ghT -= d; if (g.u3seg !== g.seg) { g.u3gkT = g.u3seg == null ? 7 : 4; g.u3you = g.u3seg == null ? 4.5 : 2.5; g.u3seg = g.seg; g.u4role = u4IsD() && !g.night && !(g.daily && g.daily.ded) ? 4 : 0; } if (g.u3you > 0) g.u3you -= d; if (g.u4role > 0) g.u4role -= d; }
     if (g.pause > 0) { if (g.wipe > 0 && g.pauseText) g.wipe = 0; return; } // карточка открылась в момент смены кадра: белая заливка не прячет каток под ней
     U3DY = 0; u3Dom(els.coach); if (U3S.length && U3S[0][3] > 142 && U3S[0][1] < 200) { U3DY = Math.round(U3S[0][3] - 142); if (U3DY > 70) U3DY = U3S[0][1] - 72 > 4 ? Math.round(U3S[0][1] - 72 - 146) : 70; } /* большая карточка с картинкой: заголовок встаёт над ней */ if (g.strip) u3Put(8, 406, W - 16, 30); /* жёлтая подсказка дошла до заголовка события: заголовок встаёт под неё */
     if (WH() > H && !g.so) { var gb3 = 114 - u3Cam(g); if (146 + U3DY < gb3 + 4 && 146 + U3DY + 24 > 40 - u3Cam(g)) U3DY = gb3 + 4 - 146; } /* O2: ворота на экране под заголовком события: заголовок встаёт под ворота */
@@ -89,13 +89,15 @@
   // особенность вратаря из карточки матча: коротко над воротами, пока идёт игра. Только то, что уже работает в матче
   function u3GkText(g) {
     if (!M || !(M.id > 20) || g.daily || g.so || (typeof soloOn === 'function' && soloOn())) return ''; if (g.empty) return g.u3gkT > 0 ? 'ВРАТАРЯ НЕТ: ИХ ВОРОТА ПУСТЫЕ' : ''; /* V84 */ var mg = g.mg || M.g || {}, nm = 'ВРАТАРЬ', sg = M.segG, hit = g.gkHitT > 0, on = g.u3gkT > 0 || hit;
-    if (g.know && !mg.mirror && !mg.clock && !(sg && sg[0] && sg[2] && sg[2].gain > sg[0].gain) && !(typeof p3On === 'function' && typeof P3FIN !== 'undefined' && p3On() && M.id === P3FIN)) { if (hit && g.gkHit === (g.know > 0 ? 1 : -1)) return 'ВРАТАРЬ ЖДАЛ ТЕБЯ ' + (g.know > 0 ? 'СПРАВА: БЕЙ ВЛЕВО' : 'СЛЕВА: БЕЙ ВПРАВО'); return g.u3gkT > 0 ? 'ВРАТАРЬ ЖДЁТ БРОСОК ' + (g.know > 0 ? 'ВПРАВО' : 'ВЛЕВО') : ''; }
-    if (!on) return '';
+    /* V160: вратарь меняет цвет, когда греется. В путях 2 и 3 это объясняется на льду один раз за матч на каждую ступень: оранжевый медленнее, красный ошибается */
+    var gl = g.gheat >= 0.66 ? 2 : g.gheat >= 0.33 ? 1 : 0; if (gl > (g.u3gh || 0)) { g.u3gh = gl; g.u3ghT = 4.5; g.u3ghL = gl; } var ght = g.u3ghT > 0 && !hit && u3Cam(g) < 40 ? (g.u3ghL === 2 ? 'КРАСНЫЙ ВРАТАРЬ КИПИТ И ОШИБАЕТСЯ' : 'ОРАНЖЕВЫЙ ВРАТАРЬ МЕДЛЕННЕЕ') : ''; /* строка ждёт, пока ворота будут в кадре */
+    if (g.know && !mg.mirror && !mg.clock && !(sg && sg[0] && sg[2] && sg[2].gain > sg[0].gain) && !(typeof p3On === 'function' && typeof P3FIN !== 'undefined' && p3On() && M.id === P3FIN)) { if (hit && g.gkHit === (g.know > 0 ? 1 : -1)) return 'ВРАТАРЬ ЖДАЛ ТЕБЯ ' + (g.know > 0 ? 'СПРАВА: БЕЙ ВЛЕВО' : 'СЛЕВА: БЕЙ ВПРАВО'); return g.u3gkT > 0 ? 'ВРАТАРЬ ЖДЁТ БРОСОК ' + (g.know > 0 ? 'ВПРАВО' : 'ВЛЕВО') : ght; }
+    if (!on) return ght;
     if (typeof p3On === 'function' && typeof P3FIN !== 'undefined' && p3On() && M.id === P3FIN) return nm + ': БЕЙ С ХОЛОДНОЙ ГОЛОВОЙ';
     if (sg && sg[0] && sg[2] && sg[2].gain > sg[0].gain) return g.seg >= 2 ? nm + ' УСТАЛ: БРОСАЙ' : nm + ' УСТАНЕТ К 3-МУ ПЕРИОДУ';
     if (mg.mirror) return nm + ' ЕДЕТ ЗА ПРИЦЕЛОМ';
     if (mg.clock) return nm + ' ЗАМИРАЕТ У ШТАНГИ';
-    return ''; }
+    return ght; }
   function u3Gk(g) {
     if (SIM || U3Z.ov) return; var top = U3Z.top, t = top === 'role' ? 'ТЫ В ЗАЩИТЕ' : top === 'gk' ? u3GkText(g) : ''; if (!t) return; var c = u3Cam(g); u3Put(W / 2 - 118, U3TOP, 236, 22);
     u3Later(function () { cx.translate(0, c); if (top === 'role') u3Line(tr(t), U3TOP, '#fee761', OUT); else u3Line(tr(t), U3TOP, 'rgba(24,20,37,.92)', '#fee761'); }); }

@@ -3,15 +3,18 @@
   // запись последних полутора секунд: каждый второй кадр
   function recFrame(g) {
     if (SIM || !g || g.fight || g.pause > 0) return; g.recN = (g.recN || 0) + 1; if (g.recN % 2) return;
-    var p = g.puck, s = stick();
-    (g.rec = g.rec || []).push({ px: g.px, py: g.py, gx: g.gx, d: g.defs.map(function (q) { return [q.x, q.y]; }), c: g.ch ? [g.ch.x, g.ch.y] : null, k: p.s === 'fly' ? [p.x, p.y] : p.s === 'ready' ? [s[0], s[1]] : null, f: p.s === 'fly' });
+    var p = g.puck, s = stick(), ps = g.play && g.play.pass, kk = p.s === 'fly' ? [p.x, p.y] : p.s === 'ready' ? [s[0], s[1]] : null;
+    /* V159: в повтор попадают партнёр и шайба во время паса. Раньше гол партнёра с паса героя выглядел так: герой без шайбы, шайба летит из пустого места */
+    var mt = g.mate && !g.so && !(g.night && g.night.solo) ? [g.mate.x, g.mate.y] : null;
+    if (!kk && ps && mt) { var pk = 1 - Math.max(0, ps.t) / (ps.t0 || 1), mx = mt[0] + 20, my = mt[1] + 20; kk = ps.ph === 'to' ? [ps.fx + (mx - ps.fx) * pk, ps.fy + (my - ps.fy) * pk] : ps.ph === 'hold' ? [mx, my] : ps.rim ? null : [mx + (s[0] - mx) * pk, my + (s[1] - my) * pk]; }
+    (g.rec = g.rec || []).push({ px: g.px, py: g.py, gx: g.gx, d: g.defs.map(function (q) { return [q.x, q.y]; }), c: g.ch ? [g.ch.x, g.ch.y] : null, k: kk, f: p.s === 'fly', m: mt });
     if (g.rec.length > 70) g.rec.shift();
     var bt = Math.floor(g.T * 2); if (bt !== g.boxT) { g.boxT = bt; (g.hl = g.hl || []).push(+g.heat.toFixed(2)); }
   }
   function boxEv(g, k) { if (!SIM && g) (g.ev = g.ev || []).push([(g.hl || []).length, k]); }
   function bestGoal(g, p, buzzer, label) {
     if (SIM || !g.rec || g.rec.length < 8) return; var q = (buzzer ? 4 : 0) + (p.top ? 2 : 0) + (p.one ? 2 : 0) + (g.riv >= g.you - 1 ? 1 : 0) + Math.random() * 0.5;
-    if (q > (g.bestQ || 0)) { g.bestQ = q; g.best = { fr: g.rec.slice(), label: label, top: !!p.top, score: g.you + ':' + g.riv, per: g.seg + 1 }; }
+    if (q > (g.bestQ || 0)) { g.bestQ = q; g.best = { fr: g.rec.slice(), label: label, top: !!p.top, score: g.you + ':' + g.riv, per: g.seg + 1, wh: WH() }; }
   }
   // прозвище зарабатывается игрой
   function crowdNick() {
@@ -48,6 +51,9 @@
   // V157: ноль в шрифте «Handjet» нарисован с чертой внутри и в мелком тексте читается как восьмёрка («серия 1:0» как «1:8», «20%» как «28%»).
   // Поверх шрифта подключается один знак: тот же ноль без черты (контур буквы О из того же шрифта, та же ширина). Остальные знаки не меняются. Не загрузился: всё остаётся как было
   (function () { try { if (typeof FontFace !== 'function' || typeof document === 'undefined' || !document.fonts || !document.fonts.add) return; var z0 = new FontFace('Handjet', 'url("data:font/woff2;base64,d09GMgABAAAAAAHAAAoAAAAAA9QAAAF4AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAqDFIULATYCJAMQCwoABCAFSAcgGxAEIB4HuRnzkuGnY/BFi4f3p6/n2i9jbKMk0OLZaE3xKR4Y6NAfQj5PF2thN44q3poVkLV0c4qpGLOhCQ71/A/n9lflLDkI4HLg//eLxjJ+xDl14fM3jRIME4gGB55iZIFiEO5yPkuxFsPiwwNS18f4ooXhF0MF2ZVe1bUYdQf1h486PjlFL5XK6eJHxfx1HwT0GW6i0I8MOYblAsOSAkkSKP//rwHeB0FI2nbn3ku8wnsM82GNUom4dKvG7V0bLelT9EajUVT2SyLk//sf4MlP5JMFef7SkJYmbZUVddR0nK1R5y+nyF/S0qSlSVtFW0XHGR1ndK0FJNBT0FPQhz701wHJVRl8GTBqQ8ALWavgDIln/x+6rocf0lsEMu9Wn2/c07f0tT2fq+HTucHn1cO/m1PRaD2H4F0MPcXy8K/kAmZb6iniWVnc/D/stuSlNMhZyHPjMmRm5SJ1CNO4Xy3Ta9omd4UFPrUHQhuHgTQ29wjwt4yaAQ==")', { unicodeRange: 'U+30' }); z0.load().then(function (f) { try { document.fonts.add(f); } catch (e) {} }, function () {}); } catch (e) {} })();
+  // V115: в списке матчей прозвище вратаря читалось как имя одного человека, а стояло у разных клубов. Теперь это тип вратаря, словами и со строчной буквы
+  var GKKIND = { 'Ветеран': 'вратарь-ветеран', 'Часы': 'вратарь-маятник', 'Стена': 'вратарь-стена', 'Провокатор': 'вратарь-провокатор', 'Горячий': 'горячий вратарь', 'Двойник': 'вратарь-двойник', 'Зеркало': 'вратарь-двойник', 'Новичок': 'вратарь-новичок', 'Сторож': 'в воротах сторож', 'Провокатор и Горячий': 'вратари: провокатор и горячий' };
+  function gkKind(r) { return GKKIND[r] || 'вратарь ' + r; }
   // соперник изучил тебя: если ты бьёшь в одну сторону, его вратарь ждёт там
   function knowSide(id) { var h = S.hab || {}, s = 0, n = 0; for (var k in h) if (+k < id) { s += h[k][0]; n++; } return n >= 3 && Math.abs(s / n) >= 0.25 ? (s > 0 ? 1 : -1) : 0; }
   // повтор и «чёрный ящик» на экране итога
@@ -62,16 +68,17 @@
     if (bc && BOX) { var c = bc.getContext('2d'), n = BOX.hl.length, w = 308 / n; c.fillStyle = '#181425'; c.fillRect(0, 0, 320, 84); c.fillStyle = '#262b44'; c.fillRect(6, 8, 308, 56);
       c.fillStyle = 'rgba(228,59,68,.18)'; c.fillRect(6, 8, 308, 19); c.fillStyle = 'rgba(254,174,52,.14)'; c.fillRect(6, 27, 308, 18);
       BOX.hl.forEach(function (h, i) { var hh = Math.max(2, Math.round(h * 56)); c.fillStyle = h >= 0.66 ? '#e43b44' : h >= 0.33 ? '#feae34' : '#63c74d'; c.fillRect(Math.round(6 + i * w), 64 - hh, Math.ceil(w), hh); });
-      c.font = '8px "Press Start 2P", monospace'; c.textAlign = 'center'; c.textBaseline = 'top'; (BOX.ev || []).forEach(function (e) { var x = 6 + e[0] * w; c.fillStyle = e[1] === 'g' ? '#63c74d' : e[1] === 'r' ? '#e43b44' : '#2ce8f5'; c.fillRect(Math.round(x), 8, 1, 56); c.fillText(e[1] === 'g' ? 'Г' : e[1] === 'r' ? 'С' : '★', Math.max(10, Math.min(310, x)), 70); }); }
+      c.font = '8px "Press Start 2P", monospace'; c.textAlign = 'center'; c.textBaseline = 'top'; var lx = -99; (BOX.ev || []).forEach(function (e) { var x = 6 + e[0] * w, tx = Math.max(10, x, lx + 10); c.fillStyle = e[1] === 'g' ? '#63c74d' : e[1] === 'r' ? '#e43b44' : '#2ce8f5'; c.fillRect(Math.round(x), 8, 1, 56); if (tx > 312) return; /* V159: буквы событий не слипаются: каждая следующая стоит не ближе 10 точек к прошлой */ lx = tx; c.fillText(e[1] === 'g' ? 'Г' : e[1] === 'r' ? 'С' : '★', tx, 70); }); }
     var rc = document.getElementById('rep'); if (!rc || !BEST) return; var cx2 = rc.getContext('2d'), fr = BEST.fr, t0 = performance.now(), me = img(S.role === 'D' ? 'hero_d.png' : 'hero_f.png') || spr.me, df = img('defender.png') || spr.def; clearInterval(XT);
     XT = setInterval(function () { if (!document.getElementById('rep')) return clearInterval(XT);
-      var tt = ((performance.now() - t0) / 1000) % 5.2, k = Math.min(fr.length - 1, tt / 3.6 * (fr.length - 1)), i = Math.floor(k), a = fr[i], last = fr[fr.length - 1], camT = Math.max(-20, Math.min(330, (a.k && a.f ? a.k[1] : a.py) - (a.k && a.f ? 110 : 190))); if (i === 0 || XC == null) XC = camT; XC += (camT - XC) * 0.18; var cam = Math.round(XC);
+      var tt = ((performance.now() - t0) / 1000) % 5.2, k = Math.min(fr.length - 1, tt / 3.6 * (fr.length - 1)), i = Math.floor(k), a = fr[i], last = fr[fr.length - 1], camT = Math.max(-20, Math.min(BEST.wh ? BEST.wh - 250 : 330, (a.k && a.f ? a.k[1] : a.py) - (a.k && a.f ? 110 : 190))); /* V159: на длинном льду камера повтора доезжает до героя у своей синей линии, а не упирается в середину */ if (i === 0 || XC == null) XC = camT; XC += (camT - XC) * 0.18; var cam = Math.round(XC);
       function Rr(col, x, y, w2, h2) { cx2.fillStyle = col; cx2.fillRect(Math.round(x), Math.round(y - cam), w2, h2); }
-      cx2.fillStyle = '#dfe9f5'; cx2.fillRect(0, 0, 320, 250); Rr('#181425', 0, -30, 320, 38); Rr('#e43b44', 0, 80, 320, 3); Rr('#0099db', 0, 400, 320, 5); Rr('#bcd3ee', 102, 83, 116, 54); Rr('#e43b44', 102, 135, 116, 2);
+      cx2.fillStyle = '#dfe9f5'; cx2.fillRect(0, 0, 320, 250); Rr('#181425', 0, -30, 320, 38); Rr('#e43b44', 0, 80, 320, 3); Rr('#0099db', 0, 400, 320, 5); if (BEST.wh > 700) { Rr('#e43b44', 0, 560, 320, 5); Rr('#0099db', 0, 720, 320, 5); } Rr('#bcd3ee', 102, 83, 116, 54); Rr('#e43b44', 102, 135, 116, 2);
       Rr('#ffffff', NET_L, 48, NET_R - NET_L, 32); Rr('#e43b44', NET_L - 4, 44, NET_R - NET_L + 8, 4); Rr('#e43b44', NET_L - 4, 44, 4, 38); Rr('#e43b44', NET_R, 44, 4, 38);
       Rr(OUT, a.gx - 1, 66, GW + 2, 30); Rr('#3b55b8', a.gx, 67, GW, 14); Rr('#ffffff', a.gx, 81, GW, 14); Rr(OUT, a.gx + 13, 53, 18, 16); Rr('#f4f4f4', a.gx + 14, 54, 16, 14);
       a.d.forEach(function (q) { cx2.drawImage(df, Math.round(q[0]), Math.round(q[1] - 12 - cam), 51, 54); }); if (a.c) cx2.drawImage(df, Math.round(a.c[0] - 25), Math.round(a.c[1] - 27 - cam), 51, 54);
       for (var j = Math.max(0, i - 7); j <= i; j++) if (fr[j].k && fr[j].f) Rr(BEST.top ? '#2ce8f5' : '#8b9bb4', fr[j].k[0] - 2, fr[j].k[1] - 2, 4, 4);
+      if (a.m) { var mi = img('mate.png') || spr.me; cx2.globalAlpha = 0.8; cx2.drawImage(mi, Math.round(a.m[0] - 25), Math.round(a.m[1] - 27 - cam), 51, 54); cx2.globalAlpha = 1; }
       cx2.drawImage(me, Math.round(a.px - 25), Math.round(a.py - 27 - cam), 51, 54); if (a.k) { Rr(OUT, a.k[0] - 5, a.k[1] - 3, 10, 6); Rr('#3a4466', a.k[0] - 4, a.k[1] - 2, 8, 3); }
       cx2.font = '8px "Press Start 2P", monospace'; cx2.textAlign = 'left'; cx2.textBaseline = 'top'; cx2.fillStyle = OUT; cx2.fillRect(6, 6, 74, 14); cx2.fillStyle = '#fee761'; cx2.fillText(tr('ПОВТОР'), 10, 9);
       if (tt > 3.6) { cx2.textAlign = 'center'; cx2.font = '14px "Press Start 2P", monospace'; cx2.fillStyle = OUT; cx2.fillText(BEST.label, 162, 112); cx2.fillStyle = BEST.top ? '#2ce8f5' : '#63c74d'; cx2.fillText(BEST.label, 160, 110); }
@@ -220,14 +227,14 @@
       '<button class="btn" type="button" data-act="film" data-i="0">ФИЛЬМ СЕЗОНА ▶</button><button class="btn btn--ghost" type="button" data-act="home">ДАЛЬШЕ ▶</button>');
   }
   // История: пересмотр уже виденных сцен
-  function storyHtml() { var by = {}, any = false, k, h = ''; for (k in SCENE.data) { if (k === 'home' || !(S.sc && S.sc[k])) continue; var id = parseInt(k, 10); (by[id] = by[id] || []).push(k); any = true; }
+  function storyHtml() { var by = {}, any = false, k, h = '', old5 = typeof pxStaleKeys === 'function' ? pxStaleKeys() : []; /* V106: не увиденные сцены давно сыгранных матчей лежат здесь как воспоминания */ for (k in SCENE.data) { if (k === 'home' || !((S.sc && S.sc[k]) || old5.indexOf(k) >= 0)) continue; var id = parseInt(k, 10); (by[id] = by[id] || []).push(k); any = true; }
     if (!any) return ''; var ord = { a: 0, p: 1, b: 2, c: 3 };
     /* V148: история открывается на текущем пути: его сцены стоят первыми, прошлые пути ниже */
     var cur = Math.ceil(((typeof pxNx === 'function' ? pxNx() : next()) || 20) / 20), ids = [], pw = 0; for (var q0 = 1; q0 <= MATCHES.length && q0 <= 60; q0++) if (by[q0]) ids.push(q0);
     ids.sort(function (x, y) { return (Math.ceil(x / 20) === cur ? 0 : 1) - (Math.ceil(y / 20) === cur ? 0 : 1) || x - y; }); var many = ids.length && Math.ceil(ids[0] / 20) !== Math.ceil(ids[ids.length - 1] / 20);
-    for (var ii = 0; ii < ids.length; ii++) { var id2 = ids[ii]; by[id2].sort(function (x, y) { return ord[x.slice(-1)] - ord[y.slice(-1)]; }); var m = MATCHES[id2 - 1], pq = Math.ceil(id2 / 20);
+    for (var ii = 0; ii < ids.length; ii++) { var id2 = ids[ii]; by[id2].sort(function (x, y) { var ox = ord[x.slice(-1)], oy = ord[y.slice(-1)]; return (ox == null ? 9 : ox) - (oy == null ? 9 : oy); }); var m = MATCHES[id2 - 1], pq = Math.ceil(id2 / 20);
       if (many && pq !== pw) { pw = pq; h += '<h2 class="h2" style="margin-top:12px">ПУТЬ ' + pq + (pq === cur ? ' · СЕЙЧАС' : '') + '</h2>'; }
-      h += '<p class="note" style="margin:10px 0 4px">МАТЧ ' + id2 + (m ? ' · ' + m.name : '') + '</p>' + by[id2].map(function (q) { return '<button class="btn btn--ghost" type="button" data-act="scnre" data-k="' + q + '" style="margin-bottom:6px">▶ ' + SCENE.data[q].title + '</button>'; }).join(''); }
+      h += '<p class="note" style="margin:10px 0 4px">МАТЧ ' + id2 + (m ? ' · ' + m.name : '') + '</p>' + by[id2].map(function (q) { return '<button class="btn btn--ghost" type="button" data-act="scnre" data-k="' + q + '" style="margin-bottom:6px">▶ ' + SCENE.data[q].title + (old5.indexOf(q) >= 0 ? ' · ВОСПОМИНАНИЕ' : '') + '</button>'; }).join(''); }
     return '<section class="panel"><h2 class="h2">ИСТОРИЯ: ПЕРЕСМОТРИ СЦЕНЫ</h2>' + h + '</section>'; }
   // матч 8 «Без подсказок» по сценарию: решение, что делать с правдой, и третья звезда за холодную голову
   function story58() {
@@ -302,7 +309,7 @@
     var h = (S.role ? '<div class="hcard" data-act="chr" role="button" tabindex="0" aria-label="Твой характер" style="cursor:pointer"><b class="hnum">' + esc(S.num) + '</b><div class="hwho' + (typeof chrChip === 'function' && chrChip() ? ' hwho--chr' : '') + '"><span class="hnick">МАЛОЙ</span>' + (crowdNick() !== 'Малой' && !(typeof pxNx === 'function' && pxNx() > 20) ? '<span class="hrole" style="color:#fee761">ТРИБУНЫ ЗОВУТ: ' + crowdNick().toUpperCase() + '</span>' : '') + '<span class="hrole">' + (S.role === 'D' ? 'ЗАЩИТНИК' : 'НАПАДАЮЩИЙ') + ' · ' + TEAM.toUpperCase() + '</span>' + (typeof chrChip === 'function' ? chrChip() : '') + '</div><div class="hpips"><span>ДОВЕРИЕ' + pips(S.trust) + '</span><span>РАЗДЕВАЛКА' + pips(S.room) + '</span><span>РЕПУТАЦИЯ' + pips(S.rep || 0) + '</span></div></div>' : '') +
       '<div class="hub"><canvas id="homeroom" width="640" height="960" role="img" aria-label="Раздевалка команды"></canvas>' +
       hs(7, 72, 66, 84, '', 'data-act="table"', 'ТАБЛИЦА', 'Таблица лиги') +
-      hs(79, 73, 44, 112, S.noteNew || S.invNew ? 'hs--new' : '', 'data-act="stars"', S.invNew ? 'ШКАФЧИК · ПОДАРОК' : S.noteNew ? 'ШКАФЧИК !' : 'ШКАФЧИК', 'Твой шкафчик: блокнот и звёзды') +
+      hs(79, 73, 44, 112, S.noteNew || S.invNew ? 'hs--new' : '', 'data-act="stars"', S.noteNew ? 'ШКАФЧИК · ЗАДАНИЕ' : S.invNew ? 'ШКАФЧИК · ПОДАРОК' : 'ШКАФЧИК', 'Твой шкафчик: блокнот и звёзды') +
       (sn.length ? hs(126, 130, 150, 88, 'hs--new', 'data-act="scnplay" data-k="' + sn[0] + '"', '! НОВАЯ СЦЕНА' + (sn.length > 1 ? ' · ' + sn.length : ''), 'Новая сцена сюжета') : hs(126, 130, 150, 88, 'hs--talk', 'data-act="roomtap"', 'ПОСЛУШАТЬ', 'Послушать, о чём говорят в раздевалке')) +
       hs(262, 72, 50, 54, '', 'data-act="matches"', 'МАТЧИ', 'Все матчи') +
       hs(12, 205, 58, 38, '', 'data-act="settings"', 'НАСТРОЙКИ', 'Настройки') +
@@ -319,8 +326,13 @@
     var w = 0; ls.forEach(function (l) { w = Math.max(w, cx.measureText(l).width); }); var bx = x + 50, by = y + 2, bh = 18 + ls.length * 13;
     R(OUT, bx - 2, by - 2, w + 20, bh + 4); R('#ffffff', bx, by, w + 16, bh); R(OUT, bx - 8, by + 10, 8, 8); R('#ffffff', bx - 6, by + 12, 8, 4); cx.fillStyle = '#e43b44'; cx.fillText(tr('ДЕД'), bx + 8, by + 4); cx.fillStyle = OUT; ls.forEach(function (l, i) { cx.fillText(l, bx + 8, by + 17 + i * 13); }); }
   // блокнот: задания «в жизни» складываются сюда, обещаний игра не просит
-  function noteAdd(id) { var m = MATCHES[id - 1], h = m.life ? m.life.h : 'ДЕНЬ, КОГДА МАЛО ИГРАЛ', t = m.life ? m.life.t : 'Перечитай свои три черты в день, когда мало играл. Характер остаётся с тобой и на скамейке.'; S.note = S.note || []; if (!S.note.some(function (n) { return n.id === id; })) { S.note.push({ id: id, h: h, t: t, ts: Date.now() }); S.noteNew = true; } S.life[id] = true; save(); log(id, 'note'); }
-  function notesHtml() { var n = S.note || []; S.noteNew = false; return '<section class="panel panel--hot"><h2 class="h2">БЛОКНОТ: ПОПРОБУЙ НА НАСТОЯЩЕМ ЛЬДУ</h2>' + (n.length ? n.map(function (q) { return '<p><span style="color:#fff">' + q.h + '.</span> ' + q.t + (S.lf && S.lf[q.id] === 'yes' ? ' <span style="color:#63c74d">✔ Пробовал.</span>' : '') + '</p>' + (S.lf && S.lf[q.id] === 'yes' ? '' : '<button class="btn btn--ghost" type="button" data-act="lifemark" data-m="' + q.id + '" style="min-height:40px;padding:8px;font-size:11px;margin-bottom:8px">ОТМЕТИТЬ: ПРОБОВАЛ</button>'); }).join('') : '<p>Пока пусто. Записи появляются после матчей.</p>') + (S.reset ? '<p><span style="color:#fff">ТВОЯ ПЕРЕЗАГРУЗКА.</span> ' + esc(S.reset.g || '') + ', вы' + 'дох, «' + esc(S.reset.w || '') + '».</p>' : '') + '</section>'; }
+  function noteAdd(id) { var m = MATCHES[id - 1], h = m.life ? m.life.h : 'ДЕНЬ, КОГДА МАЛО ИГРАЛ', t = m.life ? m.life.t : 'Перечитай свои три черты в день, когда мало играл. Характер остаётся с тобой и на скамейке.'; S.note = S.note || []; if (!S.note.some(function (n) { return n.id === id; })) { S.note.push({ id: id, h: h, t: t, ts: Date.now() }); S.noteNew = id; /* V108: помним, какое задание новое */ } S.life[id] = true; save(); log(id, 'note'); }
+  /* V108: о новом задании сказано словами на итоге матча (до нажатия «Дальше» оно ещё не в блокноте), на двери шкафчика и первой строкой блокнота */
+  function lockTop() { var gift = S.invNew && !S.noteNew; return gift ? invHtml() + notesHtml() : notesHtml() + invHtml(); } /* блокнот наверху; только что подаренная вещь без нового задания стоит выше */
+  function noteWill(m) { var sid = typeof SID === 'function' ? SID(m.id) : m.id; return !!m && !(S.life && S.life[m.id]) && !(S.note || []).some(function (n) { return n.id === m.id; }) && (sid === 4 || (sid > 1 && !!m.life)); }
+  function noteHint(m) { if (SIM || !noteWill(m)) return ''; var h = m.life ? m.life.h : 'ДЕНЬ, КОГДА МАЛО ИГРАЛ'; return '<p class="note" id="notehint">Новое задание в блокноте: «' + h.charAt(0) + h.slice(1).toLowerCase() + '». Блокнот лежит в шкафчике.</p>'; }
+  function notesHtml() { var n = (S.note || []).slice(), nw = S.noteNew, ni = nw === true ? n.length - 1 : -1, qi; S.noteNew = false; if (nw && nw !== true) for (qi = 0; qi < n.length; qi++) if (n[qi].id === nw) ni = qi; var nq = ni >= 0 ? n[ni] : null; if (nq) { n.splice(ni, 1); n.unshift(nq); }
+    return '<section class="panel panel--hot" id="notes5"><h2 class="h2">БЛОКНОТ: ПОПРОБУЙ НА НАСТОЯЩЕМ ЛЬДУ</h2>' + (nq ? '<p class="line" id="notenew" style="color:#fee761">Новое задание в блокноте: оно первое в списке.</p>' : '') + (n.length ? n.map(function (q) { return '<p><span style="color:#fff">' + q.h + '.</span> ' + q.t + (S.lf && S.lf[q.id] === 'yes' ? ' <span style="color:#63c74d">✔ Пробовал.</span>' : '') + '</p>' + (S.lf && S.lf[q.id] === 'yes' ? '' : '<button class="btn btn--ghost" type="button" data-act="lifemark" data-m="' + q.id + '" style="min-height:40px;padding:8px;font-size:11px;margin-bottom:8px">ОТМЕТИТЬ: ПРОБОВАЛ</button>'); }).join('') : '<p>Пока пусто. Записи появляются после матчей.</p>') + (S.reset ? '<p><span style="color:#fff">ТВОЯ ПЕРЕЗАГРУЗКА.</span> ' + esc(S.reset.g || '') + ', вы' + 'дох, «' + esc(S.reset.w || '') + '».</p>' : '') + '</section>'; }
   // почему проиграл: одна строка, пока игрок готов слушать
   function lossWhy(g, r) { var k = g.kc || {};
     if (g.so && M && M.onlySO) return 'Серию буллитов ты проиграл ' + g.so.you + ':' + g.so.riv + '. ' + (g.so.you === 0 ? 'Ты не забил ни одного буллита.' : 'Соперник забил больше.') + ' На каждую попытку один бросок: дождись полного кольца фокуса и бей в свободный угол.';
