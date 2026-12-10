@@ -26,3 +26,4 @@
 - B, C, D: новый голос по описанию «канадский тренер-ветеран», eleven_ttv_v3. Формулировку «telling a story to one kid on the bench» и «from Canada» сервис заблокировал; прошло «a veteran Canadian hockey coach telling a story to one of his players after practice».
 - E, F, G: новый голос по описанию «русский тренер, свободный английский с мягким русским акцентом».
 Идентификаторы проб: scratchpad/voice/en/ids.json (пробы живут недолго, выбранную надо сразу сохранить в аккаунт). Выбор за владельцем.
+- Выбор владельца (10 декабря): проба A, то есть английский Дед говорит тем же голосом 6qsoFrRpZ35qnJOdDpOD (eleven_v3, language_code en, пометки в скобках по-английски: [with a sly half-smile], [conspiratorially], [with a twinkle], [warmly]). Отдельный английский голос не заводим. До первой публикации: дать послушать носителю языка (разборчивость, не карикатурно ли).
