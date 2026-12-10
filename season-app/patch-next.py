@@ -684,7 +684,7 @@ rep("    view = 'decided';\n    screen('РЕШЕНИЕ', '<span class=\"tag\">Т
 rep("</style>", ".cine--dec .cinepic { min-height: 110px; }\n.cinedec { flex: 0 1 auto; max-height: 70%; overflow-y: auto; background: #000; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; }\n.cineq { font-family: var(--body); font-size: calc(21px * var(--k, 1)); line-height: 1.1; color: #fff; margin: 0 0 2px; border-left: 4px solid var(--yellow); padding-left: 8px; }\n.cineq--me { color: var(--yellow); }\n.cinedec .opt { margin: 0; padding: 7px 9px; min-height: 0; }\n.cinedec .panel { margin: 0; padding: 8px 10px; }\n.cinedec .btn { margin-top: 2px; }\n</style>")
 # ===== Круг 6: сюжет видит лёд (V55, V56, V96). Стоит до NO_P23: попадает в обе сборки =====
 # V55: шкала на нуле, которая ни разу не поднималась (новый профиль), не описывается как наказание. S.wmx помнит, до скольки шкала доходила
-fin("  function worldLines() {", "  function worldNew(k) { var mx = S.wmx || (S.wmx = {}); if ((S[k] || 0) > (mx[k] || 0)) mx[k] = S[k] || 0; return !(S[k] || 0) && !mx[k]; }\n  function worldLines() {")
+fin("  function worldLines() {", "  function worldNew(k) { var mx = S.wmx || (S.wmx = {}); if ((S[k] || 0) > (mx[k] || 0)) mx[k] = S[k] || 0; return !(S[k] || 0) && !mx[k]; }\n  function worldLines() { worldNew('trust'); worldNew('room'); worldNew('rep');")
 fin("!S.trust ? 'в концовке тренер меняет тебя раньше'", "!S.trust ? (worldNew('trust') ? 'тренер к тебе ещё присматривается, смена обычная' : 'в концовке тренер меняет тебя раньше')")
 fin("!S.room ? 'пас запаздывает'", "!S.room ? (worldNew('room') ? 'партнёры к тебе ещё привыкают, пас идёт чуть медленнее' : 'пас запаздывает')")
 fin("!(S.rep || 0) ? 'трибуны молчат даже после твоего гола'", "!(S.rep || 0) ? (worldNew('rep') ? 'трибуны пока присматриваются' : 'трибуны молчат даже после твоего гола')")
@@ -717,7 +717,7 @@ V34A = "if (g.msgT > 0.3) g.sub = 'ХАРАКТЕР ГОТОВ: ' + q.toUpperCas
 fin(V34A, "var qd = pxDimV(q) ? ': ТУСКЛАЯ, НО ТВОЯ' : ''; if (g.msgT > 0.3) g.sub = qd ? q.toUpperCase() + qd : 'ХАРАКТЕР ГОТОВ: ' + q.toUpperCase(); else say('ХАРАКТЕР ГОТОВ', '#2ce8f5', 1.8, q.toUpperCase() + qd);")
 V34B = "lines.push('Характер готов: ты сыграл по-своему. Твоя черта: «' + spirit + '»');"
 assert s.count(V34B) >= 1
-fin(V34B, "lines.push('Характер готов: ты сыграл по-своему. Твоя черта: «' + spirit + '»' + (pxDimV(spirit, d.mid) ? '. В зеркале она пока тусклая, но всё ещё твоя: один поступок её не зажигает' : ''));")
+fin(V34B, "lines.push('Характер готов: ты сыграл по-своему. Твоя черта: «' + spirit + '»' + (pxDimV(spirit, d.mid) ? '. В зеркале она пока тусклая, но всё ещё твоя' : ''));")
 fin("  function bark(who, list) { var g = G;", "  function bark(who, list) { var g = G; if (M) who = pxWho(M.id, who);")
 fin("function ch(k, name, v, who, quote) {", "function ch(k, name, v, who, quote) { who = pxWho(m.id, who);")
 fin("      if (m.id > LIMIT && !POOLOPEN[m.id]) return;", "      if (m.id > LIMIT && !POOLOPEN[m.id]) return;\n      if (!S.allm && ((m.id > 20 && !S.done[20]) || (m.id > 40 && !S.done[40]))) return;\n      if (m.id === 21) h += '<span class=\"tag tag--red\">ПУТЬ 2 · ГЕРОЙ</span>';\n      if (m.id === 41) h += '<span class=\"tag tag--red\">ПУТЬ 3 · ЛЕГЕНДА</span>';")

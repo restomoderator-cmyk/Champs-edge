@@ -22,6 +22,24 @@ const { chromium } = require('playwright'); const D = __dirname; const N = +proc
   ck('экран характера: сила, цена и сцены под замком', t.includes('КАПИТАН') && t.includes('Сила:') && t.includes('Цена:') && (t.includes('Под замком ещё 16') || t.includes('Под замком ещё 8')), '');
   await p.click('[data-act="home"]'); await p.waitForTimeout(300);
   const play = await p.evaluate(() => { const s = window.__mvp.s(); s.sc = s.sc || {}; return true; });
+  // 3а. V49: характер сложился: строка в списке короткая, сила и цена показаны отдельным экраном после «ты выбрал», потом игра идёт дальше
+  if (await p.evaluate(() => typeof window.__px === 'object' && window.__ms().length > 37)) {
+    await p.evaluate(() => { const s = window.__mvp.s(); s.chr = { c: 2, m: 0, b: 0 }; s.chrK = null; window.__chrDone = 0; window.__ms()[37].pre(function () { window.__chrDone = 1; }); }); await p.waitForTimeout(300);
+    await (await p.$$('[data-act="choose"]'))[0].click(); await p.waitForTimeout(350); t = await p.innerText('body');
+    ck('V49: в списке «что изменилось» одна короткая строка про характер, без силы и цены', /Твой характер сложился: КАПИТАН\. Что это значит на льду, покажет следующий экран/.test(t) && !/На льду: пас быстрее/.test(t), t.slice(0, 300));
+    await p.click('[data-act="decided"]'); await p.waitForTimeout(350); t = await p.innerText('body'); await p.screenshot({ path: OUT + '/w-chr-new.png' });
+    ck('V49: отдельный экран «ТВОЙ ХАРАКТЕР: КАПИТАН» с силой и ценой', /ХАРАКТЕР СЛОЖИЛСЯ/.test(t) && /ТВОЙ ХАРАКТЕР: КАПИТАН/.test(t) && /Сила: пас быстрее/.test(t) && /Цена: свой фокус/.test(t) && (await p.evaluate(() => window.__chrDone)) === 0, t.slice(0, 300));
+    await p.click('[data-act="decided"]'); await p.waitForTimeout(350);
+    ck('V49: после экрана характера игра идёт дальше', (await p.evaluate(() => window.__chrDone)) === 1, '');
+    await p.evaluate(() => { const s = window.__mvp.s(); s.chr = { c: 3, m: 3, b: 0 }; s.chrK = 'm'; s.pxp = {}; window.__chrDone = 0; window.__ms()[37].pre(function () { window.__chrDone = 1; }); }); await p.waitForTimeout(300);
+    await (await p.$$('[data-act="choose"]'))[0].click(); await p.waitForTimeout(350); await p.click('[data-act="decided"]'); await p.waitForTimeout(350); t = await p.innerText('body'); await p.screenshot({ path: OUT + '/w-chr-change.png' });
+    ck('V49: смена характера тоже идёт отдельным экраном и называет прежний', /ХАРАКТЕР СМЕНИЛСЯ/.test(t) && /ТВОЙ ХАРАКТЕР: КАПИТАН/.test(t) && /МАСТЕР/.test(t), t.slice(0, 300));
+    await p.click('[data-act="decided"]'); await p.waitForTimeout(350);
+    await p.evaluate(() => { const s = window.__mvp.s(); s.chr = { c: 6, m: 0, b: 0 }; s.chrK = 'c'; window.__chrDone = 0; window.__ms()[37].pre(function () { window.__chrDone = 1; }); }); await p.waitForTimeout(300);
+    await (await p.$$('[data-act="choose"]'))[0].click(); await p.waitForTimeout(350); await p.click('[data-act="decided"]'); await p.waitForTimeout(350);
+    ck('V49: если характер не менялся, лишнего экрана нет', (await p.evaluate(() => window.__chrDone)) === 1, '');
+    await p.evaluate(() => { const s = window.__mvp.s(); s.chr = null; s.chrK = null; }); await p.click('[data-act="settings"]').catch(() => {}); await p.waitForTimeout(150); await p.click('[data-act="home"]').catch(() => {}); await p.waitForTimeout(250);
+  }
   // 4. баланс: ни один характер не выигрывает заметно чаще остальных
   const ids = [6, 9, 12, 15, 18]; const R = {};
   for (const k of ['', 'c', 'm', 'b']) { R[k] = await p.evaluate(([k, ids, n]) => { window.__chr.force(k || null); let w = 0, t = 0; for (const id of ids) { const a = window.__mvp.sim('solid', id, n, {}); w += a.win; t += a.n; } window.__chr.force(null); return 100 * w / Math.max(1, t); }, [k, ids, N]); }

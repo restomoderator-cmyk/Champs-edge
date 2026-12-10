@@ -31,6 +31,7 @@ const KEY = 'ce-season-mvp-3';
   const up = async (id) => { const q = pts[id]; if (!q) return; delete pts[id]; await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [{ x: q.x, y: q.y, id: +id }] }).catch(() => {}); };
   const allUp = async () => { for (const k of Object.keys(pts)) await up(k); }; const tapL = async (x, y, id) => { id = id || 3; await up(id); await down(id, x, y); await p.waitForTimeout(40); await up(id); };
   const has = async s => (await p.locator(s).count()) > 0; const click = async s => { try { await p.click(s, { timeout: 2500 }); } catch (e) { return false; } await p.waitForTimeout(REAL ? 250 : 90); return true; };
+  const story = { g: 0, dim: -1 };
   let shot = 0; const seen = {}; const snap = async (key, force) => { if (seen[key] && !force) return; if (shot >= 260) return; seen[key] = 1; shot++; const f = String(shot).padStart(3, '0') + '-' + key.replace(/[^a-zA-Zа-яА-Я0-9]+/g, '_').slice(0, 40) + '.png'; await p.screenshot({ path: OUT + f }).catch(() => {}); emit({ e: 'shot', f, key }); };
   // проверка вёрстки и текста на экране
   const audit = async (key) => { const a = await p.evaluate(() => { const out = { small: [], off: [], bad: [], dash: [], scroll: 0, btnBelow: 0 }; const vw = innerWidth, vh = innerHeight; const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const done = new Set(); let n;
@@ -114,6 +115,10 @@ const KEY = 'ce-season-mvp-3';
     if (Date.now() - sameT > 45000) { flag('stuck', 'экран не меняется 45 с: ' + key.slice(0, 200)); await snap('stuck', true); endWhy = 'застрял'; break; }
     // сцена
     const DECN = (await has('[data-act="choose"]')) || (await has('[data-act="decided"]')); if (DECN && same === 0) { await p.waitForTimeout(150); await snap('dec-' + curM + '-' + i.text.slice(0, 30)); await audit('решение в сцене / ' + i.text.slice(0, 40)); screens.push({ m: curM, title: i.title, text: i.text }); emit({ e: 'screen', title: i.title, text: i.text }); }
+    // круг 6 (V32, V39): строка решения не называет прибавку славы при полной шкале; черта не тускнеет и не загорается на соседних экранах
+    { const fg = await p.evaluate(() => { const S = window.__mvp.s(); return S.p2 ? S.p2.g : 0; }).catch(() => 0); const dcd = await has('[data-act="decided"]');
+      if (dcd && same === 0) { if (story.g >= 5 && /Слава \+\d/.test(i.text)) flag('fame_over', 'слава была 5 из 5, а экран пишет прибавку: ' + i.text.slice(0, 200)); if (/в зеркале тускнеет/.test(i.text)) story.dim = screens.length; if (/в зеркале снова горит/.test(i.text) && story.dim >= 0 && screens.length - story.dim <= 3) flag('dim_then_lit', 'черта потускнела и тут же загорелась: ' + i.text.slice(0, 200)); }
+      if (!dcd) story.g = fg; }
     if (i.scn && !DECN) { if (same === 0) { const k = scnKey || '?'; const sc = scenes[k] = scenes[k] || { title: i.title, lines: [], chars: 0, t0: Date.now(), ms: 0 }; sc.lines.push(i.scnTxt); sc.chars += (i.scnTxt || '').length; sc.ms = Date.now() - sc.t0; emit({ e: 'scene_line', k, title: i.title, t: i.scnTxt }); if (sc.lines.length <= 2 || rnd() < 0.25) await snap('scn-' + k + '-' + sc.lines.length); if (i.scnTxt && i.scnTxt.indexOf('—') >= 0) flag('longdash', 'сцена ' + k + ': ' + i.scnTxt); }
       if (STYLE === 'rush' && await has('[data-act="scnskip"]')) { if (scenes[scnKey]) scenes[scnKey].skipped = 1; await click('[data-act="scnskip"]'); continue; }
       if (STYLE === 'breaker' && rnd() < 0.2) { for (let q = 0; q < 6; q++) await p.mouse.click(10 + rnd() * (VW - 20), 60 + rnd() * (VH - 80)).catch(() => {}); if (rnd() < 0.15) { actions.push({ m: curM, k: 'reload_scene', scn: scnKey }); await p.reload(); await p.waitForTimeout(700); if (!REAL) await p.evaluate(v => window.__mvp.seg(v), 35); } continue; }
