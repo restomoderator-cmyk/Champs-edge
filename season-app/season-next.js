@@ -42,7 +42,7 @@
     var z = S.sz || szNew((S.szLg || 0), (S.szN || 0) + 1), L = SZL[z.lg], h = '<span class="tag">СЕЗОН ' + z.n + ' · ' + L[0] + '</span>', ft2;
     if (z.fin) { h += '<h1 class="h1">' + (z.fin.champ ? 'ЧЕМПИОН' : 'СЕЗОН ОКОНЧЕН') + '</h1><p class="lead">' + z.fin.t + '</p>' + szTableHtml(z) + szHall(); ft2 = '<button class="btn" type="button" data-act="sznew">НОВЫЙ СЕЗОН ▶</button>'; }
     else if (z.po) { var rv = z.po.r[z.po.s]; h += '<h1 class="h1">ПЛЕЙ-ОФФ · ' + (z.po.s ? 'ФИНАЛ' : 'ПОЛУФИНАЛ') + '</h1><p class="lead">Соперник: ' + esc(rv) + '. Одна игра. Проиграл: сезон окончен, лига остаётся твоей.</p>' + szTableHtml(z); ft2 = '<button class="btn" type="button" data-act="szgo">НА ЛЁД ▶</button>'; }
-    else { var t = z.teams[z.ord[z.i]], m = MATCHES[z.ids[z.i] - 1]; h += '<h1 class="h1">МАТЧ ' + (z.i + 1) + ' ИЗ 14</h1><p class="lead">Соперник: ' + esc(t.n) + '. Вратарь: ' + m.rival + '.</p>' +
+    else { var t = z.teams[z.ord[z.i]], m = MATCHES[z.ids[z.i] - 1]; h += '<h1 class="h1">МАТЧ ' + (z.i + 1) + ' ИЗ 14</h1><p class="note" id="szwhat">«Сезоны»: отдельный режим. Сюжет здесь не идёт: ты играешь круг из 14 матчей в лиге, потом плей-офф.</p><p class="lead">Соперник: ' + esc(t.n) + '. Вратарь: ' + m.rival + '.</p>' +
         (L[1] > 1 ? '<p class="note">В этой лиге соперник давит сильнее на ' + Math.round((L[1] - 1) * 100) + '%, чем в городской.</p>' : '') + (z.mod && z.mod.left > 0 ? '<p class="note">Действует решение сезона, матчей осталось: ' + z.mod.left + '. ' + z.mod.t + '</p>' : '') + szTableHtml(z); ft2 = '<button class="btn" type="button" data-act="szgo">НА ЛЁД ▶</button>'; }
     screen('СЕЗОНЫ', h, ft2 + '<button class="opt" type="button" data-act="home"><b>В РАЗДЕВАЛКУ</b></button>');
   }
@@ -57,7 +57,7 @@
   }
   function szStart() {
     var z = S.sz, id = z.ids[z.po ? 14 + z.po.s : z.i], rv = z.po ? z.po.r[z.po.s] : z.teams[z.ord[z.i]].n, K = SZL[z.lg][1] * (z.po ? 1.08 : 1), m = MATCHES[id - 1];
-    DSNAP = JSON.stringify(S); SZFIX = { id: id, team: m.team, my: m.myTeam, soft: T.soft[id] }; m.team = rv; m.myTeam = szMe(); T.soft[id] = (T.soft[id] || 1) * K;
+    DSNAP = JSON.stringify(S); SZFIX = { id: id, team: m.team, my: m.myTeam, soft: T.soft[id], name: m.name }; m.name = z.po ? (z.po.s ? 'ФИНАЛ' : 'ПОЛУФИНАЛ') : 'СЕЗОН ' + z.n + ' · МАТЧ ' + (z.i + 1); /* V146: в шапке матча название из режима «Сезоны», а не сюжетное («ДЕРБИ») */ m.team = rv; m.myTeam = szMe(); T.soft[id] = (T.soft[id] || 1) * K;
     startMatch(id); if (!G) { szUnfix(); DSNAP = null; return; }
     for (var li = LOG.length - 1; li >= 0 && li > LOG.length - 6; li--) if (LOG[li].m === id && (LOG[li].e === 'start' || LOG[li].e === 'open')) { LOG[li].m = 0; LOG[li].sz = 1; }
     G.daily = { sz: 1, k: 0 }; G.tipQ = []; G.tip = null; var md = z.mod && z.mod.left > 0 ? z.mod.k : null;
@@ -65,7 +65,7 @@
     G.pause = 2.4; G.pauseHold = false; G.pauseText = [z.po ? 'ПЛЕЙ-ОФФ · ' + (z.po.s ? 'ФИНАЛ' : 'ПОЛУФИНАЛ') : 'СЕЗОН ' + z.n + ' · МАТЧ ' + (z.i + 1), SZL[z.lg][0] + '. Соперник: ' + rv + '.' + (z.po ? ' В плей-офф давят сильнее, чем в сезоне.' : '')];
     logDay0(0, 'sz_start', { n: z.n, lg: z.lg, i: z.i, po: z.po ? z.po.s + 1 : 0 });
   }
-  function szUnfix() { var f = SZFIX; if (!f) return; var m = MATCHES[f.id - 1]; m.team = f.team; if (f.my === undefined) delete m.myTeam; else m.myTeam = f.my; if (f.soft === undefined) delete T.soft[f.id]; else T.soft[f.id] = f.soft; SZFIX = null; }
+  function szUnfix() { var f = SZFIX; if (!f) return; var m = MATCHES[f.id - 1]; m.team = f.team; if (f.name != null) m.name = f.name; if (f.my === undefined) delete m.myTeam; else m.myTeam = f.my; if (f.soft === undefined) delete T.soft[f.id]; else T.soft[f.id] = f.soft; SZFIX = null; }
   function seasonEnd(g, m, r, n) {
     var rv = m.team; G = null; PL = PR = null; if (typeof micClose === 'function') micClose(); szUnfix(); dSnapBack();
     var z = S.sz, win = r.you > r.riv, head = '', lines = []; z.st += n; if (z.mod && z.mod.left > 0) z.mod.left--;

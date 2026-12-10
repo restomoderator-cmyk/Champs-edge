@@ -21,9 +21,9 @@
       hub0(c, i, key, fx); var d = key && SCENE.data[key]; if (!d || !d.lines) return; var n = d.lines.length, l = d.lines[((i % n) + n) % n], e = l && l[4]; if (!e) return;
       var id5 = key + ':' + i, live = !!(fx && fx.t); if (hub5.k !== id5) { hub5.k = id5; hub5.t0 = Date.now(); } var t = live ? (Date.now() - hub5.t0) / 1000 : 0, pv = i > 0 && d.lines[i - 1][4] ? d.lines[i - 1][4].heat : 0, h = pv + (e.heat - pv) * (live ? Math.min(1, t / 0.9) : 1);
       c.save(); c.setTransform(2, 0, 0, 2, 0, 0); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.font = '10px "Press Start 2P", monospace';
-      c.fillStyle = 'rgba(14,12,24,.82)'; c.fillRect(70, 268, 180, 32); c.fillStyle = h > 0.7 ? '#e43b44' : h > 0.4 ? '#feae34' : '#2ce8f5'; c.fillText(h > 0.7 ? 'ГОЛОВА ГОРИТ' : 'ГОЛОВА ГРЕЕТСЯ', 160, 283);
+      c.fillStyle = 'rgba(14,12,24,.82)'; c.fillRect(70, 268, 180, 32); c.fillStyle = h > 0.7 ? '#e43b44' : h > 0.4 ? '#feae34' : '#2ce8f5'; c.fillText(h > 0.7 ? 'ГОЛОВА ГОРИТ' : h > 0.4 ? 'ГОЛОВА ГРЕЕТСЯ' : 'ГОЛОВА ХОЛОДНАЯ', 160, 283); /* V107: подпись шкалы говорит, что с головой сейчас */
       c.fillStyle = '#262b44'; c.fillRect(80, 287, 160, 8); c.fillStyle = h > 0.7 ? '#e43b44' : h > 0.4 ? '#feae34' : '#2ce8f5'; c.fillRect(80, 287, Math.round(160 * h), 8);
-      if (e.list) { var a = live ? (t < 0.25 ? t / 0.25 : t < 1.3 ? 1 : Math.max(0, 1 - (t - 1.3) / 0.5)) : 0.6;
+      if (e.list) { var a = live ? (t < 0.25 ? t / 0.25 : t < 3 ? 1 : Math.max(0.6, 1 - (t - 3) / 0.5)) : 0.6; /* V107: лист виден три секунды и после не пропадает, а бледнеет */
         if (a > 0) { c.globalAlpha = a; c.fillStyle = '#181425'; c.fillRect(196, 150, 116, 112); c.fillStyle = '#ead4aa'; c.fillRect(198, 152, 112, 108); c.fillStyle = '#181425'; c.fillText('ПРИНЯТЫ', 254, 168); c.fillStyle = '#8b9bb4'; for (var k = 0; k < 6; k++) c.fillRect(208, 176 + k * 10, 64 + (k * 37) % 30, 3);
           c.fillStyle = '#e43b44'; c.fillText('ТЕБЯ НЕТ', 254, 252); c.globalAlpha = 1; } }
       c.restore();
@@ -104,7 +104,7 @@
       ['pr', 'Год назад Король так же водил за руку меня. Потом я перестал забивать.', 'pr=norm you=norm kor=norm', 'low'],
       ['you', 'И что?', 'you=norm'],
       ['pr', 'И я в третьем звене. Тут тихо. Мне нравится.', 'pr=smirk you=norm']]);
-    sc('28c', 'ШКАФЧИК', 'you kor pr shef', function () {
+    sc('28c', 'МЕСТО КЭПА', 'you kor pr shef', function () {
       var tr = p2().kep === 'tried';
       return [
         ['pr', tr ? 'Ты начал говорить. Я слышал.' : 'Ты молчал.', 'pr=norm you=sad', 'low'],
@@ -177,7 +177,7 @@
         ['you', p2().kep === 'out' ? 'Он молчал за меня так же, как я молчал за Кэпа.' : 'Он не поднял головы. Так же я когда-то ответил Штанге: одним знаком.', 'you=sad kor=norm', 'low']]; });
     sc('33b', 'НИЖНЯЯ РАЗДЕВАЛКА', 'you sht bat', function () { var ad = dec('25:bus'); return [
       ['sht', 'Автобус у нас с характером. ' + (ad.indexOf('АВТОБУС') >= 0 ? 'И без твоего лица на боку. ' : ad.indexOf('КОНТРАКТ') >= 0 ? 'Рекламу на нём не снимают, не бойся. ' : '') + 'Заводится, если с ним поговорить.', 'sht=joy you=smirk'],
-      ['bat', 'Я тут помощник тренера. То есть ношу конусы, но с умным лицом.', 'bat=smirk you=joy'],
+      ['bat', 'Я тут помощник тренера. Главный до весны в отъезде, так что конусы ношу я, и на скамейке стою тоже я.', 'bat=smirk you=joy'],
       ['sht', 'Ты мне тогда ответил одним восклицательным знаком. Я его распечатал.', 'sht=norm you=sad'],
       ['sht', 'Шучу. Не распечатал. Принтер у нас тоже с характером.', 'sht=joy you=smirk bat=smirk']]; }, { warm: true });
     sc('35a', 'У ДЕДА', 'you ded', [
@@ -296,7 +296,7 @@
         ['you', 'Я много чего путал.', 'you=sad anya=norm', 'low'],
         ['anya', cl.indexOf('КАК ТВОЙ ДЕНЬ') >= 0 ? 'Знаю. Тогда по телефону ты спросил про мой день. Сегодня пришёл. Это я запомню.' : 'Знаю. Что с этим делать, я ещё не решила. Но ты пришёл. Это я запомню.', 'anya=smirk you=norm']]; }
       if (c === 1) { d.bg = 'room'; d.cast = cast('you sht'); return [
-        ['sht', 'Обложку я видел. Ты там красивый, зубы белые.', 'sht=smirk you=sad'],
+        ['sht', 'Газету я видел. Ты там красивый, зубы белые.', 'sht=smirk you=sad'],
         ['you', 'Она не взяла трубку.', 'you=sad sht=norm', 'low'],
         ['sht', cl.indexOf('КЛАДУ ТРУБКУ') >= 0 ? 'В прошлый раз трубку бросил ты. А ты бы взял?' : 'А ты бы взял?', 'sht=norm you=sad'],
         ['you', 'Нет.', 'you=sad', 'low'],
