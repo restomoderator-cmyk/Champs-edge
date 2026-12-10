@@ -93,6 +93,8 @@ const { chromium } = require('playwright'); const D = __dirname; const SH = proc
   r = await p.evaluate(() => { const S = window.__mvp.s(), sc = S.sc || {}; const ks = Object.keys(sc); return { old: ks.filter(k => parseInt(k, 10) < 19).length, cur: ks.filter(k => parseInt(k, 10) >= 19 && k !== '19a' && k !== '19p').length, tset: S.tset && S.tset.k }; });
   ck('набор «Финал»: сцены матчей до 19-го считаются просмотренными, сцены самого финала не тронуты', r.tset === 'fin' && r.old > 10 && r.cur === 0, JSON.stringify(r));
   await p.close();
+  // V139 (круг 8): со второго раза карточка «Дед: стоп» короткая
+  { const q = await open(4); await toIce(q); await ready(q); await q.evaluate(() => { window.__mvp.s().calmN = 1; window.__mvp.g().heat = 0.8; }); await q.waitForTimeout(500); const a = await q.evaluate(() => { const g = window.__mvp.g(); return g.calm ? g.calm.again : null; }); ck('V139: вторая остановка Деда идёт коротким вариантом', a === true, String(a)); await q.context().close(); }
   ck('ошибок в игре нет', errs.length === 0, errs.join(' | '));
   let fail = 0; for (const [ok, n, x] of checks) { if (!ok) { fail++; console.log('FAIL ' + n + (x ? '  [' + x + ']' : '')); } else console.log('ok   ' + n); }
   console.log(fail ? 'FAIL: ' + fail : 'PASS: правки 7 декабря работают (' + checks.length + ' проверок)'); await b.close(); process.exit(fail ? 1 : 0);

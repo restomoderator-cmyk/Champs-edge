@@ -103,6 +103,36 @@ const { chromium } = require('playwright'); const D = __dirname; const SH = proc
   for (let i = 0; i < 80; i++) { if (await p.evaluate(() => window.__mvp.s().p2.g40 != null)) break; await p.evaluate(() => { const g = window.__mvp.g(); if (g && g.pause > 0) { g.pauseHold = false; g.pause = Math.min(g.pause, 0.1); } }); await p.waitForTimeout(170); }
   r = await p.evaluate(() => window.__mvp.s().p2.g40); ck('V5: после матча 40 записаны два гола героя в третьем периоде', r === 2, r); await p.context().close();
 
+  // ===== Круг 8 (находки с видео): лёд показывает важное, реплики к месту, плашки решений, серии и матч 40 =====
+  { const SRC = require('fs').readFileSync(D + '/check-next.js', 'utf8'); const has = (n, re) => ck(n, re.test(SRC), '');
+    // V81, V95: большинство видно в шапке весь период
+    p = await open(37); await ice(p, 38); await p.waitForTimeout(500); r = await p.evaluate(() => document.querySelector('.cap, #cap') ? document.querySelector('.cap, #cap').textContent : document.body.innerText);
+    ck('V95: в матче 38 слово «БОЛЬШИНСТВО» стоит в шапке над льдом', /БОЛЬШИНСТВО/.test(r), String(r).slice(0, 80)); await p.context().close();
+    // V84: пустые ворота соперника видны в шапке; V82: третий гол в матче 28 отмечен карточкой рекорда
+    p = await open(28); await ice(p, 29); await p.evaluate(() => { const g = window.__mvp.g(); g.you = 3; g.riv = 1; }); for (let i = 0; i < 90; i++) { if (await p.evaluate(() => { const g = window.__mvp.g(); g.tipQ = []; g.tip = null; if (g.pause > 0) { g.pauseHold = false; g.pause = 0.01; return false; } if (g.seg >= 2) return true; g.t = g.segLen + 1; return false; })) break; const o = await p.$('button.opt'); if (o) await o.click({ timeout: 500 }).catch(() => {}); await p.waitForTimeout(150); } await p.waitForTimeout(400); r = await txt(p);
+    ck('V84: в третьем периоде матча 29 при своём перевесе шапка говорит «ИХ ВОРОТА ПУСТЫЕ»', /ИХ ВОРОТА ПУСТЫЕ/.test(r), ''); await p.context().close();
+    p = await open(27); await ice(p, 28); await p.evaluate(() => { const g = window.__mvp.g(); g.goals = 3; g.you = 3; g.recPend = 1; }); await p.waitForTimeout(500);
+    r = await p.evaluate(() => { const g = window.__mvp.g(); return g.pause > 0 && g.pauseText ? g.pauseText.join(' ') : ''; }); ck('V82: третий гол в матче 28 останавливает игру карточкой «РЕКОРД КЛУБА»', /РЕКОРД КЛУБА/.test(r), r); await shot(p, 'r8-v82-rekord'); await p.context().close();
+    has('V83: «туннель» рисуется под кнопками, репликами и полосой задания', /lsTunnel\(g\);\s*if \(!SIM\) \{ fxDraw\(g\)/);
+    // V17, V19: номер игры и счёт серии на двери и в шапке
+    p = await open(38, { ser: { 39: { w: 2, l: 3, g: 1 } }, di: { vouch: 0 } }); r = await txt(p); ck('V17: дверь перед шестой игрой финала называет игру и счёт серии', /ИГРА 6/.test(r) && /СЕРИЯ 2:3/.test(r), (r.match(/ФИНАЛ[^\n]*/) || [''])[0]);
+    await ice(p, 39); await p.waitForTimeout(500); r = await txt(p); ck('V19: на льду серии в шапке стоят номер игры и счёт серии', /ИГРА 6 · СЕРИЯ 2:3/.test(r), ''); await p.context().close();
+    // V4: у сюжетного поражения в матче 40 нет кнопки «ПЕРЕИГРАТЬ»; V3: при разгроме не празднуем
+    has('V4: итог матча 40 объясняет, что финал остаётся в истории, вместо кнопки «ПЕРЕИГРАТЬ»', /=== 40 && m\.stepBack \? '<p class="note">Финал сыгран/);
+    has('V3: при отставании в две шайбы и больше крупной надписи и празднования нет', /Отыгрываем\. Дальше\./); has('V3: победный танец не включается при разгроме', /g\.riv - g\.you < 2/);
+    has('V117: после гола соперника при большом перевесе скамейка спокойна', /Ведём\. Спокойно\./); has('V110: тень объявляется один раз за матч', /shOnce/);
+    has('V52: первая ступень называется «сильное звено»', /СИЛЬНОЕ ЗВЕНО · /); ck('V52: надписи «2-Е ЗВЕНО» в игре нет', SRC.indexOf("'2-Е ЗВЕНО") < 0, '');
+    // V43..V46: плашки решений со словами
+    p = await open(30); r = await p.evaluate(() => window.__scr.chips()); ck('V43: плашка «ГОЛОВА» со знаком и словом', /ГОЛОВА ▲ ТЕПЛЕЕ/.test(r) && /ГОЛОВА ▼ ХОЛОДНЕЕ/.test(r) && /ДАВЛЕНИЕ ▲ ВЫШЕ/.test(r), r.replace(/<[^>]+>/g, '|').slice(0, 160));
+    has('V45: вариант без изменений шкал честно подписан', /chip\('mute', 'ШКАЛЫ НА МЕСТЕ'\)/); has('V44: плашки берут строки из итога решения', /pxScaleFix/);
+    // V36, V38: зеркало не показывается, если ничего не изменилось; новость стоит первой
+    await p.evaluate(() => { const S = window.__mvp.s(); S.pxp = { 28: 1, 27: 1, 26: 1 }; S.p2.mir = [0, 1, 1]; S.p2.gl = ''; let id = 28; while (!window.__ms()[id - 1].st) id--; S.pxm = {}; S.last = { id: id, d: [], seen: true }; window.__r8id = id; window.__px.after(id); }); await p.waitForTimeout(400); r = await txt(p);
+    ck('V38: старое сохранение без отметки зеркала показывает зеркало', /КТО В ЗЕРКАЛЕ/.test(r), r.slice(0, 60));
+    await p.evaluate(() => { const S = window.__mvp.s(); S.pxm = {}; S.last = { id: window.__r8id, d: [], seen: true }; window.__px.after(window.__r8id); }); await p.waitForTimeout(400); r = await txt(p);
+    ck('V36: то же зеркало без перемен второй раз не показывается', !/КТО В ЗЕРКАЛЕ/.test(r), r.slice(0, 60)); await p.context().close();
+    has('V16: экран «ОТВЕТ ЗАПИСАН» показывает выбранный ответ', /Твой ответ: «/); has('V121: надпись про стекло требует больше нажатий мимо', /СТЕКЛО НЕ ВИНОВАТО/);
+    ck('круг 8: в текстах игры нет длинного тире в новых строках', !/(РЕКОРД КЛУБА|ИХ ВОРОТА ПУСТЫЕ|Финал сыгран)[^'\n]{0,200}—/.test(SRC), ''); }
+
   ck('ошибок в игре нет', errs.length === 0, errs.join(' | '));
   let fail = 0; for (const [ok, n, x] of checks) { if (!ok) { fail++; console.log('FAIL ' + n + (x != null && x !== '' ? '  [' + x + ']' : '')); } else console.log('ok   ' + n); }
   console.log(fail ? 'FAIL: ' + fail : 'PASS: сюжет пути 2 видит лёд (' + checks.length + ' проверок)'); await b.close(); process.exit(fail ? 1 : 0);

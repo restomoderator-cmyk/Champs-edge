@@ -66,6 +66,8 @@ const ck = (t, ok, x) => { n++; if (!ok) fails++; console.log((ok ? 'ok   ' : 'F
   ck('одной рукой: повёл вверх, палец ведёт игрока', v[0] && !v[1], JSON.stringify(v));
   await p.mouse.move(X, Y); await p.mouse.down(); await p.waitForTimeout(260); await p.mouse.move(X, Y + 30, { steps: 3 }); v = await p.evaluate(() => [!!window.__ls.pl(), !!window.__mvp.pr()]); await p.mouse.up();
   ck('одной рукой: замер слева, это бросок', !v[0] && v[1], JSON.stringify(v));
+  // V64 (круг 8): итог урока «голос тренера» называет, сколько раз тренер звал; V83: туннель отдельным слоем под кнопками
+  { const SRC = require('fs').readFileSync(__dirname + '/check-next.js', 'utf8'); ck('V64: разбор урока считает зовы тренера', /hwN/.test(SRC) && /сквозь шум/.test(SRC), ''); ck('V83: туннель вынесен в отдельный слой', /function lsTunnel\(g\)/.test(SRC), ''); }
   ck('ошибок на странице нет', errs.length === 0, errs.join(' | '));
   console.log(fails ? 'FAIL: ' + fails : 'PASS: новые уроки работают (' + n + ' проверок)'); await b.close(); process.exit(fails ? 1 : 0);
 })();
