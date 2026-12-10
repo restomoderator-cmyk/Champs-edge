@@ -33,7 +33,11 @@
   function lsWhy(m) { if (SIM || !m) return ''; var k = lsOf(m) || (lsCool(m) ? 'mcool' : null), pv = S.pvk && S.pvk.id === m.id ? S.pvk.r : '';
     if (k === 'provok' && pv === 'fought') return '<p class="line"><b>ЗАЧЕМ ЭТО БЫЛО.</b> На зацеп ты ответил ударом: удалили обоих, доверие тренера упало, третьей звезды нет. Второй ход был на той же карточке: «Удержаться». Тогда удаляют только его.</p>';
     if (k === 'provok' && pv === 'none') return '<p class="line"><b>ЗАЧЕМ ЭТО БЫЛО.</b> Ты не ответил на зацеп, но и не удержался в фокусе: время вышло, судья развёл обоих. За это нет ни награды, ни штрафа, и третьей звезды тоже нет. Нажмёшь «Удержаться»: удалят только его.</p>';
-    return k && LSWHY[k] ? '<p class="line"><b>ЗАЧЕМ ЭТО БЫЛО.</b> ' + LSWHY[k] + '</p>' : ''; }
+    /* V64: итог урока «что слышать» говорит, сколько раз из скольких герой услышал тренера */
+    var hl = k === 'hear' && typeof G !== 'undefined' && G && G.ls && M && M.id === m.id && G.ls.hwN ? G.ls : null, hn = hl ? hl.got || 0 : 0;
+    var hs = hl ? ' Сегодня тренер звал тебя сквозь шум ' + hl.hwN + ' ' + lsPl(hl.hwN, 'раз', 'раза', 'раз') + ', ты услышал ' + (hn === hl.hwN ? (hn === 1 ? 'его' : 'каждый раз') : hn ? hn + ' ' + lsPl(hn, 'раз', 'раза', 'раз') : 'ни разу') + '.' : '';
+    return k && LSWHY[k] ? '<p class="line"><b>ЗАЧЕМ ЭТО БЫЛО.</b> ' + LSWHY[k] + hs + '</p>' : ''; }
+  function lsPl(n, a, b, c) { var d = n % 10, h = n % 100; return d === 1 && h !== 11 ? a : d >= 2 && d <= 4 && (h < 12 || h > 14) ? b : c; }
   function lsBrief(m) { var r = lsRule(m); return r ? showTag(r[0], r[1]) : ''; }
   // жест: два быстрых нажатия левым пальцем или кнопка в режиме одной руки. true: урок забрал жест себе
   // V62: урок «что слышать» принимает только свою кнопку (btn). Двойное нажатие в этом матче остаётся «своим словом» против гула трибун и попыткой урока не считается
@@ -85,7 +89,7 @@
     else if (k === 'hear' && !SIM) { if (L.next == null) L.next = g.T + 7;
       if (!L.hw && g.T >= L.next && g.pause <= 0 && !g.fight && !g.cn && !g.dk && !g.calm && !g.inner && !g.dedSc) { var J = ['МАЗИЛА!', 'ДОМОЙ!', 'КУДА ТЫ БЬЁШЬ!', 'СЛАБАК!', 'УУУУ!', 'НЕ ТВОЙ ДЕНЬ!'], C = ['Жди угол', 'Не спеши', 'Голову выше', 'Сначала фокус'], ci = 1 + Math.floor(Math.random() * 2), list = [];
         /* O13: сначала один или два крика трибун, потом слово тренера. Тренер первым не говорит: есть время понять, что началось */
-        for (var i = 0; i <= ci; i++) list.push(i === ci ? { c: 1, t: C[Math.floor(Math.random() * C.length)] } : { t: J[Math.floor(Math.random() * J.length)] }); L.hw = { list: list, i: 0, t: 0 }; if (g.bark) g.bark.t = 0; g.barkCd = Math.max(g.barkCd || 0, 8); g.dedT = 0; }
+        for (var i = 0; i <= ci; i++) list.push(i === ci ? { c: 1, t: C[Math.floor(Math.random() * C.length)] } : { t: J[Math.floor(Math.random() * J.length)] }); L.hw = { list: list, i: 0, t: 0 }; L.hwN = (L.hwN || 0) + 1; if (g.bark) g.bark.t = 0; g.barkCd = Math.max(g.barkCd || 0, 8); g.dedT = 0; }
       if (L.hw) { var hw = L.hw, hc = hw.list[hw.i]; hw.t += dt; if (hw.end) { if (g.T >= hw.end) { L.hw = null; L.next = g.T + 13 + Math.random() * 5; } }
         else if (hw.t >= (hc && hc.c ? 2.6 : 1.5)) { if (hc && hc.c) { hw.end = g.T + 1.6; hw.miss = true; say('ТРЕНЕРА НЕ УСЛЫШАЛ', '#feae34', 2.6, 'ОН ГОВОРИЛ: «' + hc.t.toUpperCase() + '». ЖМИ, ПОКА РЕПЛИКА БЕЛАЯ'); log(M.id, 'ls_hear', { ok: 0, miss: 1 }); } else { hw.t = 0; hw.i++; if (hw.i >= hw.list.length) { L.hw = null; L.next = g.T + 13 + Math.random() * 5; } } } } }
     else if (k === 'ghost') { if (L.gh) { L.ghT += dt; if (!SIM && g.heat < 0.75) g.heat = Math.min(0.75, g.heat + 0.015 * dt); if (!L.ghSaid && !SIM && L.ghT > 2.2 && g.msgT <= 0) { L.ghSaid = true; say('ПРИЗРАК ОШИБКИ', '#c0cbdc', 2, 'ПОЛНЫЙ ФОКУС ЕГО ОТПУСТИТ'); }
@@ -96,12 +100,14 @@
   function lsBubble(t, x, y, col, tag) { cx.font = '10px "Press Start 2P", monospace'; cx.textAlign = 'left'; var tgw = tag ? Math.round(cx.measureText(tr(tag)).width) + 10 : 0, w = Math.round(cx.measureText(tr(t)).width) + 12 + tgw; x = Math.max(4 - EX, Math.min(W + EX - w - 4, x)); y = u3Y(x - 2, y - 2, w + 4, 24, 1) + 2; if (y < -99) { cx.textAlign = 'center'; return; } R(OUT, x - 2, y - 2, w + 4, 24); R(col, x, y, w, 20); if (tag) { R('#e43b44', x, y, tgw, 20); cx.fillStyle = '#ffffff'; cx.fillText(tr(tag), x + 5, y + 5); } cx.fillStyle = tag ? OUT : '#ffffff'; cx.fillText(tr(t), x + 6 + tgw, y + 5); cx.textAlign = 'center'; }
   // рисуется поверх льда, в координатах экрана
   function lsBtnDraw(g, b) { var bl = Math.floor(g.T * 4) % 2; cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'top'; R(OUT, LSB.x() - 3, LSB.y - 3, LSB.w + 6, LSB.h + 6); R(b[2] ? '#8b9bb4' : bl ? '#fee761' : '#ffffff', LSB.x(), LSB.y, LSB.w, LSB.h); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = OUT; cx.fillText(tr(b[0]), LSB.x() + LSB.w / 2, LSB.y + 11); cx.fillText(tr(b[1]), LSB.x() + LSB.w / 2, LSB.y + 25); cx.restore(); }
+  // V83: темнота «туннеля» ложится на лёд ДО кнопок, реплик, полосы задания и подсказок (кадр зовёт её раньше них), поэтому ничего из этого не закрывает
+  function lsTunnel(g) { var k = lsOf(M), L = g.ls; if (k !== 'tunnel' || !L || g.so || !(L.tk > 0.02)) return false;
+    var tw = Math.round((W / 2 - 46 + EX) * L.tk), gr = cx.createLinearGradient(-EX, 0, -EX + tw, 0); gr.addColorStop(0, 'rgba(14,12,24,.97)'); gr.addColorStop(0.75, 'rgba(14,12,24,.9)'); gr.addColorStop(1, 'rgba(14,12,24,0)'); cx.fillStyle = gr; cx.fillRect(-EX, 0, tw, H);
+    var gr2 = cx.createLinearGradient(W + EX, 0, W + EX - tw, 0); gr2.addColorStop(0, 'rgba(14,12,24,.97)'); gr2.addColorStop(0.75, 'rgba(14,12,24,.9)'); gr2.addColorStop(1, 'rgba(14,12,24,0)'); cx.fillStyle = gr2; cx.fillRect(W + EX - tw, 0, tw, H); g.tunDrawn = (g.tunDrawn || 0) + 1; return true; }
   function lsDraw(g) { var cam = WH() > H && g.cam != null ? Math.round(g.cam) : 0, i;
     if (soloOn()) soloDraw(g);
     if (M.mateHead && g.mcoolT > 0 && g.mate) { var my0 = g.mate.y - cam; cx.strokeStyle = '#2ce8f5'; cx.lineWidth = 2; cx.strokeRect(g.mate.x - 21, my0 - 41, 42, 12); if (Math.floor(g.T * 6) % 2) { R('#2ce8f5', g.mate.x - 26, my0 - 46, 3, 3); R('#2ce8f5', g.mate.x + 23, my0 - 34, 3, 3); } }
     var k = lsOf(M), L = g.ls; if (!k || !L || g.so) { var b0 = !g.so && lsBtnOn(); if (b0) lsBtnDraw(g, b0); return; }
-    if (k === 'tunnel' && L.tk > 0.02) { var tw = Math.round((W / 2 - 46 + EX) * L.tk), gr = cx.createLinearGradient(-EX, 0, -EX + tw, 0); gr.addColorStop(0, 'rgba(14,12,24,.97)'); gr.addColorStop(0.75, 'rgba(14,12,24,.9)'); gr.addColorStop(1, 'rgba(14,12,24,0)'); cx.fillStyle = gr; cx.fillRect(-EX, 0, tw, H);
-      var gr2 = cx.createLinearGradient(W + EX, 0, W + EX - tw, 0); gr2.addColorStop(0, 'rgba(14,12,24,.97)'); gr2.addColorStop(0.75, 'rgba(14,12,24,.9)'); gr2.addColorStop(1, 'rgba(14,12,24,0)'); cx.fillStyle = gr2; cx.fillRect(W + EX - tw, 0, tw, H); }
     if (k === 'task' && !(L.done && !(L.doneT > 0))) { var n = Math.min(6, g.breathShots || 0); R(OUT, W / 2 - 116, 6, 232, 22); R(L.done ? '#63c74d' : '#262b44', W / 2 - 114, 8, 228, 18); cx.font = '10px "Press Start 2P", monospace'; cx.fillStyle = L.done ? OUT : '#fee761'; cx.fillText(tr('ЗАДАНИЕ: ' + n + ' ИЗ 6 В ФОКУСЕ'), W / 2, 12, 222); }
     if (k === 'hear' && L.hw && L.hw.list[L.hw.i]) { var w = L.hw.list[L.hw.i], u = L.hw.t / 1.5, hd = !!L.hw.end, hb = Math.floor(g.T * 4) % 2;
       /* O13: верхняя строка прямо говорит, что делать сейчас; крик трибун красной строкой в зоне подсказки, слово тренера белой репликой в зоне реплики */

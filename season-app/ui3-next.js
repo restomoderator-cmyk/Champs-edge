@@ -88,7 +88,7 @@
       R('#fee761', x - w / 2, y, w, 14); R('#fee761', x - 5, y + 14, 10, 3); R('#fee761', x - 3, y + 17, 6, 3); R('#fee761', x - 1, y + 20, 2, 2); cx.fillStyle = OUT; cx.fillText(t, x, y + 2); }); }
   // особенность вратаря из карточки матча: коротко над воротами, пока идёт игра. Только то, что уже работает в матче
   function u3GkText(g) {
-    if (!M || !(M.id > 20) || g.daily || g.so || g.empty || (typeof soloOn === 'function' && soloOn())) return ''; var mg = g.mg || M.g || {}, nm = 'ВРАТАРЬ', sg = M.segG, hit = g.gkHitT > 0, on = g.u3gkT > 0 || hit;
+    if (!M || !(M.id > 20) || g.daily || g.so || (typeof soloOn === 'function' && soloOn())) return ''; if (g.empty) return g.u3gkT > 0 ? 'ВРАТАРЯ НЕТ: ИХ ВОРОТА ПУСТЫЕ' : ''; /* V84 */ var mg = g.mg || M.g || {}, nm = 'ВРАТАРЬ', sg = M.segG, hit = g.gkHitT > 0, on = g.u3gkT > 0 || hit;
     if (g.know && !mg.mirror && !mg.clock && !(sg && sg[0] && sg[2] && sg[2].gain > sg[0].gain) && !(typeof p3On === 'function' && typeof P3FIN !== 'undefined' && p3On() && M.id === P3FIN)) { if (hit && g.gkHit === (g.know > 0 ? 1 : -1)) return 'ВРАТАРЬ ЖДАЛ ТЕБЯ ' + (g.know > 0 ? 'СПРАВА: БЕЙ ВЛЕВО' : 'СЛЕВА: БЕЙ ВПРАВО'); return g.u3gkT > 0 ? 'ВРАТАРЬ ЖДЁТ БРОСОК ' + (g.know > 0 ? 'ВПРАВО' : 'ВЛЕВО') : ''; }
     if (!on) return '';
     if (typeof p3On === 'function' && typeof P3FIN !== 'undefined' && p3On() && M.id === P3FIN) return nm + ': БЕЙ С ХОЛОДНОЙ ГОЛОВОЙ';

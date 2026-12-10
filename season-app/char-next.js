@@ -26,8 +26,8 @@
     if (k === 'b') { G.press = Math.max(0, G.press - 0.06); G.heat = Math.max(G.heat, 0.15); }
   }
   function chrLabel() { var k = chrNow(); return k ? CHR[k].n : ''; }
-  // показатель характера наверху раздевалки, в карточке игрока рядом с доверием, раздевалкой и репутацией. Пока характер не сложился, его нет. После смены характера мерцает до первого нажатия
-  function chrChip() { var k = chrNow(); if (!k || SIM) return ''; var nw = !!S.chrNew;
+  // показатель характера наверху раздевалки, в карточке игрока рядом с доверием, раздевалкой и репутацией. Пока характер не сложился, на его месте серая плашка «СКЛАДЫВАЕТСЯ» (R7-2Б): не мерцает, открывает тот же экран характера. После смены характера мерцает до первого нажатия
+  function chrChip() { var k = chrNow(); if (SIM) return ''; if (!k) return '<span class="hchr hchr--none" id="hchr" data-act="chr" role="button" tabindex="0" aria-label="Характер складывается. Нажми, чтобы прочитать, из чего он складывается">СКЛАДЫВАЕТСЯ ▸</span>'; var nw = !!S.chrNew;
     return '<span class="hchr' + (nw ? ' hchr--new' : '') + '" id="hchr" data-act="chr" role="button" tabindex="0" aria-label="Твой характер: ' + CHR[k].n[0] + CHR[k].n.slice(1).toLowerCase() + (nw ? '. Новое: нажми, чтобы прочитать силу и цену' : '. Нажми, чтобы прочитать силу и цену') + '">' + (nw ? '! ' : '') + CHR[k].n + ' ▸</span>'; }
   function chrScreen() {
     var k = chrNow(), q = S.chr || { c: 0, m: 0, b: 0 }, tot = q.c + q.m + q.b, h = '', kk, was = S.chrNew && k && S.chrWas && S.chrWas !== k && CHR[S.chrWas] ? S.chrWas : null; view = 'chr'; S.chrNew = 0; delete S.chrWas; if (k) S.chrSeen = 1; save(); ft('chr');

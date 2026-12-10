@@ -100,6 +100,7 @@
   log = function (m, e, d) {
     pxLog0(m, e, d); if (SIM) return; if (e === 'decision' || e === 'end') pxGloryLog(m); if (!M) return;
     if (e === 'start') PXR = !!S.done[m]; if (e === 'series') pxSerTxt();
+    if (e === 'goal' && m === 28 && G && G.goals === 3 && !G.recShown && !G.recPend) G.recPend = 1; /* V82: третий гол матча 28 это рекорд, игра останавливается и говорит об этом */
     if (e === 'core' || e === 'hold_after_rival_goal' || e === 'charge') pxFlash(e);
     if (M.stepBack && G && G.seg >= 2 && !PXR && !px40Fwd() && (e === 'core' || e === 'hold_after_rival_goal' || e === 'charge' || e === 'play_pass')) { var di = P2().mir.lastIndexOf(0); if (di >= 0) { P2().mir[di] = 1; say('ЧЕРТА ВЕРНУЛАСЬ', '#2ce8f5', 2.2, String((S.values || [])[di] || '').toUpperCase()); } }
     if (e === 'end') { if (S.roleTmp) { S.role = S.roleTmp; S.roleTmp = null; }
@@ -147,6 +148,7 @@
     if (pxSW0('40a')) { try { return playScene('40a', ask); } catch (e) {} }
     ask();
   }
+  var PXREC = ['РЕКОРД КЛУБА', 'Третий гол за матч: рекорд клуба для новичка теперь твой. Судья достаёт шайбу из ворот и отдаёт её на вашу скамейку.'];
   function px40Goals(n) { return n > 1 ? ' ' + n + ' ' + pxPl(n, 'шайбу', 'шайбы', 'шайб') : ''; }
   function px40End(g, ot) { var n = g.you + 1 - g.riv, was = g.you + ':' + g.riv; g.riv = g.you + 1; g.px40 = ot ? 'ot' : n; g.nextSeg = null; g.so = null; g.soPend = null; g.done = true; if (SIM) return false;
     g.pause = 3; g.pauseText = ot ? ['ОВЕРТАЙМ', 'К сирене ты сравнял: ' + was + '. В овертайме Король ' + ((S.p2 || {}).king ? 'отдал на пустой угол, но партнёр не попал' : 'бросил сам и не забил') + '. В ответ «Сталевары» убежали втроём, пока ваша пятёрка менялась, и забили.'] : ['ПОСЛЕДНЯЯ МИНУТА', 'За минуту до сирены вы вели ' + was + '. ' + (S.role === 'D' || !px40Fwd() ? 'Ты был на льду, но в защите вас осталось двое, и напарник хромал. «Сталевары» давили впятером и забили' : 'Твоя смена кончилась, и концовку ты смотрел со скамейки. Хромая пара защитников не удержала: «Сталевары» забили') + px40Goals(n) + '.'];
@@ -154,7 +156,7 @@
     if (typeof uiCardHold === 'function') uiCardHold(); return true; }
   // порядок концовки: сначала карточка «ПОСЛЕДНЯЯ МИНУТА» (или «ОВЕРТАЙМ»), потом финальная сирена. Сирену движка при победном счёте перехватывает обёртка update
   var pxFin0 = finish; finish = function () { if (px40On() && G.you >= G.riv && px40End(G, false)) return; if (px40On() && G.px40s === 1 && !SIM) { G.px40s = 2; G.pauseHold = false; G.pause = 1.2; G.pauseText = ['ФИНАЛЬНАЯ СИРЕНА', '']; return; } return pxFin0(); };
-  var pxUpd0 = update; update = function (dt) { var r = pxUpd0(dt), g = G; if (!SIM && g && g.done && !g.px40s && g.you > g.riv && g.pause > 0 && g.pauseText && g.pauseText[0] === 'ФИНАЛЬНАЯ СИРЕНА' && px40On()) px40End(g, false); return r; };
+  var pxUpd0 = update; update = function (dt) { var r = pxUpd0(dt), g = G; if (!SIM && g && g.recPend && !g.done && !(g.pause > 0) && !g.cn && !g.dk && !g.so && !g.fight && !(g.msgT > 0.4)) { g.recPend = 0; g.recShown = 1; g.pause = 4; g.pauseText = PXREC; pxLog0(M.id, 'record', { goals: g.goals }); } if (!SIM && g && g.done && !g.px40s && g.you > g.riv && g.pause > 0 && g.pauseText && g.pauseText[0] === 'ФИНАЛЬНАЯ СИРЕНА' && px40On()) px40End(g, false); return r; };
   var pxBtw0 = between; between = function (ns) { if (px40On()) { if (ns === 3) { if (px40End(G, true)) return; return finish(); } if (ns === 1) return px40Mid(G); }
     // V80: то, о чём потом спросит Шеф, происходит на льду и видно игроку: карточка перед третьим периодом, который команда играет в меньшинстве
     if (M && M.id === 28 && ns === 2 && !SIM && G && !G.daily) { var r28 = pxBtw0(ns); if (G && G.pauseText && G.pauseText[0] === 'СКАМЕЙКА') { G.pause = 4.8; G.pauseText = ['УДАЛЕНИЕ', 'В конце второго периода тебя ударили по рукам после свистка. Ты отмахнулся клюшкой: так, как показывал Король. Судья увидел только тебя. Третий период команда играет в меньшинстве.']; if (typeof uiCardHold === 'function') uiCardHold(); } return r28; }
@@ -781,7 +783,7 @@
       if (nx === 27) L = [['kep', p.f26 === 1 ? 'В прошлой игре ты ответил и сел. Твою смену доигрывали другие.' : p.f26 === 0 ? 'В прошлой игре тебя цепляли, а ты остался на льду. Я видел.' : '«Рудокопы» били всех подряд. Сегодня второй матч: береги ноги.', 'kep=norm::cross'],
         ['kor', p.f26 === 1 ? 'Зато ответил красиво. Почти как я.' : p.f26 === 0 ? 'Скучно. Но тоже способ.' : 'Меня не били. Меня там уважают.', 'kor=smirk pr=norm'], ['pr', 'Второй матч за два дня. В автобусе садись к окну и спи.', 'pr=norm kor=norm']];
       if (nx === 28) { s = d('27:nick'); L = [['kor', has(s, 'МАЛОЙ') ? 'Ты подписался «Малой»? Газета написала: «Метеор скромничает». Они всегда выигрывают.' : has(s, 'ПЕРЧАТК') ? 'Перчатки с вышивкой. У меня были с золотой ниткой. Потом надоело.' : 'Мальчишка с твоим автографом третий день стоит у служебного входа.', 'kor=smirk pr=norm'],
-        ['pr', 'До рекорда клуба тебе три гола. Шарфы уже напечатали.', 'pr=norm kor=norm'], ['kep', 'Рекорд придёт сам. Смотри, куда смещается вратарь.', 'kep=stern::cross']]; } }
+        ['pr', 'До рекорда клуба для новичка тебе три гола. Шарфы уже напечатали.', 'pr=norm kor=norm'], ['kep', 'Рекорд придёт сам. Смотри, куда смещается вратарь.', 'kep=stern::cross']]; } }
     else if (out) {
       if (nx === 29) L = [['pr', 'Шкафчик Кэпа так и стоит пустой.', 'pr=sad kor=norm', 'low'], ['kor', 'Он сам встал. Никто не просил.', 'kor=norm pr=norm'], ['pr', p.kep === 'tried' ? 'Ты хотя бы начал говорить. Я слышал.' : 'Никто и не успел попросить. Он встал первым.', 'pr=norm kor=sad', 'low'], ['shef', 'Улыбаемся. В субботу церемония, нас снимают.', 'shef=joy::cross']];
       if (nx === 30) { s = d('29:gala'); L = [['pr', p.left29 ? 'С церемонии ты ушёл через час. Шеф потом считал пустые стулья. Насчитал один.' : has(s, 'БАНКЕТ') ? 'На фото с банкета ты держишь приз двумя руками. Как будто отнимут.' : 'Приз «Игрок года» стоит у тебя в шкафчике. На месте щитков.', 'pr=smirk kor=norm'],
