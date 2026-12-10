@@ -1,5 +1,6 @@
 // Проверка сюжета пути 2 (круг 6): сюжет видит лёд, слава и зеркало не спорят сами с собой. Запуск: node p2check.js [папка для снимков]
 // V5 сцена 40b и гол героя, V20 «Серия взята», V98 «Прошло два года», V32 слава на пределе, V34 тусклая черта, V39 цена не отменяется сразу,
+// Круг 9: V119 короткая карточка перед периодом (текст, одна строка, пауза 2,4 с).
 // V69 карточка большинства, V55 пустые шкалы нового профиля, V56 упрёк раздевалки и голевые пасы, V96 похвала после поражения, V63 чьё слово на плашке
 const { chromium } = require('playwright'); const D = __dirname; const SH = process.argv[2] || '';
 (async () => {
@@ -132,6 +133,31 @@ const { chromium } = require('playwright'); const D = __dirname; const SH = proc
     ck('V36: то же зеркало без перемен второй раз не показывается', !/КТО В ЗЕРКАЛЕ/.test(r), r.slice(0, 60)); await p.context().close();
     has('V16: экран «ОТВЕТ ЗАПИСАН» показывает выбранный ответ', /Твой ответ: «/); has('V121: надпись про стекло требует больше нажатий мимо', /СТЕКЛО НЕ ВИНОВАТО/);
     ck('круг 8: в текстах игры нет длинного тире в новых строках', !/(РЕКОРД КЛУБА|ИХ ВОРОТА ПУСТЫЕ|Финал сыгран)[^'\n]{0,200}—/.test(SRC), ''); }
+
+  // ===== Круг 9 (решение владельца по V119): карточка перед периодом короткая, в одну строку, пауза прежняя (2,4 с) =====
+  { // довести матч до карточки перед периодом ns со счётом you:riv; вернуть [заголовок, текст, пауза, ширина текста в точках льда]
+    const card = async (p, ns, you, riv) => { for (let i = 0; i < 140; i++) { const q = await p.evaluate(([ns, you, riv]) => { const g = window.__mvp.g(); if (!g) return null; g.tipQ = []; g.tip = null; g.rate = 0; g.calm = null;
+        if (g.pause > 0 && g.pauseText && g.nextSeg == null && g.seg === ns - 1 && g.t >= g.segLen && !g.r9Seen) { g.r9Seen = 1; const c = document.getElementById('rink').getContext('2d'); c.save(); c.font = '10px "Press Start 2P", monospace'; const w = c.measureText(String(g.pauseText[1] || '')).width; c.restore(); const out = [g.pauseText[0], String(g.pauseText[1] || ''), g.pause, w, !!g.pauseHold]; g.pause = 9; return out; }
+        if (g.pause > 0) { g.pauseHold = false; g.pause = 0.01; return null; }
+        if (g.seg >= ns) return ['ПРОПУЩЕНО', 'период ' + g.seg, 0, 0];
+        g.r9Seen = 0; if (g.seg === ns - 1) { g.you = you; g.riv = riv; } if (g.puck && g.puck.s !== 'fly') g.t = g.segLen + 1; return null; }, [ns, you, riv]);
+        if (q) return q; if (!(await p.$('#rink'))) { const o = (await p.$('[data-act="decided"]')) || (await p.$('button.opt')) || (await p.$('button.btn')); if (o) await o.click({ timeout: 500 }).catch(() => {}); } await p.waitForTimeout(120); } return ['НЕТ КАРТОЧКИ', '', 0, 0]; };
+    const go = async (p) => { await p.evaluate(() => { const g = window.__mvp.g(); if (g) { g.pauseHold = false; g.pause = 0.01; g.r9Seen = 0; } }); await p.waitForTimeout(400); };
+    // [матч, перед каким периодом (1: вторым, 2: третьим), счёт, ожидаемый текст, имя снимка]
+    const CASES = [[21, 1, 1, 0, 'Второй период. Ведёшь 1:0.', 'r9-v119-vedesh'], [21, 2, 1, 2, 'Третий период. Отстаёшь 1:2.', 'r9-v119-otstaesh'], [23, 2, 1, 1, 'Третий период. Счёт 1:1.', ''], [22, 1, 1, 0, 'Второй период в большинстве.', 'r9-v119-bolshinstvo'],
+      [31, 2, 2, 1, 'Третий период в меньшинстве.', ''], [26, 1, 0, 1, 'Второй период. Трибуны гудят.', ''], [29, 2, 2, 1, 'Концовка. Они сняли вратаря.', 'r9-v119-pustye-vorota'], [29, 2, 1, 2, 'Третий период. Отстаёшь 1:2.', ''], [30, 1, 1, 0, 'Второй период.', '']];
+    const one = [], pau = [];
+    for (const [id, ns, you, riv, want, name] of CASES) { p = await open(id - 1); await ice(p, id); if (ns === 2) { await card(p, 1, you, riv); await go(p); } r = await card(p, ns, you, riv);
+      ck('V119: матч ' + id + ', перед ' + (ns === 1 ? 'вторым' : 'третьим') + ' периодом при ' + you + ':' + riv + ' карточка говорит «' + want + '»', r[0] === 'СКАМЕЙКА' && r[1] === want, r[0] + ' | ' + r[1]);
+      if (!(r[3] > 0 && r[3] <= 292) || /—/.test(r[1])) one.push(id + ': «' + r[1] + '» ' + Math.round(r[3])); if (!(r[2] > 2 && r[2] <= 2.4) || r[4]) pau.push(id + ': ' + (+r[2]).toFixed(2) + (r[4] ? ' ждёт нажатия' : ''));
+      if (name) { await p.waitForTimeout(600); await shot(p, name); } await p.context().close(); }
+    ck('V119: текст карточки перед периодом помещается в одну строку (не шире 292 точек шрифтом 10) и без длинного тире', one.length === 0, one.join(' || '));
+    ck('V119: пауза карточки перед периодом прежняя, 2,4 с, и карточка не ждёт нажатия', pau.length === 0, pau.join(' || '));
+    // путь 1: учебные карточки матчей 1 и 2 прежние, пауза у них тоже прежняя (в круге 8 длинный текст держал 3,4 с)
+    p = await open(20); await ice(p, 1); r = await card(p, 1, 1, 0); ck('V119: в первом матче карточка про давление соперника прежняя, пауза 2,4 с', /Красная полоса сверху/.test(r[1]) && r[2] > 2 && r[2] <= 2.4, r[1] + ' | ' + r[2]); await p.context().close();
+    p = await open(20); await ice(p, 2); await card(p, 1, 1, 0); await go(p); r = await card(p, 2, 1, 0); ck('V119: во втором матче пути 1 карточка учит уезжать от оранжевого защитника, пауза 2,4 с', /Оранжевый защитник идёт на тебя: уезжай/.test(r[1]) && r[2] > 2 && r[2] <= 2.4, r[1] + ' | ' + r[2]); await p.context().close();
+    const SRC9 = require('fs').readFileSync(D + '/check-next.js', 'utf8'); ck('V119: в сборке нет удлинения паузы карточки по длине текста', !/pauseText\[1\] \|\| ''\)\.length > 60\) G\.pause = 3\.4/.test(SRC9), '');
+  }
 
   ck('ошибок в игре нет', errs.length === 0, errs.join(' | '));
   let fail = 0; for (const [ok, n, x] of checks) { if (!ok) { fail++; console.log('FAIL ' + n + (x != null && x !== '' ? '  [' + x + ']' : '')); } else console.log('ok   ' + n); }
