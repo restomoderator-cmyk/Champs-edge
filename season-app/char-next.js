@@ -13,7 +13,10 @@
   function chrAdd(o, lines) {
     CHRSHOW = null; if (SIM) return; var ks = chrOf(o); if (!ks.length) return; var was = chrNow(); S.chr = S.chr || { c: 0, m: 0, b: 0 }; ks.forEach(function (k) { S.chr[k] += 1 / ks.length; });
     lines.push(ks.length === 1 ? 'Так поступил бы ' + CHR[ks[0]].n[0] + CHR[ks[0]].n.slice(1).toLowerCase() + '.' : 'Этот выбор между характерами: ' + ks.map(function (k) { return CHR[k].n[0] + CHR[k].n.slice(1).toLowerCase(); }).join(' и ') + '.');
-    var now = chrNow(); if (now) S.chrK = now; if (now && now !== was) { lines.push('Твой характер сложился' + (was ? ' по-новому' : '') + ': ' + CHR[now].n + '. Что это значит на льду, покажет следующий экран.'); S.chrNew = 1; CHRSHOW = { k: now, was: was }; } else CHRSHOW = null;
+    var now = chrNow(); if (now) S.chrK = now;
+    // отдельный экран только в первый раз, когда характер сложился (S.chrSeen). Смена характера экраном не прерывает игру: показатель наверху раздевалки мерцает, пока его не откроют (S.chrNew, S.chrWas: кем был раньше).
+    // Старое сохранение, где характер уже сложился, сюда приходит с was и без S.chrSeen: для него это смена, экрана нет
+    if (now && now !== was) { var first = !was && !S.chrSeen; lines.push(first ? 'Твой характер сложился: ' + CHR[now].n + '. Что это значит на льду, покажет следующий экран.' : 'Твой характер сложился по-новому: ' + CHR[now].n + '. Что это значит на льду, смотри в раздевалке: показатель наверху.'); S.chrNew = 1; if (was) S.chrWas = was; else delete S.chrWas; CHRSHOW = first ? { k: now, was: null } : null; } else CHRSHOW = null;
   }
   // сила и цена на льду. Действуют с пятого матча, как доверие и раздевалка
   function chrApply(id) {
@@ -23,13 +26,16 @@
     if (k === 'b') { G.press = Math.max(0, G.press - 0.06); G.heat = Math.max(G.heat, 0.15); }
   }
   function chrLabel() { var k = chrNow(); return k ? CHR[k].n : ''; }
+  // показатель характера наверху раздевалки, в карточке игрока рядом с доверием, раздевалкой и репутацией. Пока характер не сложился, его нет. После смены характера мерцает до первого нажатия
+  function chrChip() { var k = chrNow(); if (!k || SIM) return ''; var nw = !!S.chrNew;
+    return '<span class="hchr' + (nw ? ' hchr--new' : '') + '" id="hchr" data-act="chr" role="button" tabindex="0" aria-label="Твой характер: ' + CHR[k].n[0] + CHR[k].n.slice(1).toLowerCase() + (nw ? '. Новое: нажми, чтобы прочитать силу и цену' : '. Нажми, чтобы прочитать силу и цену') + '">' + (nw ? '! ' : '') + CHR[k].n + ' ▸</span>'; }
   function chrScreen() {
-    var k = chrNow(), q = S.chr || { c: 0, m: 0, b: 0 }, tot = q.c + q.m + q.b, h = '', kk; view = 'chr'; S.chrNew = 0; save(); ft('chr');
+    var k = chrNow(), q = S.chr || { c: 0, m: 0, b: 0 }, tot = q.c + q.m + q.b, h = '', kk, was = S.chrNew && k && S.chrWas && S.chrWas !== k && CHR[S.chrWas] ? S.chrWas : null; view = 'chr'; S.chrNew = 0; delete S.chrWas; if (k) S.chrSeen = 1; save(); ft('chr');
     function bar(id) { var v = tot ? q[id] / tot : 0; return '<div style="display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;margin:6px 0"><span class="tag" style="' + (id === k ? '' : 'background:#3a4466;color:#c0cbdc') + '">' + CHR[id].n + '</span><i style="display:block;height:10px;background:#181425"><i style="display:block;height:10px;width:' + Math.round(v * 100) + '%;background:' + (id === k ? '#fee761' : '#5a6988') + '"></i></i></div>'; }
     for (kk in CHR) h += bar(kk);
     var mine = chrScenes(k), all = chrScenes(null), seen = mine.filter(function (s) { return S.sc && S.sc[s]; }).length;
-    screen('ХАРАКТЕР', '<span class="tag">КАК ТЫ ПРОХОДИШЬ СЕЗОН</span><h1 class="h1">' + (k ? CHR[k].n : 'ХАРАКТЕР ЕЩЁ СКЛАДЫВАЕТСЯ') + '</h1>' +
-      '<p class="lead">' + (k ? CHR[k].how : 'Он складывается из твоих решений. Правильного ответа в них нет: у каждого своя сила и своя цена.') + '</p>' +
+    screen('ХАРАКТЕР', (was ? '<span class="tag tag--red">ХАРАКТЕР СМЕНИЛСЯ</span>' : '<span class="tag">КАК ТЫ ПРОХОДИШЬ СЕЗОН</span>') + '<h1 class="h1">' + (k ? CHR[k].n : 'ХАРАКТЕР ЕЩЁ СКЛАДЫВАЕТСЯ') + '</h1>' +
+      '<p class="lead">' + (k ? CHR[k].how + (was ? ' Раньше твои решения вели к характеру ' + CHR[was].n + '. Теперь их больше здесь.' : '') : 'Он складывается из твоих решений. Правильного ответа в них нет: у каждого своя сила и своя цена.') + '</p>' +
       '<section class="panel">' + h + '</section>' +
       (k ? '<section class="panel panel--hot"><h2 class="h2">НА ЛЬДУ</h2><p>Сила: ' + CHR[k].plus + '.</p><p>Цена: ' + CHR[k].minus + '.</p><p class="note">Действует с пятого матча. Характер может смениться, если решения пойдут в другую сторону.</p></section>' : '') +
       '<section class="panel"><h2 class="h2">СЦЕНЫ ХАРАКТЕРА</h2><p>' + (k ? 'Сцен ' + CHR[k].w + ': ' + seen + ' из ' + mine.length + '. Они появляются в раздевалке после матчей.' : 'У каждого характера свои сцены.') + '</p><p class="note">Под замком ещё ' + (all.length - mine.length) + ' ' + (k ? 'открываются другим путём: их видят Капитан, Мастер и Боец по отдельности.' : 'сцен ждут, пока характер сложится.') + '</p></section>',
@@ -39,11 +45,11 @@
   function chrOk(key) { var d = SCENE.data[key]; return !d || !d.chr || d.chr === (chrNow() || 'n'); }
   var scnWantC = scnWant; scnWant = function (key) { return chrOk(key) && scnWantC(key); };
   var scenesNewC = scenesNew; scenesNew = function () { return scenesNewC().filter(chrOk); };
-  // V49: характер сложился или сменился. Сила и цена показаны отдельным экраном сразу после экрана «ты выбрал», а не строкой в общем списке
-  function chrCard(c) { var k = c.k;
+  // V49: характер сложился в первый раз. Сила и цена показаны отдельным экраном сразу после экрана «ты выбрал», а не строкой в общем списке. Дальше он живёт показателем наверху раздевалки (chrChip)
+  function chrCard(c) { var k = c.k; S.chrSeen = 1; S.chrNew = 0; delete S.chrWas; save();
     screen('ХАРАКТЕР', '<span class="tag tag--red">' + (c.was ? 'ХАРАКТЕР СМЕНИЛСЯ' : 'ХАРАКТЕР СЛОЖИЛСЯ') + '</span><h1 class="h1" style="color:#fee761">ТВОЙ ХАРАКТЕР: ' + CHR[k].n + '</h1>' +
       '<p class="lead">' + CHR[k].how + (c.was && CHR[c.was] ? ' Раньше твои решения вели к характеру ' + CHR[c.was].n + '. Теперь их больше здесь.' : ' Он сложился из твоих решений.') + '</p>' +
-      '<section class="panel panel--hot"><h2 class="h2">НА ЛЬДУ</h2><p>Сила: ' + CHR[k].plus + '.</p><p>Цена: ' + CHR[k].minus + '.</p><p class="note">Действует с пятого матча. Характер останется с тобой, пока решения не пойдут в другую сторону. Посмотреть его можно в раздевалке: нажми на свою карточку.</p></section>',
+      '<section class="panel panel--hot"><h2 class="h2">НА ЛЬДУ</h2><p>Сила: ' + CHR[k].plus + '.</p><p>Цена: ' + CHR[k].minus + '.</p><p class="note">Действует с пятого матча. Характер останется с тобой, пока решения не пойдут в другую сторону. Теперь он наверху раздевалки, рядом с доверием: нажми на него, чтобы перечитать.</p></section>',
       '<button class="btn" type="button" data-act="decided">ДАЛЬШЕ ▶</button>'); }
   function chrAct(a) { if (a === 'chr') { chrScreen(); return true; }
     if (a === 'decided' && CHRSHOW) { var c = CHRSHOW; CHRSHOW = null; if (!SIM && chrNow() === c.k) { chrCard(c); return true; } }
@@ -272,4 +278,4 @@
         ['you', 'Знаю. Я у него и подслушал.', 'you=joy bat=joy']]);
     }
   }, 0);
-  if (typeof window !== 'undefined') window.__chr = { force: function (k) { CHRF = k || null; }, now: chrNow, of: chrOf, scenes: chrScenes };
+  if (typeof window !== 'undefined') window.__chr = { force: function (k) { CHRF = k || null; }, now: chrNow, of: chrOf, scenes: chrScenes, chip: chrChip, home: function () { home(); } };

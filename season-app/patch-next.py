@@ -425,7 +425,7 @@ fin("{ t: SC.still ? 0 : (now - SC.start) / 1000, typing: !SC.full });\n    if (
 rep("  function runMatch(id) {", """  /* ---------- правки экранов: помощники ---------- */
   function uiTrain(m) { m = m || M; return !!m && !!m.record && m.id > 20; }
   // переигровка пройденного матча: решение на льду действует в этом матче, но сохранённые доверие, раздевалка, репутация, характер, слава и запись решения остаются прежними
-  var UIRPK = ['trust', 'room', 'rep', 'chr', 'chrNew', 'dec', 'di', 'p2', 'p3'];
+  var UIRPK = ['trust', 'room', 'rep', 'chr', 'chrNew', 'chrK', 'chrWas', 'dec', 'di', 'p2', 'p3'];
   function uiRpSnap(d) { if (SIM || !G || !G.rp || G.daily || !M || !d || d.mid !== M.id || d.key === 'cele') return null; var o = {}; UIRPK.forEach(function (k) { o[k] = S[k] === undefined ? undefined : JSON.stringify(S[k]); }); return o; }
   function uiRpBack(o, lines) { if (!o) return; UIRPK.forEach(function (k) { if (o[k] === undefined) delete S[k]; else S[k] = JSON.parse(o[k]); }); for (var i = lines.length - 1; i >= 0; i--) if (/(Доверие|Раздевалка|Репутация|Слава)[^:.]* [+−-][0-9]|Так поступил бы|между характерами|характер сложился/.test(lines[i])) lines.splice(i, 1); lines.push('Переигровка: доверие, раздевалка и характер остаются как после первой игры.'); }
   // пути 2 и 3: сцена «a» следующего матча идёт после зеркала и подарка, а не сразу за сценами «b/c» (находка 79). Перед ней утренняя сцена характера этого матча (пометка pre, находка 80)
@@ -584,6 +584,12 @@ html, body { margin: 0; padding: 0; }
 .pacecap { font-family: var(--body); font-size: calc(16px * var(--k)); letter-spacing: .04em; line-height: 1; }
 .hrole { font-family: var(--body); font-size: calc(15px * var(--k)); line-height: 1; letter-spacing: .03em; }
 .hwho { gap: 3px; }
+/* показатель характера: плашка в правом верхнем углу карточки игрока, в строке с прозвищем. Жёлтая и мерцает, пока смену характера не прочитали (то же правило, что у кнопок раздевалки) */
+.hwho--chr { position: relative; }
+.hwho--chr > .hnick { padding-right: var(--hchr, 96px); min-height: 17px; }
+.hchr { position: absolute; right: 2px; top: 0; font-family: var(--body); font-size: calc(15px * var(--k)); line-height: 1; letter-spacing: .03em; white-space: nowrap; padding: 1px 6px 2px; background: #0e0c18; color: #2ce8f5; box-shadow: 0 0 0 2px #2ce8f5; cursor: pointer; }
+.hchr--new { background: #fee761; color: #181425; box-shadow: 0 0 0 2px #fee761; animation: hsl 1.2s steps(2, jump-none) infinite; }
+@media (prefers-reduced-motion: reduce) { .hchr--new { animation: none; } }
 .hcard .hpips span { font-family: var(--body); font-size: calc(14px * var(--k)); letter-spacing: .03em; }
 .hs span { font-family: var(--body); font-size: calc(15px * var(--k)); line-height: 1.05; letter-spacing: .03em; padding: 3px 6px; }
 .hdoor { padding: 10px 8px 12px; gap: 5px; }
