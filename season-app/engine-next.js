@@ -82,12 +82,13 @@
   function capSit(g) { if (!M || !g || g.so || g.seg > 2 || g.night || g.daily) return ''; var st = M.sit ? M.sit[Math.min(g.seg, 2)] : ''; return M.emptyNet && g.seg === 2 && g.you > g.riv ? 'ИХ ВОРОТА ПУСТЫЕ' : st === 'pp' ? 'БОЛЬШИНСТВО' : st === 'pk' ? 'МЕНЬШИНСТВО' : ''; }
   function capSer(g) { if (!M || !M.series || typeof pxSerNow !== 'function' || SIM) return ''; var s = pxSerNow(M.id); return 'ИГРА ' + (s[0] + s[1] + 1) + ' · СЕРИЯ ' + s[0] + ':' + s[1]; }
   function capMore(g) { var a = capSer(g), b = capSit(g), t = els.cap.textContent; if (a) t = tr(a) + ' · ' + t.replace(' / 3', '/3'); if (b) t += ' · ' + tr(b); els.cap.textContent = t; els.cap.style.color = b ? '#fee761' : ''; }
-  // V119: карточка перед периодом говорит, чем он особенный: состав, шум трибун, пустые ворота, а если ничего такого нет, то счёт
-  function segNote(ns) { if (SIM || !M || !G || M.id === 1) return ''; var t = [], q = Math.min(ns, 2), st = M.sit ? M.sit[q] : '', d = G.you - G.riv, sc = G.you + ':' + G.riv, hid = M.blind || (typeof lsOf === 'function' && lsOf(M) === 'task') || (typeof soloOn === 'function' && soloOn()) || G.night || G.daily;
-    if (st === 'pp') t.push('Вы в большинстве: у соперника на одного меньше.'); if (st === 'pk') t.push('Вы в меньшинстве: соперник давит сильнее.');
-    if (M.noise && M.noise[q]) t.push('Трибуны будут гудеть.'); if (ns === 2 && M.emptyNet && d > 0) t.push('Ты ведёшь: соперник снимет вратаря и пойдёт вперёд.');
-    if (!t.length && !hid) t.push(ns === 1 ? (d > 0 ? 'Ведёшь ' + sc + '. Играй так же.' : d < 0 ? 'Отстаёшь ' + sc + '. Времени хватает.' : 'Счёт ' + sc + '. Всё впереди.') : (d > 0 ? 'Ведёшь ' + sc + '. Осталось удержать.' : d < 0 ? 'Отстаёшь ' + sc + '. Отыграться можно только сейчас.' : 'Счёт ' + sc + '. Всё решит этот период.'));
-    return t.length ? ' ' + t.join(' ') : ''; }
+  // V119: карточка перед периодом одной строкой говорит, чем он особенный: пустые ворота, состав, шум трибун, а если ничего такого нет, то счёт.
+  // Круг 9 (решение владельца): текст короткий, пауза карточки прежняя, 2,4 с. Строка карточки вмещает 29 знаков, поэтому называется что-то одно, самое важное
+  function segNote(ns) { var nm = ns === 1 ? 'Второй период' : 'Третий период'; if (SIM || !M || !G || M.id === 1) return nm + '.'; var q = Math.min(ns, 2), st = M.sit ? M.sit[q] : '', d = G.you - G.riv, sc = G.you + ':' + G.riv, hid = M.blind || (typeof lsOf === 'function' && lsOf(M) === 'task') || (typeof soloOn === 'function' && soloOn()) || G.night || G.daily;
+    if (ns === 2 && M.emptyNet && d > 0) return 'Концовка. Они сняли вратаря.';
+    if (st === 'pp') return nm + ' в большинстве.'; if (st === 'pk') return nm + ' в меньшинстве.';
+    if (M.noise && M.noise[q]) return nm + '. Трибуны гудят.';
+    return nm + '.' + (hid ? '' : d > 0 ? ' Ведёшь ' + sc + '.' : d < 0 ? ' Отстаёшь ' + sc + '.' : ' Счёт ' + sc + '.'); }
   function marks() { marks0(); if (G && els && els.cap && els.cap.style) capMore(G); }
   function marks0() { var g = G; els.cap.textContent = (modeOf() === 'hard' ? tr(modeLv() === 3 ? 'ЛУЧШАЯ ПЯТЁРКА · ' : modeLv() === 2 ? '1-Е ЗВЕНО · ' : 'СИЛЬНОЕ ЗВЕНО · ') : modeOf() === 'easy' ? tr('ПОЛЕГЧЕ · ') : '') + hands(g.so ? 'БУЛЛИТЫ ' + g.so.you + ':' + g.so.riv : g.seg === 3 ? 'ОВЕРТАЙМ' : 'ОТРЕЗОК ' + (g.seg + 1) + ' / 3'); }
   function rebuildMatchDom() {
@@ -635,8 +636,7 @@
     if (M.id === 3 && ns === 1) return decide(3, 'after_goal', 'Вы пропустили в твою смену. Партнёр смотрит на тебя.', [
       { label: '«МОЯ ОШИБКА. СЛЕДУЮЩУЮ СМЕНУ ЗАБИРАЕМ»', dots: [['Раздевалка', 2]], vals: ['Ответственность', 'Верность команде', 'Честность', 'Уважение', 'Смелость'], apply: function () { S.room = Math.min(3, S.room + 1); return ['Раздевалка +1: взял на себя и не стал искать виноватых']; } },
       { label: 'МОЛЧА ВЫДОХНУ И СОБЕРУСЬ', dots: [['Голова', 2]], vals: ['Спокойствие', 'Дисциплина', 'Смирение'], apply: function () { G.heat = Math.max(0, G.heat - 0.35); return ['Голова холоднее на старте отрезка', 'Раздевалка без изменений: партнёр остался один со своей ошибкой']; } }], go, 'МАТЧ 3 · СКАМЕЙКА');
-    G.pause = 2.4; G.pauseText = ns === 3 ? ['ОВЕРТАЙМ', 'Ничьих в хоккее нет. Двадцать секунд до первого гола. Давление соперника растёт: потеряешь шайбу, забьют тебе.'] : ['СКАМЕЙКА', ns === 1 ? (M.id === 1 ? 'Дальше соперник тоже атакует. Красная полоса сверху: его давление. Каждая твоя потеря её толкает.' : 'Второй отрезок.' + segNote(ns)) : 'Последний отрезок.' + segNote(ns) + (M.chase && M.chase[ns] ? (M.id === 2 ? ' Оранжевый защитник' : ' Один из защитников') + ' идёт на тебя: уезжай.' : '')];
-    if (ns < 3 && String(G.pauseText[1] || '').length > 60) G.pause = 3.4;
+    G.pause = 2.4; G.pauseText = ns === 3 ? ['ОВЕРТАЙМ', 'Ничьих в хоккее нет. Двадцать секунд до первого гола. Давление соперника растёт: потеряешь шайбу, забьют тебе.'] : ['СКАМЕЙКА', ns === 1 ? (M.id === 1 ? 'Дальше соперник тоже атакует. Красная полоса сверху: его давление. Каждая твоя потеря её толкает.' : segNote(ns)) : (M.id === 2 && M.chase && M.chase[ns] ? 'Последний отрезок. Оранжевый защитник идёт на тебя: уезжай.' : segNote(ns))]; /* круг 9: фраза про защитника осталась только в матче 2, где ей учат; пауза 2,4 с для всех вариантов */
     if (typeof uiTrain === 'function' && uiTrain()) { G.pause = 1.2; G.pauseText = ['ПОДХОД ' + (ns + 1), '']; }
     if (G.night && G.night.solo) { G.pause = 1.6; G.pauseText = ['ДВОР ЗА ГАРАЖАМИ', 'Ты один. Бросай дальше.']; }
     if (!SIM && els && els.cap) { var seg0 = G.seg; G.seg = ns; marks(); G.seg = seg0; } /* O16: шапка показывает тот период, о котором карточка */
