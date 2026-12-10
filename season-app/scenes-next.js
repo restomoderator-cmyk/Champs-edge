@@ -621,6 +621,7 @@
         if (on.length >= 3 || isStone) on.forEach(function (q, j) { st[q].x = (isStone ? [50, 100, 150] : [46, 108, 170])[j] || 170; });
         if (isStone && st.ded && st.ded.on) { st.ded.x = 196; st.ded.y = 182; st.ded.ghost = true; } }
     }
+    var FR5 = null; /* кадр последней живой сцены: края окна и крайние фигуры, для проверки V153 */
     function hub(c, i, key, fx) {
       if (!key) DATA.home = (typeof pxHub === 'function' && pxHub()) || { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [128, 130, 'sit'], bat: [180, 130, 'sit'], ded: [234, 128, 'cross'] }, lines: homeLines() };
       var sc = DATA[key || 'home'], n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0], k, t, bgk = key ? BGK[key] : '', isStone = bgk === 'stone', isSt = (sc.bg === 'street' && !(bgk && ALT[bgk])) || isStone, alt = !isSt && bgk && ALT[bgk] ? bgk : '', bx0 = key ? 80 : 99, bx1 = key ? 300 : 291;
@@ -632,7 +633,11 @@
       // фон раздевалки от художника: assets/room_warm.png и room_cold.png. Лавка на нём ниже на 6 точек
       var rn = sc.warm === false ? 'room_cold.png' : 'room_warm.png', art = isSt || alt ? null : key && upClub(key) ? recolor(rn, 'up') : img(rn); if (art || alt) for (k in st) if (st[k].y != null && !st[k].ghost) st[k].y += 6;
       ZM = key ? (isSt ? { z: 1.5, ox: 36, oy: 96 } : { z: 1.5, ox: 85, oy: 44 }) : { z: 1, ox: 0, oy: 0 };
-      if (fx) { var z1 = ZM.z * (1 + Math.min(0.07, fx.t * 0.0035)); ZM = { z: z1, ox: ZM.ox + (320 / ZM.z - 320 / z1) / 2, oy: ZM.oy + (480 / ZM.z - 480 / z1) * (isSt ? 0.62 : 0.3) }; alive(st, who, fx); }
+      if (fx) { var z1 = ZM.z * (1 + Math.min(0.07, fx.t * 0.0035)), cl = 1e9, cr = -1e9;
+        /* V153: медленный наезд камеры не режет крайних героев. Кто целиком в кадре в начале сцены, остаётся в кадре: наезд останавливается раньше, кадр не уезжает за крайнюю фигуру */
+        if (key) for (k in st) if (st[k].on && st[k].x != null && !st[k].ghost) { cl = Math.min(cl, st[k].x - 6); cr = Math.max(cr, st[k].x + 38); /* фигура занимает от x - 4 до x + 36 */ }
+        if (cr > cl) { cl = Math.max(cl, ZM.ox); cr = Math.min(cr, ZM.ox + 320 / ZM.z); if (cr > cl) z1 = Math.max(ZM.z, Math.min(z1, 320 / (cr - cl))); }
+        ZM = { z: z1, ox: ZM.ox + (320 / ZM.z - 320 / z1) / 2, oy: ZM.oy + (480 / ZM.z - 480 / z1) * (isSt ? 0.62 : 0.3) }; if (cr > cl) ZM.ox = Math.max(cr - 320 / z1, Math.min(ZM.ox, cl)); FR5 = { l: ZM.ox, r: ZM.ox + 320 / z1, cl: cl + 2, cr: cr - 2, z: z1 }; alive(st, who, fx); }
       var sw = fx ? Math.sin(fx.t * 0.9) * 3 : 0, la = fx ? 0.2 + 0.015 * Math.sin(fx.t * 9) : 0.2; var bhx = (st[who].x + 18 - ZM.ox) * ZM.z, bhy = (st[who].y - 4 - ZM.oy) * ZM.z;
       c.imageSmoothingEnabled = false; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0e0c18'; c.fillRect(0, 0, 640, 960); zbase(c);
       if (isSt) { if (isStone) ALT.stone(c, fx); else { street2(c); if (fx) streetFx(c, {}, fx.t); if (key === '11a') poster(c); } Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); if (isStone) ALT.stoneFront(c, fx, st, i, n); else if (fx) { streetFx(c, st, fx.t, true); snow(c, fx.t); } bubble(c, text(key, i), CAST[who].name, bhx, bhy, sc.lines[i][3], 44, true); ZM = { z: 1, ox: 0, oy: 0 }; c.setTransform(2, 0, 0, 2, 0, 0); return n; }
@@ -687,7 +692,7 @@
       return n;
     }
     function text(key, i) { return DATA[key].lines[i][1].replace('{name}', S.name ? S.name + '.' : 'Меня зовут...'); }
-    return { data: DATA, draw: draw, cast: CAST, text: text, home: home, hub: hub, man: man };
+    return { data: DATA, draw: draw, cast: CAST, text: text, home: home, hub: hub, man: man, fr: function () { return FR5; } };
   })();
   var SC = null;
   var HOMEQ = 0;
