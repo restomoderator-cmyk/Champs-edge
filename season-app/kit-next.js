@@ -32,7 +32,7 @@
   function kitMatch(id) {
     try { var m = MATCHES[id - 1], own = kitOwnName(m, id), mine = KITS[own], rv = kitRival(m && m.team, own);
       spr.me = kitSpr(mine); var ch = spr.ch && spr.ch !== spr.def ? spr.ch : null; spr.def = kitSpr(rv); spr.ch = ch || spr.def;
-      if (G) G.kit = { own: own, j: mine.j, rj: rv.j, rt: rv.t }; } catch (e) {}
+      if (G) G.kit = { own: own, j: mine.j, rj: rv.j, rt: rv.t, me: { j: mine.j, d: mine.d, t: mine.t }, rv: { j: rv.j, d: rv.d, t: rv.t } }; } catch (e) {}
   }
   // сцены: какой перекраской одет клуб героя в сцене с этим ключом ('' значит бирюзовая форма художника, «Северный Ветер»)
   function kitTint(key) { key = String(key || ''); var n = parseInt(key, 10); if (!n || key.charAt(0) === '0') return '';
