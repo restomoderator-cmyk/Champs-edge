@@ -121,7 +121,7 @@
     if (G && document.getElementById('rink')) { draw(); iceDraw(); } raf = requestAnimationFrame(iceLoop);
   }
   function iceDraw() {
-    cx.setTransform(1, 0, 0, 1, EX, 0); cx.textBaseline = 'top'; cx.fillStyle = 'rgba(14,12,24,.86)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.textAlign = 'center';
+    cx.setTransform(1, 0, 0, 1, EX, 0); cx.textBaseline = 'top'; cx.fillStyle = 'rgba(14,12,24,.97)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.textAlign = 'center'; /* круг 11: окно выбора непрозрачное, надписи матча сквозь него не видны */
     cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = '#e43b44'; cx.fillText(hands(ICE.tag), W / 2, 40);
     if (ICE.ph === 'ask') { cx.font = '600 20px Handjet, "Arial Narrow", sans-serif'; cx.fillStyle = '#ffffff'; wrap(hands(ICE.q), W / 2, 62, W - 36 + 2 * EX, 21);
       iceRects().forEach(function (r, i) { var o = ICE.opts[i]; R(OUT, r.x - 3, r.y - 3, r.w + 6, r.h + 6); R('#feae34', r.x, r.y, r.w, r.h); R('#fee761', r.x, r.y, r.w, 4); cx.font = '8px "Press Start 2P", monospace'; cx.fillStyle = OUT; wrap(hands(o.label), W / 2, r.y + 14, r.w - 16, 13);
@@ -134,7 +134,7 @@
   function bark(who, list) { var g = G; if (!g || SIM || M.noHints || M.blind || g.barkCd > 0 || g.so) return; g.bark = { who: who, text: list[Math.floor(Math.random() * list.length)], t: 2 }; g.barkCd = 5.5; }
   function barkDraw(g) { if (!g.bark || g.bark.t <= 0 || g.fight || U3Z.ov) return; if (g.bark.who === 'ДЕД') return coachDraw(g); cx.font = '10px "Press Start 2P", monospace'; cx.textAlign = 'left';
     /* O2: реплика скамейки стоит там же, где реплика тренера: под табло у левого борта. Внизу остаются только кнопки */
-    var xL = 8 - EX, nm = tr(g.bark.who) + ':', w1 = cx.measureText(nm).width, maxw = W + 2 * EX - 16 - 22 - w1, ws = tr(g.bark.text).split(' '), ls = [], cur = '', q, t, ww = 0;
+    var bsp = typeof p3Span === 'function' ? p3Span(U3SAY + 2, 22) : [2 - EX, W - 2 + EX], xL = bsp[0] + 6, nm = tr(g.bark.who) + ':', w1 = cx.measureText(nm).width, maxw = bsp[1] - bsp[0] - 12 - 22 - w1, ws = tr(g.bark.text).split(' '), ls = [], cur = '', q, t, ww = 0;
     for (q = 0; q < ws.length; q++) { t = cur ? cur + ' ' + ws[q] : ws[q]; if (cur && cx.measureText(t).width > maxw) { ls.push(cur); cur = ws[q]; } else cur = t; } if (cur) ls.push(cur);
     for (q = 0; q < ls.length; q++) ww = Math.max(ww, cx.measureText(ls[q]).width);
     var bw = w1 + ww + 22, bh = 8 + ls.length * 14, bx = xL + 2, by = U3SAY + 4; u3Put(bx - 2, by - 2, bw + 4, bh + 4);

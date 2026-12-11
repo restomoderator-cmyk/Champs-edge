@@ -51,8 +51,11 @@
   function alone() { return !!(G && G.night && G.night.solo) || (typeof soloOn === 'function' && soloOn()); }
   function quit() { if (view === 'play' && G && !SIM && !(G.pause > 0)) { var qn = performance.now(); if (!(G.quitT && qn - G.quitT < 2500)) { G.quitT = qn; say('ВЫЙТИ ИЗ МАТЧА?', '#fee761', 2.2, 'НАЖМИ «НАЗАД» ЕЩЁ РАЗ'); return; } } cancelAnimationFrame(raf); breathSound(false); PL = PR = null; if (G) G.breathing = false; view = 'quit';
     var pzr = pzRows(); /* в паузе есть смена финта и празднования: экран озаглавлен как пауза, а не как выход */
-    screen('ПАУЗА', '<span class="tag tag--red">ПАУЗА</span><h1 class="h1">' + (pzr ? 'МАТЧ НА ПАУЗЕ' : 'ВЫЙТИ ИЗ МАТЧА?') + '</h1><p class="lead">' + (pzr ? 'Можно сменить финт или празднование и играть дальше. Если выйдешь, счёт этого матча не сохранится.' : 'Счёт этого матча не сохранится.') + '</p>' + pzr, '<button class="btn" type="button" data-act="quitno">ПРОДОЛЖИТЬ МАТЧ</button><button class="btn btn--ghost" type="button" data-act="quityes">ВЫЙТИ</button>'); }
-  // T16: в паузе можно сменить финт и празднование (из открытых). Выбрал: вернулся в матч
+    /* круг 11: пауза открывается своей кнопкой «II ПАУЗА» в шапке матча; выбор финта, празднования и звука из паузы не выбрасывает, матч идёт дальше только по кнопке «Продолжить матч» */
+    screen('ПАУЗА', '<span class="tag tag--red">ПАУЗА И НАСТРОЙКИ</span><h1 class="h1">МАТЧ НА ПАУЗЕ</h1><p class="lead">' + (pzr ? 'Здесь можно сменить финт, празднование и звук. ' : 'Здесь можно включить или выключить звук. ') + 'Матч пойдёт дальше, когда нажмёшь «Продолжить матч». Если выйдешь, счёт этого матча не сохранится.</p>' + pzr + pzSnd(), '<button class="btn" type="button" data-act="quitno">ПРОДОЛЖИТЬ МАТЧ</button><button class="btn btn--ghost" type="button" data-act="quityes">ВЫЙТИ ИЗ МАТЧА</button>'); }
+  function pzSnd() { if (SIM || !G) return ''; return '<button class="opt" type="button" data-act="pztgl" data-k="sound"><b>' + (S.sound ? 'ЗВУК: ВКЛЮЧЁН' : 'ЗВУК: ВЫКЛЮЧЕН') + '</b></button><button class="opt" type="button" data-act="pztgl" data-k="music"><b>' + (S.music !== false ? 'МУЗЫКА: ВКЛЮЧЕНА' : 'МУЗЫКА: ВЫКЛЮЧЕНА') + '</b></button>'; }
+  function pzTgl(k) { if (k === 'sound') S.sound = !S.sound; else if (k === 'music') S.music = S.music === false; save(); if (!S.sound) breathSound(false); view = 'quit'; quit(); }
+  // T16: в паузе можно сменить финт и празднование (из открытых). Выбрал: вернулся на экран паузы, новый выбор там отмечен
   function pzDekes() { try { return typeof DEKES !== 'undefined' && typeof dekeOpen === 'function' && !(G && G.daily && G.daily.ded) ? DEKES.filter(dekeOpen) : []; } catch (e) { return []; } }
   function pzCeles() { return typeof CELE !== 'undefined' && (S.celeAsk || S.cele) ? CELE : []; }
   function pzRows() { if (SIM || !G) return ''; var ds = pzDekes(), cs = pzCeles(), dc = ds.length ? dekeCur() : null, h = '';
@@ -62,7 +65,7 @@
   var PZC = { knee: 'Едешь вдоль борта на одном колене.', ear: 'Подъезжаешь к трибуне и слушаешь, как она шумит.', point: 'Показываешь на того, кто отдал пас: гол общий.', jump: 'С разгона прыгаешь на борт к болельщикам.' };
   function pzList(k) { var L = k === 'deke' ? pzDekes() : pzCeles(), cur = k === 'deke' ? (dekeCur() || [])[0] : celeKind(), h = '<span class="tag">ПАУЗА</span><h1 class="h1">' + (k === 'deke' ? 'ТВОЙ ФИНТ' : 'ТВОЁ ПРАЗДНОВАНИЕ') + '</h1>'; view = 'quit';
     L.forEach(function (q) { h += '<button class="opt" type="button" data-act="pzset" data-k="' + k + '" data-v="' + q[0] + '"><b>' + (q[0] === cur ? '● ' : '') + q[1] + '</b>' + (k === 'deke' && q[3] ? '<span>' + q[3] + '</span>' : k !== 'deke' && PZC[q[0]] ? '<span>' + PZC[q[0]] + '</span>' : '') + '</button>'; });
-    screen('ПАУЗА', h + '<p class="note">Выбери: матч продолжится сразу.</p>', '<button class="btn btn--ghost" type="button" data-act="pzback">НАЗАД</button>'); }
+    screen('ПАУЗА', h + '<p class="note">Выбери: вернёшься на экран паузы. Матч пойдёт, когда нажмёшь «Продолжить матч».</p>', '<button class="btn btn--ghost" type="button" data-act="pzback">НАЗАД</button>'); }
   function pzSet(k, v) { if (k === 'deke') { if (S.deke !== v) { S.deke = v; S.dekeName = null; } } else S.cele = v; save(); log(M ? M.id : 0, 'pause_set', { k: k, v: v }); }
   // матч 4: первый отрезок игрок смотрит со скамейки и принимает одно решение
   function benchFirst() {
@@ -93,7 +96,7 @@
   function marks0() { var g = G; els.cap.textContent = (modeOf() === 'hard' ? tr(modeLv() === 3 ? 'ЛУЧШАЯ ПЯТЁРКА · ' : modeLv() === 2 ? '1-Е ЗВЕНО · ' : 'СИЛЬНОЕ ЗВЕНО · ') : modeOf() === 'easy' ? tr('ПОЛЕГЧЕ · ') : '') + hands(g.so ? 'БУЛЛИТЫ ' + g.so.you + ':' + g.so.riv : g.seg === 3 ? 'ОВЕРТАЙМ' : 'ОТРЕЗОК ' + (g.seg + 1) + ' / 3'); }
   function rebuildMatchDom() {
     view = 'play'; if (SIM) { els = { cap: {}, pf: { style: {} }, coach: { hidden: true, innerHTML: '', getAttribute: function () { return null; }, setAttribute: function () {} } }; return; }
-    app.innerHTML = hud(M.name) + '<div class="gut"><div class="board"><span>ТЫ<b id="sYou">0</b></span><span class="t" id="sTime">0:35</span><span><b id="sRiv">0</b>' + M.team.toUpperCase() + '</span></div>' +
+    app.innerHTML = hud(M.name).replace('<button class="chip chip--back" data-act="back" type="button" aria-label="Назад">◀</button>', '<button class="chip" data-act="back" id="pausebtn" type="button" aria-label="Пауза и настройки" style="color:#fee761;border-color:#fee761;white-space:nowrap">II ПАУЗА</button>') + '<div class="gut"><div class="board"><span>ТЫ<b id="sYou">0</b></span><span class="t" id="sTime">0:35</span><span><b id="sRiv">0</b>' + M.team.toUpperCase() + '</span></div>' +
       '<div class="pace" id="pace"><i id="paceFill"></i></div><div class="pacecap"><span id="segCap"></span><span>ДАВЛЕНИЕ СОПЕРНИКА ▼</span></div><div class="pace pace--riv"><i id="pressFill"></i></div></div>' +
       '<div class="rinkwrap" id="wrap"><canvas id="rink" width="' + W + '" height="' + H + '"></canvas><div class="coach" id="coach" hidden></div></div>';
     cv = document.getElementById('rink'); cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false;
@@ -705,7 +708,7 @@
   // В список не входят обучение, первые матчи путей, матчи с уроком, тренировки, буллиты, финалы и решающие игры серий. Матчи 3, 11 и 26 были и раньше (отметка fight и урок «провокатор»)
   var FIGHTM = { 7: 1, 15: 1, 17: 1, 18: 1, 22: 1, 27: 1, 31: 1, 34: 1, 38: 1, 42: 1, 45: 1, 49: 1, 51: 1, 53: 1, 56: 1 };
   function fightM() { var g = G; if (!M || !g) return false; if (M.fight) return true; if (!FIGHTM[M.id] || g.daily || g.night || M.record || M.onlySO) return false; if ((typeof SZFIX !== 'undefined' && SZFIX) || (typeof DFIX !== 'undefined' && DFIX)) return false; return true; }
-  function fightStart() { var g = G; g.fightDone = true; if (!SIM) { S.fs = S.fs || {}; S.fs[M.id] = 1; save(); } g.fight = { ph: 'prov', t: 3.6, calm: 0 }; g.heat = Math.max(g.heat, 0.8); g.shake = 0.5; PL = PR = null; breathSound(false); SFX.bad(); buzz([40, 30, 40]); log(M.id, 'fight_prov'); }
+  function fightStart() { var g = G; g.fightDone = true; if (!SIM) { S.fs = S.fs || {}; S.fs[M.id] = 1; save(); } g.fight = { ph: 'prov', t: 3.6, calm: 0 }; g.msgT = 0; g.sub = ''; /* круг 11: надпись прошлого события не лежит поверх выбора */ g.heat = Math.max(g.heat, 0.8); g.shake = 0.5; PL = PR = null; breathSound(false); SFX.bad(); buzz([40, 30, 40]); log(M.id, 'fight_prov'); }
   function fightAnswer() { var g = G, f = g.fight; g.fought = true; f.ph = 'brawl'; f.t = 12; f.beat = 0; f.n = 0; f.len = 0.95; f.fly = []; f.hMe = false; f.hHe = false; f.lr = Math.random() < 0.5 ? 'L' : 'R'; f.side = f.lr; f.done = false; f.hits = 0; f.miss = 0; f.win0 = f.len * (0.92 + 0.02 * SK('pow') - 0.12 * g.heat); f.stag = 0; f.words = []; PL = PR = null; SFX.shot(); buzz(30); }
   function fightWord(t, x, c) { var f = G.fight; f.words.push({ t: t, x: x, y: 150, l: 0.7, c: c }); }
   // три действия: удар левой или правой, уклон от его замаха, захват за свитер. Жать надо ту кнопку, что горит

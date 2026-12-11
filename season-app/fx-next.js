@@ -132,12 +132,12 @@
   function paperMake(g, r, m) {
     if (SIM || m.record) return; var nk = nickNow().toUpperCase(), tm = (m.myTeam || TEAM).toUpperCase(), rv = m.team.toUpperCase(), win = r.you > r.riv, h;
     if (win && g.buzzWin) h = nk + ' ВЫРВАЛ ПОБЕДУ С СИРЕНОЙ';
-    else if (win && r.you - r.riv >= 4) h = '«' + tm + '» РАЗГРОМИЛ «' + rv + '»';
+    else if (win && r.you - r.riv >= 4) h = '«' + tm + '» - «' + rv + '»: РАЗГРОМ';
     else if (win && g.endHow) h = 'ПОБЕДА' + g.endHow + ': ' + nk + ' НЕ ДРОГНУЛ';
     else if (win && r.hot < 3) h = 'ЛЕДЯНАЯ ГОЛОВА: ' + nk + ' БЕРЁТ СВОЁ';
-    else if (win) h = '«' + tm + '» ОБЫГРАЛ «' + rv + '»';
-    else if (r.hot >= 15) h = '«' + tm + '» УСТУПИЛ: ГОРЯЧИЕ ГОЛОВЫ ПОДВЕЛИ';
-    else h = '«' + tm + '» УСТУПИЛ, НО БИЛСЯ ДО СИРЕНЫ';
+    else if (win) h = '«' + tm + '» - «' + rv + '»: ПОБЕДА';
+    else if (r.hot >= 15) h = '«' + tm + '» - «' + rv + '»: ПОРАЖЕНИЕ. ГОРЯЧИЕ ГОЛОВЫ ПОДВЕЛИ';
+    else h = '«' + tm + '» - «' + rv + '»: ПОРАЖЕНИЕ, НО БОЙ ШЁЛ ДО СИРЕНЫ';
     S.paper = { id: m.id, h: h, sc: r.you + ' : ' + r.riv, t: tm + ' · ' + rv, s: '№ ' + (S.num || '9') + ' ' + nk + ': голов ' + (r.goals || 0) + ', идеальных бросков ' + (r.tops || 0) + ', секунд с горячей головой ' + (r.hot || 0) + '.', n: m.name };
   }
   function paperImg() {

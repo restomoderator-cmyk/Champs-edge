@@ -19,14 +19,14 @@
   // Поверх вставок, паузы, стычки, «стопа» Деда и внутреннего льда зоны молчат.
   var U3Z = { top: '', hint: '', ov: true }, U3TOP = 4, U3SAY = 30, U3HY = 110;
   function u3Zones(g) {
-    var z = U3Z, L = g.ls, k = typeof lsOf === 'function' && L ? lsOf(M) : ''; z.top = ''; z.hint = ''; z.ov = !!(g.calm || g.inner || g.dedSc || g.fight || g.cn || g.dk || g.dkI || g.pause > 0); if (z.ov) return;
+    var z = U3Z, L = g.ls, k = typeof lsOf === 'function' && L ? lsOf(M) : ''; z.top = ''; z.hint = ''; z.ov = !!(g.calm || g.inner || g.dedSc || g.fight || g.cn || g.dk || g.dkI || g.pause > 0); if (typeof p3Frame === 'function') p3Frame(g, !!(g.calm || g.inner || g.dedSc || g.fight || g.cn || (g.pause > 0 && g.pauseText))); if (z.ov) return;
     z.top = g.so ? 'so' : ((typeof soloOn === 'function' && soloOn()) || (k === 'task' && !(L.done && !(L.doneT > 0))) || (k === 'provok' && L.pp > 0) || (k === 'dirty' && L.five > 0) || (k === 'hear' && L.hw)) ? 'ls' : g.rew ? 'rew' : g.u4role > 0 ? 'role' : '';
     if (!z.top) { var sh = !!(g.shadow && g.u3shT > 0 && M.id >= 4 && !g.night), gk = !!u3GkText(g); z.top = sh && gk ? (Math.floor(g.T / 4) % 2 ? 'gk' : 'shadow') : sh ? 'shadow' : gk ? 'gk' : g.zoneA > 0 ? 'zone' : ''; }
     z.hint = k === 'hear' && L.hw && !L.hw.end ? 'hear' : g.nudge > 0 && g.core ? 'nudge' : g.dekeNo > 0 && typeof dekeOn === 'function' && dekeOn(g) ? 'deke' : k === 'gesture' && L.gw > 0 && !S.one ? 'gesture' : g.play && g.play.rt && !g.play.pass ? 'combo' : g.exh > 0.05 ? 'exh' : g.noise > 0 ? 'chant' : '';
   }
   function u3Is(zone, kind) { return !SIM && !U3Z.ov && U3Z[zone] === kind; }
   // одна строка в верхней зоне и одна строка в зоне подсказки: общий вид (тёмная рамка, 10 px, по центру)
-  function u3Line(t, y, bg, fg) { u3Font(t, W - 28 + 2 * EX); cx.textAlign = 'center'; var w = Math.round(cx.measureText(t).width) + 14; R(OUT, W / 2 - w / 2 - 2, y, w + 4, 22); R(bg, W / 2 - w / 2, y + 2, w, 18); cx.fillStyle = fg; cx.fillText(t, W / 2, y + 7); cx.textAlign = 'left'; u3Put(W / 2 - w / 2 - 2, y, w + 4, 22); }
+  function u3Line(t, y, bg, fg) { var sp = typeof p3Span === 'function' ? p3Span(y, 22) : [2 - EX, W - 2 + EX], full = sp[1] - sp[0] >= W + 2 * EX - 6, mw = full ? W - 28 + 2 * EX : sp[1] - sp[0] - 18, xc = full ? W / 2 : (sp[0] + sp[1]) / 2; u3Font(t, mw); cx.textAlign = 'center'; var w = Math.min(Math.round(cx.measureText(t).width), Math.round(mw)) + 14; R(OUT, xc - w / 2 - 2, y, w + 4, 22); R(bg, xc - w / 2, y + 2, w, 18); cx.fillStyle = fg; cx.fillText(t, xc, y + 7, w - 10); cx.textAlign = 'left'; u3Put(xc - w / 2 - 2, y, w + 4, 22); } /* круг 11: рядом с кнопкой «Метеор» строка встаёт сбоку от неё */
   function u3Hint(kind, t, bg, fg) { if (u3Is('hint', kind)) u3Line(t, U3HY, bg || '#262b44', fg || '#fee761'); }
   // слово тренера одной строкой в зоне реплики (когда самой реплики на экране нет)
   function u3Say(g, t) { if (SIM || U3Z.ov || g.so || (g.bark && g.bark.t > 0)) return; u3Line(t, U3SAY + 8, '#fee761', OUT); }
