@@ -340,7 +340,7 @@ def res_fold():
     A = s[a0:b0].rstrip(); assert A.endswith('+'); A = A[:-1].rstrip()
     B = s[b0:c0]; C = s[c0:c1]
     s = s[:a0] + B + "      resMore(" + A.strip() + " +\n" + C + ")" + s[c1:]
-fin("  function finish() {", "  function resMore(h) { return h ? '<details class=\"resmore\"><summary class=\"opt\" style=\"list-style:none;cursor:pointer;text-align:center\"><b>ПОДРОБНЕЕ О МАТЧЕ ▾</b></summary>' + h + '</details>' : ''; }\n  function finish() {")
+fin("  function finish() {", "  function resMore(h) { return h ? '<details class=\"resmore\" open><summary class=\"opt\" style=\"list-style:none;cursor:pointer;text-align:center\"><b class=\"rmo\">ПОДРОБНЕЕ О МАТЧЕ ▾</b><b class=\"rmc\">СВЕРНУТЬ ПОДРОБНОСТИ ▴</b></summary>' + h + '</details>' : ''; }\n  function finish() {")
 res_fold()
 # ворота для новичка (решение владельца 7 декабря): в матчах 1-3 после трёх бросков подряд без гола вратарь устаёт,
 # и следующий бросок заходит. Правило объявлено перед матчем и на льду в ту секунду, когда оно включается. В расчётах баланса (SIM) не участвует
@@ -615,6 +615,7 @@ html, body { margin: 0; padding: 0; }
 .cinebtn { font-size: 11px; color: var(--mist); min-height: 40px; }
 button.opt[data-act="choose"]:not(:has(.dch)) { min-height: 52px; justify-content: center; }
 .resmore > summary.opt { min-height: 44px; justify-content: center; padding: 8px 12px; }
+.resmore .rmc, .resmore[open] .rmo { display: none; } .resmore[open] .rmc { display: inline; } /* круг 12: подробности открыты сразу (просьба владельца), кнопка их сворачивает */
 .app:has(.resmark) .stage { padding-block: 10px; }
 .app:has(.resmark) .stage__in { gap: 8px; }
 .app:has(.resmark) .line { font-size: 23px; }

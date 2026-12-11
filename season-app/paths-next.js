@@ -437,6 +437,8 @@
     function room() { B('#3e2731', 0, 0, 320, 170); for (i = 0; i < 6; i++) { B(INK, 8 + i * 52, 30, 46, 124); B('#b86f50', 10 + i * 52, 32, 42, 120); B('#8a4836', 10 + i * 52, 32, 42, 6); } B('#3a4466', 0, 170, 320, 110); B('#2f3655', 0, 170, 320, 4); }
     function bench(y) { B(INK, 30, y, 260, 10); B('#b86f50', 32, y + 1, 256, 7); B(INK, 50, y + 10, 6, 26); B(INK, 264, y + 10, 6, 26); }
     function snow(k) { for (i = 0; i < k; i++) { var fy = (t * (24 + (i % 5) * 9) + i * 37) % 290, fx = (i * 67 + Math.sin(t * 1.3 + i) * 10 + t * 8) % 330; Al('#ffffff', 0.55 + (i % 3) * 0.2, fx, fy, 2, 2); } }
+    function phoneS(x, y, on) { B(INK, x, y, 10, 16); B(on ? '#2ce8f5' : '#262b44', x + 1, y + 2, 8, 10); B('#5a6988', x + 4, y + 13, 2, 2); }
+    function closeup(x, y, w, h, px, py, col) { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(px, py); c.lineTo(x + w / 2 - 8, y + h); c.moveTo(px, py); c.lineTo(x + w / 2 + 8, y + h); c.stroke(); B(col, x - 3, y - 3, w + 6, h + 6); B('#181425', x, y, w, h); }
     function phone(x, y, w, h, on) { B(INK, x, y, w, h); B(on ? '#124e89' : '#262b44', x + 3, y + 6, w - 6, h - 14); B('#5a6988', x + w / 2 - 3, y + h - 6, 6, 3); }
     function star(x, y, k, col) { B(col, x - k, y - 3 * k, 2 * k, 6 * k); B(col, x - 3 * k, y - k, 6 * k, 2 * k); B(col, x - 2 * k, y - 2 * k, 4 * k, 4 * k); }
     function bucket(x, y) { B(INK, x, y, 26, 24); B('#8b9bb4', x + 2, y + 2, 22, 20); B('#5a6988', x + 2, y + 2, 22, 4); for (var q = 0; q < 3; q++) B(INK, x + 5 + q * 6, y - 2, 5, 3); }
@@ -460,7 +462,7 @@
       c.save(); c.beginPath(); c.rect(52, 106 + bb, 216, 46); c.clip(); me(72, 120 + bb, 1.6, { emo: 'joy' }); who('sht', 122, 120 + bb, 1.6, { emo: 'joy', emote: t % 2 < 1 ? 'laugh' : null }); if (bi >= 1) who('bat', 222, 120 + bb, 1.6, { emo: 'smirk' }); c.restore();
       T('МАЛАЯ МЕДВЕДИЦА', 160, 172 + bb, '#181425'); B(INK, 80, 192 + bb, 30, 30); B('#5a6988', 86, 198 + bb, 18, 18); B(INK, 210, 192 + bb, 30, 30); B('#5a6988', 216, 198 + bb, 18, 18); for (i = 0; i < 4; i++) Al('#c0cbdc', 0.5 - i * 0.1, 30 - i * 12 - (t * 30) % 12, 190 - i * 6, 10, 8); }
     else if (n === 1 && si === 4) { room(); bench(214);
-      if (bi < 1) { var rg = (t * 1.4) % 1; phone(136, 150, 48, 70, true); star(160, 180, 3, '#fee761'); c.strokeStyle = 'rgba(254,231,97,' + (1 - rg).toFixed(2) + ')'; c.lineWidth = 2; c.strokeRect(126 - rg * 20, 140 - rg * 20, 68 + rg * 40, 90 + rg * 40); T('ЗВЕЗДА СТОЛИЦЫ', 160, 118, '#fee761'); }
+      if (bi < 1) { var rg = (t * 1.4) % 1, vb = Math.round(Math.sin(t * 40)); phoneS(155 + vb, 196, true); c.strokeStyle = 'rgba(254,231,97,' + (1 - rg).toFixed(2) + ')'; c.lineWidth = 2; c.strokeRect(151 - rg * 10, 192 - rg * 10, 18 + rg * 20, 24 + rg * 20); closeup(104, 36, 112, 132, 160, 192, '#fee761'); phone(132, 46, 56, 84, true); star(160, 82, 3, '#fee761'); T('ЗВЕЗДА', 160, 136, '#fee761'); T('СТОЛИЦЫ', 160, 148, '#fee761'); } /* круг 12: телефон на скамейке размером с ладонь, звонок крупным планом во врезке */
       else { var hj = Math.abs(Math.sin(bt * 5)) * 4; me(136, 138, 2.4, { emo: 'wow' }); who('sht', 166, 138 - hj, 2.4, { emo: 'joy', arm: 'up', emote: 'laugh' }); } }
     else if (n === 1 && si === 5) { B('#181425', 0, 0, 320, 210); for (i = 0; i < 20; i++) B('#ffffff', (i * 53) % 320, (i * 29) % 50, 1, 1);
       B(INK, 30, 40, 260, 170); B('#262b44', 32, 42, 256, 168); B(INK, 60, 50, 200, 26); T('ЗВЕЗДА СТОЛИЦЫ', 160, 59, '#fee761'); star(160, 100, 2, '#fee761'); glow(160, 100, 80, 'rgba(254,231,97,.16)');
@@ -488,7 +490,7 @@
       c.textAlign = 'center'; }
     else { B('#3e2731', 0, 0, 320, 150); B('#feae34', 220, 24, 70, 70); B(INK, 254, 24, 2, 70); glow(255, 60, 110, 'rgba(254,174,52,.25)'); B('#3a4466', 0, 150, 320, 130);
       B(INK, 40, 168, 240, 14); B('#b86f50', 42, 170, 236, 10); B(INK, 60, 182, 8, 60); B(INK, 252, 182, 8, 60);
-      var sh = bi < 1 ? Math.round(Math.sin(t * 40) * 1.5) : 0, rr = (t * 1.4) % 1; phone(140 + sh, 108, 40, 60, true); if (bi < 1) { c.strokeStyle = 'rgba(44,232,245,' + (1 - rr).toFixed(2) + ')'; c.lineWidth = 2; c.strokeRect(132 - rr * 16, 100 - rr * 16, 56 + rr * 32, 76 + rr * 32); T('НОМЕР НЕ ЗАПИСАН', 160, 84, '#2ce8f5'); }
+      var sh = bi < 1 ? Math.round(Math.sin(t * 40) * 1.5) : 0, rr = (t * 1.4) % 1; phoneS(150 + sh, 152, bi < 1); if (bi < 1) { c.strokeStyle = 'rgba(44,232,245,' + (1 - rr).toFixed(2) + ')'; c.lineWidth = 2; c.strokeRect(146 - rr * 10, 148 - rr * 10, 18 + rr * 20, 24 + rr * 20); closeup(150, 18, 136, 112, 155, 150, '#2ce8f5'); phone(190, 26, 56, 72, true); T('???', 218, 52, '#ffffff', 10); T('НОМЕР НЕ', 218, 104, '#2ce8f5'); T('ЗАПИСАН', 218, 116, '#2ce8f5'); } /* круг 12: телефон размером с ладонь, звонок во врезке */
       me(64, 108, 2.4, { emo: bi >= 1 ? 'smirk' : 'wow', pose: 'sit' }); if (bi >= 1) bucket(210, 144); }
     var a0 = Math.max(0, 1 - t / 0.5); if (a0 > 0) { c.fillStyle = 'rgba(14,12,24,' + a0.toFixed(2) + ')'; c.fillRect(0, 0, 320, 280); }
     if (t < 2.2) { var ta = Math.min(1, t / 0.4, (2.2 - t) / 0.4); c.globalAlpha = Math.max(0, ta); B('rgba(14,12,24,.82)', 0, 206, 320, 34); c.textAlign = 'center'; T(R[si][0], 160, 215, '#fee761', 16); c.globalAlpha = 1; }

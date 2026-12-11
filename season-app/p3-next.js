@@ -13,7 +13,7 @@
   function p3MetOn() { return p3On() && M.id >= 45 && M.id !== P3FIN && !M.record && !SIM; }
   // сколько раз нажат «Метеор». В старых сохранениях счётчик лежал в том же поле, что и ответ про афишу: вычитаем его
   function p3MetN() { var p = S.p3 || {}; if (p.metN != null) return p.metN; var po = (S.di || {}).poster; return Math.max(0, (p.met || 0) - (po == null ? 0 : po)); }
-  var P3COST = '<span style="color:#fee761">сам забью, 6 с</span><br>цена: голова +,<br>пас −40 с, Малой −1';
+  var P3COST = ''; /* круг 12: на кнопке только «МЕТЕОР», без описания (просьба владельца). Цена объяснена в карточке матча 45 */
   // круг 11: кнопка не закрывает подсказку и имя говорящего: верхняя строка и реплики встают сбоку от неё (P3BOX: место кнопки в координатах льда). Поверх вставок, паузы и стычки кнопки нет
   var P3BOX = null;
   function p3Frame(g, ov) { var b = document.getElementById('metbtn'); if (!b) { P3BOX = null; return; } var hide = !!ov; if (b.hidden !== hide) b.hidden = hide; if (hide) { P3BOX = null; return; } if (!P3BOX || !(g.p3bT > g.T)) { g.p3bT = g.T + 0.5; try { var r = b.getBoundingClientRect(), c = cv.getBoundingClientRect(), kx = c.width / (W + 2 * EX), ky = c.height / H; P3BOX = r.width && c.width ? [(r.left - c.left) / kx - EX - 2, (r.top - c.top) / ky - 2, (r.right - c.left) / kx - EX + 3, (r.bottom - c.top) / ky + 3] : null; } catch (e) { P3BOX = null; } }

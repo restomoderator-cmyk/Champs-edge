@@ -22,3 +22,7 @@ const { chromium } = require('playwright'); const D = __dirname; const SH = proc
   await door(20, 'reshenie-21-393'); await door(20, 'reshenie-21-402', 402, 758);
   await b.close(); console.log('снимки в ' + SH);
 })();
+// отдельно: кадры заставок с телефоном (node shots-r12b.js <папка> telefon)
+if (process.argv[3] === 'telefon') (async () => { const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 393, height: 739 }, deviceScaleFactor: 1 }); const p = await c.newPage(); await p.goto('file://' + D + '/test-next.html'); await p.waitForTimeout(500);
+  for (const [n, si, bi, nm] of [[1, 4, 0, 'telefon-malogo-zastavka-1'], [2, 5, 0, 'telefon-malogo-zastavka-2']]) { const u = await p.evaluate(([n, si, bi]) => window.__scr.paint('reel', n, si, bi, 3), [n, si, bi]); require('fs').writeFileSync(SH + '/' + nm + '.png', Buffer.from(u.split(',')[1], 'base64')); }
+  await b.close(); })();
