@@ -43,8 +43,8 @@ try{
  ck('голова партнёра: горячий партнёр отдаёт неточный пас',(await misses()).includes('badpass'),(await misses()).join(','));
  await start(13);ck('большинство: защитников на одного меньше и никто не идёт на игрока',await G(()=>{const g=window.__mvp.g();return g.sit==='pp'&&g.defs.length===1&&!g.ch}));
  await start(14);ck('меньшинство: ситуация включена, активный защитник есть',await G(()=>{const g=window.__mvp.g();return g.sit==='pk'&&!!g.ch}));
- await start(17,null,3);await G(()=>{const g=window.__mvp.g();g.you=3;g.rate=0;g.press=0;});await p.waitForFunction(()=>{const g=window.__mvp.g();return g&&g.seg===2&&g.puck.s==='ready'&&g.pause<=0},null,{timeout:30000});
- ck('пустые ворота: ведёшь перед концовкой, вратаря нет',await G(()=>window.__mvp.g().empty===true));
+ await start(17,null,3);await G(()=>{const g=window.__mvp.g();g.you=2;g.riv=0;g.rate=0;g.press=0;});await p.waitForFunction(()=>{const g=window.__mvp.g();return g&&g.seg===2&&g.puck.s==='ready'&&g.pause<=0},null,{timeout:30000});
+ ck('пустые ворота: ведёшь в две шайбы перед концовкой, вратаря нет (круг 11: при разнице больше двух его не снимают)',await G(()=>window.__mvp.g().empty===true));
  await start(2);await G(()=>{const g=window.__mvp.g();g.rate=0;g.press=0;g.ch=null;g.px=160;g.py=110;g.vx=0;g.vy=0;});await down(1,80,420);await wait(500);
  ck('вратарь выбивает шайбу из своей рамки',(await misses()).includes('poke'),(await misses()).join(','));await G(()=>{const g=window.__mvp.g();g.px=160;g.py=330;});await up(1);
  await ready();const gr=await G(()=>window.__mvp.g().grace);ck('пауза после потери: шайбу какое-то время нельзя отобрать',gr>0.5,'grace '+gr);

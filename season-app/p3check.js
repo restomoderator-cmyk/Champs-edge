@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const D = __dirname; const OUT = pro
   const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true }); const p = await c.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); const checks = []; const ck = (n, ok, d) => checks.push([ok, n, d]);
   const d = {}, st = {}, pre = {}; for (let i = 1; i <= 60; i++) { d[i] = true; st[i] = 2; pre[i] = 1; }
-  const base = { v20: 1, la: 1, sound: false, done: d, stars: st, pre: pre, allm: 1, role: 'F', num: '9', values: ['Смелость', 'Упорство', 'Радость игры'], core: true, taught: true, celeAsk: 1, trust: 2, room: 1, rep: 1, path2: { ok: 1 }, path3: { cup: true, mal: 2 }, p3: { mal: 2, cap: 0, feed: 4 }, tips: {}, firstTop: true };
+  const base = { v20: 1, la: 1, sound: false, done: d, stars: st, pre: pre, allm: 1, role: 'F', num: '9', values: ['Смелость', 'Упорство', 'Радость игры'], core: true, taught: true, celeAsk: 1, trust: 2, room: 1, rep: 1, path2: { ok: 1 }, path3: { cup: true, mal: 2 }, p3: { mal: 2, cap: 0, feed: 4 }, tips: { met3: 1 }, firstTop: true };
   const start = async id => {
     await p.goto('file://' + D + '/test-next.html'); await p.evaluate(s => { localStorage.removeItem('ce-season-mvp-log-3'); localStorage.setItem('ce-season-mvp-3', s); }, JSON.stringify(base)); await p.reload(); await p.waitForTimeout(500);
     if (await p.$('.hs[data-act="matches"]')) await p.click('.hs[data-act="matches"]'); await p.waitForTimeout(200); await p.click('.node[data-act="match"][data-m="' + id + '"]');

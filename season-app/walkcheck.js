@@ -9,7 +9,7 @@ const WIN = (process.argv[2] || 'win') === 'win';
   if (FROM > 1) await c.addInitScript(() => { window.__scenes = true; }); else await c.addInitScript(() => { Object.defineProperty(navigator, 'webdriver', { get: () => false }); });
   const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 200)); });
   await p.goto('file://' + __dirname + '/test-next.html'); await p.waitForTimeout(800);
-  if (FROM > 1) { await p.click('[data-act="settings"]'); await p.waitForTimeout(200); await p.click('[data-act="any6"]'); await p.waitForTimeout(200); await p.click('[data-act="any6go"][data-m="' + FROM + '"]'); await p.waitForTimeout(500); }
+  if (FROM > 1) { await p.click('[data-act="settings"]'); await p.waitForTimeout(200); await p.click('[data-act="any6"]'); await p.waitForTimeout(200); await p.click('[data-act="any6go"][data-m="' + FROM + '"]'); if (await p.$('#num6')) { await p.fill('#num6', '19'); await p.click('[data-act="num6ok"]'); await p.waitForTimeout(300); } /* круг 11: вход для теста один раз спрашивает номер */ await p.waitForTimeout(500); }
   await p.evaluate(() => window.__mvp.seg(4));
   let n = 0, shot = 0, lastKey = '', same = 0, iceT = 0; const seen = {};
   const info = () => p.evaluate(() => { const h = document.querySelector('.hud'); const st = document.getElementById('stage'); const g = window.__mvp.g(); const S = window.__mvp.s();

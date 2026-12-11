@@ -76,7 +76,7 @@ const { chromium } = require('playwright'); const D = process.env.DIR || __dirna
 
   // 8. V108: о новом задании сказано на итоге матча, кнопка шкафчика зовёт, блокнот стоит первым
   p = await open(25); await ice(p, 26); await p.evaluate(() => { const g = window.__mvp.g(); g.you = 3; g.riv = 0; }); await toEnd(p);
-  r = await p.evaluate(() => { const e = document.getElementById('notehint'); return e ? e.textContent : ''; }); ck('V108: итог матча 26 говорит, какое задание легло в блокнот и где он лежит', /Новое задание в блокноте: «Злость/.test(r) && /шкафчик/.test(r), r);
+  r = await p.evaluate(() => { const e = document.getElementById('notehint'); return e ? e.textContent : ''; }); ck('V108: итог матча 26 говорит, какое задание легло в блокнот и где он лежит', /Новое задание для настоящего льда: «Злость/.test(r) && /не для игры/.test(r) && /шкафчик/.test(r), r);
   await p.evaluate(() => { const s = document.getElementById('stage'); if (s) s.scrollTop = 9999; }); await shot(p, 'v108-itog-26');
   await toHome(p); r = await p.evaluate(() => ({ nn: window.__mvp.s().noteNew, lab: [].map.call(document.querySelectorAll('[data-act="stars"]'), e => e.textContent.trim()).join('|'), cls: (document.querySelector('[data-act="stars"]') || {}).className || '' }));
   ck('V108: кнопка шкафчика в раздевалке отмечена «задание»', r.nn === 26 && /ШКАФЧИК · ЗАДАНИЕ/.test(r.lab) && /hs--new/.test(r.cls), JSON.stringify(r)); await shot(p, 'v108-razdevalka');

@@ -26,9 +26,10 @@ const { chromium } = require('playwright'); const D = __dirname; const SH = proc
   r = await p.evaluate(() => { const S = window.__mvp.s(); S.trust = 1; S.rep = 1; window.__px.wl(); S.trust = 0; S.rep = 0; return window.__px.wl().join(' | '); });
   ck('V55: шкала, которая была выше и упала до нуля, названа потерей', /меняет тебя раньше/.test(r) && /молчат/.test(r), r);
   // V56: упрёк «ты убегал вперёд» не звучит, если голевых пасов больше, чем перехватов
-  r = await p.evaluate(() => { const S = window.__mvp.s(), m = window.__ms()[21]; S.room = 2; S.upAt = {}; const a = window.__px.wa(m, { you: 11, riv: 6, hot: 5 }, 2, { icOwn: 2, asst: 4 }).join(' | '), ra = S.room; S.room = 2; const c = window.__px.wa(m, { you: 11, riv: 6, hot: 5 }, 2, { icOwn: 2, asst: 1 }).join(' | '); return [a, ra, c, S.room]; });
+  r = await p.evaluate(() => { const S = window.__mvp.s(), m = window.__ms()[21]; S.room = 2; S.upAt = {}; const a = window.__px.wa(m, { you: 11, riv: 6, hot: 5 }, 2, { icOwn: 2, asst: 4 }).join(' | '), ra = S.room; S.room = 2; const c = window.__px.wa(m, { you: 8, riv: 6, hot: 5 }, 2, { icOwn: 2, asst: 1 }).join(' | '), rc = S.room; S.room = 2; const big = window.__px.wa(m, { you: 11, riv: 6, hot: 5 }, 2, { icOwn: 2, asst: 1 }).join(' | '); return [a, ra, c, rc, big, S.room]; });
   ck('V56: четыре голевых паса и два перехвата: раздевалка не упрекает', !/убегал/.test(r[0]) && r[1] === 2, JSON.stringify(r));
   ck('V56: перехватов больше, чем голевых пасов: упрёк остаётся', /убегал/.test(r[2]) && r[3] === 1, JSON.stringify(r));
+  ck('Круг 11: после победы с разницей в пять шайб и больше раздевалка не упрекает', !/убегал/.test(r[4]) && r[5] === 2, JSON.stringify(r));
   // V96: после поражения тренер хвалит без «концовка твоя»
   r = await p.evaluate(() => { const S = window.__mvp.s(), m = window.__ms()[21]; S.trust = 1; S.upAt = {}; const a = window.__px.wa(m, { you: 10, riv: 12, hot: 0 }, 3, {}).join(' | '); S.trust = 1; S.upAt = {}; const c = window.__px.wa(m, { you: 12, riv: 10, hot: 0 }, 3, {}).join(' | '); return [a, c]; });
   ck('V96: поражение с холодной головой: доверие растёт, но слов «Концовка твоя» нет', /Доверие \+1/.test(r[0]) && /Счёт не наш/.test(r[0]) && !/Концовка твоя/.test(r[0]), r[0]);

@@ -18,7 +18,7 @@ const SAVE = 'Прогресс сохраняется на этом телефо
   const click = async (p, s) => { try { const ok = await p.locator(s).first().evaluate(e => { if (e.disabled) return false; e.click(); return true; }, null, { timeout: 2500 }); await p.waitForTimeout(160); return ok; } catch (e) { return false; } };
   const shot = async (p, name) => { if (SH) { await p.evaluate(() => window.scrollTo(0, 0)); await p.screenshot({ path: SH + '/' + name + '.png' }); } };
   const enter = async (p, k) => { if (!(await has(p, '[data-act="any6"]'))) { if (await has(p, '[data-act="settings"]')) await click(p, '[data-act="settings"]'); }
-    await click(p, '[data-act="any6"]'); await click(p, '[data-act="tset6"][data-s="' + k + '"]'); await p.waitForTimeout(200); };
+    await click(p, '[data-act="any6"]'); await click(p, '[data-act="tset6"][data-s="' + k + '"]'); await p.waitForTimeout(200); if (await p.$('#num6')) { await p.fill('#num6', '19'); await p.click('[data-act="num6ok"]'); await p.waitForTimeout(300); } /* круг 11: вход для теста один раз спрашивает номер */ };
   // быстрый проход: до вопроса набора (или до stop(S) == true). Возвращает, чем кончилось
   const drive = async (p, stop, maxMs) => { const t0 = Date.now(); let last = '', same = 0;
     for (;;) { if (Date.now() - t0 > (maxMs || 240000)) return 'время'; if (await has(p, '#tset6t')) return 'вопрос';
