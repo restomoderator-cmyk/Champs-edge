@@ -808,6 +808,19 @@ fin("}) }).catch(function () {}).then(function () { clBusy = false; if (clDirty)
 fin("}).catch(function () {}).then(function () { lgBusy = false;", "}).catch(cloudErr).then(function () { lgBusy = false;")
 fin("window.claude.use('db').then(function (db) { if (!db) return; CL = db; return db.doc('season/s3-' + DEV).get()", "window.claude.use('db').then(function (db) { if (!db) { CLST = '0'; return; } CL = db; CLST = 'w'; return db.doc('season/s3-' + DEV).get()")
 fin("if ((S.ts || 0) > ((d && d.ts) || 0)) cloudSave(); cloudLog(); }); }).catch(function () {}); } catch (e) {}", "if ((S.ts || 0) > ((d && d.ts) || 0)) cloudSave(); cloudLog(); }); }).catch(function (e) { cloudErr(e); if (CL && !clReady) { clReady = true; cloudSave(); cloudLog(); } }); } catch (e) {}")
+# главный экран (11 декабря, команда владельца): «Настройки» в шапке рядом со «Звук»; столбик слева под чемоданчиком; доска таблицы без подписи
+fin("'</span><button class=\"chip\" data-act=\"sound\" type=\"button\" aria-pressed=\"'", "'</span>' + (view === 'home' ? '<button class=\"chip chip--set\" data-act=\"settings\" type=\"button\">НАСТРОЙКИ</button>' : '') + '<button class=\"chip\" data-act=\"sound\" type=\"button\" aria-pressed=\"'")
+fin("</style>", """.chip--set { color: var(--white); border-color: var(--white); }
+.hcol { position: absolute; left: 3.75%; top: 49%; display: flex; flex-direction: column; align-items: stretch; gap: 7px; }
+.hcol .hs { position: static; display: block; text-align: center; }
+.hcol .hs span { display: block; transform: none; }
+.hs--bare span { display: none; }
+.hs--bare { animation: hsb 2.4s ease-in-out infinite; }
+.hs--bare:hover, .hs--bare:focus-visible { animation: none; box-shadow: inset 0 0 0 3px #2ce8f5; }
+.hs--bare:active { box-shadow: inset 0 0 0 3px #2ce8f5; background: rgba(44,232,245,.14); }
+@keyframes hsb { 50% { box-shadow: inset 0 0 0 2px rgba(44,232,245,.45); } }
+@media (prefers-reduced-motion: reduce) { .hs--bare { animation: none; } }
+</style>""")
 # ONLY_P2=1: сборка для тестеров с путём 2, без пути 3 и пути Деда
 # ONLY_P3=1 (11 декабря, команда владельца «открой путь 3 для тестировщиков»): пути 1–3, без пути Деда, наборы пути 2 на месте
 if _os.environ.get('ONLY_P2') or _os.environ.get('ONLY_P3'):

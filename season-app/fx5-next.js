@@ -186,13 +186,16 @@
   }
   // кнопки фишек стоят прямо в раздевалке, а не под ней
   function fx5Hub(hs) {
-    var f = S.ft || {}, h = '';
-    if (S.done[2]) h += hs(4, 286, 72, 30, f.friend ? '' : 'hs--new', 'data-act="friend"', 'С ДРУГОМ', 'Играть с другом: аэрохоккей во дворе и вызов по коду');
+    var f = S.ft || {}, h = '', col = '';
+    // слева под чемоданчиком: «Сезоны», «Матч дня», «С другом» столбиком; кого нет на этом этапе, того просто нет, без дырки
+    function cb(cls, attrs, label, aria) { return '<button class="hs hs--col ' + cls + '" type="button" ' + attrs + ' aria-label="' + aria + '"><i></i><span>' + label + '</span></button>'; }
+    if (szOpen()) col += cb(f.sz ? '' : 'hs--new', 'data-act="season"', 'СЕЗОНЫ', 'Сезон за сезоном: таблица лиги и плей-офф');
+    if (S.done[4]) col += cb((S.daily || {})[dayKey()] || f.dailyDay === dayKey() ? '' : 'hs--new', 'data-act="daily"', 'МАТЧ ДНЯ', 'Матч дня: один матч в сутки, одна попытка в зачёт');
+    if (S.done[2]) col += cb(f.friend ? '' : 'hs--new', 'data-act="friend"', 'С ДРУГОМ', 'Играть с другом: аэрохоккей во дворе и вызов по коду');
+    if (col) h += '<div class="hcol">' + col + '</div>';
     if (S.done[4]) h += hs(244, 286, 72, 30, f.lab ? '' : 'hs--new', 'data-act="lab"', 'ПЛАНШЕТ', 'Планшет тренера и финты');
-    if (S.night) h += hs(4, 250, 56, 30, f.night ? '' : 'hs--new', 'data-act="night"', 'ДВОР', 'Двор за гаражами: ночной каток');
-    if (S.done[4]) h += hs(124, 286, 72, 30, (S.daily || {})[dayKey()] || f.dailyDay === dayKey() ? '' : 'hs--new', 'data-act="daily"', 'МАТЧ ДНЯ', 'Матч дня: один матч в сутки, одна попытка в зачёт');
-    if (typeof dedOpen === 'function' && dedOpen()) h += hs(64, 250, 56, 30, f.dedhub ? '' : 'hs--new', 'data-act="dedhub"', 'ДЕД', 'Ты теперь Дед: истории мальчиков, которых ты растишь');
-    if (szOpen()) h += hs(124, 250, 72, 30, f.sz ? '' : 'hs--new', 'data-act="season"', 'СЕЗОНЫ', 'Сезон за сезоном: таблица лиги и плей-офф');
+    if (S.night) h += hs(124, 250, 72, 30, f.night ? '' : 'hs--new', 'data-act="night"', 'ДВОР', 'Двор за гаражами: ночной каток');
+    if (typeof dedOpen === 'function' && dedOpen()) h += hs(124, 286, 72, 30, f.dedhub ? '' : 'hs--new', 'data-act="dedhub"', 'ДЕД', 'Ты теперь Дед: истории мальчиков, которых ты растишь');
     if (S.done[1]) h += hs(244, 250, 72, 30, weekNew() || !f.week ? 'hs--new' : '', 'data-act="week"', 'НЕДЕЛЯ', 'Моя неделя: три матча и одно дело');
     return h;
   }
