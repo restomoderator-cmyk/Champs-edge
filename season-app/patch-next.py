@@ -124,7 +124,7 @@ rep("</style>", ".cine { position: fixed; inset: 0; z-index: 60; background: #00
 # Образцовый матч 1: вопрос Деда и три черты до первого выхода, память о первом матче
 rep("    if (id === 1 && !S.role) return pre1a();\n    if (id === 2 && S.values.length < 3) return values();", "    if (id <= 2 && S.values.length < 3) { pick.vm = id; return values(); }\n    if (id === 1 && !S.role) return pre1a();")
 rep("log(2, 'values', { values: S.values }); return startMatch(2); }", "var vm = pick.vm || 2; log(vm, 'values', { values: S.values }); return runMatch(vm); }")
-rep("<span class=\"tag\">АНКЕТА НОВИЧКА</span><h1 class=\"h1\">В ЧЁМ ТВОЯ СУПЕРСИЛА?</h1>", "<span class=\"tag\">ДЕД СПРАШИВАЕТ</span><h1 class=\"h1\">А ТЫ КТО, КОГДА ШАЙБЫ У ТЕБЯ НЕТ?</h1>")
+rep("<span class=\"tag\">АНКЕТА НОВИЧКА</span><h1 class=\"h1\">В ЧЁМ ТВОЯ СУПЕРСИЛА?</h1>", "<span class=\"tag\">ДЕД СПРАШИВАЕТ</span><h1 class=\"h1\">КТО ТЫ БЕЗ ШАЙБЫ, МАЛОЙ?</h1>")
 rep("S.lp = { id: m.id, win:", "if (m.id === 1 && first) S.mem1 = { w: r.you > r.riv ? 1 : r.you < r.riv ? -1 : 0, tops: r.tops || 0, foc: r.shots > 0 && r.narrow / r.shots >= 0.5 ? 1 : 0 }; S.lp = { id: m.id, win:")
 # Перестройка «матч = неделя»: новый порядок первых двенадцати матчей, ссылки на конкретный матч идут через старый номер (oid)
 import re as _re
