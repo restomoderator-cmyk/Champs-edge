@@ -325,7 +325,7 @@
   function rimPt(mx, my, sx, sy, side, k) { var bx = rimX(side), by = 58; return k < 0.5 ? [mx + (bx - mx) * k * 2, my + (by - my) * k * 2] : [bx + (sx - bx) * (k * 2 - 1), by + (sy - by) * (k * 2 - 1)]; }
   // герой с шайбой за линией ворот: вратарь прижимается к ближней штанге и держит её ещё 0,6 с после выезда. Открыт только дальний угол
   function wrapStep(g, p, gs, dt) { if (SIM || WH() === H || g.so || g.soPend || g.empty || g.lesson < 9 || g.night) { g.wrapT = 0; return false; }
-    if (p.s === 'ready' && g.py < 100) { g.wrapS = g.px + 20 < 160 ? -1 : 1; g.wrapT = 0.6; if (!g.wrapSaid && g.msgT <= 0.2 && !g.dkI && !g.dk && !g.cn && !(g.play && g.play.pass)) { /* подсказка только когда герой с шайбой за воротами и не идёт финт */ g.wrapSaid = 1; say('ВРАТАРЬ У БЛИЖНЕЙ ШТАНГИ', '#fee761', 1.5, 'ВЫЕЗЖАЙ: ОТКРЫТ ТОЛЬКО ДАЛЬНИЙ УГОЛ'); } }
+    if (p.s === 'ready' && g.py < 100) { g.wrapS = g.px + 20 < 160 ? -1 : 1; g.wrapT = 0.6; if (!g.wrapSaid && g.msgT <= 0.2 && !g.dkI && !g.dk && !g.cn && !(g.play && g.play.pass)) { /* подсказка только когда герой с шайбой за воротами и не идёт финт */ g.wrapSaid = 1; say('ВРАТАРЬ У БЛИЖНЕЙ ШТАНГИ', '#fee761', 1.5, typeof dekeCur === 'function' && dekeCur() && dekeCur()[0] === 'lac' && dekeOn(g) ? 'ЖМИ «ФИНТ»: ЛАКРОСС ИЗ-ЗА ВОРОТ' : 'ВЫЕЗЖАЙ: ОТКРЫТ ТОЛЬКО ДАЛЬНИЙ УГОЛ'); } }
     else if (g.wrapT > 0 && p.s !== 'fly') { g.wrapT -= dt; if (p.s !== 'ready') g.wrapT = 0; }
     if (p.s !== 'ready' && p.s !== 'fly') g.wrapSaid = 0;
     if (!(g.wrapT > 0)) return false; var tx = g.wrapS < 0 ? NET_L : NET_R - GW, d = tx - g.gx; g.gx += (d > 0 ? 1 : -1) * Math.min(Math.abs(d), gs * 1.4 * dt); g.gdir = -g.wrapS; return true; }
@@ -425,7 +425,7 @@
     var g = G, wasFace = g.faceoff; if (g.play && g.play.msg) { why = g.play.msg; g.play.msg = null; } g.kc = g.kc || {}; g.kc[kind] = (g.kc[kind] || 0) + 1; if (kind === 'save' || kind === 'post' || kind === 'block') crowdMood(kind === 'post' ? -0.7 : -0.4); if (kind === 'late') bark('ДЕД', ['Бросай, не тяни!', 'Быстрее решай!']); else if (kind === 'steal' && Math.random() < 0.6) bark('ДЕД', ['Не возись с шайбой!', 'Двигайся! Не стой!']); else if (kind === 'save' && G.puck && G.puck.from >= 400) bark('ДЕД', ['Ближе подойди!', 'Заедь в зону!']); if (g.missRow === 1 && kind !== 'post') bark('ШТАНГА', ['Не спеши. Замри.', 'Дыши. Потом бей.']); if (kind === 'icept' && !wasFace) bark('ШТАНГА', ['Жди пас у своей синей!', 'Не убегай, я отдаю!']); if (g.shadow && g.missRow >= 1 && kind !== 'post') { g.shadow = false; g.shadowMsg = -2; log(M.id, 'shadow_off'); } g.faceoff = false; if (kind === 'icept' && !wasFace) g.icOwn = (g.icOwn || 0) + 1; g.streak = 0; g.missRow++; g.topRow = 0; g.flow = 0; if (kind === 'steal' || kind === 'poke' || kind === 'late' || kind === 'icept') { g.losses++; if (g.seg >= 2) g.lossesEnd = (g.lossesEnd || 0) + 1; } if (kind === 'steal' || kind === 'poke' || kind === 'late' || kind === 'icept') g.safe = true;
     if ((kind === 'steal' || kind === 'poke' || kind === 'late' || kind === 'icept') && g.lesson >= 9 && !g.so && !(kind === 'icept' && wasFace)) g.press = Math.min(0.99, g.press + tv('push') * (M.id <= 3 ? 1 : 1.3)); heatUp(kind === 'badpass' ? 0.05 : soft || kind === 'poke' || kind === 'steal' || kind === 'icept' ? 0.1 : 0.22, kind); if (kind === 'badpass') g.safe = true; log(M.id, 'miss', { kind: kind });
     say(text, soft ? '#fee761' : '#e43b44', 1.7, why); if (soft) SFX.post(); else SFX.bad(); nextPuck(soft ? 1.6 : 1.9);
-    if (M.fight && !g.fightDone && !(S.fs && S.fs[M.id]) && !S.nofight && !SIM && !g.so && g.seg >= 1 && g.seg < 3 && g.segLen - g.t > 8 && (M.oid === 7 || kind === 'save' || kind === 'block' || kind === 'steal' || kind === 'wide')) fightStart(); if (g.so) { g.puck = { s: 'wait' }; g.soPend = { t: 1.2, sc: false }; }
+    if (fightM() && !g.fightDone && !(S.fs && S.fs[M.id]) && !S.nofight && !SIM && !g.so && g.seg >= 1 && g.seg < 3 && g.segLen - g.t > 8 && (M.oid === 7 || kind === 'save' || kind === 'block' || kind === 'steal' || kind === 'wide')) fightStart(); if (g.so) { g.puck = { s: 'wait' }; g.soPend = { t: 1.2, sc: false }; }
   }
   // стержень: два быстрых тапа левым пальцем. При холодной голове не тратится
   var DEEDS = { calm: ['Спокойствие', 'Смирение'], disc: ['Дисциплина', 'Уважение'], grit: ['Упорство', 'Трудолюбие'], brave: ['Смелость'], resp: ['Ответственность', 'Честность'], joy: ['Радость игры', 'Любопытство', 'Верность команде'] };
@@ -537,7 +537,7 @@
     g.benchK = Math.max(0, Math.min(1, (g.benchK || 0) + (g.cele ? dt * 5 : -dt * 3)));
     if (g.so && !SIM) { if (tvy > 0) tvy = 0; if (g.vy > 0) g.vy = 0; } var kk = Math.min(1, dt * (S.role === 'D' ? 6.5 : 9)); g.vx += (tvx - g.vx) * kk; g.vy += (tvy - g.vy) * kk;
     var opx = g.px, opy = g.py; g.px = Math.max(34 - EX, Math.min(286 + EX, g.px + g.vx * dt)); g.py = Math.max((WH() > H && G.lesson >= 9 && !G.so ? 8 : 108), Math.min(g.strip && WH() === H ? 366 : WH() - 38, g.py + g.vy * dt));
-    if (g.py < 108 && g.py > 10 && g.px > 80 && g.px < 236) { if (opy >= 108) g.py = 108; else if (opy <= 10) g.py = 8; else g.px = opx <= 80 || g.px < 158 ? 80 : 236; }
+    if (!g.dkI && g.py < 108 && g.py > 10 && g.px > 80 && g.px < 236) { if (opy >= 108) g.py = 108; else if (opy <= 10) g.py = 8; else g.px = opx <= 80 || g.px < 158 ? 80 : 236; }
     var spd = Math.hypot(g.px - opx, g.py - opy) / dt;
     if (g.so && !SIM && p.s === 'ready' && g.pause <= 0) { var so8 = g.so; if (so8.y0 == null || g.py < so8.y0 - 3) { so8.y0 = g.py; so8.still = 0; } else { so8.still = (so8.still || 0) + dt; if (so8.still > 1.5 && !so8.warn) { so8.warn = 1; say('НЕ СТОЙ', '#feae34', 1.5, 'НА БУЛЛИТЕ ШАЙБА ИДЁТ ТОЛЬКО ВПЕРЁД'); } if (so8.still >= SOSTILL) { PR = null; breathSound(false); return miss('ПОПЫТКА СГОРЕЛА', 'СТОЯЛ НА МЕСТЕ: НА БУЛЛИТЕ ШАЙБА ИДЁТ ТОЛЬКО ВПЕРЁД', true, 'late'); } } }
     // выдох: правый палец оттянут и держится ровно. Голова остывает только так
@@ -701,6 +701,10 @@
   /* ---------- провокация и шуточная драка: раз за матч, начать её сам игрок не может, только ответить ---------- */
   var FB = { x: 70, y: 318, w: 180, h: 54 };
   var FB2 = { x: 70, y: 380, w: 180, h: 44 };
+  // Круг 11 (решение владельца): стычка случается примерно в трети матчей каждого пути, не чаще одной за матч. Матчи заданы списком, а не случаем: при повторе всё так же.
+  // В список не входят обучение, первые матчи путей, матчи с уроком, тренировки, буллиты, финалы и решающие игры серий. Матчи 3, 11 и 26 были и раньше (отметка fight и урок «провокатор»)
+  var FIGHTM = { 7: 1, 15: 1, 17: 1, 18: 1, 22: 1, 27: 1, 31: 1, 34: 1, 38: 1, 42: 1, 45: 1, 49: 1, 51: 1, 53: 1, 56: 1 };
+  function fightM() { var g = G; if (!M || !g) return false; if (M.fight) return true; if (!FIGHTM[M.id] || g.daily || g.night || M.record || M.onlySO) return false; if ((typeof SZFIX !== 'undefined' && SZFIX) || (typeof DFIX !== 'undefined' && DFIX)) return false; return true; }
   function fightStart() { var g = G; g.fightDone = true; if (!SIM) { S.fs = S.fs || {}; S.fs[M.id] = 1; save(); } g.fight = { ph: 'prov', t: 3.6, calm: 0 }; g.heat = Math.max(g.heat, 0.8); g.shake = 0.5; PL = PR = null; breathSound(false); SFX.bad(); buzz([40, 30, 40]); log(M.id, 'fight_prov'); }
   function fightAnswer() { var g = G, f = g.fight; g.fought = true; f.ph = 'brawl'; f.t = 12; f.beat = 0; f.n = 0; f.len = 0.95; f.fly = []; f.hMe = false; f.hHe = false; f.lr = Math.random() < 0.5 ? 'L' : 'R'; f.side = f.lr; f.done = false; f.hits = 0; f.miss = 0; f.win0 = f.len * (0.92 + 0.02 * SK('pow') - 0.12 * g.heat); f.stag = 0; f.words = []; PL = PR = null; SFX.shot(); buzz(30); }
   function fightWord(t, x, c) { var f = G.fight; f.words.push({ t: t, x: x, y: 150, l: 0.7, c: c }); }
@@ -819,6 +823,7 @@
     var g = G, p = g.puck, sh = g.shake > 0 ? 3 : 0, nk = g.net > 0 ? Math.round(Math.sin(g.net * 40) * 2) : 0, jy = g.jump > 0 ? Math.round(Math.sin(g.jump / 0.5 * Math.PI) * 10) : 0, s = stick();
     cx.setTransform(1, 0, 0, 1, EX, 0); cx.textBaseline = 'top'; R('#181425', -EX, 0, W + 2 * EX, H);
     cx.translate(Math.round((Math.random() - 0.5) * sh), Math.round((Math.random() - 0.5) * sh));
+    var zmK = !SIM && g.dkZ > 0.02 ? g.dkZ : 0, zmS = 1 + 0.36 * zmK, zmX = g.dkFx || 160, zmY = (g.dkFy || 100) - (WH() > H ? (g.cam || 0) : 0); if (zmK) { cx.translate(zmX, zmY); cx.scale(zmS, zmS); cx.translate(-zmX, -zmY); } /* круг 11: финт идёт на льду, камера чуть наезжает на ворота */
     var cam = 0; if (WH() > H) { var ct = Math.max(-94, Math.min(WH() - H, g.py - 320 - 50 * Math.max(0, Math.min(1, (420 - g.py) / 120)) + (g.play ? 62 : 0))); g.cam = g.cam == null ? ct : g.cam + (ct - g.cam) * 0.16; cam = Math.round(g.cam); cx.translate(0, -cam);
       cx.translate(0, -36); crowd(g); cx.translate(0, 36);
       R('#dfe9f5', 8 - EX, -28, W - 16 + 2 * EX, WH() + 20); for (var my = 300; my < WH() - 30; my += 90) { R('#c9d9ec', 40, my, 60, 2); R('#c9d9ec', 220, my + 45, 60, 2); }
@@ -853,7 +858,7 @@
       if (g.ghost && g.playSeg === 2) { var fx = g.gx + g.gdir * (g.gspeed || 0) * (dy / FLY); if (fx < NET_L) fx = NET_L + (NET_L - fx); if (fx > NET_R - GW) fx = (NET_R - GW) - (fx - (NET_R - GW)); cx.strokeStyle = 'rgba(44,232,245,.9)'; cx.lineWidth = 2; cx.strokeRect(Math.round(fx), 66, GW, 30); cx.fillStyle = '#0b7c8a'; cx.fillText('БУДЕТ ТУТ', Math.round(fx) + GW / 2, 122); }
     }
     var gh = g.gheat, gj = gh > 0.3 ? Math.round((Math.random() - 0.5) * gh * 5) : 0, gxx = g.gx + gj;
-    var gout = p.s === 'ready' ? Math.round(outK(s[1]) * 10) : 0; var glx = 0, gly = 0; if (g.glg && g.glg.t > 0) { var glk = Math.sin(Math.min(1, (0.45 - g.glg.t) / 0.16) * Math.PI / 2) * (g.glg.t < 0.12 ? g.glg.t / 0.12 : 1); glx = Math.round(g.glg.d * 9 * glk); gly = g.glg.ok ? 0 : Math.round(4 * glk); } else if (g.gmv > 0) { gly = Math.floor(g.T * 9) % 2; glx = Math.floor(g.T * 9) % 2 ? 1 : -1; } else if ((g.T + 0.4) % 1.5 < 0.3) gly = 1; cx.save(); cx.translate(glx, (g.empty ? -600 : gout) + gly);
+    var gout = p.s === 'ready' ? Math.round(outK(s[1]) * 10) : 0; var glx = 0, gly = 0; if (g.glg && g.glg.t > 0) { var glk = Math.sin(Math.min(1, (0.45 - g.glg.t) / 0.16) * Math.PI / 2) * (g.glg.t < 0.12 ? g.glg.t / 0.12 : 1); glx = Math.round(g.glg.d * 9 * glk); gly = g.glg.ok ? 0 : Math.round(4 * glk); } else if (g.gmv > 0) { gly = Math.floor(g.T * 9) % 2; glx = Math.floor(g.T * 9) % 2 ? 1 : -1; } else if ((g.T + 0.4) % 1.5 < 0.3) gly = 1; cx.save(); cx.translate(glx, (g.empty ? -600 : gout) + gly); if (g.gkDn > 0.02) { cx.translate(gxx + GW / 2, 102); cx.scale(1 + 0.14 * g.gkDn, 1 - 0.42 * g.gkDn); cx.translate(-(gxx + GW / 2), -102); } /* вратарь упал на ложный замах */
     var gi = img(gh >= 0.66 ? 'goalie_hot.png' : gh >= 0.33 ? 'goalie_warm.png' : 'goalie_cool.png');
     if (gi) { cx.drawImage(gi, Math.round(gxx - 9), 51, 62, 52);
     R(OUT, g.gx + 5, 106, GW - 10, 6); R(gh >= 0.66 ? '#e43b44' : gh >= 0.33 ? '#feae34' : '#63c74d', g.gx + 6, 107, Math.max(2, (GW - 12) * Math.max(0.08, gh)), 4);
@@ -905,9 +910,10 @@
       if (hh >= 0.33) { cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; var hly = hy0 - 13; if (g.mate && !g.so && Math.abs(g.px - g.mate.x) < 96 && hly > g.mate.y + 16 && hly < g.mate.y + 52) hly = -99; cx.fillStyle = OUT; cx.fillText(tr(hh >= 0.66 ? 'ГОЛОВА ГОРИТ' : 'ГОЛОВА ГРЕЕТСЯ'), g.px + 1, hly + 1); cx.fillStyle = hc; cx.fillText(tr(hh >= 0.66 ? 'ГОЛОВА ГОРИТ' : 'ГОЛОВА ГРЕЕТСЯ'), g.px, hly); cx.textAlign = 'left'; } }
     if (g.grace > 0) { cx.strokeStyle = 'rgba(255,255,255,' + (0.35 + 0.5 * (g.grace / 1.25)).toFixed(2) + ')'; cx.lineWidth = 2; cx.beginPath(); cx.arc(g.px, g.py, 31, 0, 6.3); cx.stroke(); }
     if (g.recv > 0) { cx.strokeStyle = 'rgba(254,231,97,' + (g.recv / 0.35).toFixed(2) + ')'; cx.lineWidth = 3; cx.beginPath(); cx.arc(s[0], s[1], 8 + (0.35 - g.recv) * 60, 0, 6.3); cx.stroke(); }
-    if (p.s === 'ready') { puckAt(s[0], s[1]);
+    if (p.s === 'ready') { if (!g.dkI) puckAt(s[0], s[1]);
       R(OUT, g.px - 22, g.py - 41 - jy, 44, 5); R(g.clock < 2.5 ? '#e43b44' : '#c0cbdc', g.px - 21, g.py - 40 - jy, Math.max(0, Math.min(42, 42 * g.clock / CLOCK)), 3); }
     if (cam) cx.translate(0, cam);
+    if (zmK) { cx.translate(zmX, zmY); cx.scale(1 / zmS, 1 / zmS); cx.translate(-zmX, -zmY); }
     // нижняя полоса с подсказками только в первом матче; дальше это место для катания
     if (g.strip) {
     cx.fillStyle = S.lefty ? 'rgba(254,174,52,.14)' : 'rgba(0,153,219,.12)'; cx.fillRect(8, ZONE, W / 2 - 9, H - ZONE - 8); cx.fillStyle = S.lefty ? 'rgba(0,153,219,.12)' : 'rgba(254,174,52,.14)'; cx.fillRect(W / 2 + 1, ZONE, W / 2 - 9, H - ZONE - 8); var mvx = S.lefty ? 236 : 84, amx = S.lefty ? 84 : 236;
@@ -1075,7 +1081,7 @@
     screen('НАСТРОЙКИ', '<span class="tag">НАСТРОЙКИ</span>' + tg('sound', S.sound, 'ЗВУК: ВКЛЮЧЁН', 'ЗВУК: ВЫКЛЮЧЕН') + tg('music', S.music !== false, 'МУЗЫКА: ВКЛЮЧЕНА', 'МУЗЫКА: ВЫКЛЮЧЕНА') +
       tg('fast1', !S.fast1, 'ВХОД: ОБЫЧНЫЙ. Сначала экраны, потом лёд', 'ВХОД ДЛЯ ТЕСТА: сразу на лёд, амплуа после первого отрезка') +
       '<button class="opt" type="button" data-act="celenext"><b>ПРАЗДНОВАНИЕ ГОЛА: ' + CELE.filter(function (q) { return q[0] === celeKind(); })[0][1] + '</b></button>' +
-      tg('nofight', !S.nofight, 'СТЫЧКИ: ВКЛЮЧЕНЫ. Шуточная драка, не чаще раза за матч', 'СТЫЧКИ: ВЫКЛЮЧЕНЫ') +
+      tg('nofight', !S.nofight, 'СТЫЧКИ: ВКЛЮЧЕНЫ. Примерно в каждом третьем матче соперник цепляет тебя, не чаще раза за матч. Ответить или удержаться, решаешь ты', 'СТЫЧКИ: ВЫКЛЮЧЕНЫ') +
       tg('short', !S.short, 'ПЛОЩАДКА: ДЛИННАЯ. Камера едет за игроком', 'ПЛОЩАДКА: КОРОТКАЯ, как раньше') +
       tg('lefty', !S.lefty, 'РУКИ: ОБЫЧНО. Ведёт левая рука, бросает правая', 'РУКИ: ДЛЯ ЛЕВШИ. Ведёт правая рука, бросает левая') +
       '<button class="btn btn--ghost" type="button" data-act="savecode">ПЕРЕНЕСТИ ПРОГРЕСС</button><button class="btn btn--ghost" type="button" data-act="logs">ЖУРНАЛ ТЕСТА</button><button class="btn btn--ghost" type="button" data-act="parent">ДЛЯ РОДИТЕЛЕЙ</button><button class="btn btn--ghost" type="button" data-act="wipeask">НАЧАТЬ ЗАНОВО</button>',

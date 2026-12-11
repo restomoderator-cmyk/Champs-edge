@@ -307,7 +307,7 @@ fin("      (rid ? '<button class=\"hdoor\" type=\"button\" data-act=\"match\"", 
 fin("    if (a === 'match') return runMatch(m);", "    if (a === 'match') { if (fx5Door(el)) return; return runMatch(m); }")
 
 # финт как сцена: пока она идёт, матч стоит
-fin("if (G && !fx3Hold(dt)) { update(dt * zoneK(dt)); fx4Post(dt); } }", "if (G && !fx3Hold(dt) && !fx4Hold(dt)) { update(dt * zoneK(dt)); fx4Post(dt); } }")
+fin("if (G && !fx3Hold(dt)) { update(dt * zoneK(dt)); fx4Post(dt); } }", "if (G && !fx3Hold(dt) && !fx4Hold(dt)) { update(dt * zoneK(dt) * dkSlow()); fx4Post(dt); } }")
 # волна 6: пролог перед первым матчем
 fin("if (fx5Act(a, el) || fxAct(a, el)", "if (fx6Act(a, el) || fx5Act(a, el) || fxAct(a, el)")
 fin("    if (scnWant(id + 'a')) return playScene(id + 'a', function () { runMatch(id); });", "    if (id === 1 && proWant()) return proPlay(function () { runMatch(1); });\n    if (scnWant(id + 'a')) return playScene(id + 'a', function () { runMatch(id); });")
