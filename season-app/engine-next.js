@@ -106,7 +106,7 @@
   }
   // темп соперника известен заранее и не зависит от счёта
   function setSeg(i) {
-    var g = G; g.u4D = !SIM && typeof u4Zone === 'function' ? u4Zone(M) : 0; g.reb = null; g.rebShot = false; g.play = null; g.seg = i; g.t = 0; g.rivI = 0; g.mg = (M.segG && M.segG[Math.min(i, 2)]) || M.g; g.segShots = 0; g.nz = 6; g.noise = 0; g.rate = i === 3 ? 1 / 40 : (M.riv[i] || []).length / 33 * tv('rateK'); if (i === 0) g.press = M.id === 3 ? 0.85 : 0;
+    var g = G; g.u4D = !SIM && typeof u4Zone === 'function' ? u4Zone(M) : 0; g.reb = null; g.rebShot = false; g.play = null; g.seg = i; g.t = 0; g.rivI = 0; g.mg = (M.segG && M.segG[Math.min(i, 2)]) || M.g; g.segShots = 0; g.nz = 6; g.noise = 0; g.rate = i === 3 ? 1 / 40 : (M.riv[i] || []).length / 33 * tv('rateK'); if (i === 0) g.press = M.id === 3 ? 0.85 : 0; if (i === 3) g.press = 0; /* круг 12: овертайм начинается с нулевого давления, у игрока есть хотя бы одна попытка */
     var nd = M.defs[Math.min(i, 2)]; g.defs = nd === 0 ? [] : nd === 1 ? [{ x: 40, y: 196, v: 60 }] : [{ x: 40, y: 196, v: 64 }, { x: 240, y: 146, v: -78 }]; if (WH() > H && g.defs.length) g.defs.push({ x: 60, y: 440, v: 70 }, { x: 220, y: 600, v: -62 });
     var sl = SEG === 35 ? tv('segT') : SEG; g.segLen = i === 3 ? 20 : M.id === 4 && i === 2 && !g.finalSeg ? Math.round(sl / 2) : M.id > 4 && i === 2 && g.shortEnd ? Math.round(sl * 0.75) : M.id > 4 && i === 2 && g.longEnd ? Math.round(sl * 1.2) : sl; if (WH() > H && i < 3) g.segLen = Math.round(g.segLen * T.cleanK);
     g.sit = M.sit ? M.sit[Math.min(i, 2)] : ''; if (g.sit === 'pp') g.defs = g.defs.slice(0, Math.max(0, g.defs.length - 1)); if (g.sit === 'pk') g.rate *= 1.3;
@@ -501,8 +501,8 @@
       else if (g.seg === 3) { log(M.id, 'shootout'); g.so = { n: 0, you: 0, riv: 0 }; g.t = 0; g.defs = []; g.ch = null; g.puck = { s: 'wait' }; marks(); g.pause = 3.4; g.pauseText = ['БУЛЛИТЫ', 'По три попытки. Твой вратарь пропустит первую и возьмёт две следующие. Забей больше одной.']; g.afterPause = soShot; }
       else { g.nextSeg = g.seg + 1; g.pause = 1.0; g.pauseText = ['СКАМЕЙКА', '']; }
       return; }
-    if (!teaching && !g.so && !g.soPend && live) { var inPlay = !!(g.play || g.reb || g.rebShot); g.press += g.rate * (M.id === 1 ? (WH() > H ? 2.6 : 1) : (WH() > H ? T.rateL * (playOn() ? T.playK : 1) : 1) * (T.soft[M.id] || 1) * modeK() * (0.85 + HK() * g.heat)) * dt; if (inPlay) g.press = Math.min(g.press, 0.96); } if (g.heat >= 0.5) g.hotPress = (g.hotPress || 0) + dt;
-    if (g.press >= 1 && !g.so && !g.soPend) { g.press = 0; g.flow = 0; g.topRow = 0; if (M.mateHead) g.mheat = Math.min(1, g.mheat + 0.4); g.riv++; g.rivGoals.push({ at: g.T, cooled: false }); g.firstAfter = null; heatUp(0.3, 'rival_goal'); boxEv(g, 'r'); crowdMood(-1.2); if (g.bark && g.bark.t > 0 && g.bark.ev !== 'r') g.bark.t = 0; var bkR = g.bark, ldR = g.you - g.riv; /* V117: похвала за гол не висит на пропущенной; реплика смотрит на счёт: при запасе в две шайбы никто не говорит «не кисни» */
+    if (!teaching && !g.so && !g.soPend && live) { var inPlay = !!(g.play || g.reb || g.rebShot); g.press += g.rate * (M.id === 1 ? (WH() > H ? 2.6 : 1) : (WH() > H ? T.rateL * (playOn() ? T.playK : 1) : 1) * (T.soft[M.id] || 1) * modeK() * (0.85 + HK() * g.heat)) * dt; if (inPlay) g.press = Math.min(g.press, 0.96); if (g.seg === 3 && g.t < 7) g.press = Math.min(g.press, 0.9); } if (g.heat >= 0.5) g.hotPress = (g.hotPress || 0) + dt;
+    if (g.press >= 1 && !g.so && !g.soPend) { g.press = 0; g.flow = 0; /* круг 12: гол соперника не сбрасывает счёт голов в фокусе для куража */ if (M.mateHead) g.mheat = Math.min(1, g.mheat + 0.4); g.riv++; g.rivGoals.push({ at: g.T, cooled: false }); g.firstAfter = null; heatUp(0.3, 'rival_goal'); boxEv(g, 'r'); crowdMood(-1.2); if (g.bark && g.bark.t > 0 && g.bark.ev !== 'r') g.bark.t = 0; var bkR = g.bark, ldR = g.you - g.riv; /* V117: похвала за гол не висит на пропущенной; реплика смотрит на счёт: при запасе в две шайбы никто не говорит «не кисни» */
         if (Math.random() < 0.5) bark('ДЕД', ldR >= 2 ? ['Голову остуди!', 'Забыли! Играем!', 'Ведём. Играем дальше!'] : ['Голову остуди!', 'Забыли! Играем!', 'Фокус, я сказал!', 'Не кисни! Работай!']); else bark('БАТЯ', ldR >= 2 ? ['Забудь. Следующая.', 'Бывает. Дальше.', 'Ведём. Спокойно.'] : ['Забудь. Следующая.', 'Бывает. Дальше.', 'Голову вниз не опускай.']);
         if (g.bark && g.bark !== bkR) g.bark.ev = 'r'; if (g.shadow) { g.shadow = false; log(M.id, 'shadow_off'); } log(M.id, 'rival_goal'); say('СОПЕРНИК ЗАБИЛ', '#e43b44', 1.6, g.hotPress > 2 && HK() > 0 ? 'ГОРЯЧАЯ ГОЛОВА УСКОРИЛА ЕГО ДАВЛЕНИЕ' : 'ГОЛОВА НАГРЕЛАСЬ: ЛИНИЯ ШИРЕ'); if (!SIM && typeof lsOf === 'function' && lsOf(M) === 'task') say('ПРОПУСТИЛИ', '#8b9bb4', 1, 'ГОЛОВА НАГРЕЛАСЬ: ЛИНИЯ ШИРЕ'); /* V88: счёт спрятан, поэтому пропущенная названа коротко и серым, без красного «СОПЕРНИК ЗАБИЛ» */ g.hotPress = 0; SFX.riv();
       if (g.seg === 3) { PR = null; breathSound(false); g.puck = { s: 'wait' }; g.soPend = { t: 1.4, end: true, lose: true }; return; } }
@@ -593,7 +593,7 @@
           g.stop = p.top ? 0.16 : 0.1; g.jump = 0.5; g.net = 0.5; buzz(p.top ? [20, 30, 60] : 30);
           if (g.seg >= 2) g.goalsEnd = (g.goalsEnd || 0) + 1;
           var buzzer = !g.so && g.seg < 3 && g.segLen - g.t <= 1; if (buzzer) { g.buzz = (g.buzz || 0) + 1; if (g.you <= g.riv + 1) g.buzzWin = true; } if (g.crowd) g.cheer = 6; crowdMood(buzzer ? 1.8 : p.top ? 1.4 : 1.1); if (g.streak >= 2 && !M.noise) g.wave = 1.6;
-          if (p.top) g.topRow++; else g.topRow = 0; if (p.one) g.oneGoals++; if (p.one && !p.assist) g.oneMine = (g.oneMine || 0) + 1; if (M.mateHead) g.mheat = Math.max(0, g.mheat - 0.3);
+          if (p.top) g.topRow++; /* круг 12: обычный гол счёт для куража не сбрасывает, сбрасывают промах, потеря, перехват */ if (p.one) g.oneGoals++; if (p.one && !p.assist) g.oneMine = (g.oneMine || 0) + 1; if (M.mateHead) g.mheat = Math.max(0, g.mheat - 0.3);
           if (p.top) { g.tops++; burst(p.x, 70, 30, ['#2ce8f5', '#ffffff', '#fee761']); g.flash = 0.3; say(Math.min(p.x - NET_L, NET_R - p.x) < 18 ? 'ДЕВЯТКА!' : Math.abs(p.x - (g.gx + GW / 2)) < GW / 2 + 4 ? 'НАД ПЛЕЧОМ!' : p.x < g.gx ? 'НАД БЛИНОМ!' : 'НАД ЛОВУШКОЙ!', '#2ce8f5', 1.5, 'ВЫДОХНУЛ И ПОПАЛ'); SFX.top(); }
           else { burst(p.x, 70, 16, ['#fee761', '#feae34', '#ffffff']); say('ГОЛ', '#63c74d', 1.2, p.breath ? 'С ВЫДОХОМ' : ''); SFX.goal(g.streak); }
           /* V117: реплика о прошлом событии (пропущенная, потеря) не висит на голе героя. V3: при отставании в две шайбы и больше скамейка не веселится */
@@ -695,12 +695,11 @@
     var k = g.benchK || 0, e = k * k * (3 - 2 * k);
     if (g.night) return; /* O4: во дворе скамейки нет */
     R('#b86f50', -EX, 466, 9, 236); R('#8a5140', 7 - EX, 466, 2, 236); if (e <= 0.01) return;
-    /* O6: партнёры на лёд не выходят. Из-за борта выезжает ниша скамейки шириной 30: ноги закрыты бортом, перчатка тянется через борт */
-    var bw = 30, dx = Math.round(-(bw + 9) * (1 - e)) - EX; R('#3a4466', dx, 466, bw, 236);
-    BENCH.forEach(function (y, i) { var bu = g.bump && g.bump[i] > 0 ? Math.sin(g.bump[i] / 0.3 * Math.PI) : 0, b = Math.round(bu * 4), x = dx - 11; cx.save(); cx.beginPath(); cx.rect(dx, y - 34, bw, 38); cx.clip(); skater(img('mate.png') || spr.me, x, y - 27 - b, 0, false, i * 0.41); cx.restore();
-      R('#b86f50', dx, y + 4, bw, 14); R('#8a5140', dx, y + 4, bw, 2); });
-    R('#b86f50', dx + bw, 466, 9, 236); R('#8a5140', dx + bw + 7, 466, 2, 236);
-    BENCH.forEach(function (y, i) { var bu = g.bump && g.bump[i] > 0 ? Math.sin(g.bump[i] / 0.3 * Math.PI) : 0, gx = dx + bw - 4 + Math.round(bu * 8), b = Math.round(bu * 4); R(OUT, gx, y - 8 - b, 10, 9); R('#feae34', gx + 1, y - 7 - b, 8, 7); });
+    /* круг 12: борт стоит на месте. Партнёры встают за ним и перегибаются через борт: видны плечи и голова, перчатка тянется на лёд */
+    var lean = Math.round(e * 20), bx0 = -EX;
+    BENCH.forEach(function (y, i) { var bu = g.bump && g.bump[i] > 0 ? Math.sin(g.bump[i] / 0.3 * Math.PI) : 0, b = Math.round(bu * 4); cx.save(); cx.beginPath(); cx.rect(bx0, y - 36, 34, 30); cx.clip(); skater(img('mate.png') || spr.me, bx0 - 30 + lean, y - 27 - b, 0, false, i * 0.41); cx.restore(); });
+    R('#b86f50', -EX, 466, 9, 236); R('#8a5140', 7 - EX, 466, 2, 236);
+    BENCH.forEach(function (y, i) { var bu = g.bump && g.bump[i] > 0 ? Math.sin(g.bump[i] / 0.3 * Math.PI) : 0, gx = bx0 + 4 + Math.round(e * 8) + Math.round(bu * 8), b = Math.round(bu * 4); R(OUT, gx, y - 8 - b, 10, 9); R('#feae34', gx + 1, y - 7 - b, 8, 7); });
   }
   /* ---------- провокация и шуточная драка: раз за матч, начать её сам игрок не может, только ответить ---------- */
   var FB = { x: 70, y: 318, w: 180, h: 54 };
