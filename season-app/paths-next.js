@@ -369,17 +369,12 @@
     ['ВЕДРО', ['Три сезона ты выходишь на лёд первым и уходишь последним. Кубка у тебя нет, обложек тоже.', 'Король однажды говорит: «Ты стал скучный, как Кэп». Ты отвечаешь: «Спасибо».']],
     ['КЭП', ['Кэп закончил в ту же весну, без кубка. Через месяц ему позвонили «Сталевары», те самые, что взяли у вас финал: приходите строить команду.', 'Теперь он спортивный директор. Первым делом он едет в «Малую Медведицу» за тренером, который умеет носить конусы с умным лицом.']],
     ['ШТАНГА', ['Штанге ты пишешь на каждый день рождения.', 'Он отвечает: «Спасибо». Одно слово, без восклицательных знаков.']],
-    ['ЗВОНОК', ['Тебе тридцать. Контракт закончился вчера. Утром звонит незнакомый номер.', '«Это Кэп. Приезжай. Ведро возьми своё».']]],
-    REEL3 = [
-    ['ПОСЛЕДНЯЯ АТАКА', ['Идёт последняя атака финала. Шайба у Малого, и он смотрит на тебя.', 'Малой отдаёт тебе.']],
-    ['ПАС', ['Штанга открыт. Этот пас ты должен ему с того дня в «Малой Медведице».', 'Ты отдаёшь Штанге.']],
-    ['ШТАНГА', ['Он бросает и попадает в штангу. Как всегда.']],
-    ['ОТСКОК', ['Шайба отскакивает прямо на тебя, и ты бьёшь в касание.', 'Гол.']],
-    ['СИРЕНА', ['Штанга: «Я попал в штангу. В финале. Запишите это на кубке».', 'Ты: «Без твоей штанги гола бы не было».', 'Штанга: «С „Малой Медведицы“ я ждал этого паса. Оказалось, ждал я отскока».', 'Малой: «А начал всё я. Это тоже запишите».']]];
-  function reelWant(id) { if (SIM || (navigator.webdriver && !window.__scenes)) return false; var t = S.tips || {}; return (id === 21 && !t.reel1 && !S.done[21]) || (id === 41 && !t.reel2 && !S.done[41]) || (id === 60 && !t.reel3 && !!S.done[60] && !(S.pxs && S.pxs[60])); }
-  function reelGo(id, done) { var n = id === 21 ? 1 : id === 41 ? 2 : 3; proPlay(done, 'reel' + n, n === 1 ? REEL1 : n === 2 ? REEL2 : REEL3, function (c, si, bi, t, bt) { reelPaint(n, c, si, bi, t, bt); }); }
+    ['ЗВОНОК', ['Тебе тридцать. Контракт закончился вчера. Утром звонит незнакомый номер.', '«Это Кэп. Приезжай. Ведро возьми своё».']]];
+  /* круг 11: комикса «Последняя атака» больше нет, последняя атака финала идёт на льду в матче 60 (laStart в p3-next.js) */
+  function reelWant(id) { if (SIM || (navigator.webdriver && !window.__scenes)) return false; var t = S.tips || {}; return (id === 21 && !t.reel1 && !S.done[21]) || (id === 41 && !t.reel2 && !S.done[41]); }
+  function reelGo(id, done) { var n = id === 21 ? 1 : 2; proPlay(done, 'reel' + n, n === 1 ? REEL1 : REEL2, function (c, si, bi, t, bt) { reelPaint(n, c, si, bi, t, bt); }); }
   function reelPaint(n, c, si, bi, t, bt) {
-    var i, INK = '#181425', man = SCENE.man, CS = SCENE.cast, YOU = { shirt: n === 1 && si < 3 ? '#e43b44' : n === 1 && si < 5 ? '#feae34' : '#2ce8f5', hair: '#b86f50' }, blink = t % 3.4 < 0.14, R = n === 1 ? REEL1 : n === 2 ? REEL2 : REEL3;
+    var i, INK = '#181425', man = SCENE.man, CS = SCENE.cast, YOU = { shirt: n === 1 && si < 3 ? '#e43b44' : n === 1 && si < 5 ? '#feae34' : '#2ce8f5', hair: '#b86f50' }, blink = t % 3.4 < 0.14, R = n === 1 ? REEL1 : REEL2;
     function B(cl, x, y, w, h) { c.fillStyle = cl; c.fillRect(Math.round(x), Math.round(y), w, h); }
     function Al(cl, a, x, y, w, h) { c.globalAlpha = a; B(cl, x, y, w, h); c.globalAlpha = 1; }
     function fig(x, y, z, o) { c.save(); c.translate(Math.round(x), Math.round(y)); c.scale(z, z); man(c, 0, 0, o); c.restore(); }
@@ -394,24 +389,7 @@
     function star(x, y, k, col) { B(col, x - k, y - 3 * k, 2 * k, 6 * k); B(col, x - 3 * k, y - k, 6 * k, 2 * k); B(col, x - 2 * k, y - 2 * k, 4 * k, 4 * k); }
     function bucket(x, y) { B(INK, x, y, 26, 24); B('#8b9bb4', x + 2, y + 2, 22, 20); B('#5a6988', x + 2, y + 2, 22, 4); for (var q = 0; q < 3; q++) B(INK, x + 5 + q * 6, y - 2, 5, 3); }
     c.imageSmoothingEnabled = false; c.textBaseline = 'top'; c.textAlign = 'center'; B('#0e0c18', 0, 0, 320, 280);
-    if (n === 3) { var MA = [96, 204], ME = [186, 158], SH = [226, 132], PO = [190, 50], GL = [176, 44], pk, u, hit = false, goal = false;
-      function lerp(a, b, v) { v = Math.max(0, Math.min(1, v)); return [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v]; }
-      B('#262b44', 0, 0, 320, 26); for (i = 0; i < 40; i++) B(['#e43b44', '#feae34', '#2ce8f5', '#ffffff'][i % 4], 4 + i * 8, 6 + (i % 3) * 5 + (si >= 3 && bi >= 1 ? Math.round(Math.abs(Math.sin(t * 8 + i)) * 3) : 0), 5, 5);
-      B('#dfe9f5', 0, 26, 320, 254); B('#e43b44', 0, 60, 320, 2); c.strokeStyle = '#3b55b8'; c.lineWidth = 2; c.beginPath(); c.arc(160, 62, 34, 0, 3.15); c.stroke();
-      B(INK, 128, 30, 64, 4); B(INK, 128, 30, 4, 26); B(INK, 188, 30, 4, 26); for (i = 0; i < 7; i++) Al('#8b9bb4', 0.6, 134 + i * 8, 34, 1, 22);
-      if (si === 0) pk = bi < 1 ? MA : lerp(MA, ME, bt / 0.6); else if (si === 1) pk = bi < 1 ? ME : lerp(ME, SH, bt / 0.6);
-      else if (si === 2) { u = (t - 0.9) / 0.35; pk = t < 0.9 ? SH : lerp(SH, PO, u); hit = u >= 1; }
-      else if (si === 3) { if (bi < 1) pk = lerp(PO, ME, (t - 0.3) / 0.5); else { pk = lerp(ME, GL, bt / 0.3); goal = bt > 0.3; } }
-      else pk = null;
-      var jo = si === 4 || goal, jy = jo ? Math.abs(Math.sin(t * 6)) * 4 : 0;
-      fig(144, 34, 1.4, { shirt: '#fee761', hair: '#181425', emo: goal || si === 4 ? 'sad' : 'stern' });
-      if (si === 4) { who('mal', 104, 120 - jy, 2.4, { shirt: YOU.shirt, emo: 'joy', arm: 'up' }); me(140, 120, 2.4, { emo: 'joy' }); who('sht', 176, 120 - jy, 2.4, { emo: 'joy', arm: 'up', emote: 'laugh' }); }
-      else { who('mal', 46, 150, 1.8, { shirt: YOU.shirt, emo: jo ? 'joy' : 'norm', arm: jo ? 'up' : null }); me(136, 104 - jy, 1.8, { emo: jo ? 'joy' : 'stern', arm: jo ? 'up' : null }); who('sht', 240, 80, 1.8, { shirt: YOU.shirt, emo: jo ? 'joy' : hit ? 'wow' : 'stern', arm: jo ? 'up' : null });
-        T('МАЛОЙ', 60, 208, '#3a4466'); T('ТЫ', 150, 162, '#3a4466'); T('ШТАНГА', 256, 138, '#3a4466'); }
-      if (pk) { glow(pk[0], pk[1], 14, 'rgba(254,231,97,.7)'); B(INK, pk[0] - 5, pk[1] - 3, 10, 6); B('#5a6988', pk[0] - 4, pk[1] - 2, 8, 1); }
-      if (hit && si === 2) { var ft = u - 1; if (ft < 1.2) { c.globalAlpha = Math.max(0, 1 - ft / 1.2); for (i = 0; i < 8; i++) B('#fee761', PO[0] + Math.cos(i * 0.8) * (6 + ft * 26), PO[1] + Math.sin(i * 0.8) * (6 + ft * 26), 3, 3); c.globalAlpha = 1; } T('ДЗЫНЬ', 232, 44, '#e43b44'); }
-      if (goal) { Al('#fee761', 0.35 + Math.abs(Math.sin(t * 9)) * 0.3, 132, 34, 56, 22); T('ГОЛ!', 72, 36, '#e43b44', 16); } }
-    else if (n === 1 && si === 0) { room();
+    if (n === 1 && si === 0) { room();
       for (i = 0; i < 4; i++) { var ap = Math.max(0, Math.min(1, t * 1.2 - i * 0.7)); if (ap <= 0) continue; c.globalAlpha = ap; B(INK, 10 + i * 63, 54, 58, 46); B('#ead4aa', 12 + i * 63, 56, 54, 42); c.globalAlpha = 1;
         if (ap > 0.5) { fig(16 + i * 63, 66, 0.8, { shirt: '#3b55b8', hair: '#262b44' }); fig(46 + i * 63, 66, 0.8, { shirt: '#3b55b8', hair: '#feae34' }); me(31 + i * 63, 66 - i * 2, 0.8 + i * 0.07, { emo: 'joy' }); T(String(17 + i), 39 + i * 63, 102, '#fee761'); } }
       B('#8fb8d8', 268, 40, 44, 60); B(INK, 289, 40, 2, 60); B(INK, 268, 69, 44, 2); for (i = 0; i < 5; i++) Al('#ffffff', 0.5, 250 - ((t * 30 + i * 22) % 60), 60 + i * 9, 8, 1);

@@ -19,7 +19,7 @@
   // Поверх вставок, паузы, стычки, «стопа» Деда и внутреннего льда зоны молчат.
   var U3Z = { top: '', hint: '', ov: true }, U3TOP = 4, U3SAY = 30, U3HY = 110;
   function u3Zones(g) {
-    var z = U3Z, L = g.ls, k = typeof lsOf === 'function' && L ? lsOf(M) : ''; z.top = ''; z.hint = ''; z.ov = !!(g.calm || g.inner || g.dedSc || g.fight || g.cn || g.dk || g.dkI || g.pause > 0); if (typeof p3Frame === 'function') p3Frame(g, !!(g.calm || g.inner || g.dedSc || g.fight || g.cn || (g.pause > 0 && g.pauseText))); if (z.ov) return;
+    var z = U3Z, L = g.ls, k = typeof lsOf === 'function' && L ? lsOf(M) : ''; z.top = ''; z.hint = ''; z.ov = !!(g.calm || g.inner || g.dedSc || g.fight || g.cn || g.dk || g.dkI || g.la || g.pause > 0); if (typeof p3Frame === 'function') p3Frame(g, !!(g.calm || g.inner || g.dedSc || g.fight || g.cn || (g.pause > 0 && g.pauseText))); if (z.ov) return;
     z.top = g.so ? 'so' : ((typeof soloOn === 'function' && soloOn()) || (k === 'task' && !(L.done && !(L.doneT > 0))) || (k === 'provok' && L.pp > 0) || (k === 'dirty' && L.five > 0) || (k === 'hear' && L.hw)) ? 'ls' : g.rew ? 'rew' : g.u4role > 0 ? 'role' : '';
     if (!z.top) { var sh = !!(g.shadow && g.u3shT > 0 && M.id >= 4 && !g.night), gk = !!u3GkText(g); z.top = sh && gk ? (Math.floor(g.T / 4) % 2 ? 'gk' : 'shadow') : sh ? 'shadow' : gk ? 'gk' : g.zoneA > 0 ? 'zone' : ''; }
     z.hint = k === 'hear' && L.hw && !L.hw.end ? 'hear' : g.nudge > 0 && g.core ? 'nudge' : g.dekeNo > 0 && typeof dekeOn === 'function' && dekeOn(g) ? 'deke' : k === 'gesture' && L.gw > 0 && !S.one ? 'gesture' : g.play && g.play.rt && !g.play.pass ? 'combo' : g.exh > 0.05 ? 'exh' : g.noise > 0 ? 'chant' : '';

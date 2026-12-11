@@ -487,6 +487,7 @@
     if (g.pause > 0 && g.pauseHold && !SIM) { g.pauseAge = (g.pauseAge || 0) + dt; return; }
     if (g.pause > 0) { g.pause -= dt; if (g.pause <= 0) { g.pauseText = null; if (g.done) return finish(); if (g.nextSeg != null) { var ns = g.nextSeg; g.nextSeg = null; return between(ns); } } return; }
     if (g.fight) return fightStep(dt);
+    if (g.la) { if (typeof laStep === 'function') laStep(dt); return; } if (typeof laWant === 'function' && laWant(g)) { laStart(g); return; } /* круг 11: последняя атака финала на льду */
     g.T += dt;
     var teaching = g.lesson < 2 && g.seg === 0;
     var live = WH() === H || g.puck.s !== 'in' || !!g.puck.go;
@@ -881,7 +882,7 @@
     if (g.ch) { skater(img(M.id === 2 || g.shadow ? 'chaser.png' : 'defender.png') || spr.ch, g.ch.x - 25, g.ch.y - 27, (g.an && g.an.ch.ph) || 0, !!(g.an && g.an.ch.on)); if (g.shadow) { R(OUT, g.ch.x - 4, g.ch.y - 44, 9, 15); R('#e43b44', g.ch.x - 2, g.ch.y - 42, 5, 8); R('#e43b44', g.ch.x - 2, g.ch.y - 32, 5, 3); } }
     if (p.s === 'fly') { g.trail.forEach(function (q, k) { R(p.top ? '#2ce8f5' : '#8b9bb4', q[0] - 2, q[1], 4, 4 + k); }); puckAt(p.x, p.y); }
     g.parts.forEach(function (q) { R(q.c, q.x, q.y, 3, 3); });
-    if (!g.so && !(g.night && g.night.solo)) { cx.globalAlpha = 0.8; skater(img('mate.png') || spr.me, g.mate.x - 25, g.mate.y - 27, (g.an && g.an.mate.ph) || 0, !!(g.an && g.an.mate.on), 0.6); cx.globalAlpha = 1; if (M.id <= 12 && !(g.play && g.puck.s === 'ready')) { cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; var mtn = tr('ШТАНГА'), mtw = cx.measureText(mtn).width + 8; cx.globalAlpha = 0.85; R(OUT, g.mate.x - mtw / 2, g.mate.y + 28, mtw, 12); cx.globalAlpha = 1; cx.fillStyle = '#2ce8f5'; cx.fillText(mtn, g.mate.x, g.mate.y + 30); cx.textAlign = 'left'; }
+    if (!g.so && !(g.night && g.night.solo) && !g.la) { cx.globalAlpha = 0.8; skater(img('mate.png') || spr.me, g.mate.x - 25, g.mate.y - 27, (g.an && g.an.mate.ph) || 0, !!(g.an && g.an.mate.on), 0.6); cx.globalAlpha = 1; if (M.id <= 12 && !(g.play && g.puck.s === 'ready')) { cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; var mtn = tr('ШТАНГА'), mtw = cx.measureText(mtn).width + 8; cx.globalAlpha = 0.85; R(OUT, g.mate.x - mtw / 2, g.mate.y + 28, mtw, 12); cx.globalAlpha = 1; cx.fillStyle = '#2ce8f5'; cx.fillText(mtn, g.mate.x, g.mate.y + 30); cx.textAlign = 'left'; }
       if (M.mateHead) { R(OUT, g.mate.x - 18, g.mate.y - 38, 36, 6); R(g.mheat >= 0.66 ? '#e43b44' : g.mheat >= 0.33 ? '#feae34' : '#63c74d', g.mate.x - 17, g.mate.y - 37, Math.max(2, 34 * Math.max(0.08, g.mheat)), 4); } }
     if (p.s === 'in' && (g.faceoff || (p.go && M.id > 3 && WH() > H)) && !g.so && p.t >= 0.45 && !alone()) { var pb = passBlocked(); cx.setLineDash([5, 5]); cx.strokeStyle = pb ? 'rgba(228,59,68,.9)' : 'rgba(99,199,77,.9)'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(g.mate.x + 20, g.mate.y + 20); cx.lineTo(s[0], s[1]); cx.stroke(); cx.setLineDash([]); }
     if (p.s === 'in' && p.t < 0.45 && !g.so) { var pk = Math.max(0, Math.min(1, 1 - p.t / 0.45)), mx = g.mate.x + 20, my = g.mate.y + 20, qx = mx + (s[0] - mx) * pk, qy = my + (s[1] - my) * pk, nw = WH() > H && netCut(mx, my, s[0], s[1]) ? [(s[0] + mx < 320 ? NET_L - 12 : NET_R + 12), GOAL_Y - 12] : null;
@@ -903,6 +904,7 @@
       cx.fillStyle = 'rgba(58,68,102,.28)'; cx.fillRect(Math.round(g.px + cox - 20), Math.round(ffy - 2), 40, 5);
       co.z = cz2; poseFig(cx, g.px + cox, ffy - 15 * cz2 - cj, co); }
     if (cs > 1) { }
+    else if (g.la && typeof laDraw === 'function') laDraw(g);
     else if (g.dkI && typeof dkIceDraw === 'function') dkIceDraw(g, jy);
     else { var him = img(S.role === 'D' ? 'hero_d.png' : 'hero_f.png') || spr.me, ha = g.an ? g.an.me : {};
       if (g.swing > 0) { var swk = 1 - g.swing / 0.26, swa = swk < 0.35 ? -0.16 * (swk / 0.35) : -0.16 + 0.3 * ((swk - 0.35) / 0.65); cx.save(); cx.translate(Math.round(g.px), Math.round(g.py + 20 - jy - cj)); cx.rotate(swa); cx.drawImage(swk >= 0.35 && him.sh ? him.sh : him, -25, -47 - Math.round(4 * Math.sin(swk * Math.PI)), 51, 54); cx.restore(); }
@@ -944,7 +946,7 @@
     barkDraw(g);
     if (g.dedT > 0 && !g.fight && !(g.bark && g.bark.t > 0 && g.bark.who === 'ДЕД')) { var dw = String(S.reset && S.reset.w ? S.reset.w : 'Здесь').toUpperCase(), dtx = tr('ДЕД') + ': «' + dw + '!»'; cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; var dww = cx.measureText(dtx).width + 16; R(OUT, W / 2 - dww / 2 - 2, 60, dww + 4, 22); R('#fee761', W / 2 - dww / 2, 62, dww, 18); cx.fillStyle = OUT; cx.fillText(dtx, W / 2, 68); cx.textAlign = 'left'; }
     if (g.so) { var vg = cx.createRadialGradient(W / 2, 200, 70, W / 2, 230, 330); vg.addColorStop(0, 'rgba(14,12,24,0)'); vg.addColorStop(1, 'rgba(14,12,24,.82)'); cx.fillStyle = vg; cx.fillRect(-EX, 0, W + 2 * EX, H); var hb = 0.5 + 0.5 * Math.sin(g.T * 5.2); cx.strokeStyle = 'rgba(228,59,68,' + (0.15 + 0.3 * hb).toFixed(2) + ')'; cx.lineWidth = 6; cx.strokeRect(3 - EX, 3, W - 6 + 2 * EX, H - 6); }
-    if (g.fight) fightDraw();
+    if (g.fight) fightDraw(); if (g.la && typeof laOver === 'function') laOver(g);
     if (g.flash > 0) { cx.fillStyle = 'rgba(255,255,255,' + (g.flash * (g.night ? 0.4 : 1.4)).toFixed(2) + ')'; /* круг 11: во дворе ночью вспышка втрое слабее */ cx.fillRect(-EX, 0, W + 2 * EX, H); }
     cx.textAlign = 'center';
     if (g.msgT > 0 && g.pause <= 0) { cx.font = '14px "Press Start 2P", monospace'; cx.fillStyle = OUT; cx.fillText(g.msg, W / 2 + 2, 152); cx.fillStyle = g.msgC; cx.fillText(g.msg, W / 2, 150);
@@ -1016,6 +1018,7 @@
     cv.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!G) return; var q = pos(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
       if (G.pause > 0 && G.pauseHold) { if (G.pauseAge > 0.9) { G.pauseHold = false; G.pause = 0.12; } return; }
       if (ICE) { iceTap(q); return; }
+      if (G.la && typeof laTap === 'function') { laTap(); return; }
       if (G.fight && (G.fight.ph !== 'prov' ? (fightTap(q), true) : fightTap(q))) return;
       if (coreBtnOn() && q[0] > CB.x() && q[0] < CB.x() + CB.w && q[1] > CB.y && q[1] < CB.y + CB.h) { useCore(); return; }
       var bk0 = backOn(); if (playTap(q)) { if (bk0 && (q[0] < W / 2) === !!S.lefty) PR = { id: e.pointerId, ox: q[0], oy: q[1], x: q[0], y: q[1], mv: 0, sp: 0, t0: performance.now() }; return; }
