@@ -468,7 +468,9 @@
     // в сценах камера приближена к лавке: фигуры и лица крупнее
     var ZM = { z: 1, ox: 0, oy: 0 };
     function zbase(c) { c.setTransform(2 * ZM.z, 0, 0, 2 * ZM.z, -ZM.ox * 2 * ZM.z, -ZM.oy * 2 * ZM.z); }
-    function big2(c, x, y, o) { c.setTransform(4 * ZM.z, 0, 0, 4 * ZM.z, (x - ZM.ox) * 2 * ZM.z, (y - ZM.oy) * 2 * ZM.z); man(c, 0, 0, o); zbase(c); }
+    // круг 12: призрак Деда у камня. Не во весь рост: крупная светлая голова в небе над камнем, улыбается
+    function skyHead(c, o) { zbase(c); var f = img('fc_grandfather_joy_' + (o.talk && Math.floor(Date.now() / 260) % 2 ? 'o' : 'c') + '.png'), t = Date.now() / 1000, x = o.x - 30, y = o.y + 6 + Math.sin(t * 1.3) * 2; glow(c, o.x + 18, y + 40, 96, 'rgba(255,247,214,0.55)'); c.globalAlpha = 0.74; if (f && f.complete && f.naturalWidth) c.drawImage(f, x, y, 96, f.naturalHeight * 2.4); else { c.save(); c.translate(x + 12, y); head(c, 0, 0, 6, { hair: '#c0cbdc', beard: true, emo: 'joy' }); c.restore(); } c.globalAlpha = 1; }
+    function big2(c, x, y, o) { if (o.ghost && o.sky) return skyHead(c, o); c.setTransform(4 * ZM.z, 0, 0, 4 * ZM.z, (x - ZM.ox) * 2 * ZM.z, (y - ZM.oy) * 2 * ZM.z); man(c, 0, 0, o); zbase(c); }
     function glow(c, x, y, r, col) { var g = c.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
     function stall(c, x, mine, num) {
       var wd = mine ? '#c98a5e' : '#8a5a44', dk = sh(wd, -0.45), jc = '#2ce8f5';
@@ -517,7 +519,7 @@
     function hsl(r, g, b) { r /= 255; g /= 255; b /= 255; var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0, s = 0; if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, s, l]; }
     function rgb(h, s, l) { var c0 = (1 - Math.abs(2 * l - 1)) * s, x = c0 * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c0 / 2, q = h < 60 ? [c0, x, 0] : h < 120 ? [x, c0, 0] : h < 180 ? [0, c0, x] : h < 240 ? [0, x, c0] : h < 300 ? [x, 0, c0] : [c0, 0, x]; return [Math.round((q[0] + m) * 255), Math.round((q[1] + m) * 255), Math.round((q[2] + m) * 255)]; }
     // вид перекраски: [тон, насыщенность, яркость] для бирюзовой формы; grey: светлые волосы становятся седыми
-    var TINT = { up: [224, 0.62, 0.5], coat: [232, 0.3, 0.42], away: [14, 0.95, 0.92], coach: [232, 0.3, 0.42] }, RC = {};
+    var TINT = { up: [224, 0.62, 0.5], coat: [232, 0.3, 0.42], away: [14, 0.95, 0.92], coach: [232, 0.3, 0.42], med: [263, 0.55, 0.93], stal: [22, 1, 0.96], bcoach: [235, 0.12, 0.4] }, RC = {}; /* круг 12: med «Малая Медведица», stal «Сталевары», bcoach тренерская куртка Бати (kit-next.js) */
     function recolor(name, kind) {
       var id = name + '|' + kind; if (RC[id]) return RC[id]; var im = typeof img === 'function' && img(name); if (!im || !im.complete || !im.naturalWidth) return null;
       try { var cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; var x = cv.getContext('2d'); x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, cv.width, cv.height), p = d.data, T = TINT[kind], i, q, o;
@@ -641,17 +643,18 @@
     // кто как выглядит в этой сцене: форма верхнего клуба, рост героя по годам, пальто на прощании, седой Штанга в пути Деда
     function castFix(st, key, isSt, isStone) {
       var n = parseInt(key, 10), k, on = [];
-      if (st.you && st.you.art) { if (upClub(key)) st.you.tint = 'up'; if (n >= 21) { st.you.grow = n >= 41 ? 1.15 : 1.08; st.you.age = n >= 41 ? 3 : 2; }
+      if (st.you && st.you.art) { if (typeof kitTint === 'function' ? kitTint(key) : upClub(key)) st.you.tint = typeof kitTint === 'function' ? kitTint(key) : 'up'; if (n >= 21) { st.you.grow = n >= 41 ? 1.15 : 1.08; st.you.age = n >= 41 ? 3 : 2; }
         // стоячая фигура героя ниже остальных на девять рядов: подтягиваем, чтобы рядом с Аней он не был ей по плечо
         if (st.you.pose !== 'sit' && st.you.pose !== 'slump') st.you.grow = (st.you.grow || 1) * 1.12; }
       if (key.charAt(0) === '0' && st.sht) st.sht.tint = 'coach';
       if (/^(home|flat|stands|office|bus|hall)$/.test(BGK[key] || '')) ['you', 'sht', 'bat'].forEach(function (q) { if (st[q] && !st[q].tint) st[q].tint = 'coat'; });
+      if (typeof kitCast === 'function') kitCast(st, key, isSt);
       if (key === '59a' || key === '60d') { if (st.sht) st.sht.tint = 'coat'; if (st.bat) st.bat.tint = 'coat'; }
       if (st.kep && n >= 41) st.kep.suit2 = true; /* Кэп в пути 3 работает в кабинете: тренерский костюм */
       if (st.mal) { st.mal.sc = 0.86; st.mal.shirt = '#2ce8f5'; }
       if (isSt) { for (k in st) if (st[k].on && st[k].x != null && k !== 'ded') on.push(k); on.sort(function (a, b) { return st[a].x - st[b].x; });
         if (on.length >= 3 || isStone) on.forEach(function (q, j) { st[q].x = (isStone ? [50, 100, 150] : [46, 108, 170])[j] || 170; });
-        if (isStone && st.ded && st.ded.on) { st.ded.x = 196; st.ded.y = 182; st.ded.ghost = true; } }
+        if (isStone && st.ded && st.ded.on) { st.ded.x = 205; st.ded.y = 176; st.ded.ghost = true; st.ded.sky = true; /* круг 12: над камнем не фигура, а крупная голова с неба */ } }
     }
     var FR5 = null; /* кадр последней живой сцены: края окна и крайние фигуры, для проверки V153 */
     function hub(c, i, key, fx) {
@@ -659,11 +662,12 @@
       var sc = DATA[key || 'home'], n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0], k, t, bgk = key ? BGK[key] : '', isStone = bgk === 'stone', isSt = (sc.bg === 'street' && !(bgk && ALT[bgk])) || isStone, alt = !isSt && bgk && ALT[bgk] ? bgk : '', bx0 = key ? 80 : 99, bx1 = key ? 300 : 291;
       if (key) for (k in st) { st[k].pose = st[k].pose || 'stand'; scenePos(st[k], isSt); }
       if (key) { if (st.you) st.you.coat = true; castFix(st, key, isSt, isStone); }
+      else if (typeof kitCast === 'function') kitCast(st, '', false); /* круг 12: на главном экране команда в форме своего клуба, Батя-тренер в куртке */
       if (key && PROPS[key]) PROPS[key].forEach(function (q) { if (st[q[0]] && i >= q[2] && i <= q[3]) st[q[0]].prop = q[1]; });
       if (key && who === 'ded' && st.ded.art && sc.lines[i][3] === 'hard' && !st.ded.ghost) st.ded.pose = 'point';
       if (key && !isSt) { var bb = 2 * (15 + bubbleN(c, text(key, i), 44) * 22 + 8) + 4; for (k in st) if (st[k].emote && st[k].y != null && (st[k].y + 6 - 44) * 3 - 6 * 9 < bb) st[k].emote = ''; }
       // фон раздевалки от художника: assets/room_warm.png и room_cold.png. Лавка на нём ниже на 6 точек
-      var rn = sc.warm === false ? 'room_cold.png' : 'room_warm.png', art = isSt || alt ? null : (key ? upClub(key) : typeof pxUpNow === 'function' && pxUpNow()) ? recolor(rn, 'up') : img(rn); /* V156: раздевалка на главном экране того же цвета, что и сцены этого клуба */ if (art || alt) for (k in st) if (st[k].y != null && !st[k].ghost) st[k].y += 6;
+      var rn = sc.warm === false ? 'room_cold.png' : 'room_warm.png', rk12 = typeof kitTint === 'function' ? (key ? kitTint(key) : kitTintNow()) : (key ? upClub(key) : typeof pxUpNow === 'function' && pxUpNow()) ? 'up' : '', art = isSt || alt ? null : rk12 ? recolor(rn, rk12) : img(rn); /* V156: раздевалка на главном экране того же цвета, что и сцены этого клуба */ if (art || alt) for (k in st) if (st[k].y != null && !st[k].ghost) st[k].y += 6;
       ZM = key ? (isSt ? { z: 1.5, ox: 36, oy: 96 } : { z: 1.5, ox: 85, oy: 44 }) : { z: 1, ox: 0, oy: 0 };
       if (fx) { var z1 = ZM.z * (1 + Math.min(0.07, fx.t * 0.0035)), cl = 1e9, cr = -1e9;
         /* V153: медленный наезд камеры не режет крайних героев. Кто целиком в кадре в начале сцены, остаётся в кадре: наезд останавливается раньше, кадр не уезжает за крайнюю фигуру */
@@ -672,7 +676,7 @@
         ZM = { z: z1, ox: ZM.ox + (320 / ZM.z - 320 / z1) / 2, oy: ZM.oy + (480 / ZM.z - 480 / z1) * (isSt ? 0.62 : 0.3) }; if (cr > cl) ZM.ox = Math.max(cr - 320 / z1, Math.min(ZM.ox, cl)); FR5 = { l: ZM.ox, r: ZM.ox + 320 / z1, cl: cl + 2, cr: cr - 2, z: z1 }; alive(st, who, fx); }
       var sw = fx ? Math.sin(fx.t * 0.9) * 3 : 0, la = fx ? 0.2 + 0.015 * Math.sin(fx.t * 9) : 0.2; var bhx = (st[who].x + 18 - ZM.ox) * ZM.z, bhy = (st[who].y - 4 - ZM.oy) * ZM.z;
       c.imageSmoothingEnabled = false; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0e0c18'; c.fillRect(0, 0, 640, 960); zbase(c);
-      if (isSt) { if (isStone) ALT.stone(c, fx); else { street2(c); if (fx) streetFx(c, {}, fx.t); if (key === '11a') poster(c); } Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); if (isStone) ALT.stoneFront(c, fx, st, i, n); else if (fx) { streetFx(c, st, fx.t, true); snow(c, fx.t); } bubble(c, text(key, i), CAST[who].name, bhx, bhy, sc.lines[i][3], 44, true); ZM = { z: 1, ox: 0, oy: 0 }; c.setTransform(2, 0, 0, 2, 0, 0); return n; }
+      if (isSt) { if (isStone) ALT.stone(c, fx); else { street2(c); if (fx) streetFx(c, {}, fx.t); if (key === '11a') poster(c); } Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); if (isStone) ALT.stoneFront(c, fx, st, i, n); else if (fx) { streetFx(c, st, fx.t, true); snow(c, fx.t); } bubble(c, text(key, i), sc.lines[i][4] || CAST[who].name, bhx, bhy, sc.lines[i][3], 44, true); ZM = { z: 1, ox: 0, oy: 0 }; c.setTransform(2, 0, 0, 2, 0, 0); return n; }
       var front = alt && ALT[alt + 'Front'];
       if (alt) { ALT[alt](c, fx, key); Object.keys(st).sort(function (a, b) { return st[a].y - st[b].y; }).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); if (front) front(c, fx); }
       else if (art) { roomArt(c, art, st, fx, key); if (key === '59a') farewell(c, fx); } else {

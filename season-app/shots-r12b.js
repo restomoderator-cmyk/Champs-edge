@@ -20,6 +20,14 @@ const { chromium } = require('playwright'); const D = __dirname; const SH = proc
     for (let i = 0; i < 80 && !(await p.$('[data-act="choose"]')); i++) { const nx = (await p.$('#pro6b')) || (await p.$('[data-act="scn"]')); if (!nx) break; await nx.click().catch(() => {}); await p.waitForTimeout(320); }
     await p.waitForTimeout(500); await shot(p, n); const c = await p.$('[data-act="choose"]'); if (c) { await c.click(); await p.waitForTimeout(700); await shot(p, n + '-vybral'); } await p.context().close(); };
   await door(20, 'reshenie-21-393'); await door(20, 'reshenie-21-402', 402, 758);
+  const ice = async (N, id, n) => { if (!want(n)) return; p = await open(N); await p.evaluate((id) => window.__scr.brief(id), id); await p.waitForTimeout(300);
+    for (let i = 0; i < 90; i++) { if (await p.evaluate(() => !!document.getElementById('rink') && !!window.__mvp.g())) break; const go = await p.$('[data-act="go"]'); if (go) await go.click({ timeout: 800 }).catch(() => {}); else { let bs = await p.$$('button.opt'); if (!bs.length) bs = await p.$$('button.btn'); if (bs.length) await bs[0].click({ timeout: 800 }).catch(() => {}); } await p.waitForTimeout(160); }
+    await p.evaluate(() => { const g = window.__mvp.g(); if (g) { g.pause = 0; g.pauseHold = false; g.pauseText = null; g.tipQ = []; g.tip = null; } }); await p.waitForTimeout(2500);
+    await p.evaluate(() => { const g = window.__mvp.g(); if (g) { g.pause = 0; g.pauseHold = false; g.pauseText = null; g.tipQ = []; g.tip = null; g.msgT = 0; } }); await p.waitForTimeout(400);
+    console.log(n, await p.evaluate(() => JSON.stringify((window.__mvp.g() || {}).kit))); await shot(p, n); await p.context().close(); };
+  await ice(5, 6, 'forma-led-veter-match6'); await ice(25, 26, 'forma-led-zvezda-match26'); await ice(34, 35, 'forma-led-medvedica-match35'); await ice(44, 45, 'forma-led-stalevary-match45'); await ice(44, 47, 'forma-led-stalevary-match47');
+  for (const [N, k, i, n] of [[44, '44a', 0, 'batya-trener-44a'], [47, '47a', 0, 'batya-trener-47a'], [25, '26a', 0, 'razdevalka-zvezda-26a'], [34, '35a', 0, 'razdevalka-medvedica-35a']]) await scene(N, k, i, n);
+  for (const [N, n] of [[44, 'glavnyi-ekran-put3'], [25, 'glavnyi-ekran-put2']]) if (want(n)) { p = await open(N); await p.waitForTimeout(1200); await shot(p, n); await p.context().close(); }
   await b.close(); console.log('снимки в ' + SH);
 })();
 // отдельно: кадры заставок с телефоном (node shots-r12b.js <папка> telefon)
