@@ -236,8 +236,60 @@
     screen('РАУНД ПРОИГРАН', '<span class="tag tag--red">' + w[0] + '</span><h1 class="h1">РАУНД ПРОИГРАН</h1><p class="lead">' + w[1] + '</p><p class="note">В итоге пути этот раунд останется поражением. Карьеру проиграть нельзя.</p>', '<button class="btn" type="button" data-act="after" data-m="' + id + '">ДАЛЬШЕ ▶</button>'); return true; }
   function pxLostN(a, b) { var n = 0, k; for (k in LOSTWHY) if (+k >= a && +k <= b && S.done[k] && (S.res || {})[k] === 0) n++; return n; }
   // V20: выигранная серия плей-офф отмечена своим экраном, один раз, сразу после итога последней игры
-  function pxWon(id) { var m = MATCHES[id - 1], se = S.ser && S.ser[id]; if (SIM || !m || !m.series || !se || !se.over || !S.done[id] || (S.res || {})[id] !== 1 || (S.pxs || {})[id] || se.w < m.series) return false; S.pxw = S.pxw || {}; if (S.pxw[id]) return false; S.pxw[id] = 1; save(); pxLog0(id, 'series_won', { w: se.w, l: se.l }); view = 'world';
-    screen('СЕРИЯ ВЗЯТА', '<span class="tag">' + (ROUND[id] || 'ПЛЕЙ-ОФФ').toUpperCase() + '</span><h1 class="h1" style="color:#fee761">СЕРИЯ ВЗЯТА ' + se.w + ':' + se.l + '</h1><p class="lead">Этот раунд плей-офф твоя команда прошла. Счёт в серии ' + se.w + ':' + se.l + ', и команда идёт дальше.</p><p class="note">Победа в серии останется в итоге пути.</p>', '<button class="btn" type="button" data-act="after" data-m="' + id + '">ДАЛЬШЕ ▶</button>'); return true; }
+  /* ---------- круг 11: праздник после взятой серии и после кубка, как в жизни ----------
+     Скамейка высыпает на лёд, все едут к вратарю и сбиваются в кучу, клюшки и перчатки летят на лёд, с трибун летят шапки.
+     После финала то же самое и кубок: его поднимают над головой и передают по кругу, сверху сыплется конфетти. Всё нарисовано кодом. */
+  var PARTYRAF = 0;
+  function partyCanvas(cup) { return '<canvas id="party" width="640" height="' + (cup ? 560 : 500) + '" data-cup="' + (cup ? 1 : 0) + '" role="img" aria-label="' + (cup ? 'Команда празднует на льду с кубком, с трибун летят шапки' : 'Команда высыпала на лёд и празднует у ворот, с трибун летят шапки') + '" style="width:100%;height:auto;display:block;border:4px solid var(--slate);margin-bottom:10px;image-rendering:pixelated"></canvas>'; }
+  function partyRnd(i, k) { var v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }
+  function partyPaint(c, t, cup, Hh) {
+    var i, K = '#181425', P = [160, 132], HAT = ['#e43b44', '#feae34', '#2ce8f5', '#ffffff', '#3b55b8', '#63c74d', '#b55088'], men = [], gear = 0;
+    function B(cl, x, y, w, h) { c.fillStyle = cl; c.fillRect(Math.round(x), Math.round(y), w, h); }
+    function L(a, b, v) { v = Math.max(0, Math.min(1, v)); return a + (b - a) * v; }
+    function E(v) { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }
+    c.imageSmoothingEnabled = false; B('#dfe9f5', 0, 0, 320, Hh);
+    // трибуны: люди стоят и прыгают, мигают вспышки
+    B('#262b44', 0, 0, 320, 44); for (i = 0; i < 78; i++) { var rx = 3 + (i % 39) * 8.2, ry = 8 + Math.floor(i / 39) * 15, jp = Math.round(Math.abs(Math.sin(t * (5 + partyRnd(i, 1) * 3) + i)) * 4); B(HAT[i % 7], rx, ry + 5 - jp, 6, 8); B('#f2c9a0', rx + 1, ry - jp, 4, 4); if (i % 3 === 0) { B('#f2c9a0', rx - 1, ry - 3 - jp, 1, 5); B('#f2c9a0', rx + 6, ry - 3 - jp, 1, 5); } }
+    for (i = 0; i < 5; i++) { var fl = Math.floor(t * 6 + i * 1.7); if (fl % 4 === 0) B('#ffffff', 10 + partyRnd(fl, i) * 300, 6 + partyRnd(fl, i + 9) * 28, 3, 3); }
+    B(K, 0, 44, 320, 2); B('#ffffff', 0, 46, 320, 7); B('#fee761', 0, 53, 320, 2);
+    // лёд, ворота, скамейка с открытой калиткой справа
+    B('#e43b44', 0, 92, 320, 2); c.strokeStyle = '#3b55b8'; c.lineWidth = 2; c.beginPath(); c.arc(160, 93, 30, 0, Math.PI); c.stroke(); B('rgba(59,85,184,.12)', 131, 94, 58, 24);
+    B(K, 130, 62, 60, 3); B(K, 130, 62, 3, 30); B(K, 187, 62, 3, 30); B('#e43b44', 131, 63, 58, 1); for (i = 0; i < 7; i++) B('rgba(139,155,180,.7)', 136 + i * 8, 66, 1, 25); for (i = 0; i < 3; i++) B('rgba(139,155,180,.7)', 133, 70 + i * 7, 54, 1);
+    B(K, 312, 150, 8, 96); B('#b86f50', 314, 150, 6, 96); B('#dfe9f5', 312, 186, 8, 26); B(K, 306, 184, 8, 2); B(K, 306, 212, 8, 2);
+    // брошенные клюшки, перчатки и шлемы
+    for (i = 0; i < 16; i++) { var ga = 0.9 + i * 0.28; if (t < ga) continue; gear++; var gx = 40 + partyRnd(i, 3) * 240, gy = 150 + partyRnd(i, 4) * (Hh - 180), gk = i % 3; if (gk === 0) { B(K, gx - 1, gy - 1, 18, 4); B('#b86f50', gx, gy, 16, 2); B(K, gx + 14, gy - 3, 5, 5); } else if (gk === 1) { B(K, gx, gy, 7, 6); B('#262b44', gx + 1, gy + 1, 5, 4); B('#e43b44', gx + 1, gy + 1, 5, 1); } else { B(K, gx, gy, 9, 7); B('#f4f4f4', gx + 1, gy + 1, 7, 4); B('#e43b44', gx + 1, gy + 3, 7, 1); } }
+    // соперник: трое стоят внизу, опустив голову, один на колене
+    for (i = 0; i < 3; i++) { var ox = 46 + i * 34 - t * 3, oy = Hh - 46 + (i % 2) * 8; if (ox < -20) continue; B('rgba(58,68,102,.28)', ox - 12, oy + 24, 26, 4); if (typeof poseFig === 'function') poseFig(c, ox, oy, { z: 1.15, legs: i === 1 ? 'knee' : 'stand', arms: 'stick', by: 2, jersey: '#3b55b8', dark: '#1b2a6b', trim: '#feae34', back: i === 2 }); }
+    // свои: пятёрка со льда и скамейка из калитки едут к вратарю
+    var N = 15; for (i = 0; i < N; i++) { var ice = i < 5, t0 = ice ? i * 0.12 : 0.7 + (i - 5) * 0.24, dur = ice ? 1.2 + partyRnd(i, 5) * 0.5 : 1.7 + partyRnd(i, 5) * 0.5, sx = ice ? [150, 60, 255, 110, 215][i] : 336, sy = ice ? [200, 150, 140, 250, 235][i] : 196 + (i % 3) * 4;
+      var ring = i === 0 ? 0 : i < 6 ? 1 : 2, an = i * 2.4, rr = ring === 0 ? 0 : ring === 1 ? 22 : 40, tx = P[0] + Math.cos(an) * rr * 1.25, ty = P[1] + 6 + Math.sin(an) * rr * 0.55 + ring * 5, u = E((t - t0) / dur), go = t > t0 && u < 1;
+      if (t < t0 && !ice) continue; var x = L(sx, tx, u), y = L(sy, ty, u); men.push({ i: i, x: x, y: y, go: go, in: u >= 1, flip: tx < sx }); }
+    men.sort(function (a, b) { return a.y - b.y; });
+    var cupOn = cup && t > 5.2, hold = cupOn ? Math.floor((t - 5.2) / 1.7) % 6 : -1, hu = cupOn ? Math.min(1, ((t - 5.2) % 1.7) / 0.4) : 0, hp = null, pp = null;
+    // вратарь: руки вверх, клюшка брошена
+    var gj = Math.round(Math.abs(Math.sin(t * 7)) * 4), gi = typeof img === 'function' ? img('goalie_cool.png') : null; B('rgba(58,68,102,.28)', 142, 128, 38, 5); if (gi) c.drawImage(gi, 129, 78 - gj, 62, 52); else { B(K, 144, 86 - gj, 32, 40); B('#3b55b8', 146, 96 - gj, 28, 22); B('#f4f4f4', 152, 88 - gj, 16, 10); B('#ffffff', 146, 116 - gj, 12, 10); B('#ffffff', 162, 116 - gj, 12, 10); }
+    men.forEach(function (m) { var i2 = m.i, bounce = m.in ? Math.round(Math.abs(Math.sin(t * (6 + partyRnd(i2, 7) * 2) + i2)) * 5) : 0, isH = i2 === hold, o = { z: 1.2, legs: m.go ? (Math.floor(t * 8 + i2) % 2 ? 'a' : 'b') : (m.in && i2 % 5 === 3 && !isH ? 'knee' : 'stand'), arms: isH ? 'pump' : m.in ? (i2 % 2 ? 'up' : 'pump') : (i2 % 3 ? 'up' : 'stick'), pump: Math.floor(t * 6 + i2) % 2, by: -bounce, smile: 1, flip: m.flip, trim: i2 === 0 ? '#ffffff' : '#fee761' };
+      B('rgba(58,68,102,.28)', m.x - 12, m.y + 25, 26, 4); if (typeof poseFig === 'function') poseFig(c, m.x, m.y, o); else { B(K, m.x - 7, m.y - bounce, 14, 24); B('#e43b44', m.x - 6, m.y + 6 - bounce, 12, 12); }
+      if (m.go && typeof iceSpray === 'function') iceSpray(c, m.x + (m.flip ? 12 : -12), m.y + 22, m.flip ? 1 : -1, t * 2.2 + i2, 6, 2);
+      if (i2 === hold) hp = [m.x, m.y - 22 - bounce]; if (cupOn && i2 === (hold + 5) % 6) pp = [m.x, m.y - 22]; });
+    // шапки с трибун: летят дугой и остаются лежать
+    for (i = 0; i < 46; i++) { var th = 1.1 + i * 0.16 + partyRnd(i, 11) * 0.3, uh = (t - th) / 1.0; if (uh < 0) continue; var hx0 = 8 + partyRnd(i, 12) * 304, hy0 = 12 + partyRnd(i, 13) * 24, hx1 = hx0 + (partyRnd(i, 14) - 0.5) * 70, hy1 = 66 + partyRnd(i, 15) * (Hh - 84), hx = L(hx0, hx1, uh), hy = L(hy0, hy1, uh) - Math.sin(Math.min(1, uh) * Math.PI) * 26, hc = HAT[(i * 3) % 7], tilt = uh < 1 ? Math.floor(uh * 9) % 2 : 0;
+      if (uh >= 1) B('rgba(58,68,102,.22)', hx - 5, hy + 4, 11, 2); B(K, hx - 5, hy - 2 - tilt, 10, 7); B(hc, hx - 4, hy - 1 - tilt, 8, 4); B(K, hx - 7, hy + 3, 14, 3); B(hc, hx - 6, hy + 4, 12, 1); }
+    // кубок: над головой, потом по кругу
+    if (cupOn && hp) { var cxp = pp ? L(pp[0], hp[0], E(hu)) : hp[0], cyp = (pp ? L(pp[1], hp[1], E(hu)) : hp[1]) - Math.sin(Math.min(1, hu) * Math.PI) * 12 - 14, sh = Math.floor(t * 5) % 4; c.save(); c.translate(Math.round(cxp), Math.round(cyp)); c.scale(1.9, 1.9); cxp = 0; cyp = 0;
+      B(K, cxp - 11, cyp - 15, 22, 14); B('#fee761', cxp - 9, cyp - 13, 18, 10); B('#feae34', cxp - 9, cyp - 6, 18, 3); B('#ffffff', cxp - 7, cyp - 12, 3, 6); B(K, cxp - 15, cyp - 13, 4, 8); B('#fee761', cxp - 14, cyp - 12, 2, 6); B(K, cxp + 11, cyp - 13, 4, 8); B('#fee761', cxp + 12, cyp - 12, 2, 6); B(K, cxp - 4, cyp - 1, 8, 6); B('#feae34', cxp - 2, cyp - 1, 4, 5); B(K, cxp - 9, cyp + 4, 18, 6); B('#c0cbdc', cxp - 7, cyp + 5, 14, 3);
+      B('#ffffff', cxp - 16 + sh * 9, cyp - 20 + (sh % 2) * 5, 3, 3); B('#ffffff', cxp + 12 - sh * 3, cyp - 22 + sh * 2, 2, 2); c.restore(); }
+    // конфетти после финала
+    if (cup) for (i = 0; i < 70; i++) { var cyq = ((t * (36 + (i % 5) * 12) + i * 47) % (Hh + 20)) - 10, cxq = (i * 61) % 320 + Math.sin(t * 2.4 + i) * 7; if (t < 2.5 + (i % 9) * 0.2) continue; B(HAT[i % 7], cxq, cyq, 3, Math.floor(t * 6 + i) % 2 ? 4 : 2); }
+  }
+  function partyRun() { cancelAnimationFrame(PARTYRAF); var cv0 = document.getElementById('party'); if (!cv0) return; var c = cv0.getContext('2d'), cup = cv0.getAttribute('data-cup') === '1', t0 = performance.now(), Hh = cv0.height / 2;
+    (function fr(now) { if (!document.body.contains(cv0)) return; var t = (now - t0) / 1000; if (window.__partyT != null) t = window.__partyT; c.setTransform(2, 0, 0, 2, 0, 0); try { partyPaint(c, t, cup, Hh); } catch (e) {} PARTYRAF = requestAnimationFrame(fr); })(t0);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {}); }
+  // круг 11: раунды 56 и 57 играются одним матчем, после победы в них тот же праздник, что после взятой серии
+  function pxWon(id) { var m = MATCHES[id - 1], se = S.ser && S.ser[id], solo = id === 56 || id === 57; if (SIM || !m || !S.done[id] || (S.res || {})[id] !== 1 || (S.pxs || {})[id]) return false;
+    if (!solo && (!m.series || !se || !se.over || se.w < m.series)) return false; S.pxw = S.pxw || {}; if (S.pxw[id]) return false; S.pxw[id] = 1; save(); pxLog0(id, 'series_won', solo ? { solo: 1 } : { w: se.w, l: se.l }); view = 'world';
+    var hd = solo ? (id === 57 ? 'ПОЛУФИНАЛ ВЗЯТ' : 'ВТОРОЙ РАУНД ПРОЙДЕН') : 'СЕРИЯ ВЗЯТА ' + se.w + ':' + se.l, tx = solo ? (id === 57 ? 'Полуфинал твоя команда выиграла и выходит в финал.' : 'Второй раунд плей-офф твоя команда прошла. Впереди полуфинал.') : 'Этот раунд плей-офф твоя команда прошла. Счёт в серии ' + se.w + ':' + se.l + ', и команда идёт дальше.';
+    screen(solo ? 'РАУНД ВЗЯТ' : 'СЕРИЯ ВЗЯТА', partyCanvas(false) + '<span class="tag">' + (ROUND[id] || 'ПЛЕЙ-ОФФ').toUpperCase() + '</span><h1 class="h1" style="color:#fee761">' + hd + '</h1><p class="lead">' + tx + ' Скамейка высыпала на лёд, с трибун летят шапки.</p><p class="note">Победа в ' + (solo ? 'раунде' : 'серии') + ' останется в итоге пути.</p>', '<button class="btn" type="button" data-act="after" data-m="' + id + '">ДАЛЬШЕ ▶</button>'); partyRun(); return true; }
   var pxAft0 = after; after = function (id) { if (pxLost(id) || pxWon(id)) return; return pxAft0(id); };
   // V98: между первым матчем внизу и сценой «Сезон третий» проходит два года. Игрок видит это отдельной заставкой перед сценой 34a (нажатие «pxjump» приходит через p3Act в p3-next.js)
   var PXJ = null, PXJN = false;
@@ -322,13 +374,13 @@
   function px3Reel() { if (typeof reelWant === 'function' && reelWant(41)) return reelGo(41, function () { home(); }); home(); }
   function pathEnd3() {
     var q = pxStat(41, 60), p3 = P3(), ml = malLv(), sk = S.pxs || {}, ln = pxLostN(41, 60); S.path3 = { cup: true, mal: ml }; save(); log(60, 'path_end', { sc: 1 }); view = 'world';
-    screen('ИТОГ ПУТИ', '<span class="tag">ПУТЬ 3 · ЛЕГЕНДА · ИТОГ</span><h1 class="h1">КУБОК</h1><p class="lead">Легендой в этой истории был не ты. Ею был старик с блокнотом.' + (sk[60] ? ' Победную шайбу финала забил не ты. Кубок от этого не легче.' : '') + '</p>' +
+    screen('ИТОГ ПУТИ', '<span class="tag">ПУТЬ 3 · ЛЕГЕНДА · ИТОГ</span>' + partyCanvas(true) + '<h1 class="h1">КУБОК</h1><p class="lead">Легендой в этой истории был не ты. Ею был старик с блокнотом.' + (sk[60] ? ' Победную шайбу финала забил не ты. Кубок от этого не легче.' : '') + '</p>' +
       '<section class="panel"><div class="stats">' + pxStatRow(q) + '<span>' + pxStarLbl(q) + '</span><b>' + q[1] + ' из 60</b><span>Доверие Малого (твои решения)</span><b>' + ml + ' из 5</b></div>' +
       (ln ? '<p>Проиграно раундов плей-офф: ' + ln + '. Дальше команду вели другие.</p>' : '') + (sk[58] ? '<p>Шестую игру финала команда взяла без тебя.</p>' : '') + '</section>' +
       '<section class="panel"><h2 class="h2">МАЛОЙ</h2><p>' + (ml >= 5 ? 'После сирены Малой подъехал сначала к тебе, потом к кубку: «Дальше я сам. Но вы смотрите».' : ml >= 2 ? 'Малой нашёл тебя в пустой раздевалке: «Я понял не всё, что вы говорили. Но запомнил всё».' : 'Малой поднял кубок и искал глазами трибуны, а не тебя. Время у вас ещё есть.') + '</p>' +
       (p3.cap ? '<p>' + (p3.stood ? 'Слово капитана сдержано: на собрании ты встал первым.' : 'Слово капитана ещё за тобой: на собрании за Малого встал Батя.') + '</p>' : '') + '</section>' +
       (typeof p3Sum === 'function' ? p3Sum() : '') + '<section class="panel"><h2 class="h2">ЧТО ДАЛЬШЕ</h2><p>Три пути пройдены. Ты доиграл ещё четыре сезона и вернулся в Ледогорск. Каток «Северного Ветра» стоял без тренера. Ты взял свисток.</p><p>В раздевалке появилась кнопка «Дед»: прошло двадцать лет, и теперь растишь ты.</p></section>',
-      '<button class="btn" type="button" data-act="home">ДАЛЬШЕ ▶</button>');
+      '<button class="btn" type="button" data-act="home">ДАЛЬШЕ ▶</button>'); partyRun();
   }
   // блокнот Деда: пять-семь записей о том, что выбрал сам игрок за три пути
   function dedBook() {
