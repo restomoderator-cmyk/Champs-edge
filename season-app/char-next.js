@@ -38,7 +38,7 @@
     screen('ХАРАКТЕР', (was ? '<span class="tag tag--red">ХАРАКТЕР СМЕНИЛСЯ</span>' : '<span class="tag">КАК ТЫ ПРОХОДИШЬ СЕЗОН</span>') + '<h1 class="h1">' + (k ? CHR[k].n : 'ХАРАКТЕР ЕЩЁ СКЛАДЫВАЕТСЯ') + '</h1>' +
       '<p class="lead">' + (k ? CHR[k].how + (was ? ' Раньше твои решения вели к характеру ' + CHR[was].n + '. Теперь их больше здесь.' : '') : 'Он складывается из твоих решений. Правильного ответа в них нет: у каждого своя сила и своя цена.') + '</p>' +
       '<section class="panel">' + h + '</section>' +
-      (k ? '<section class="panel panel--hot"><h2 class="h2">НА ЛЬДУ</h2><p>Сила: ' + CHR[k].plus + '.</p><p>Цена: ' + CHR[k].minus + '.</p><p class="note">Действует с пятого матча. Характер может смениться, если решения пойдут в другую сторону.</p></section>' : '') +
+      (k ? '<section class="panel panel--hot"><h2 class="h2">НА ЛЬДУ</h2><p>Сила: ' + CHR[k].plus + '.</p><p>Цена: ' + CHR[k].minus + '.</p><p class="note">' + (S.any ? 'Действует со следующего матча' : 'Действует с пятого матча') + '. Характер может смениться, если решения пойдут в другую сторону.</p></section>' : '') +
       '<section class="panel"><h2 class="h2">СЦЕНЫ ХАРАКТЕРА</h2><p>' + (k ? 'Сцен ' + CHR[k].w + ': ' + seen + ' из ' + mine.length + '. Они появляются в раздевалке после матчей.' : 'У каждого характера свои сцены.') + '</p><p class="note">Под замком ещё ' + (all.length - mine.length) + ' ' + (k ? 'открываются другим путём: их видят Капитан, Мастер и Боец по отдельности.' : 'сцен ждут, пока характер сложится.') + '</p></section>',
       '<button class="btn" type="button" data-act="home">В РАЗДЕВАЛКУ</button>');
   }
@@ -50,7 +50,7 @@
   function chrCard(c) { var k = c.k; S.chrSeen = 1; S.chrNew = 0; delete S.chrWas; save();
     screen('ХАРАКТЕР', '<span class="tag tag--red">' + (c.was ? 'ХАРАКТЕР СМЕНИЛСЯ' : 'ХАРАКТЕР СЛОЖИЛСЯ') + '</span><h1 class="h1" style="color:#fee761">ТВОЙ ХАРАКТЕР: ' + CHR[k].n + '</h1>' +
       '<p class="lead">' + CHR[k].how + (c.was && CHR[c.was] ? ' Раньше твои решения вели к характеру ' + CHR[c.was].n + '. Теперь их больше здесь.' : ' Он сложился из твоих решений.') + '</p>' +
-      '<section class="panel panel--hot"><h2 class="h2">НА ЛЬДУ</h2><p>Сила: ' + CHR[k].plus + '.</p><p>Цена: ' + CHR[k].minus + '.</p><p class="note">Действует с пятого матча. Характер останется с тобой, пока решения не пойдут в другую сторону. Теперь он наверху раздевалки, рядом с доверием: нажми на него, чтобы перечитать.</p></section>',
+      '<section class="panel panel--hot"><h2 class="h2">НА ЛЬДУ</h2><p>Сила: ' + CHR[k].plus + '.</p><p>Цена: ' + CHR[k].minus + '.</p><p class="note">' + (S.any ? 'Действует со следующего матча' : 'Действует с пятого матча') + '. Характер останется с тобой, пока решения не пойдут в другую сторону. Теперь он наверху раздевалки, рядом с доверием: нажми на него, чтобы перечитать.</p></section>',
       '<button class="btn" type="button" data-act="decided">ДАЛЬШЕ ▶</button>'); }
   function chrAct(a) { if (a === 'chr') { chrScreen(); return true; }
     if (a === 'decided' && CHRSHOW) { var c = CHRSHOW; CHRSHOW = null; if (!SIM && chrNow() === c.k) { chrCard(c); return true; } }

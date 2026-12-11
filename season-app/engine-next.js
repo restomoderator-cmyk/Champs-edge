@@ -82,13 +82,13 @@
     }, 'МАТЧ 4 · СКАМЕЙКА');
   }
   // V81, V84, V95: состав на льду (большинство, меньшинство, пустые ворота) стоит в шапке весь период, жёлтым. V19: в серии шапка говорит номер игры и счёт серии
-  function capSit(g) { if (!M || !g || g.so || g.seg > 2 || g.night || g.daily) return ''; var st = M.sit ? M.sit[Math.min(g.seg, 2)] : ''; return M.emptyNet && g.seg === 2 && g.you > g.riv ? 'ИХ ВОРОТА ПУСТЫЕ' : st === 'pp' ? 'БОЛЬШИНСТВО' : st === 'pk' ? 'МЕНЬШИНСТВО' : ''; }
+  function capSit(g) { if (!M || !g || g.so || g.seg > 2 || g.night || g.daily) return ''; var st = M.sit ? M.sit[Math.min(g.seg, 2)] : ''; return g.empty && g.seg === 2 ? 'ИХ ВОРОТА ПУСТЫЕ' : st === 'pp' ? 'БОЛЬШИНСТВО' : st === 'pk' ? 'МЕНЬШИНСТВО' : ''; }
   function capSer(g) { if (!M || !M.series || typeof pxSerNow !== 'function' || SIM) return ''; var s = pxSerNow(M.id); return 'ИГРА ' + (s[0] + s[1] + 1) + ' · СЕРИЯ ' + s[0] + ':' + s[1]; }
-  function capMore(g) { var a = capSer(g), b = capSit(g), t = els.cap.textContent; if (a) t = tr(a) + ' · ' + t.replace(' / 3', '/3'); if (b) t += ' · ' + tr(b); els.cap.textContent = t; els.cap.style.color = b ? '#fee761' : ''; }
+  function capMore(g) { var a = capSer(g), b = capSit(g), t = els.cap.textContent; if (a) t = tr(a) + ' · ' + t.replace(' / 3', '/3'); if (b) { if (t.length + tr(b).length > 26) t = t.replace(/(ОТРЕЗОК|ПЕРИОД|PERIOD) /, ''); /* круг 11: длинная строка под табло не переносится */ t += ' · ' + tr(b); } els.cap.textContent = t; els.cap.style.color = b ? '#fee761' : ''; }
   // V119: карточка перед периодом одной строкой говорит, чем он особенный: пустые ворота, состав, шум трибун, а если ничего такого нет, то счёт.
   // Круг 9 (решение владельца): текст короткий, пауза карточки прежняя, 2,4 с. Строка карточки вмещает 29 знаков, поэтому называется что-то одно, самое важное
   function segNote(ns) { var nm = ns === 1 ? 'Второй период' : 'Третий период'; if (SIM || !M || !G || M.id === 1) return nm + '.'; var q = Math.min(ns, 2), st = M.sit ? M.sit[q] : '', d = G.you - G.riv, sc = G.you + ':' + G.riv, hid = M.blind || (typeof lsOf === 'function' && lsOf(M) === 'task') || (typeof soloOn === 'function' && soloOn()) || G.night || G.daily;
-    if (ns === 2 && M.emptyNet && d > 0) return 'Концовка. Они сняли вратаря.';
+    if (ns === 2 && M.emptyNet && d > 0 && d <= 2) return 'Концовка. Они сняли вратаря.';
     if (st === 'pp') return nm + ' в большинстве.'; if (st === 'pk') return nm + ' в меньшинстве.';
     if (M.noise && M.noise[q]) return nm + '. Трибуны гудят.';
     return nm + '.' + (hid ? '' : d > 0 ? ' Ведёшь ' + sc + '.' : d < 0 ? ' Отстаёшь ' + sc + '.' : ' Счёт ' + sc + '.'); }
@@ -110,7 +110,7 @@
     var nd = M.defs[Math.min(i, 2)]; g.defs = nd === 0 ? [] : nd === 1 ? [{ x: 40, y: 196, v: 60 }] : [{ x: 40, y: 196, v: 64 }, { x: 240, y: 146, v: -78 }]; if (WH() > H && g.defs.length) g.defs.push({ x: 60, y: 440, v: 70 }, { x: 220, y: 600, v: -62 });
     var sl = SEG === 35 ? tv('segT') : SEG; g.segLen = i === 3 ? 20 : M.id === 4 && i === 2 && !g.finalSeg ? Math.round(sl / 2) : M.id > 4 && i === 2 && g.shortEnd ? Math.round(sl * 0.75) : M.id > 4 && i === 2 && g.longEnd ? Math.round(sl * 1.2) : sl; if (WH() > H && i < 3) g.segLen = Math.round(g.segLen * T.cleanK);
     g.sit = M.sit ? M.sit[Math.min(i, 2)] : ''; if (g.sit === 'pp') g.defs = g.defs.slice(0, Math.max(0, g.defs.length - 1)); if (g.sit === 'pk') g.rate *= 1.3;
-    g.empty = !!M.emptyNet && i === 2 && g.you > g.riv; if (g.empty) g.rate *= 1.6;
+    g.empty = !!M.emptyNet && i === 2 && g.you > g.riv && g.you - g.riv <= 2; /* круг 11: вратаря снимают, только когда отстают на одну-две шайбы */ if (g.empty) g.rate *= 1.6;
     if (g.sit || g.empty) log(M.id, 'sit', { s: g.empty ? 'empty' : g.sit });
     if (g.sit || g.empty) { g.msg = g.empty ? 'ПУСТЫЕ ВОРОТА' : g.sit === 'pp' ? 'БОЛЬШИНСТВО' : 'МЕНЬШИНСТВО'; g.msgC = '#fee761'; g.msgT = 2.4; g.sub = g.empty ? 'СОПЕРНИК СНЯЛ ВРАТАРЯ И ДАВИТ СИЛЬНЕЕ' : g.sit === 'pp' ? 'У НИХ НА ОДНОГО МЕНЬШЕ: ПАС БЫСТРЕЕ' : 'ВАС МЕНЬШЕ: СОПЕРНИК ДАВИТ СИЛЬНЕЕ'; }
     g.ch = null; marks(); g.puck = { s: 'in', t: 0.6 }; g.breath = 0; g.breathing = false; g.wasFull = false; g.over = 0; g.px = 160; g.py = SY(); g.mate = SY() > 600 ? { x: 30 - EX + Math.random() * (260 + 2 * EX), y: WH() - (G.u4D ? 290 : 96) + Math.random() * 62 } : { x: WH() > H ? 290 + EX : 30, y: SY() > 320 ? WH() - 200 : 300 }; g.cam = null; g.playSeg++; PL = PR = null;
@@ -945,7 +945,7 @@
     if (g.dedT > 0 && !g.fight && !(g.bark && g.bark.t > 0 && g.bark.who === 'ДЕД')) { var dw = String(S.reset && S.reset.w ? S.reset.w : 'Здесь').toUpperCase(), dtx = tr('ДЕД') + ': «' + dw + '!»'; cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; var dww = cx.measureText(dtx).width + 16; R(OUT, W / 2 - dww / 2 - 2, 60, dww + 4, 22); R('#fee761', W / 2 - dww / 2, 62, dww, 18); cx.fillStyle = OUT; cx.fillText(dtx, W / 2, 68); cx.textAlign = 'left'; }
     if (g.so) { var vg = cx.createRadialGradient(W / 2, 200, 70, W / 2, 230, 330); vg.addColorStop(0, 'rgba(14,12,24,0)'); vg.addColorStop(1, 'rgba(14,12,24,.82)'); cx.fillStyle = vg; cx.fillRect(-EX, 0, W + 2 * EX, H); var hb = 0.5 + 0.5 * Math.sin(g.T * 5.2); cx.strokeStyle = 'rgba(228,59,68,' + (0.15 + 0.3 * hb).toFixed(2) + ')'; cx.lineWidth = 6; cx.strokeRect(3 - EX, 3, W - 6 + 2 * EX, H - 6); }
     if (g.fight) fightDraw();
-    if (g.flash > 0) { cx.fillStyle = 'rgba(255,255,255,' + (g.flash * 1.4).toFixed(2) + ')'; cx.fillRect(-EX, 0, W + 2 * EX, H); }
+    if (g.flash > 0) { cx.fillStyle = 'rgba(255,255,255,' + (g.flash * (g.night ? 0.4 : 1.4)).toFixed(2) + ')'; /* круг 11: во дворе ночью вспышка втрое слабее */ cx.fillRect(-EX, 0, W + 2 * EX, H); }
     cx.textAlign = 'center';
     if (g.msgT > 0 && g.pause <= 0) { cx.font = '14px "Press Start 2P", monospace'; cx.fillStyle = OUT; cx.fillText(g.msg, W / 2 + 2, 152); cx.fillStyle = g.msgC; cx.fillText(g.msg, W / 2, 150);
       if (g.sub) { cx.font = '8px "Press Start 2P", monospace'; var sw = Math.min(W - 8, cx.measureText(g.sub).width + 14); R('#181425', W / 2 - sw / 2, 172, sw, 18); cx.fillStyle = '#ffffff'; cx.fillText(g.sub, W / 2, 177, W - 16); } }

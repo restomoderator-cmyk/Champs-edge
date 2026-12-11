@@ -78,6 +78,7 @@
     cx.font = u3F(10); cx.textAlign = 'center'; var w = cx.measureText(t).width, x = Math.round(Math.max(12 - EX + w / 2, Math.min(W + EX - 12 - w / 2, g.px)));
     if (u3OnMan(g, x - w / 2, y - 1, w, 12)) { y = Math.round(g.py + 30); if (u3OnMan(g, x - w / 2, y - 1, w, 12)) { cx.textAlign = 'left'; return; } } /* O2: над головой стоит другой игрок: подпись уходит под героя или пропускает кадр */
     var sy = y - u3Cam(g); cx.textAlign = 'left';
+    if (g.msgT > 0 && sy > 136 && sy < 240) return; /* круг 11: подпись про голову не ложится поверх крупной надписи события */
     if (!u3Hit(x - w / 2, sy - 1, w, 12)) { u3Put(x - w / 2, sy - 1, w, 12); u3Later(function () { cx.font = u3F(10); cx.textAlign = 'center'; cx.fillStyle = OUT; cx.fillText(t, x + 1, y + 1); cx.fillStyle = col; cx.fillText(t, x, y); }); } }
   // стрелка «ТЫ»: первые секунды матча и коротко в начале каждого периода
   function u3You(g, jy) {

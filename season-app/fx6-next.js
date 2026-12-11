@@ -171,6 +171,14 @@
     screen('ТЕСТ', h, '<button class="btn" type="button" data-act="tset6a" data-a="txt">ОТПРАВИТЬ</button>'); }
   function tsetAns(a) { var t = document.getElementById('tset6t'), txt = t ? String(t.value || '').replace(/\s+/g, ' ').trim().slice(0, 200) : '', ts = S.tset || {}; if (a === 'txt' && !txt) { if (t) { t.setAttribute('placeholder', 'Напиши пару слов или выбери готовый ответ выше.'); t.focus(); } return; } var pe = ts.to === 20 && !S.path1 && !!S.done[20], nx = { p2a: 'p2b', p2b: 'p2c', p2c: 'p2d' }[ts.k]; nx = nx ? tsetOf(nx) : null; log(ts.to || 0, 'tset_answer', { k: ts.k, a: a, txt: txt, tried: Object.keys(ts.ck || {}).join(',') }); S.tset = null; save(); view = 'tset6e';
     screen('ТЕСТ', '<span class="tag">ГОТОВО</span><h1 class="h1">ОТВЕТ ЗАПИСАН</h1>' + (function () { var w = a === 'txt' ? txt : ''; TANS.forEach(function (x) { if (x[0] === a) w = x[1]; }); return w ? '<p class="lead">Твой ответ: «' + String(w).replace(/[<>&«»]/g, '') + '».</p>' : ''; })() /* V16: видно, какой ответ записан */ + '<p class="lead">Можно закрыть игру или играть дальше.</p>' + (nx ? '<p class="note">' + TSAVE + '</p>' : ''), nx ? '<button class="btn" type="button" data-act="tset6" data-s="' + nx[0] + '">ДАЛЬШЕ: МАТЧИ ' + nx[3] + '–' + nx[4] + ' ▶</button><button class="btn btn--ghost" type="button" data-act="home">В РАЗДЕВАЛКУ</button>' : pe ? '<button class="btn" type="button" data-act="tset6pe">ДАЛЬШЕ ▶</button>' : '<button class="btn" type="button" data-act="home">В РАЗДЕВАЛКУ</button>'); }
+  // круг 11: вход в середину без анкеты раньше молча ставил номер 9, и на плакатах трибун висел чужой номер. Теперь номер спрашивают один раз
+  function numNeed() { return !S.numOk && (!S.role || !!S.any); }
+  function numAsk(w, v, bad) { view = 'num6'; var cur = S.role && S.num ? String(S.num) : '';
+    screen('ТЕСТ', '<span class="tag">ПЕРЕД НАЧАЛОМ</span><h1 class="h1">ТВОЙ НОМЕР</h1><p class="lead">Под каким номером ты играешь? Он будет на свитере, на плакатах трибун и в газете.</p><input class="log" id="num6" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="' + cur + '" placeholder="от 1 до 99" aria-label="Твой номер" style="height:56px;font-size:28px;text-align:center">' + (bad ? '<p class="note" style="color:#fee761">Введи номер цифрами, от 1 до 99.</p>' : '<p class="note">Спросим один раз. Номер из анкеты первого матча уже подставлен, если ты её проходил.</p>'),
+      '<button class="btn" type="button" data-act="num6ok" data-w="' + w + '" data-v="' + v + '">ДАЛЬШЕ ▶</button><button class="btn btn--ghost" type="button" data-act="any6">НАЗАД</button>'); }
+  function numOk(w, v) { var el = document.getElementById('num6'), n = parseInt(String(el ? el.value : '').replace(/[^0-9]/g, ''), 10);
+    if (!(n >= 1 && n <= 99)) return numAsk(w, v, true);
+    S.num = String(n); S.numOk = 1; save(); log(0, 'num_set', { n: n }); if (w === 's') tsetGo(v); else anyGo(v); }
   function anyScreen() {
     view = 'any6'; var h = '<span class="tag">ДЛЯ ТЕСТА</span><h1 class="h1">Наборы на 10–15 минут</h1><p class="lead">Короткий кусок игры и один вопрос в конце.</p>';
     TSETS.forEach(function (q) { h += '<button class="opt" type="button" data-act="tset6" data-s="' + q[0] + '"><b>' + q[1] + '</b><span>' + q[2] + '</span></button>'; });
@@ -188,8 +196,9 @@
   }
   function fx6Act(a, el) {
     if (a === 'any6') { anyScreen(); return true; }
-    if (a === 'any6go') { anyGo(el.getAttribute('data-m')); return true; }
-    if (a === 'tset6') { tsetGo(el.getAttribute('data-s')); return true; }
+    if (a === 'any6go') { var m6 = el.getAttribute('data-m'); if (parseInt(m6, 10) > 1 && numNeed()) numAsk('m', m6); else anyGo(m6); return true; }
+    if (a === 'tset6') { var s6 = el.getAttribute('data-s'); if (s6 !== 'new' && numNeed()) numAsk('s', s6); else tsetGo(s6); return true; }
+    if (a === 'num6ok') { numOk(el.getAttribute('data-w'), el.getAttribute('data-v')); return true; }
     if (a === 'tset6y') { tsetGo('new', true); return true; }
     if (a === 'tset6pe') { pathEndNew(); return true; }
     if (a === 'tset6a') { tsetAns(el.getAttribute('data-a')); return true; }

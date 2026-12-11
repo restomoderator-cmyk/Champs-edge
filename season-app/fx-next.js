@@ -94,7 +94,7 @@
     if (!M.noise && M.id >= 9 && q[3] === 2) R('#2ce8f5', q[0] - 2, q[1] + 5, 12, 2);
     return false;
   }
-  function fxNickOn() { return !SIM && !!M && M.id >= 14 && !M.noise; } // плакат с прозвищем на трибуне справа
+  function fxNickOn() { return !SIM && !!M && M.id >= 14 && !M.noise && !(M.id >= 41 && M.id <= 44); } // круг 11: в матчах 41-44 плаката нет, прозвище возвращают афиши после матча 44 // плакат с прозвищем на трибуне справа
   function fxBanners(g) {
     if (SIM || M.id < 9 || (M.noise && M.id < 19)) return;
     cx.save(); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
