@@ -1,0 +1,24 @@
+// Снимки круга 12, заход 2: сцены во весь экран, форма, газета, аналитика, телефон Малого.
+// Запуск: node shots-r12b.js <папка> [фильтр]
+const { chromium } = require('playwright'); const D = __dirname; const SH = process.argv[2] || '/tmp/r12b'; const F = process.argv[3] || ''; require('fs').mkdirSync(SH, { recursive: true });
+(async () => {
+  const b = await chromium.launch();
+  const open = async (N, extra, w, h) => { const c = await b.newContext({ viewport: { width: w || 393, height: h || 739 }, deviceScaleFactor: 1, hasTouch: true });
+    await c.addInitScript(([N, extra]) => { window.__scenes = 1; if (localStorage.getItem('ce-season-mvp-3')) return; const d = {}, st = {}, rs = {}, pre = {}; for (let i = 1; i <= N; i++) { d[i] = true; st[i] = 2; rs[i] = 1; pre[i] = 1; }
+      localStorage.setItem('ce-season-mvp-3', JSON.stringify(Object.assign({ v20: 1, la: 1, sound: false, done: d, stars: st, res: rs, pre: pre, role: 'F', num: '9', name: 'Лёва', values: ['Верность команде', 'Упорство', 'Радость игры'], core: true, taught: true, celeAsk: 1, trust: 2, room: 1, rep: 1, firstTop: true, scAll: 1, tips: { noise: 1, aim: 1, flow: 1, oneT: 1, mate: 1, mirror: 1, pxfame: 1, tone: 1, tone2: 1, tone3: 1 }, sc: {}, calmN: 3, life: {}, reset: { g: 'Стукнуть клюшкой по льду', w: 'Здесь' } }, N >= 20 ? { path1: { o: 'ПУТЬ ПРОЙДЕН', sc: 40 }, p2: { g: 2, gift: 5, mir: [1, 1, 1], anya: 0, kep: null, king: 0, sht: 0 } } : {}, N >= 40 ? { path2: { o: 'ПУТЬ ПРОЙДЕН', sc: 40 } } : {}, extra || {}))); }, [N, extra]);
+    const p = await c.newPage(); p.on('pageerror', e => console.log('ОШИБКА', e.message)); await p.goto('file://' + D + '/test-next.html'); await p.waitForTimeout(500); return p; };
+  const shot = async (p, n) => { const ov = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1); if (ov) console.log('СДВИГ ВБОК', n); await p.screenshot({ path: SH + '/' + n + '.png' }); };
+  const want = n => !F || n.indexOf(F) >= 0;
+  let p;
+  const scene = async (N, k, i, n, w, h) => { if (!want(n)) return; p = await open(N, null, w, h); await p.evaluate(([k, i]) => window.__scr.scene(k, i), [k, i]); await p.waitForTimeout(900); await shot(p, n); await p.context().close(); };
+  const dec = async (N, k, n, w, h, pick) => { if (!want(n)) return; p = await open(N, null, w, h); await p.evaluate((k) => { window.__scr.scene(k, 99); }, k); await p.waitForTimeout(400);
+    await p.evaluate(() => { SCNEND_HOOK = 1; }).catch(() => {});
+    await p.evaluate(() => window.__t.dec()); await p.waitForTimeout(700); await shot(p, n); if (pick) { await p.click('[data-act="choose"]'); await p.waitForTimeout(600); await shot(p, n + '-vybral'); } await p.context().close(); };
+  module.exports = { open, shot, scene, dec };
+  for (const [N, k, i, n, w, h] of [[5, '1b', 1, 'scena-1b-393'], [5, '2b', 0, 'scena-2b-393'], [5, '2a', 0, 'scena-2a-393'], [42, '41c', 1, 'scena-41c-402', 402, 758], [42, '42a', 0, 'scena-42a-402', 402, 758]]) await scene(N, k, i, n, w, h);
+  const door = async (N, n, w, h, extra) => { if (!want(n)) return; p = await open(N, extra, w, h); const d = await p.$('.hdoor'); if (d) await d.click(); await p.waitForTimeout(800);
+    for (let i = 0; i < 80 && !(await p.$('[data-act="choose"]')); i++) { const nx = (await p.$('#pro6b')) || (await p.$('[data-act="scn"]')); if (!nx) break; await nx.click().catch(() => {}); await p.waitForTimeout(320); }
+    await p.waitForTimeout(500); await shot(p, n); const c = await p.$('[data-act="choose"]'); if (c) { await c.click(); await p.waitForTimeout(700); await shot(p, n + '-vybral'); } await p.context().close(); };
+  await door(20, 'reshenie-21-393'); await door(20, 'reshenie-21-402', 402, 758);
+  await b.close(); console.log('снимки в ' + SH);
+})();

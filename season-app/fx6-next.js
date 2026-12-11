@@ -100,8 +100,10 @@
     cancelAnimationFrame(PRAF6); view = 'prolog'; var now = Date.now();
     if (!spr.me) spr.me = mk({ jersey: '#e43b44', jerseyDark: '#9e2835', trim: '#ffffff', beard: null, letter: null }); if (!spr.def) spr.def = mk({ jersey: '#3b55b8', jerseyDark: '#1b2a6b', trim: '#feae34', beard: null, letter: null });
     PRO6 = { i: 0, b: 0, t0: now, bt0: now, full: false, shown: -1, done: done, still: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) }; if (PRO6.still) PRO6.full = true;
-    screen(PROK === 'reel1' ? 'СЕМЬ ЛЕТ' : PROK === 'reel2' ? 'ТРИ ГОДА' : PROK === 'reel3' ? 'ПОСЛЕДНЯЯ АТАКА' : 'ПРОЛОГ', '<canvas id="pro6" width="640" height="560" data-act="pro6n" role="img" aria-label="Пролог" style="width:100%;max-width:360px;align-self:center;image-rendering:pixelated;border:3px solid #3a4466;cursor:pointer"></canvas><div class="scndots" id="pro6d" style="position:static;margin:8px auto 0"></div><p class="lead" id="pro6t" style="min-height:4.4em;margin-top:8px"></p>',
-      '<button class="btn" type="button" data-act="pro6n" id="pro6b">ДАЛЬШЕ ▶</button><button class="btn btn--ghost" type="button" data-act="pro6s">ПРОПУСТИТЬ ▶▶</button>');
+    /* круг 12: заставки путей во весь экран, как сцены сюжета: картинка сверху во всю ширину, под ней текст, внизу кнопки */
+    var t6 = PROK === 'reel1' ? 'СЕМЬ ЛЕТ' : PROK === 'reel2' ? 'ТРИ ГОДА' : PROK === 'reel3' ? 'ПОСЛЕДНЯЯ АТАКА' : 'ПРОЛОГ';
+    screen(t6, '<div class="cine" id="cine"><div class="cinetop">' + t6 + '</div><div class="cinepic" data-act="pro6n" style="display:flex;flex-direction:column;cursor:pointer"><canvas id="pro6" width="640" height="560" data-act="pro6n" role="img" aria-label="Пролог" style="height:auto;flex:none"></canvas><div class="scndots" id="pro6d" style="position:static;margin:10px auto 0"></div><p class="lead" id="pro6t" data-act="pro6n" style="min-height:4.4em;margin:10px 16px 0;color:#fff"></p></div>' +
+      '<div class="cinebot" style="cursor:auto;gap:8px"><button class="btn" type="button" data-act="pro6n" id="pro6b">ДАЛЬШЕ ▶</button><button class="btn btn--ghost" type="button" data-act="pro6s">ПРОПУСТИТЬ ▶▶</button></div></div>', '');
     proDots(); log(1, 'prolog', {}); proFrame();
   }
   function proEnd(skipped) { var p = PRO6; if (!p) return; cancelAnimationFrame(PRAF6); PRO6 = null; S.tips = S.tips || {}; S.tips[PROK] = 1; save(); if (skipped) log(PROK === 'reel1' ? 21 : PROK === 'reel2' ? 41 : PROK === 'reel3' ? 60 : 1, 'prolog_skip', { at: p.i + 1 }); view = ''; p.done(); }
