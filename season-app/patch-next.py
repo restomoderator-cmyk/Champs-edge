@@ -797,11 +797,12 @@ fin("    fxBanners(g);\n    if (g.chant > 0) { var cn = nickNow()", "    fxBanne
 # V45: серая плашка «шкалы на месте»
 fin("</style>", ".dch--mute { color: #8b9bb4; border-color: #5a6988; }\n</style>")
 # ONLY_P2=1: сборка для тестеров с путём 2, без пути 3 и пути Деда
-if _os.environ.get('ONLY_P2'):
-    fin("var LIMIT = S.allm ? 99 : 60;", "var LIMIT = S.allm ? 99 : 40;")
+# ONLY_P3=1 (11 декабря, команда владельца «открой путь 3 для тестировщиков»): пути 1–3, без пути Деда, наборы пути 2 на месте
+if _os.environ.get('ONLY_P2') or _os.environ.get('ONLY_P3'):
+    if _os.environ.get('ONLY_P2'): fin("var LIMIT = S.allm ? 99 : 60;", "var LIMIT = S.allm ? 99 : 40;")
     fin("function dedOpen() { return MATCHES.length > 40 && !!(S.path3 || S.allm); }", "function dedOpen() { return false; }")
     # наборы пути 2 для тестеров: четыре по пять матчей и весь путь целиком (данные и логика в fx6-next.js)
     fin("var TP2 = false,", "var TP2 = true,")
-    # V12: после матча 40 раздевалка остаётся раздевалкой пути 2 (клуб и звание держит pxEndN в paths-next.js), строка честная
-    fin("Все готовые матчи пройдены. Продолжение в работе.", "Путь 2 пройден. Продолжение в работе.")
+    # V12: после последнего открытого матча строка честная
+    fin("Все готовые матчи пройдены. Продолжение в работе.", ("Путь 2" if _os.environ.get('ONLY_P2') else "Путь 3") + " пройден. Продолжение в работе.")
 open(p,'w',encoding='utf-8').write(s)
