@@ -32,7 +32,7 @@ rep("    if (a === 'settings') return settings();","    if (a === 'stars') retur
 rep("  function musicTick() {\n","  function musicTick() {\n    if (musicFile()) return;\n")
 rep("    if (id === 1 && !S.role) return pre1a();","    if (id === 1 && !S.role && S.fast1) { S.role = 'F'; S.num = '9'; S.askRole = true; save(); log(1, 'fast_entry'); return startMatch(1); }\n    if (id === 1 && !S.role) return pre1a();")
 rep("return brief(MATCHES[0]); }","if (S.askRole && G) { S.askRole = false; save(); return FLOW(); } return brief(MATCHES[0]); }")
-rep("    if (a === 'stars') return starsScreen();","    if (a === 'savecode') return saveCode();\n    if (a === 'loadcode') { if (codeLoad(pick.code)) return home(); return saveCode('Код не подошёл. Проверь, что он скопирован целиком.'); }\n    if (a === 'stars') return starsScreen();")
+rep("    if (a === 'stars') return starsScreen();","    if (a === 'savecode') return saveCode();\n    if (a === 'loadcode') return codeTry(pick.code);\n    if (a === 'stars') return starsScreen();")
 rep("case 'path_end':","case 'fast_entry': x = 'вход для теста: сразу на лёд'; break;\n      case 'path_end':")
 rep("fix: 1, world: 1, settings: 1, parent: 1 };","fix: 1, world: 1, settings: 1, parent: 1, savecode: 1 };")
 rep("'</b>«' + m.team + '» · вратарь ' + m.rival + '</span>","'</b>«' + m.team + '»' + cityOf(m.team) + ' · ' + gkKind(m.rival) + '</span>")  # V115: тип вратаря словами, а не прозвище
@@ -796,6 +796,18 @@ fin("    if (!SIM) { fxDraw(g); fx2Draw(g); fx3Draw(g); fx4Draw(g); }", "    if 
 fin("    fxBanners(g);\n    if (g.chant > 0) { var cn = nickNow()", "    fxBanners(g);\n    if (g.chant > 0 && !(typeof fxNickOn === 'function' && fxNickOn())) { var cn = nickNow()")
 # V45: серая плашка «шкалы на месте»
 fin("</style>", ".dch--mute { color: #8b9bb4; border-color: #5a6988; }\n</style>")
+# ===== Версия 96 =====
+# короткий код переноса (fx5-next.js: shMake, codeTry): крупные 6 знаков
+fin("</style>", ".shc { font-size: 26px; letter-spacing: .25em; color: var(--yellow); padding: 6px 0 2px; user-select: text; -webkit-user-select: text; }\n</style>")
+# копирование длинного кода на экране прогресса: своя подпись вместо «Записей: N»
+fin("msg.textContent = 'Скопировано. Записей: ' + LOG.length;", "msg.textContent = view === 'savecode' ? 'Скопировано. Telegram режет длинный код, пересылай файлом или почтой.' : 'Скопировано. Записей: ' + LOG.length;")
+# облако: состояние записи (CLST) видно в коде журнала «CE…» и в настройках; ошибки больше не глотаются молча
+fin("  var CL = null, clReady = false,", "  var CLST = 'n', CL = null, clReady = false,")
+fin("  function cloudSave() {", "  function cloudErr(e) { CLST = 'e:' + String((e && (e.code || e.name)) || 'x').replace(/[^A-Za-z0-9_]/g, '').slice(0, 24); }\n  function cloudSave() {")
+fin("}) }).catch(function () {}).then(function () { clBusy = false; if (clDirty) cloudSave(); }); }", "}) }).then(function () { CLST = 'ok'; }, function (e) { cloudErr(e); if (/unavailable|resource_exhausted|timeout/.test(CLST)) setTimeout(function () { clDirty = true; cloudSave(); }, 30000); }).then(function () { clBusy = false; if (clDirty) cloudSave(); }); }")
+fin("}).catch(function () {}).then(function () { lgBusy = false;", "}).catch(cloudErr).then(function () { lgBusy = false;")
+fin("window.claude.use('db').then(function (db) { if (!db) return; CL = db; return db.doc('season/s3-' + DEV).get()", "window.claude.use('db').then(function (db) { if (!db) { CLST = '0'; return; } CL = db; CLST = 'w'; return db.doc('season/s3-' + DEV).get()")
+fin("if ((S.ts || 0) > ((d && d.ts) || 0)) cloudSave(); cloudLog(); }); }).catch(function () {}); } catch (e) {}", "if ((S.ts || 0) > ((d && d.ts) || 0)) cloudSave(); cloudLog(); }); }).catch(function (e) { cloudErr(e); if (CL && !clReady) { clReady = true; cloudSave(); cloudLog(); } }); } catch (e) {}")
 # ONLY_P2=1: сборка для тестеров с путём 2, без пути 3 и пути Деда
 # ONLY_P3=1 (11 декабря, команда владельца «открой путь 3 для тестировщиков»): пути 1–3, без пути Деда, наборы пути 2 на месте
 if _os.environ.get('ONLY_P2') or _os.environ.get('ONLY_P3'):

@@ -1095,10 +1095,16 @@
       S = n; save(); return true; } catch (e) { return false; }
   }
   function saveCode(msg) {
-    view = 'savecode';
-    screen('ПРОГРЕСС', '<span class="tag">ПЕРЕНОС ПРОГРЕССА</span><p class="lead">Скопируй код и вставь его на другом телефоне. Код никуда не отправляется.</p><textarea class="log" id="logbox" readonly style="height:120px">' + esc(codeOf()) + '</textarea><p class="note" id="logmsg">' + (msg || 'В коде твои матчи, звёзды и выбор. Имени и других данных в нём нет.') + '</p>' +
-      '<h2 class="h2">ВОССТАНОВИТЬ ИЗ КОДА</h2><textarea class="log" data-inp="code" style="height:120px" placeholder="Вставь код сюда" aria-label="Код прогресса"></textarea><p class="note">Текущий прогресс на этом телефоне заменится.</p>',
+    view = 'savecode'; var inp = '<textarea class="log" data-inp="code" style="height:' + (CL ? 72 : 120) + 'px" placeholder="' + (CL ? '6 знаков или длинный код' : 'Вставь код сюда') + '" aria-label="Код прогресса">' + esc(pick.code || '') + '</textarea>';
+    if (!CL) return screen('ПРОГРЕСС', '<span class="tag">ПЕРЕНОС ПРОГРЕССА</span><p class="lead">Скопируй код и вставь его на другом телефоне. Код никуда не отправляется.</p><textarea class="log" id="logbox" readonly style="height:120px">' + esc(codeOf()) + '</textarea><p class="note" id="logmsg">В коде твои матчи, звёзды и выбор. Имени и других данных в нём нет.</p>' +
+      '<h2 class="h2">ВОССТАНОВИТЬ ИЗ КОДА</h2>' + inp + '<p class="note" id="rmsg">' + (msg || 'Текущий прогресс на этом телефоне заменится.') + '</p>',
       '<button class="btn" type="button" data-act="copylog">СКОПИРОВАТЬ КОД</button><button class="btn btn--ghost" type="button" data-act="loadcode">ВОССТАНОВИТЬ</button><button class="btn btn--ghost" type="button" data-act="settings">НАЗАД</button>');
+    var ok = shValid(), sh = ok ? '<div class="final shc" id="shcode">' + SHC.c + '</div><button class="btn" type="button" data-act="shcopy">СКОПИРОВАТЬ</button>'
+      : '<p class="lead">Получи код из 6 знаков и введи его на другом телефоне.</p><button class="btn" type="button" data-act="shget"' + (SHBUSY ? ' disabled>ПОЛУЧАЮ КОД...' : '>ПОЛУЧИТЬ КОРОТКИЙ КОД') + '</button>';
+    screen('ПРОГРЕСС', '<span class="tag">ПЕРЕНОС ПРОГРЕССА</span><h2 class="h2">КОРОТКИЙ КОД</h2>' + sh + '<p class="note" id="shmsg">' + (SHMSG || 'Код работает на любом телефоне с интернетом. В коде только матчи, звёзды и выбор, имени нет.') + '</p>' +
+      '<h2 class="h2">ВОССТАНОВИТЬ</h2>' + inp + '<p class="note" id="rmsg">' + (msg || 'Введи 6 знаков или вставь длинный код. Текущий прогресс на этом телефоне заменится.') + '</p><button class="btn btn--ghost" type="button" data-act="loadcode">ВОССТАНОВИТЬ</button>' +
+      '<h2 class="h2">ДЛИННЫЙ КОД (БЕЗ ИНТЕРНЕТА)</h2><textarea class="log" id="logbox" readonly style="height:72px">' + esc(codeOf()) + '</textarea><p class="note" id="logmsg">Длинный код пересылай файлом или почтой: Telegram режет длинные сообщения.</p><button class="btn btn--ghost" type="button" data-act="copylog">СКОПИРОВАТЬ ДЛИННЫЙ КОД</button>',
+      '<button class="btn btn--ghost" type="button" data-act="settings">НАЗАД</button>');
   }
   function parentGate(bad) {
     view = 'parent'; if (!pick.pa) pick.pa = [12 + Math.floor(Math.random() * 8), 3 + Math.floor(Math.random() * 7)]; pick.pans = null;

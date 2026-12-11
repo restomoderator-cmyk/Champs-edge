@@ -1,5 +1,5 @@
   // ===== волна 5: подсказки к фишкам, «сообщить о проблеме», ход теста, книга находок, свои звуки =====
-  var VER5 = 95, F5 = { inner: false, ded: false }, OWNK = 'ce-season-own';
+  var VER5 = 96, F5 = { inner: false, ded: false }, OWNK = 'ce-season-own';
   function ft(k) { if (SIM) return; S.ft = S.ft || {}; if (!S.ft[k]) { S.ft[k] = 1; save(); } }
   function tip5(k, a, b) { if (!G || SIM || M.noHints) return; S.tips = S.tips || {}; if (S.tips[k]) return; S.tips[k] = 1; save(); G.tipQ.push({ a: a, b: b, t: Math.max(6, b.split(' ').length * 0.45), hold: 1 }); }
   function scr5() { return Math.round(window.innerWidth) + 'x' + Math.round(window.innerHeight); }
@@ -46,7 +46,7 @@
   }
   function fx5Home() { return ''; }
 
-  function cloudNote() { return CL ? '<p class="note">Это тестовая копия. Ход игры без имени (матчи, счёт, события на льду, сообщения о проблемах) сохраняется в облаке этой страницы, чтобы ведущий видел ход теста. Своё слово, имя в игре, сильные качества и ответ про страх туда не уходят.</p>' : '<p class="note">Сейчас игра ничего никуда не отправляет.</p>'; }
+  function cloudNote() { return CL ? '<p class="note">Это тестовая копия. Ход игры без имени (матчи, счёт, события на льду, сообщения о проблемах) сохраняется в облаке этой страницы, чтобы ведущий видел ход теста. Своё слово, имя в игре, сильные качества и ответ про страх туда не уходят.</p>' + (CLST.slice(0, 2) === 'e:' ? '<p class="note">Облако сейчас не принимает записи (' + esc(CLST.slice(2)) + '). Ход теста пока хранится на этом телефоне.</p>' : '') : '<p class="note">Сейчас игра ничего никуда не отправляет.</p>'; }
   // --- «сообщить о проблеме»: только готовые варианты, без текста и контактов ---
   var FB5 = [['stuck', 'ЗАВИСЛО ИЛИ СЛОМАЛОСЬ'], ['lost', 'НЕПОНЯТНО, ЧТО ДЕЛАТЬ'], ['hard', 'СЛИШКОМ ТРУДНО'], ['easy', 'СЛИШКОМ ЛЕГКО'], ['bore', 'СКУЧНО'], ['other', 'ДРУГОЕ']];
   function fbName(k) { for (var i = 0; i < FB5.length; i++) if (FB5[i][0] === k) return FB5[i][1]; return 'ДРУГОЕ'; }
@@ -63,8 +63,42 @@
     var dn = []; for (var k in (s.done || {})) if (s.done[k]) dn.push(+k);
     return { d: String(dev).replace(/^s3-/, ''), v: s.v || 0, sc: typeof s.scr === 'string' ? s.scr : '', ts: s.ts || 0, dn: dn, tt: s.tt || {}, pt: Math.round(s.pt || 0), cur: s.cur || 0, lm: s.lm || 0, ft: Object.keys(s.ft || {}), fb: (s.fb || []).slice(-12), nt: s.night ? 1 : 0, mc: s.mic === true ? 1 : 0 };
   }
-  function repCode() { try { return 'CE' + btoa(unescape(encodeURIComponent(JSON.stringify(sumOf(S, DEV))))); } catch (e) { return ''; } }
+  function repCode() { try { var o = sumOf(S, DEV); o.cl = CLST; return 'CE' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); } catch (e) { return ''; } }
   function repRead(c) { try { c = String(c).replace(/\s+/g, ''); if (c.slice(0, 2) !== 'CE') return null; var o = cleanState(JSON.parse(decodeURIComponent(escape(atob(c.slice(2))))), 0); return o && o.d && Array.isArray(o.dn) ? o : null; } catch (e) { return null; } }
+  // --- версия 96: короткий код переноса прогресса (6 знаков) через облако страницы; длинный код остаётся ---
+  var SHC = null, SHBUSY = 0, SHMSG = '', SHTX = {
+    net: 'Нет связи. Попробуй позже или перенеси длинный код файлом или почтой.',
+    none: 'Такого кода нет. Проверь буквы.',
+    log: 'Это код журнала теста, он для разработчиков. Код прогресса на этом экране сверху.',
+    cut: 'Код не подошёл: похоже, он скопирован не целиком. Telegram режет длинные сообщения, пересылай файлом или почтой, или возьми короткий код.',
+    empty: 'Вставь код в поле.' };
+  window.__shc = { code: function () { return codeOf(); }, rep: function () { return repCode(); }, cl: function () { return CLST; }, sh: function () { return SHC; } };
+  function shValid() { return !!(SHC && SHC.ts === (S.ts || 0)); }
+  function shGen() { var a = [], s = '', i; try { var u = new Uint32Array(6); crypto.getRandomValues(u); for (i = 0; i < 6; i++) a.push(u[i]); } catch (e) { for (i = 0; i < 6; i++) a.push(Math.floor(Math.random() * 1e9)); } for (i = 0; i < 6; i++) s += DABC[a[i] % 32]; return s; }
+  function shWait(p) { return new Promise(function (ok, no) { var t = setTimeout(function () { no({ code: 'timeout' }); }, 10000); Promise.resolve(p).then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); no(e); }); }); }
+  function shMake() {
+    if (!CL || SHBUSY) return; SHBUSY = 1; SHMSG = ''; var c = codeOf(), ts = S.ts || 0, n = 0; saveCode();
+    function fail(e) { SHBUSY = 0; cloudErr(e); SHMSG = SHTX.net; if (view === 'savecode') saveCode(); }
+    (function next() { var k = shGen(); n++; shWait(CL.doc('season/x-' + k).get()).then(function (sn) {
+      if (sn && sn.exists) { if (n < 6) return next(); return fail({ code: 'busy' }); }
+      return shWait(CL.doc('season/x-' + k).set({ s: c, ts: Date.now(), v: VER5 })).then(function () { SHC = { c: k, ts: ts }; SHBUSY = 0; SHMSG = ''; log(0, 'short_code', { n: n }); if (view === 'savecode') saveCode(); }, fail);
+    }, fail); })();
+  }
+  function shCopy() { var m = document.getElementById('shmsg'); if (!SHC) return; try { navigator.clipboard.writeText(SHC.c).then(function () { if (m) m.textContent = 'Скопировано: ' + SHC.c + '. Введи эти 6 знаков на другом телефоне.'; }, function () { if (m) m.textContent = 'Запиши код: ' + SHC.c; }); } catch (e) { if (m) m.textContent = 'Запиши код: ' + SHC.c; } }
+  function codeTry(raw) {
+    var c = String(raw || '').replace(/\s+/g, ''), k = c.toUpperCase(); SHMSG = '';
+    if (!c) return saveCode(SHTX.empty);
+    if (c.length === 6) {
+      if (!/^[A-HJ-NP-Z2-9]{6}$/.test(k)) return saveCode(SHTX.none);
+      if (!CL) return saveCode(SHTX.net);
+      saveCode('Ищу код ' + k + '...');
+      shWait(CL.doc('season/x-' + k).get()).then(function (sn) { var d = sn && sn.exists ? sn.data() : null; if (view !== 'savecode') return; if (!d || typeof d.s !== 'string') return saveCode(SHTX.none); if (codeLoad(d.s)) { log(0, 'short_restore', {}); return home(); } return saveCode(SHTX.none); }, function (e) { cloudErr(e); if (view === 'savecode') saveCode(SHTX.net); });
+      return;
+    }
+    if (k.slice(0, 2) === 'CE') return saveCode(SHTX.log);
+    if (codeLoad(c)) return home();
+    return saveCode(SHTX.cut);
+  }
   function ownGet() { try { return JSON.parse(localStorage.getItem(OWNK) || '{}') || {}; } catch (e) { return {}; } }
   var FTN = { deke: 'финт', pd: 'планшет', friend: 'экран «с другом»', duel: 'дуэль', code: 'вызов по коду', lab: 'экран финтов', night: 'двор', inner: 'внутренний лёд', ded: 'сцена Деда', rew: 'перемотка', book: 'книга' };
   function ownRow(o, i, mine) {
@@ -170,6 +204,8 @@
   }
   function fx5Door(el) { if (SIM || !el.classList || !el.classList.contains('hdoor') || el.getAttribute('data-replay')) return false; var dm = +el.getAttribute('data-m'); if ((dm === 21 || dm === 41) && !S.done[dm]) return false; /* V138: первое нажатие «Играть» в новом пути ведёт к вступлению, а не к карточкам режимов. Карточки приходят со второго матча пути */ var ir = introNext(); if (!ir) return false; introShow(ir, el.getAttribute('data-m')); return true; }
   function fx5Act(a, el) {
+    if (a === 'shget') { shMake(); return true; }
+    if (a === 'shcopy') { shCopy(); return true; }
     if (a === 'fbopen') { fbOpen(); return true; }
     if (a === 'fbpick') { fbPick(+el.getAttribute('data-i')); return true; }
     if (a === 'test5') { testScreen(); return true; }
