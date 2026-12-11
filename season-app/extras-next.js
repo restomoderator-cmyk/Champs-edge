@@ -1,5 +1,5 @@
   /* ---------- фишки: повтор лучшего гола, «чёрный ящик» головы, прозвище, таблица лиги, соперник помнит привычки ---------- */
-  var BEST = null, BOX = null, XT = 0, XC = null;
+  var BEST = null, BOX = null, XT = 0, XC = null, XS = 1;
   // запись последних полутора секунд: каждый второй кадр
   function recFrame(g) {
     if (SIM || !g || g.fight || g.pause > 0) return; g.recN = (g.recN || 0) + 1; if (g.recN % 2) return;
@@ -71,16 +71,20 @@
       c.font = '8px "Press Start 2P", monospace'; c.textAlign = 'center'; c.textBaseline = 'top'; var lx = -99; (BOX.ev || []).forEach(function (e) { var x = 6 + e[0] * w, tx = Math.max(10, x, lx + 10); c.fillStyle = e[1] === 'g' ? '#63c74d' : e[1] === 'r' ? '#e43b44' : '#2ce8f5'; c.fillRect(Math.round(x), 8, 1, 56); if (tx > 312) return; /* V159: буквы событий не слипаются: каждая следующая стоит не ближе 10 точек к прошлой */ lx = tx; c.fillText(e[1] === 'g' ? 'Г' : e[1] === 'r' ? 'С' : '★', tx, 70); }); }
     var rc = document.getElementById('rep'); if (!rc || !BEST) return; var cx2 = rc.getContext('2d'), fr = BEST.fr, t0 = performance.now(), me = img(S.role === 'D' ? 'hero_d.png' : 'hero_f.png') || spr.me, df = img('defender.png') || spr.def; clearInterval(XT);
     XT = setInterval(function () { if (!document.getElementById('rep')) return clearInterval(XT);
-      var tt = ((performance.now() - t0) / 1000) % 5.2, k = Math.min(fr.length - 1, tt / 3.6 * (fr.length - 1)), i = Math.floor(k), a = fr[i], last = fr[fr.length - 1], camT = Math.max(-20, Math.min(BEST.wh ? BEST.wh - 250 : 330, (a.k && a.f ? a.k[1] : a.py) - (a.k && a.f ? 110 : 190))); /* V159: на длинном льду камера повтора доезжает до героя у своей синей линии, а не упирается в середину */ if (i === 0 || XC == null) XC = camT; XC += (camT - XC) * 0.18; var cam = Math.round(XC);
+      var tt = ((performance.now() - t0) / 1000) % 5.2, k = Math.min(fr.length - 1, tt / 3.6 * (fr.length - 1)), i = Math.floor(k), a = fr[i], last = fr[fr.length - 1], fly = !!(a.k && a.f),
+        /* V159 (версия 94): в кадре повтора все, кто делает гол: герой, партнёр рядом и шайба. Пока шайба летит, кадр отъезжает (до 0,66), чтобы были видны и ворота, и тот, кто бросил. Раньше камера ехала за шайбой, и бросивший уходил из кадра */
+        ys = [a.py].concat(a.m && Math.abs(a.m[1] - a.py) < 240 ? [a.m[1]] : [], a.k ? [a.k[1]] : [], fly ? [52] : []), top = Math.min.apply(null, ys) - 34, bot = Math.max.apply(null, ys) + 32,
+        sc = Math.max(0.66, Math.min(1, 250 / (bot - top))), vh = 250 / sc, old = fly ? a.k[1] - 110 : a.py - 190, lo = bot - vh, camT = lo <= top ? Math.min(top, Math.max(lo, old)) : fly ? top : old;
+      camT = Math.max(-20, Math.min((BEST.wh || 580) - vh, camT)); if (i === 0 || XC == null) { XC = camT; XS = sc; } XC += (camT - XC) * 0.18; XS += (sc - XS) * 0.18; var cam = Math.round(XC), zs = XS;
       function Rr(col, x, y, w2, h2) { cx2.fillStyle = col; cx2.fillRect(Math.round(x), Math.round(y - cam), w2, h2); }
-      cx2.fillStyle = '#dfe9f5'; cx2.fillRect(0, 0, 320, 250); Rr('#181425', 0, -30, 320, 38); Rr('#e43b44', 0, 80, 320, 3); Rr('#0099db', 0, 400, 320, 5); if (BEST.wh > 700) { Rr('#e43b44', 0, 560, 320, 5); Rr('#0099db', 0, 720, 320, 5); } Rr('#bcd3ee', 102, 83, 116, 54); Rr('#e43b44', 102, 135, 116, 2);
+      cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.fillStyle = '#dfe9f5'; cx2.fillRect(0, 0, 320, 250); cx2.setTransform(zs, 0, 0, zs, Math.round(160 - 160 * zs), 0); Rr('#181425', 0, -30, 320, 38); Rr('#e43b44', 0, 80, 320, 3); Rr('#0099db', 0, 400, 320, 5); if (BEST.wh > 700) { Rr('#e43b44', 0, 560, 320, 5); Rr('#0099db', 0, 720, 320, 5); } Rr('#bcd3ee', 102, 83, 116, 54); Rr('#e43b44', 102, 135, 116, 2);
       Rr('#ffffff', NET_L, 48, NET_R - NET_L, 32); Rr('#e43b44', NET_L - 4, 44, NET_R - NET_L + 8, 4); Rr('#e43b44', NET_L - 4, 44, 4, 38); Rr('#e43b44', NET_R, 44, 4, 38);
       Rr(OUT, a.gx - 1, 66, GW + 2, 30); Rr('#3b55b8', a.gx, 67, GW, 14); Rr('#ffffff', a.gx, 81, GW, 14); Rr(OUT, a.gx + 13, 53, 18, 16); Rr('#f4f4f4', a.gx + 14, 54, 16, 14);
       a.d.forEach(function (q) { cx2.drawImage(df, Math.round(q[0]), Math.round(q[1] - 12 - cam), 51, 54); }); if (a.c) cx2.drawImage(df, Math.round(a.c[0] - 25), Math.round(a.c[1] - 27 - cam), 51, 54);
       for (var j = Math.max(0, i - 7); j <= i; j++) if (fr[j].k && fr[j].f) Rr(BEST.top ? '#2ce8f5' : '#8b9bb4', fr[j].k[0] - 2, fr[j].k[1] - 2, 4, 4);
       if (a.m) { var mi = img('mate.png') || spr.me; cx2.globalAlpha = 0.8; cx2.drawImage(mi, Math.round(a.m[0] - 25), Math.round(a.m[1] - 27 - cam), 51, 54); cx2.globalAlpha = 1; }
       cx2.drawImage(me, Math.round(a.px - 25), Math.round(a.py - 27 - cam), 51, 54); if (a.k) { Rr(OUT, a.k[0] - 5, a.k[1] - 3, 10, 6); Rr('#3a4466', a.k[0] - 4, a.k[1] - 2, 8, 3); }
-      cx2.font = '8px "Press Start 2P", monospace'; cx2.textAlign = 'left'; cx2.textBaseline = 'top'; cx2.fillStyle = OUT; cx2.fillRect(6, 6, 74, 14); cx2.fillStyle = '#fee761'; cx2.fillText(tr('ПОВТОР'), 10, 9);
+      cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.font = '8px "Press Start 2P", monospace'; cx2.textAlign = 'left'; cx2.textBaseline = 'top'; cx2.fillStyle = OUT; cx2.fillRect(6, 6, 74, 14); cx2.fillStyle = '#fee761'; cx2.fillText(tr('ПОВТОР'), 10, 9);
       if (tt > 3.6) { cx2.textAlign = 'center'; cx2.font = '14px "Press Start 2P", monospace'; cx2.fillStyle = OUT; cx2.fillText(BEST.label, 162, 112); cx2.fillStyle = BEST.top ? '#2ce8f5' : '#63c74d'; cx2.fillText(BEST.label, 160, 110); }
     }, 33);
   }
