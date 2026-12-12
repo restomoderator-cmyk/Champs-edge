@@ -98,8 +98,10 @@
   function fxBanners(g) {
     if (SIM || M.id < 9 || (M.noise && M.id < 19)) return;
     cx.save(); cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    R('#181425', 14, -24, 44, 15); R('#ffffff', 15, -23, 42, 13); cx.fillStyle = '#e43b44'; cx.fillText('№' + (S.num || '9'), 36, -16);
-    if (fxNickOn()) { var nk = nickNow().toUpperCase() + (g.chant > 0 ? '!' : ''), bw = Math.min(150, nk.length * 8 + 12), bj = g.chant > 0 ? Math.floor(g.T * 6) % 2 : 0; /* V26: когда трибуны скандируют, подпрыгивает этот же плакат, второй таблички с прозвищем нет */ R('#181425', W - 14 - bw, -24 - bj, bw, 15); R('#fee761', W - 13 - bw, -23 - bj, bw - 2, 13); cx.fillStyle = '#181425'; cx.fillText(nk, W - 14 - bw / 2, -16 - bj); }
+    /* круг 13: кнопка «Метеор» стоит в левом (у левши в правом) верхнем углу и закрывала плакат с номером: при кнопке плакаты встают сбоку от неё */
+    var pb = typeof P3BOX !== 'undefined' ? P3BOX : null, nbx = pb && pb[0] < W / 2 ? Math.max(14, Math.round(pb[2] + 6)) : 14, nkR = pb && pb[0] >= W / 2 ? Math.min(W - 14, Math.round(pb[0] - 6)) : W - 14;
+    R('#181425', nbx, -24, 44, 15); R('#ffffff', nbx + 1, -23, 42, 13); cx.fillStyle = '#e43b44'; cx.fillText('№' + (S.num || '9'), nbx + 22, -16);
+    if (fxNickOn()) { var nk = nickNow().toUpperCase() + (g.chant > 0 ? '!' : ''), bw = Math.min(150, nk.length * 8 + 12), bj = g.chant > 0 ? Math.floor(g.T * 6) % 2 : 0; /* V26: когда трибуны скандируют, подпрыгивает этот же плакат, второй таблички с прозвищем нет */ R('#181425', nkR - bw, -24 - bj, bw, 15); R('#fee761', nkR + 1 - bw, -23 - bj, bw - 2, 13); cx.fillStyle = '#181425'; cx.fillText(nk, nkR - bw / 2, -16 - bj); }
     cx.restore();
   }
   // своя сирена гола: до четырёх звуков
@@ -166,7 +168,7 @@
     var me = typeof kitSpr === 'function' ? kitSpr(kt.me) : spr.me, df = typeof kitSpr === 'function' ? kitSpr(kt.rv) : spr.def, gk = kt.rv.j;
     var f = Q.f || ({ goal: null, fight: { px: 150, py: 300, d: [[166, 290]], m: null, gx: 138, k: null }, cele: { px: 140, py: 150, d: [], m: [186, 160], gx: 150, k: [168, 62] }, shot: { px: 176, py: 182, d: [[94, 150]], m: null, gx: 138, k: null } })[Q.k] || { px: 160, py: 200, d: [], gx: 138 };
     // герой бросал издалека: дальняя часть катка в кадре сжимается, чтобы ворота и бросивший поместились в одно фото
-    if (Q.k === 'goal') { var mxY = Math.max(f.py, f.m && Math.abs(f.m[1] - f.py) < 160 ? f.m[1] : 0); if (mxY > 190) { var kq = (190 - 110) / (mxY - 110), Y = function (y) { return y > 110 ? 110 + (y - 110) * kq : y; };
+    if (Q.k === 'goal') { var mxY = Math.max(f.py, f.m && Math.abs(f.m[1] - f.py) < 160 ? f.m[1] : 0); if (mxY > 172) { var kq = (172 - 110) / (mxY - 110), /* круг 13: кадр уже, каток занимает почти всю ширину фото */ Y = function (y) { return y > 110 ? 110 + (y - 110) * kq : y; };
       f = { px: f.px, py: Y(f.py), gx: f.gx, d: (f.d || []).map(function (q) { return [q[0], Y(q[1] + 15) - 15]; }), c: f.c ? [f.c[0], Y(f.c[1])] : null, m: f.m ? [f.m[0], Y(f.m[1])] : null, k: f.k ? [f.k[0], Y(f.k[1])] : null }; Q = { k: Q.k, tr: (Q.tr || []).map(function (q) { return [q[0], Y(q[1])]; }), top: Q.top }; } }
     if (f.m && Math.abs(f.m[1] - f.py) >= 160) f = { px: f.px, py: f.py, gx: f.gx, d: f.d, c: f.c, m: null, k: f.k };
     var ys = [f.py].concat(f.m ? [f.m[1]] : []), top = Q.k === 'fight' ? f.py - 70 : 26, bot = Math.max(Math.max.apply(null, ys) + 40, top + 130), hh = bot - top, ww = hh * 2;
@@ -174,11 +176,21 @@
     c.fillStyle = '#181425'; c.fillRect(0, 0, 420, 210); c.setTransform(sc, 0, 0, sc, -x0 * sc, -top * sc);
     function Rr(col, x, y, w, h) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); }
     function man(im, x, y, flip, a) { if (!im) return; c.save(); c.globalAlpha = a || 1; if (flip) { c.translate(Math.round(x) + 51, 0); c.scale(-1, 1); c.drawImage(im, 0, Math.round(y - 27), 51, 54); } else c.drawImage(im, Math.round(x - 25), Math.round(y - 27), 51, 54); c.restore(); }
-    Rr('#dfe9f5', 0, -40, 320, 900); Rr('#3a4466', -400, -40, 400, 900); Rr('#3a4466', 320, -40, 400, 900); Rr('#181425', -400, -40, 1120, 48);
+    Rr('#dfe9f5', 0, -40, 320, 900); Rr('#2b2946', -400, -40, 400, 900); Rr('#2b2946', 320, -40, 400, 900);
+    /* круг 13: по бокам кадра не серые поля, а борт и трибуна */
+    for (var sx2 = 0; sx2 < 2; sx2++) { for (var sr = 0; sr < 40; sr++) for (var sc2 = 0; sc2 < 12; sc2++) { var sd2 = Math.sin((sr + 1) * 37.7 + sc2 * 91.3 + sx2 * 5) * 1000; sd2 = sd2 - Math.floor(sd2); if (sd2 < 0.2) continue; var fx2 = sx2 ? 338 + sc2 * 13 + (sr % 2) * 6 : -24 - sc2 * 13 - (sr % 2) * 6, fy2 = -30 + sr * 16; Rr(['#e43b44', '#feae34', '#f4f4f4', '#2ce8f5', '#3b55b8', '#63c74d'][Math.floor(sd2 * 6)], fx2, fy2 + 6, 9, 9); Rr(sd2 > 0.55 ? '#f2c9a0' : '#d9a066', fx2 + 2, fy2, 5, 5); }
+      Rr('#f4f4f4', sx2 ? 320 : -8, -40, 8, 900); Rr('#fee761', sx2 ? 320 : -2, -40, 2, 900); Rr('#181425', sx2 ? 328 : -10, -40, 2, 900); }
+    Rr('#181425', -400, -40, 1120, 48);
     Rr('#e43b44', 0, 80, 320, 3); Rr('#0099db', 0, 400, 320, 5); Rr('#bcd3ee', 102, 83, 116, 54); Rr('#e43b44', 102, 135, 116, 2); c.strokeStyle = 'rgba(228,59,68,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(160, 300, 44, 0, 6.3); c.stroke();
     Rr('#ffffff', NET_L, 48, NET_R - NET_L, 32); for (var i = 0; i < 6; i++) Rr('#c0cbdc', NET_L + 6 + i * 16, 48, 1, 32); Rr('#e43b44', NET_L - 4, 44, NET_R - NET_L + 8, 4); Rr('#e43b44', NET_L - 4, 44, 4, 38); Rr('#e43b44', NET_R, 44, 4, 38);
-    var gx = f.gx == null ? 138 : f.gx; if (Q.k === 'cele') { Rr(OUT, gx - 1, 80, GW + 2, 16); Rr(gk, gx, 81, GW, 7); Rr('#ffffff', gx, 88, GW, 7); Rr(OUT, gx + 31, 74, 14, 12); Rr('#f4f4f4', gx + 32, 75, 12, 10); }
-    else { Rr(OUT, gx - 1, 66, GW + 2, 30); Rr(gk, gx, 67, GW, 14); Rr('#ffffff', gx, 81, GW, 14); Rr(OUT, gx + 13, 53, 18, 16); Rr('#f4f4f4', gx + 14, 54, 16, 14); }
+    /* круг 13: вратарь на фото тот же, что на льду: клюшка и блин, ловушка, щитки, маска с решёткой. После гола героя он присел */
+    var gx = f.gx == null ? 138 : f.gx; c.save(); if (Q.k === 'cele') { c.translate(0, 96); c.scale(1, 0.62); c.translate(0, -96); }
+    Rr(OUT, gx - 4, 80, 4, 22); Rr('#b86f50', gx - 3, 81, 2, 20); Rr(OUT, gx - 4, 98, 20, 5); Rr('#b86f50', gx - 3, 99, 18, 3);
+    Rr(OUT, gx - 1, 66, GW + 2, 30); Rr(gk, gx, 67, GW, 14); Rr('#ffffff', gx, 81, GW, 14); Rr('#feae34', gx, 79, GW, 2); Rr(OUT, gx + 21, 81, 2, 14); Rr('#c0cbdc', gx + 2, 92, 17, 2); Rr('#c0cbdc', gx + 25, 92, 17, 2);
+    Rr(OUT, gx - 8, 70, 10, 15); Rr('#feae34', gx - 7, 71, 8, 13); Rr('#b86f50', gx - 7, 71, 8, 2);
+    Rr(OUT, gx + GW - 2, 68, 11, 12); Rr('#c0cbdc', gx + GW - 1, 69, 9, 10); Rr(OUT, gx + GW + 2, 71, 4, 5); Rr('#8b9bb4', gx + GW + 3, 72, 2, 3);
+    Rr(OUT, gx + 13, 53, 18, 16); Rr('#f4f4f4', gx + 14, 54, 16, 14); Rr(gk, gx + 14, 54, 16, 3);
+    Rr(OUT, gx + 16, 59, 12, 7); Rr('#8b9bb4', gx + 17, 60, 10, 5); Rr(OUT, gx + 17, 62, 10, 1); Rr(OUT, gx + 20, 60, 1, 5); Rr(OUT, gx + 23, 60, 1, 5); c.restore();
     (f.d || []).forEach(function (q) { man(df, q[0] + 25, q[1] + 15, Q.k === 'fight'); }); if (f.c) man(df, f.c[0], f.c[1]);
     Q.tr && Q.tr.forEach(function (q, i2) { c.globalAlpha = 0.25 + 0.6 * i2 / Q.tr.length; Rr(Q.top ? '#2ce8f5' : '#8b9bb4', q[0] - 2, q[1] - 2, 4, 4); c.globalAlpha = 1; });
     if (f.m) man(me, f.m[0], f.m[1]); man(me, f.px, f.py);

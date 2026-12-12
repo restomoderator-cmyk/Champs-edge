@@ -1,8 +1,10 @@
   /* ---------- Фигурка с позами и сцены празднований. Те же клетки, что у обычной фигурки (34 на 36), но руки, ноги и клюшка двигаются ---------- */
   var FIGCV = null;
   // o: legs 'stand'|'a'|'b'|'glide'|'knee'|'tuck', arms 'stick'|'shoot'|'up'|'ear'|'point'|'pump'|'lift', lift 0..1, by, flip, rot, smile, jersey, dark, trim, z
+  // форма героя сейчас: в матче та же, что на льду; в раздевалке и на планшете цвет его клуба
+  function figKit() { try { if (G && G.kit && G.kit.me && (view === 'play' || view === 'quit' || view === 'pdraw')) return G.kit.me; var k = KITS[typeof pxTeamNow === 'function' ? pxTeamNow() : 'Северный Ветер'] || KITS['Северный Ветер']; return { j: k.j, d: k.d, t: k.t }; } catch (e) { return { j: '#e43b44', d: '#9e2835', t: '#ffffff' }; } }
   function poseFig(c, x, y, o) {
-    o = o || {}; var J = o.jersey || '#e43b44', JD = o.dark || '#9e2835', TR = o.trim || '#ffffff', K = '#181425', GL = '#262b44', WD = '#b86f50', by = o.by || 0, z = o.z || 1.5, legs = o.legs || 'stand', arms = o.arms || 'stick', i;
+    o = o || {}; var KT = o.jersey ? null : figKit(), J = o.jersey || KT.j, JD = o.dark || KT.d, TR = o.trim || KT.t, /* круг 13: без заданного цвета фигурка одета в форму героя (в матче форма матча, вне матча цвет его клуба), а не в красное */ K = '#181425', GL = '#262b44', WD = '#b86f50', by = o.by || 0, z = o.z || 1.5, legs = o.legs || 'stand', arms = o.arms || 'stick', i;
     if (!FIGCV) { FIGCV = document.createElement('canvas'); FIGCV.width = 66; FIGCV.height = 66; }
     var f = FIGCV.getContext('2d'); f.clearRect(0, 0, 66, 66);
     function Q(col, rx, ry, w, h) { f.fillStyle = col; f.fillRect(16 + rx, 16 + ry, w, h); }
@@ -99,7 +101,7 @@
       if (q[0] === 'trail') { c.fillStyle = 'rgba(143,184,216,.7)'; c.fillRect(q[1], 168, q[2] - q[1] - 10, 2); c.fillRect(q[1] + 6, 173, q[2] - q[1] - 22, 2); }
       if (q[0] === 'speed') { for (var sl = 0; sl < 5; sl++) { c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(Math.round(q[1] - 36 - sl * 7 - (t * 90 % 12)), Math.round(q[2] - 14 + sl * 9 + sl * 4), 16 + sl * 3, 2); } } }
     shadow(px, k === 'jump' ? (u < 0.34 ? py + 26 : u < 0.5 ? 150 : u < 0.84 ? 88 : 176) : k === 'ear' || k === 'point' ? py + 26 : k === 'knee' ? 168 : 172, 34);
-    if (mate) { shadow(mate[0], mate[1] + 26, 34); var mq = mate[2]; mq.jersey = '#e43b44'; mq.dark = '#9e2835'; mq.trim = '#fee761'; poseFig(c, mate[0], mate[1], mq); }
+    if (mate) { shadow(mate[0], mate[1] + 26, 34); var mq = mate[2]; var mk3 = figKit(); mq.jersey = mk3.j; mq.dark = mk3.d; mq.trim = mk3.t; poseFig(c, mate[0], mate[1], mq); }
     poseFig(c, px, py, o);
     for (i = 0; i < fxs.length; i++) { var w = fxs[i];
       if (w[0] === 'spray') iceSpray(c, w[1], w[2], w[3], w[4], w[5], 3);
