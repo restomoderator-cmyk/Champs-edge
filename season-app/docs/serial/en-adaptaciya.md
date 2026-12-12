@@ -102,7 +102,7 @@
 
 | № | Кто | Реплика |
 |---|---|---|
-| 1 | Gramps, крючок с первой секунды | Kiddo, have you ever seen a goalie in the Cup Final wink at the man who just shot on him? |
+| 1 | Gramps, крючок с первой секунды | Kiddo, have you ever seen a goalie in the Cup Final wink at a forward? |
 | 2 | Kiddo | Gramps, I just gave away a goal, and you're telling me about winking! |
 | 3 | Gramps | That is exactly why I am telling you. This was the great Patrick Roy. |
 | 4 | Gramps, байка одним куском | In the spring of ninety-three things were not going well for him, and he said later himself that he was not playing well. In January a Montreal newspaper asked the fans, and more than half of them said it was time to trade Roy. The playoffs began. Game one. Montreal leads two to nothing, and in the last two minutes Roy lets in two goals, and in overtime he lets in a third. In game two Montreal lost four to one. You think they put him on the bench? The coach came to him and said: "I'm going to live and die with you." And do you know what happened next? Ten overtimes in a row. And Montreal won all ten. And in the Final, in game four, with the score tied and one minute to go, he caught the puck, looked at the forward who was waiting for a rebound, and winked at him. Soon after, Montreal won the Cup, and the goalie was named the best player of the playoffs. |
