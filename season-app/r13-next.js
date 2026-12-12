@@ -1,8 +1,9 @@
   /* ---------- Круг 13 (решения владельца 12 декабря по тесту версии 97): механики и ошибки ----------
-     1. Часы матча и давление соперника стоят всё празднование гола; период на длинной площадке стал короче (patch-r13.py).
+     1. Часы матча и давление соперника стоят всё празднование гола (patch-r13.py).
      2. Лакросс по дуге, вратарь у дальней штанги, шайба над плечом; спинорама не идёт сквозь второго игрока (fx4-next.js).
-     3. Метеор: карточка «ЦЕНА МЕТЕОРА» после броска, дальше события по одному; шесть секунд «Характер» голову не остужает;
-        третий Метеор не включается в последние 20 секунд периода; кнопка-шкала без текста (p3-next.js, r12-next.js и этот файл).
+     3. Метеор: события расплаты по одному; шесть секунд «Характер» голову не остужает; кнопка-шкала без текста (p3-next.js, r12-next.js и этот файл).
+        После круга 13 (решение владельца): карточка «ЦЕНА МЕТЕОРА» показывается один раз перед первым матчем с кнопкой, а не после броска;
+        третий Метеор разрешён в любой момент, удаление досиживается в следующем периоде; период снова 24 секунды.
      4. Пауза: после выбора финта или празднования игрок остаётся в списке; в паузе открывается полный планшет тактики.
      5. Звук: возвращается после блокировки экрана и звонка, играет в беззвучном режиме айфона. Форма героя в рамках и вставках по клубу.
      Автопроверка (SIM) играет без карточек и кнопок. */
@@ -10,20 +11,21 @@
   function r13Calm(g) { return !SIM && !!g && (g.r13T > g.T || !!g.r13card); }
   // «Характер» после Метеора: шесть секунд голову не остужает и при этом не тратится
   function r13CoreLock(g) { if (SIM || !g || !(g.r13lock > g.T)) return false; say('ГОЛОВА ЕЩЁ КИПИТ', '#e43b44', 1.4, 'ПОСЛЕ МЕТЕОРА «ХАРАКТЕР» ЖДЁТ: ЕЩЁ ' + Math.max(1, Math.ceil(g.r13lock - g.T)) + ' С'); buzz(20); return true; }
-  // карточка «ЦЕНА МЕТЕОРА»: что получил и чем заплатил. Игра стоит, пока игрок не коснётся экрана (или девять секунд)
+  // карточка «ЦЕНА МЕТЕОРА» (решение владельца после круга 13): один раз, перед первым матчем, где есть кнопка «МЕТЕОР» (обычно матч 45).
+  // Как карточка-урок: что даёт Метеор и чем за него платишь. Игра стоит, пока игрок не коснётся экрана (или двадцать секунд). В самом матче карточки-паузы нет
   function r13CardLines(c) {
-    var L = [['g', c.goal ? 'Гол. Шесть секунд ты бросал сам, соперник отступил.' : 'Шесть секунд ты бросал сам. Гола не вышло, а цена та же.'], ['p', 'Головы кипят у тебя и у партнёров.'], ['p', 'Шесть секунд «Характер» голову не остудит.']];
-    if (c.n < 3) L.push(['p', 'До конца периода партнёры играют без тебя.']);
-    if (c.fd) L.push(['p', 'Малой потерял шаг роста.']);
-    if (c.n === 2) L.push(['p', 'Это второй Метеор за матч: сейчас будет стычка.']);
-    if (c.n >= 3) L.push(['p', 'Это третий Метеор за матч: ты удалён до конца периода.']);
-    if (c.n === 1) L.push(['n', 'Второй Метеор за матч кончится стычкой.']); else if (c.n === 2) L.push(['n', 'Третий Метеор за матч кончится удалением.']);
-    return L; }
-  function r13MetCard(g) {
-    var n = g.metN || 1; g.r13card = { n: n, goal: g.goals > (g.r13g0 == null ? g.goals : g.r13g0), fd: !!g.r13fd }; PL = PR = null; breathSound(false); g.breathing = false; g.msgT = 0; g.sub = ''; if (g.bark) g.bark.t = 0; g.tip = null;
-    g.pause = 9; g.pauseHold = true; g.pauseAge = 0; g.uiHoldMax = 9; g.pauseText = ['ЦЕНА МЕТЕОРА', r13CardLines(g.r13card).map(function (l) { return l[1]; }).join(' ')]; buzz([30, 30, 30]); log(M.id, 'r13_card', { n: n, goal: g.r13card.goal ? 1 : 0 }); }
+    var sd = S.lefty ? 'справа' : 'слева';
+    return [['g', 'Нажмёшь кнопку «МЕТЕОР», и шесть секунд ты бросаешь сам.'], ['g', 'Соперник отступает, и бросок почти наверняка станет голом.'],
+      ['p', 'Головы закипят у тебя и у партнёров.'], ['p', 'Шесть секунд «Характер» не остудит голову.'], ['p', 'До конца периода партнёры играют без тебя.'], ['p', 'Трибуны долго скандируют, потом шумят.'], ['p', 'Если Малой уже вырос на твоих пасах, он теряет шаг роста.'],
+      ['n', 'Второй Метеор за матч кончится стычкой.'], ['n', 'Третий Метеор за матч кончится удалением на полпериода. Если до сирены не хватит времени, ты досидишь удаление в следующем периоде.'], ['n', 'Кнопка стоит ' + sd + ' вверху и заполняется, как шкала. Полная кнопка готова.']]; }
+  function r13BtnVis(on) { try { var mb = document.getElementById('metbtn'); if (mb && mb.style.visibility !== (on ? '' : 'hidden')) mb.style.visibility = on ? '' : 'hidden'; } catch (e) {} }
+  function r13PreCard(g) {
+    if (SIM || !g || g.r13pre || g.seg !== 0 || g.t > 1 || g.done || typeof p3MetOn !== 'function' || !p3MetOn() || (S.tips || {}).metCard) return false;
+    g.r13pre = 1; S.tips = S.tips || {}; S.tips.metCard = 1; S.tips.met3 = 1; save();
+    g.r13card = { pre: 1 }; PL = PR = null; breathSound(false); g.breathing = false; g.msgT = 0; g.sub = ''; if (g.bark) g.bark.t = 0; g.tip = null;
+    g.pause = 20; g.pauseHold = true; g.pauseAge = 0; g.uiHoldMax = 20; g.pauseText = ['ЦЕНА МЕТЕОРА', r13CardLines(g.r13card).map(function (l) { return l[1]; }).join(' ')]; buzz([30, 30, 30]); log(M.id, 'r13_card', { pre: 1 }); return true; }
   function r13CardDraw(g) {
-    var c = g.r13card; if (!c || SIM) return false; var F = 'px "Press Start 2P", monospace', L = r13CardLines(c), rows = [], last = '', i, y, bw = 296, x0 = 160 - bw / 2, HD = { g: ['ТЫ ПОЛУЧИЛ', '#63c74d'], p: ['ТЫ ЗАПЛАТИЛ', '#ff8a90'], n: ['ДАЛЬШЕ', '#8b9bb4'] };
+    var c = g.r13card; if (!c || SIM) return false; r13BtnVis(false); /* кнопка не висит поверх карточки */ var F = 'px "Press Start 2P", monospace', L = r13CardLines(c), rows = [], last = '', i, y, bw = 296, x0 = 160 - bw / 2, HD = { g: ['ЧТО ДАЁТ', '#63c74d'], p: ['ЦЕНА ПОСЛЕ БРОСКА', '#ff8a90'], n: ['ПОМНИ', '#8b9bb4'] };
     cx.save(); cx.textBaseline = 'top'; cx.font = 8 + F;
     L.forEach(function (l) { if (l[0] !== last) { rows.push({ h: l[0], gap: rows.length ? 8 : 0 }); last = l[0]; } uiLines(tr(l[1]), bw - 44).forEach(function (t, j) { rows.push({ t: t, k: l[0], dot: !j }); }); });
     var hh = 34; rows.forEach(function (r) { hh += r.h ? 16 + r.gap : 13; }); hh += 30; y = Math.max(40, Math.round((H - hh) / 2) - 20);
@@ -32,7 +34,7 @@
     rows.forEach(function (r) { if (r.h) { yy += r.gap; cx.textAlign = 'left'; cx.font = 10 + F; cx.fillStyle = HD[r.h][1]; cx.fillText(tr(HD[r.h][0]), x0 + 14, yy + 2); yy += 16; } else { if (r.dot) R(HD[r.k][1], x0 + 16, yy + 2, 5, 5); cx.textAlign = 'left'; cx.font = 8 + F; cx.fillStyle = r.k === 'n' ? '#c0cbdc' : '#ffffff'; cx.fillText(r.t, x0 + 28, yy + 1); yy += 13; } });
     if (g.pauseAge > 0.9 && Math.floor(g.pauseAge * 2) % 2 === 0) { cx.textAlign = 'center'; cx.font = 8 + F; cx.fillStyle = '#2ce8f5'; cx.fillText(tr('НАЖМИ, ЧТОБЫ ПРОДОЛЖИТЬ'), 160, y + hh - 18); }
     cx.restore(); return true; }
-  if (typeof window !== 'undefined') window.__r13 = { card: r13MetCard, lines: r13CardLines, calm: r13Calm };
+  if (typeof window !== 'undefined') window.__r13 = { card: r13PreCard, lines: r13CardLines, calm: r13Calm };
   /* ---------- звук (круг 13) ----------
      Беззвучный режим айфона глушит звук страницы, пока страница не считается проигрывателем. Новые версии системы: одна настройка (audioSession).
      Старые: тихая пустая запись в обычном проигрывателе страницы, пока звук в игре включён.
