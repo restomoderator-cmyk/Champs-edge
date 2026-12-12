@@ -691,8 +691,10 @@
     Q(K, 2, 19 + by, 13, 7); Q('#262b44', 3, 19 + by, 11, 6); Q('#3a4466', 3, 19 + by, 11, 1);
     Q(K, 1, 9 + by, 15, 11); Q(path.jersey, 2, 10 + by, 13, 9); Q(path.jerseyDark, 2, 10 + by, 2, 9); Q(path.trim, 2, 16 + by, 13, 2);
     if (path.letter) { Q('#fee761', 10, 11 + by, 3, 3); Q(K, 11, 12 + by, 2, 1); }
+    if (path.patch) { Q(path.patch[0], 5, 11 + by, 4, 3); Q(path.patch[1], 6, 12 + by, 2, 1); } /* версия 99: нашивка спонсора на свитере героя (SPONSOR.patch в hub-next.js) */
     Q(K, 11, 11 + by, 8 + sx, 6); Q(path.jersey, 12, 12 + by, 4 + sx, 4); Q('#262b44', 15 + sx, 12 + by, 3, 4);
     Q(K, 3, 0 + by, 11, 10); Q('#f4f4f4', 4, 1 + by, 9, 5); Q(path.jersey, 4, 3 + by, 9, 1); Q('#c0cbdc', 4, 5 + by, 4, 3); Q('#f2c9a0', 8, 6 + by, 5, 3); Q(K, 11, 6 + by, 1, 1); Q('#2ce8f5', 9, 5 + by, 5, 1);
+    if (path.patch) { Q(path.patch[1], 5, 1 + by, 2, 1); }
     if (path.beard) { Q(path.beard, 8, 8 + by, 5, 1); Q(path.beard, 9, 9 + by, 3, 1); }
   }
   // катание в четыре фазы: толчок левой, прокат, толчок правой, прокат. Кадры рисует генератор фигурки; у картинок художника кадров пока нет, они стоят
