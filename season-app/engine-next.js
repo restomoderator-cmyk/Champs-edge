@@ -568,10 +568,10 @@
     else { if ((g.px <= 38 - EX && g.ax < 0) || (g.px >= 282 + EX && g.ax > 0)) g.ax = -g.ax; if ((g.py >= (g.strip && WH() === H ? 362 : WH() - 42) && g.ay > 0) || (g.ay < 0 && (g.py <= 112 || (g.py < 128 && g.px > 74 && g.px < 206)))) g.ay = -g.ay; tvx = g.ax * 60; tvy = g.ay * 60; }
     if (g.cele && g.celA > 0) { g.celA -= dt; var cq = (g.celD || 1.5) - g.celA; if (!g.celDir || cq < 0.05) g.celDir = g.px < 160 ? 1 : -1; tvx = 0; tvy = 0; if (g.celK === 'knee') { tvx = g.celDir * (cq < 0.3 ? 180 : cq < 1.35 ? 130 * (1 - (cq - 0.3) / 1.2) : 0); tvy = cq < 1.35 ? 30 : 0; } else if (g.celK === 'ear') { tvx = cq < 1.45 ? -g.celDir * 75 : 0; } else if (g.celK === 'jump') { tvy = cq < 0.4 ? -170 : 0; } if (Math.random() < dt * 14) g.parts.push({ x: g.px - 20 + Math.random() * 40, y: g.py - 40, vx: -80 + Math.random() * 160, vy: -200 + Math.random() * 80, l: 0.5, c: ['#fee761', '#ffffff', '#2ce8f5', '#e43b44'][Math.floor(Math.random() * 4)] });
       if (g.celA <= 0 && !S.celeAsk && !SIM && typeof decide === 'function') { S.celeAsk = 1; save(); celeAsk(); return; } }
-    else if (g.cele) { if (g.puck.s !== 'in' || g.so) g.cele = null; else { var sy0 = SY(), nb = !!g.night, wx = nb ? 160 : g.py < 455 ? 80 - EX : g.py < sy0 - 14 && g.cele.n < 5 ? 80 - EX : 160, wy = nb ? sy0 : g.py < 455 ? 468 : g.cele.n < 5 ? sy0 : sy0, wdx = wx - g.px, wdy = wy - g.py, wd = Math.hypot(wdx, wdy);
-        if (wd > 8) { var wsp = g.py > 455 && g.cele.n < 5 && !nb ? 300 : 440; tvx = wdx / wd * wsp; tvy = wdy / wd * wsp; } else { tvx = 0; tvy = 0; if (nb || g.cele.n >= 5 || g.py >= sy0 - 14) { g.cele = null; g.ax = 0; g.ay = -1; } }
-        if (g.cele && !nb && g.cele.n < 5 && g.px < 130 - EX && g.py >= BENCH[g.cele.n] - 6) { var bi = g.cele.n++; g.five = (g.five || 0) + 1; g.bump[bi] = 0.3; for (var hk = 0; hk < 6; hk++) g.parts.push({ x: 44 - EX, y: BENCH[bi] - 4, vx: 40 + Math.random() * 120, vy: -160 + Math.random() * 120, l: 0.35, c: hk % 2 ? '#fee761' : '#ffffff' }); SFX.pass(); buzz(8); } } }
-    if (g.bump) for (var bq = 0; bq < 5; bq++) if (g.bump[bq] > 0) g.bump[bq] -= dt;
+    else if (g.cele) { if (g.puck.s !== 'in' || g.so) g.cele = null; else { var sy0 = SY(), nb = !!g.night, wx = nb ? 160 : g.py < 455 ? 80 - EX : g.py < sy0 - 14 && g.cele.n < BENCH.length ? 80 - EX : 160, wy = nb ? sy0 : g.py < 455 ? 468 : g.cele.n < BENCH.length ? sy0 : sy0, wdx = wx - g.px, wdy = wy - g.py, wd = Math.hypot(wdx, wdy);
+        if (wd > 8) { var wsp = g.py > 455 && g.cele.n < BENCH.length && !nb ? 300 : 440; tvx = wdx / wd * wsp; tvy = wdy / wd * wsp; } else { tvx = 0; tvy = 0; if (nb || g.cele.n >= BENCH.length || g.py >= sy0 - 14) { g.cele = null; g.ax = 0; g.ay = -1; } }
+        if (g.cele && !nb && g.cele.n < BENCH.length && g.px < 130 - EX && g.py >= BENCH[g.cele.n] - 6) { var bi = g.cele.n++; g.five = (g.five || 0) + 0.5; /* рук теперь десять: счёт пятюнь для «Раздевалки» (20) прежний, пять за гол */ g.bump[bi] = 0.3; for (var hk = 0; hk < 6; hk++) g.parts.push({ x: 48 - EX, y: BENCH[bi] - 4, vx: 40 + Math.random() * 120, vy: -160 + Math.random() * 120, l: 0.35, c: hk % 2 ? '#fee761' : '#ffffff' }); SFX.pass(); buzz(8); } } }
+    if (g.bump) for (var bq = 0; bq < g.bump.length; bq++) if (g.bump[bq] > 0) g.bump[bq] -= dt;
     g.benchK = Math.max(0, Math.min(1, (g.benchK || 0) + (g.cele ? dt * 5 : -dt * 3)));
     if (g.so && !SIM) { if (tvy > 0) tvy = 0; if (g.vy > 0) g.vy = 0; } var kk = Math.min(1, dt * (S.role === 'D' ? 6.5 : 9)); g.vx += (tvx - g.vx) * kk; g.vy += (tvy - g.vy) * kk;
     var opx = g.px, opy = g.py; g.px = Math.max(34 - EX, Math.min(286 + EX, g.px + g.vx * dt)); g.py = Math.max((WH() > H && G.lesson >= 9 && !G.so ? 8 : 108), Math.min(g.strip && WH() === H ? 366 : WH() - 38, g.py + g.vy * dt));
@@ -644,7 +644,7 @@
           if (g.play || p.reb || p.assist) log(M.id, 'play_goal', { k: p.assist ? 'assist' : p.reb ? 'reb' : g.play.k });
           if (g.empty && !buzzer && !p.postIn) say(p.assist ? 'ГОЛЕВОЙ ПАС!' : 'ГОЛ', p.assist ? '#2ce8f5' : '#63c74d', 1.4, 'В ПУСТЫЕ ВОРОТА');
           if (M.flow && !g.so && g.topRow >= 3 && !(g.flow > 0)) { g.flow = skv('flow', [8, 10, 12, 14]); g.flows++; g.topRow = 0; log(M.id, 'flow'); say('ПОТОК', '#2ce8f5', 1.8, alone() ? 'ВОСЕМЬ СЕКУНД: ФОКУС БЫСТРЕЕ' : 'ВОСЕМЬ СЕКУНД: ВЫДОХ И ПАС БЫСТРЕЕ'); SFX.core(); }
-          nextPuck(T.goalT); if (WH() > H && !g.so && g.seg !== 3 && g.lesson >= 9 && SY() > 600) { g.cele = { n: 0 }; g.celK = celeKind(); var cbig = (g.goals === 1 && g.riv - g.you < 2) || (g.seg === 2 && g.you - g.riv >= 0 && g.you - g.riv <= 1); /* V3: при отставании в две шайбы и больше большой вставки празднования нет */ g.celD = 1.9; g.celA = g.celD; if (!SIM && cbig && typeof celPaint === 'function') g.cn = { k: g.celK, t: 0, D: 2.8 }; if (g.celK === 'ear' && M.noise && g.earSeg !== g.seg) { g.earSeg = g.seg; g.nz = Math.min(g.nz, 1.5); g.gheat = Math.min(1, g.gheat + 0.15); } if (g.celK === 'point' && M.mateHead) g.mheat = Math.max(0, g.mheat - 0.2); g.bump = [0, 0, 0, 0, 0]; G.puck.cut = true; G.puck.t = Math.max(G.puck.t, 2.7); }
+          nextPuck(T.goalT); if (WH() > H && !g.so && g.seg !== 3 && g.lesson >= 9 && SY() > 600) { g.cele = { n: 0 }; g.celK = celeKind(); var cbig = (g.goals === 1 && g.riv - g.you < 2) || (g.seg === 2 && g.you - g.riv >= 0 && g.you - g.riv <= 1); /* V3: при отставании в две шайбы и больше большой вставки празднования нет */ g.celD = 1.9; g.celA = g.celD; if (!SIM && cbig && typeof celPaint === 'function') g.cn = { k: g.celK, t: 0, D: 2.8 }; if (g.celK === 'ear' && M.noise && g.earSeg !== g.seg) { g.earSeg = g.seg; g.nz = Math.min(g.nz, 1.5); g.gheat = Math.min(1, g.gheat + 0.15); } if (g.celK === 'point' && M.mateHead) g.mheat = Math.max(0, g.mheat - 0.2); g.bump = BENCH.map(function () { return 0; }); G.puck.cut = true; G.puck.t = Math.max(G.puck.t, 2.7); }
           if (g.so) { g.puck = { s: 'wait' }; g.soPend = { t: 1.3, sc: true }; } else if (g.seg === 3) { g.puck = { s: 'wait' }; g.soPend = { t: 1.3, end: true }; }
         } else { if (inNet) g.gheat = Math.min(1, g.gheat + G.mg.shotGain);
           if (saved && inNet && WH() > H && !g.so && g.lesson >= 9 && M.id > 1) g.zoneNext = true;
@@ -719,8 +719,8 @@
     R('#c0cbdc', -EX, 0, W + 2 * EX, 2); R('#ffffff', -EX, 2, W + 2 * EX, 6); R('#fee761', -EX, 6, W + 2 * EX, 2);
   }
   function crowdMood(v) { var g = G; if (!g) return; g.cw = M.noise ? -v : v; }
-  // скамейка у левого борта в средней зоне: пятеро партнёров, после гола герой проезжает мимо и отбивает им «пять»
-  var BENCH = [480, 525, 570, 615, 660];
+  // скамейка у левого борта в средней зоне: десять партнёров, после гола герой проезжает мимо и отбивает им «пять» (десять рук вдоль борта)
+  var BENCH = [480, 500, 520, 540, 560, 580, 600, 620, 640, 660];
   var CELE = [['knee', 'ПРОЕЗД НА КОЛЕНЕ'], ['ear', 'ЛАДОНЬ К УХУ: «НЕ СЛЫШУ ВАС»'], ['point', 'ПОКАЗАТЬ НА ПАРТНЁРА'], ['jump', 'ПРЫЖОК НА БОРТ']];
   function celeKind() { return S.cele || 'knee'; }
   // выбор празднования прямо на льду после первого гола с празднованием
@@ -729,11 +729,9 @@
     var k = g.benchK || 0, e = k * k * (3 - 2 * k);
     if (g.night) return; /* O4: во дворе скамейки нет */
     R('#b86f50', -EX, 466, 9, 236); R('#8a5140', 7 - EX, 466, 2, 236); if (e <= 0.01) return;
-    /* круг 12: борт стоит на месте. Партнёры встают за ним и перегибаются через борт: видны плечи и голова, перчатка тянется на лёд */
-    var lean = Math.round(e * 30), bx0 = -EX;
-    BENCH.forEach(function (y, i) { var bu = g.bump && g.bump[i] > 0 ? Math.sin(g.bump[i] / 0.3 * Math.PI) : 0, b = Math.round(bu * 4); cx.save(); cx.beginPath(); cx.rect(bx0, y - 36, 44, 30); cx.clip(); skater(img('mate.png') || spr.me, bx0 - 30 + lean, y - 27 - b, 0, false, i * 0.41); cx.restore(); });
+    /* как в ранних сборках: борт и скамейка стоят на месте, партнёры выглядывают из-за левого края и тянут перчатку на лёд. Десять человек стоят плечом к плечу */
+    BENCH.forEach(function (y, i) { var b = g.bump && g.bump[i] > 0 ? Math.round(Math.sin(g.bump[i] / 0.3 * Math.PI) * 6) : 0, x = Math.round(-46 + 37 * e) - EX; skater(img('mate.png') || spr.me, x, y - 27 - b, 0, false, i * 0.41); R(OUT, x + 49, y - 8 - b, 10, 9); R('#feae34', x + 50, y - 7 - b, 8, 7); });
     R('#b86f50', -EX, 466, 9, 236); R('#8a5140', 7 - EX, 466, 2, 236);
-    BENCH.forEach(function (y, i) { var bu = g.bump && g.bump[i] > 0 ? Math.sin(g.bump[i] / 0.3 * Math.PI) : 0, gx = bx0 + 6 + Math.round(e * 22) + Math.round(bu * 8), b = Math.round(bu * 4); R(OUT, gx, y - 8 - b, 10, 9); R('#feae34', gx + 1, y - 7 - b, 8, 7); });
   }
   /* ---------- провокация и шуточная драка: раз за матч, начать её сам игрок не может, только ответить ---------- */
   var FB = { x: 70, y: 318, w: 180, h: 54 };
