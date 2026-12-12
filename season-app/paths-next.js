@@ -16,7 +16,7 @@
   function pxEndN() { return Math.max(20, Math.min(60, typeof LIMIT === 'number' ? LIMIT : 60, MATCHES.length)); }
   function pxVouchWait() { return !SIM && !S.done[39] && !S.done[40] && (S.di || {}).vouch == null; }
   function pxNx() { var nx = next() || pxEndN(); if (nx === 39 && pxVouchWait()) return 38; return (nx === 21 || nx === 41) && reelWant(nx) ? nx - 1 : nx; }
-  function pxUpNow() { var nx = pxNx(); return nx > 20 && nx <= 40 && !pxLow(nx); } /* V156: герой сейчас в «Звезде Столицы»: её форма тёмно-синяя и в сценах, и на главном экране */
+  function pxUpNow() { var nx = pxNx(); return nx > 20 && nx <= 40 && !pxLow(nx); } /* V156: герой сейчас в «Звезде Столицы»: её форма красно-белая (до версии 99 была тёмно-синяя) и в сценах, и на главном экране */
   function pxTeamNow() { var nx = pxNx(); return nx > 40 ? PX_NEW : nx > 20 ? (pxLow(nx) ? PX_LOW : PX_TOP) : 'Северный Ветер'; }
   // карточка перед матчем: одна мысль (about) и объявленное правило льда (rule). Правило стоит отдельно, чтобы карточка урока его не затирала
   function pxAbout() { if (!M || pxPath(M.id) === 1) return ''; pxSerTxt(); var p = pxPath(M.id), s = M.rule ? '¶' + M.rule : '', /* V102: правило льда стоит отдельным абзацем, а не клеится к сюжетной фразе */ sn = M.series && M.id !== 39 ? pxSerNow(M.id) : null;
@@ -819,7 +819,7 @@
   // T15: «Послушать» во втором пути. Перед каждым матчем свой короткий разговор (2-4 реплики) по событиям пути и решениям игрока.
   // Нажатие показывает следующую реплику; дослушанный разговор не начинается заново (S.pxt: ключ разговора и сколько реплик услышано)
   function pxTalk2(nx) {
-    var p = P2(), rs = S.res || {}, win = S.lp ? S.lp.win : 1, out = !!p.kepOut, A = [128, 130, 'sit'], B = [180, 130, 'sit'], C = [234, 128, 'cross'], k = String(nx), L = null, low, s, t;
+    var p = P2(), rs = S.res || {}, win = S.lp ? S.lp.win : 1, out = !!p.kepOut, A = [112, 130, 'sit'], B = [172, 130, 'sit'], C = [226, 128, 'cross'], k = String(nx), L = null, low, s, t;
     function d(key) { return String((S.dec || {})[key] || ''); } function has(v, w) { return v.indexOf(w) >= 0; }
     if (next() === 39 && nx === 38 && S.done[38]) { k = '39w'; low = 1; L = [['sht', 'Сверху приехал Шеф. Сидит у Бати, пьёт наш чай и улыбается.', 'sht=wow bat=norm'], ['bat', 'Чай он не допил. Спрашивал про тебя. И про него.', 'bat=norm sht=norm', 'low'], ['sht', 'Про меня? Наверное, просит починить штангу.', 'sht=joy bat=sad']]; }
     else if (pxLow(nx)) { low = 1;
@@ -862,7 +862,7 @@
   function pxHub() {
     var nx = pxNx(), p = pxPath(nx); if (p === 1) return null;
     if (p === 2) { var tk = null; try { tk = pxTalk2(nx); } catch (e) {} if (tk) return { title: 'РАЗДЕВАЛКА', bg: 'room', warm: !!pxLow(nx), cast: tk[1], lines: [tk[2][pxTalkAt(tk[0], tk[2].length)]] }; }
-    var win = S.lp ? S.lp.win : 1, trn = S.lp && S.lp.tr, L = [], A = [128, 130, 'sit'], B = [180, 130, 'sit'], C = [234, 128, 'cross'], cast;
+    var win = S.lp ? S.lp.win : 1, trn = S.lp && S.lp.tr, L = [], A = [112, 130, 'sit'], B = [172, 130, 'sit'], C = [226, 128, 'cross'], cast;
     if (p === 2 && !pxLow(nx)) { var out = S.p2 && S.p2.kepOut; cast = out ? { kor: A, pr: B, shef: C } : { kor: A, pr: B, kep: C };
       L.push(win ? ['kor', 'Видел заголовки? Мы с тобой на первой полосе. Ты слева.', 'kor=joy pr=norm'] : ['kor', 'Проиграли. Завтра забудут. Про нас помнят только хорошее.', 'kor=smirk pr=norm']);
       L.push(['pr', 'Третье звено шлёт привет. У нас тихо.', 'pr=smirk kor=norm']);

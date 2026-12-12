@@ -89,6 +89,7 @@
             if (n) { put(H, n); continue; } }
           if (opt.indexOf('s') >= 0 && (hx === 0xc0997f || hx === 0x614d3f)) { q[i] = 0xe8; q[i + 1] = 0xb7; q[i + 2] = 0x96; continue; }
           if (opt.indexOf('k') >= 0 && hx === 0xe43b44) { q[i] = 0x26; q[i + 1] = 0x2b; q[i + 2] = 0x44; continue; }
+          if (T && T.em && hx === 0x1d979f) { q[i] = T.em[0]; q[i + 1] = T.em[1]; q[i + 2] = T.em[2]; continue; }
           if (T && v[0] >= 160 && v[0] <= 202 && v[1] > 0.25) { n = T.length === 3 && typeof shirt !== 'string' ? rgb(T[0], Math.min(1, v[1] * T[1]), Math.min(1, v[2] * T[2])) : rgb(T[0], Math.min(1, v[1] * T[1] / 0.91), Math.min(1, v[2] * T[2] / 0.57)); q[i] = n[0]; q[i + 1] = n[1]; q[i + 2] = n[2]; } }
         g.putImageData(d, 0, 0); cv.complete = true; cv.naturalWidth = cv.width; cv.naturalHeight = cv.height; SK[id] = cv; return cv; } catch (e) { return im; }
     }
@@ -499,7 +500,7 @@
     }
     // комната художника: фон целиком, поверх живые детали (календарь по пройденным матчам, пустой шкафчик без подарков, люди, вывеска)
     function roomArt(c, art, st, fx, key) {
-      var k, t, im; c.drawImage(art, 0, 0);
+      var k, t, im, hb = !key && typeof hubArt === 'function'; if (hb) art = hubArt(art); c.drawImage(art, 0, 0); if (typeof spJersey === 'function') spJersey(c, key);
       // левая ножка лавки на рисунке попадает под сидящего с краю и читается как третья нога: закрываем её соседним куском пола (файл художника не меняется)
       for (k in st) if (st[k].on && st[k].x != null && !st[k].ghost && st[k].x < 112 && st[k].x + 40 > 100) { c.drawImage(art, 112, 196, 12, 18, 100, 196, 12, 18); break; }
       c.fillStyle = INK; c.font = '8px "Press Start 2P", monospace'; c.textBaseline = 'top'; c.textAlign = 'center'; c.fillText(String(S.num || ''), 101.5, 103); c.textAlign = 'left';
@@ -508,7 +509,8 @@
       var inv = S.inv || {}, has = false; for (k in inv) if (inv[k]) has = true; if (!has && (im = img('room_locker_empty.png'))) c.drawImage(im, 79, 73);
       if (fx) for (t = 0; t < 16; t++) A(c, '#fff7d6', 0.3 + 0.2 * Math.sin(fx.t * 1.3 + t), 84 + (t * 47 + fx.t * 3 + Math.sin(fx.t * 0.6 + t) * 5) % 190, 20 + (t * 31 + fx.t * (2 + t % 3)) % 150, 1, 1);
       Object.keys(st).sort(function (a, b) { return st[a].y - st[b].y; }).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); });
-      if ((im = img(!key && typeof skPts === 'function' && skPts() > 0 ? 'room_board_hi.png' : 'room_board.png'))) c.drawImage(im, 232, 189);
+      if ((im = img(!key && typeof skPts === 'function' && skPts() > 0 ? 'room_board_hi.png' : 'room_board.png'))) c.drawImage(im, hb ? HUBP.board[0] : 232, hb ? HUBP.board[1] : 189);
+      if (hb && typeof hubFront === 'function') hubFront(c, art);
       if (!key && (im = img('room_sign_ru.png'))) c.drawImage(im, 97, 344); // табличка двери только в раздевалке: в сценах на её месте кнопка «пропустить»
     }
     // ---------- правки 9 декабря: свои фоны под сцены не в раздевалке, перекраска формы, рост героя ----------
@@ -519,12 +521,12 @@
     function hsl(r, g, b) { r /= 255; g /= 255; b /= 255; var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0, s = 0; if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, s, l]; }
     function rgb(h, s, l) { var c0 = (1 - Math.abs(2 * l - 1)) * s, x = c0 * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c0 / 2, q = h < 60 ? [c0, x, 0] : h < 120 ? [x, c0, 0] : h < 180 ? [0, c0, x] : h < 240 ? [0, x, c0] : h < 300 ? [x, 0, c0] : [c0, 0, x]; return [Math.round((q[0] + m) * 255), Math.round((q[1] + m) * 255), Math.round((q[2] + m) * 255)]; }
     // вид перекраски: [тон, насыщенность, яркость] для бирюзовой формы; grey: светлые волосы становятся седыми
-    var TINT = { up: [224, 0.62, 0.5], coat: [232, 0.3, 0.42], away: [14, 0.95, 0.92], coach: [232, 0.3, 0.42], med: [263, 0.55, 0.93], stal: [22, 1, 0.96], bcoach: [235, 0.12, 0.4] }, RC = {}; /* круг 12: med «Малая Медведица», stal «Сталевары», bcoach тренерская куртка Бати (kit-next.js) */
+    var TINT = { up: [357, 0.95, 1], coat: [232, 0.3, 0.42], away: [14, 0.95, 0.92], coach: [232, 0.3, 0.42], med: [263, 0.55, 0.93], stal: [22, 1, 0.96], bcoach: [235, 0.12, 0.4] }, RC = {}; /* версия 99 (решение владельца): «Звезда Столицы» красно-белая, «Сталевары» оранжевые с бирюзовой эмблемой. em: цвет эмблемы на груди, wall: чем красятся стены и пол раздевалки (у красно-белого клуба они светлые, а не красные) */ TINT.up.em = [255, 255, 255]; TINT.up.wall = [354, 0.3, 1.3]; TINT.stal.em = [0x17, 0xa7, 0xb8]; /* круг 12: med «Малая Медведица», stal «Сталевары», bcoach тренерская куртка Бати (kit-next.js) */
     function recolor(name, kind) {
       var id = name + '|' + kind; if (RC[id]) return RC[id]; var im = typeof img === 'function' && img(name); if (!im || !im.complete || !im.naturalWidth) return null;
       try { var cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; var x = cv.getContext('2d'); x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, cv.width, cv.height), p = d.data, T = TINT[kind], i, q, o;
         for (i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; q = hsl(p[i], p[i + 1], p[i + 2]);
-          if (q[0] >= 160 && q[0] <= 202 && q[1] > 0.25) { o = rgb(T[0], Math.min(1, q[1] * T[1]), Math.min(1, q[2] * T[2])); p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2]; }
+          if (q[0] >= 160 && q[0] <= 202 && q[1] > 0.25) { o = T.wall && (q[1] < 0.5 || q[2] < 0.47) && name.indexOf('room_') === 0 ? rgb(T.wall[0], Math.min(1, q[1] * T.wall[1]), Math.min(1, q[2] * T.wall[2])) : rgb(T[0], Math.min(1, q[1] * T[1]), Math.min(1, q[2] * T[2])); p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2]; }
           else if (kind === 'coach' && q[0] >= 40 && q[0] <= 64 && q[1] > 0.5 && q[2] > 0.4) { o = rgb(215, 0.12, Math.min(1, q[2] * 1.12)); p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2]; } }
         x.putImageData(d, 0, 0); cv.complete = true; cv.naturalWidth = cv.width; cv.naturalHeight = cv.height; RC[id] = cv; return cv; } catch (e) { return im; }
     }
@@ -658,7 +660,7 @@
     }
     var FR5 = null; /* кадр последней живой сцены: края окна и крайние фигуры, для проверки V153 */
     function hub(c, i, key, fx) {
-      if (!key) DATA.home = (typeof pxHub === 'function' && pxHub()) || { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [128, 130, 'sit'], bat: [180, 130, 'sit'], ded: [234, 128, 'cross'] }, lines: homeLines() };
+      if (!key) DATA.home = (typeof pxHub === 'function' && pxHub()) || { title: 'РАЗДЕВАЛКА', bg: 'room', warm: true, cast: { sht: [112, 130, 'sit'], bat: [172, 130, 'sit'], ded: [226, 128, 'cross'] }, lines: homeLines() };
       var sc = DATA[key || 'home'], n = sc.lines.length; i = ((i % n) + n) % n; var st = stateAt(sc, i), who = sc.lines[i][0], k, t, bgk = key ? BGK[key] : '', isStone = bgk === 'stone', isSt = (sc.bg === 'street' && !(bgk && ALT[bgk])) || isStone, alt = !isSt && bgk && ALT[bgk] ? bgk : '', bx0 = key ? 80 : 99, bx1 = key ? 300 : 291;
       if (key) for (k in st) { st[k].pose = st[k].pose || 'stand'; scenePos(st[k], isSt); }
       if (key) { if (st.you) st.you.coat = true; castFix(st, key, isSt, isStone); }
