@@ -49,15 +49,16 @@
     return false; }
   function lsHearAt(hw) { for (var i = 0; i < hw.list.length; i++) if (hw.list[i].c) return i; return -1; }
   function lsHearT(hw) { var i = lsHearAt(hw); return i < 0 ? '' : hw.list[i].t; }
-  function lsBtnOn() { var g = G; if (!g || !M || g.fight || g.pause > 0 || g.so) return null; var k = lsOf(M), L = g.ls || {};
-    if (k === 'dirty' && g.press >= 0.6 && !(L.cd > 0)) return ['ЛЕЧЬ ПОД', 'БРОСОК'];
+  function lsDirty() { return lsOf(M) === 'dirty' || (typeof r12Block === 'function' && r12Block(G)); } /* круг 12: кнопка есть в любом меньшинстве пути 3 и в концовке при перевесе в шайбу */
+  function lsBtnOn() { var g = G; if (!g || !M || g.fight || g.pause > 0 || g.so || g.r12b) return null; var k = lsOf(M), L = g.ls || {};
+    if (lsDirty() && g.press >= 0.6 && !(L.cd > 0)) return ['ЛЕЧЬ ПОД', 'БРОСОК'];
     if (k === 'hear' && L.hw && !L.hw.end) return ['УСЛЫШАТЬ', 'ТРЕНЕРА', !(L.hw.list[L.hw.i] && L.hw.list[L.hw.i].c)]; /* третье поле: сейчас кричат трибуны, кнопка серая и не мигает */
     if (k === 'gesture' && L.gw > 0) return ['СТУКНУТЬ', 'КЛЮШКОЙ'];
     if (S.one && g.noise > 0) return ['ТВОЁ', 'СЛОВО'];
     return null; }
   var LSB = { x: function () { return S.lefty ? W - 118 + EX : 10 - EX; }, y: 342, w: 108, h: 44 };
   function lsTap(q) { var g = G, b = lsBtnOn(); if (!b || !(q[0] > LSB.x() && q[0] < LSB.x() + LSB.w && q[1] > LSB.y && q[1] < LSB.y + LSB.h)) return false; var L = g.ls || (g.ls = {});
-    if (lsOf(M) === 'dirty' && g.press >= 0.6 && !(L.cd > 0)) { g.press = Math.max(0, g.press - 0.35); g.heat = Math.min(1, g.heat + 0.06); L.cd = 10; L.five = 3; L.n = (L.n || 0) + 1; if (M.mateHead) g.mheat = Math.max(0, g.mheat - 0.2); g.cheer = 6; g.shake = 0.2; say('ЛЁГ ПОД БРОСОК', '#63c74d', 1.6, 'ПЯТЁРКА ОСТЫЛА: ФОКУС БЫСТРЕЕ'); SFX.post(); buzz([30, 20, 30]); log(M.id, 'ls_dirty', { n: L.n }); }
+    if (lsDirty() && g.press >= 0.6 && !(L.cd > 0)) { g.press = Math.max(0, g.press - 0.35); g.heat = Math.min(1, g.heat + 0.06); L.cd = 10; L.five = 3; L.n = (L.n || 0) + 1; if (M.mateHead) g.mheat = Math.max(0, g.mheat - 0.2); g.cheer = 6; g.shake = 0.2; say('ЛЁГ ПОД БРОСОК', '#63c74d', 1.6, 'ПЯТЁРКА ОСТЫЛА: ФОКУС БЫСТРЕЕ'); SFX.post(); buzz([30, 20, 30]); log(M.id, 'ls_dirty', { n: L.n }); }
     else if (!lsWord(true)) useWord(); return true; }
   function lsFight(kind, f) { if (G && M && !SIM) { G.provHeld = kind === 'walk' && !!f && f.calm >= 1.3; S.pvk = { id: M.id, r: kind !== 'walk' ? 'fought' : G.provHeld ? 'held' : 'none' }; }
     if (G && M && lsOf(M) === 'provok' && kind !== 'walk') log(M.id, 'ls_provok', { ok: 0 });

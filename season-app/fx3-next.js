@@ -89,8 +89,8 @@
     // первый раз в матче 6 (обучение, начало второго периода), дальше в важных матчах, когда голова горит; в 14 и 20 в третьем периоде в любом случае
     if (free && !g.innerDone && INM[sid] && (g.heat >= 0.85 || (sid === 6 && !(S.inner && S.inner[6]) && g.seg >= 1 && g.t > 1.5) || ((sid === 14 || sid === 20) && g.seg === 2 && g.t > 1))) { innerStart(g); return true; }
     if (free && !g.dedDone && sid === 18 && g.seg === 1 && g.t > 3.6) { dedStart(g); return true; }
-    if (!g.calmChk) { g.calmChk = 1; if ((S.hotL || 0) >= 2 && !g.daily) g.calmPend = 'stop'; }
-    if (g.heat < 0.6) g.redOn = false; else if (g.heat >= 0.66 && !g.redOn) { g.redOn = true; if ((S.calmN || 0) < 3 && sid >= 2 && !g.daily && !g.calmPend) g.calmPend = 'red'; }
+    if (!g.calmChk) { g.calmChk = 1; if ((S.hotL || 0) >= 2 && !g.daily && !M.flash) g.calmPend = 'stop'; /* круг 12: в матче 60 игра не останавливается, подсказывает Дед */ }
+    if (g.heat < 0.6) g.redOn = false; else if (g.heat >= 0.66 && !g.redOn) { g.redOn = true; if ((S.calmN || 0) < 3 && sid >= 2 && !g.daily && !g.calmPend && !M.flash) g.calmPend = 'red'; }
     if (g.calmPend && free) { var cm = g.calmPend; g.calmPend = null; if (cm === 'stop' || g.heat >= 0.6) { calmStart(g, cm); return true; } }
     return false;
   }
