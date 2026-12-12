@@ -6,7 +6,7 @@
 
 ## Русский (@edgechamps_ru)
 
-**Заголовок YouTube:** Как играть дальше, если ошибся? #shorts
+**Заголовок YouTube:** Как играть дальше, если ошибся? Байка о Руа #shorts
 
 **Подпись:**
 
@@ -24,7 +24,7 @@
 
 ## English (@edgechamps)
 
-**YouTube title:** How do you keep playing after a mistake? #shorts
+**YouTube title:** How do you keep playing after a mistake? Gramps on Roy #shorts
 
 **Caption:**
 
