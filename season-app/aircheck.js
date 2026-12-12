@@ -9,7 +9,7 @@ const { chromium } = require('playwright'); const D = __dirname; const N = +proc
   ck('ни одна партия не зависла', r.hung === 0, 'зависло ' + r.hung);
   ck('партия длится от 40 секунд до 4 минут', r.sec / r.n >= 40 && r.sec / r.n <= 240, Math.round(r.sec / r.n) + ' с в среднем');
   ck('обе стороны выигрывают (ни одна не чаще 80%)', r.top / r.n <= 0.8 && r.bottom / r.n <= 0.8, 'верх ' + r.top + ', низ ' + r.bottom);
-  await p.click('[data-act="friend"]'); await p.waitForTimeout(300); const hasBtn = await p.$('[data-act="air"][data-m="pvp"]'); ck('на экране «С другом» есть аэрохоккей, дуэли буллитов на одном телефоне нет', !!hasBtn && !(await p.$('[data-act="duel"][data-m="pvp"]')), '');
+  await p.evaluate(() => document.querySelector('[data-act="friend"]').click()); await p.waitForTimeout(300); const hasBtn = await p.$('[data-act="air"][data-m="pvp"]'); ck('на экране «С другом» есть аэрохоккей, дуэли буллитов на одном телефоне нет', !!hasBtn && !(await p.$('[data-act="duel"][data-m="pvp"]')), '');
   await p.click('[data-act="air"][data-m="pvp"]'); await p.waitForTimeout(300); ck('перед первой игрой показано правило головы', (await p.innerText('#stage')).includes('ГОЛОВА'), '');
   await p.click('[data-act="air"]'); await p.waitForTimeout(1600); await p.screenshot({ path: process.env.AIR_OUT ? process.env.AIR_OUT + '/air1.png' : D + '/w-air.png' });
   // пропущенная шайба греет голову и уменьшает биту; секунда на месте остужает

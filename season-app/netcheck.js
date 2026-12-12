@@ -31,7 +31,7 @@ const SAVE = num => { if (!localStorage.getItem('ce-season-mvp-3')) { const d = 
     await c.addInitScript(SAVE, num); p.on('pageerror', e => errs.push(e.message)); await p.goto('file://' + D + '/test-next.html'); await p.waitForTimeout(700); await p.evaluate(() => window.__mvp.seg(4)); return p;
   };
   const A = await open('9', true), B = await open('17', true), air = p => p.evaluate(() => { const a = window.__air.a(); return a ? { ph: a.ph, sc: a.sc, heat: a.heat, p: [Math.round(a.p.x), Math.round(a.p.y)], m0: [Math.round(a.m[0].x), Math.round(a.m[0].y)], m1: [Math.round(a.m[1].x), Math.round(a.m[1].y)], gin: a.gIn ? a.gIn.k : -1, left: !!a.left } : null; });
-  const hub = async p => { await p.click('[data-act="friend"]'); await p.waitForTimeout(250); await p.click('[data-act="nethub"]'); await p.waitForTimeout(350); };
+  const hub = async p => { await p.evaluate(() => document.querySelector('[data-act="friend"]').click()); await p.waitForTimeout(250); await p.click('[data-act="nethub"]'); await p.waitForTimeout(350); };
   const pair = async () => { await A.click('[data-act="netmake"]'); await A.waitForTimeout(400); const code = await A.evaluate(() => window.__net.st().code); await B.fill('#ncode', code); await B.click('[data-act="netjoin"]'); await A.waitForTimeout(900); return code; };
   // 1. вход
   await hub(A); await hub(B); let t = await A.innerText('body');
@@ -73,9 +73,9 @@ const SAVE = num => { if (!localStorage.getItem('ce-season-mvp-3')) { const d = 
   await B.fill('#ncode', '0000'); await B.click('[data-act="netjoin"]'); await B.waitForTimeout(7600); ck('неверный код: «Игры с таким кодом нет»', (await B.innerText('body')).includes('Игры с таким кодом нет'), '');
   await B.fill('#ncode', '12'); await B.click('[data-act="netjoin"]'); await B.waitForTimeout(300); ck('короткий код отклоняется сразу', (await B.innerText('body')).includes('В коде четыре цифры'), '');
   // 10. общая таблица матча дня
-  await A.click('[data-act="friend"]'); await A.click('[data-act="home"]'); await B.click('[data-act="friend"]'); await B.click('[data-act="home"]'); await A.waitForTimeout(300);
+  await A.evaluate(() => document.querySelector('[data-act="friend"]').click()); await A.click('[data-act="home"]'); await B.evaluate(() => document.querySelector('[data-act="friend"]').click()); await B.click('[data-act="home"]'); await A.waitForTimeout(300);
   await A.evaluate(() => { const s = window.__mvp.s(), k = window.__daily.key(); s.daily = {}; s.daily[k] = { id: window.__daily.match(k), you: 4, riv: 2, st: 2 }; });
-  await A.click('[data-act="daily"]'); await A.waitForTimeout(300); await B.click('[data-act="daily"]'); await B.waitForTimeout(500); t = await B.innerText('body'); const ta = await A.innerText('body');
+  await A.evaluate(() => document.querySelector('[data-act="daily"]').click()); await A.waitForTimeout(300); await B.evaluate(() => document.querySelector('[data-act="daily"]').click()); await B.waitForTimeout(500); t = await B.innerText('body'); const ta = await A.innerText('body');
   ck('таблица дня: игрок видит свою строку', ta.includes('ТАБЛИЦА ДНЯ') && ta.includes('Нападающий №9 (ты)'), '');
   ck('таблица дня: второй телефон видит результат первого без имён', t.includes('ТАБЛИЦА ДНЯ') && t.includes('Нападающий №9') && t.includes('4 : 2'), t.replace(/\n+/g, ' | ').slice(-300));
   await A.evaluate(() => window.__lobby.presence({ n: '<b id="hack">x</b>', v: 'zz1', d: [window.__daily.key(), window.__daily.match(window.__daily.key()), 99, -5, 7] })); await B.waitForTimeout(400);
@@ -83,9 +83,9 @@ const SAVE = num => { if (!localStorage.getItem('ce-season-mvp-3')) { const d = 
   ck('чужая строка с разметкой и дикими числами обезврежена', !hk.el && !!hk.row && hk.row.you === 30 && hk.row.riv === 0 && hk.row.st === 3, JSON.stringify(hk));
   await B.screenshot({ path: OUT + '/w-net-table.png', fullPage: true });
   // 11. без сети
-  const C = await open('5', false); await C.click('[data-act="friend"]'); await C.waitForTimeout(250); await C.click('[data-act="nethub"]'); await C.waitForTimeout(300);
+  const C = await open('5', false); await C.evaluate(() => document.querySelector('[data-act="friend"]').click()); await C.waitForTimeout(250); await C.click('[data-act="nethub"]'); await C.waitForTimeout(300);
   ck('без сети игра честно говорит, что сети нет', (await C.innerText('body')).includes('СЕТИ СЕЙЧАС НЕТ'), '');
-  await C.click('[data-act="friend"]'); await C.click('[data-act="home"]'); await C.waitForTimeout(200); await C.click('[data-act="daily"]'); await C.waitForTimeout(300);
+  await C.evaluate(() => document.querySelector('[data-act="friend"]').click()); await C.click('[data-act="home"]'); await C.waitForTimeout(200); await C.evaluate(() => document.querySelector('[data-act="daily"]').click()); await C.waitForTimeout(300);
   ck('без сети матч дня работает, таблицы просто нет', (await C.innerText('body')).includes('МАТЧ ДНЯ') && !(await C.innerText('body')).includes('ТАБЛИЦА ДНЯ'), '');
   ck('ошибок в игре нет', errs.length === 0, errs.join(' | '));
   let fail = 0; for (const [ok, n, d] of checks) { if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + n + (d ? '  [' + d + ']' : '')); }

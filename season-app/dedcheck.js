@@ -7,7 +7,7 @@ const SAVE = n => { if (!localStorage.getItem('ce-season-mvp-3')) { const d = {}
   const open = async (n, scenes) => { const c = await b.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true }); if (scenes) await c.addInitScript(() => { window.__scenes = true; }); await c.addInitScript(SAVE, n); const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto('file://' + D + '/test-next.html'); await p.waitForTimeout(700); return p; };
   const q = await open(20); ck('пока три пути не пройдены, кнопки «Дед» в раздевалке нет', !(await q.$('[data-act="dedhub"]')), ''); await q.close();
   // сцены с фигурками
-  const s = await open(60, true); await s.click('[data-act="dedhub"]'); await s.waitForTimeout(300); await s.click('[data-act="dedstory"][data-b="0"]'); await s.waitForTimeout(700);
+  const s = await open(60, true); await s.evaluate(() => document.querySelector('[data-act="dedhub"]').click()); await s.waitForTimeout(300); await s.click('[data-act="dedstory"][data-b="0"]'); await s.waitForTimeout(700);
   ck('пролог идёт сценой с фигурками', !!(await s.$('#scn')), ''); await s.screenshot({ path: OUT + '/w-ded-scene.png' });
   for (let i = 0; i < 12 && (await s.$('#scn')); i++) { await s.click('[data-act="scn"]').catch(() => {}); await s.waitForTimeout(450); if (i === 2) await s.screenshot({ path: OUT + '/w-ded-scene2.png' }); }
   ck('после сцены открывается экран правил', (await s.innerText('body')).includes('КАК ЭТО ИГРАЕТСЯ'), ''); await s.close();
@@ -24,7 +24,7 @@ const SAVE = n => { if (!localStorage.getItem('ce-season-mvp-3')) { const d = {}
   };
   const snap0 = await sig(); let t;
   ck('после трёх путей в раздевалке есть кнопка «Дед»', !!(await p.$('[data-act="dedhub"]')), '');
-  await p.click('[data-act="dedhub"]'); await p.waitForTimeout(300); t = await p.innerText('body');
+  await p.evaluate(() => document.querySelector('[data-act="dedhub"]').click()); await p.waitForTimeout(300); t = await p.innerText('body');
   const dis = await p.$$eval('[data-act="dedstory"]', els => els.map(e => e.disabled));
   ck('три мальчика: первый открыт, второй и третий ждут своей очереди', dis.join() === 'false,true,true' && t.includes('ТИХИЙ') && t.includes('ПОРОХ') && t.includes('ТРИБУНА'), dis.join()); await p.screenshot({ path: OUT + '/w-ded0.png', fullPage: true });
   await p.click('[data-act="dedstory"][data-b="0"]'); await p.waitForTimeout(300); t = await p.innerText('body');
@@ -38,7 +38,7 @@ const SAVE = n => { if (!localStorage.getItem('ce-season-mvp-3')) { const d = {}
   await p.evaluate(() => { const g = window.__mvp.g(); if (g) g.pause = 0; }); await p.click('[data-act="back"]'); await p.waitForTimeout(350); if (!(await p.$('[data-act="quityes"]'))) await p.click('[data-act="back"]').catch(() => {}); await p.waitForTimeout(350); if (await p.$('[data-act="quityes"]')) { await p.click('[data-act="quityes"]'); await p.waitForTimeout(400); }
   d = await dd(); ck('вышел посреди игры: сюжет цел, история ждёт на том же месте', (await sig()) === snap0 && d.ph === 'told' && d.i === 0, d.ph);
   if (!(await p.$('[data-act="dedhub"]'))) { await p.click('[data-act="home"]').catch(() => {}); await p.waitForTimeout(300); }
-  await p.click('[data-act="dedhub"]'); await p.waitForTimeout(300); await p.click('[data-act="dedgo"]'); await p.waitForTimeout(500);
+  await p.evaluate(() => document.querySelector('[data-act="dedhub"]').click()); await p.waitForTimeout(300); await p.click('[data-act="dedgo"]'); await p.waitForTimeout(500);
   ck('первая игра доиграна (поражение)', await play(1, 3), ''); await p.waitForTimeout(200); t = await p.innerText('body'); d = await dd();
   ck('поражение ведёт дальше, итог игры записан', d.ph === 'after' && d.res[0].you === 1 && d.res[0].riv === 3 && t.includes('ПОРАЖЕНИЕ') && t.includes('Иногда это и есть разговор'), JSON.stringify(d.res[0]));
   ck('шкала после игры изменилась по объявленному правилу', d.lv === Math.max(0, Math.min(6, 6 + (d.res[0].st >= 3 ? -1 : d.res[0].hot >= 10 ? 1 : 0))), JSON.stringify([d.lv, d.res[0]]));

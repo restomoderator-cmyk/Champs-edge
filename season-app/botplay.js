@@ -18,7 +18,7 @@ for(;;){ if(++guard>9000){console.log('GUARD');break;}
  if(st){ if(process.env.DBG&&guard%20===0)require('fs').appendFileSync('/tmp/bp-dbg.log',JSON.stringify(st)+' '+Object.keys(pts).join()+'\n');if(!box)box=await p.locator('#rink').boundingBox();
   if(st.pause>0){await allUp();aiming=false;await down(3,160,200);await up(3);await p.waitForTimeout(80);continue;}
   if(st.noise>0.3&&st.lesson>=9){await tap();stat.word++;continue;}
-  if(st.core&&st.heat>=0.5&&st.vals&&st.lesson>=9){await tap();await p.waitForTimeout(70);await tap();stat.core++;await p.waitForTimeout(150);continue;}
+  if(st.core&&st.heat>=0.5&&st.vals&&st.lesson>=9){await up(1);await down(1,256,418);await up(1);/* версия 99: «Характер» давно включается кнопкой справа внизу, а не двойным касанием: бот нажимает кнопку и не застревает на горячей голове */stat.core++;await p.waitForTimeout(150);continue;}
   // левый палец: стоим у синей линии, а от активного защитника уезжаем
   let dx=0,dy=0;const hx=160,hy=320;
   if(st.ch){const cx=st.px-st.ch[0],cy=st.py-st.ch[1],cd=Math.hypot(cx,cy)||1;if(cd<120){dx=cx/cd;dy=cy/cd;if(st.px<60&&dx<0)dx=1;if(st.px>260&&dx>0)dx=-1;if(st.py<262&&dy<0)dy=0.6;if(st.py>410&&dy>0)dy=-0.4;}}

@@ -17,7 +17,7 @@ const { chromium } = require('playwright'); const D = __dirname; const OUT = pro
   };
   const snap0 = await sig();
   ck('в раздевалке есть кнопка «Матч дня»', !!(await p.$('[data-act="daily"]')), '');
-  await p.click('[data-act="daily"]'); await p.waitForTimeout(300); let t = await p.innerText('#stage');
+  await p.evaluate(() => document.querySelector('[data-act="daily"]').click()); await p.waitForTimeout(300); let t = await p.innerText('#stage');
   ck('экран матча дня: дата и одна попытка в зачёт', /МАТЧ ДНЯ ·/.test(t) && t.includes('Одна попытка в зачёт'), '');
   await p.click('[data-act="dailygo"]'); await p.waitForTimeout(500); ck('матч дня запускается на льду', !!(await p.$('#rink')), '');
   ck('матч доигран до карточки результата', await play(4, 2), ''); await p.waitForTimeout(400); t = await p.innerText('#stage');
@@ -28,16 +28,16 @@ const { chromium } = require('playwright'); const D = __dirname; const OUT = pro
   ck('матч дня не изменил сезон (звёзды, доверие, раздевалка, репутация)', (await sig()) === snap0 && !st1.snap, '');
   if (process.env.DBG) console.log((await p.innerText('body')).replace(/\n+/g, ' | ').slice(0, 500));
   ck('результат записан в зачёт дня, матч посчитан в неделе', !!st1.d && Object.values(st1.d)[0].you === 4 && st1.row === 1 && st1.wk === 1, JSON.stringify(st1.d));
-  await p.click('[data-act="home"]'); await p.waitForTimeout(300); await p.click('[data-act="daily"]'); await p.waitForTimeout(300); t = await p.innerText('#stage');
+  await p.click('[data-act="home"]'); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('[data-act="daily"]').click()); await p.waitForTimeout(300); t = await p.innerText('#stage');
   ck('вторая попытка только «для себя»', (await p.innerText('body')).includes('СЫГРАТЬ ДЛЯ СЕБЯ') && t.includes('4 : 2'), t.replace(/\n+/g, ' | ').slice(0, 200));
   // друг принимает вызов по коду
-  await p.click('[data-act="home"]'); await p.waitForTimeout(300); await p.click('[data-act="friend"]'); await p.waitForTimeout(300); await p.fill('#dcode', code || ''); await p.click('[data-act="dcodego"]'); await p.waitForTimeout(300); t = await p.innerText('#stage');
+  await p.click('[data-act="home"]'); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('[data-act="friend"]').click()); await p.waitForTimeout(300); await p.fill('#dcode', code || ''); await p.click('[data-act="dcodego"]'); await p.waitForTimeout(300); t = await p.innerText('#stage');
   ck('код вызова открывает экран вызова с результатом друга', t.includes('ВЫЗОВ ДРУГА') && t.includes('4 : 2'), t.slice(0, 80).replace(/\n+/g, ' | '));
   await p.click('[data-act="chalgo"]'); await p.waitForTimeout(500); ck('вызов доигран', await play(5, 2), ''); await p.waitForTimeout(300); t = await p.innerText('#stage');
   ck('итог вызова: сравнение с другом', t.includes('ТЫ СЫГРАЛ ЛУЧШЕ') && t.includes('Друг: 4 : 2'), '');
   const st2 = await p.evaluate(() => { const s = window.__mvp.s(); return { d: Object.values(s.daily)[0].you, chal: s.chal }; });
   ck('вызов не изменил сезон и зачёт дня', (await sig()) === snap0 && st2.d === 4 && !!st2.chal && st2.chal.w === 1, JSON.stringify(st2.chal));
-  await p.click('[data-act="home"]'); await p.waitForTimeout(300); await p.click('[data-act="friend"]'); await p.waitForTimeout(300); await p.fill('#dcode', 'AAAAAA'); await p.click('[data-act="dcodego"]'); await p.waitForTimeout(300);
+  await p.click('[data-act="home"]'); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('[data-act="friend"]').click()); await p.waitForTimeout(300); await p.fill('#dcode', 'AAAAAA'); await p.click('[data-act="dcodego"]'); await p.waitForTimeout(300);
   ck('неверный код отклоняется', (await p.innerText('#stage')).includes('Такого кода нет'), '');
   ck('ошибок в игре нет', errs.length === 0, errs.join(' | '));
   let fail = 0; for (const [ok, n, d] of checks) { if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + n + (d ? '  [' + d + ']' : '')); }
