@@ -36,7 +36,7 @@ You can't undo a mistake. But you can stop the next puck with a clear head.
 
 How do you get back in the game after a mistake? Tell us in the comments.
 
-#hockey #sports #psychology #PatrickRoy #mentality
+#hockey #nhl #psychology #sports #grampstales
 
 12+
 
