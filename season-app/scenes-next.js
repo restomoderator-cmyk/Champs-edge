@@ -469,7 +469,7 @@
     var ZM = { z: 1, ox: 0, oy: 0 };
     function zbase(c) { c.setTransform(2 * ZM.z, 0, 0, 2 * ZM.z, -ZM.ox * 2 * ZM.z, -ZM.oy * 2 * ZM.z); }
     // круг 12: призрак Деда у камня. Не во весь рост: крупная светлая голова в небе над камнем, улыбается
-    function skyHead(c, o) { zbase(c); var f = img('fc_grandfather_joy_' + (o.talk && Math.floor(Date.now() / 260) % 2 ? 'o' : 'c') + '.png'), t = Date.now() / 1000, x = o.x + 2, y = o.y + 22 + Math.sin(t * 1.3) * 2; glow(c, x + 36, y + 30, 84, 'rgba(255,247,214,0.55)'); c.globalAlpha = 0.74; if (f && f.complete && f.naturalWidth) c.drawImage(f, x, y, 72, f.naturalHeight * 1.8); else { c.save(); c.translate(x + 12, y); head(c, 0, 0, 6, { hair: '#c0cbdc', beard: true, emo: 'joy' }); c.restore(); } c.globalAlpha = 1; }
+    function skyHead(c, o) { zbase(c); var f = img('fc_grandfather_joy_' + (o.talk && Math.floor(Date.now() / 260) % 2 ? 'o' : 'c') + '.png'), t = Date.now() / 1000, x = Math.min(o.x + 2, ZM.ox + 320 / ZM.z - 78), y = o.y + 22 + Math.sin(t * 1.3) * 2; glow(c, x + 36, y + 30, 84, 'rgba(255,247,214,0.55)'); c.globalAlpha = 0.74; if (f && f.complete && f.naturalWidth) c.drawImage(f, x, y, 72, f.naturalHeight * 1.8); else { c.save(); c.translate(x + 12, y); head(c, 0, 0, 6, { hair: '#c0cbdc', beard: true, emo: 'joy' }); c.restore(); } c.globalAlpha = 1; }
     function big2(c, x, y, o) { if (o.ghost && o.sky) return skyHead(c, o); c.setTransform(4 * ZM.z, 0, 0, 4 * ZM.z, (x - ZM.ox) * 2 * ZM.z, (y - ZM.oy) * 2 * ZM.z); man(c, 0, 0, o); zbase(c); }
     function glow(c, x, y, r, col) { var g = c.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
     function stall(c, x, mine, num) {
