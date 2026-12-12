@@ -496,7 +496,7 @@ rep("  function runMatch(id) {", """  /* ---------- правки экранов:
   function uiPlanLine(m) { return (m.startScore ? 'Начинали при ' + m.startScore[0] + ':' + m.startScore[1] + '. ' : '') + 'Ты доиграл период до сирены.'; }
   // после отрисовки экрана: метка «листай», если текст ниже края; раздевалка ужимается под высоту экрана
   function uiAfterScreen() {
-    try { uiStar3(); var st = document.getElementById('stage'); if (!st) return; var hb = st.querySelector('.hub'); if (hb && view === 'home') { setTimeout(function () { if (view === 'home') uiHubFit(); }, 400); return uiHubFit(); }
+    try { uiStar3(); var st = document.getElementById('stage'); if (!st) return; var hb = st.querySelector('.hub'); if (hb && view === 'home') { setTimeout(function () { if (view === 'home') uiHubFit(); }, 400); uiHubFit(); } // раздевалка во всю ширину: что не влезло по высоте, листается, внизу метка «листай»
       if (view === 'world' && app.querySelector('.hud__t') && /ИТОГ ПУТИ/.test(app.querySelector('.hud__t').textContent)) st.classList.add('stage--sum'); // итог пути: плотная вёрстка, чтобы помещался на невысоком экране
       // метка «листай» стоит отдельной полосой под текстом, а не поверх последней строки
       var cue = function () { if (!st.classList || !st.parentNode) return; var rest = st.scrollHeight - st.scrollTop - st.clientHeight, mo = document.getElementById('uimore'); if (!st.classList.contains('stage--scroll')) { if (rest <= 14) return; st.classList.add('stage--scroll'); }
@@ -507,7 +507,7 @@ rep("  function runMatch(id) {", """  /* ---------- правки экранов:
   function uiHubFit() {
     try { var st = document.getElementById('stage'), hub = st && st.querySelector('.hub'); if (!hub || (hub.classList && hub.classList.contains('scn'))) return; hub.style.width = '';
       var hr = hub.getBoundingClientRect(), si = hub.parentNode, below = si && si.getBoundingClientRect ? Math.max(0, si.getBoundingClientRect().bottom - hr.bottom) : 0, room = st.getBoundingClientRect().bottom - hr.top - 12 - below, hh = hr.height;
-      if (room > 120 && hh > room) hub.style.width = Math.max(Math.min(264, hr.width), Math.floor((room - 8) / 1.5)) + 'px';
+      // 12 декабря, команда владельца: раздевалка всегда в край телефона, по высоте её больше не ужимаем
       var dr = hub.querySelector('.hdoor'); if (dr) { dr.style.bottom = ''; var H2 = hub.clientHeight, dt = dr.offsetTop; if (H2 > 0 && dt < H2 * 0.765) dr.style.bottom = Math.max(4, Math.round(H2 * 0.289 - dr.offsetHeight)) + 'px'; } // кнопка либо целиком ниже таблички двери, либо закрывает её целиком
     } catch (e) {}
   }
@@ -650,7 +650,7 @@ button.opt[data-act="choose"]:not(:has(.dch)) { min-height: 52px; justify-conten
 .scntone i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border: 2px solid #0e0c18; outline: 1px solid var(--slate); vertical-align: -1px; }
 .hub.scn .scntone { position: absolute; left: 6px; right: 6px; bottom: 100px; border: 2px solid var(--slate); z-index: 3; pointer-events: none; }
 .coach[hidden] { display: none !important; }
-.hub { width: min(100%, max(264px, calc((100dvh - 240px) / 1.5))); }
+.hub:not(.scn) { width: auto; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px))); border-left-width: 0; border-right-width: 0; } /* 12 декабря, владелец: «раздевалка в край телефона, как было раньше». Ширина не зависит от высоты экрана, поля по бокам убраны */
 .hub.scn { width: min(100%, calc((100dvh - 100px) / 1.5)); }
 .coach--low { top: var(--cmid, 20%); bottom: auto; transform: translateX(-50%); width: min(94%, 420px); }
 .coach--low canvas { display: none; }

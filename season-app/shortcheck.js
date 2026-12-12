@@ -44,7 +44,7 @@ const SAVE = process.env.SHORT_SAVE || '/tmp/claude-0/-home-user/90686580-8605-5
   const code = (await p1.textContent('#shcode').catch(() => '')).trim(); await p1.screenshot({ path: OUT + '/r96-2-code.png' }); await p1.evaluate(() => { const st = document.getElementById('stage'); st.scrollTop = st.scrollHeight; }); await p1.waitForTimeout(150); await p1.screenshot({ path: OUT + '/r96-2b-long.png' });
   ck('короткий код: 6 знаков без 0/O/1/I/L', /^[A-HJ-NP-Z2-9]{6}$/.test(code), code);
   ck('код AAAAAA уже занят: игра взяла другой, чужой документ не тронут', code !== 'AAAAAA' && store['season/x-AAAAAA'].s === 'чужой', code);
-  ck('в облаке документ season/x-<код> с длинным кодом и v=96', store['season/x-' + code] && store['season/x-' + code].v === 96 && store['season/x-' + code].s === await p1.evaluate(() => window.__shc.code()), '');
+  const VNOW = +((require('fs').readFileSync(D + '/fx5-next.js', 'utf8').match(/var VER5 = (\d+)/) || [])[1]); ck('в облаке документ season/x-<код> с длинным кодом и v=' + VNOW + ' (номер версии сборки)', store['season/x-' + code] && store['season/x-' + code].v === VNOW && store['season/x-' + code].s === await p1.evaluate(() => window.__shc.code()), '');
   ck('подпись: работает с интернетом, имени нет', (await p1.textContent('#shmsg')).includes('любом телефоне с интернетом') && (await p1.textContent('#shmsg')).includes('имени нет'), '');
   ck('кнопки помещаются в 393 px (с кодом)', (await fits(p1)).length === 0, JSON.stringify(await fits(p1)));
   await p1.click('[data-act="shcopy"]').catch(() => {}); await p1.waitForTimeout(200);
