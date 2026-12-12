@@ -35,11 +35,14 @@
   // Малой кипит дольше двух с половиной секунд: его бросок в выходе идёт прямо во вратаря
   function r12MateShot(g, pl) { if (!r12On() || !M.mateHead || g.malSelf || !(g.r12mh >= 2.5) || g.mheat < 0.5 || !g.puck) return; g.puck.hotS = true; g.puck.open = false; if (pl) pl.msg = 'МАЛОЙ КИПЕЛ И БРОСИЛ НЕ ГЛЯДЯ: СНАЧАЛА ОСТУДИ ЕГО ФОКУСОМ'; log(M.id, 'r12_matehot', { h: +g.mheat.toFixed(2) }); }
   function r12Pk(g, t, who) { g.r12pk = { t: t, rate: g.rate, sit: g.sit }; g.sit = 'pk'; g.rate *= 1.3; say(who ? 'МАЛОЙ УДАЛЁН' : 'У ВАС УДАЛЕНИЕ', '#e43b44', 2.6, (who ? 'ОН СОРВАЛСЯ НА СОПЕРНИКА. ' : '') + 'МЕНЬШИНСТВО: ' + t + ' СЕКУНД'); SFX.bad(); buzz([30, 20, 30]); log(M.id, 'r12_pk', { who: who ? 'mal' : 'team', t: t }); }
+  // круг 13: расплата за Метеор. Сначала короткая карточка «ЦЕНА МЕТЕОРА» (r13-next.js), потом события по одному: трибуны, через три секунды шум, стычка после второго, удаление после третьего.
+  // Шесть секунд после карточки «Характер» голову не остужает, соперник в эти секунды не забивает, тренер и партнёры молчат
   function r12MetAfter(g) {
-    var n = g.metN || 1; g.r12met = 0; g.r12mp = 0; g.heat = 1; g.mheat = 1; g.r12no = true; g.chant = 7.8; g.cheer = 8; g.noise = 10.5; g.nzT = 0; g.shield = 0; g.shake = 0.3; if (typeof roar === 'function') roar(1); log(M.id, 'r12_met', { n: n });
-    if (n === 1) say('ТРИБУНЫ СКАНДИРУЮТ: «МЕТЕОР!»', '#fee761', 2.8, 'ГОЛОВЫ КИПЯТ У ВСЕХ. ДО КОНЦА ПЕРИОДА ПАРТНЁРЫ ИГРАЮТ БЕЗ ТЕБЯ');
-    else if (n === 2) { say('ВТОРОЙ МЕТЕОР ЗА МАТЧ', '#e43b44', 2.2, 'СОПЕРНИК ТАКОГО НЕ ПРОЩАЕТ: СТЫЧКИ НЕ ИЗБЕЖАТЬ'); g.r12ft = g.T + 2.2; }
-    else { g.r12out = { seg: g.seg }; playEnd(); g.puck = { s: 'wait' }; PL = PR = null; breathSound(false); g.breathing = false; say('УДАЛЕНИЕ', '#e43b44', 2.8, 'ТРЕТИЙ МЕТЕОР ЗА МАТЧ: ТЫ ОСТЫВАЕШЬ ДО КОНЦА ПЕРИОДА'); r12Say('Я тебя предупреждал. Сиди и остывай, команда доиграет без тебя.', 4); SFX.bad(); buzz([60, 40, 60]); }
+    var n = g.metN || 1; g.r12met = 0; g.r12mp = 0; g.heat = 1; g.mheat = 1; g.r12no = true; g.chant = 7.8; g.cheer = 8; g.shield = 0; g.shake = 0.3; if (typeof roar === 'function') roar(1); log(M.id, 'r12_met', { n: n });
+    g.r13T = g.T + 6; g.r13lock = g.T + 6; g.barkCd = Math.max(g.barkCd || 0, 4.5); if (g.bark) g.bark.t = 0; g.noise = 0; g.dedSeg = g.seg; g.dedT = 0; g.nz = Math.max(g.nz || 0, 12);
+    if (n === 1) { say('ТРИБУНЫ СКАНДИРУЮТ: «МЕТЕОР!»', '#fee761', 2.4, 'ГОЛОВЫ КИПЯТ У ВСЕХ'); g.r13nz = g.T + 3; }
+    else if (n === 2) { say('ВТОРОЙ МЕТЕОР ЗА МАТЧ', '#e43b44', 2.2, 'СОПЕРНИК ТАКОГО НЕ ПРОЩАЕТ: СЕЙЧАС БУДЕТ СТЫЧКА'); g.r12ft = g.T + 2.4; g.r13nz = -1; }
+    else { g.r13nz = 0; g.r12out = { seg: g.seg }; playEnd(); g.puck = { s: 'wait' }; PL = PR = null; breathSound(false); g.breathing = false; say('УДАЛЕНИЕ', '#e43b44', 2.8, 'ТРЕТИЙ МЕТЕОР ЗА МАТЧ: ТЫ ОСТЫВАЕШЬ ДО КОНЦА ПЕРИОДА'); r12Say('Я тебя предупреждал. Сиди и остывай, команда доиграет без тебя.', 4); SFX.bad(); buzz([60, 40, 60]); }
   }
   function r12Tick(g, dt) {
     if (!M || !(M.id > 40) || typeof pxPath !== 'function') return false;
@@ -49,7 +52,10 @@
     if (g.r12seg !== g.seg) { g.r12seg = g.seg; g.r12out = null; g.r12pk = null; g.r12no = false; if (!M.mateHead) g.mheat = Math.min(g.mheat || 0, 0.3); }
     if (g.so || g.soPend) { g.r12out = null; g.r12b = null; return false; }
     // Метеор: расплата приходит, когда бросок сделан и шайба долетела
-    if (g.r12met && !(g.metT > g.T) && g.puck.s !== 'fly') { if (!g.r12metT) g.r12metT = g.T + 1.9; else if (g.T >= g.r12metT && r12Free(g)) { g.r12metT = 0; r12MetAfter(g); } }
+    if (g.r13card) { g.r13card = null; r12MetAfter(g); return false; } /* карточка цены закрыта: дальше события по одному */
+    if (g.r12met && !(g.metT > g.T) && g.puck.s !== 'fly' && !g.cele) { if (!g.r12metT) g.r12metT = g.T + 0.7; else if (g.T >= g.r12metT && r12Free(g)) { g.r12metT = 0; if (typeof r13MetCard === 'function') r13MetCard(g); else r12MetAfter(g); return true; } }
+    if (g.r13nz === -1 && !g.fight && !g.r12ft && !g.r12warn) g.r13nz = g.T + 3;
+    if (g.r13nz > 0 && g.T >= g.r13nz && r12Free(g) && !g.r12out && g.msgT <= 0.2) { g.r13nz = 0; g.noise = 8; g.nzT = 0; say('ТРИБУНЫ НЕ УНИМАЮТСЯ', '#e43b44', 1.6, 'НАЖМИ ДВАЖДЫ ЛЕВЫМ: ТВОЁ СЛОВО'); SFX.riv(); }
     if (g.r12ft && g.T >= g.r12ft && g.puck.s !== 'fly' && r12Free(g)) { g.r12ft = 0; g.r12warn = 1; fightStart(); fightAnswer(); return true; }
     if (g.r12warn && !g.fight) { g.r12warn = 0; r12Say('Ещё раз так сделаешь, и пойдёшь остывать на скамейку до конца периода.', 4.2); }
     if (g.r12out) { PL = PR = null; if (g.puck.s !== 'wait') { playEnd(); g.puck = { s: 'wait' }; } g.breathing = false; g.px += (22 - EX - g.px) * Math.min(1, dt * 3); g.py += ((WH() > H ? 566 : 300) - g.py) * Math.min(1, dt * 3); g.vx = 0; g.vy = 0; }
@@ -109,7 +115,7 @@
     if (!M || typeof pxPath !== 'function' || pxPath(M.id) !== 3 || M.record) return ''; var s = '', k = Math.round((r12Base(M.id) - 1) * 100), lv = malLv(), q = P3();
     if (k >= 3) s += ' Соперник изучил тебя: чем сильнее твои навыки, тем быстрее его давление. Сегодня оно на ' + k + '% быстрее.';
     if (M.id === 60) return ' Чем больше ведёшь, тем злее соперник: при двух шайбах перевеса их вратарь берёт всё, а в конце третьего периода они снимут вратаря.';
-    if (M.id >= 46 && M.id !== 60 && !q.metTip) { q.metTip = 1; s += ' Метеор теперь стоит дороже: после него головы кипят у всех, трибуны долго скандируют, а партнёры до конца периода играют без тебя. Второй Метеор за матч кончится стычкой, третий удалением до конца периода.'; }
+    if (M.id >= 46 && M.id !== 60 && !q.metTip) { q.metTip = 1; s += ' Метеор теперь стоит дороже: после него головы кипят у всех, трибуны долго скандируют, а партнёры до конца периода играют без тебя. Шесть секунд после Метеора «Характер» голову не остудит. Второй Метеор за матч кончится стычкой, третий удалением до конца периода.'; }
     if (M.id >= 47 && M.id !== 60 && !q.blkTip) { q.blkTip = 1; s += ' В меньшинстве и в концовке при перевесе в одну шайбу есть кнопка «Лечь под бросок». Раз за матч игра замедлится: успеешь лечь под шайбу, гола не будет, но можно получить ушиб. Ушиб откатывает скорость или бросок на уровень, пока не починишь навык за очки.'; }
     if (M.mateHead && M.id !== 60 && lv >= 2 && q.mvA !== lv) { q.mvA = lv; s += lv >= 4 ? ' Малой верит тебе и сам открывается под пас: выходы случаются вдвое чаще.' : ' Малой верит тебе и сам открывается под пас: выходы случаются чаще.'; if (lv >= 3) s += ' В выходах он просит шайбу и с шансом ' + Math.round(r12MalK() * 100) + '% забьёт, даже когда вратарь ждал пас.'; }
     if (M.mateHead && M.id !== 60 && !q.mhTip) { q.mhTip = 1; s += ' Когда над Малым горит красный знак, он бросает не глядя и может схватить удаление. Поймай фокус: твой фокус остужает и его.'; }

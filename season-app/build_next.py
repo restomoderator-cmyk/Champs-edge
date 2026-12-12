@@ -7,6 +7,7 @@ shutil.copy(here + '/base.html', tmp + '/mvp2.html'); shutil.copy(here + '/engin
 subprocess.check_call([sys.executable, here + '/patch2.py'], cwd=tmp)
 if os.path.exists(here + '/patch-next.py'): subprocess.check_call([sys.executable, here + '/patch-next.py'], cwd=tmp)
 if os.path.exists(here + '/patch-r12.py'): subprocess.check_call([sys.executable, here + '/patch-r12.py'], cwd=tmp)
+if os.path.exists(here + '/patch-r13.py'): subprocess.check_call([sys.executable, here + '/patch-r13.py'], cwd=tmp)
 src = open(tmp + '/mvp2.html', encoding='utf-8').read(); shutil.rmtree(tmp)
 main = open(repo + '/js/main.js', encoding='utf-8').read()
 css = open(repo + '/css/style.css', encoding='utf-8').read()
