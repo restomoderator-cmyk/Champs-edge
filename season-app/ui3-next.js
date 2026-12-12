@@ -82,7 +82,7 @@
     if (!u3Hit(x - w / 2, sy - 1, w, 12)) { u3Put(x - w / 2, sy - 1, w, 12); u3Later(function () { cx.font = u3F(10); cx.textAlign = 'center'; cx.fillStyle = OUT; cx.fillText(t, x + 1, y + 1); cx.fillStyle = col; cx.fillText(t, x, y); }); } }
   // стрелка «ТЫ»: первые секунды матча и коротко в начале каждого периода
   function u3You(g, jy) {
-    if (SIM || !(g.u3you > 0) || g.so || g.fight || g.pause > 0 || g.cn || g.dk || (g.daily && g.daily.ded) || (g.cele && g.celA > 0)) return;
+    if (SIM || !(g.u3you > 0) || g.r12b || g.so || g.fight || g.pause > 0 || g.cn || g.dk || (g.daily && g.daily.ded) || (g.cele && g.celA > 0)) return;
     var t = tr('ТЫ'), b = Math.round(Math.abs(Math.sin(g.T * 6)) * 3), x = Math.round(g.px), y = Math.round(g.py - 50 - jy) - (g.heat >= 0.33 && !M.blind ? 42 : 28) - b; cx.font = u3F(10); cx.textAlign = 'center'; var w = Math.round(cx.measureText(t).width) + 10; cx.textAlign = 'left';
     if (u3OnMan(g, x - w / 2 - 2, y - 2, w + 4, 26)) return;
     u3Later(function () { cx.font = u3F(10); cx.textAlign = 'center'; R(OUT, x - w / 2 - 2, y - 2, w + 4, 18); R(OUT, x - 7, y + 16, 14, 3); R(OUT, x - 5, y + 19, 10, 3); R(OUT, x - 3, y + 22, 6, 2);
