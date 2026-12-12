@@ -140,31 +140,44 @@
     var bw = w1 + ww + 22, bh = 8 + ls.length * 14, bx = xL + 2, by = U3SAY + 4; u3Put(bx - 2, by - 2, bw + 4, bh + 4);
     R(OUT, bx - 2, by - 2, bw + 4, bh + 4); R('#262b44', bx, by, bw, bh); cx.fillStyle = '#2ce8f5'; cx.fillText(nm, bx + 6, by + 6); cx.fillStyle = '#ffffff'; for (q = 0; q < ls.length; q++) cx.fillText(ls[q], bx + 12 + w1, by + 6 + q * 14); }
   /* ---------- шкафчик: подарки со сроком службы ---------- */
-  function invHtml() { invGive(); var inv = S.inv || {}, ks = Object.keys(ITEMS).filter(function (k) { return inv[k]; }); S.invNew = false;
-    var h = '<section class="panel"><h2 class="h2">В ШКАФЧИКЕ</h2>', gr = typeof pxGiftRows === 'function' ? pxGiftRows() : '';
+  function invHtml() { invGive(); var inv = S.inv || {}, p = skPathNow(), all = Object.keys(ITEMS).filter(function (k) { return inv[k]; }), ks = all.filter(function (k) { return itPath(k) === p; }), old = all.filter(function (k) { return itPath(k) < p; }); S.invNew = false;
+    var h = '<section class="panel"><h2 class="h2">В ШКАФЧИКЕ</h2>', gr = typeof pxGiftRows === 'function' ? pxGiftRows() : '', ic = function (k) { return typeof itIcon === 'function' ? itIcon(k) : ''; };
     /* V147: сначала надетое, потом то, что ещё служит, в конце отслужившее */
     ks.sort(function (x, y) { var a = inv[x], b = inv[y]; return (a.left <= 0) - (b.left <= 0) || (b.on ? 1 : 0) - (a.on ? 1 : 0); });
-    if (!ks.length) return h + gr + '<p class="note">Пока только своя экипировка. Вещи дарят партнёры, тренер и трибуны, когда ты это заслужил. Подарок служит ' + ITLIFE + ' матча: решай, когда его надеть.</p></section>';
+    if (p !== 3) h += gr;
+    if (!ks.length) h += '<p class="note">' + (p > 1 ? 'На этом пути тебе пока ничего не подарили. ' : 'Пока только своя экипировка. ') + 'Вещи дарят партнёры, тренер и трибуны, когда ты это заслужил. Подарок служит ' + ITLIFE + ' матча: решай, когда его надеть.</p>';
     ks.forEach(function (k) { var q = inv[k], it = ITEMS[k], dead = q.left <= 0;
-      h += '<div class="skrow' + (q.on ? ' skrow--rec' : '') + '"><div class="grow"><b>' + it[0] + '</b><span>' + it[1] + ': ' + it[2] + '</span><span style="color:' + (dead ? '#8b9bb4' : '#63c74d') + '">' + (dead ? 'Отслужила. Остаётся на память.' : 'Осталось матчей: ' + q.left) + '</span></div>' +
+      h += '<div class="skrow' + (q.on ? ' skrow--rec' : '') + '">' + ic(k) + '<div class="grow"><b>' + it[0] + '</b><span>' + it[1] + ': ' + it[2].replace(/ ([^.!?»]+\.)$/, '</span><span style="color:#2ce8f5">$1') + '</span><span style="color:' + (dead ? '#8b9bb4' : '#63c74d') + '">' + (dead ? 'Отслужила. Остаётся на память.' : 'Осталось матчей: ' + q.left) + '</span></div>' +
         (dead ? '' : '<button class="skbtn" type="button" style="min-width:76px" data-act="invtgl" data-k="' + k + '">' + (q.on ? 'СНЯТЬ' : 'НАДЕТЬ') + '</button>') + '</div>'; });
-    return h + gr + '<p class="note">Каждая игра в надетой вещи уменьшает её запас на один матч. Своя экипировка не ломается.</p></section>'; }
+    if (ks.length) h += '<p class="note">Каждая игра в надетой вещи уменьшает её запас на один матч. Своя экипировка не ломается.</p>';
+    h += '</section>';
+    /* круг 12, заход 3: вещи прошлых путей лежат на отдельной полке и на игру не влияют */
+    if (old.length || (p === 3 && gr)) { h += '<section class="panel"><h2 class="h2">ПОЛКА «НА ПАМЯТЬ»</h2>';
+      old.forEach(function (k) { var it = ITEMS[k]; h += '<div class="skrow skrow--old">' + ic(k) + '<div class="grow"><b>' + it[0] + '</b><span>' + it[1] + ': ' + it[2].replace(/ [^.!?»]+\.$/, '') + '</span><span style="color:#8b9bb4">' + (itPath(k) === 1 ? 'Память о «Северном Ветре».' : 'Память о «Звезде Столицы».') + '</span></div></div>'; });
+      h += (p === 3 ? gr : '') + '<p class="note">Вещи прошлых путей на игру уже не влияют. Они лежат здесь, чтобы ты помнил, кто их подарил.</p></section>'; }
+    return h; }
   function invTgl(k) { var q = S.inv && S.inv[k]; if (q && q.left > 0) { q.on = !q.on; save(); log(0, 'item', { k: k, on: q.on, left: q.left }); } starsScreen(); }
   /* ---------- экран навыков: три ветки, очки развития, совет тренера ---------- */
   function skills(msg) {
-    skMigrate(); view = 'skills'; if (S.skBack && !msg) { msg = 'Уровни теперь стоят 1, 2 и 3 очка. Все очки вернулись: распредели заново.'; S.skBack = false; save(); } var pts = skPts(); if (!SIM) { S.ft = S.ft || {}; if (S.ft.sk !== pts) { S.ft.sk = pts; save(); } } /* O3: раздел открыт, кнопка «Навыки» больше не мерцает, пока не придут новые очки */ var rec = S.rec && ((S.sk && S.sk[S.rec.k]) || 0) < 3 ? S.rec : null;
-    var h = '<div class="skhead"><span>ОЧКИ РАЗВИТИЯ</span><b>' + pts + '</b></div>' + (msg ? '<p class="note" style="color:#63c74d">' + msg + '</p>' : '') +
+    skMigrate(); view = 'skills'; if (S.skBack && !msg) { msg = 'Уровни теперь стоят 1, 2 и 3 очка. Все очки вернулись: распредели заново.'; S.skBack = false; save(); } var pts = skPts(), cap = skCap(), news = S.skNews, bad = ''; if (!SIM) { S.ft = S.ft || {}; if (S.ft.sk !== pts) { S.ft.sk = pts; save(); } } /* O3: раздел открыт, кнопка «Навыки» больше не мерцает, пока не придут новые очки */ var rec = S.rec && ((S.sk && S.sk[S.rec.k]) || 0) < cap && !skDmg(S.rec.k) ? S.rec : null;
+    /* круг 12, заход 3: потолок уровня растёт на пути 2 (пять уровней) и садится у ветерана (четыре); на пути 3 навыки откатываются и чинятся за очки */
+    if (news === 'grow' && !msg) msg = 'Древо выросло: теперь у каждого навыка пять уровней. Четвёртый уровень стоит 4 очка, пятый стоит 5.';
+    if (news === 'vet' && !msg) msg = 'Ты ветеран: выше четвёртого уровня навык уже не поднять.' + (S.skVetN ? ' Очки за пятые уровни вернулись, их ' + S.skVetN * 5 + '.' : '') + ' Решения и мелкие травмы теперь могут откатить навык назад, а чинится он за очки.';
+    if (news) { if (news === 'hurt' && skDmgAll()) bad = 'Есть навык с откатом: он отмечен красным. Починка стоит вдвое дешевле нового уровня.'; S.skNews = ''; save(); }
+    var h = '<div class="skhead"><span>ОЧКИ РАЗВИТИЯ</span><b>' + pts + '</b></div>' + (msg ? '<p class="note" style="color:#63c74d">' + msg + '</p>' : '') + (bad ? '<p class="note" style="color:#ff7a82">' + bad + '</p>' : '') +
       (rec ? '<section class="panel skrec"><b>' + coachNm().toUpperCase() + ' СОВЕТУЕТ: ' + skName(rec.k).toUpperCase() + '</b><p>' + rec.why + (rec.used ? ' Ты послушал.' : ' Решать тебе: это твой путь.') + '</p></section>' : '') +
-      '<p class="note">Очко дают за матч, за вторую и третью звезду и за решение по характеру. Первый уровень стоит 1 очко, второй 2, третий 3. Всё прокачать не получится: выбирай, каким хоккеистом быть.</p>';
+      '<p class="note">Очко дают за матч, за вторую и третью звезду и за решение по характеру. ' + (cap === 3 ? 'Первый уровень стоит 1 очко, второй 2, третий 3.' : 'Каждый уровень стоит столько очков, какой он по счёту: от 1 до ' + cap + '.') + ' Всё прокачать не получится: выбирай, каким хоккеистом быть.' + (cap === 4 ? ' Откат чинится за половину цены уровня. Решай сам, что важнее: вернуть старый навык или взять новый.' : '') + '</p>';
     SKILLS.forEach(function (b) { h += '<h2 class="h2 sk-' + b[0] + '">' + b[1] + '</h2>';
-      b[2].forEach(function (q) { var lv = (S.sk && S.sk[q[0]]) || 0, can = lv < 3 && pts >= skCost(lv), isRec = rec && rec.k === q[0];
-        h += '<div class="skrow' + (isRec ? ' skrow--rec' : '') + '"><div class="grow"><b>' + q[1].toUpperCase() + (isRec ? ' <em style="color:#fee761;font-style:normal">★ СОВЕТ</em>' : '') + '</b><span>' + q[2] + '</span></div><span class="pips">' + [0, 1, 2].map(function (i) { return '<i' + (i < lv ? ' class="on"' : '') + '></i>'; }).join('') + '</span>' +
-          '<button class="skbtn" type="button" data-act="skup" data-k="' + q[0] + '"' + (can ? '' : ' disabled') + ' aria-label="Улучшить: ' + q[1] + '">' + (lv >= 3 ? 'МАКС' : '+ ЗА ' + skCost(lv)) + '</button></div>'; }); });
+      b[2].forEach(function (q) { var lv = (S.sk && S.sk[q[0]]) || 0, dm = skDmg(q[0]), fc = skFixCost(q[0]), can = dm ? pts >= fc : lv < cap && pts >= skCost(lv), isRec = rec && rec.k === q[0], n = Math.max(cap, lv + dm), pp = '', i; for (i = 0; i < n; i++) pp += '<i' + (i < lv ? ' class="on"' : i < lv + dm ? ' class="dm"' : '') + '></i>';
+        h += '<div class="skrow' + (isRec ? ' skrow--rec' : '') + (dm ? ' skrow--dm' : '') + '"><div class="grow"><b>' + q[1].toUpperCase() + (isRec ? ' <em style="color:#fee761;font-style:normal">★ СОВЕТ</em>' : '') + '</b><span>' + q[2] + '</span>' + (dm ? '<span class="skdm">Откат −' + dm + ': ' + S.skD[q[0]].why + '.</span>' : '') + '</div><span class="pips' + (n > 3 ? ' pips--s' : '') + '">' + pp + '</span>' +
+          '<button class="skbtn' + (dm ? ' skbtn--fix' : '') + '" type="button" data-act="skup" data-k="' + q[0] + '"' + (can ? '' : ' disabled') + ' aria-label="' + (dm ? 'Починить: ' : 'Улучшить: ') + q[1] + '">' + (dm ? 'ЧИНИТЬ<br>ЗА ' + fc : lv >= cap ? 'МАКС' : '+ ЗА ' + skCost(lv)) + '</button></div>'; }); });
     screen('НАВЫКИ', h, '<button class="btn btn--ghost" type="button" data-act="home">◀ В РАЗДЕВАЛКУ</button>');
   }
-  function skUp(k) { S.sk = S.sk || {}; if ((S.sk[k] || 0) >= 3 || skPts() < skCost(S.sk[k] || 0)) return skills(); S.sk[k] = (S.sk[k] || 0) + 1; var msg = skName(k) + ': уровень ' + S.sk[k] + '.';
-    if (S.rec && S.rec.k === k && !S.rec.used) { S.rec.used = true; S.trust = Math.min(3, (S.trust || 0) + 1); msg += ' Послушал тренера (' + coachNm() + '): доверие +1.'; }
-    save(); log(0, 'skill', { k: k, lv: S.sk[k] }); var st = document.getElementById('stage'), y = st ? st.scrollTop : 0; skills(msg); st = document.getElementById('stage'); if (st) st.scrollTop = y; }
+  function skUp(k) { S.sk = S.sk || {}; var lv = S.sk[k] || 0, dm = skDmg(k), c = dm ? skFixCost(k) : skCost(lv), msg; if ((!dm && lv >= skCap()) || skPts() < c) return skills(); S.sk[k] = lv + 1;
+    if (dm) { S.skD[k].n--; if (S.skD[k].n <= 0) delete S.skD[k]; S.skFix = (S.skFix || 0) + c; msg = skName(k) + ': уровень ' + S.sk[k] + ' починен.' + (skDmg(k) ? ' Остался ещё один откат.' : ' Навык снова в порядке.'); }
+    else { msg = skName(k) + ': уровень ' + S.sk[k] + '.';
+      if (S.rec && S.rec.k === k && !S.rec.used) { S.rec.used = true; S.trust = Math.min(3, (S.trust || 0) + 1); msg += ' Послушал тренера (' + coachNm() + '): доверие +1.'; } }
+    save(); log(0, 'skill', { k: k, lv: S.sk[k], fix: dm ? 1 : 0 }); var st = document.getElementById('stage'), y = st ? st.scrollTop : 0; skills(msg); st = document.getElementById('stage'); if (st) st.scrollTop = y; }
   /* ---------- раздевалка как меню: всё, что нажимается, подсвечено ---------- */
   function replayId() { var ok = function (id) { var m = MATCHES[id - 1]; return m && S.done[id] && id <= LIMIT && !(m.once && !S.allm); }; if (S.lp && ok(S.lp.id)) return S.lp.id; for (var i = Math.min(LIMIT, MATCHES.length); i >= 1; i--) if (ok(i)) return i; return 0; }
   var FIRST = false;
@@ -316,7 +329,7 @@
       hs(79, 73, 44, 112, S.noteNew || S.invNew ? 'hs--new' : '', 'data-act="stars"', S.noteNew ? 'ШКАФЧИК · ЗАДАНИЕ' : S.invNew ? 'ШКАФЧИК · ПОДАРОК' : 'ШКАФЧИК', 'Твой шкафчик: блокнот и звёзды') +
       (sn.length ? hs(126, 130, 150, 88, 'hs--new', 'data-act="scnplay" data-k="' + sn[0] + '"', 'НОВАЯ СЦЕНА', 'Новая сцена сюжета') : hs(126, 130, 150, 88, 'hs--talk', 'data-act="roomtap"', 'РАЗГОВОРЫ · ПОСЛУШАТЬ', 'Послушать, о чём говорят в раздевалке')) +
       hs(262, 72, 50, 54, '', 'data-act="matches"', 'МАТЧИ', 'Все матчи') +
-      hs(232, 189, 46, 54, skPts() > 0 && (S.ft || {}).sk !== skPts() ? 'hs--new' : '', 'data-act="skills"', skPts() > 0 ? 'НАВЫКИ · ' + skPts() : 'НАВЫКИ', 'Навыки: очков развития ' + skPts()) +
+      hs(232, 189, 46, 54, (skPts() > 0 && (S.ft || {}).sk !== skPts()) || S.skNews ? 'hs--new' : '', 'data-act="skills"', skPts() > 0 ? 'НАВЫКИ · ' + skPts() : 'НАВЫКИ', 'Навыки: очков развития ' + skPts()) +
       (rid ? '<button class="hdoor" type="button" data-act="match" data-m="' + rid + '"' + (nx ? '' : ' data-replay="1"') + ' aria-label="Выйти на лёд: матч ' + rid + '"><b>▶ ' + (nx ? 'ИГРАТЬ' : rid === 40 ? 'СЫГРАТЬ ЕЩЁ РАЗ' : 'ПЕРЕИГРАТЬ') /* V4: проигранный по сюжету финал не зовут «переиграть» */ + '</b><span>' + ((typeof pxDoorTag === 'function' && pxDoorTag(rid)) || 'МАТЧ ' + rid + ' · ' + MATCHES[rid - 1].name) + '</span></button>' : '') + '</div>' +
       /* круг 11: что такое реплики на картинке и чем они отличаются от сюжетной сцены */ '<p class="note" id="roomwhy" style="text-align:center;margin:6px 0 0">' + (sn.length ? 'Тебя ждёт сцена сюжета: нажми «НОВАЯ СЦЕНА» на картинке.' : 'Реплики на картинке: разговоры в раздевалке о последнем матче. На игру они не влияют.') + '</p>';
     if (!nx) h += typeof dedOpen === 'function' && dedOpen() && (S.dedHist || []).length < 3 ? '<button class="hded" type="button" data-act="dedhub" aria-label="Ты теперь Дед: три истории, 18 игр"><b>ТЫ ТЕПЕРЬ ДЕД ▶</b><span>СЕЗОН ПРОЙДЕН · ТРИ ИСТОРИИ · 18 ИГР</span></button>' : '<p class="note" style="text-align:center">' + (typeof dedOpen === 'function' && dedOpen() ? 'Сезон пройден. Дальше: «Ты теперь Дед», три истории и 18 игр.' : 'Все готовые матчи пройдены. Продолжение в работе.') + '</p>';

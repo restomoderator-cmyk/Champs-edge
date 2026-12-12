@@ -267,13 +267,34 @@
   ];
   var SKORDER = ['focus', 'reset', 'speed', 'shot', 'bal', 'char', 'recv', 'burst', 'word', 'slap', 'stam', 'cool', 'pass', 'read', 'flow', 'reb', 'pow'];
   // у бота прокачка как у среднего игрока: по два с половиной очка за пройденный матч, по порядку советов тренера
-  function simSkills(id) { var o = {}, n = Math.round((id - 1) * 2.5), i = 0, guard = 0; while (n > 0 && guard++ < 200) { var k = SKORDER[i++ % SKORDER.length], lv = o[k] || 0; if (lv < 3 && lv + 1 <= n) { o[k] = lv + 1; n -= lv + 1; } else if (i > SKORDER.length * 3) break; } return o; }
-  function SK(k) { if (SIM) { if (SIM.skId !== M.id) { SIM.skId = M.id; SIM.sk = simSkills(M.id); } return SIM.sk[k] || 0; } return Math.max(0, ((S.sk && S.sk[k]) || 0) - (G && G.r12hurt === k ? 1 : 0)); } /* круг 12: ушиб снимает шаг навыка до конца матча */
-  function skv(k, arr) { return arr[SK(k)]; }
+  // круг 12, заход 3: потолок уровня зависит от пути (путь 1: 3, путь 2: 5, путь 3: 4). Бот растёт под тот же потолок.
+  // sx (только для замеров): 'max' = всё древо на потолке пути, 'hurt' = средний игрок пути 3 с четырьмя непочиненными откатами; 'rich' = сильный игрок (3.5 очка за матч), 'rich3' = он же при старом потолке в три уровня
+  function skCapOf(p) { return p === 2 ? 5 : p === 3 ? 4 : 3; }
+  function skPathOf(id) { return id > 40 ? 3 : id > 20 ? 2 : 1; }
+  function skPathNow() { return typeof pxPath === 'function' && typeof pxNx === 'function' ? pxPath(pxNx()) : 1; }
+  function skCap() { return skCapOf(skPathNow()); }
+  function simSkills(id, sx) { var rich = sx === 'rich' || sx === 'rich3', o = {}, n = Math.round((id - 1) * (rich ? 3.5 : 2.5)), i = 0, guard = 0, cap = sx === 'rich3' ? 3 : skCapOf(skPathOf(id)); if (sx === 'max') { SKORDER.forEach(function (k) { o[k] = cap; }); return o; }
+    while (n > 0 && guard++ < 400) { var k = SKORDER[i++ % SKORDER.length], lv = o[k] || 0; if (lv < cap && lv + 1 <= n) { o[k] = lv + 1; n -= lv + 1; } else if (i > SKORDER.length * (cap + 1)) break; }
+    if (sx === 'hurt' && id > 40) { o.speed = Math.max(0, (o.speed || 0) - 1); o.shot = Math.max(0, (o.shot || 0) - 1); o.stam = Math.max(0, (o.stam || 0) - 2); } return o; }
+  function SK(k) { if (SIM) { if (SIM.skId !== M.id) { SIM.skId = M.id; SIM.sk = simSkills(M.id, SIM.sx); } return SIM.sk[k] || 0; } return Math.max(0, (S.sk && S.sk[k]) || 0); }
+  // уровни 4 и 5 продолжают ряд навыка шагом в 0.6 от последнего шага: расти есть куда, но прибавка скромнее
+  function skv(k, arr) { var lv = SK(k); return lv <= 3 ? arr[lv] : arr[3] + (arr[3] - arr[2]) * 0.6 * (lv - 3); }
   function skEarned() { var n = 0; for (var k in (S.done || {})) if (S.done[k]) n += 1 + Math.max(0, (S.stars[k] || 0) - 1) + (S.s4 && S.s4[k] ? 1 : 0); return n + (S.skDec || 0) + (S.skRec || 0); }
   function skCost(lv) { return lv + 1; }
-  function skSpent() { var n = 0; for (var k in (S.sk || {})) n += S.sk[k] * (S.sk[k] + 1) / 2; return n; }
-  function skMigrate() { if (S.skV !== 2) { if (S.sk && skSpentOld()) S.skBack = true; S.sk = {}; S.skV = 2; save(); } }
+  // откат навыка (путь 3): уровень падает, а очки, потраченные на него, остаются потраченными; починка стоит отдельных очков (S.skFix)
+  function skDmg(k) { return (S.skD && S.skD[k] && S.skD[k].n) || 0; }
+  function skDmgAll() { var n = 0; for (var k in (S.skD || {})) n += skDmg(k); return n; }
+  function skSpent() { var n = 0, k, ks = {}; for (k in (S.sk || {})) ks[k] = 1; for (k in (S.skD || {})) ks[k] = 1; for (k in ks) { var lv = ((S.sk && S.sk[k]) || 0) + skDmg(k); n += lv * (lv + 1) / 2; } return n + (S.skFix || 0); }
+  function skFixCost(k) { return Math.ceil((((S.sk && S.sk[k]) || 0) + 1) / 2); }
+  // ks: навыки по очереди, откатывается первый, у которого есть уровень. key: метка «один раз за карьеру». Больше четырёх непочиненных уровней не копится
+  function skHurt(ks, n, why, key) { if (SIM || skPathNow() !== 3 || !S.sk) return null; S.skOnce = S.skOnce || {}; if (key && S.skOnce[key]) return null; var k = null, i; for (i = 0; i < ks.length; i++) if (S.sk[ks[i]] > 0) { k = ks[i]; break; }
+    n = Math.min(n, k ? S.sk[k] : 0, 4 - skDmgAll()); if (!k || n <= 0) return null; S.sk[k] -= n; S.skD = S.skD || {}; S.skD[k] = { n: skDmg(k) + n, why: why }; if (key) S.skOnce[key] = 1; S.skNews = 'hurt';
+    var c = 0, lv = S.sk[k]; for (i = 1; i <= n; i++) c += Math.ceil((lv + i) / 2); return { k: k, n: n, cost: c, name: skName(k) }; }
+  function skHurtLine(h, lead) { return (lead || 'Цена:') + ' ' + h.name.toLowerCase() + ' −' + h.n + '. Починить можно в «Навыках» за ' + h.cost + ' ' + (h.cost === 1 ? 'очко' : h.cost < 5 ? 'очка' : 'очков'); }
+  function skMigrate() { if (S.skV !== 2) { if (S.sk && skSpentOld()) S.skBack = true; S.sk = {}; S.skV = 2; save(); }
+    if (SIM || typeof pxPath !== 'function') return; var p = skPathNow(), k, n = 0;
+    if (p === 2 && !S.skG2) { S.skG2 = 1; S.skNews = 'grow'; save(); }
+    if (p === 3 && !S.skG3) { S.skG3 = 1; for (k in (S.sk || {})) if (S.sk[k] > 4) { n += S.sk[k] - 4; S.sk[k] = 4; } S.skNews = 'vet'; S.skVetN = n; save(); } }
   function skSpentOld() { var n = 0; for (var k in (S.sk || {})) n += S.sk[k]; return n; }
   function skName(k) { var n = k; SKILLS.forEach(function (b) { b[2].forEach(function (q) { if (q[0] === k) n = q[1]; }); }); return n; }
   // совет тренера после матча: по тому, что реально мешало в игре
@@ -286,12 +307,25 @@
     if ((kc.icept || 0) >= 2) c.push(['pass', 'Твои пасы перехватывали.']);
     if (g.fought && !g.fightWin) c.push(['pow', 'Драку ты проиграл. Лучше бы не отвечал, но сила не помешает.']);
     SKORDER.forEach(function (k) { c.push([k, 'Дальше по плану.']); });
-    var pick = c.filter(function (q) { return ((S.sk && S.sk[q[0]]) || 0) < 3; })[0]; S.rec = pick ? { k: pick[0], why: pick[1], used: false } : null; }
-  var ITEMS = { skates: ['ЗАТОЧКА ОТ ДЕДА', 'Дед', 'Сам наточил твои коньки. Скорость выше.', 'trust'], tape: ['ЛЕНТА ШТАНГИ', 'Штанга', 'Его счастливая обмотка. Бросить в касание можно дольше.', 'room'], stick: ['КЛЮШКА БАТИ', 'Батя', 'Отдал свою запасную. Бросок сильнее.', 'room3'], helmet: ['ШЛЕМ С АВТОГРАФАМИ', 'Болельщики', 'Расписали всей трибуной. Голова греется меньше.', 'rep'] };
+    var pick = c.filter(function (q) { return ((S.sk && S.sk[q[0]]) || 0) < skCap() && !skDmg(q[0]); })[0]; S.rec = pick ? { k: pick[0], why: pick[1], used: false } : null; }
+  var ITEMS = { skates: ['ЗАТОЧКА ОТ ДЕДА', 'Дед', '«Коньки я наточил тебе сам, своим камнем. Лезвие теперь держит лёд, а остальное зависит от твоих ног.» Скорость выше.', 'trust'], tape: ['ЛЕНТА ШТАНГИ', 'Штанга', '«Это моя счастливая лента. С ней я попал в штангу всего два раза за матч, а это мой рекорд. Мотай её на крюк.» Бросить в касание можно дольше.', 'room'], stick: ['КЛЮШКА БАТИ', 'Батя', '«Забирай мою запасную клюшку. В этой лиге она играет дольше тебя, зато бросает от души.» Бросок сильнее.', 'room3'], helmet: ['ШЛЕМ С АВТОГРАФАМИ', 'Болельщики', '«Мы расписались на нём всем сектором. Носи его и помни, что за тебя здесь болеют даже в самый плохой вечер.» Голова греется меньше.', 'rep'],
+    /* круг 12, заход 3: у каждого пути свои четыре подарка от своих людей. Поля: название, кто дарит, слова и действие, шкала, путь, чьё действие повторяет (skates, tape, stick, helmet) */
+    gloves: ['ПЕРЧАТКИ КОРОЛЯ', 'Король', '«Держи мои старые перчатки. В них я забил свою первую сотню, и рука в них не дрожит. Только не потеряй.» Бросок сильнее.', 'rep', 2, 'stick'],
+    laces: ['ШНУРКИ КЭПА', 'Кэп', '«Они вощёные. Затягивай туже, тогда конёк сидит как родной. Свои я меняю раз в сезон, а эти держи себе.» Скорость выше.', 'room', 2, 'skates'],
+    wax: ['ВОСК ПРИНЦА', 'Принц', '«Натри крюк моим воском, и шайба сама к нему прилипнет. Только никому не рассказывай, что это я с тобой поделился.» Бросить в касание можно дольше.', 'rep', 2, 'tape'],
+    board: ['ДОЩЕЧКА ШЕФА', 'Шеф', '«Возьмите мою дощечку, на ней нарисована вся наша игра. Когда знаешь, куда бежать, голова остаётся холодной. И улыбайтесь почаще.» Голова греется меньше.', 'trust', 2, 'helmet'],
+    thermos: ['ТЕРМОС ШТАНГИ', 'Штанга', '«Это мой термос, в нём чай с чабрецом. Глотни между сменами, и голова сразу встанет на место. Мне помогает даже после третьей штанги за вечер.» Голова греется меньше.', 'room', 3, 'helmet'],
+    whistle: ['СВИСТОК БАТИ', 'Батя', '«Это мой первый тренерский свисток, ещё с тех времён, когда я носил конусы. Повесь его в шкафчике: как вспомнишь мой свист, ноги сами побегут.» Скорость выше.', 'trust', 3, 'skates'],
+    wrist: ['НАПУЛЬСНИК МАЛОГО', 'Малой', '«Это мой счастливый напульсник, я в нём забил первую шайбу за „Сталеваров“. Возьмите, вам он сейчас нужнее. Кисть в нём работает как пружина.» Бросок сильнее.', 'mal', 3, 'stick'],
+    mittens: ['ВАРЕЖКИ АНИ', 'Аня', '«Я связала их сама, пока смотрела твои матчи. В хоккее я так ничего и не поняла, зато руки у тебя теперь будут тёплые и мягкие.» Бросить в касание можно дольше.', 'rep', 3, 'tape'] };
+  function itPath(k) { return (ITEMS[k] && ITEMS[k][4]) || 1; }
   var ITLIFE = 4;
-  function IT(k) { if (SIM) return 0; var q = S.inv && S.inv[k]; return q && q.on && q.left > 0 ? 1 : 0; }
-  function invGive() { if (SIM) return []; S.inv = S.inv || {}; var got = [], t = S.trust || 0, r = S.room || 0, p = S.rep || 0, ok = { skates: t >= 2, tape: r >= 2, stick: r >= 3, helmet: p >= 2 }; for (var k in ITEMS) if (ok[k] && !S.inv[k]) { S.inv[k] = { left: ITLIFE, on: false }; S.invNew = true; got.push(k); } return got; }
-  function invWear() { if (SIM || !S.inv) return; for (var k in S.inv) if (S.inv[k].on && S.inv[k].left > 0) { S.inv[k].left--; if (S.inv[k].left <= 0) S.inv[k].on = false; } }
+  // действует только надетая вещь своего пути; вещи прошлых путей лежат на полке «на память»
+  function IT(e) { if (SIM || !S.inv) return 0; var p = G ? (G.itP || (G.itP = skPathNow())) : skPathNow(); for (var k in S.inv) { var q = S.inv[k], it = ITEMS[k]; if (it && q.on && q.left > 0 && (it[5] || k) === e && itPath(k) === p) return 1; } return 0; }
+  function invGive() { if (SIM) return []; S.inv = S.inv || {}; var got = [], t = S.trust || 0, r = S.room || 0, p = S.rep || 0, D = S.done || {}, path = skPathNow(), low = typeof pxLow === 'function' && typeof pxNx === 'function' && pxLow(pxNx()), ml = typeof malLv === 'function' ? malLv() : 0,
+      ok = { skates: t >= 2, tape: r >= 2, stick: r >= 3, helmet: p >= 2, gloves: D[22] && !low, laces: D[24] && r >= 2 && !low && !(S.p2 && S.p2.kepOut), wax: D[27] && p >= 2 && !low, board: D[29] && t >= 2 && !low, thermos: D[42], whistle: D[45] && t >= 2, wrist: D[47] && ml >= 2, mittens: D[50] && p >= 2 };
+    for (var k in ITEMS) if (ok[k] && !S.inv[k] && itPath(k) === path) { S.inv[k] = { left: ITLIFE, on: false }; S.invNew = true; got.push(k); } return got; }
+  function invWear() { if (SIM || !S.inv) return; var p = skPathNow(); for (var k in S.inv) if (S.inv[k].on && S.inv[k].left > 0 && itPath(k) === p) { S.inv[k].left--; if (S.inv[k].left <= 0) S.inv[k].on = false; } }
   function skPts() { return Math.max(0, skEarned() - skSpent()); }
   /* ---------- игровые ситуации (проба в одном матче): выход 2 в 0, 2 в 1 со стенкой, добивание ---------- */
   var PLAYTIP = { '20': ['ВЫХОД 2 В 0', 'Красная метка над тобой: вратарь на тебе, жми «Пас». Красная над партнёром: бей сам.', 'p20'],
@@ -1282,7 +1316,7 @@
     panicker: function (g, dt) { var lg = g.rivGoals[g.rivGoals.length - 1], pan = lg && g.T - lg.at < 9; simGo(g, 160, 320); if (simWait(g, dt)) return; if (pan) return simFire(true); simHold(simAim(g, true)); if ((g.wasFull && inZone()) || g.clock < 1.5) simFire(false); }
   };
   function simRun(id, bot, cfg) {
-    var keepS = S, keepView = view, keepG = G, keepM = M; SIM = { ix: 0, iy: 0, man: false, m: {}, log: {}, result: null, cx: cfg && cfg.cx, cy: cfg && cfg.cy };
+    var keepS = S, keepView = view, keepG = G, keepM = M; SIM = { ix: 0, iy: 0, man: false, m: {}, log: {}, result: null, cx: cfg && cfg.cx, cy: cfg && cfg.cy, sx: cfg && cfg.sx };
     S = blank(); S.sound = false; S.role = 'F'; S.num = '9'; S.values = ['Упорство', 'Ответственность', 'Радость игры']; S.core = id >= 2; S.taught = true; S.done = { 1: true }; S.fix = id === 4; S.pre = {}; S.reset = { g: 'x', w: 'Здесь' }; if (id > 4) { S.trust = 1; S.room = 1; S.form = 1; S.rep = 0; }
     if (cfg) for (var k in cfg) if (k in S) S[k] = cfg[k];
     var f = BOTS[bot], dt = 1 / 30, n = 0; startMatch(id);
