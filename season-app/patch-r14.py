@@ -99,4 +99,10 @@ fin("</style>", r"""
 .hchip { position: absolute; top: 6px; right: 6px; font-style: normal; font-size: 12px; line-height: 1; letter-spacing: .03em; padding: 3px 6px; background: var(--yellow); color: var(--ink); }
 @media (max-width: 359px) { .hbar button { font-size: 12px; } .hbar button em { font-size: 9.5px; } .hstat .hpips span { font-size: 13px; } .hstat .pips i { width: 9px; } }
 </style>""")
+# 13 декабря, владелец: на его телефоне после выбора трёх черт не видно кнопки «ГОТОВО» внизу. Двойная защита: кнопка ещё и прямо под строкой «Выбрано: 3 из 3», экран сам прокручивается к ней
+fin("""'</div><p class="note">Выбрано: ' + n + ' из 3</p>',""", """'</div><p class="note">Выбрано: ' + n + ' из 3</p>' + (n === 3 ? '<button class="btn" type="button" data-act="valdone" id="valdone2" style="margin-top:12px">ГОТОВО ▶</button>' : ''),""")
+fin("""      '<button class="btn" type="button" data-act="valdone"' + (n === 3 ? '' : ' disabled') + '>ГОТОВО ▶</button>');
+  }""", """      '<button class="btn" type="button" data-act="valdone"' + (n === 3 ? '' : ' disabled') + '>ГОТОВО ▶</button>');
+    if (n === 3) setTimeout(function () { try { var b = document.getElementById('valdone2'); if (b && view === 'values') b.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 60);
+  }""")
 open(p,'w',encoding='utf-8').write(s)
