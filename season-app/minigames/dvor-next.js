@@ -557,7 +557,7 @@
       init: function (s) { s.st = 'bad'; s.k = 0; },
       off: function (s, E) { var a = E.t() % 3.1; return s.st === 'bad' && (a < 0.22 || (a > 0.5 && a < 0.58) || (a > 1.7 && a < 2.05)); },
       draw: function () {},
-      glow: function (s, p, E) { var l = DVLAMPS[1]; if (!this.off(s, E)) return; p.D('rgba(16,20,58,.5)', l.px, l.py, l.rx, l.ry); p.D('rgba(16,20,58,.55)', l.x, l.y + 3, 20, 20); p.B('#3a4466', l.x - 3, l.y - 1, 6, 2); },
+      glow: function (s, p, E) { var l = DVLAMPS[1], a = E.tod() === 'night' ? 0.42 : 0.2; if (!this.off(s, E)) return; p.D('rgba(16,20,58,' + a + ')', l.px, l.py, l.rx, l.ry); p.D('rgba(16,20,58,' + a + ')', l.x, l.y + 3, 20, 20); p.B('#3a4466', l.x - 3, l.y - 1, 6, 2); },
       at: function () { var l = DVLAMPS[1]; return [l.x, l.y + 6]; }, y: function () { return 0; },
       tap: function (s, E) { var l = DVLAMPS[1]; s.k++; if (s.k >= 2) s.st = 'ok'; E.say(this.name, s.st === 'ok' ? 'Щёлк! Горит ровно.' : 'Бзз. Контакт отходит. Стукни ещё.', l.x, l.y - 8); return true; } },
     { id: 'neighbor', name: 'СОСЕД', night: 1, tods: ['evening', 'night'], say: ['Тс-с. Я быстро, до мусорки.', 'Тапки не скользят. Почти.', 'Сказали: сейчас. Значит, сейчас.'], hitSay: 'Ай! Тапок улетел!',
