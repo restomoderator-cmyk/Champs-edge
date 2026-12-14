@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Квиз Деда: песочница</title>
+<style>
+@font-face { font-family: "Press Start 2P"; src: url("../../fonts/press-start-2p-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Press Start 2P"; src: url("../../fonts/press-start-2p-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Handjet"; src: url("../../fonts/handjet-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Handjet"; src: url("../../fonts/handjet-latin-500-normal.woff2") format("woff2"); }
+:root { color-scheme: dark; --ink: #181425; --navy: #262b44; --slate: #3a4466; --steel: #5a6988; --mist: #c0cbdc; --red: #e43b44; --yellow: #fee761; --gold: #feae34; --green: #63c74d; --cyan: #2ce8f5; --head: "Press Start 2P", "Courier New", monospace; --body: "Handjet", "Arial Narrow", "Segoe UI", sans-serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--ink); color: var(--mist); font-family: var(--body); font-size: 22px; line-height: 1.1; overscroll-behavior: none; }
+button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
+#menu { max-width: 480px; margin: 0 auto; min-height: 100%; padding: 16px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 12px; }
+#game { position: fixed; inset: 0; background: var(--ink); display: none; }
+body.play #game { display: block; } body.play #menu { display: none; }
+.tag { align-self: flex-start; background: var(--yellow); color: var(--ink); font: 9px/1.5 var(--head); padding: 5px 7px; }
+h1 { font: 16px/1.5 var(--head); margin: 0; color: var(--yellow); }
+h2 { font: 9px/1.6 var(--head); margin: 0; color: var(--cyan); font-weight: 400; }
+p { margin: 0; }
+.panel { background: var(--navy); border: 4px solid var(--slate); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.btn { font: 11px/1.4 var(--head); background: var(--gold); color: var(--ink); border: 0; padding: 14px 12px; min-height: 52px; width: 100%; box-shadow: inset 0 4px 0 var(--yellow), inset 0 -4px 0 #b86f50, 0 4px 0 #0e0c18; }
+.btn--ghost { background: var(--ink); color: #fff; box-shadow: inset 0 0 0 3px #fff; }
+.btn--red { background: var(--ink); color: var(--red); box-shadow: inset 0 0 0 3px var(--red); }
+.row { display: flex; gap: 8px; align-items: stretch; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg button, .step { min-height: 48px; background: var(--ink); border: 3px solid var(--steel); color: var(--mist); font-size: 22px; padding: 6px; }
+.seg button[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+.step { flex: 0 0 52px; font-family: system-ui, sans-serif; }
+.row .btn { flex: 1 1 0; min-width: 0; }
+.dim { color: #8b9bb4; font-size: 19px; }
+#last b { color: #fff; font-weight: 400; }
+#err { color: var(--red); }
+</style>
+</head>
+<body>
+<div id="menu">
+  <span class="tag" id="t-tag">ПЕСОЧНИЦА</span>
+  <h1 id="t-title">КВИЗ ДЕДА</h1>
+  <p id="t-lead">Мини-игра отдельно от «Сезона». Десять вопросов, четыре ответа, одна подсказка Деда.</p>
+  <div class="panel">
+    <h2 id="t-lang">ЯЗЫК</h2>
+    <div class="seg"><button data-lang="ru" aria-pressed="true">Русский</button><button data-lang="en" aria-pressed="false">English</button></div>
+  </div>
+  <div class="panel">
+    <h2 id="t-day">МАТЧ ДНЯ: ОДИН НАБОР НА ВСЕХ, 10 СЕКУНД НА ОТВЕТ</h2>
+    <div class="row"><button class="step" id="prev" aria-label="день назад">‹</button><button class="btn" id="day">МАТЧ ДНЯ</button><button class="step" id="nextd" aria-label="день вперёд">›</button></div>
+    <p class="dim" id="t-dayn">Стрелками можно посмотреть набор другого дня.</p>
+  </div>
+  <div class="panel">
+    <h2 id="t-yard">ДВОР: БЛОК ИЗ 10 НЕВИДЕННЫХ</h2>
+    <button class="btn" id="yard">ДВОР: БЛОК 10</button>
+    <div class="seg" id="tm"><button data-tm="10" aria-pressed="true">Таймер 10 с</button><button data-tm="0" aria-pressed="false">Без таймера</button></div>
+    <p class="dim" id="seen"></p>
+    <button class="btn btn--red" id="reset">СБРОСИТЬ ПАМЯТЬ</button>
+  </div>
+  <div class="panel" id="lastp" hidden><h2 id="t-last">ПОСЛЕДНИЙ РЕЗУЛЬТАТ</h2><p id="last"></p></div>
+  <p id="err"></p>
+</div>
+<div id="game"></div>
+<script>window.__assets = { 'ch_grandfather_point.png': '../assets/ch_grandfather_point.png' };</script>
+<script>/*QUESTIONS*/</script>
+<script src="../quiz-next.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, lang = 'ru', shift = 0, tm = 10, data = window.__quizQuestions || null;
+  try { lang = localStorage.getItem('ce-quiz-sandbox-lang') === 'en' ? 'en' : 'ru'; } catch (e) {}
+  var TX = {
+    ru: { tag: 'ПЕСОЧНИЦА', title: 'КВИЗ ДЕДА', lead: 'Мини-игра отдельно от «Сезона». Десять вопросов, четыре ответа, одна подсказка Деда.', lang: 'ЯЗЫК', day: 'МАТЧ ДНЯ: ОДИН НАБОР НА ВСЕХ, 10 СЕКУНД НА ОТВЕТ', dayb: 'МАТЧ ДНЯ', dayn: 'Стрелками можно посмотреть набор другого дня.',
+      yard: 'ДВОР: БЛОК ИЗ 10 НЕВИДЕННЫХ', yardb: 'ДВОР: БЛОК 10', t10: 'Таймер 10 с', t0: 'Без таймера', seen: 'Видел вопросов: ', of: ' из ', reset: 'СБРОСИТЬ ПАМЯТЬ', last: 'ПОСЛЕДНИЙ РЕЗУЛЬТАТ', pts: 'Очки: ', right: 'Верных: ', streak: 'Лучшая серия: ', quit: 'Блок прерван.', load: 'Не удалось загрузить вопросы. Откройте quiz-all.html или запустите страницу с сервера.', mem: 'Запас кончился: память сброшена, пошёл новый круг.' },
+    en: { tag: 'SANDBOX', title: 'GRAMPS\' QUIZ', lead: 'A mini-game outside of EDGE SEASON. Ten questions, four answers, one hint from Gramps.', lang: 'LANGUAGE', day: 'DAILY GAME: SAME SET FOR EVERYONE, 10 SECONDS EACH', dayb: 'DAILY GAME', dayn: 'Use the arrows to see another day\'s set.',
+      yard: 'BACKYARD: A BLOCK OF 10 UNSEEN', yardb: 'BACKYARD: BLOCK OF 10', t10: '10 s timer', t0: 'No timer', seen: 'Questions seen: ', of: ' of ', reset: 'RESET MEMORY', last: 'LAST RESULT', pts: 'Score: ', right: 'Correct: ', streak: 'Best streak: ', quit: 'Block was quit.', load: 'Could not load the questions. Open quiz-all.html or serve the page over HTTP.', mem: 'Out of questions: memory was reset, a new lap began.' }
+  };
+  function date() { var d = new Date(); d.setDate(d.getDate() + shift); return d; }
+  function total() { return data ? (data.questions || data).length : 0; }
+  function paint() {
+    var L = TX[lang]; document.documentElement.lang = lang;
+    ['tag', 'title', 'lead', 'lang', 'day', 'dayn', 'yard', 'last'].forEach(function (k) { $('t-' + k).textContent = L[k]; });
+    $('day').textContent = L.dayb + ' (' + CEQuiz.dayName(CEQuiz.dayKey(date()), lang) + ')'; $('yard').textContent = L.yardb; $('reset').textContent = L.reset;
+    $('seen').textContent = L.seen + CEQuiz.seenCount() + L.of + total();
+    [].forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang)); });
+    [].forEach.call(document.querySelectorAll('[data-tm]'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-tm') === tm)); b.textContent = +b.getAttribute('data-tm') ? L.t10 : L.t0; });
+  }
+  function run(mode) {
+    if (!data) { $('err').textContent = TX[lang].load; return; }
+    document.body.classList.add('play');
+    var o = { mode: mode, lang: lang, questions: data, mount: $('game'), date: date() }; if (mode === 'yard') o.time = tm;
+    CEQuiz.start(o).then(function (r) {
+      document.body.classList.remove('play'); window.__lastQuiz = r; var L = TX[lang];
+      $('lastp').hidden = false; $('last').innerHTML = r.aborted ? L.quit : L.pts + '<b>' + r.score + '</b> · ' + L.right + '<b>' + r.correct + L.of + r.total + '</b> · ' + L.streak + '<b>' + r.bestStreak + '</b>' + (r.memoryReset ? '<br>' + L.mem : '');
+      paint();
+    });
+  }
+  $('day').onclick = function () { run('day'); }; $('yard').onclick = function () { run('yard'); };
+  $('prev').onclick = function () { shift--; paint(); }; $('nextd').onclick = function () { shift++; paint(); };
+  $('reset').onclick = function () { CEQuiz.resetSeen(); paint(); };
+  [].forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.onclick = function () { lang = b.getAttribute('data-lang'); try { localStorage.setItem('ce-quiz-sandbox-lang', lang); } catch (e) {} paint(); }; });
+  [].forEach.call(document.querySelectorAll('[data-tm]'), function (b) { b.onclick = function () { tm = +b.getAttribute('data-tm'); paint(); }; });
+  paint();
+  if (!data) fetch('quiz-questions.json').then(function (r) { return r.json(); }).then(function (j) { data = j; window.__quizQuestions = j; paint(); }).catch(function () { $('err').textContent = TX[lang].load; });
+})();
+</script>
+</body>
+</html>
