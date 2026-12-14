@@ -78,7 +78,7 @@ p { margin: 0; }
   function paint() {
     var L = TX[lang]; document.documentElement.lang = lang;
     ['tag', 'title', 'lead', 'lang', 'day', 'dayn', 'yard', 'last'].forEach(function (k) { $('t-' + k).textContent = L[k]; });
-    $('day').textContent = L.dayb + ' (' + CEQuiz.dayName(CEQuiz.dayKey(date()), lang) + ')'; $('yard').textContent = L.yardb; $('reset').textContent = L.reset;
+    $('day').textContent = L.dayb + ' (' + CEQuiz.dayName(CEQuiz.dayKey(date()), lang).toUpperCase() + ')'; $('yard').textContent = L.yardb; $('reset').textContent = L.reset;
     $('seen').textContent = L.seen + CEQuiz.seenCount() + L.of + total();
     [].forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang)); });
     [].forEach.call(document.querySelectorAll('[data-tm]'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-tm') === tm)); b.textContent = +b.getAttribute('data-tm') ? L.t10 : L.t0; });

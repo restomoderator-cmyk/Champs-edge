@@ -113,9 +113,9 @@
     B('#0e1424', -4, 0, RKW + 8, RKH); B('#151d36', -4, 0, RKW + 8, 30);
     for (i = 0; i < 4; i++) { B('#1f2a48', i * 84 - 6, 4, 76, 28); B('#2a3760', i * 84 - 6, 4, 76, 3); B('#172039', i * 84 + 4, 12, 26, 20); B('#172039', i * 84 + 36, 12, 26, 20); }
     B('#1b2a4c', -4, 32, RKW + 8, RKH - 32); B('#22355e', -4, 32, RKW + 8, 2);
-    x.globalAlpha = 0.16 * lamp; x.fillStyle = '#fee761'; x.beginPath(); x.moveTo(296, 20); x.lineTo(36, 150); x.lineTo(36, 330); x.lineTo(RKW + 4, 330); x.lineTo(RKW + 4, 20); x.closePath(); x.fill(); x.globalAlpha = 1;
+    var lg = x.createRadialGradient(290, 14, 10, 230, 120, 300); lg.addColorStop(0, 'rgba(254,231,97,' + (0.3 * lamp).toFixed(3) + ')'); lg.addColorStop(0.45, 'rgba(254,231,97,' + (0.1 * lamp).toFixed(3) + ')'); lg.addColorStop(1, 'rgba(254,231,97,0)'); x.fillStyle = lg; x.fillRect(-4, 32, RKW + 8, RKH - 32);
     for (i = 0; i < 34; i++) B(i % 3 ? '#2a3d6b' : '#33497c', (i * 67) % 304 + 6, (i * 131) % 430 + 46, 10 + (i * 7) % 18, 1);
-    B('#e8eef8', -4, 88, 34, 8); B('#c0cbdc', -4, 94, 40, 4); B('#e8eef8', 292, 100, 32, 8); B('#c0cbdc', 286, 106, 38, 4); B('#e8eef8', -4, 446, 54, 10); B('#c0cbdc', -4, 454, 62, 5);
+    B('#e8eef8', -4, 88, 34, 8); B('#c0cbdc', -4, 94, 40, 4); B('#e8eef8', 292, 100, 32, 8); B('#c0cbdc', 286, 106, 38, 4); B('#e8eef8', 272, 300, 52, 9); B('#c0cbdc', 264, 307, 60, 4);
     B('#3a4466', 300, 6, 3, 96); B('#3a4466', 288, 6, 14, 3); B(lamp > 0.5 ? '#fee761' : '#5a6988', 286, 9, 8, 6); if (lamp > 0.5) B('#ffffff', 288, 10, 4, 3);
     // ворота: сетка, стойки, перекладина
     B('#131b33', RKNL, 48, RKNR - RKNL, 34); for (i = RKNL + 8; i < RKNR; i += 8) B('#3a4466', i, 48, 1, 34); for (i = 56; i < 82; i += 8) B('#3a4466', RKNL, i, RKNR - RKNL, 1);

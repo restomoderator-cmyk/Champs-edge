@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const D = 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const checks = []; const ck = (n, ok, d) => checks.push([!!ok, n, d]);
-  const src = fs.readFileSync(D + '/air2-next.js', 'utf8') + fs.readFileSync(D + '/air2.html', 'utf8'); ck('в текстах нет длинного тире', !src.includes('—'), '');
+  const src = fs.readFileSync(D + '/air2-next.js', 'utf8') + fs.readFileSync(D + '/air2.html', 'utf8'); ck('в текстах нет длинного тире', !src.includes(String.fromCharCode(8212)), '');
   const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, deviceScaleFactor: 2 });
   const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + D + '/air2.html'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);

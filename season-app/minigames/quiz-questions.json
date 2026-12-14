@@ -477,8 +477,8 @@
    },
    "correct": 2,
    "fact": {
-    "ru": "Первые правила напечатали в Монреале в 1877 году.",
-    "en": "The first rules were published in Montreal in 1877."
+    "ru": "Игра сложилась в Монреале, а корни у неё в шотландских и английских играх.",
+    "en": "The game took shape in Montreal, with roots in Scottish and English stick games."
    },
    "source": "https://en.wikipedia.org/wiki/Ice_hockey"
   },
@@ -1670,7 +1670,7 @@
     "ru": "Во сне мозг закрепляет то, чему ты научился за день.",
     "en": "During sleep the brain locks in what you learned that day."
    },
-   "source": "https://en.wikipedia.org/wiki/Sleep"
+   "source": "https://aasm.org/advocacy/position-statements/teen-sleep-duration-health-advisory/"
   },
   {
    "id": "m005",
@@ -1700,7 +1700,7 @@
     "ru": "Вдох, пауза, выдох, пауза. Так успокаивают пульс перед важным делом.",
     "en": "Inhale, hold, exhale, hold. It calms the pulse before a big moment."
    },
-   "source": "https://en.wikipedia.org/wiki/Box_breathing"
+   "source": "https://health.clevelandclinic.org/box-breathing-benefits"
   },
   {
    "id": "m006",
@@ -1760,7 +1760,7 @@
     "ru": "Привычные шаги возвращают внимание к делу и убирают лишние мысли.",
     "en": "Familiar steps bring attention back to the task and clear the head."
    },
-   "source": "https://en.wikipedia.org/wiki/Pre-performance_routine"
+   "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9374066"
   },
   {
    "id": "m008",
@@ -2889,8 +2889,8 @@
    },
    "correct": 2,
    "fact": {
-    "ru": "Поэтому на длинных дорожках бегуны стартуют с разных отметок.",
-    "en": "That is why runners in outer lanes start from staggered marks."
+    "ru": "Забег на 400 метров это ровно один круг по первой дорожке.",
+    "en": "The 400-meter race is exactly one lap in lane one."
    },
    "source": "https://en.wikipedia.org/wiki/Running_track"
   },
