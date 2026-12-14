@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Аэрохоккей 2.0: песочница</title>
+<style>
+/*FONTS*/
+@font-face { font-family: "Press Start 2P"; src: url("../../fonts/press-start-2p-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Press Start 2P"; src: url("../../fonts/press-start-2p-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Handjet"; src: url("../../fonts/handjet-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Handjet"; src: url("../../fonts/handjet-latin-500-normal.woff2") format("woff2"); }
+/*/FONTS*/
+:root { --ink: #181425; --navy: #262b44; --slate: #3a4466; --steel: #5a6988; --mist: #c0cbdc; --yellow: #fee761; --gold: #feae34; --head: "Press Start 2P", "Courier New", monospace; --body: "Handjet", "Arial Narrow", sans-serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--ink); color: #fff; font-family: var(--body); font-size: 19px; letter-spacing: .03em; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+#menu { max-width: 430px; margin: 0 auto; padding: 18px 14px 24px; display: flex; flex-direction: column; gap: 12px; min-height: 100%; }
+.tag { align-self: flex-start; background: var(--yellow); color: var(--ink); font: 8px var(--head); padding: 5px 7px; }
+h1 { font: 15px/1.3 var(--head); margin: 0; color: var(--yellow); }
+p { margin: 0; line-height: 1.1; color: var(--mist); }
+.panel { background: var(--navy); box-shadow: inset 0 0 0 2px var(--slate); padding: 12px; }
+.rec { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.rec + .rec { margin-top: 6px; }
+.rec b { font: 13px var(--head); color: var(--yellow); font-weight: 400; }
+.btn { min-height: 58px; border: 0; background: var(--yellow); color: var(--ink); font: 13px var(--head); box-shadow: inset 0 -5px 0 var(--gold); cursor: pointer; }
+.row { display: flex; gap: 8px; }
+.row button, .wide { flex: 1; min-height: 44px; border: 0; background: none; color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 16px var(--body); letter-spacing: .03em; cursor: pointer; }
+#last:empty { display: none; }
+#game { position: fixed; inset: 0; display: none; background: var(--ink); }
+#mount { width: 100%; height: 100%; max-width: 430px; margin: 0 auto; }
+body.play #menu { display: none; } body.play #game { display: block; }
+</style>
+</head>
+<body>
+<main id="menu">
+  <span class="tag">ПЕСОЧНИЦА · ДВОР</span>
+  <h1>АЭРОХОККЕЙ 2.0</h1>
+  <p>Пять соперников из двора, лестница до чемпиона подъезда, бонусы на столе. Игра с другом на одном телефоне осталась.</p>
+  <section class="panel"><div class="rec"><span>ПОБЕЖДЕНО СОПЕРНИКОВ</span><b id="beat">0 ИЗ 5</b></div><div class="rec"><span>ЧЕМПИОН ПОДЪЕЗДА</span><b id="champ">НЕТ</b></div><div class="rec"><span>РЕКОРД ПОБЕД ПОДРЯД</span><b id="best">0</b></div></section>
+  <p id="last"></p>
+  <button class="btn" id="go" type="button">В ПОДЪЕЗД ▶</button>
+  <button class="wide" id="pvp" type="button">С ДРУГОМ НА ОДНОМ ТЕЛЕФОНЕ</button>
+  <div class="row"><button id="snd" type="button"></button><button id="bon" type="button"></button></div>
+  <div class="row"><button id="open" type="button">ОТКРЫТЬ ВСЕХ</button><button id="reset" type="button">СБРОСИТЬ ПРОГРЕСС</button></div>
+</main>
+<div id="game"><div id="mount"></div></div>
+<script src="air2-next.js"></script>
+<script>
+(function () {
+  var KEY = 'ce-air2-sandbox', A2 = window.__air2, S = { sound: true, bonus: true, air2: {} }, run = null;
+  try { var q = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in q) S[k] = q[k]; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  var P = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); }, N = A2.rivals.length;
+  function menu() {
+    var a = S.air2; $('beat').textContent = Math.min(a.beat || 0, N) + ' ИЗ ' + N; $('champ').textContent = a.champ ? '★' + (a.champ > 1 ? ' ×' + a.champ : '') : 'НЕТ'; $('best').textContent = a.best || 0;
+    $('snd').textContent = S.sound ? 'ЗВУК: ДА' : 'ЗВУК: НЕТ'; $('bon').textContent = S.bonus ? 'БОНУСЫ: ДА' : 'БОНУСЫ: НЕТ';
+  }
+  $('snd').addEventListener('click', function () { S.sound = !S.sound; save(); menu(); });
+  $('bon').addEventListener('click', function () { S.bonus = !S.bonus; save(); menu(); });
+  $('open').addEventListener('click', function () { S.air2.beat = N - 1; save(); menu(); });
+  $('reset').addEventListener('click', function () { S.air2 = {}; save(); $('last').textContent = ''; menu(); });
+  function back() { if (run) run.stop(); run = null; document.body.classList.remove('play'); menu(); }
+  function start(mode) {
+    document.body.classList.add('play');
+    // так модуль подключается во двор: одна строка
+    run = A2.run({ mount: $('mount'), state: S.air2, save: save, mode: mode, bonus: S.bonus, sound: function () { return S.sound; },
+      onDone: function (r) { window.__last = r; $('last').textContent = 'Последняя партия: ' + r.sc[0] + ' : ' + r.sc[1] + (r.champ ? '. Ты чемпион подъезда!' : '.'); }, onExit: back });
+    window.__run = run;
+  }
+  $('go').addEventListener('click', function () { start('ladder'); });
+  $('pvp').addEventListener('click', function () { start('pvp'); });
+  window.__sandbox = { start: start, back: back, S: S, save: save };
+  menu();
+  if (P.get('go')) (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { start(P.get('go') === 'pvp' ? 'pvp' : 'ladder'); });
+})();
+</script>
+</body>
+</html>

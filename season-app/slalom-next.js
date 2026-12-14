@@ -409,7 +409,7 @@
     // искры от собранных шайб
     for (i = a.fx.length - 1; i >= 0; i--) { o = a.fx[i]; var ft2 = 1 - o.t / 0.35, fxp = CX + o.x * SLRW, fyp = HY - (o.air ? 60 : 24) - ft2 * 26; for (var q = 0; q < 6; q++) B(q % 2 ? '#fee761' : '#ffffff', fxp + Math.cos(q) * ft2 * 18, fyp + Math.sin(q) * ft2 * 12, 2, 2); tx('+5', fxp, fyp - 8, '#fee761', 8, 'center', 1); }
     // свет времени суток на льду и на всём, что на нём стоит
-    var L = SLLIGHT[sc.tod].gr; if (L) { x.globalCompositeOperation = 'multiply'; x.fillStyle = L; x.fillRect(0, HZ + 1, SLW, H - HZ); if (sc.night) { x.fillStyle = '#39416f'; var hy0 = HY - 96; x.fillRect(Math.round(hpx) - 26, Math.max(0, hy0 - 44), 52, Math.max(0, HZ + 1 - Math.max(0, hy0 - 44))); } x.globalCompositeOperation = 'source-over'; }
+    var L = SLLIGHT[sc.tod].gr; if (L) { x.globalCompositeOperation = 'multiply'; x.fillStyle = L; x.fillRect(0, HZ + 1, SLW, H - HZ); x.globalCompositeOperation = 'source-over'; }
     // фонари и шайбы светятся поверх темноты
     if (glows.length) { x.globalCompositeOperation = 'lighter'; for (i = 0; i < glows.length; i++) { o = glows[i]; x.fillStyle = o[3]; for (var rr = 1; rr <= 3; rr++) { x.globalAlpha = o[4] * nightK; slEll(function (cl, bx, by, w, h) { x.fillRect(bx, by, w, h); }, '', Math.round(o[0]), Math.round(o[1]), Math.max(1, Math.round(o[2] * rr / 3)), Math.max(1, Math.round(o[2] * rr / 3 * (o[5] || 1)))); } } x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
     // дымка у горизонта
@@ -427,7 +427,7 @@
     for (i = 0; i < a.pops.length; i++) { o = a.pops[i]; tx(o.txt, slClamp(hpx, 50, SLW - 50), HY - 104 - (0.9 - o.t) * 20, o.c, 12); }
     if (V.ph === 'go') { tx(V.goT > 0.5 ? 'НА СТАРТ' : 'ПОЕХАЛИ', CX, HZ + 60, '#ffffff', 14); }
 
-    function panel(py, ph) { x.fillStyle = 'rgba(24,20,37,.93)'; x.fillRect(14, py, SLW - 28, ph); B('#fee761', 14, py, SLW - 28, 3); B('#5a6988', 14, py + ph - 2, SLW - 28, 2); }
+    function panel(py, ph) { x.fillStyle = 'rgba(24,20,37,.96)'; x.fillRect(14, py, SLW - 28, ph); B('#fee761', 14, py, SLW - 28, 3); B('#5a6988', 14, py + ph - 2, SLW - 28, 2); }
     if (V.ph === 'rule') {
       var py1 = Math.max(34, Math.round(H * 0.16)); panel(py1, 316); tx('СЛАЛОМ ПО ПРУДУ', CX, py1 + 24, '#fee761', 12);
       tx('ВЕДИ ПАЛЬЦЕМ ВЛЕВО И ВПРАВО', CX, py1 + 52, '#ffffff', 7); tx('ТАП ПО ЭКРАНУ: ПРЫЖОК', CX, py1 + 68, '#ffffff', 7);

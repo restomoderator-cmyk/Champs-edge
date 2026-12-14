@@ -13,11 +13,11 @@ const { chromium } = require('playwright'); const D = __dirname; const N = +proc
   ck('средний игрок: заезд в среднем 60-90 секунд', sim.avg.avg >= 60 && sim.avg.avg <= 90, f(sim.avg));
   ck('очень сильный игрок: в среднем не дольше 3 минут, 90% заездов до 3:15', sim.strong.avg <= 180 && sim.strong.p90 <= 195, f(sim.strong));
   ck('сильный едет заметно дольше среднего', sim.strong.avg > sim.avg.avg * 1.5, sim.avg.avg + ' -> ' + sim.strong.avg);
-  ck('идеальный бот тоже не едет бесконечно (до 7 минут)', sim.perfect.max <= 420, f(sim.perfect));
+  ck('бот без зевков и с мгновенной реакцией тоже не едет бесконечно (до 7 минут)', sim.perfect.max <= 420, f(sim.perfect));
   ck('стоять на месте нельзя: заезд короче 45 секунд', sim.still.avg < 45, f(sim.still));
   ck('прыжок работает: низкие помехи берутся прыжком', sim.avg.jumped > N && sim.strong.jumped > N, 'перепрыгнуто ' + sim.avg.jumped + ' и ' + sim.strong.jumped);
   ck('объезд работает: помехи объезжаются', sim.avg.dodged > N * 20, 'объехано ' + sim.avg.dodged);
-  ck('прыжок нужен: идеальный бот без прыжка бьётся о трещины и едет меньше идеального с прыжком', sim.nojump.jumped === 0 && sim.nojump.by.crack > 0, 'удары: ' + JSON.stringify(sim.nojump.by));
+  ck('прыжок нужен: бот без прыжка бьётся о трещины', sim.nojump.jumped === 0 && sim.nojump.by.crack > 0, 'удары: ' + JSON.stringify(sim.nojump.by));
   ck('бьются обо все виды помех (все появляются)', ['branch', 'crack', 'drift', 'hole', 'fisher', 'sled', 'dog'].every(k => sim.avg.by[k] > 0), JSON.stringify(sim.avg.by));
   ck('шайбы собираются', sim.avg.coins > 10, 'в среднем ' + sim.avg.coins + ' за заезд');
   // 2. точные случаи на одном шаге: прыжок, объезд, жизни, очки

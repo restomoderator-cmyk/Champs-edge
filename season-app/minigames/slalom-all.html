@@ -275,10 +275,12 @@ body.play #menu { display: none; } body.play #game { display: flex; }
       else { B('#733e39', 11, 20, 4, 9); B('#733e39', 16, 20, 4, 8); B('#733e39', 24, 20, 4, 8); B('#733e39', 29, 20, 4, 9); B('#f4f4f4', 11, 27, 4, 2); B('#f4f4f4', 29, 27, 4, 2); } }); }
     S.dog = [dog(0), dog(1)];
     S.coin = [14, 10, 4, 10].map(function (w, i) { return slSpr(16, 16, function (B) { var x0 = 8 - w / 2; if (w > 4) { slEll(B, '#b86f50', 8, 8, w / 2 + 1, 8); slEll(B, '#feae34', 8, 8, w / 2, 7); slEll(B, '#fee761', 8, 7, Math.max(1, w / 2 - 2), 5); B('#ffffff', x0 + 2, 4, 2, 2); if (w > 10) { B('#feae34', 6, 6, 4, 4); B('#b86f50', 7, 7, 2, 2); } } else { B('#b86f50', 6, 0, 4, 16); B('#feae34', 7, 1, 2, 14); B('#fee761', 7, 2, 1, 8); } }); });
-    S.puck = slSpr(14, 10, function (B) { slEll(B, '#181425', 7, 6, 7, 3); slEll(B, '#181425', 7, 4, 7, 3); slEll(B, '#3a4466', 7, 3, 6, 2); B('#5a6988', 4, 2, 4, 1); });
-    S.puck0 = slSpr(14, 10, function (B) { slEll(B, '#5a6988', 7, 5, 7, 4); slEll(B, '#262b44', 7, 5, 6, 3); });
+    S.puck = slSpr(16, 12, function (B) { slEll(B, '#ffffff', 8, 7, 8, 4); slEll(B, '#ffffff', 8, 4, 8, 4); slEll(B, '#3a4466', 8, 7, 7, 3); B('#3a4466', 1, 4, 14, 4); slEll(B, '#8b9bb4', 8, 4, 7, 3); slEll(B, '#c0cbdc', 8, 4, 5, 2); B('#ffffff', 5, 3, 4, 1); });
+    S.puck0 = slSpr(16, 12, function (B) { slEll(B, '#5a6988', 8, 6, 8, 5); slEll(B, '#181425', 8, 6, 7, 4); B('#5a6988', 5, 5, 6, 1); B('#5a6988', 7, 3, 1, 5); });
     S.fir = slSpr(44, 78, function (B) { B('#3e2731', 20, 62, 5, 14); var y, w; for (var t = 0; t < 5; t++) for (y = 0; y < 16; y++) { w = Math.round((y + 2) * (0.75 + t * 0.2)); B(y > 12 ? '#193c3e' : '#265c42', 22 - w, 4 + t * 12 + y, w * 2, 1); if (y < 4) B('#ffffff', 22 - w, 4 + t * 12 + y, Math.max(2, w + 2), 1); }
       B('#ffffff', 21, 2, 3, 3); slEll(B, '#ffffff', 22, 76, 18, 2); });
+    function flag(cl, dk) { return slSpr(22, 46, function (B) { slEll(B, '#c7dcf0', 6, 43, 6, 2); B('#181425', 4, 2, 3, 42); B('#c0cbdc', 5, 3, 1, 40); for (var i = 0; i < 7; i++) { B('#181425', 7, 3 + i, 14 - i * 2, 1); B('#181425', 7, 16 - i, 14 - i * 2, 1); } for (i = 0; i < 6; i++) { B(cl, 7, 4 + i, 12 - i * 2, 1); B(dk, 7, 15 - i, 12 - i * 2, 1); } B('#181425', 3, 0, 5, 3); B('#fee761', 4, 1, 3, 1); }); }
+    S.flagR = flag('#e43b44', '#9e2835'); S.flagB = flag('#0099db', '#124e89');
     S.reeds = slSpr(40, 34, function (B) { slEll(B, '#c7dcf0', 20, 28, 20, 6); slEll(B, '#ffffff', 19, 26, 17, 5); var xs = [8, 13, 17, 22, 27, 31], hs = [16, 22, 12, 24, 18, 13]; for (var i = 0; i < 6; i++) { B('#b86f50', xs[i], 26 - hs[i], 1, hs[i]); B('#733e39', xs[i] - 1, 24 - hs[i], 3, 6); } B('#ead4aa', 10, 16, 1, 9); B('#ead4aa', 25, 12, 1, 12); });
     function lamp(on) { return slSpr(22, 84, function (B) { B('#181425', 9, 14, 4, 68); B('#3a4466', 10, 14, 2, 68); B('#181425', 6, 80, 10, 4); B('#181425', 4, 4, 14, 12); B(on ? '#fee761' : '#8b9bb4', 6, 6, 10, 8); if (on) B('#ffffff', 8, 8, 6, 4); B('#181425', 2, 2, 18, 3); B('#181425', 8, 0, 6, 2); B('#ffffff', 3, 1, 16, 1); }); }
     S.lamp = [lamp(0), lamp(1)];
@@ -292,28 +294,23 @@ body.play #menu { display: none; } body.play #game { display: flex; }
     evening: ['#262b44', '#4a3560', '#8a3f6c', '#d0573f', '#f08a3a', '#fbc266'],
     night: ['#0b0a16', '#11112a', '#161a38', '#1c2346', '#243058', '#2e3f6c']
   };
-  var SLLIGHT = { morning: { bg: '#f3c9cc', gr: '#ffe3de' }, day: { bg: '', gr: '' }, evening: { bg: '#c9826e', gr: '#f2b9a2' }, night: { bg: '#39416f', gr: '#4a5692' } };
+  var SLLIGHT = { morning: { bg: '#f3c9cc', gr: '#ffe3de' }, day: { bg: '', gr: '' }, evening: { bg: '#c9826e', gr: '#f2b9a2' }, night: { bg: '#39416f', gr: '#6470b4' } };
   function slScene(scene, tod, HZ) {
-    var LW = SLW + 64, R = slRng(scene * 97 + 13), i, x, y, emit = { smoke: [], blink: [], stars: [], lamps: [] }, night = tod === 'night', dusk = tod === 'evening', lit = night || dusk, mist = scene === 6;
+    var LW = SLW + 64, R = slRng(scene * 97 + 13), i, x, y, emit = { smoke: [], blink: [], stars: [], lamps: [] }, night = tod === 'night', dusk = tod === 'evening', lit = night || dusk, name = SLDAYS[scene], mist = name === 'МЕТЕЛЬ';
     var sky = slCan(LW, HZ), far = slCan(LW, HZ), near = slCan(LW, HZ + 6), sx = sky.getContext('2d'), fx = far.getContext('2d'), nx = near.getContext('2d');
     function mk(c) { return function (cl, bx, by, bw, bh) { c.fillStyle = cl; c.fillRect(Math.round(bx), Math.round(by), Math.round(bw), Math.round(bh)); }; }
     var Bs = mk(sx), Bf = mk(fx), Bn = mk(nx);
     // небо полосами, между полосами шахматная строка
     var pal = SLSKY[tod].slice(); if (mist) pal = { morning: ['#6c6f86', '#8b8fa3', '#a6abbb', '#bcc2cf', '#cdd3dd', '#dde2e9'], day: ['#7f8ea6', '#96a4b8', '#abb8c8', '#bfcad6', '#d0d9e2', '#e0e7ed'], evening: ['#34344e', '#4b4962', '#665f78', '#857688', '#a08a92', '#b79c9a'], night: ['#0d0d18', '#131424', '#191b30', '#20233c', '#282c48', '#313654'] }[tod];
-    if (scene === 0 && tod === 'day') pal = ['#2f7fc4', '#4496d6', '#63ade3', '#8cc6ee', '#b9def6', '#f6e3df'];
+    if (name === 'ЗАКАТ' && tod === 'day') pal = ['#3d6fb0', '#6f8fc4', '#a9a4c8', '#e0a9a0', '#f6b77c', '#fbd28a'];
     var bh = Math.ceil(HZ / pal.length); for (i = 0; i < pal.length; i++) { Bs(pal[i], 0, i * bh, LW, bh); if (i) for (x = 0; x < LW; x += 4) { Bs(pal[i], x, i * bh - 2, 2, 2); Bs(pal[i - 1], x + 2, i * bh, 2, 2); } }
     // звёзды
     if (night || dusk) { var ns = night ? 90 : 16; for (i = 0; i < ns; i++) { x = R() * LW; y = R() * HZ * (night ? 0.8 : 0.35); var big = R() < 0.14; if (mist && R() < 0.8) continue; Bs(R() < 0.25 ? '#8b9bb4' : '#ffffff', x, y, 1, 1); if (big) { Bs('#ffffff', x - 1, y, 3, 1); Bs('#ffffff', x, y - 1, 1, 3); emit.stars.push([Math.round(x), Math.round(y), R() * 6]); } } }
     // солнце или луна
     var sun = { morning: [118, HZ - 34, 13, '#fee761', '#feae34'], day: [270, 46, 11, '#ffffff', '#fee761'], evening: [250, HZ - 26, 15, '#feae34', '#f77622'], night: [96, 52, 12, '#f4f4f4', '#c0cbdc'] }[tod];
-    if (scene === 0) { if (tod === 'morning') { sun[0] = 200; sun[1] = HZ - 44; sun[2] = 15; } }
-    if (scene === 0 && tod !== 'night') sun = [192, HZ - 20, 22, tod === 'day' ? '#fee761' : '#feae34', tod === 'day' ? '#feae34' : '#e43b44'].map(function (v, k) { return scene === 0 ? [sun[0], sun[1], sun[2], sun[3], sun[4]][k] : v; });
-    if (scene === 0 && false) sun = sun;
-    if (scene === 7) sun = sun;
-    if (scene === 0) { /* горы: солнце встаёт из-за хребта */ }
-    if (scene === 6) { sun[3] = night ? '#8b9bb4' : '#dfe6ee'; sun[4] = night ? '#5a6988' : '#c0cbdc'; }
-    if (scene === 0 || scene === 1 || scene === 2 || scene === 3 || scene === 4 || scene === 5 || scene === 6) { /* вид «закат» (воскресенье, scene 0 в SLDAYS) */ }
-    if (SLDAYS[scene] === 'ЗАКАТ' && !night) { sun = [192, HZ - 18, 24, tod === 'day' ? '#fee761' : '#feae34', tod === 'day' ? '#feae34' : '#e43b44']; }
+    if (name === 'ГОРЫ НА РАССВЕТЕ' && tod === 'morning') sun = [246, Math.round(HZ * 0.52), 13, '#fee761', '#feae34'];
+    if (name === 'ЗАКАТ' && !night) sun = [192, HZ - 56, 26, tod === 'day' ? '#fee761' : '#feae34', tod === 'day' ? '#feae34' : '#e43b44'];
+    if (mist) { sun[3] = night ? '#8b9bb4' : '#dfe6ee'; sun[4] = night ? '#5a6988' : '#c0cbdc'; }
     var glow = night ? 'rgba(192,203,220,' : tod === 'day' ? 'rgba(255,255,255,' : 'rgba(254,231,97,';
     function disc(B, cl, cx, cy, r) { slEll(B, cl, cx, cy, r, r); }
     if (!mist) { disc(Bs, glow + '0.10)', sun[0], sun[1], sun[2] + 14); disc(Bs, glow + '0.14)', sun[0], sun[1], sun[2] + 7); }
@@ -324,21 +321,21 @@ body.play #menu { display: none; } body.play #game { display: flex; }
     for (i = 0; i < ncl; i++) { x = 20 + R() * (LW - 80); y = 24 + R() * (HZ * 0.45); var w = 30 + R() * 40; Bs(cc[1], x + 4, y + 4, w, 4); Bs(cc[0], x, y, w, 5); Bs(cc[0], x + 8, y - 4, w * 0.5, 4); Bs(cc[0], x + w * 0.3, y + 5, w * 0.5, 2); }
 
     // общие кисти
-    function ridge(B, col, base, amp, step, seed, shade, capC, capH) { var r = slRng(seed), h = base, tgt = base, px, top = [], pk = 0; for (px = 0; px < LW; px += step) { if (r() < 0.3) tgt = base + (r() - 0.3) * amp; h += (tgt - h) * 0.4 + (r() - 0.5) * amp * 0.12; var hh = Math.max(4, Math.round(h)); top.push(hh); B(col, px, HZ - hh, step, hh); }
+    function ridge(B, col, base, amp, step, seed, shade, capC, capH) { var r = slRng(seed), h = base, tgt = base, px, top = [], sm = capC || shade ? 1 : step / 9; for (px = 0; px < LW; px += step) { if (r() < 0.3 * sm) tgt = base + (r() - 0.3) * amp; h += (tgt - h) * 0.4 * sm + (r() - 0.5) * amp * 0.12 * sm; var hh = Math.max(4, Math.round(h)); top.push(hh); B(col, px, HZ - hh, step, hh); }
       for (px = 0; px < top.length; px++) { var up = top[px], prev = top[px - 1] || up; if (shade && up < prev) B(shade, px * step, HZ - up, step, up); if (capC && up > base + amp * 0.12) { var ch = Math.min(capH, up - base - amp * 0.1) + (px % 3); B(capC, px * step, HZ - up, step, ch); emit.caps = emit.caps || []; emit.caps.push([px * step, HZ - up, step, Math.max(2, ch - 2), up < prev]); } } return top; }
     function fir(B, cx, by, h, col, snow) { var w, yy; B('#3e2731', cx, by - 3, 1, 3); for (yy = 0; yy < h; yy++) { w = Math.round((yy % Math.max(4, Math.round(h / 3)) + 1) * 0.6 + yy * 0.18); B(col, cx - w, by - h + yy - 2, w * 2 + 1, 1); } if (snow) { B('#ffffff', cx - 1, by - h - 2, 2, 2); B('#ffffff', cx - 2, by - h + Math.round(h / 3) - 2, 3, 1); B('#ffffff', cx - 3, by - h + Math.round(h * 2 / 3) - 2, 4, 1); } }
     function house(B, hx, by, w, h, wall, win) { B('#181425', hx - 1, by - h - 1, w + 2, h + 1); B(wall, hx, by - h, w, h); B('#3e2731', hx, by - h, w, 2); var rh = Math.round(w * 0.36); for (var k = 0; k < rh; k++) { B('#181425', hx - 3 + k * 1.3, by - h - 1 - k, w + 6 - k * 2.6, 1); B(k < 2 ? '#c7dcf0' : '#ffffff', hx - 2 + k * 1.3, by - h - 2 - k, w + 4 - k * 2.6, 1); }
       B('#181425', hx + w - 9, by - h - rh - 5, 5, 8); B('#733e39', hx + w - 8, by - h - rh - 4, 3, 7); B('#ffffff', hx + w - 9, by - h - rh - 6, 5, 2); emit.smoke.push([hx + w - 7, by - h - rh - 8]);
       B('#181425', hx + 4, by - h + 5, 8, 8); B('#3a4466', hx + 5, by - h + 6, 6, 6); win.push([hx + 5, by - h + 6, 6, 6]); if (w > 26) { B('#181425', hx + w - 14, by - h + 5, 8, 8); B('#3a4466', hx + w - 13, by - h + 6, 6, 6); win.push([hx + w - 13, by - h + 6, 6, 6]); } B('#ffffff', hx - 2, by - 2, w + 4, 2); }
-    var wins = [], name = SLDAYS[scene];
+    var wins = [];
     if (name === 'ГОРЫ НА РАССВЕТЕ') { ridge(Bf, '#9aa9c4', HZ * 0.42, HZ * 0.5, 4, 11, '#7f8fb0', '#ffffff', 16); ridge(Bf, '#5a6988', HZ * 0.2, HZ * 0.34, 3, 12, '#3a4466', '#eaf3fb', 9); ridge(Bn, '#3a4466', 14, 14, 3, 13, null); for (i = 0; i < 46; i++) fir(Bn, R() * LW, HZ + 1, 8 + R() * 9, R() < 0.5 ? '#265c42' : '#193c3e', R() < 0.4); }
-    else if (name === 'СОСНОВЫЙ ЛЕС') { ridge(Bf, '#8b9bb4', HZ * 0.2, HZ * 0.14, 6, 21, null); for (i = 0; i < 70; i++) fir(Bf, R() * LW, HZ - 8 - R() * 10, 16 + R() * 14, '#3a5f6a', 0); for (i = 0; i < 46; i++) fir(Bf, R() * LW, HZ - 2 - R() * 5, 24 + R() * 20, '#265c42', R() < 0.5); for (i = 0; i < 20; i++) fir(Bn, i * 20 + R() * 12, HZ + 2, 38 + R() * 34, '#193c3e', 1); }
-    else if (name === 'ДЕРЕВНЯ') { ridge(Bf, '#aebbd0', HZ * 0.2, HZ * 0.16, 8, 31, '#9aa9c4'); for (i = 0; i < 30; i++) fir(Bf, R() * LW, HZ - 10 - R() * 8, 12 + R() * 12, '#3a5f6a', 0); ridge(Bf, '#ffffff', 12, 8, 8, 32, '#c7dcf0');
+    else if (name === 'СОСНОВЫЙ ЛЕС') { ridge(Bf, '#8b9bb4', HZ * 0.2, HZ * 0.14, 3, 21, null); for (i = 0; i < 70; i++) fir(Bf, R() * LW, HZ - 8 - R() * 10, 16 + R() * 14, '#3a5f6a', 0); for (i = 0; i < 46; i++) fir(Bf, R() * LW, HZ - 2 - R() * 5, 24 + R() * 20, '#265c42', R() < 0.5); for (i = 0; i < 20; i++) fir(Bn, i * 20 + R() * 12, HZ + 2, 38 + R() * 34, '#193c3e', 1); }
+    else if (name === 'ДЕРЕВНЯ') { ridge(Bf, '#aebbd0', HZ * 0.24, HZ * 0.1, 2, 31, null); for (i = 0; i < 30; i++) fir(Bf, R() * LW, HZ - 10 - R() * 8, 12 + R() * 12, '#3a5f6a', 0); ridge(Bf, '#ffffff', 12, 8, 2, 32, null);
       var hs = [[18, 30, 22, '#733e39'], [64, 26, 18, '#b86f50'], [104, 36, 24, '#8b9bb4'], [158, 28, 20, '#733e39'], [204, 34, 22, '#b86f50'], [258, 26, 18, '#9e2835'], [300, 32, 24, '#733e39'], [346, 26, 19, '#b86f50']];
       hs.forEach(function (q) { house(Bn, q[0], HZ - 2, q[1], q[2], q[3], wins); });
       Bn('#181425', 143, HZ - 58, 9, 56); Bn('#c0cbdc', 144, HZ - 57, 7, 55); Bn('#181425', 141, HZ - 64, 13, 7); Bn('#ffffff', 142, HZ - 66, 11, 3); Bn('#733e39', 146, HZ - 74, 3, 9); Bn('#fee761', 146, HZ - 77, 3, 3); wins.push([146, HZ - 50, 3, 5]); Bn('#3a4466', 146, HZ - 50, 3, 5);
       for (x = 0; x < LW; x += 7) { Bn('#733e39', x, HZ - 8, 2, 7); } Bn('#b86f50', 0, HZ - 6, LW, 1); for (i = 0; i < 8; i++) fir(Bn, 46 + i * 44 + R() * 8, HZ + 1, 14 + R() * 10, '#265c42', 1); }
-    else if (name === 'СЕВЕРНОЕ СИЯНИЕ') { ridge(Bf, '#aebbd0', HZ * 0.16, HZ * 0.1, 10, 41, '#9aa9c4'); ridge(Bf, '#dfe9f5', 14, 10, 8, 42, '#c7dcf0'); for (i = 0; i < 14; i++) fir(Bn, R() * LW, HZ + 1, 9 + R() * 12, '#193c3e', 1);
+    else if (name === 'СЕВЕРНОЕ СИЯНИЕ') { ridge(Bf, '#aebbd0', HZ * 0.16, HZ * 0.1, 3, 41, null); ridge(Bf, '#dfe9f5', 14, 10, 2, 42, null); for (i = 0; i < 14; i++) fir(Bn, R() * LW, HZ + 1, 9 + R() * 12, '#193c3e', 1);
       Bn('#181425', 219, HZ - 15, 22, 14); Bn('#733e39', 220, HZ - 14, 20, 12); for (i = 0; i < 6; i++) Bn('#ffffff', 217 + i * 1.6, HZ - 16 - i, 26 - i * 3.2, 1); Bn('#3a4466', 224, HZ - 10, 5, 5); wins.push([224, HZ - 10, 5, 5]); emit.smoke.push([236, HZ - 22]); Bn('#733e39', 235, HZ - 22, 3, 6);
       emit.aurora = 1; }
     else if (name === 'ОГНИ ГОРОДА') { var r2 = slRng(51); for (x = 0; x < LW;) { var bw2 = 10 + Math.floor(r2() * 16), bh2 = 20 + Math.floor(r2() * HZ * 0.3); Bf('#8b9bb4', x, HZ - bh2 - 8, bw2, bh2 + 8); for (y = HZ - bh2 - 4; y < HZ - 12; y += 5) for (i = x + 2; i < x + bw2 - 2; i += 4) if (r2() < 0.45) wins.push([i, y, 2, 2, 1]); x += bw2 + Math.floor(r2() * 5); }
@@ -346,8 +343,8 @@ body.play #menu { display: none; } body.play #game { display: flex; }
         for (y = HZ - bh3 + 4; y < HZ - 10; y += 6) for (i = x + 3; i < x + bw3 - 3; i += 5) { Bn('#262b44', i, y, 3, 3); if (r2() < 0.55) wins.push([i, y, 3, 3, 2]); } x += bw3 + 2 + Math.floor(r2() * 8); }
       Bf('#181425', 180, HZ * 0.16, 2, HZ * 0.84); Bf('#5a6988', 177, HZ * 0.42, 8, 5); Bf('#5a6988', 179, HZ * 0.3, 4, HZ * 0.6); emit.blink.push([180, HZ * 0.16 - 2, '#e43b44']); emit.blink.push([180, HZ * 0.42 - 2, '#e43b44']);
       Bn('#181425', 300, HZ - 46, 6, 44); Bn('#733e39', 301, HZ - 45, 4, 43); Bn('#ffffff', 300, HZ - 47, 6, 2); emit.smoke.push([302, HZ - 50]); for (x = 6; x < LW; x += 30) { Bn('#181425', x, HZ - 12, 1, 11); Bn('#181425', x - 1, HZ - 13, 3, 2); emit.lamps.push([x, HZ - 12]); } Bn('#3a4466', 0, HZ - 3, LW, 3); emit.cityGlow = 1; }
-    else if (name === 'МЕТЕЛЬ') { ridge(Bf, '#b3bccb', HZ * 0.22, HZ * 0.12, 8, 61, null); for (i = 0; i < 50; i++) fir(Bf, R() * LW, HZ - 4 - R() * 8, 18 + R() * 16, '#8795a8', 0); for (i = 0; i < 16; i++) fir(Bn, i * 25 + R() * 14, HZ + 2, 26 + R() * 22, '#5a6f7a', 1); emit.blizzard = 1; }
-    else { ridge(Bf, '#8b9bb4', HZ * 0.24, HZ * 0.2, 10, 71, '#7a89a6'); ridge(Bf, '#5a6988', HZ * 0.12, HZ * 0.14, 8, 72, null); ridge(Bn, '#3a4466', 10, 10, 6, 73, null);
+    else if (name === 'МЕТЕЛЬ') { ridge(Bf, '#b3bccb', HZ * 0.22, HZ * 0.12, 3, 61, null); for (i = 0; i < 50; i++) fir(Bf, R() * LW, HZ - 4 - R() * 8, 18 + R() * 16, '#8795a8', 0); for (i = 0; i < 16; i++) fir(Bn, i * 25 + R() * 14, HZ + 2, 26 + R() * 22, '#5a6f7a', 1); emit.blizzard = 1; }
+    else { ridge(Bf, '#8b9bb4', HZ * 0.24, HZ * 0.2, 3, 71, null); ridge(Bf, '#5a6988', HZ * 0.12, HZ * 0.14, 2, 72, null); ridge(Bn, '#3a4466', 10, 10, 2, 73, null);
       // одинокое дерево и мельница
       var tx0 = 86, ty = HZ - 12; Bn('#181425', tx0, ty - 34, 3, 36); Bn('#181425', tx0 - 10, ty - 30, 10, 2); Bn('#181425', tx0 - 12, ty - 36, 2, 7); Bn('#181425', tx0 + 3, ty - 26, 11, 2); Bn('#181425', tx0 + 13, ty - 34, 2, 9); Bn('#181425', tx0 - 4, ty - 44, 2, 12); Bn('#181425', tx0 + 4, ty - 42, 2, 9); Bn('#181425', tx0 - 6, ty - 20, 6, 2);
       Bn('#181425', 286, HZ - 34, 14, 28); Bn('#3a4466', 287, HZ - 33, 12, 26); Bn('#181425', 284, HZ - 38, 18, 5); Bn('#181425', 292, HZ - 56, 2, 40); Bn('#181425', 274, HZ - 38, 38, 2); for (i = 0; i < 16; i++) fir(Bn, R() * LW, HZ + 1, 8 + R() * 8, '#262b44', 0); }
@@ -380,7 +377,7 @@ body.play #menu { display: none; } body.play #game { display: flex; }
     var lL = air > 0 ? -5 : st > 0.3 ? -2 : 0, lR = air > 0 ? -5 : st < -0.3 ? -2 : 0, oy = -84 - bob;
     // клюшка: в правой руке, крюк на льду
     for (var i = 0; i < 13; i++) { B('#733e39', 14 + i, -24 + i * 2 - bob - (air > 0 ? 6 : 0), 3, 2); B('#b86f50', 14 + i, -24 + i * 2 - bob - (air > 0 ? 6 : 0), 1, 2); }
-    B('#181425', 26, -3 - (air > 0 ? 6 : 0), 13, 3); B('#f4f4f4', 30, -3 - (air > 0 ? 6 : 0), 2, 3); B('#f4f4f4', 34, -3 - (air > 0 ? 6 : 0), 2, 3);
+    B('#181425', 25, -4 - (air > 0 ? 6 : 0), 15, 4); B('#733e39', 26, -3 - (air > 0 ? 6 : 0), 13, 2); B('#181425', 31, -3 - (air > 0 ? 6 : 0), 2, 2); B('#181425', 35, -3 - (air > 0 ? 6 : 0), 2, 2);
     if (img && img.complete && img.naturalWidth) {
       x.drawImage(img, 0, 73, 20, 11, -20 - (lL ? 1 : 0), -11 + lL, 20, 11); x.drawImage(img, 20, 73, 20, 11, 0 + (lR ? 1 : 0), -11 + lR, 20, 11); x.drawImage(img, 0, 0, 40, 73, -20, oy, 40, 73);
     } else { B('#3a4466', -13, -11 + lL, 10, 7); B('#3a4466', 3, -11 + lR, 10, 7); B('#181425', -14, -5 + lL, 12, 5); B('#181425', 3, -5 + lR, 12, 5); B('#3a4466', -20, oy + 43, 40, 30); B('#3a4466', -9, oy + 40, 18, 4); }
@@ -432,13 +429,13 @@ body.play #menu { display: none; } body.play #game { display: flex; }
     for (i = 0; i < 5; i++) { var y0 = HZ + 1 + Math.round(gh * [0, 0.06, 0.16, 0.34, 0.6][i]); B(ice[i], 0, y0, SLW, H - y0); if (i) for (var dxx = 0; dxx < SLW; dxx += 4) B(ice[i], dxx + (i % 2) * 2, y0 - 1, 2, 1); }
     function proj(z) { return SLD / (z + SLD); }
     // отражение солнца или луны
-    if (!sc.mist) { var rx = sc.sun[0] + par(3), rc = sc.sun[3]; for (i = 0; i < 16; i++) { x.globalAlpha = 0.5 * (1 - i / 16); var rw = sc.sun[2] * (0.5 + (i % 3) * 0.25) + i; B(rc, rx - rw / 2 + Math.sin(T * 2 + i) * 2, HZ + 3 + i * (3 + i * 0.5), rw, 1 + (i > 8 ? 1 : 0)); } x.globalAlpha = 1; }
+    if (!sc.mist) { var rx = sc.sun[0] + par(3), rc = sc.sun[3]; for (i = 0; i < 12; i++) { x.globalAlpha = 0.4 * (1 - i / 12); var rw = sc.sun[2] * (0.5 + (i % 3) * 0.25) + i; B(rc, rx - rw / 2 + Math.sin(T * 2 + i) * 2, HZ + 3 + i * (3 + i * 0.5), rw, 1 + (i > 8 ? 1 : 0)); } x.globalAlpha = 1; }
     // царапины и снежные намёты на льду: едут навстречу, по ним видна скорость
     for (i = 0; i < 34; i++) { var z = ((i * 2.9 + (i * 7919 % 13) * 0.21 - a.dist) % 98 + 98) % 98 - 4; s = proj(z); var lx = ((i * 137) % 200 - 100) / 100 * 1.5, py0 = HZ + (HY - HZ) * s; if (py0 > H) continue; if (i % 5 === 0) { B('#ffffff', CX + lx * SLRW * s - 16 * s, py0, 32 * s, Math.max(1, 3 * s)); } else B(i % 2 ? '#b9cde4' : '#ffffff', CX + lx * SLRW * s - 9 * s, py0, 18 * s + 1, Math.max(1, s * 1.4)); }
     // всё, что стоит на льду: дальние сначала, герой на своём месте
     var list = [], n = a.objs.length;
     for (i = 0; i < n; i++) list.push(a.objs[i]);
-    for (i = 0; i < 7; i++) { var zz = ((i * 14 - a.dist) % 98 + 98) % 98 - 4; list.push({ k: ['fir', 'reeds', 'lamp', 'fir', 'drift2', 'lamp', 'reeds'][i], x: (i % 2 ? 1 : -1) * (i % 3 === 0 ? 1.5 : 1.36), z: zz, side: 1 }); list.push({ k: ['reeds', 'lamp', 'fir', 'drift2', 'lamp', 'fir', 'fir'][i], x: (i % 2 ? -1 : 1) * (i % 3 === 1 ? 1.52 : 1.38), z: zz + 5, side: 1 }); }
+    for (i = 0; i < 7; i++) { var zz = ((i * 14 - a.dist) % 98 + 98) % 98 - 4; list.push({ k: ['flagR', 'reeds', 'lamp', 'flagB', 'drift2', 'lamp', 'reeds'][i], x: (i % 2 ? 1 : -1) * (i % 3 === 0 ? 1.5 : 1.36), z: zz, side: 1 }); list.push({ k: ['reeds', 'lamp', 'flagB', 'drift2', 'lamp', 'flagR', 'reeds'][i], x: (i % 2 ? -1 : 1) * (i % 3 === 1 ? 1.52 : 1.38), z: zz + 5, side: 1 }); }
     list.push({ k: 'hero', z: 0, x: a.x }); list.sort(function (p1, p2) { return p2.z - p1.z; });
     var glows = [], nightK = sc.night ? 1 : sc.tod === 'evening' ? 0.5 : 0, heroAt = -1;
     function spr(im, px, py, s2, flip) { var w = im.width * s2, h = im.height * s2; if (flip) { x.save(); x.translate(Math.round(px), 0); x.scale(-1, 1); x.drawImage(im, Math.round(-w / 2), Math.round(py - h), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); x.restore(); } else x.drawImage(im, Math.round(px - w / 2), Math.round(py - h), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); }
@@ -464,25 +461,25 @@ body.play #menu { display: none; } body.play #game { display: flex; }
     // искры от собранных шайб
     for (i = a.fx.length - 1; i >= 0; i--) { o = a.fx[i]; var ft2 = 1 - o.t / 0.35, fxp = CX + o.x * SLRW, fyp = HY - (o.air ? 60 : 24) - ft2 * 26; for (var q = 0; q < 6; q++) B(q % 2 ? '#fee761' : '#ffffff', fxp + Math.cos(q) * ft2 * 18, fyp + Math.sin(q) * ft2 * 12, 2, 2); tx('+5', fxp, fyp - 8, '#fee761', 8, 'center', 1); }
     // свет времени суток на льду и на всём, что на нём стоит
-    var L = SLLIGHT[sc.tod].gr; if (L) { x.globalCompositeOperation = 'multiply'; x.fillStyle = L; x.fillRect(0, HZ + 1, SLW, H - HZ); if (sc.night) { x.fillStyle = '#39416f'; var hy0 = HY - 96; x.fillRect(Math.round(hpx) - 26, Math.max(0, hy0 - 44), 52, Math.max(0, HZ + 1 - Math.max(0, hy0 - 44))); } x.globalCompositeOperation = 'source-over'; }
+    var L = SLLIGHT[sc.tod].gr; if (L) { x.globalCompositeOperation = 'multiply'; x.fillStyle = L; x.fillRect(0, HZ + 1, SLW, H - HZ); x.globalCompositeOperation = 'source-over'; }
     // фонари и шайбы светятся поверх темноты
     if (glows.length) { x.globalCompositeOperation = 'lighter'; for (i = 0; i < glows.length; i++) { o = glows[i]; x.fillStyle = o[3]; for (var rr = 1; rr <= 3; rr++) { x.globalAlpha = o[4] * nightK; slEll(function (cl, bx, by, w, h) { x.fillRect(bx, by, w, h); }, '', Math.round(o[0]), Math.round(o[1]), Math.max(1, Math.round(o[2] * rr / 3)), Math.max(1, Math.round(o[2] * rr / 3 * (o[5] || 1)))); } } x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
     // дымка у горизонта
     for (i = 0; i < 5; i++) { x.globalAlpha = (sc.mist ? 0.5 : 0.22) * (1 - i / 5); B(sc.night ? '#243058' : sc.tod === 'evening' ? '#f0b48c' : sc.tod === 'morning' ? '#fbe0d0' : '#ffffff', 0, HZ + 1 + i * 4, SLW, 4); } x.globalAlpha = 1;
     // снег в воздухе
-    var nf = sc.mist ? 150 : 34, wind = sc.mist ? 150 : 14, fall = sc.mist ? 120 : 38;
-    for (i = 0; i < nf; i++) { var fx0 = ((i * 97.3 + T * (wind + (i % 5) * 12) + Math.sin(T + i) * 6) % (SLW + 20) + SLW + 20) % (SLW + 20) - 10, fy0 = ((i * 53.7 + T * (fall + (i % 7) * 9)) % H + H) % H, big = i % 6 === 0; x.globalAlpha = sc.mist ? 0.85 : 0.7; B('#ffffff', fx0, fy0, big ? 2 : 1, big ? 2 : 1); if (sc.mist && i % 3 === 0) { x.globalAlpha = 0.35; B('#ffffff', fx0 - 4, fy0 - 3, 4, 1); } }
+    var nf = sc.mist ? 260 : 34, wind = sc.mist ? 170 : 14, fall = sc.mist ? 120 : 38;
+    for (i = 0; i < nf; i++) { var fx0 = ((i * 97.3 + T * (wind + (i % 5) * 12) + Math.sin(T + i) * 6) % (SLW + 20) + SLW + 20) % (SLW + 20) - 10, fy0 = ((i * 53.7 + T * (fall + (i % 7) * 9)) % H + H) % H, big = i % 6 === 0; x.globalAlpha = sc.mist ? 0.85 : 0.7; B('#ffffff', fx0, fy0, big ? 2 : 1, big ? 2 : 1); if (sc.mist && i % 2 === 0) { x.globalAlpha = 0.4; B('#ffffff', fx0 - 5, fy0 - 3, 5, 1); B('#ffffff', fx0 - 9, fy0 - 6, 4, 1); } }
     x.globalAlpha = 1; if (sc.mist) { x.globalAlpha = 0.1 + 0.06 * Math.sin(T * 0.9); B('#ffffff', 0, 0, SLW, H); x.globalAlpha = 1; }
 
     // шапка: жизни, дальность, шайбы
     x.fillStyle = 'rgba(24,20,37,.82)'; x.fillRect(0, 0, SLW, 26); B('#5a6988', 0, 26, SLW, 1);
-    for (i = 0; i < 3; i++) x.drawImage(i < a.lives ? SP.puck : SP.puck0, 8 + i * 18, 8);
+    for (i = 0; i < 3; i++) x.drawImage(i < a.lives ? SP.puck : SP.puck0, 7 + i * 20, 7);
     tx(Math.floor(a.dist) + tr(' М'), CX, 10, '#ffffff', 10, 'center', 1); tx(tr('РЕКОРД ') + Math.max(V.rec, 0), CX, 21, a.dist > V.rec && V.rec > 0 ? '#fee761' : '#8b9bb4', 5, 'center', 1);
     x.drawImage(SP.coin[0], SLW - 22, 5); tx(String(a.coins), SLW - 26, 13, '#fee761', 10, 'right', 1);
     for (i = 0; i < a.pops.length; i++) { o = a.pops[i]; tx(o.txt, slClamp(hpx, 50, SLW - 50), HY - 104 - (0.9 - o.t) * 20, o.c, 12); }
     if (V.ph === 'go') { tx(V.goT > 0.5 ? 'НА СТАРТ' : 'ПОЕХАЛИ', CX, HZ + 60, '#ffffff', 14); }
 
-    function panel(py, ph) { x.fillStyle = 'rgba(24,20,37,.93)'; x.fillRect(14, py, SLW - 28, ph); B('#fee761', 14, py, SLW - 28, 3); B('#5a6988', 14, py + ph - 2, SLW - 28, 2); }
+    function panel(py, ph) { x.fillStyle = 'rgba(24,20,37,.96)'; x.fillRect(14, py, SLW - 28, ph); B('#fee761', 14, py, SLW - 28, 3); B('#5a6988', 14, py + ph - 2, SLW - 28, 2); }
     if (V.ph === 'rule') {
       var py1 = Math.max(34, Math.round(H * 0.16)); panel(py1, 316); tx('СЛАЛОМ ПО ПРУДУ', CX, py1 + 24, '#fee761', 12);
       tx('ВЕДИ ПАЛЬЦЕМ ВЛЕВО И ВПРАВО', CX, py1 + 52, '#ffffff', 7); tx('ТАП ПО ЭКРАНУ: ПРЫЖОК', CX, py1 + 68, '#ffffff', 7);
@@ -521,7 +518,7 @@ body.play #menu { display: none; } body.play #game { display: flex; }
     var ptr = {}, lead = null;
     function down(e) { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (x) {}
       if (V.ph === 'rule') { V.ph = 'go'; V.goT = 1.1; sfx('start'); return; }
-      if (a.ph === 'end') { if (a.endT > 0.9) done(); return; }
+      if (a.ph === 'end') return; // итог закрывается по click (ниже): иначе нажатие провалится в экран под холстом
       ptr[e.pointerId] = { x: e.clientX, y: e.clientY, t: performance.now(), mv: 0 };
       if (lead == null) lead = e.pointerId; else jump(); }
     function move(e) { var p = ptr[e.pointerId]; if (!p) return; var r = c.getBoundingClientRect(), dx = (e.clientX - p.x) / r.width * SLW; p.mv += Math.abs(dx) + Math.abs(e.clientY - p.y) / r.width * SLW; p.x = e.clientX; p.y = e.clientY;
@@ -529,7 +526,7 @@ body.play #menu { display: none; } body.play #game { display: flex; }
     function up(e) { var p = ptr[e.pointerId]; if (!p) return; delete ptr[e.pointerId]; if (e.pointerId === lead) { lead = null; for (var k in ptr) { lead = +k; break; } if (performance.now() - p.t < 260 && p.mv < 10) jump(); } }
     function jump() { if (slJump(a)) { } }
     function key(e) { if (dead) return; var k = e.key; if (V.ph === 'rule' && (k === ' ' || k === 'Enter')) { V.ph = 'go'; V.goT = 1.1; return; } if (a.ph === 'end' && a.endT > 0.9 && (k === ' ' || k === 'Enter')) return done(); if (k === 'ArrowLeft') a.tx = slClamp(a.tx, -1, 1) - 0.3; else if (k === 'ArrowRight') a.tx = slClamp(a.tx, -1, 1) + 0.3; else if (k === ' ' || k === 'ArrowUp') { e.preventDefault(); jump(); } }
-    c.addEventListener('pointerdown', down); c.addEventListener('pointermove', move); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    c.addEventListener('pointerdown', down); c.addEventListener('pointermove', move); c.addEventListener('click', function () { if (a.ph === 'end' && a.endT > 0.9) done(); }); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
     window.addEventListener('keydown', key); window.addEventListener('resize', fit);
     function done() { if (sent) return; sent = true; var r = slResult(a, V.rec); stop(); if (opts.onDone) opts.onDone(r); }
     function stop() { dead = true; cancelAnimationFrame(raf); window.removeEventListener('keydown', key); window.removeEventListener('resize', fit); }
