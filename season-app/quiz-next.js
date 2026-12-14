@@ -1,9 +1,14 @@
 /* ---------- Квиз Деда: мини-игра для двора и Матча дня ----------
    Самостоятельный модуль: от игры ему ничего не нужно, кроме шрифтов страницы и (по желанию) рисунка Деда.
    Подключение одной строкой:
-     CEQuiz.start({ mode: 'day' | 'yard', questions: данные из minigames/quiz-questions.json, mount: элемент, lang: 'ru' | 'en' })
-       .then(function (r) { r.score, r.correct, r.bestStreak ... });
+     CEQuiz.start({ mode: 'day' | 'yard', questions: данные из minigames/quiz-questions*.json, mount: элемент, lang: 'ru' | 'en' })
+       .then(function (r) { r.score, r.correct, r.bestStreak, r.super ... });
    «день»: 10 вопросов по дате, набор и порядок ответов одинаковые у всех. «двор»: блок из 10 невиденных вопросов.
+   Банк может лежать в нескольких файлах: questions принимает один файл, список вопросов или список файлов (см. CEQuiz.merge).
+   Виды вопросов (поле type): text (4 ответа), silhouette, truefalse («Правда или байка?», 2 кнопки), order («Что было раньше?», 2 события),
+   number («Угадай число», 4 числа). Необязательные поля: source2 (второй источник), region ('all' или 'en': только в английской версии),
+   story (номер нашего ролика из STORY_LINKS: после ответа появляется кнопка на канал, она за родительским замком).
+   В конце блока суперигра: ставка 25/50/100% очков на один трудный вопрос. Ведёт Дед, в зале ребята двора.
    Числа очков и времени собраны в CFG ниже: их решает владелец, здесь стоят рабочие значения. */
 (function (root) {
   'use strict';
@@ -21,7 +26,19 @@
     yardSportsMax: 3,        // не больше стольких вопросов про другие виды спорта в блоке двора
     holdDaysBig: 30,         // сколько дней вопрос Матча дня не попадает во двор, когда запас большой
     holdBigFrom: 1000,       // «большой запас» начинается с такого числа вопросов; до него двор не берёт только сегодняшний набор
+    superPct: [25, 50, 100], // суперигра: какую долю очков можно поставить
+    superDiff: 3,            // суперигра берёт вопрос этой сложности (только text и number: там нельзя угадать из двух)
+    talkMs: 1300,            // сколько Дед держит свою реплику, прежде чем сказать факт
     storeKey: 'ce-quiz-1'
+  };
+  /* Ссылки на наши ролики. Ключ: значение поля story в вопросе. Пока ролик не выложен, строка пустая: кнопки «Хочешь услышать байку целиком?» нет.
+     Адрес обязан начинаться с https://. Открывается только после родительского замка. */
+  var STORY_LINKS = {
+    's01-fedorov': { ru: '', en: '' },   // серия 1: Фёдоров в защите, «Характер важнее роли»
+    's02-ovechkin': { ru: '', en: '' },  // серия 2: Овечкин, «Чуть лучше, чем вчера»
+    's03-roy': { ru: '', en: '' },       // серия 3: Патрик Руа, «Ошибся, забыл, играй дальше»
+    's04-ayres': { ru: '', en: '' },     // серия 4: Дэвид Эйрс, «Запасной не значит выходной»
+    'b01-piestany': { ru: '', en: '' }   // байка «Пьештяны, 1987»
   };
 
   /* ---------- случайность по зерну: набор дня обязан быть одинаковым у всех ---------- */
@@ -31,14 +48,27 @@
   function dayKey(d) { if (typeof d === 'number' && d > 19000000 && d < 99999999) return d; d = d ? new Date(d) : new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
   function dayIdx(k) { return Math.round(Date.UTC(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100) / 864e5); }
   function keyOfIdx(n) { var d = new Date(n * 864e5); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); }
-  function list(data) { var q = data && data.questions ? data.questions : data; return (q || []).slice().sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; }); }
+  // банк: один файл { questions: [...] }, просто список вопросов или список файлов. Повтор номера не берётся: остаётся первый
+  function list(data) {
+    var src = [], seen = {}, out = [];
+    (function add(d) { if (!d) return; if (Array.isArray(d)) { if (d.length && d[0] && d[0].questions) d.forEach(add); else src = src.concat(d); } else if (d.questions) src = src.concat(d.questions); })(data);
+    src.forEach(function (q) { if (q && q.id && !seen[q.id]) { seen[q.id] = 1; out.push(q); } });
+    return out.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
+  }
+  function merge() { var a = arguments.length === 1 ? arguments[0] : [].slice.call(arguments); return { questions: list(a) }; }
+  function kind(q) { return q.type || 'text'; }
   function isSil(q) { return q.type === 'silhouette'; }
+  var KINDS = ['truefalse', 'order', 'number']; // новые виды: двор старается дать по одному каждого в блок
+  // region: вопросы 'en' (американский футбол, бейсбол) есть только в английской версии; в Матч дня не идут: день один на всех
+  function common(q) { return !q.region || q.region === 'all'; }
+  function forLang(lang) { return function (q) { return common(q) || q.region === lang; }; }
+  function count(data, lang) { return list(data).filter(forLang(lang === 'en' ? 'en' : 'ru')).length; }
 
   /* ---------- набор дня ----------
      Запас делится на циклы: в цикле каждый вопрос выпадает один раз. В каждом дне один силуэт (пятым) и девять обычных,
      темы и сложность раздаются по дням поровну. От игрока набор не зависит: только от даты и файла вопросов. */
   function pickDay(data, date) {
-    var all = list(data), key = dayKey(date), n = dayIdx(key), per = CFG.perBlock;
+    var all = list(data).filter(common), key = dayKey(date), n = dayIdx(key), per = CFG.perBlock;
     var sil = all.filter(isSil), rest = all.filter(function (q) { return !isSil(q); });
     var useSil = sil.length > 0, need = useSil ? per - 1 : per;
     var C = Math.max(1, Math.floor(rest.length / need)); if (useSil) C = Math.max(1, Math.min(C, sil.length));
@@ -59,14 +89,19 @@
     return h;
   }
   /* ---------- блок двора: сначала невиденные; запас кончился, память сбрасывается и круг начинается заново ---------- */
-  function pickYard(data, seen, held, rnd) {
-    var all = list(data), per = CFG.perBlock; seen = seen || {}; held = held || {}; rnd = rnd || Math.random;
+  function pickYard(data, seen, held, rnd, lang) {
+    var all = list(data).filter(forLang(lang === 'en' ? 'en' : 'ru')), per = CFG.perBlock; seen = seen || {}; held = held || {}; rnd = rnd || Math.random;
     var pool = all.filter(function (q) { return !held[q.id]; }); if (pool.length < per) pool = all;
     var out = [], used = {}, reset = false;
     function take(src) {
       src = shuffle(src.filter(function (q) { return !used[q.id]; }), rnd);
       var s = src.filter(isSil), sp = out.filter(function (q) { return q.topic === 'sports'; }).length, later = [];
       if (s.length && !out.some(isSil)) { out.push(s[0]); used[s[0].id] = 1; }
+      KINDS.forEach(function (kd) {
+        if (out.length >= per || out.some(function (q) { return kind(q) === kd; })) return;
+        var c = src.filter(function (q) { return kind(q) === kd && !used[q.id] && (q.topic !== 'sports' || sp < CFG.yardSportsMax); })[0];
+        if (c) { if (c.topic === 'sports') sp++; out.push(c); used[c.id] = 1; }
+      });
       src.forEach(function (q) {
         if (out.length >= per || used[q.id] || isSil(q)) return;
         if (q.topic === 'sports' && sp >= CFG.yardSportsMax) { later.push(q); return; }
