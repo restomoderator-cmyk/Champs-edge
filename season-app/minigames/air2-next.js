@@ -7,7 +7,9 @@
        коронный удар у каждого соперника раз за матч (у босса два), перед ним вспышка и окрик на полсекунды;
        суперудар игрока: пять отбитых подряд заряжают, два быстрых тапа (или тап вторым пальцем) включают, следующий удар летит в угол;
        лицо соперника над столом с эмоциями и репликами, ребята болеют у стены подъезда, соседка выглядывает: «Не шумите!»;
-       игра с другом: имена (тот же фильтр, что у клички собаки во дворе), матч до трёх побед, бонусы и суперудар у обоих.
+       игра с другом: имена (тот же фильтр, что у клички собаки во дворе), матч до трёх побед, бонусы и суперудар у обоих;
+       наклейки в общий альбом (localStorage ce_stickers, массив id, модуль только дописывает свои air_*): за первую победу над каждым соперником,
+       за босса (редкая) и за первый суперудар. Рисунки кодом 24 на 24, как наклейки двора (A2STICK).
      Бонус лежит на средней линии, достаётся тому, кто последним ударил по шайбе, задевшей его. Правило одно для обеих сторон.
 
      Вход один: air2Run(opts) -> { stop(), state() }. Модуль сам рисует в mount свои экраны: лестницу, правило, имена, стол, итог.
@@ -22,7 +24,7 @@
        buzz    function (ms): вибрация
        badName function (имя) -> true, если имя плохое: свой фильтр вместо встроенного
        onDone  function (result) после каждой партии, onExit function () при выходе
-     result: { mode, rival, win, sc: [ты, соперник], sec, champ, boss, title, streak, best, bonuses, sig, sup, series, names }
+     result: { mode, rival, win, sc: [ты, соперник], sec, champ, boss, title, streak, best, bonuses, sig, sup, series, names, stickers: [новые id] }
 
      Подключить во двор потом одной строкой, например:
        air2Run({ mount: el, state: S.air2 || (S.air2 = {}), save: save, sound: function () { return S.sound; }, lang: S.lang, onExit: yardScreen }); */
@@ -99,7 +101,8 @@
     'Все пятеро позади. Звезда чемпиона теперь на двери подъезда. А на лестнице кто-то большой ждёт тебя.': 'All five are behind you. The champion star is on the stairwell door now. And someone big is waiting on the ladder.',
     'Шлагбаум поднят. Титул записан: хозяин подъезда. Сумку теперь несёт старший брат.': 'The barrier is up. The title is yours: boss of the stairwell. Big brother carries the bag now.',
     'СЛЕДУЮЩИЙ': 'NEXT UP', 'Проигравший доигрывал с горячей головой: вратарь был меньше. Секунда на месте, и он бы вырос.': 'The loser finished with a hot head: the goalie was smaller. One second of holding still would have fixed it.', 'Оба держали голову холодной. Так и надо.': 'Both kept a cool head. That is the way.',
-    'РЕВАНШ': 'REMATCH', 'ДАЛЬШЕ': 'NEXT', 'К ЛЕСТНИЦЕ': 'TO THE LADDER', 'СЧЁТ МАТЧА': 'MATCH SCORE', 'СЛЕДУЮЩАЯ ПАРТИЯ': 'NEXT GAME', 'НОВЫЙ МАТЧ': 'NEW MATCH', 'ИМЕНА': 'NAMES', ' берёт партию.': ' takes the game.', ' выигрывает матч!': ' wins the match!', 'Кто проиграл, тот тащит сумку с формой.': 'The loser carries the kit bag.', 'МАТЧ': 'MATCH', 'ПАРТИЯ': 'GAME'
+    'РЕВАНШ': 'REMATCH', 'ДАЛЬШЕ': 'NEXT', 'К ЛЕСТНИЦЕ': 'TO THE LADDER', 'СЧЁТ МАТЧА': 'MATCH SCORE', 'СЛЕДУЮЩАЯ ПАРТИЯ': 'NEXT GAME', 'НОВЫЙ МАТЧ': 'NEW MATCH', 'ИМЕНА': 'NAMES', ' берёт партию.': ' takes the game.', ' выигрывает матч!': ' wins the match!', 'Кто проиграл, тот тащит сумку с формой.': 'The loser carries the kit bag.', 'МАТЧ': 'MATCH', 'ПАРТИЯ': 'GAME',
+    'НОВАЯ НАКЛЕЙКА': 'NEW STICKER', 'РЕДКАЯ НАКЛЕЙКА': 'RARE STICKER', 'Наклейка уже в альбоме.': 'The sticker is in your album.', 'СУМКА ШТАНГИ': 'POSTY\'S BAG', 'ШКАФ ВАЛЕНКА': 'BOOTS\' WARDROBE'
   };
   /* фильтр имён: тот же, что у клички собаки во дворе (dvor-next.js DVBAD и dvBadName), скопирован, чтобы модуль не зависел от двора */
   var A2BAD = {
@@ -125,6 +128,30 @@
       for (j = 0; j < words.length; j++) if (words[j] && test(words[j], true)) return true;
     }
     return false;
+  }
+  /* НАКЛЕЙКИ аэрохоккея для общего альбома. Формат как у наклеек двора (dvor-next.js DVSTICK): id, name, bg, d(B, D) рисунок 24 на 24 кодом, rare редкая.
+     Общий ключ шкафчика ce_stickers: массив id. Модуль только дописывает свои id, чужие не трогает */
+  var A2SKEY = 'ce_stickers', A2STICK = [
+    { id: 'air_shtanga', name: 'СУМКА ШТАНГИ', bg: '#8cc6ee', d: function (B) { B('#181425', 8, 5, 8, 1); B('#181425', 7, 6, 1, 4); B('#181425', 16, 6, 1, 4); B('#3b55b8', 3, 9, 18, 10); B('#262b44', 3, 17, 18, 2); B('#fee761', 3, 12, 18, 1); B('#ffffff', 10, 14, 4, 2); B('#b86f50', 16, 3, 1, 8); B('#b86f50', 16, 10, 5, 1); } },
+    { id: 'air_valenok', name: 'ШКАФ ВАЛЕНКА', bg: '#c8e6a0', d: function (B) { B('#733e39', 5, 2, 14, 19); B('#b86f50', 6, 3, 6, 17); B('#b86f50', 13, 3, 5, 17); B('#733e39', 12, 3, 1, 17); B('#fee761', 10, 11, 1, 3); B('#fee761', 14, 11, 1, 3); B('#3e2731', 5, 21, 3, 2); B('#3e2731', 16, 21, 3, 2); B('#e4a672', 7, 4, 4, 1); B('#e4a672', 14, 4, 3, 1); } },
+    { id: 'air_pushka', name: 'ПУШКА', bg: '#fee761', d: function (B, D) { B('#3a4466', 6, 8, 14, 6); B('#262b44', 6, 12, 14, 2); B('#5a6988', 18, 7, 3, 8); B('#181425', 20, 9, 1, 4); D('#733e39', 8, 17, 4, 4); D('#b86f50', 8, 17, 2, 2); B('#f77622', 2, 9, 3, 1); B('#e43b44', 1, 10, 2, 1); B('#feae34', 3, 8, 1, 1); B('#ffffff', 8, 9, 6, 1); } },
+    { id: 'air_rikoshet', name: 'ТРОЙНОЙ БОРТ', bg: '#f0c8e0', d: function (B, D) { B('#ffffff', 2, 2, 2, 20); B('#ffffff', 20, 2, 2, 20); B('#c0cbdc', 3, 2, 1, 20); B('#c0cbdc', 20, 2, 1, 20); var i; for (i = 0; i < 8; i++) { B('#b55088', 4 + i * 2, 4 + i, 2, 1); B('#b55088', 18 - i * 2, 11 + i, 2, 1); } for (i = 0; i < 4; i++) B('#b55088', 4 + i * 2, 18 + i, 2, 1); D('#181425', 13, 21, 2, 1); B('#68386c', 19, 11, 1, 1); B('#68386c', 4, 18, 1, 1); } },
+    { id: 'air_yula', name: 'ЮЛА', bg: '#8cc6ee', d: function (B) { B('#fee761', 11, 2, 2, 4); B('#e43b44', 8, 6, 8, 2); B('#0099db', 5, 8, 14, 3); B('#ffffff', 5, 9, 14, 1); B('#fee761', 4, 11, 16, 2); B('#0099db', 6, 13, 12, 2); B('#e43b44', 8, 15, 8, 2); B('#124e89', 10, 17, 4, 2); B('#181425', 11, 19, 2, 2); B('#ffffff', 2, 14, 2, 1); B('#ffffff', 20, 9, 2, 1); B('#3a4466', 7, 21, 10, 1); } },
+    { id: 'air_boss', rare: 1, name: 'ШЛАГБАУМ', bg: '#124e89', d: function (B, D) { B('#5a6988', 3, 9, 4, 12); B('#3a4466', 3, 19, 4, 2); B('#fee761', 4, 10, 2, 2); var i; for (i = 0; i < 5; i++) { B(i % 2 ? '#ffffff' : '#e43b44', 7 + i * 3, 8 - i, 3, 3); } B('#181425', 7, 11, 1, 1); D('#fee761', 18, 15, 3, 3); B('#feae34', 17, 14, 2, 2); B('#ffffff', 2, 21, 20, 1); } },
+    { id: 'air_super', name: 'СУПЕРУДАР', bg: '#fee761', d: function (B, D) { D('#181425', 8, 17, 5, 3); D('#3a4466', 8, 15, 5, 3); B('#e43b44', 12, 2, 6, 2); B('#e43b44', 11, 4, 5, 2); B('#e43b44', 10, 6, 8, 2); B('#e43b44', 14, 8, 3, 2); B('#e43b44', 13, 10, 3, 2); B('#e43b44', 12, 12, 2, 2); B('#ffffff', 13, 3, 3, 1); B('#feae34', 19, 13, 2, 1); B('#feae34', 18, 16, 3, 1); B('#feae34', 19, 19, 2, 1); } }
+  ];
+  function a2StickRead() { var raw, a; try { raw = localStorage.getItem(A2SKEY); a = raw == null ? [] : JSON.parse(raw); if (!Array.isArray(a)) a = null; } catch (e) { a = null; } return a; }
+  // выдать наклейку: true, если она новая. Массив дополняется, чужие id не трогаются; хранилище сломано или занято не массивом: ничего не пишем
+  function a2StickGive(id) { var a = a2StickRead(); if (!a || a.indexOf(id) >= 0) return false; a.push(id); try { localStorage.setItem(A2SKEY, JSON.stringify(a)); } catch (e) { return false; } return true; }
+  // наклейка на холст 30 на 30, рамка как во дворе (dvSticker)
+  function a2StickTo(c, id) {
+    var x = c.getContext('2d'), s = null, i; for (i = 0; i < A2STICK.length; i++) if (A2STICK[i].id === id) s = A2STICK[i]; if (!s) return; x.clearRect(0, 0, c.width, c.height);
+    function P(cl, bx, by, w, h) { x.fillStyle = cl; x.fillRect(Math.round(bx), Math.round(by), Math.round(w), Math.round(h)); }
+    function Dd(cl, cx, cy, rx, ry) { x.fillStyle = cl; for (var dy = -ry; dy <= ry; dy++) { var w = Math.round(rx * Math.sqrt(1 - (dy * dy) / ((ry + 0.5) * (ry + 0.5)))); if (w > 0) x.fillRect(Math.round(cx - w), Math.round(cy + dy), w * 2, 1); } }
+    function Rr(cl, bx, by, w, h, r) { x.fillStyle = cl; for (var k = 0; k < h; k++) { var d = k < r ? r - k : k >= h - r ? k - (h - r - 1) : 0, n = d ? Math.round(r - Math.sqrt(r * r - d * d)) : 0; x.fillRect(bx + n, by + k, w - n * 2, 1); } }
+    Rr('#181425', 0, 0, 30, 30, 4); Rr(s.rare ? '#feae34' : '#fffbe0', 1, 1, 28, 28, 3); Rr(s.bg, 3, 3, 24, 24, 2);
+    s.d(function (cl, bx, by, w, h) { P(cl, 3 + bx, 3 + by, w, h); }, function (cl, cx, cy, rx, ry) { Dd(cl, 3 + cx, 3 + cy, rx, ry); });
+    if (s.rare) { P('#fffbe0', 5, 4, 1, 3); P('#fffbe0', 4, 5, 3, 1); }
   }
   function a2Clean(v) { return String(v || '').replace(/[^0-9A-Za-zА-Яа-яЁё \-]/g, '').replace(/\s+/g, ' ').replace(/^[ \-]+/, '').slice(0, 10); }
   // реплика в пузыре: строки до n знаков
@@ -371,7 +398,7 @@
     if (R) a2Face(B, R.fig, 70, -1, a.emo.t > 0 ? a.emo.k : a.heat[1] > 0.6 ? 'hot' : 'norm', T);
     if (two && a.wins) { plate(tr(nm[0]) + ' ' + a.wins[0] + ' : ' + a.wins[1] + ' ' + tr(nm[1]), 160, -vt + 16, '#ffffff', false, 6); tx(tr('ДО 3 ПОБЕД'), 160, -vt + 31, '#3a4466', false, 6); }
     if (cw && !sosOn) for (i = 0; i < cw.w.length; i++) plate(tr(cw.w[i][1]), slots[cw.w[i][0] % slots.length], -52 - i * 9, cw.who === 0 || two ? '#fee761' : '#c0cbdc', false, 6);
-    if (sosOn) { var sl = a2Wrap(tr(A2FAN.sos[a.sos.n]), 12), sw = 0, sh = sl.length * 9 + 6; for (i = 0; i < sl.length; i++) sw = Math.max(sw, tw(sl[i], 6)); sw += 10; var sx = 276 - sw, sy = -50;
+    if (sosOn) { var sl = a2Wrap(tr(A2FAN.sos[a.sos.n]), 14), sw = 0, sh = sl.length * 9 + 6; for (i = 0; i < sl.length; i++) sw = Math.max(sw, tw(sl[i], 6)); sw += 10; var sx = 276 - sw, sy = -50;
       B('#181425', sx - 1, sy - 1, sw + 2, sh + 2); B('#ffffff', sx, sy, sw, sh); B('#ffffff', 276, sy + 6, 5, 3); for (i = 0; i < sl.length; i++) tx(sl[i], sx + sw / 2, sy + 8 + i * 9, '#a22633', false, 6); plate(tr(A2FAN.hush), slots[0], -50, '#c0cbdc', false, 6); }
     // реплика соперника: пузырь справа от лица
     if (R && a.say && a.ph !== 'end') { var ls = a2Wrap(tr(a.say.x), 22), bw2 = 0, bh = ls.length * 9 + 7, by2 = -34 - bh; for (i = 0; i < ls.length; i++) bw2 = Math.max(bw2, tw(ls[i], 6)); bw2 += 10;
@@ -452,6 +479,7 @@
     '.a2-champ{background:#fee761;color:#181425;font:10px/1.4 "Press Start 2P",monospace;padding:9px 10px;text-align:center;box-shadow:inset 0 -4px 0 #feae34}.a2-champ--boss{background:#feae34;box-shadow:inset 0 -4px 0 #f77622}' +
     '.a2-final{font:34px "Press Start 2P",monospace;text-align:center;color:#fff;padding:8px 0 2px}.a2-final small{display:block;font:8px "Press Start 2P",monospace;color:#8b9bb4;margin-top:8px}.a2-lead{font-size:21px;color:#fff!important}' +
     '.a2-in{display:flex;flex-direction:column;gap:5px}.a2-in label{font:8px "Press Start 2P",monospace}.a2-in input{width:100%;min-height:46px;border:0;background:#181425;color:#fff;box-shadow:inset 0 0 0 2px #5a6988;font:22px "Handjet","Arial Narrow",sans-serif;letter-spacing:.06em;padding:0 10px;text-transform:uppercase;border-radius:0;outline:none;-webkit-user-select:text;user-select:text}.a2-in input:focus{box-shadow:inset 0 0 0 2px #fee761}.a2-bad{color:#f6757a!important}' +
+    '.a2-st{display:flex;gap:10px;align-items:center;box-shadow:inset 0 0 0 2px #fee761}.a2-st canvas{width:60px;height:60px;flex:none;image-rendering:pixelated}.a2-st h2{color:#fee761;margin-bottom:4px}' +
     '.a2-table{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:flex-start;justify-content:center;background:#181425}.a2-table canvas{display:block;touch-action:none;background:#262b44}' +
     '.a2-exit{position:absolute;left:8px;top:8px;z-index:5;min-height:32px;min-width:62px;border:0;background:#262b44;color:#c0cbdc;box-shadow:inset 0 0 0 2px #5a6988;font:8px "Press Start 2P",monospace;cursor:pointer;padding:0 8px}.a2-exit.is-ask{background:#e43b44;color:#fff;box-shadow:inset 0 0 0 2px #fff}' +
     '@media (max-height:700px){.a2-body{gap:6px;padding-top:10px}.a2-riv{min-height:44px;padding:4px 10px}.a2-riv i{width:30px;height:30px}.a2-panel{padding:7px 10px}.a2 h2{margin-bottom:3px}.a2-lead{font-size:19px}.a2-btn{min-height:48px}.a2-opt{min-height:40px}.a2-foot{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));gap:6px}.a2-champ{padding:6px 10px}.a2 p{line-height:1.02}}';
@@ -462,6 +490,8 @@
     St.beat = St.beat || 0; St.champ = St.champ || 0; St.boss = St.boss || 0; St.streak = St.streak || 0; St.best = St.best || 0; St.n = St.n || 0;
     if (typeof document !== 'undefined' && !document.getElementById('a2css')) { var st = document.createElement('style'); st.id = 'a2css'; st.textContent = A2CSS; document.head.appendChild(st); }
     function save() { if (opts.save) opts.save(); }
+    var gotSt = [];
+    function give(id) { if (a2StickGive(id)) { gotSt.push(id); if (opts.onSticker) opts.onSticker(id); return true; } return false; }
     function sndOn() { return typeof opts.sound === 'function' ? !!opts.sound() : opts.sound !== false; }
     function beep(notes, vol) { if (!sndOn()) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); var t = AC.currentTime; notes.forEach(function (n) { var o = AC.createOscillator(), g = AC.createGain(); o.type = n[2] || 'square'; o.frequency.setValueAtTime(n[0], t); if (n[3]) o.frequency.exponentialRampToValueAtTime(n[3], t + n[1]); g.gain.setValueAtTime(vol || 0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + n[1]); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + n[1] + 0.02); t += n[1]; }); } catch (e) {} }
     var X = opts.sfx || {}, SFX = {
@@ -470,7 +500,7 @@
       warn: X.warn || function () { beep([[440, 0.09, 'sawtooth', 880], [440, 0.09, 'sawtooth', 880], [440, 0.12, 'sawtooth', 990]], 0.06); }, sig: X.sig || function () { beep([[180, 0.22, 'sawtooth', 50]], 0.09); },
       sup: X.sup || function () { beep([[392, 0.05], [784, 0.05], [1568, 0.2, 'sawtooth', 400]], 0.08); }, ready: X.ready || function () { beep([[784, 0.06], [988, 0.06], [1175, 0.06], [1568, 0.14]], 0.06); }, sos: X.sos || function () { beep([[140, 0.18, 'sawtooth', 110], [330, 0.08], [294, 0.14]], 0.05); } };
     function buzz(ms) { if (opts.buzz) opts.buzz(ms); else if (sndOn()) try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
-    function ev(k, x) { if (k === 'hit') { SFX.hit(); buzz(8); } else if (k === 'goal') { SFX.goal(); buzz(30); } else if (k === 'bonus') { SFX.bonus(); buzz(15); } else if (k === 'sigwarn') { SFX.warn(); buzz(40); } else if (k === 'sig') { SFX.sig(); buzz(25); } else if (k === 'super') { SFX.sup(); buzz(35); } else if (k === 'ready' || k === 'arm') { SFX.ready(); buzz(12); } else if (k === 'sos') SFX.sos(); }
+    function ev(k, x) { if (k === 'hit') { SFX.hit(); buzz(8); } else if (k === 'goal') { SFX.goal(); buzz(30); } else if (k === 'bonus') { SFX.bonus(); buzz(15); } else if (k === 'sigwarn') { SFX.warn(); buzz(40); } else if (k === 'sig') { SFX.sig(); buzz(25); } else if (k === 'super') { SFX.sup(); buzz(35); if (A && (A.mode === 'pvp' || x === 0)) give('air_super'); } else if (k === 'ready' || k === 'arm') { SFX.ready(); buzz(12); } else if (k === 'sos') SFX.sos(); }
     function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
     function T(t) { return esc(tr(t)); }
     function cap(t) { t = tr(t); return esc(t.charAt(0) + t.slice(1).toLowerCase()); }
@@ -526,7 +556,7 @@
     function table(mode, riv) {
       if (!St.tip) return rule({ m: mode, r: riv });
       if (mode === 'pvp' && !ser) ser = { w: [0, 0], names: names(), g: 0 };
-      cancelAnimationFrame(raf); view = 'table'; A = a2New(mode, mode === 'ai' ? riv : null, { bonus: opts.bonus, ev: ev, names: mode === 'pvp' ? ser.names : null, wins: mode === 'pvp' ? ser.w : null }); A.last = performance.now();
+      cancelAnimationFrame(raf); view = 'table'; A = a2New(mode, mode === 'ai' ? riv : null, { bonus: opts.bonus, ev: ev, names: mode === 'pvp' ? ser.names : null, wins: mode === 'pvp' ? ser.w : null }); A.last = performance.now(); gotSt = [];
       if (mode === 'ai') A.say = { x: A2RIV[riv].hi, t: 1.9 };
       mount.innerHTML = '<div class="a2" data-view="table"><div class="a2-table"><canvas width="640" height="1076"></canvas><button class="a2-exit" type="button" data-a2="quit">' + T('ВЫЙТИ') + '</button></div></div>';
       cv = mount.querySelector('canvas'); fit(); var c = cv, tap = [0, 0];
@@ -551,12 +581,13 @@
     function done() {
       var a = A; cancelAnimationFrame(raf); if (!a) return ladder(); var w = a.sc[0] > a.sc[1] ? 0 : 1, ai = a.mode === 'ai', R = ai ? A2RIV[a.riv] : null, boss = ai && a.riv === A2BOSS, champ = false, up = false, lord = false, h, foot, over = false; A = null; cv = null;
       St.n++;
+      if (ai && w === 0) give(boss ? 'air_boss' : 'air_' + R.id);
       if (ai) { if (w === 0) { St.streak++; if (St.streak > St.best) St.best = St.streak;
           if (boss) { St.boss++; lord = true; try { localStorage.setItem(A2KEY, JSON.stringify({ title: 'ХОЗЯИН ПОДЪЕЗДА', n: St.boss, at: Date.now() })); } catch (e) {} }
           else if (a.riv === St.beat) { St.beat++; up = true; if (St.beat >= N) { St.champ++; champ = true; } } } else St.streak = 0; }
       else { ser.w[w]++; ser.g++; over = ser.w[w] >= A2SER; }
       save(); if (ai) (w === 0 ? SFX.win : SFX.lose)(); else if (over) SFX.win();
-      var res = { mode: a.mode, rival: R ? R.id : null, win: ai ? w === 0 : null, sc: a.sc.slice(), sec: Math.round(a.T), champ: champ, boss: lord, title: St.boss ? 'ХОЗЯИН ПОДЪЕЗДА' : St.champ ? 'ЧЕМПИОН ПОДЪЕЗДА' : '', streak: St.streak, best: St.best, bonuses: a.got.slice(), sig: a.sig.n, sup: a.supN.slice(), series: ai ? null : ser.w.slice(), names: ai ? null : ser.names.slice(), over: over };
+      var res = { mode: a.mode, rival: R ? R.id : null, win: ai ? w === 0 : null, sc: a.sc.slice(), sec: Math.round(a.T), champ: champ, boss: lord, title: St.boss ? 'ХОЗЯИН ПОДЪЕЗДА' : St.champ ? 'ЧЕМПИОН ПОДЪЕЗДА' : '', streak: St.streak, best: St.best, bonuses: a.got.slice(), sig: a.sig.n, sup: a.supN.slice(), series: ai ? null : ser.w.slice(), names: ai ? null : ser.names.slice(), over: over, stickers: gotSt.slice() };
       var head = a.heat[1 - w] > 0.5 ? 'Проигравший доигрывал с горячей головой: вратарь был меньше. Секунда на месте, и он бы вырос.' : 'Оба держали голову холодной. Так и надо.';
       h = '<span class="a2-tag">' + T(boss ? 'АЭРОХОККЕЙ · БОСС' : ai ? 'АЭРОХОККЕЙ · ЛЕСТНИЦА' : 'АЭРОХОККЕЙ С ДРУГОМ') + '</span>' + (lord ? '<div class="a2-champ a2-champ--boss">' + A2STAR + ' ' + T('ТЫ ХОЗЯИН ПОДЪЕЗДА') + ' ' + A2STAR + '</div>' : champ ? '<div class="a2-champ">' + A2STAR + ' ' + T('ТЫ ЧЕМПИОН ПОДЪЕЗДА') + ' ' + A2STAR + '</div>' : '') +
         '<div class="a2-final">' + a.sc[0] + ' : ' + a.sc[1] + '<small>' + (ai ? T('ТЫ') + ' · ' + T(R.name) : T(ser.names[0]) + ' · ' + T(ser.names[1])) + '</small></div>';
@@ -566,14 +597,15 @@
       else if (champ) h += '<section class="a2-panel"><p>' + T('Все пятеро позади. Звезда чемпиона теперь на двери подъезда. А на лестнице кто-то большой ждёт тебя.') + '</p></section>';
       else if (up) h += '<section class="a2-panel"><h2>' + T('СЛЕДУЮЩИЙ') + ': ' + T(A2RIV[St.beat].name) + '</h2><p>' + T(A2RIV[St.beat].style) + '</p></section>';
       if (ai) h += '<section class="a2-panel a2-stat"><span>' + T('ПОБЕД ПОДРЯД') + ': ' + St.streak + '</span><span>' + T('РЕКОРД') + ' <b>' + St.best + '</b></span></section>';
-      h += '<p class="a2-note">' + T(head) + '</p>';
+      gotSt.forEach(function (id) { var s = null; A2STICK.forEach(function (q) { if (q.id === id) s = q; }); h += '<section class="a2-panel a2-st"><canvas width="30" height="30" data-st="' + id + '"></canvas><div><h2>' + T(s.rare ? 'РЕДКАЯ НАКЛЕЙКА' : 'НОВАЯ НАКЛЕЙКА') + ': ' + T(s.name) + '</h2><p>' + T('Наклейка уже в альбоме.') + '</p></div></section>'; });
+      if (!gotSt.length) h += '<p class="a2-note">' + T(head) + '</p>';
       if (!ai) foot = over ? '<button class="a2-btn" type="button" data-a2="rematch">' + T('НОВЫЙ МАТЧ') + '</button>' : '<button class="a2-btn" type="button" data-a2="go" data-m="pvp" data-r="0">' + T('СЛЕДУЮЩАЯ ПАРТИЯ') + '</button>';
       else if (champ) foot = '<button class="a2-btn" type="button" data-a2="go" data-m="ai" data-r="' + A2BOSS + '">' + T('ВЫЗОВ') + ': ' + T(A2RIV[A2BOSS].name) + '</button>';
       else if (up) foot = '<button class="a2-btn" type="button" data-a2="go" data-m="ai" data-r="' + St.beat + '">' + T('ДАЛЬШЕ') + ': ' + T(A2RIV[St.beat].name) + '</button>';
       else foot = '<button class="a2-btn" type="button" data-a2="go" data-m="ai" data-r="' + a.riv + '">' + T('РЕВАНШ') + '</button>';
       foot += '<div class="a2-row">' + (!ai ? '<button class="a2-opt" type="button" data-a2="pvp">' + T('ИМЕНА') + '</button>' : '') + (startMode === 'pvp' ? '' : '<button class="a2-opt" type="button" data-a2="ladder">' + T('К ЛЕСТНИЦЕ') + '</button>') + '<button class="a2-opt" type="button" data-a2="exit">' + T('ВЫЙТИ') + '</button></div>';
       if (over) ser.over = 1;
-      scr('end', h, foot); if (opts.onDone) opts.onDone(res);
+      scr('end', h, foot); Array.prototype.forEach.call(mount.querySelectorAll('canvas[data-st]'), function (q) { a2StickTo(q, q.getAttribute('data-st')); }); gotSt = []; if (opts.onDone) opts.onDone(res);
     }
     function stop() { dead = true; cancelAnimationFrame(raf); A = null; mount.removeEventListener('click', click); window.removeEventListener('resize', fit); mount.innerHTML = ''; }
     function click(e) {
@@ -607,6 +639,6 @@
   }
   // лицо на свой холст: для проверки и для карточек
   function a2FaceTo(c, riv, emo, t) { var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); a2Face(function (cl, bx, by, w, h) { x.fillStyle = cl; x.fillRect(Math.round(bx), Math.round(by), w, h); }, A2RIV[riv].fig, c.width / 2, c.height - 1, emo, t || 0.5); }
-  var AIR2 = { run: air2Run, sim: air2Sim, rivals: A2RIV, ladder: A2N, boss: A2BOSS, bonuses: A2BON, en: A2EN, miss: [], fanWords: A2FAN, key: A2KEY, make: a2New, step: a2Step, take: a2Take, R: a2R, gh: a2Gh, arm: a2Arm, fans: a2Fans, badName: a2BadName, wrap: a2Wrap, face: a2FaceTo, paint: a2Paint };
+  var AIR2 = { run: air2Run, sim: air2Sim, rivals: A2RIV, ladder: A2N, boss: A2BOSS, bonuses: A2BON, en: A2EN, miss: [], fanWords: A2FAN, key: A2KEY, stickers: A2STICK, stickerKey: A2SKEY, sticker: a2StickTo, giveSticker: a2StickGive, make: a2New, step: a2Step, take: a2Take, R: a2R, gh: a2Gh, arm: a2Arm, fans: a2Fans, badName: a2BadName, wrap: a2Wrap, face: a2FaceTo, paint: a2Paint };
   if (typeof window !== 'undefined') window.__air2 = AIR2;
   if (typeof module !== 'undefined' && module.exports) module.exports = AIR2;

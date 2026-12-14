@@ -5,7 +5,7 @@
 //   снежки: в снег, в ребят (отвечают), в ветку, в окно соседки; снеговик лепится и тает по дате; события по датам и ёлка с 20 декабря по 10 января;
 //   вызов дня ведёт в игру и даёт наклейку; ночью на улице 1–2 ребят, остальные в окнах;
 //   кличка: фильтр плохих слов и смена; мысли собаки; пасхалка с лужей (ключ ce_dog_puddle) и примирение; много целей для снежка;
-//   наклейки вещей и экран «Шкафчик» с героем из спрайта художника; праздники, ночные события, редкие гости;
+//   наклейки вещей и экран «Шкафчик» с героем из спрайта художника; праздники, ночные события, редкие гости (от снежка перебегают, но остаются);
 //   погода дня: пять видов, ключ ce_weather_today, геолокация (округление до 0.1, запрос только в open-meteo.com, координаты нигде не хранятся), отказ и нет сети.
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 const SH = process.argv[2] || '/tmp/dvor-shots', VW = +process.argv[3] || 390, VH = +process.argv[4] || 844; fs.mkdirSync(SH, { recursive: true });
@@ -214,7 +214,7 @@ const plus = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOS
   const hits = []; for (let i = 0; i < 3; i++) { await dogIn(); await p.click('[data-snowball]'); await p.click('[data-dog]', { force: true }); await p.waitForFunction(n => window.__sandbox.run.state().dog.hits === n || window.__sandbox.run.state().dog.sulk, i + 1, { timeout: 4000 }).catch(() => fail('снежок не попал в собаку ' + (i + 1))); s = await say(); hits.push(s.text); await p.waitForTimeout(i < 2 ? 2900 : 0); }
   S = await st(); ok(S.dog.sulk && S.lastHit === 'dog' && /Снежок мой/.test(hits[0]) && /обида/.test(hits[1]) && /Обида/.test(hits[2]), 'три снежка в собаку: обиделась:', hits.join(' | '));
   await p.waitForFunction(() => window.__sandbox.run.state().puddle, null, { timeout: 15000 }).catch(() => fail('лужа не появилась')); let pud = await ls('ce_dog_puddle'); s = await say();
-  ok(pud && pud.active === true && typeof pud.at === 'number' && Math.abs(pud.at - Date.now()) < 60000 && Object.keys(pud).sort().join() === 'active,at', 'лужа записана для слалома: ce_dog_puddle =', JSON.stringify(pud) + ' | ' + s.text); await p.screenshot({ path: SH + '/15-luzha-' + VW + 'x' + VH + '.png' });
+  ok(pud && pud.active === true && typeof pud.at === 'number' && Math.abs(pud.at - Date.now()) < 60000 && Object.keys(pud).sort().join() === 'active,at,dog' && pud.dog === 'Гром', 'лужа записана для слалома вместе с кличкой: ce_dog_puddle =', JSON.stringify(pud) + ' | ' + s.text); await p.screenshot({ path: SH + '/15-luzha-' + VW + 'x' + VH + '.png' });
   await p.waitForFunction(() => { const d = window.__sandbox.run.state().dog; return d.back && !d.busy; }, null, { timeout: 15000 }).catch(() => fail('собака не отвернулась')); await check('собака обижена'); await shot('15-obida-spinoy');
   await p.click('[data-dog]', { force: true }); await p.waitForTimeout(200); S = await st(); s = await say(); ok(S.dog.acts && S.dog.sulk && S.dog.back, 'обиженную можно гладить и кормить, она пока спиной:', s.text);
   await p.click('[data-act="pet"]'); await p.waitForTimeout(250); S = await st(); s = await say(); pud = await ls('ce_dog_puddle'); ok(!S.dog.sulk && !S.dog.back && /Мир/.test(s.text) && !(await sv()).dog.sulk && pud && pud.active, 'погладил: обида снята, лужа остаётся слалому:', s.text); await shot('15-mir');
@@ -222,6 +222,11 @@ const plus = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOS
   await p.click('[data-place="slalom"]', { position: { x: 150, y: 60 } }); await p.waitForTimeout(300); L = await p.evaluate(() => window.__last); ok(L && L.id === 'slalom' && L.open && !/За мной/.test((await say()).text || ''), 'обиженная собака к игре не провожает');
   await p.click('[data-dog]', { force: true }); await p.waitForTimeout(200); await p.click('[data-act="feed"]'); await p.waitForTimeout(250); S = await st(); ok(!S.dog.sulk && !S.dog.back, 'покормил: тоже мир');
   await p.evaluate(() => localStorage.setItem('ce_dog_puddle', JSON.stringify({ at: 1, active: false }))); await open('tod=day&prog=3&ev=none&date=' + plus(D0, 1)); ok(!(await st()).puddle, 'слалом погасил лужу (active: false): во дворе её больше нет'); await p.evaluate(() => localStorage.removeItem('ce_dog_puddle'));
+  // собака без клички: в ключе лужи поля dog нет
+  await setSave({ dog: { bond: 3, visits: 2, day: D0 } }); await open('tod=day&prog=3&ev=none&date=' + D0); await dogIn();
+  for (let i = 0; i < 3; i++) { await dogIn(); await p.click('[data-snowball]'); await p.click('[data-dog]', { force: true }); await p.waitForFunction(n => window.__sandbox.run.state().dog.hits === n || window.__sandbox.run.state().dog.sulk, i + 1, { timeout: 4000 }).catch(() => fail('снежок не попал в собаку без клички ' + (i + 1))); await p.waitForTimeout(i < 2 ? 2900 : 0); }
+  await p.waitForFunction(() => window.__sandbox.run.state().puddle, null, { timeout: 15000 }).catch(() => fail('лужа собаки без клички не появилась')); pud = await ls('ce_dog_puddle');
+  ok(pud && pud.active === true && Object.keys(pud).sort().join() === 'active,at', 'собака без клички: лужа без поля dog:', JSON.stringify(pud)); await p.evaluate(() => localStorage.removeItem('ce_dog_puddle'));
 
   // 15. Снежки: много целей и реакций
   await setSave({ snow: { n: 3, day: D0 } }); await open('tod=day&prog=3&ev=cat&date=' + D0); await p.waitForFunction(() => !window.__sandbox.run.state().kids.some(k => k.walking), null, { timeout: 15000 });
@@ -270,8 +275,15 @@ const plus = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOS
     await dom('[data-ev="' + g + '"]'); await p.waitForTimeout(200); pn = await pan(); S = await st(); ok(/^РЕДКАЯ НАКЛЕЙКА: /.test(pn) && (await sv()).stickers.join() === g && S.ev[0].st === 'caught', 'успел нажать на гостя ' + g + ': редкая наклейка:', pn); if (g === 'snegir') { await check('редкая наклейка'); await shot('19-redkaya-nakleyka'); }
     await p.click('.dv-row button:first-child'); if (g === 'moroz' || g === 'ezh') { await p.waitForTimeout(200); await here(g); await dom('[data-ev="' + g + '"]'); await p.waitForTimeout(150); s = await say(); ok(/уже на шкафчике/.test(s.text) && (await sv()).stickers.length === 1 && !(await st()).panel, 'второй раз наклейку не дают (' + g + '):', s.text); }
   }
-  await open('fresh=1&tod=day&prog=3&ev=snegir&date=' + D0); await here('snegir'); S = await st(); const hg = await ball(S.ev[0].at[0], S.ev[0].at[1]); s = await say(); ok(hg === 'snegir' && /Спугнул/.test(s.text) && !(await sv()).stickers.length, 'снежком в гостя: спугнул, наклейки нет:', s.text);
-  await p.waitForFunction(() => !window.__sandbox.run.state().ev[0].at, null, { timeout: 5000 }).then(() => console.log('ок: гость улетел')).catch(() => fail('гость не улетел'));
+  // снежком в гостя: пугается и перебегает в другое место двора, но остаётся; наклейку можно получить
+  for (const g of RARE) {
+    await open('fresh=1&tod=day&prog=3&ev=' + g + '&date=' + D0); await here(g); await p.waitForTimeout(g === 'horse' ? 1500 : g === 'ezh' ? 2500 : 300); S = await st(); const a0 = S.ev[0].at.slice();
+    const hg = await ball(a0[0], a0[1]); s = await say(); S = await st(); ok(hg === g && S.ev[0].dodged === 1 && !(await sv()).stickers.length && !S.panel, 'снежком в гостя ' + g + ': испугался, наклейки нет:', s.text);
+    const moved = await p.waitForFunction(a0 => { const q = window.__sandbox.run.state().ev[0]; return q && q.at && q.here && Math.hypot(q.at[0] - a0[0], q.at[1] - a0[1]) > 50 ? q.at : false; }, a0, { timeout: 12000 }).then(h => h.jsonValue()).catch(() => null);
+    ok(!!moved, 'гость ' + g + ' перебежал в другое место двора и остался:', JSON.stringify([a0.map(Math.round), moved && moved.map(Math.round)]));
+    if (g === 'snegir' || g === 'moroz') { await check('гость перебежал ' + g); await p.screenshot({ path: SH + '/19-gost-perebezhal-' + g + '-' + VW + 'x' + VH + '.png' }); }
+    if (moved) { await dom('[data-ev="' + g + '"]'); await p.waitForTimeout(200); pn = await pan(); ok(/^РЕДКАЯ НАКЛЕЙКА: /.test(pn) && (await sv()).stickers.join() === g, 'после снежка наклейку гостя ' + g + ' всё равно можно получить:', pn); await p.click('.dv-row button:first-child'); }
+  }
   const gd = await p.evaluate(() => { const D = window.__dvor; for (let i = 0; i < 30; i++) { const d = new Date(Date.UTC(2027, 1, 1) + i * 864e5).toISOString().slice(0, 10); if (D.guestFor(d)) return [d, D.guestFor(d)]; } return null; });
   await open('fresh=1&tod=day&prog=3&date=' + gd[0]); S = await st(); ok(S.events.includes(gd[1]), 'в день гостя он в списке событий сам (' + gd[0] + '):', S.events.join());
 

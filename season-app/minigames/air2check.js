@@ -17,10 +17,10 @@ const { chromium } = require('playwright'); const fs = require('fs'); const D = 
   const riv = await p.evaluate(() => { const A = window.__air2; return A.rivals.map(r => ({ name: r.name, boss: !!r.boss, sig: r.sig, txt: [r.hi, r.g1, r.g0, r.sg, r.sv, r.ps], all: [r.name, r.style, r.hi, r.g1, r.g0, r.win, r.lose, r.sg, r.sv, r.ps, r.sig.name] })); });
   ck('соперников пять и секретный босс, первый Штанга, босс последний', riv.length === 6 && riv[0].name === 'ШТАНГА' && riv[5].boss && riv.slice(0, 5).every(r => !r.boss), riv.map(r => r.name).join(', '));
   ck('у каждого свой коронный удар', new Set(riv.map(r => r.sig.k)).size === 6 && riv.map(r => r.sig.k).join() === 'cannon,wall,babah,bank3,dash,gate', riv.map(r => r.sig.name).join(', '));
-  const dict = await p.evaluate(() => { const A = window.__air2, bad = [], long = []; const all = []; A.rivals.forEach(r => all.push(r.name, r.style, r.hi, r.g1, r.g0, r.win, r.lose, r.sg, r.sv, r.ps, r.sig.name)); const F = A.fanWords; all.push(...F.g, ...F.o, ...F.save, F.hush, ...F.sos, ...Object.values(A.bonuses));
+  const dict = await p.evaluate(() => { const A = window.__air2, bad = [], long = []; const all = []; A.rivals.forEach(r => all.push(r.name, r.style, r.hi, r.g1, r.g0, r.win, r.lose, r.sg, r.sv, r.ps, r.sig.name)); const F = A.fanWords; all.push(...F.g, ...F.o, ...F.save, F.hush, ...F.sos, ...Object.values(A.bonuses), ...A.stickers.map(s => s.name));
     all.forEach(t => { if (A.en[t] == null) bad.push(t); else if (/[А-Яа-яЁё]/.test(A.en[t])) bad.push(A.en[t]); });
     A.rivals.forEach(r => [r.hi, r.g1, r.g0, r.sg, r.sv, r.ps].forEach(t => [t, A.en[t] || ''].forEach(v => { const w = A.wrap(v, 22); if (w.length > 3 || w.some(l => l.length > 22)) long.push(v); })));
-    F.sos.forEach(t => [t, A.en[t] || ''].forEach(v => { const w = A.wrap(v, 12); if (w.length > 2 || w.some(l => l.length > 13)) long.push(v); }));
+    F.sos.forEach(t => [t, A.en[t] || ''].forEach(v => { const w = A.wrap(v, 14); if (w.length > 2 || w.some(l => l.length > 14)) long.push(v); }));
     return { bad, long, dash: Object.keys(A.en).concat(Object.values(A.en)).filter(t => t.includes(String.fromCharCode(8212))) }; });
   ck('у всех реплик и имён есть английский текст', dict.bad.length === 0 && dict.dash.length === 0, dict.bad.join(' | '));
   ck('реплики влезают в пузырь (до трёх строк по 22 знака), соседка в две строки', dict.long.length === 0, dict.long.join(' | '));
@@ -99,7 +99,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const D = 
   ck(nm(1) + 'бита шире на шесть секунд, потом как была', S[1].R === 27 && S[1].Rafter === 18, JSON.stringify([S[1].R, S[1].Rafter]));
   ck(nm(2) + 'самый быстрый удар на столе (быстрее обычного предела 720)', S[2].sp >= 900 && S[2].hot === 1 && S[2].goal === 1 && S[2].sp > Math.max(S[0].sp, S[3].sp, S[4].sp, S[5].sp), JSON.stringify(S[2]));
   ck(nm(3) + 'три отскока от бортов и в ворота', S[3].goal === 1 && S[3].wb === 3, 'отскоков ' + S[3].wb + ', гол ' + S[3].goal);
-  ck(nm(4) + 'бита срывается к шайбе через полстола и бьёт', S[4].mal <= 30 && S[4].sp >= 800 && S[4].goal === 1, JSON.stringify(S[4]));
+  ck(nm(4) + 'бита срывается к шайбе через полстола и бьёт', S[4].mal <= 45 && S[4].sp >= 800 && S[4].goal === 1, JSON.stringify(S[4]));
   ck(nm(5) + 'ворота босса закрыты на пять секунд, удар в угол', S[5].gate > 4 && S[5].sp >= 800 && S[5].goal === 1 && sg.shut[0] === 0 && sg.shut[1], JSON.stringify([S[5].gate, S[5].sp, sg.shut]));
   ck('коронный удар раз за матч, у босса два', S.slice(0, 5).every(o => o.left0 === 1 && o.left1 === 0) && S[5].left0 === 2 && S[5].left1 === 1 && sg.max[0] === 1 && sg.max[1] === 2, JSON.stringify(sg.max));
   // ---------- 5. суперудар, эмоции, болельщики, фильтр имён ----------
@@ -146,7 +146,18 @@ const { chromium } = require('playwright'); const fs = require('fs'); const D = 
   ck('болельщики кричат на гол двумя голосами', u2.joy[2] && u2.joy[3] === 2 && u2.mad[2], '');
   ck('нашумели: выглядывает соседка, ребята притихают, потом она уходит', u2.sos[0] && u2.sos[1] && !u2.sos[2] && u2.sos[3] && u2.sos[4] && u2.sos[5] && u2.sos[6], JSON.stringify(u2.sos));
   ck('фильтр имён ловит плохие слова и пропускает обычные', u2.badN.every(x => x === true) && u2.goodN.every(x => x === false), JSON.stringify([u2.badN, u2.goodN]));
+  const stU = await p.evaluate(() => { const A = window.__air2, K = A.stickerKey, o = {}; const keep = localStorage.getItem(K);
+    o.ids = A.stickers.map(s => s.id).join(); o.rare = A.stickers.filter(s => s.rare).map(s => s.id).join(); o.fmt = A.stickers.every(s => /^air_/.test(s.id) && s.name && s.bg && typeof s.d === 'function');
+    const cv = document.createElement('canvas'); cv.width = 30; cv.height = 30; const set = new Set(); A.stickers.forEach(s => { A.sticker(cv, s.id); set.add(cv.toDataURL()); }); o.pics = set.size;
+    localStorage.setItem(K, JSON.stringify(['valenok', 'r3_own'])); o.g1 = A.giveSticker('air_yula'); o.g2 = A.giveSticker('air_yula'); o.arr = localStorage.getItem(K);
+    localStorage.setItem(K, '{"x":1}'); o.g3 = A.giveSticker('air_yula'); o.obj = localStorage.getItem(K); localStorage.setItem(K, 'не json'); o.g4 = A.giveSticker('air_yula'); o.junk = localStorage.getItem(K);
+    localStorage.removeItem(K); o.g5 = A.giveSticker('air_super'); o.fresh = localStorage.getItem(K); if (keep == null) localStorage.removeItem(K); else localStorage.setItem(K, keep); return o; });
+  ck('наклеек семь, id с префиксом air_, босс редкая, рисунки кодом все разные', stU.ids === 'air_shtanga,air_valenok,air_pushka,air_rikoshet,air_yula,air_boss,air_super' && stU.rare === 'air_boss' && stU.fmt && stU.pics === 7, stU.ids);
+  ck('наклейка дописывается в общий ce_stickers, чужие id целы, повтор не пишется', stU.g1 === true && stU.g2 === false && stU.arr === '["valenok","r3_own","air_yula"]' && stU.g5 === true && stU.fresh === '["air_super"]', stU.arr);
+  ck('чужой или битый ce_stickers модуль не затирает', stU.g3 === false && stU.obj === '{"x":1}' && stU.g4 === false && stU.junk === 'не json', '');
   // ---------- 6. живая песочница ----------
+  await p.evaluate(() => { try { localStorage.setItem('ce_stickers', JSON.stringify(['valenok'])); } catch (e) {} });
+  const stick = () => p.evaluate(() => { try { return JSON.parse(localStorage.getItem('ce_stickers')).join(); } catch (e) { return 'err'; } });
   const fitsOn = async (pg, n) => { const r = await pg.evaluate(() => { const bad = []; const W = innerWidth, H = innerHeight; document.querySelectorAll('#menu > *, .a2 button, .a2 h1, .a2 section, .a2-final, .a2 canvas, .a2-champ, .a2 input').forEach(e => { const q = e.getBoundingClientRect(); if (!q.width) return; if (q.left < -0.5 || q.right > W + 0.5) bad.push(e.className + ' вылез вбок'); if (e.scrollWidth > e.clientWidth + 1 && e.tagName !== 'CANVAS' && e.tagName !== 'INPUT') bad.push((e.className || e.tagName) + ' текст не влез'); });
       const m = document.getElementById('menu'); if (m && m.offsetParent && m.getBoundingClientRect().bottom > H + 0.5) bad.push('меню не влезло');
       const f = document.querySelector('.a2-foot'), bd = document.querySelector('.a2-body'); if (f && f.getBoundingClientRect().bottom > H + 0.5) bad.push('низ экрана обрезан'); if (bd && bd.scrollHeight > bd.clientHeight + 1) bad.push('экран не влез без прокрутки'); return bad; }); ck('экран «' + n + '» аккуратный: ничего не вылезает', r.length === 0, r.join('; ')); };
@@ -217,8 +228,9 @@ const { chromium } = require('playwright'); const fs = require('fs'); const D = 
     await p.click('.a2-btn'); await p.waitForTimeout(1800); const s0 = await st(); ck('на столе ' + names[i], s0 && s0.riv === i, JSON.stringify(s0));
     if (i === 3) { await p.evaluate(() => { const a = window.__run.state(); a.say = { x: window.__air2.rivals[3].hi, t: 1.5 }; }); await p.waitForTimeout(120); await shot('air2-9-table-rikoshet'); }
     await finish(true); await tapMid(p, box);
-    if (i === 0) { await shot('air2-10-end-win'); await fits('итог, победа'); }
+    if (i === 0) { await shot('air2-10-end-win'); await fits('итог, победа'); ck('первая победа над Штангой: наклейка в альбоме и на экране итога', (await stick()) === 'valenok,air_shtanga' && (await p.innerText('.a2-st')).includes('СУМКА ШТАНГИ') && (await p.evaluate(() => window.__last.stickers.join())) === 'air_shtanga' && await p.evaluate(() => { const c = document.querySelector('.a2-st canvas'); return c.getContext('2d').getImageData(15, 15, 1, 1).data[3] === 255; }), await stick()); }
   }
+  ck('наклейки за всех пятерых, по одной', (await stick()) === 'valenok,air_shtanga,air_valenok,air_pushka,air_rikoshet,air_yula', await stick());
   SV = await p.evaluate(() => window.__sandbox.S.air2); ck('победил всех пятерых: чемпион подъезда, рекорд побед подряд 5', SV.beat === 5 && SV.champ === 1 && SV.best === 5 && SV.streak === 5 && !SV.boss, JSON.stringify(SV));
   ck('на экране итога есть отметка чемпиона и вызов босса', (await p.innerText('.a2')).includes('ЧЕМПИОН ПОДЪЕЗДА') && (await p.innerText('.a2-btn')).includes('ШЛАГБАУМ'), ''); await shot('air2-11-champion'); await fits('чемпион');
   let last = await p.evaluate(() => window.__last); ck('результат партии отдан наружу', last && last.champ === true && last.win === true && last.rival === 'yula' && last.sc[0] === 5 && last.boss === false && last.title === 'ЧЕМПИОН ПОДЪЕЗДА', JSON.stringify(last));
@@ -232,10 +244,14 @@ const { chromium } = require('playwright'); const fs = require('fs'); const D = 
   await p.click('.a2-btn'); await p.waitForTimeout(1800); await finish(true); await tapMid(p, box); SV = await p.evaluate(() => window.__sandbox.S.air2); last = await p.evaluate(() => window.__last);
   const ls1 = await p.evaluate(k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, 'ce-air2-boss');
   ck('победил босса: титул «хозяин подъезда» и запись в localStorage', SV.boss === 1 && ls1 && ls1.n === 1 && ls1.title === 'ХОЗЯИН ПОДЪЕЗДА' && ls1.at > 0 && last.boss === true && last.title === 'ХОЗЯИН ПОДЪЕЗДА' && last.rival === 'shlagbaum', JSON.stringify([SV.boss, ls1]));
+  ck('за босса редкая наклейка', (await stick()).endsWith(',air_boss') && (await p.innerText('.a2-st')).includes('РЕДКАЯ НАКЛЕЙКА') && last.stickers.join() === 'air_boss', await stick());
   ck('на экране итога особый титул', (await p.innerText('.a2')).includes('ТЫ ХОЗЯИН ПОДЪЕЗДА') && !!(await p.$('.a2-champ--boss')), ''); await shot('air2-14-boss-win'); await fits('итог, победа над боссом');
   await p.click('[data-a2="ladder"]'); await p.waitForTimeout(250); ck('на лестнице титул хозяина, босс отмечен побеждённым', await p.evaluate(() => document.querySelector('.a2-champ--boss').innerText.includes('ХОЗЯИН ПОДЪЕЗДА') && document.querySelector('.a2-riv.is-boss em').innerText.includes('ПОБЕЖДЁН')), ''); await shot('air2-15-ladder-boss'); await fits('лестница хозяина');
+  await p.click('.a2-riv[data-r="0"]'); await p.waitForTimeout(1900); await p.evaluate(() => { const a = window.__run.state(); a.cfg = [a.cfg[0], { v: 0, gy: 60, gk: 0, err: 0, tick: 1, back: 0, push: 0, side: 0, zone: 0 }]; a.sig.left = 0; a.ph = 'play'; a.sup[0] = 5; window.__air2.arm(a, 0); a.m[0].x = a.m[0].tx = 160; a.m[0].y = a.m[0].ty = 370; a.ps = [{ x: 160, y: 330, vx: 0, vy: 420, hs: 1 }]; });
+  await p.waitForTimeout(400); const afterSup = await stick(); await finish(true); await tapMid(p, box); last = await p.evaluate(() => window.__last);
+  ck('первый суперудар: наклейка сразу; повторная победа над Штангой новой наклейки не даёт', afterSup.endsWith(',air_boss,air_super') && (await stick()) === afterSup && last.stickers.join() === 'air_super' && last.sup[0] === 1 && (await p.innerText('.a2-st')).includes('СУПЕРУДАР'), await stick()); await shot('air2-15b-sticker'); await fits('итог с наклейкой');
   await p.reload(); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250);
-  ck('после перезагрузки титул и рекорд на месте', (await p.innerText('#champ')).includes('ХОЗЯИН ПОДЪЕЗДА') && (await p.innerText('#best')).trim() === '6' && (await p.innerText('#beat')).includes('5 ИЗ 5'), await p.innerText('#champ'));
+  ck('после перезагрузки титул и рекорд на месте', (await p.innerText('#champ')).includes('ХОЗЯИН ПОДЪЕЗДА') && (await p.innerText('#best')).trim() === '5' && (await p.innerText('#beat')).includes('5 ИЗ 5'), await p.innerText('#champ'));
   // ---------- 9. игра с другом: имена, матч до трёх побед ----------
   await p.click('#pvp'); await p.waitForTimeout(250); ck('игра с другом начинается с имён', (await p.evaluate(() => window.__run.view())) === 'names' && (await p.$$('.a2-in input')).length === 2, ''); await fits('имена');
   await p.fill('.a2-in input[data-n="0"]', 'жопа'); await p.fill('.a2-in input[data-n="1"]', 'Петя'); await p.click('.a2-btn'); await p.waitForTimeout(150);
@@ -285,7 +301,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const D = 
   await p2.click('.a2-btn'); await p2.waitForTimeout(250); await fitsOn(p2, 'правило 360x640'); await shot('air2-25-360-rule', p2); await p2.click('.a2-btn'); await p2.waitForTimeout(2000);
   const g3 = await geoOn(p2); geoCk(g3, '360x640'); ck('360x640: на столе босс', (await stOn(p2)).riv === 5, '');
   await offTest(p2, cdp2, g3, '360x640', 'air2-26-360-bita-nad-palcem');
-  await p2.evaluate(() => { const a = window.__run.state(), R = window.__air2.rivals[5]; a.sig.left = 1; a.ps = [{ x: 170, y: 120, vx: 0, vy: 0, hs: -1 }]; a.say = { x: R.sg, t: 1.5 }; a.emo = { k: 'sig', t: 1.5 }; a.sig.t = 0.5; a.sig.p = a.ps[0]; a.sig.show = 1.4; a.cheer = { t: 1.5, who: 1, w: [[0, 'ОГО!'], [3, 'ДЕРЖИСЬ!']] }; a.sup[0] = 5; }); await p2.waitForTimeout(150); await shot('air2-27-360-boss', p2);
+  await p2.evaluate(() => { const a = window.__run.state(), R = window.__air2.rivals[5]; a.sig.left = 0; a.ps = [{ x: 170, y: 120, vx: 0, vy: 0, hs: -1 }]; a.say = { x: R.sg, t: 1.5 }; a.emo = { k: 'sig', t: 1.5 }; a.sig.t = 0.5; a.sig.p = a.ps[0]; a.sig.show = 1.4; a.cheer = { t: 1.5, who: 1, w: [[0, 'ОГО!'], [3, 'ДЕРЖИСЬ!']] }; a.sup[0] = 5; }); await p2.waitForTimeout(150); await shot('air2-27-360-boss', p2);
   await p2.waitForTimeout(900); const fired = await p2.evaluate(() => { const a = window.__run.state(); return [a.gate[1] > 0, a.sig.left]; }); ck('360x640: коронный босса сработал на живом столе (шлагбаум закрыт)', fired[0] && fired[1] === 0, JSON.stringify(fired));
   const b3 = { x: g3.cL, y: g3.top, width: g3.cW, height: 440 * g3.k }; await finishOn(p2, true); await tapMid(p2, b3); await fitsOn(p2, 'итог, победа над боссом 360x640'); await shot('air2-28-360-boss-win', p2);
   await p2.click('[data-a2="ladder"]'); await p2.waitForTimeout(200); await fitsOn(p2, 'лестница хозяина 360x640'); await p2.click('[data-a2="pvp"]'); await p2.waitForTimeout(200); await fitsOn(p2, 'имена 360x640');

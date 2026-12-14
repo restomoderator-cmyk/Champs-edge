@@ -9,7 +9,7 @@
      События дня выбираются по дате из таблицы DVEVENTS: дневные, праздники (ёлка, салют, Масленица, день рождения), ночные и редкие гости раз в неделю.
      Вызов дня: один из ребят подходит и зовёт в игру (DVCHAL). За победу обычная наклейка, за пойманного редкого гостя редкая (DVSTICK).
      Наклейки висят на экране «Шкафчик» (кнопка во дворе; позже он переедет в раздевалку игры). Погода дня: см. DVWX.
-     Для слалома модуль пишет в localStorage два ключа: ce_weather_today = {"date","kind","src"} и ce_dog_puddle = {"at","active"} (пасхалка с лужей).
+     Для слалома модуль пишет в localStorage два ключа: ce_weather_today = {"date","kind","src"} и ce_dog_puddle = {"at","active","dog"} (пасхалка с лужей; dog: кличка собаки, если задана, для надписи «Привет от <кличка>!» в слаломе).
 
      Вход один: dvorRun(opts) -> { stop(), set(patch), state(), ... }. Всё нужное приходит в opts:
        mount    элемент, в который встаёт двор (обязателен). Двор занимает его ширину, стороны 320 на 480
@@ -579,27 +579,37 @@
       at: function (s) { return (s.ph === 1 || s.ph === 3) && s.x < 316 ? [s.x, s.y - 22] : null; }, y: function (s) { return s.y; } },
 
     /* РЕДКИЕ ГОСТИ (guest: 1): раз в неделю, см. dvGuestFor. stick: какую редкую наклейку дают, если успеть нажать. here(s): можно ли сейчас поймать.
-       flee(s, E): что делает, когда его поймали или попали снежком. Гость заходит, уходит и возвращается, пока двор открыт */
+       flee(s, E): уходит после пойманной наклейки. dodge(s, E): попали снежком, пугается и перебегает в другое место двора, но остаётся (наклейку можно получить).
+       Гость заходит, уходит и возвращается, пока двор открыт */
     { id: 'snegir', name: 'СНЕГИРЬ', guest: 1, stick: 'snegir', say: ['Фью! Редкая птица. Как и ты.'],
-      init: function (s, E) { s.ph = 0; s.w = E.forced() ? 0.6 : 5 + E.rnd() * 8; s.x = 340; s.y = 236; s.a = 0; },
+      perch: [[232, 313], [94, 334], [172, 362]],
+      init: function (s, E) { s.ph = 0; s.w = E.forced() ? 0.6 : 5 + E.rnd() * 8; s.x = 340; s.y = 236; s.a = 0; s.pk = 0; },
       step: function (s, dt) {
-        var a;
-        if (s.ph === 0) { s.w -= dt; if (s.w <= 0) { s.ph = 1; s.a = 0; } }
+        var a, P = this.perch[s.pk];
+        if (s.ph === 0) { s.w -= dt; if (s.w <= 0) { s.ph = 1; s.a = 0; s.pk = 0; } }
         else if (s.ph === 1) { s.a += dt / 1.5; a = Math.min(1, s.a); s.x = 340 - 108 * a; s.y = 236 + 77 * a - Math.sin(a * 3.14) * 18; if (s.a >= 1) { s.ph = 2; s.w = 20; } }
-        else if (s.ph === 2) { s.w -= dt; if (s.w <= 0) { s.ph = 3; s.a = 0; } }
-        else { s.a += dt / 1.4; s.x = 232 - 150 * s.a; s.y = 313 - 190 * s.a * s.a - 40 * s.a; if (s.a >= 1) { s.ph = 0; s.w = 50; } }
+        else if (s.ph === 2) { s.w -= dt; if (s.w <= 0) { s.ph = 3; s.a = 0; s.fx = s.x; s.fy = s.y; } }
+        else if (s.ph === 4) { s.a += dt / 0.9; a = Math.min(1, s.a); s.x = s.fx + (P[0] - s.fx) * a; s.y = s.fy + (P[1] - s.fy) * a - Math.sin(a * 3.14) * 34; if (s.a >= 1) { s.ph = 2; s.w = Math.max(s.w, 14); } }
+        else { s.a += dt / 1.4; s.x = s.fx - 150 * s.a; s.y = s.fy - 190 * s.a * s.a - 40 * s.a; if (s.a >= 1) { s.ph = 0; s.w = 50; } }
       },
-      here: function (s) { return s.ph === 2; }, flee: function (s) { if (s.ph === 2) { s.ph = 3; s.a = 0; } },
+      here: function (s) { return s.ph === 2; }, flee: function (s) { if (s.ph === 2) { s.ph = 3; s.a = 0; s.fx = s.x; s.fy = s.y; } },
+      dodge: function (s) { if (s.ph !== 2) return; s.fx = s.x; s.fy = s.y; s.pk = (s.pk + 1) % this.perch.length; s.ph = 4; s.a = 0; },
       draw: function (s, p, E) {
         if (s.ph === 0) return; var B = p.B, x = Math.round(s.x), y = Math.round(s.y) - (s.ph === 2 && (E.t() % 1.7) < 0.15 ? 1 : 0), f = Math.floor(E.t() * 10) % 2;
         B('#181425', x - 7, y - 4, 3, 2); B('#3a4466', x - 4, y - 6, 7, 5); B('#e43b44', x - 1, y - 5, 5, 4); B('#181425', x, y - 9, 5, 4); B('#ffffff', x + 3, y - 8, 1, 1); B('#3a4466', x + 5, y - 7, 2, 1);
         if (s.ph === 2) { B('#5a6988', x, y - 1, 1, 1); B('#5a6988', x + 2, y - 1, 1, 1); } else B('#3a4466', x - 4, f ? y - 10 : y - 3, 6, 3);
       },
-      at: function (s) { return s.ph === 2 ? [s.x, s.y - 6] : null; }, y: function () { return 338; } },
+      at: function (s) { return s.ph === 2 ? [s.x, s.y - 6] : null; }, y: function (s) { return Math.max(338, s.y + 25); } },
     { id: 'ezh', name: 'ЁЖ', guest: 1, stick: 'ezh', say: ['Фыр. Я по делам.'], hitSay: 'Фыр! Свернулся в клубок.',
-      init: function (s, E) { s.ph = 0; s.w = E.forced() ? 0.6 : 6 + E.rnd() * 8; s.x = 332; s.curl = 0; },
-      step: function (s, dt, E) { if (s.ph === 0) { s.w -= dt; if (s.w <= 0) { s.ph = 1; s.x = 332; } } else if (E.t() > s.curl) { s.x -= 13 * dt; if (s.x < -14) { s.ph = 0; s.w = 45; } } },
-      here: function (s) { return s.ph === 1 && s.x > 6 && s.x < 314; }, flee: function (s, E) { s.curl = E.t() + 3; },
+      init: function (s, E) { s.ph = 0; s.w = E.forced() ? 0.6 : 6 + E.rnd() * 8; s.x = 332; s.curl = 0; s.run = null; },
+      step: function (s, dt, E) {
+        if (s.ph === 0) { s.w -= dt; if (s.w <= 0) { s.ph = 1; s.x = 332; s.run = null; } return; }
+        if (E.t() <= s.curl) return;
+        if (s.run != null) { s.x += (s.run > s.x ? 1 : -1) * 70 * dt; if (Math.abs(s.run - s.x) < 3) { s.x = s.run; s.run = null; } return; }
+        s.x -= 13 * dt; if (s.x < -14) { s.ph = 0; s.w = 45; }
+      },
+      here: function (s) { return s.ph === 1 && s.x > 6 && s.x < 314; }, flee: function (s, E) { s.curl = E.t() + 3; s.run = null; },
+      dodge: function (s, E) { s.curl = E.t() + 1; s.run = s.x > 160 ? Math.max(40, s.x - 130) : Math.min(290, s.x + 130); },
       draw: function (s, p, E) {
         if (s.ph !== 1) return; var B = p.B, D = p.D, x = Math.round(s.x), y = 364, i, f = Math.floor(E.t() * 6) % 2, curl = s.curl > E.t();
         D('rgba(58,68,102,.3)', x, y, 8, 2); D('#3e2731', x, y - 4, curl ? 6 : 7, 4);
@@ -610,8 +620,13 @@
       at: function (s) { return this.here(s) ? [s.x, 352] : null; }, y: function () { return 364; } },
     { id: 'horse', name: 'ЛОШАДЬ', guest: 1, stick: 'horse', say: ['Дзынь-дзынь! Но-о, поехали!'], hitSay: 'Иго-го! Понеслась.',
       init: function (s, E) { s.ph = 0; s.w = E.forced() ? 0.6 : 6 + E.rnd() * 8; s.x = -60; s.v = 28; },
-      step: function (s, dt) { if (s.ph === 0) { s.w -= dt; if (s.w <= 0) { s.ph = 1; s.x = -60; s.v = 28; } } else { s.x += s.v * dt; if (s.x > 384) { s.ph = 0; s.w = 55; } } },
-      here: function (s) { return s.ph === 1 && s.x > 10 && s.x < 310; }, flee: function (s) { s.v = 84; },
+      step: function (s, dt) {
+        if (s.ph === 0) { s.w -= dt; if (s.w <= 0) { s.ph = 1; s.x = -60; s.v = 28; } return; }
+        s.x += s.v * dt; if (s.dash > 0) { s.dash -= dt; if (s.dash <= 0) s.v = 28; }
+        if (s.x > 384) { s.ph = 0; s.w = s.dash > 0 ? 1.2 : 55; s.dash = 0; }
+      },
+      here: function (s) { return s.ph === 1 && s.x > 10 && s.x < 310; }, flee: function (s) { s.v = 84; s.dash = 0; },
+      dodge: function (s) { s.v = 90; s.dash = 1.4; },
       draw: function (s, p, E) {
         if (s.ph !== 1) return; var B = p.B, D = p.D, x = Math.round(s.x), y = 300, f = Math.floor(E.t() * (s.v > 40 ? 14 : 8)) % 2, c1 = '#733e39', c2 = '#3e2731';
         D('rgba(58,68,102,.3)', x - 10, y, 30, 2);
@@ -624,17 +639,19 @@
       },
       at: function (s) { return this.here(s) ? [s.x, 286] : null; }, y: function () { return 300; } },
     { id: 'moroz', name: 'ДЕД МОРОЗ', guest: 1, stick: 'moroz', say: ['С Новым годом! Держи редкую наклейку.'], hitSay: 'Ох! В Деда Мороза? Смело.',
-      init: function (s, E) { s.ph = 0; s.w = E.forced() ? 0.6 : 6 + E.rnd() * 8; s.x = 346; },
+      init: function (s, E) { s.ph = 0; s.w = E.forced() ? 0.6 : 6 + E.rnd() * 8; s.x = 346; s.tx = 246; },
       step: function (s, dt, E) {
+        if (s.ph === 4) { s.x += (s.tx > s.x ? 1 : -1) * 60 * dt; if (Math.abs(s.tx - s.x) < 2) { s.x = s.tx; s.ph = 2; s.w = Math.max(s.w, 12); } return; }
         if (E.t() < s.say) return;
-        if (s.ph === 0) { s.w -= dt; if (s.w <= 0) { s.ph = 1; s.x = 346; } }
-        else if (s.ph === 1) { s.x -= 24 * dt; if (s.x <= 246) { s.x = 246; s.ph = 2; s.w = 18; } }
+        if (s.ph === 0) { s.w -= dt; if (s.w <= 0) { s.ph = 1; s.x = 346; s.tx = 246; } }
+        else if (s.ph === 1) { s.x -= 24 * dt; if (s.x <= s.tx) { s.x = s.tx; s.ph = 2; s.w = 18; } }
         else if (s.ph === 2) { s.w -= dt; if (s.w <= 0) s.ph = 3; }
         else { s.x += 24 * dt; if (s.x > 346) { s.ph = 0; s.w = 50; } }
       },
       here: function (s) { return s.ph > 0 && s.x < 312; },
+      dodge: function (s) { if (s.ph === 0) return; s.tx = s.x > 180 ? 120 : 246; s.ph = 4; },
       draw: function (s, p, E) {
-        if (s.ph === 0) return; var B = p.B, x = Math.round(s.x), y = 302, tt = E.t() * (s.ph === 2 ? 1 : 3);
+        if (s.ph === 0) return; var B = p.B, x = Math.round(s.x), y = 302, tt = E.t() * (s.ph === 2 ? 1 : s.ph === 4 ? 6 : 3);
         p.D('#a22633', x - 13, y - 6, 6, 6); B('#fee761', x - 15, y - 13, 4, 2); B('#fee761', x + 11, y - 42, 1, 42); B('#ffffff', x + 10, y - 45, 3, 3); B('#2ce8f5', x + 11, y - 44, 1, 1);
         dvKid(p, { x: x, y: y, ph: 0.9, big: 1, hat: 'pom', hatc: '#e43b44', hat2: '#ffffff', hair: '#ffffff', coat: '#e43b44', coat2: '#a22633', scarf: '#ffffff', pants: '#a22633', boots: '#c0cbdc', mit: '#ffffff' }, tt, s.say > E.t());
         B('#ffffff', x - 5, y - 27, 10, 5); B('#ffffff', x - 3, y - 22, 6, 3); B('#ffffff', x - 7, y - 8, 14, 2);
@@ -1144,7 +1161,7 @@
       later(1.3, function () {
         dogGo(DVPUD[0] - 10, DVPUD[1], 96, function () {
           dog.dir = 1; dogSit(4);
-          later(1.5, function () { puddle = { at: Date.now(), active: true }; dvLsSet(DVPUDKEY, puddle); dogSay(DVDOG.puddle); if (o.onPuddle) o.onPuddle(puddle); });
+          later(1.5, function () { puddle = { at: Date.now(), active: true }; if (sv.dog.name) puddle.dog = sv.dog.name; dvLsSet(DVPUDKEY, puddle); dogSay(DVDOG.puddle); if (o.onPuddle) o.onPuddle(puddle); });
           later(3.2, function () { dogGo(DVSULK[0], DVSULK[1], 64, function () { dog.busy = false; if (sv.dog.sulk) { dog.mode = 'sulk'; dog.dir = -1; } }); });
         });
       });
@@ -1170,7 +1187,7 @@
     function guestTap(s, at, hit) {
       var e = s.ev, sk = stickOf(e.stick); if (!e.here(s) || !sk) return;
       s.say = t + 3.2;
-      if (hit) { bubble(tr(e.name), tr(e.hitSay || DVGUESTHIT), at[0], at[1] - 22); if (e.flee) e.flee(s, E); return; }
+      if (hit) { bubble(tr(e.name), tr(e.hitSay || DVGUESTHIT), at[0], at[1] - 22); if (e.dodge) e.dodge(s, E); s.dodged = (s.dodged || 0) + 1; return; }
       if (has(sk.id)) { hearts(at[0], at[1] - 8, 3); bubble(tr(e.name), tr('Эта наклейка уже на шкафчике.'), at[0], at[1] - 22); }
       else { s.st = 'caught'; give(sk, tr('РЕДКАЯ НАКЛЕЙКА'), tr(e.say[0])); }
       if (e.flee) later(2.5, function () { e.flee(s, E); });
@@ -1497,7 +1514,7 @@
           dog: { x: dog.x, y: dog.y, mode: dog.mode, carry: dog.carry, name: sv.dog.name, bond: sv.dog.bond, level: level(), visits: sv.dog.visits, plays: sv.dog.plays, fed: sv.dog.fed, acts: actOn(), hits: sv.dog.hits, sulk: !!sv.dog.sulk, back: dog.back, busy: dog.busy },
           out: kids.filter(function (k) { return !k.home; }).map(function (k) { return k.id; }), home: kids.filter(function (k) { return k.home; }).map(function (k) { return k.id; }), waver: waver,
           kids: kids.map(function (k) { return { id: k.id, x: k.x, y: k.y, home: k.home, lost: k.lost, walking: !!k.goal }; }),
-          events: evs.map(function (s) { return s.ev.id; }), ev: evs.map(function (s) { return { id: s.ev.id, at: s.ev.at(s), st: s.st, here: s.ev.here ? s.ev.here(s) : undefined }; }),
+          events: evs.map(function (s) { return s.ev.id; }), ev: evs.map(function (s) { return { id: s.ev.id, at: s.ev.at(s), st: s.st, here: s.ev.here ? s.ev.here(s) : undefined, dodged: s.dodged || 0 }; }),
           weather: { kind: wxKind, src: wxSrc, geo: sv.geo, busy: wxBusy }, puddle: !!(puddle && puddle.active), locker: !!lock, wish: sv.wish, nose: !(sv.snow && sv.snow.nose === 0),
           ice: ICE.filter(function (q) { return q.fy < 0 && t >= q.back; }).length, birds: t >= birdsT,
           snowman: dvSnowStage(sv.snow, day), challenge: ch ? { day: ch.day, kid: ch.kid, game: ch.game, st: ch.st, result: result() } : null, stickers: sv.stickers.slice(),
