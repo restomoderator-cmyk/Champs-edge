@@ -19,7 +19,7 @@ header { align-self: stretch; display: flex; align-items: center; gap: 8px; padd
 .tag { background: var(--yellow); color: var(--ink); font: 8px var(--head); padding: 5px 7px; white-space: nowrap; }
 h1 { flex: 1; font: 11px/1 var(--head); margin: 0; color: var(--yellow); white-space: nowrap; }
 #lang { min-width: 52px; min-height: 44px; border: 0; background: none; color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 9px var(--head); cursor: pointer; }
-#mount { width: min(100%, calc((100vh - 226px) * 0.6667)); width: min(100%, calc((100dvh - 226px) * 0.6667)); min-width: min(100%, 300px); }
+#mount { width: min(100%, calc((100vh - 292px) * 0.6667)); width: min(100%, calc((100dvh - 292px) * 0.6667)); min-width: min(100%, 300px); }
 .ctl { align-self: stretch; padding: 8px 10px 0; display: flex; flex-direction: column; gap: 5px; }
 h2 { font: 8px var(--head); margin: 2px 0 0; color: var(--mist); }
 .grid { display: grid; gap: 5px; }
@@ -36,44 +36,62 @@ h2 { font: 8px var(--head); margin: 2px 0 0; color: var(--mist); }
   <section class="ctl">
     <h2 id="h-tod"></h2><div class="grid" id="tods" style="grid-template-columns:repeat(5,1fr)"></div>
     <h2 id="h-prog"></h2><div class="grid" id="prog" style="grid-template-columns:repeat(4,1fr)"></div>
+    <h2 id="h-day"></h2><div class="grid" id="days" style="grid-template-columns:repeat(5,1fr)"></div>
     <p id="log"></p>
   </section>
 </main>
 <script src="dvor-next.js"></script>
 <script>
 (function () {
-  var KEY = 'ce-dvor-sandbox', DV = window.__dvor, S = { tod: '', prog: 0, lang: 'ru' }, $ = function (id) { return document.getElementById(id); };
+  var KEY = 'ce-dvor-sandbox', DV = window.__dvor, S = { tod: '', prog: 0, lang: 'ru', shift: 0, win: 0 }, $ = function (id) { return document.getElementById(id); };
   try { var q = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in q) if (k in S) S[k] = q[k]; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-  var P = new URLSearchParams(location.search);
-  if (P.has('tod')) S.tod = P.get('tod'); if (P.has('prog')) S.prog = +P.get('prog') || 0; if (P.has('lang')) S.lang = P.get('lang') === 'en' ? 'en' : 'ru';
+  /* Параметры адреса (для проверки): tod, prog, lang, date=ГГГГ-ММ-ДД, ev=cat,crow (или none), win=1, fresh=1 (стереть сохранение двора), stay=1 (не уходить по ссылкам) */
+  var P = new URLSearchParams(location.search), FIX = P.get('date') || '', EV = P.has('ev') ? P.get('ev').split(',').filter(function (x) { return x && x !== 'none'; }) : null;
+  if (P.has('tod')) S.tod = P.get('tod'); if (P.has('prog')) S.prog = +P.get('prog') || 0; if (P.has('lang')) S.lang = P.get('lang') === 'en' ? 'en' : 'ru'; if (P.has('win')) S.win = +P.get('win') ? 1 : 0;
+  if (P.has('fresh')) { try { localStorage.removeItem('ce-dvor-save'); } catch (e) {} S.shift = 0; }
   /* Четыре состояния для проверки открытия: сколько матчей и сколько из них с холодной головой */
   var PROG = [{ matches: 0, calm: 0 }, { matches: 1, calm: 0 }, { matches: 3, calm: 0 }, { matches: 3, calm: 3 }];
   var T = {
-    ru: { tag: 'ПЕСОЧНИЦА', ttl: 'ЖИВОЙ ДВОР', tod: 'ВРЕМЯ СУТОК', prog: 'МАТЧЕЙ СЫГРАНО', clock: 'ПО ЧАСАМ', tods: { morning: 'УТРО', day: 'ДЕНЬ', evening: 'ВЕЧЕР', night: 'НОЧЬ' }, pr: [['0', 'всё закрыто'], ['1', ''], ['3', ''], ['3', 'холодная голова']],
-      hint: 'Нажми на место, на ребят или на собаку.', closed: 'Закрыто: ', go: 'Открываю: ' },
-    en: { tag: 'SANDBOX', ttl: 'LIVING YARD', tod: 'TIME OF DAY', prog: 'GAMES PLAYED', clock: 'BY CLOCK', tods: { morning: 'MORNING', day: 'DAY', evening: 'EVENING', night: 'NIGHT' }, pr: [['0', 'all locked'], ['1', ''], ['3', ''], ['3', 'cool head']],
-      hint: 'Tap a place, a kid or the dog.', closed: 'Locked: ', go: 'Opening: ' }
+    ru: { tag: 'ПЕСОЧНИЦА', ttl: 'ЖИВОЙ ДВОР', tod: 'ВРЕМЯ СУТОК', prog: 'МАТЧЕЙ СЫГРАНО', day: 'ДЕНЬ И ВЫЗОВ', clock: 'ПО ЧАСАМ', tods: { morning: 'УТРО', day: 'ДЕНЬ', evening: 'ВЕЧЕР', night: 'НОЧЬ' }, pr: [['0', 'всё закрыто'], ['1', ''], ['3', ''], ['3', 'холодная голова']],
+      today: 'СЕГОДНЯ', d1: '+1 ДЕНЬ', d7: '+7 ДНЕЙ', won: 'ВЫЗОВ', wonS: ['не выигран', 'выигран'], reset: 'СБРОС', resetS: 'сохранения', mon: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+      hint: 'Жми на места, ребят, собаку и снег.', closed: 'Закрыто: ', go: 'Открываю: ', wiped: 'Сохранение двора стёрто.' },
+    en: { tag: 'SANDBOX', ttl: 'LIVING YARD', tod: 'TIME OF DAY', prog: 'GAMES PLAYED', day: 'DAY AND CHALLENGE', clock: 'BY CLOCK', tods: { morning: 'MORNING', day: 'DAY', evening: 'EVENING', night: 'NIGHT' }, pr: [['0', 'all locked'], ['1', ''], ['3', ''], ['3', 'cool head']],
+      today: 'TODAY', d1: '+1 DAY', d7: '+7 DAYS', won: 'CHALLENGE', wonS: ['not won', 'won'], reset: 'RESET', resetS: 'the save', mon: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      hint: 'Tap places, kids, the dog and the snow.', closed: 'Locked: ', go: 'Opening: ', wiped: 'Yard save wiped.' }
   };
   function low(t) { return t.charAt(0) + t.slice(1).toLowerCase(); }
-  var run = DV.run({ mount: $('mount'), tod: S.tod, matches: PROG[S.prog].matches, calm: PROG[S.prog].calm, lang: S.lang,
-    onPlace: function (p, open) {
-      var L = T[S.lang]; window.__last = { id: p.id, open: open, href: p.href };
+  /* День песочницы: сегодня плюс сдвиг (кнопки «+1 день», «+7 дней») или дата из адреса */
+  function dateStr() { var d = FIX ? new Date(FIX + 'T12:00:00') : new Date(); d.setDate(d.getDate() + S.shift); return DV.dayStr(d); }
+  function dateShort() { var a = dateStr().split('-'); return +a[2] + ' ' + T[S.lang].mon[+a[1] - 1]; }
+  /* Итог вызова дня. Сейчас его задаёт переключатель; когда мини-игры начнут отдавать результат, он придёт сюда же (opts.getResult) */
+  function chalResult() { return S.win ? 'win' : ''; }
+  var run = DV.run({ mount: $('mount'), tod: S.tod, matches: PROG[S.prog].matches, calm: PROG[S.prog].calm, lang: S.lang, date: dateStr(), events: EV, getResult: chalResult,
+    onPlace: function (p, open, x) {
+      var L = T[S.lang]; window.__last = { id: p.id, open: open, href: p.href, challenge: x && x.challenge ? x.challenge.game : '' };
       $('log').textContent = open ? L.go + p.href : L.closed + p.name[S.lang] + ' (' + DV.needText(p.need, S.lang === 'en').toLowerCase() + ')';
       if (open && !P.has('stay')) location.href = p.href;
     } });
   function menu() {
     var L = T[S.lang], h;
-    document.documentElement.lang = S.lang; $('tag').textContent = L.tag; $('ttl').textContent = L.ttl; $('h-tod').textContent = L.tod; $('h-prog').textContent = L.prog; $('lang').textContent = S.lang === 'en' ? 'EN' : 'RU';
+    document.documentElement.lang = S.lang; $('tag').textContent = L.tag; $('ttl').textContent = L.ttl; $('h-tod').textContent = L.tod; $('h-prog').textContent = L.prog; $('h-day').textContent = L.day; $('lang').textContent = S.lang === 'en' ? 'EN' : 'RU';
     h = '<button type="button" data-t="" class="' + (S.tod ? '' : 'on') + '">' + L.clock + '<small>' + low(L.tods[DV.tod(new Date().getHours())]) + '</small></button>';
     DV.tods.forEach(function (t) { h += '<button type="button" data-t="' + t + '" class="' + (S.tod === t ? 'on' : '') + '">' + L.tods[t] + '</button>'; });
     $('tods').innerHTML = h; h = '';
     L.pr.forEach(function (p, i) { h += '<button type="button" data-p="' + i + '" class="' + (S.prog === i ? 'on' : '') + '">' + p[0] + (p[1] ? '<small>' + p[1] + '</small>' : '') + '</button>'; });
-    $('prog').innerHTML = h; if (!$('log').textContent) $('log').textContent = L.hint;
+    $('prog').innerHTML = h;
+    $('days').innerHTML = '<button type="button" data-d="0" class="' + (S.shift ? '' : 'on') + '">' + L.today + '<small>' + dateShort() + '</small></button><button type="button" data-d="1">' + L.d1 + '</button><button type="button" data-d="7">' + L.d7 + '</button>' +
+      '<button type="button" data-d="win" class="' + (S.win ? 'on' : '') + '">' + L.won + '<small>' + L.wonS[S.win] + '</small></button><button type="button" data-d="reset">' + L.reset + '<small>' + L.resetS + '</small></button>';
+    if (!$('log').textContent) $('log').textContent = L.hint;
   }
-  function apply() { save(); run.set({ tod: S.tod, matches: PROG[S.prog].matches, calm: PROG[S.prog].calm, lang: S.lang }); $('log').textContent = ''; menu(); }
+  function apply() { save(); run.set({ tod: S.tod, matches: PROG[S.prog].matches, calm: PROG[S.prog].calm, lang: S.lang, date: dateStr() }); $('log').textContent = ''; menu(); }
   $('tods').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.tod = b.getAttribute('data-t'); apply(); } });
   $('prog').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.prog = +b.getAttribute('data-p'); apply(); } });
+  $('days').addEventListener('click', function (e) {
+    var b = e.target.closest('button'), d; if (!b) return; d = b.getAttribute('data-d');
+    if (d === 'win') S.win = S.win ? 0 : 1; else if (d === 'reset') { S.shift = 0; run.reset(); } else S.shift = +d ? S.shift + +d : 0;
+    apply(); if (d === 'reset') $('log').textContent = T[S.lang].wiped;
+  });
   $('lang').addEventListener('click', function () { S.lang = S.lang === 'en' ? 'ru' : 'en'; apply(); });
   window.__sandbox = { S: S, run: run, apply: apply };
   menu();

@@ -1,28 +1,40 @@
   /* ---------- Живой двор. Самостоятельный модуль: игру не трогает и от неё не зависит ----------
      Двор одной живой картинкой вместо меню. Места: гаражи (Двор на рекорд), каток у гаражей (3 на 3), пруд (слалом),
      подъезд со столом (аэрохоккей), окно с телевизором (квиз). Нажал на место: ушёл в игру. Свет по часам телефона.
+     Во дворе живёт одна компания (Штанга, Валенок, Пушка, Рикошет, Юла) и собака с кличкой от игрока.
+     Снежки: нажал на снег, снежок летит под палец. Кнопка «СНЕЖОК» берёт снежок в руку: следующий тап кидает его в кого угодно.
+     Снеговика лепят тремя нажатиями на сугроб, он стоит DVSNOW.full дней и ещё DVSNOW.melt дня тает (по дате).
+     События дня выбираются по дате из таблицы DVEVENTS. Вызов дня: один из ребят подходит и зовёт в игру (DVCHAL).
 
-     Вход один: dvorRun(opts) -> { stop(), set(patch), state() }. Всё нужное приходит в opts:
+     Вход один: dvorRun(opts) -> { stop(), set(patch), state(), ... }. Всё нужное приходит в opts:
        mount    элемент, в который встаёт двор (обязателен). Двор занимает его ширину, стороны 320 на 480
-       tod      'morning' | 'day' | 'evening' | 'night'. Пусто: по часам телефона (сверяется раз в полминуты)
+       tod      'morning' | 'day' | 'evening' | 'night'. Пусто: по часам телефона (сверяется на каждом кадре)
        matches  сколько матчей сыграно
        calm     сколько из них с холодной головой
-       lang     'ru' | 'en'
+       lang     'ru' | 'en'; tr функция перевода игры (если её нет или она не знает строку, модуль берёт свой словарь DVEN)
+       date     'ГГГГ-ММ-ДД'. Пусто: сегодня по часам телефона. От даты зависят события, ёлка, вызов дня, таяние снеговика
+       events   список id событий вместо выбора по дате (для проверки), [] без событий
+       result   'win' | 'lose' | '': итог вызова дня, заданный снаружи (переключатель песочницы)
+       getResult function (вызов) -> 'win' | 'lose' | '': сюда потом встанет настоящий результат мини-игры. Вызов: { day, kid, game, st }
+       store    { get(), set(obj) } вместо localStorage (ключ 'ce-dvor-save'). Сохранение только на устройстве, никуда не уходит
        base     приставка к ссылкам мест (по умолчанию ссылки относительные: slalom.html и так далее)
-       onPlace  function (place, open): если не задана, открытое место открывает свою ссылку
+       onPlace  function (place, open, extra): если не задана, открытое место открывает свою ссылку. extra.challenge: вызов, если шли по нему
        art      рисунки художника, см. ниже
-     set({ tod, matches, calm, lang }) меняет состояние на ходу (в песочнице этим пользуются переключатели).
+     set({ tod, matches, calm, lang, date, events, result }) меняет состояние на ходу (в песочнице этим пользуются переключатели).
+
+     СОХРАНЕНИЕ (одна запись): dog { name, bond, visits, plays, day, pts, fed, fetch }, snow { n, day }, chal { day, kid, game, st },
+       stickers [id], crow 'день, когда варежку вернули'. bond растёт за заход в новый день (+2), за игры и за возню с собакой (не больше 5 в день).
 
      СЛОИ (снизу вверх). Холст 320 на 480, как фоны художника.
        1. back   неподвижная картинка двора: небо, дом, гаражи, каток, пруд, фонари. Сейчас рисуется кодом (paintSky + paintWorld).
        2. lights свет поверх картинки: окна, фонари, круги света на снегу. Сейчас кодом (paintLights) по таблицам WINS и LAMPS.
-       3. live   живое, всегда кодом: ребята, собака, дым, снег, мигание телевизора, облака и звёзды.
+       3. live   живое, всегда кодом: ребята, собака, события дня, снеговик, дым, снег, мигание телевизора, облака и звёзды.
        4. front  то, что стоит перед ребятами (кусты внизу). Сейчас кодом (paintFront).
      Рисунок художника встаёт одной заменой:
        art: { back: { morning: img, day: img, evening: img, night: img }, front: img }
      Тогда слои 1 и 2 кодом не рисуются вовсе (свет художник рисует сам на вечерней и ночной картинке), облака и звёзды тоже.
      Если картинка одна (art.back: img), код сам затемнит её под время суток и зажжёт окна и фонари по таблицам.
-     art.kids: { sht: img, ... } и art.dog: img заменяют фигурки (низ картинки встаёт на точку ног).
+     art.kids: { sht: img, ... } и art.dog: img заменяют фигурки (низ картинки встаёт на точку ног). Фигурки кодом временные, до рисунков художницы.
      Места, ребята, подписи и свет привязаны к координатам в таблицах PLACES, KIDS, WINS, LAMPS, TV, SMOKE ниже:
      сдвинул художник гаражи, поправь цифры в одной строке. */
   var DVW = 320, DVH = 480;
@@ -43,26 +55,49 @@
   }
   function dvOpen(p, st) { return p.need.calm ? (st.calm || 0) >= p.need.calm : (st.matches || 0) >= (p.need.matches || 0); }
 
-  /* Ребята. x, y: точка ног. Фразы: gen (любое время), по времени суток, lock (когда место рядом закрыто). Имена кроме Штанги временные */
+  /* Ребята: одна компания на всё (решение владельца 14 декабря). Те же, что в minigames/rekord-next.js (RKKIDS) и air2-next.js (A2RIV):
+     фигурки один в один с RKKIDS, куртки Валенка, Пушки, Рикошета и Юлы в цвет их карточек из аэрохоккея.
+     x, y: точка ног. place: у какого места стоит и про чей замок говорит. win: номер его окна в DVWINS (ночью он дома и машет оттуда).
+     Фразы по-русски, английские лежат в словаре DVEN. gen (любое время), по времени суток, lock (место закрыто),
+     snow (в него попали снежком), home (ночью из окна). */
   var DVKIDS = [
-    { id: 'sht', place: 'air', x: 147, y: 263, big: 1, hat: 'none', hair: '#fee761', coat: '#2ce8f5', coat2: '#0099db', scarf: '#ffffff', pants: '#262b44', boots: '#181425', mit: '#e43b44', grin: 1,
-      name: { ru: 'ШТАНГА', en: 'POSTY' },
-      ru: { gen: ['Сыграем? Проигравший несёт сумку.', 'Стол тёплый. Шайба ждёт.', 'Я тут чемпион подъезда. Пока.'], morning: 'Рано встал? Уважаю.', day: 'До пяти. Без обид.', evening: 'Ещё партию, и по домам.', night: 'Тихо! Соседи спят. Играем шёпотом.', lock: 'Сначала матч. Потом стол.' },
-      en: { gen: ['Wanna play? Loser carries the bag.', 'Table\'s warm. Puck\'s waiting.', 'I\'m the stairwell champ. For now.'], morning: 'Up early? Respect.', day: 'First to five. No hard feelings.', evening: 'One more game, then home.', night: 'Shh! Neighbors are asleep. We play in whispers.', lock: 'Game first. Table later.' } },
-    { id: 'val', place: 'r3', x: 112, y: 318, hat: 'ush', hatc: '#5a6988', hat2: '#8b9bb4', hair: '#733e39', coat: '#3e8948', coat2: '#265c42', scarf: '#feae34', pants: '#3a4466', boots: '#8b9bb4', mit: '#733e39', stick: 1,
-      name: { ru: 'ВАЛЕНОК', en: 'BOOTS' },
-      ru: { gen: ['Валенки вместо штанг. Наши правила.', 'Трое на трое, до пяти.', 'Горячая голова тут мажет.'], morning: 'Лёд за ночь схватился. Звенит!', day: 'Соседний двор опять зовёт на матч.', evening: 'Под фонарём шайбу видно. Играем.', night: 'Последний бросок. Честно.', lock: 'Сюда берут с холодной головой. Три матча.' },
-      en: { gen: ['Felt boots for goalposts. Our rules.', 'Three on three, first to five.', 'A hot head misses here.'], morning: 'Ice set overnight. It rings!', day: 'The next yard wants a game again.', evening: 'You can see the puck under the lamp. Let\'s play.', night: 'Last shot. Honest.', lock: 'You need a cool head here. Three games.' } },
-    { id: 'bel', place: 'slalom', x: 34, y: 404, hat: 'pom', hatc: '#ffffff', hat2: '#c0cbdc', hair: '#f77622', coat: '#b55088', coat2: '#68386c', scarf: '#fee761', pants: '#262b44', boots: '#ffffff', mit: '#fee761', braids: 1, skates: 1,
-      name: { ru: 'БЕЛКА', en: 'RED' },
-      ru: { gen: ['Пруд держит. Я проверяла.', 'Объезжай полыньи. Ветки бери прыжком.', 'Мой рекорд тут не побит.'], morning: 'Утром лёд самый быстрый.', day: 'Рыбак опять на том же месте.', evening: 'Успеешь круг до темноты?', night: 'Ночью пруд светится. Смотри.', lock: 'Сыграй три матча. Пруд подождёт.' },
-      en: { gen: ['The pond holds. I checked.', 'Go around the ice holes. Jump the branches.', 'Nobody\'s beaten my record here.'], morning: 'Morning ice is the fastest.', day: 'The fisherman\'s in the same spot again.', evening: 'Can you do a lap before dark?', night: 'The pond glows at night. Look.', lock: 'Play three games. The pond will wait.' } },
-    { id: 'knp', place: 'quiz', x: 307, y: 265, small: 1, hat: 'pom', hatc: '#0099db', hat2: '#124e89', hair: '#3e2731', coat: '#feae34', coat2: '#f77622', scarf: '#e43b44', pants: '#3a4466', boots: '#733e39', mit: '#0099db',
-      name: { ru: 'КНОПКА', en: 'PIP' },
-      ru: { gen: ['Там хоккей показывают. Я всё знаю!', 'Спроси меня про счёт. Любой.', 'Кто быстрее ответит, ты или я?'], morning: 'Утренний повтор. Самое важное.', day: 'Перерыв. Сейчас будут вопросы.', evening: 'Вечерний матч! Не шуми.', night: 'Телевизор не спит. Я тоже.', lock: 'Сыграй первый матч. Потом вопросы.' },
-      en: { gen: ['They\'re showing hockey in there. I know it all!', 'Ask me any score. Any.', 'Who answers faster, you or me?'], morning: 'Morning replay. The good stuff.', day: 'Intermission. Questions are coming.', evening: 'Evening game! Keep it down.', night: 'The TV never sleeps. Me neither.', lock: 'Play your first game. Then the questions.' } }
+    { id: 'sht', place: 'air', win: 0, x: 147, y: 263, big: 1, hat: 'none', hair: '#fee761', coat: '#2ce8f5', coat2: '#0099db', scarf: '#ffffff', pants: '#262b44', boots: '#181425', mit: '#e43b44', grin: 1, name: 'ШТАНГА',
+      say: { gen: ['Сыграем? Проигравший несёт сумку.', 'Стол тёплый. Шайба ждёт.', 'Я тут чемпион подъезда. Пока.'], morning: 'Рано встал? Уважаю.', day: 'До пяти. Без обид.', evening: 'Ещё партию, и по домам.', night: 'Тихо! Соседи спят. Играем шёпотом.',
+        lock: 'Сначала матч. Потом стол.', snow: 'Ах так? Лови!', home: 'Я уже дома. Сумку несу завтра.' } },
+    { id: 'val', place: 'r3', win: 6, x: 112, y: 318, hat: 'ush', hatc: '#5a6988', hat2: '#8b9bb4', hair: '#733e39', coat: '#3e8948', coat2: '#265c42', scarf: '#feae34', pants: '#3a4466', boots: '#8b9bb4', mit: '#733e39', stick: 1, name: 'ВАЛЕНОК',
+      say: { gen: ['Валенки вместо штанг. Наши правила.', 'Трое на трое, до пяти.', 'Горячая голова тут мажет.'], morning: 'Лёд за ночь схватился. Звенит!', day: 'Соседний двор опять зовёт на матч.', evening: 'Под фонарём шайбу видно. Играем.', night: 'Последний бросок. Честно.',
+        lock: 'Сюда берут с холодной головой. Три матча.', snow: 'Шкаф снежком не сдвинуть. Держи!', home: 'Я дома. Валенки сохнут на батарее.' } },
+    { id: 'push', place: 'rekord', win: 3, x: 36, y: 256, hat: 'ush', hatc: '#3a4466', hat2: '#5a6988', hair: '#3e2731', coat: '#f77622', coat2: '#be4a2f', scarf: '#fee761', pants: '#262b44', boots: '#181425', mit: '#181425', stick: 1, name: 'ПУШКА',
+      say: { gen: ['Банки на доске. Сбей все!', 'Я бью первым. И сильно.', 'Мой бросок слышно в соседнем дворе.'], morning: 'Рука ещё спит. А я уже нет.', day: 'Смотри, как банки летают. Ба-бах!', evening: 'Под фонарём мишень как на ладони.', night: 'Последняя банка. И домой.',
+        lock: 'За гаражи пускают с холодной головой. Три матча.', snow: 'Ба-бах в ответ!', home: 'Я дома. Заряжаюсь на завтра.' } },
+    { id: 'rik', place: 'quiz', win: 8, x: 307, y: 265, hat: 'pom', hatc: '#262b44', hat2: '#5a6988', hair: '#181425', coat: '#b55088', coat2: '#68386c', scarf: '#2ce8f5', pants: '#3a4466', boots: '#733e39', mit: '#2ce8f5', name: 'РИКОШЕТ',
+      say: { gen: ['Там в окне хоккей. Я считаю отскоки.', 'Спроси меня про любой счёт.', 'Вопрос как борт: ответ прилетает с другой стороны.'], morning: 'Утренний повтор. Самое интересное.', day: 'Перерыв. Сейчас пойдут вопросы.', evening: 'Вечерний матч! Не шуми.', night: 'Телевизор не спит. Я тоже.',
+        lock: 'Сыграй первый матч. Потом вопросы.', snow: 'От ветки и в тебя. Геометрия!', home: 'Я дома. Считаю отскоки по телевизору.' } },
+    { id: 'yula', place: 'slalom', win: 11, x: 34, y: 404, small: 1, hat: 'pom', hatc: '#ffffff', hat2: '#c0cbdc', hair: '#feae34', coat: '#0099db', coat2: '#124e89', scarf: '#fee761', pants: '#262b44', boots: '#ffffff', mit: '#fee761', braids: 1, skates: 1, name: 'ЮЛА',
+      say: { gen: ['Пруд держит. Я проверяла.', 'Объезжай полыньи. Ветки бери прыжком.', 'Моргнёшь, и я уже на том берегу.'], morning: 'Утром лёд самый быстрый.', day: 'Рыбак опять на том же месте.', evening: 'Успеешь круг до темноты?', night: 'Ночью пруд светится. Смотри.',
+        lock: 'Сыграй три матча. Пруд подождёт.', snow: 'Ой! Ну держись, я быстрее.', home: 'Я дома. Коньки сохнут.' } }
   ];
-  var DVDOG = { ru: ['Гав!', 'Гав-гав!', 'Р-р-гав!'], en: ['Woof!', 'Woof woof!', 'Arf!'], name: { ru: 'СОБАКА', en: 'DOG' } };
+  /* Собака. Кличку даёт игрок (от min до max знаков, только буквы, цифры, пробел и дефис). lv: с какого счёта дружбы какой уровень.
+     greet: как встречает на каждом уровне. fed: сколько раз в день ест */
+  var DVDOG = { name: 'СОБАКА', min: 2, max: 10, lv: [0, 4, 12, 30], speed: [48, 72, 96, 120], fed: 3, cap: 5,
+    bark: ['Гав!', 'Гав-гав!', 'Р-р-гав!'], attn: 'Гав! (ждёт: нажми на снег, кину шайбу)',
+    greet: ['', 'Гав! (узнаёт тебя)', 'Гав-гав! (скачет вокруг)', 'ГАВ! (не отходит ни на шаг)'],
+    pet: 'Гав! (хвост как пропеллер)', feed: 'Ам! (хрустит косточкой)', full: 'Уф. (больше не влезет)', puck: 'Гав! (шайба у твоих ног)', ball: 'Гав? (снежок рассыпался)',
+    escort: 'Гав! (бежит впереди)', snow: 'Ам! (снежок пойман на лету)', named: 'Гав! (кличка нравится)', cat: 'Р-р-гав! (на кота)' };
+  /* Вызов дня: кто-то из ребят подходит и спорит. game: в какую игру, place: какое место её открывает. Итог приходит снаружи (opts.getResult) */
+  var DVCHAL = [
+    { game: 'slalom', place: 'slalom', ask: 'Спорим, не побьёшь мой рекорд в слаломе?' },
+    { game: 'air', place: 'air', ask: 'Спорим, не обыграешь меня в аэрохоккей?' },
+    { game: 'rekord', place: 'rekord', ask: 'Спорим, не побьёшь мой рекорд во «Дворе на рекорд»?' }
+  ];
+  var DVCHT = { wait: 'Ну что, получилось? Я жду.', lose: 'Не вышло? Пробуй ещё, день длинный.', win: 'Вот это да! Спор твой. Держи наклейку.' };
+  var DVMEET = [214, 358];                                                                                               /* куда подходит тот, кто спорит */
+  /* Снеговик: где стоит, сколько дней целый и сколько тает */
+  var DVSNOW = { x: 172, y: 343, full: 3, melt: 2,
+    say: { b1: 'Первый ком готов. Жми ещё!', b2: 'Второй ком. Осталась голова!', done: 'Готов! Постою тут несколько дней.', full: 'Стою. Морковка на месте.', melt1: 'Что-то я худею. Оттепель.', melt2: 'Буль. Скоро слепишь меня снова.' } };
+  /* Снежки: окно соседки (номер в DVWINS) и ветки, с которых сыплется снег: [x, y, радиус, где земля] */
+  var DVSOS = { win: 1, say: ['Кто кидается? Я всё вижу!', 'Хулиганы! Вот я вашим родителям скажу!', 'Стекло не казённое!'] };
+  var DVBRANCH = [[16, 132, 20, 170], [100, 138, 17, 170], [296, 300, 28, 350]];
 
   /* Свет. Окна дома: [x, y, ш, в, вид]. Вид: 0 квартира, 1 лестница (горит всегда, когда темно) */
   var DVWINS = (function () {
@@ -198,10 +233,7 @@
     B('#181425', 60, 311, 3, 2); for (i = 0; i < 14; i++) B('#b86f50', 44 + i, 268 - i, 1, 2); B('#262b44', 39, 268, 6, 2);
     D('#ffffff', 10, 346, 8, 4); D('#ffffff', 138, 346, 7, 4); D('#ffffff', 138, 264, 6, 3);
 
-    /* середина двора: снеговик, скамейка, фонари, дерево */
-    D('rgba(58,68,102,.22)', 174, 343, 11, 2); D('#ffffff', 172, 334, 9, 8); D('#d5e2f1', 176, 337, 4, 4); D('#ffffff', 172, 321, 7, 6); D('#d5e2f1', 175, 323, 3, 3); D('#ffffff', 172, 311, 5, 4);
-    B('#e43b44', 168, 303, 9, 4); B('#a22633', 167, 307, 11, 1); B('#181425', 170, 310, 1, 1); B('#181425', 174, 310, 1, 1); B('#f77622', 172, 312, 4, 1); B('#181425', 172, 320, 1, 1); B('#181425', 172, 324, 1, 1);
-    for (i = 0; i < 7; i++) { B('#733e39', 164 - i, 320 - i, 1, 1); B('#733e39', 180 + i, 320 - i, 1, 1); }
+    /* середина двора: скамейка, фонари, дерево. Снеговика лепит игрок, он рисуется в живом слое (dvSnowman) */
     B('rgba(58,68,102,.22)', 200, 336, 42, 2); B('#3a4466', 203, 318, 2, 18); B('#3a4466', 237, 318, 2, 18); B('#b86f50', 200, 316, 42, 3); B('#b86f50', 200, 321, 42, 2); B('#b86f50', 199, 327, 44, 3); B('#733e39', 199, 330, 44, 1);
     B('#ffffff', 199, 325, 26, 2); B('#ffffff', 203, 324, 12, 1); B('#ffffff', 200, 314, 20, 2);
     B('#3a4466', 129, 190, 2, 62); B('#262b44', 127, 251, 6, 3); B('#3a4466', 120, 188, 11, 2); B('#262b44', 117, 186, 10, 3); B('#c0cbdc', 119, 189, 6, 2); B('#ffffff', 117, 185, 10, 1);
@@ -265,8 +297,9 @@
     if (k.skates) { B('#8b9bb4', x0, y, 6, 1); B('#8b9bb4', x0 + bw - 6, y, 6, 1); }
     B(k.pants, x0 + 2, y - 4 - legs, 3 + s, legs); B(k.pants, x0 + bw - 5 - s, y - 4 - legs, 3 + s, legs);
     B(k.coat2, x0 - 2, coatTop + 1, 3, coatH - 4); B(k.mit, x0 - 2, coatTop + coatH - 3, 3, 3);
-    if (say) { var wv = Math.floor(t * 6) % 2; B(k.coat2, x0 + bw - 1 + wv, coatTop - 5, 3, 8); B(k.mit, x0 + bw - 1 + wv, coatTop - 8, 3, 3); }
-    else { B(k.coat2, x0 + bw - 1, coatTop + 1, 3, coatH - 4); B(k.mit, x0 + bw - 1, coatTop + coatH - 3, 3, 3); }
+    var mr = k.lost ? '#e8b796' : k.mit;                                                                                      /* варежку утащила ворона */
+    if (say) { var wv = Math.floor(t * 6) % 2; B(k.coat2, x0 + bw - 1 + wv, coatTop - 5, 3, 8); B(mr, x0 + bw - 1 + wv, coatTop - 8, 3, 3); }
+    else { B(k.coat2, x0 + bw - 1, coatTop + 1, 3, coatH - 4); B(mr, x0 + bw - 1, coatTop + coatH - 3, 3, 3); }
     B(k.coat, x0, coatTop, bw, coatH); B(k.coat2, x0, coatTop + coatH - 2, bw, 2); B(k.coat2, Math.round(k.x), coatTop + 2, 1, coatH - 4);
     B(k.scarf, x0 + 1, coatTop - 1, bw - 2, 3); B(k.scarf, x0 + 2, coatTop + 2, 3, 4);
     if (k.braids) { B(k.hair, hx - 2, headTop + 4, 2, 9); B(k.hair, hx + hw, headTop + 4, 2, 9); B('#fee761', hx - 2, headTop + 11, 2, 1); B('#fee761', hx + hw, headTop + 11, 2, 1); }
@@ -289,16 +322,196 @@
       B(col, -8, y - 10, 14, 5); B(dk, -5, y - 10, 5, 2); B('#ffffff', 3, y - 7, 3, 2);
       B(col, -7 + (f ? 1 : -1), y - 5, 2, 5); B(col, 3 + (f ? -1 : 1), y - 5, 2, 5); B(dk, -4 + (f ? -1 : 1), y - 5, 2, 4); B(dk, 1 + (f ? 1 : -1), y - 5, 2, 4);
       B(col, -10, y - 13 - wag, 2, 5); B(col, 4, y - 14, 7, 6); B('#e8b796', 9, y - 11, 4, 3); B('#181425', 12, y - 11, 1, 1); B('#181425', 8, y - 12, 1, 1); B(dk, 4, y - 16, 2, 4); B('#e43b44', 4, y - 9, 2, 2);
+      if (d.carry) { B('#181425', 10, y - 10, 5, 2); B('#5a6988', 11, y - 10, 3, 1); }
     } else {
       B(col, -6, y - 9, 9, 9); B(dk, -6, y - 9, 4, 3); B('#ffffff', 1, y - 7, 3, 5); B(col, -8 - wag, y - 3, 3, 2); B(col, 1, y - 3, 2, 3); B(dk, -5, y - 2, 4, 2);
       B(col, -1, y - 16, 7, 7); B('#e8b796', 4, y - 13, 4, 3); B('#181425', 7, y - 13, 1, 1); B('#181425', 3, y - 14, 1, 1); B(dk, -1, y - 18, 2, 4); B('#e43b44', -1, y - 10, 5, 1);
       if (wag && !d.wait) B('#f6757a', 5, y - 10, 2, 2);
+      if (d.carry) { B('#181425', 6, y - 11, 5, 2); B('#5a6988', 7, y - 11, 3, 1); }
+      if (d.eat > t) { B('#ffffff', 11, y - 2, 6, 2); B('#ffffff', 10, y - 3, 2, 4); B('#ffffff', 16, y - 3, 2, 4); if (Math.floor(t * 6) % 2) B('#f6757a', 5, y - 10, 2, 2); }
     }
     c.restore();
   }
 
+  /* Снеговик по стадиям: build (n комьев из трёх), full, melt1, melt2 */
+  function dvSnowman(p, x, y, sg, n) {
+    var B = p.B, D = p.D, i;
+    if (sg === 'build') {
+      D('rgba(58,68,102,.22)', x + 1, y, 12, 2); D('#ffffff', x, y - 3, 11, 4); D('#d5e2f1', x + 4, y - 2, 4, 2); B('#ffffff', x - 6, y - 7, 5, 2);
+      if (n >= 1) { D('#ffffff', x, y - 9, 9, 8); D('#d5e2f1', x + 4, y - 6, 4, 4); }
+      if (n >= 2) { D('#ffffff', x, y - 22, 7, 6); D('#d5e2f1', x + 3, y - 20, 3, 3); }
+      return;
+    }
+    if (sg === 'melt2') {
+      D('#a9d6f2', x, y - 1, 15, 3); D('#cfe9fa', x - 2, y - 1, 9, 2); D('#ffffff', x - 1, y - 4, 8, 4); D('#d5e2f1', x + 2, y - 3, 3, 2);
+      B('#181425', x - 3, y - 6, 1, 1); B('#181425', x + 1, y - 6, 1, 1); B('#f77622', x - 12, y - 2, 4, 1);
+      B('#e43b44', x + 8, y - 6, 8, 4); B('#a22633', x + 7, y - 2, 10, 1); B('#733e39', x - 10, y - 6, 5, 1);
+      return;
+    }
+    if (sg === 'melt1') {
+      D('#a9d6f2', x, y, 14, 2); D('#ffffff', x, y - 7, 10, 7); D('#d5e2f1', x + 4, y - 5, 4, 3); D('#ffffff', x + 1, y - 17, 7, 5); D('#d5e2f1', x + 4, y - 16, 3, 2); D('#ffffff', x + 2, y - 25, 5, 4);
+      B('#e43b44', x + 2, y - 33, 9, 4); B('#a22633', x, y - 29, 11, 1); B('#181425', x, y - 26, 1, 1); B('#181425', x + 4, y - 26, 1, 1); B('#f77622', x + 2, y - 24, 3, 1); B('#f77622', x + 4, y - 23, 1, 1);
+      B('#181425', x + 1, y - 17, 1, 1); for (i = 0; i < 6; i++) { B('#733e39', x - 7 - i, y - 15 + i, 1, 1); B('#733e39', x + 9 + i, y - 15 + i, 1, 1); }
+      return;
+    }
+    D('rgba(58,68,102,.22)', x + 2, y, 11, 2); D('#ffffff', x, y - 9, 9, 8); D('#d5e2f1', x + 4, y - 6, 4, 4); D('#ffffff', x, y - 22, 7, 6); D('#d5e2f1', x + 3, y - 20, 3, 3); D('#ffffff', x, y - 32, 5, 4);
+    B('#e43b44', x - 4, y - 40, 9, 4); B('#a22633', x - 5, y - 36, 11, 1); B('#181425', x - 2, y - 33, 1, 1); B('#181425', x + 2, y - 33, 1, 1); B('#f77622', x, y - 31, 4, 1); B('#181425', x, y - 23, 1, 1); B('#181425', x, y - 19, 1, 1);
+    for (i = 0; i < 7; i++) { B('#733e39', x - 8 - i, y - 23 - i, 1, 1); B('#733e39', x + 8 + i, y - 23 - i, 1, 1); }
+  }
+  function dvSnowStage(sn, day) {
+    if (!sn || (sn.n || 0) < 3 || !sn.day) return { st: 'build', n: sn ? sn.n || 0 : 0, age: 0 };
+    var age = Math.max(0, dvDayNum(day) - dvDayNum(sn.day));
+    return { st: age < DVSNOW.full ? 'full' : age < DVSNOW.full + DVSNOW.melt ? (age < DVSNOW.full + Math.ceil(DVSNOW.melt / 2) ? 'melt1' : 'melt2') : 'gone', n: 3, age: age };
+  }
+
+  /* Даты: день строкой 'ГГГГ-ММ-ДД', номер дня, попадание в отрезок [месяц, число] (отрезок может переходить через Новый год) */
+  function dvDayStr(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function dvDayNum(s) { var a = String(s).split('-'); return Math.round(Date.UTC(+a[0], +a[1] - 1, +a[2]) / 864e5); }
+  function dvInRange(s, from, to) { var a = String(s).split('-'), md = +a[1] * 100 + +a[2], f = from[0] * 100 + from[1], t = to[0] * 100 + to[1]; return f <= t ? md >= f && md <= t : md >= f || md <= t; }
+
+  /* СОБЫТИЯ ДНЯ. Чтобы добавить событие, допиши строку в таблицу. Поля:
+       id, name (подпись в облачке), say (фразы по нажатию), w (вес при выборе, по умолчанию 1),
+       tods (в какое время суток видно; нет поля: всегда), from и to ([месяц, число]: событие идёт весь отрезок и в жребии не участвует),
+       init(s, E) завести состояние s; step(s, dt, E) шаг; draw(s, p, E) рисунок (p: кисти B, D, R); glow(s, p, E) свет поверх ночной тени;
+       at(s) -> [x, y] середина зоны нажатия (зона 48 на 48, null: нажать нельзя); y(s) линия ног для порядка рисования;
+       tap(s, E) нажатие или попадание снежком (вернёт true: фразу из say не говорить).
+     E: { t(), tod(), day(), dark(), say(имя, фраза, x, y, готовый_текст), snow(x, y, сколько, земля), kid(id), dog, dogSay(фраза), sv, flush(), later(сек, fn), sayKid(id, вид, фраза), tr(строка) }.
+     В обычный день из жребия выпадает одно или два события (по дате), в дни отрезка from..to к нему добавляется одно. */
+  var DVCATROOF = [23, 63, 103];
+  var DVEVENTS = [
+    { id: 'janitor', name: 'ДВОРНИК', tods: ['morning', 'day', 'evening'], say: ['Лёд как зеркало. Не царапать!', 'Снег сам себя не уберёт.', 'Коньки точил? Тогда катайся.'],
+      init: function (s) { s.x = 34; s.dir = 1; s.p = 0; },
+      step: function (s, dt, E) { if (E.t() < s.say) return; if (s.p > 0) { s.p -= dt; return; } s.x += s.dir * 13 * dt; if (s.x > 92) { s.dir = -1; s.p = 1.6; } if (s.x < 30) { s.dir = 1; s.p = 1.6; } },
+      draw: function (s, p, E) {
+        var x = Math.round(s.x), y = 304, d = s.dir, i;
+        for (i = 0; i < 9; i++) p.B('#b86f50', x + d * (7 + i), y - 12 + i, 1, 2);
+        p.B('#5a6988', x + d * 16 - 1, y - 6, 2, 7); p.B('#8b9bb4', x + d * 16 - 1, y - 6, 2, 1); p.D('#ffffff', x + d * 20, y - 1, 3, 2);
+        dvKid(p, { x: x, y: y, ph: 0.4, big: 1, hat: 'ush', hatc: '#3e2731', hat2: '#733e39', hair: '#c0cbdc', coat: '#feae34', coat2: '#be4a2f', scarf: '#5a6988', pants: '#3a4466', boots: '#181425', mit: '#733e39' }, E.t(), s.say > E.t());
+        p.B('#c0cbdc', x - 4, y - 23, 8, 1);
+      },
+      at: function (s) { return [s.x, 282]; }, y: function () { return 304; } },
+    { id: 'truck', name: 'МАШИНА', tods: ['morning', 'day', 'evening'], say: ['Би-бип! Снег вывозим.', 'Би-бип! Посторонись.'],
+      init: function (s) { s.x = 372; s.ph = 0; s.w = 0; },
+      step: function (s, dt) {
+        if (s.ph === 0) { s.x -= 30 * dt; if (s.x <= 268) { s.x = 268; s.ph = 1; s.w = 7; } }
+        else if (s.ph === 1) { s.w -= dt; if (s.w <= 0) s.ph = 2; }
+        else if (s.ph === 2) { s.x += 22 * dt; if (s.x >= 372) { s.ph = 3; s.w = 12; } }
+        else { s.w -= dt; if (s.w <= 0) s.ph = 0; }
+      },
+      draw: function (s, p, E) {
+        var B = p.B, D = p.D, x = Math.round(s.x), y = 300 - (s.ph % 2 === 0 && Math.floor(E.t() * 8) % 2 ? 1 : 0);
+        D('rgba(58,68,102,.3)', x, 300, 25, 2);
+        B('#f77622', x - 6, y - 16, 28, 10); B('#be4a2f', x - 6, y - 8, 28, 2); B('#be4a2f', x + 3, y - 16, 1, 8); B('#be4a2f', x + 12, y - 16, 1, 8);
+        D('#ffffff', x + 8, y - 18, 12, 4); D('#d5e2f1', x + 13, y - 17, 5, 2); D('#ffffff', x + 3, y - 20, 5, 3);
+        B('#0099db', x - 22, y - 20, 15, 14); B('#124e89', x - 22, y - 8, 15, 2); B('#b9def6', x - 20, y - 18, 8, 6); B('#ffffff', x - 20, y - 18, 3, 1); B('#124e89', x - 10, y - 20, 1, 12);
+        B('#ffffff', x - 22, y - 22, 15, 2); B('#fee761', x - 23, y - 10, 2, 3);
+        B('#262b44', x - 23, y - 6, 46, 3); D('#181425', x - 14, y - 2, 4, 3); D('#181425', x + 13, y - 2, 4, 3); B('#8b9bb4', x - 15, y - 3, 2, 2); B('#8b9bb4', x + 12, y - 3, 2, 2);
+      },
+      glow: function (s, p, E) { if (!E.dark()) return; var x = Math.round(s.x); p.B('#fffbe0', x - 23, 290, 2, 3); p.D('rgba(254,231,97,.16)', x - 32, 296, 12, 5); },
+      at: function (s) { return [s.x, 286]; }, y: function () { return 300; },
+      tap: function (s, E) { E.snow(s.x + 8, 280, 7, 300); } },
+    { id: 'cat', name: 'КОТ', say: ['Мяу.', 'Мр-р. Гараж мой.', 'Мяу! Собаку держи при себе.'],
+      init: function (s, E) { s.i = dvDayNum(E.day()) % 3; s.x = DVCATROOF[s.i]; s.j = 0; s.fx = s.x; },
+      step: function (s, dt) { if (s.j > 0) { s.j = Math.max(0, s.j - dt * 2.4); s.x = DVCATROOF[s.i] + (s.fx - DVCATROOF[s.i]) * s.j; } },
+      draw: function (s, p, E) {
+        var B = p.B, x = Math.round(s.x), y = 164 - Math.round(Math.sin(s.j * 3.14) * 12), c1 = '#f77622', c2 = '#be4a2f', w = Math.floor(E.t() * 3) % 2;
+        B(c1, x - 5, y - 7, 9, 7); B(c2, x - 3, y - 7, 1, 4); B(c2, x, y - 7, 1, 3); B('#ffffff', x + 1, y - 3, 3, 3);
+        B(c1, x + 1, y - 12, 7, 6); B(c1, x + 1, y - 14, 2, 2); B(c1, x + 6, y - 14, 2, 2); B('#fee761', x + 2, y - 10, 2, 1); B('#fee761', x + 6, y - 10, 2, 1); B('#181425', x + 3, y - 10, 1, 1); B('#181425', x + 7, y - 10, 1, 1); B('#f6757a', x + 4, y - 8, 2, 1);
+        B(c2, x - 8 - w, y - 3, 4, 2); B(c2, x - 9 - w, y - 6 + w, 2, 3);
+      },
+      at: function (s) { return [s.x, 152]; }, y: function () { return 1; },
+      tap: function (s, E) { s.fx = s.x; s.i = (s.i + 1) % 3; s.j = 1; if (E.dog.x > 0 && E.dog.x < 320) E.later(1.2, function () { E.dogSay(DVDOG.cat); }); } },
+    { id: 'crow', name: 'ВОРОНА', tods: ['morning', 'day', 'evening'], say: ['Кар!'], who: 'sht', thanks: 'Моя варежка! Спасибо.',
+      init: function (s, E) { var k = E.kid(this.who); s.x = 283; s.y = 297; s.st = E.sv.crow === E.day() ? 'gone' : 'sit'; s.mx = 0; s.my = 0; s.m = 0; if (s.st === 'sit' && k) k.lost = 1; },
+      step: function (s, dt, E) {
+        if (s.st === 'fly') { s.x += 70 * dt; s.y -= 46 * dt; if (s.y < -20) s.st = 'gone'; }
+        if (s.m === 1) { s.my += 110 * dt; if (s.my >= 350) { s.my = 350; s.m = 2; var me = this; E.later(1.6, function () { var k = E.kid(me.who); s.m = 0; if (k) { k.lost = 0; if (!k.home) E.sayKid(k.id, 'raw', me.thanks); } }); } }
+      },
+      draw: function (s, p, E) {
+        var B = p.B, x = Math.round(s.x), y = Math.round(s.y), f = Math.floor(E.t() * 9) % 2, nod = s.st === 'sit' && (E.t() % 2.6) < 0.2 ? 1 : 0;
+        if (s.m) { B('#e43b44', Math.round(s.mx), Math.round(s.my) - 4, 3, 4); B('#e43b44', Math.round(s.mx) + 3, Math.round(s.my) - 3, 1, 2); B('#ffffff', Math.round(s.mx), Math.round(s.my) - 1, 3, 1); }
+        if (s.st === 'gone') return;
+        B('#181425', x - 5, y - 6, 9, 5); B('#3a4466', x - 3, y - 5, 4, 2); B('#181425', x + 2, y - 9 + nod, 5, 5); B('#feae34', x + 7, y - 7 + nod, 2, 1); B('#ffffff', x + 4, y - 8 + nod, 1, 1); B('#181425', x - 8, y - 4, 3, 2);
+        if (s.st === 'sit') { B('#5a6988', x - 1, y - 1, 1, 2); B('#5a6988', x + 2, y - 1, 1, 2); B('#e43b44', x + 8, y - 6 + nod, 3, 4); B('#e43b44', x + 11, y - 5 + nod, 1, 2); B('#ffffff', x + 8, y - 3 + nod, 3, 1); }
+        else { B('#181425', x - 4, f ? y - 11 : y - 2, 7, 4); B('#3a4466', x - 2, f ? y - 10 : y - 1, 4, 1); }
+      },
+      at: function (s) { return s.st === 'sit' ? [s.x, s.y - 8] : null; }, y: function () { return 353; },
+      tap: function (s, E) { if (s.st !== 'sit') return true; s.st = 'fly'; s.m = 1; s.mx = s.x + 8; s.my = s.y; E.sv.crow = E.day(); E.flush(); E.snow(s.x, s.y, 5, 350); } },
+    { id: 'tree', name: 'ЁЛКА', from: [12, 20], to: [1, 10],
+      init: function (s) { s.x = 232; s.y = 313; s.mode = 0; },
+      bulbs: [[-2, -40, 0], [3, -34, 1], [-5, -31, 2], [1, -27, 3], [7, -24, 0], [-8, -21, 1], [-2, -18, 2], [5, -15, 3], [10, -13, 1], [-11, -11, 0], [-5, -9, 3], [2, -8, 0], [9, -6, 2]],
+      cols: ['#e43b44', '#fee761', '#2ce8f5', '#f6757a'],
+      draw: function (s, p, E) {
+        var B = p.B, D = p.D, x = s.x, y = s.y, r, hw, yy;
+        D('rgba(58,68,102,.25)', x, y, 15, 2); B('#733e39', x - 2, y - 5, 4, 5); B('#3e2731', x + 1, y - 5, 1, 5);
+        for (r = 0; r < 40; r++) { hw = Math.round(1.5 + (r % 10) * 0.95 + Math.floor(r / 10) * 2.4); yy = y - 45 + r; B('#265c42', x - hw, yy, hw * 2, 1); B('#3e8948', x - hw + 1, yy, Math.max(1, hw - 1), 1); if (r % 10 === 9) { B('#ffffff', x - hw, yy, 4, 1); B('#ffffff', x + hw - 5, yy, 3, 1); B('#ffffff', x - 2, yy, 3, 1); } }
+        B('#ffffff', x - 1, y - 45, 2, 1); B('#fee761', x - 1, y - 50, 3, 5); B('#fee761', x - 3, y - 48, 7, 1); B('#feae34', x, y - 46, 1, 1);
+        B('#e43b44', x - 13, y - 6, 7, 6); B('#fee761', x - 10, y - 6, 1, 6); B('#fee761', x - 13, y - 4, 7, 1); B('#0099db', x + 7, y - 5, 6, 5); B('#ffffff', x + 9, y - 5, 2, 5);
+        this.lamps(s, p, E, 0);
+      },
+      lamps: function (s, p, E, glow) {
+        var i, b, on, t = E.t(), n = this.cols.length;
+        for (i = 0; i < this.bulbs.length; i++) {
+          b = this.bulbs[i]; on = s.mode === 0 ? (Math.floor(t * 2) + i) % 3 !== 0 : s.mode === 1 ? (Math.floor(t * 3) + b[2]) % 2 === 0 : true;
+          if (glow) { if (on) p.D('rgba(254,231,97,.16)', s.x + b[0], s.y + b[1], 3, 3); }
+          p.B(on ? this.cols[(b[2] + (s.mode === 2 ? Math.floor(t * 2) : 0)) % n] : '#265c42', s.x + b[0], s.y + b[1], 2, 2);
+        }
+      },
+      glow: function (s, p, E) { if (!E.dark()) return; this.lamps(s, p, E, 1); p.D('rgba(254,231,97,.2)', s.x, s.y - 48, 6, 5); p.B('#fffbe0', s.x - 1, s.y - 50, 3, 5); p.B('#fee761', s.x - 3, s.y - 48, 7, 1); },
+      at: function (s) { return [s.x, s.y - 24]; }, y: function (s) { return s.y; },
+      tap: function (s, E) {
+        var a = E.day().split('-'), m = +a[1], d = +a[2], left = 32 - d, text;
+        s.mode = (s.mode + 1) % 3;
+        text = m === 1 ? E.tr('С Новым годом! Ёлка стоит до десятого.') : left <= 1 ? E.tr('Новый год уже сегодня ночью!') : E.tr('До Нового года дней: ') + left;
+        E.say(this.name, '', s.x, s.y - 54, text); return true;
+      } }
+  ];
+  /* Какие события идут в этот день: по дате, одинаково на всех устройствах */
+  function dvEventsFor(day) {
+    var r = dvRng(dvDayNum(day) * 31 + 5), out = [], pool = [], n, i, sum, x;
+    DVEVENTS.forEach(function (e) { if (e.from) { if (dvInRange(day, e.from, e.to)) out.push(e.id); } else pool.push(e); });
+    n = out.length ? 1 : 1 + (r() < 0.5 ? 1 : 0);
+    while (n-- > 0 && pool.length) {
+      sum = 0; pool.forEach(function (e) { sum += e.w || 1; }); x = r() * sum;
+      for (i = 0; i < pool.length - 1; i++) { x -= pool[i].w || 1; if (x <= 0) break; }
+      out.push(pool[i].id); pool.splice(i, 1);
+    }
+    return out;
+  }
+
+  /* Английские надписи. Модуль сначала спрашивает перевод у игры (tr), а чего она не знает, берёт отсюда.
+     Имена ребят те же, что в rekord-next.js (временные, до общей английской адаптации) */
+  var DVEN = {
+    'ШТАНГА': 'POSTY', 'ВАЛЕНОК': 'BOOTS', 'ПУШКА': 'CANNON', 'РИКОШЕТ': 'RICOCHET', 'ЮЛА': 'WHIRL', 'СОБАКА': 'DOG', 'СОСЕДКА': 'NEIGHBOR', 'ДВОРНИК': 'JANITOR', 'МАШИНА': 'SNOW TRUCK', 'КОТ': 'CAT', 'ВОРОНА': 'CROW', 'ЁЛКА': 'TREE', 'СНЕГОВИК': 'SNOWMAN',
+    'Сыграем? Проигравший несёт сумку.': 'Wanna play? Loser carries the bag.', 'Стол тёплый. Шайба ждёт.': "Table's warm. Puck's waiting.", 'Я тут чемпион подъезда. Пока.': "I'm the stairwell champ. For now.", 'Рано встал? Уважаю.': 'Up early? Respect.', 'До пяти. Без обид.': 'First to five. No hard feelings.',
+    'Ещё партию, и по домам.': 'One more game, then home.', 'Тихо! Соседи спят. Играем шёпотом.': 'Shh! Neighbors are asleep. We play in whispers.', 'Сначала матч. Потом стол.': 'Game first. Table later.', 'Ах так? Лови!': 'Oh yeah? Catch!', 'Я уже дома. Сумку несу завтра.': "I'm home already. I'll carry the bag tomorrow.",
+    'Валенки вместо штанг. Наши правила.': 'Felt boots for goalposts. Our rules.', 'Трое на трое, до пяти.': 'Three on three, first to five.', 'Горячая голова тут мажет.': 'A hot head misses here.', 'Лёд за ночь схватился. Звенит!': 'Ice set overnight. It rings!', 'Соседний двор опять зовёт на матч.': 'The next yard wants a game again.',
+    'Под фонарём шайбу видно. Играем.': "You can see the puck under the lamp. Let's play.", 'Последний бросок. Честно.': 'Last shot. Honest.', 'Сюда берут с холодной головой. Три матча.': 'You need a cool head here. Three games.', 'Шкаф снежком не сдвинуть. Держи!': "A snowball won't move a wardrobe. Take this!", 'Я дома. Валенки сохнут на батарее.': "I'm home. Boots are drying on the radiator.",
+    'Банки на доске. Сбей все!': 'Cans on the plank. Knock them all down!', 'Я бью первым. И сильно.': 'I shoot first. And hard.', 'Мой бросок слышно в соседнем дворе.': 'They hear my shot in the next yard.', 'Рука ещё спит. А я уже нет.': "My arm's still asleep. I'm not.", 'Смотри, как банки летают. Ба-бах!': 'Watch the cans fly. Ka-boom!',
+    'Под фонарём мишень как на ладони.': 'Under the lamp the target is plain as day.', 'Последняя банка. И домой.': 'Last can. Then home.', 'За гаражи пускают с холодной головой. Три матча.': 'Behind the garages you need a cool head. Three games.', 'Ба-бах в ответ!': 'Ka-boom right back!', 'Я дома. Заряжаюсь на завтра.': "I'm home. Loading up for tomorrow.",
+    'Там в окне хоккей. Я считаю отскоки.': "There's hockey in that window. I count the bounces.", 'Спроси меня про любой счёт.': 'Ask me any score.', 'Вопрос как борт: ответ прилетает с другой стороны.': 'A question is like the boards: the answer comes off the other side.', 'Утренний повтор. Самое интересное.': 'Morning replay. The good stuff.',
+    'Перерыв. Сейчас пойдут вопросы.': 'Intermission. Questions are coming.', 'Вечерний матч! Не шуми.': 'Evening game! Keep it down.', 'Телевизор не спит. Я тоже.': 'The TV never sleeps. Me neither.', 'Сыграй первый матч. Потом вопросы.': 'Play your first game. Then the questions.', 'От ветки и в тебя. Геометрия!': 'Off the branch and into you. Geometry!',
+    'Я дома. Считаю отскоки по телевизору.': "I'm home. Counting bounces on TV.",
+    'Пруд держит. Я проверяла.': 'The pond holds. I checked.', 'Объезжай полыньи. Ветки бери прыжком.': 'Go around the ice holes. Jump the branches.', 'Моргнёшь, и я уже на том берегу.': "Blink and I'm on the far shore.", 'Утром лёд самый быстрый.': 'Morning ice is the fastest.', 'Рыбак опять на том же месте.': "The fisherman's in the same spot again.",
+    'Успеешь круг до темноты?': 'Can you do a lap before dark?', 'Ночью пруд светится. Смотри.': 'The pond glows at night. Look.', 'Сыграй три матча. Пруд подождёт.': 'Play three games. The pond will wait.', 'Ой! Ну держись, я быстрее.': "Hey! Watch out, I'm faster.", 'Я дома. Коньки сохнут.': "I'm home. Skates are drying.",
+    'Гав!': 'Woof!', 'Гав-гав!': 'Woof woof!', 'Р-р-гав!': 'Arf!', 'Гав! (ждёт: нажми на снег, кину шайбу)': 'Woof! (waiting: tap the snow to throw a puck)', 'Гав! (узнаёт тебя)': 'Woof! (knows you)', 'Гав-гав! (скачет вокруг)': 'Woof woof! (bouncing around)', 'ГАВ! (не отходит ни на шаг)': "WOOF! (won't leave your side)",
+    'Гав! (хвост как пропеллер)': 'Woof! (tail like a propeller)', 'Ам! (хрустит косточкой)': 'Chomp! (crunching a bone)', 'Уф. (больше не влезет)': 'Oof. (no room for more)', 'Гав! (шайба у твоих ног)': 'Woof! (puck at your feet)', 'Гав? (снежок рассыпался)': 'Woof? (the snowball fell apart)',
+    'Гав! (бежит впереди)': 'Woof! (running ahead)', 'Ам! (снежок пойман на лету)': 'Chomp! (snowball caught mid-air)', 'Гав! (кличка нравится)': 'Woof! (likes the name)', 'Р-р-гав! (на кота)': 'Arf! (at the cat)',
+    'Спорим, не побьёшь мой рекорд в слаломе?': "Bet you can't beat my slalom record?", 'Спорим, не обыграешь меня в аэрохоккей?': "Bet you can't beat me at air hockey?", 'Спорим, не побьёшь мой рекорд во «Дворе на рекорд»?': "Bet you can't beat my record in For the Record?",
+    'Ну что, получилось? Я жду.': "So, did you do it? I'm waiting.", 'Не вышло? Пробуй ещё, день длинный.': "Didn't work? Try again, the day is long.", 'Вот это да! Спор твой. Держи наклейку.': 'No way! You win the bet. Here, a sticker.',
+    'Первый ком готов. Жми ещё!': 'First ball done. Tap again!', 'Второй ком. Осталась голова!': 'Second ball. Just the head left!', 'Готов! Постою тут несколько дней.': "Done! I'll stand here a few days.", 'Стою. Морковка на месте.': 'Standing. Carrot in place.', 'Что-то я худею. Оттепель.': "I'm getting thin. It's a thaw.", 'Буль. Скоро слепишь меня снова.': "Glug. You'll build me again soon.",
+    'Кто кидается? Я всё вижу!': "Who's throwing? I see everything!", 'Хулиганы! Вот я вашим родителям скажу!': "Rascals! I'm telling your parents!", 'Стекло не казённое!': "That glass isn't free!",
+    'Лёд как зеркало. Не царапать!': 'Ice like a mirror. No scratching!', 'Снег сам себя не уберёт.': "Snow won't shovel itself.", 'Коньки точил? Тогда катайся.': 'Skates sharp? Then go skate.', 'Би-бип! Снег вывозим.': 'Beep beep! Hauling snow.', 'Би-бип! Посторонись.': 'Beep beep! Make way.',
+    'Мяу.': 'Meow.', 'Мр-р. Гараж мой.': 'Purr. My garage.', 'Мяу! Собаку держи при себе.': 'Meow! Keep that dog to yourself.', 'Кар!': 'Caw!', 'Моя варежка! Спасибо.': 'My mitten! Thanks.',
+    'С Новым годом! Ёлка стоит до десятого.': 'Happy New Year! The tree stays till the tenth.', 'Новый год уже сегодня ночью!': 'New Year is tonight!', 'До Нового года дней: ': 'Days to New Year: ',
+    'КАК ЗОВУТ СОБАКУ?': "WHAT'S THE DOG'S NAME?", 'Кличка': 'Name', 'От 2 до 10 букв. Хранится только на этом телефоне.': '2 to 10 letters. Stored on this phone only.', 'ГОТОВО': 'DONE', 'ПОТОМ': 'LATER', 'СПОРИМ!': "YOU'RE ON!", 'ИГРАТЬ': 'PLAY', 'ЗАБРАТЬ': 'TAKE IT',
+    'НАКЛЕЙКА': 'STICKER', 'Наклеек собрано: ': 'Stickers collected: ', ' из ': ' of ', 'ПОГЛАДИТЬ': 'PET', 'ПОКОРМИТЬ': 'FEED', 'СНЕЖОК': 'SNOWBALL', 'КИДАЙ!': 'THROW!',
+    'Слепить снеговика': 'Build a snowman', 'Взять снежок': 'Take a snowball', 'машет из окна': 'waving from the window', 'вызов дня': 'challenge of the day'
+  };
+
   var DVCSS = '.dv{position:relative;width:100%;aspect-ratio:320/480;overflow:hidden;background:#181425;touch-action:manipulation;-webkit-user-select:none;user-select:none;--u:1px}' +
-    '.dv canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}' +
+    '.dv>canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}' +
+    '.dv [hidden]{display:none!important}' +
     '.dv button{position:absolute;margin:0;padding:0;border:0;background:none;cursor:pointer;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}' +
     '.dv button:focus-visible{outline:calc(var(--u)*1) dashed #fee761;outline-offset:calc(var(--u)*-2)}' +
     '.dv-pl:active .dv-lb{transform:translateX(-50%) translateY(calc(var(--u)*1))}' +
@@ -310,10 +523,26 @@
     '.dv-say{position:absolute;z-index:6;pointer-events:none;max-width:calc(var(--u)*150);padding:calc(var(--u)*4) calc(var(--u)*6) calc(var(--u)*4);background:#ffffff;color:#181425;font:calc(var(--u)*13.5)/0.95 "Handjet","Arial Narrow",sans-serif;letter-spacing:.03em;box-shadow:0 0 0 calc(var(--u)*1) #181425,0 calc(var(--u)*2) 0 calc(var(--u)*1) rgba(24,20,37,.35);transform:translateY(-100%)}' +
     '.dv-say b{display:block;margin-bottom:calc(var(--u)*2);font:calc(var(--u)*5.5)/1 "Press Start 2P","Courier New",monospace;color:#e43b44}' +
     '.dv-say i{position:absolute;top:100%;width:calc(var(--u)*5);height:calc(var(--u)*3);margin-left:calc(var(--u)*-2.5);background:#ffffff;box-shadow:calc(var(--u)*-1) 0 0 #181425,calc(var(--u)*1) 0 0 #181425,0 calc(var(--u)*1) 0 #181425}' +
-    '.dv-kid,.dv-dog{z-index:4}.dv-pl{z-index:2}';
+    '.dv-kid,.dv-dog,.dv-ev,.dv-sm,.dv-hw{z-index:4}.dv-pl{z-index:2}' +
+    '.dv-ic{display:block;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}' +
+    '.dv .dv-act,.dv .dv-sb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);width:max(44px,calc(var(--u)*42));height:max(44px,calc(var(--u)*42));background:#262b44;color:#ffffff;box-shadow:0 0 0 calc(var(--u)*1) #181425,inset 0 0 0 calc(var(--u)*1) #5a6988;font:calc(var(--u)*9.5)/1 "Handjet","Arial Narrow",sans-serif;letter-spacing:.02em}' +
+    '.dv .dv-act{z-index:7;transform:translate(-50%,-50%)}.dv .dv-act:active,.dv .dv-sb:active{background:#3a4466}' +
+    '.dv .dv-sb{z-index:5;left:calc(var(--u)*4);bottom:calc(var(--u)*4);font:calc(var(--u)*4.5)/1 "Press Start 2P","Courier New",monospace}' +
+    '.dv .dv-sb.on{background:#fee761;color:#181425;box-shadow:0 0 0 calc(var(--u)*1) #181425,inset 0 calc(var(--u)*-3) 0 #feae34}' +
+    '.dv-dim{position:absolute;z-index:8;left:0;top:0;right:0;bottom:0;background:rgba(24,20,37,.6);display:flex;align-items:center;justify-content:center}' +
+    '.dv-pan{width:calc(var(--u)*264);padding:calc(var(--u)*10);background:#262b44;color:#ffffff;text-align:center;box-shadow:0 0 0 calc(var(--u)*1) #181425,inset 0 0 0 calc(var(--u)*2) #5a6988;font:calc(var(--u)*15)/1 "Handjet","Arial Narrow",sans-serif;letter-spacing:.03em}' +
+    '.dv-pan b{display:block;margin-bottom:calc(var(--u)*7);font:calc(var(--u)*7)/1.3 "Press Start 2P","Courier New",monospace;color:#fee761}' +
+    '.dv-pan p{margin:0 0 calc(var(--u)*8)}.dv-pan small{display:block;margin:0 0 calc(var(--u)*8);font-size:calc(var(--u)*12);color:#8b9bb4}' +
+    '.dv-pan .dv-ic{margin:0 auto calc(var(--u)*8)}' +
+    '.dv-pan input{display:block;width:100%;min-height:44px;margin:0 0 calc(var(--u)*6);padding:0 calc(var(--u)*6);border:0;border-radius:0;background:#ffffff;color:#181425;text-align:center;text-transform:uppercase;font:max(16px,calc(var(--u)*17))/1 "Handjet","Arial Narrow",sans-serif;letter-spacing:.06em;box-shadow:inset 0 0 0 calc(var(--u)*1) #181425;-webkit-user-select:text;user-select:text;outline:0}' +
+    '.dv-pan input:focus{box-shadow:inset 0 0 0 calc(var(--u)*2) #feae34}.dv-pan input::placeholder{color:#8b9bb4;text-transform:none}' +
+    '.dv-row{display:flex;gap:calc(var(--u)*6)}' +
+    '.dv .dv-row button{position:static;flex:1;min-height:max(44px,calc(var(--u)*30));background:#fee761;color:#181425;box-shadow:inset 0 calc(var(--u)*-3) 0 #feae34;font:calc(var(--u)*6.5)/1 "Press Start 2P","Courier New",monospace}' +
+    '.dv .dv-row button.dv-b2{background:#3a4466;color:#c0cbdc;box-shadow:inset 0 0 0 calc(var(--u)*1) #5a6988}.dv .dv-row button:disabled{opacity:.45;cursor:default}';
 
   function dvorRun(o) {
-    var st = { tod: o.tod || '', matches: o.matches || 0, calm: o.calm || 0, lang: o.lang === 'en' ? 'en' : 'ru' }, art = o.art || {}, dead = false, raf = 0, t0 = performance.now(), last = t0, t = 0;
+    var st = { tod: o.tod || '', matches: o.matches || 0, calm: o.calm || 0, lang: o.lang === 'en' ? 'en' : 'ru', date: o.date || '', result: o.result || '', events: o.events || null };
+    var art = o.art || {}, dead = false, raf = 0, last = performance.now(), t = 0;
     if (!document.getElementById('dv-css')) { var sty = document.createElement('style'); sty.id = 'dv-css'; sty.textContent = DVCSS; document.head.appendChild(sty); }
     var root = document.createElement('div'); root.className = 'dv';
     var cv = dvCanvas(), c = cv.getContext('2d'), pen = dvPen(c), back = dvCanvas(), front = dvCanvas(), live = dvCanvas(), lc = live.getContext('2d'), lpen = dvPen(lc), backTod = '';
@@ -321,26 +550,59 @@
     function fit() { root.style.setProperty('--u', (root.clientWidth / DVW) + 'px'); }
     var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null; if (ro) ro.observe(root); window.addEventListener('resize', fit); fit();
     function pct(r) { return 'left:' + (r[0] / DVW * 100) + '%;top:' + (r[1] / DVH * 100) + '%;width:' + (r[2] / DVW * 100) + '%;height:' + (r[3] / DVH * 100) + '%'; }
+    function box(b, cx, cy, w, h) { b.style.cssText = pct([Math.max(0, Math.min(DVW - w, cx - w / 2)), Math.max(0, Math.min(DVH - h, cy - h / 2)), w, h]); }
+    function tr(s) { var r = o.tr ? o.tr(s) : s; return st.lang === 'en' && r === s && DVEN[s] != null ? DVEN[s] : r; }
     function curTod() { return st.tod || dvTod(new Date().getHours()); }
+    function today() { return st.date || dvDayStr(new Date()); }
+    function isDark() { var d = curTod(); return d === 'evening' || d === 'night'; }
     function isOpen(id) { for (var i = 0; i < DVPLACES.length; i++) if (DVPLACES[i].id === id) return dvOpen(DVPLACES[i], st); return true; }
+    function btn(cls, attr, val) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; if (attr) b.setAttribute(attr, val); root.appendChild(b); return b; }
+    function icon(w, h, fn) { var q = document.createElement('canvas'); q.width = w; q.height = h; q.className = 'dv-ic'; q.style.width = 'calc(var(--u)*' + w + ')'; q.style.height = 'calc(var(--u)*' + h + ')'; fn(dvPen(q.getContext('2d'))); return q; }
 
-    /* кнопки мест, ребят и собаки */
-    var kids = DVKIDS.map(function (k, i) { var q = {}; for (var a in k) q[a] = k[a]; q.ph = i * 1.7; q.say = 0; q.n = -1; return q; });
-    var dog = { x: -30, y: 368, dir: 1, run: true, wait: 0, jump: 0, vy: 0, leg: 0, say: 0 }, DOGWAY = [[232, 2.6], [350, 3], [58, 2.2], [150, 1.4], [-30, 4]];
+    /* сохранение: только на устройстве */
+    var SKEY = o.saveKey || 'ce-dvor-save';
+    var store = o.store || { get: function () { try { return JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch (e) { return {}; } }, set: function (v) { try { localStorage.setItem(SKEY, JSON.stringify(v)); } catch (e) {} } };
+    var sv = store.get() || {};
+    function norm() { var d = sv.dog = sv.dog || {}; d.name = d.name || ''; d.bond = d.bond || 0; d.visits = d.visits || 0; d.plays = d.plays || 0; d.day = d.day || ''; d.pts = d.pts || 0; d.fed = d.fed || 0; d.fetch = d.fetch || 0; sv.stickers = sv.stickers || []; sv.snow = sv.snow || null; sv.chal = sv.chal || null; sv.crow = sv.crow || ''; }
+    function flush() { store.set(sv); }
+    function level() { var i, n = 0; for (i = 0; i < DVDOG.lv.length; i++) if (sv.dog.bond >= DVDOG.lv[i]) n = i; return n; }
+    function bondUp() { if (sv.dog.pts < DVDOG.cap) { sv.dog.pts++; sv.dog.bond++; } flush(); }
+    function rollDay(day) {
+      var d = sv.dog;
+      if (d.day !== day) { d.day = day; d.visits++; d.bond += 2; d.pts = 0; d.fed = 0; }
+      if (dvSnowStage(sv.snow, day).st === 'gone') sv.snow = null;
+      if (sv.chal && sv.chal.day !== day) sv.chal = null;
+      flush();
+    }
+    norm();
+
+    /* ребята, собака и всё, что летает */
+    var kids = DVKIDS.map(function (k, i) { var q = {}; for (var a in k) q[a] = k[a]; q.hx = k.x; q.hy = k.y; q.ph = i * 1.7; q.say = 0; q.n = -1; q.home = false; q.goal = null; q.lost = 0; q.hit = 0; return q; });
+    function kid(id) { for (var i = 0; i < kids.length; i++) if (kids[i].id === id) return kids[i]; return null; }
+    var dog = { x: -30, y: 368, dir: 1, run: true, wait: 0, jump: 0, vy: 0, leg: 0, say: 0, mode: 'walk', tx: 0, ty: 0, sp: 48, after: null, attn: 0, carry: '', eat: 0, n: 0 }, DOGWAY = [[232, 2.6], [350, 3], [58, 2.2], [150, 1.4], [-30, 4]];
+    var evs = [], evB = [], ch = null, waver = '', planTod = '', planDay = '', armed = false, sosT = 0, scrT = 0;
+    var parts = [], shots = [], items = [], marks = [], queue = [];
+    function later(s, fn) { queue.push([t + s, fn]); }
+
     var plB = DVPLACES.map(function (p) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'dv-pl'; b.setAttribute('data-place', p.id); b.style.cssText = pct(p.rect);
+      var b = btn('dv-pl', 'data-place', p.id); b.style.cssText = pct(p.rect);
       b.innerHTML = '<span class="dv-lb" style="left:calc(var(--u)*' + (p.label[0] - p.rect[0]) + ');top:calc(var(--u)*' + (p.label[1] - p.rect[1]) + ')"></span>';
-      b.addEventListener('click', function () { var open = dvOpen(p, st); if (!open) sayKid(p.kid, 'lock'); if (o.onPlace) o.onPlace(p, open); else if (open) location.href = (o.base || '') + p.href; });
-      root.appendChild(b); return b;
+      b.addEventListener('click', function () { goPlace(p); }); return b;
     });
-    var kidB = kids.map(function (k) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'dv-kid'; b.setAttribute('data-kid', k.id); b.style.cssText = pct([Math.max(0, Math.min(DVW - 48, k.x - 24)), k.y - 49, 48, 52]);
-      b.addEventListener('click', function () { sayKid(k.id); }); root.appendChild(b); return b;
-    });
-    var dogB = document.createElement('button'); dogB.type = 'button'; dogB.className = 'dv-dog'; dogB.setAttribute('data-dog', '1'); dogB.style.cssText = 'width:' + (48 / DVW * 100) + '%;height:' + (48 / DVH * 100) + '%';
-    dogB.addEventListener('click', function () { if (dog.jump <= 0) { dog.vy = 62; dog.jump = 0.01; } dog.n = ((dog.n || 0) + 1) % 3; bubble(DVDOG.name[st.lang], DVDOG[st.lang][dog.n], dog.x, dog.y - 22); dog.say = t + 1.4; });
-    root.appendChild(dogB);
-    var sayEl = document.createElement('div'); sayEl.className = 'dv-say'; sayEl.hidden = true; root.appendChild(sayEl); var sayT = 0, sayWho = '';
+    var smB = btn('dv-sm', 'data-snowman', '1'); box(smB, DVSNOW.x, DVSNOW.y - 22, 48, 48); smB.addEventListener('click', snowmanTap);
+    var kidB = kids.map(function (k) { var b = btn('dv-kid', 'data-kid', k.id); b.addEventListener('click', function () { kidTap(k); }); return b; });
+    var homeB = kids.map(function (k) { var w = DVWINS[k.win], b = btn('dv-hw', 'data-home', k.id); box(b, w[0] + w[2] / 2, w[1] + w[3] / 2, 46, 46); b.addEventListener('click', function () { sayKid(k.id, 'home'); }); return b; });
+    var dogB = btn('dv-dog', 'data-dog', '1'); dogB.style.cssText = 'width:' + (48 / DVW * 100) + '%;height:' + (48 / DVH * 100) + '%'; dogB.addEventListener('click', dogTap);
+    var petB = btn('dv-act', 'data-act', 'pet'), feedB = btn('dv-act', 'data-act', 'feed'), sbB = btn('dv-sb', 'data-snowball', '1');
+    petB.appendChild(icon(16, 12, function (p) { p.B('#e43b44', 3, 1, 8, 8); p.B('#e43b44', 11, 4, 3, 4); p.B('#a22633', 3, 7, 8, 2); p.B('#ffffff', 3, 9, 8, 3); p.B('#f6757a', 5, 2, 2, 2); })); petB.appendChild(document.createElement('span'));
+    feedB.appendChild(icon(16, 12, function (p) { p.B('#ffffff', 3, 5, 10, 2); p.B('#ffffff', 1, 3, 3, 3); p.B('#ffffff', 1, 6, 3, 3); p.B('#ffffff', 12, 3, 3, 3); p.B('#ffffff', 12, 6, 3, 3); p.B('#c0cbdc', 3, 7, 10, 1); })); feedB.appendChild(document.createElement('span'));
+    sbB.appendChild(icon(16, 14, function (p) { p.D('#181425', 8, 7, 7, 6); p.D('#ffffff', 8, 7, 6, 5); p.D('#c0cbdc', 10, 9, 2, 1); p.B('#ffffff', 5, 4, 2, 1); })); sbB.appendChild(document.createElement('span'));
+    petB.hidden = feedB.hidden = true;
+    petB.addEventListener('click', function () { dog.attn = t + 6; dogSit(6); dogHop(); hearts(dog.x, dog.y - 20, 4); dogSay(DVDOG.pet); sv.dog.pets = (sv.dog.pets || 0) + 1; bondUp(); });
+    feedB.addEventListener('click', function () { dog.attn = t + 6; dogSit(6); if (sv.dog.fed >= DVDOG.fed) { dogSay(DVDOG.full); return; } sv.dog.fed++; dog.eat = t + 2.2; dogSay(DVDOG.feed); bondUp(); });
+    sbB.addEventListener('click', function () { armed = !armed; labels(); });
+    var sayEl = document.createElement('div'); sayEl.className = 'dv-say'; sayEl.hidden = true; root.appendChild(sayEl); var sayT = 0;
+    var dim = null;
 
     function labels() {
       var en = st.lang === 'en';
@@ -349,20 +611,190 @@
         b.firstChild.innerHTML = open ? p.name[st.lang] : '<span class="dv-lk"></span>' + p.name[st.lang] + '<small>' + dvNeedText(p.need, en) + '</small>';
         b.setAttribute('aria-label', p.name[st.lang] + (open ? '' : ': ' + dvNeedText(p.need, en).toLowerCase()));
       });
-      kids.forEach(function (k, i) { kidB[i].setAttribute('aria-label', k.name[st.lang]); }); dogB.setAttribute('aria-label', DVDOG.name[st.lang]);
+      kids.forEach(function (k, i) { kidB[i].setAttribute('aria-label', tr(k.name) + (ch && ch.kid === k.id && ch.st !== 'won' ? ': ' + tr('вызов дня') : '')); homeB[i].setAttribute('aria-label', tr(k.name) + ': ' + tr('машет из окна')); });
+      dogB.setAttribute('aria-label', dogName()); petB.lastChild.textContent = tr('ПОГЛАДИТЬ'); feedB.lastChild.textContent = tr('ПОКОРМИТЬ');
+      sbB.lastChild.textContent = tr(armed ? 'КИДАЙ!' : 'СНЕЖОК'); sbB.classList.toggle('on', armed); sbB.setAttribute('aria-label', tr('Взять снежок')); sbB.setAttribute('aria-pressed', armed ? 'true' : 'false');
+      smB.setAttribute('aria-label', tr(dvSnowStage(sv.snow, today()).st === 'build' ? 'Слепить снеговика' : 'СНЕГОВИК'));
+      evs.forEach(function (s, i) { evB[i].setAttribute('aria-label', tr(s.ev.name)); });
     }
     function bubble(name, text, x, y) {
       sayEl.innerHTML = '<b></b><span></span><i></i>'; sayEl.firstChild.textContent = name; sayEl.childNodes[1].textContent = text; sayEl.hidden = false;
-      var u = root.clientWidth / DVW, w = sayEl.offsetWidth / u, left = Math.max(4, Math.min(DVW - 4 - w, x - w / 2));
+      var u = root.clientWidth / DVW, w = sayEl.offsetWidth / u, h = sayEl.offsetHeight / u, left = Math.max(4, Math.min(DVW - 4 - w, x - w / 2)); y = Math.max(h + 3, y);
       sayEl.style.left = (left * u) + 'px'; sayEl.style.top = (y * u) + 'px'; sayEl.lastChild.style.left = ((Math.max(left + 6, Math.min(left + w - 6, x)) - left) * u) + 'px'; sayT = t + 3.2;
     }
-    function sayKid(id, kind) {
-      var k = kids.filter(function (q) { return q.id === id; })[0]; if (!k) return;
-      var T = k[st.lang], text;
-      if (kind === 'lock' || (!kind && !isOpen(k.place) && k.n % 2 === 0)) text = T.lock;
+    function kidAt(k) { if (k.home) { var w = DVWINS[k.win]; return [w[0] + w[2] / 2, w[1] - 2]; } return [k.x, k.y - (k.big ? 46 : k.small ? 36 : 41)]; }
+    function sayKid(id, kind, raw) {
+      var k = kid(id); if (!k) return;
+      var T = k.say, text, at = kidAt(k);
+      if (kind === 'raw') text = raw;
+      else if (kind === 'lock' || kind === 'snow' || kind === 'home') text = T[kind];
+      else if (!isOpen(k.place) && k.n % 2 === 0) text = T.lock;
       else { var list = [T[curTod()]].concat(T.gen); k.n2 = ((k.n2 === undefined ? -1 : k.n2) + 1) % list.length; text = list[k.n2]; }
-      k.n++; k.say = t + 3.2; sayWho = id; bubble(k.name[st.lang], text, k.x, k.y - (k.big ? 46 : k.small ? 36 : 41));
-      if (o.onSay) o.onSay(k, text);
+      k.n++; k.say = t + 3.2; bubble(tr(k.name), tr(text), at[0], at[1]);
+      if (o.onSay) o.onSay(k, tr(text));
+    }
+    function kidTap(k) { if (ch && ch.kid === k.id && ch.st !== 'won') chalPanel(); else sayKid(k.id); }
+
+    /* окошко поверх двора: заголовок, текст, кнопки [подпись, действие, второстепенная] */
+    function closePanel() { if (dim && dim.parentNode) dim.parentNode.removeChild(dim); dim = null; }
+    function panel(title, text, btns, extra, note) {
+      closePanel(); sayEl.hidden = true;
+      dim = document.createElement('div'); dim.className = 'dv-dim'; var pan = document.createElement('div'), b = document.createElement('b'), row = document.createElement('div'), out = [];
+      pan.className = 'dv-pan'; pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-label', title); b.textContent = title; pan.appendChild(b);
+      if (text) { var p = document.createElement('p'); p.textContent = text; pan.appendChild(p); }
+      if (extra) pan.appendChild(extra);
+      if (note) { var sm = document.createElement('small'); sm.textContent = note; pan.appendChild(sm); }
+      row.className = 'dv-row';
+      btns.forEach(function (q) { var x = document.createElement('button'); x.type = 'button'; x.textContent = q[0]; if (q[2]) x.className = 'dv-b2'; x.addEventListener('click', q[1]); row.appendChild(x); out.push(x); });
+      pan.appendChild(row); dim.appendChild(pan); root.appendChild(dim); return out;
+    }
+
+    /* собака */
+    function dogName() { return sv.dog.name ? sv.dog.name.toUpperCase() : tr(DVDOG.name); }
+    function actOn() { return t < dog.attn && dog.mode === 'sit' && !!sv.dog.name; }
+    function dogSay(text) { bubble(dogName(), tr(text), dog.x, dog.y - (actOn() ? 42 : 22)); dog.say = t + 1.4; }
+    function dogGo(x, y, sp, after) { dog.mode = 'go'; dog.tx = x; dog.ty = y; dog.sp = sp; dog.after = after || null; }
+    function dogSit(s) { dog.mode = 'sit'; dog.wait = s; dog.run = false; }
+    function dogHop() { if (dog.jump <= 0) { dog.vy = 62; dog.jump = 0.01; } }
+    function hearts(x, y, n) { for (var i = 0; i < n; i++) parts.push({ k: 'heart', x: x - 10 + i * 6, y: y - (i % 2) * 4, vx: (i - n / 2) * 3, vy: -16 - i * 3, life: 1.2 + i * 0.12, g: 0 }); }
+    function puff(x, y, n) { for (var i = 0; i < n; i++) parts.push({ k: 'snow', x: x, y: y - 2, vx: Math.cos(i * 2.4) * (10 + i * 2), vy: -18 - (i % 3) * 8, life: 0.5, g: 90 }); }
+    function snowFall(x, y, n, ground) { for (var i = 0; i < n; i++) parts.push({ k: 'snow', x: x - 9 + ((i * 7) % 19), y: y - 4 + (i % 4) * 3, vx: (i % 3 - 1) * 3, vy: 6 + (i % 5) * 5, life: 3, g: 70, ground: ground || 352 }); }
+    function cleanName(v) { return String(v || '').replace(/[^0-9A-Za-zА-Яа-яЁё \-]/g, '').replace(/\s+/g, ' ').replace(/^[ \-]+/, '').slice(0, DVDOG.max); }
+    function namePanel() {
+      var inp = document.createElement('input'), ok, bs;
+      inp.type = 'text'; inp.maxLength = DVDOG.max; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'characters'); inp.setAttribute('aria-label', tr('Кличка')); inp.placeholder = tr('Кличка');
+      function done() { var v = cleanName(inp.value).trim(); if (v.length < DVDOG.min) return; sv.dog.name = v; flush(); closePanel(); labels(); dogHop(); hearts(dog.x, dog.y - 20, 3); dog.attn = t + 6; dogSit(6); dogSay(DVDOG.named); if (o.onDogName) o.onDogName(v); }
+      bs = panel(tr('КАК ЗОВУТ СОБАКУ?'), '', [[tr('ГОТОВО'), done], [tr('ПОТОМ'), closePanel, 1]], inp, tr('От 2 до 10 букв. Хранится только на этом телефоне.')); ok = bs[0]; ok.disabled = true;
+      inp.addEventListener('input', function () { var v = cleanName(inp.value); if (v !== inp.value) inp.value = v; ok.disabled = v.trim().length < DVDOG.min; });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(); });
+      dogSit(4);
+    }
+    function dogTap() {
+      if (!sv.dog.name) { namePanel(); return; }
+      dogHop(); dog.attn = t + 6; dogSit(6); dog.n = (dog.n + 1) % (DVDOG.bark.length + 1);
+      dogSay(dog.n === 1 ? DVDOG.attn : DVDOG.bark[(dog.n + 2) % DVDOG.bark.length]);
+    }
+    function fetchThrow(x, y) {
+      var kind = sv.dog.fetch % 2 ? 'ball' : 'puck', bx = dog.x, by = dog.y; sv.dog.fetch++; flush(); dog.attn = 0; dogSit(3); sayEl.hidden = true;
+      shoot(160, 494, x, y, 0.45, kind, function () {
+        var it = { x: x, y: y, kind: kind, till: t + 30 }; items.push(it); puff(x, y, 4);
+        dogGo(x - (x > dog.x ? 9 : -9), y, 118, function () {
+          var i = items.indexOf(it); if (i >= 0) items.splice(i, 1);
+          if (kind === 'ball') { puff(x, y, 9); dogSay(DVDOG.ball); bondUp(); dogSit(2.5); return; }
+          dog.carry = 'puck';
+          dogGo(bx, by, 100, function () { dog.carry = ''; dog.dir = 1; items.push({ x: dog.x + 13, y: dog.y, kind: 'puck', till: t + 5 }); dogHop(); dog.attn = t + 6; dogSit(6); dogSay(DVDOG.puck); bondUp(); });
+        });
+      });
+    }
+
+    /* снежки */
+    function shoot(x0, y0, x1, y1, T, kind, land, r0, r1) { shots.push({ x0: x0, y0: y0, x1: x1, y1: y1, T: T, a: 0, kind: kind, land: land, r0: r0 || 4, r1: r1 || 2 }); }
+    function throwAt(x, y) { shoot(160, 494, x, y, 0.4, 'ball', function () { landAt(x, y); }); }
+    function evTap(s) {
+      var e = s.ev, at = e.at(s), quiet; if (!at) return;
+      quiet = e.tap ? e.tap(s, E) : false;
+      if (!quiet && e.say) { s.n = ((s.n === undefined ? -1 : s.n) + 1) % e.say.length; s.say = t + 3.2; bubble(tr(e.name), tr(e.say[s.n]), at[0], at[1] - 22); }
+    }
+    function landAt(x, y) {
+      var i, k, w, b, at;
+      puff(x, y, 6);
+      for (i = 0; i < evs.length; i++) { at = evs[i].ev.at(evs[i]); if (at && Math.abs(x - at[0]) < 20 && Math.abs(y - at[1]) < 22) { evTap(evs[i]); return; } }
+      for (i = 0; i < kids.length; i++) { k = kids[i]; if (!k.home && Math.abs(x - k.x) < 13 && y > k.y - 40 && y < k.y + 4) { kidHit(k); return; } }
+      if (Math.abs(x - dog.x) < 15 && Math.abs(y - (dog.y - 9)) < 15) { dogHop(); dogSit(2); dogSay(DVDOG.snow); bondUp(); return; }
+      for (i = 0; i < DVWINS.length; i++) {
+        w = DVWINS[i];
+        if (x >= w[0] - 2 && x <= w[0] + w[2] + 2 && y >= w[1] - 2 && y <= w[1] + w[3] + 2) {
+          marks.push({ x: x, y: y, t0: t });
+          if (i === DVSOS.win) { sosT = t + 3.4; sosN = (sosN + 1) % DVSOS.say.length; bubble(tr('СОСЕДКА'), tr(DVSOS.say[sosN]), w[0] + w[2] / 2, w[1] - 2); if (o.onSosedka) o.onSosedka(); }
+          else for (k = 0; k < kids.length; k++) if (kids[k].home && kids[k].win === i) sayKid(kids[k].id, 'home');
+          return;
+        }
+      }
+      for (i = 0; i < DVBRANCH.length; i++) {
+        b = DVBRANCH[i];
+        if ((x - b[0]) * (x - b[0]) + (y - b[1]) * (y - b[1]) < b[2] * b[2]) { snowFall(x, y, 16, b[3]); evs.forEach(function (s) { if (s.ev.id === 'crow' && i === 2) evTap(s); }); lastHit = 'branch'; return; }
+      }
+      marks.push({ x: x, y: y, t0: t }); lastHit = 'snow';
+    }
+    var sosN = -1, lastHit = '';
+    function kidHit(k) {
+      k.hit = t + 0.5; sayKid(k.id, 'snow'); lastHit = k.id;
+      later(0.7, function () { if (!k.home) shoot(k.x, k.y - 24, 160, 500, 0.5, 'ball', function () { scrT = t + 1.4; }, 2, 13); });
+    }
+    function pt(e) { var r = root.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * DVW, (e.clientY - r.top) / r.height * DVH]; }
+    root.addEventListener('click', function (e) {                                                   /* снежок в руке: следующий тап кидает его куда угодно */
+      if (!armed || (e.target.closest && e.target.closest('.dv-sb,.dv-dim'))) return;
+      e.stopPropagation(); e.preventDefault(); armed = false; labels(); var p = pt(e); throwAt(p[0], p[1]);
+    }, true);
+    root.addEventListener('click', function (e) {                                                   /* тап по снегу: шайба собаке, если она ждёт, иначе снежок */
+      if (e.target !== cv) return; var p = pt(e);
+      if (actOn() && p[1] >= 246) fetchThrow(p[0], p[1]); else throwAt(p[0], p[1]);
+    });
+
+    /* снеговик */
+    function snowmanTap() {
+      var day = today(), g = dvSnowStage(sv.snow, day), x = DVSNOW.x, y = DVSNOW.y, S = DVSNOW.say, n;
+      if (g.st === 'build') {
+        n = g.n + 1; sv.snow = { n: n, day: n >= 3 ? day : '' }; flush(); puff(x, y - 8 * n, 8); labels();
+        bubble(tr('СНЕГОВИК'), tr(n === 1 ? S.b1 : n === 2 ? S.b2 : S.done), x, y - (n >= 3 ? 44 : 12 + n * 10)); if (n >= 3 && o.onSnowman) o.onSnowman(); return;
+      }
+      bubble(tr('СНЕГОВИК'), tr(S[g.st] || S.full), x, y - (g.st === 'full' ? 44 : g.st === 'melt1' ? 37 : 12));
+    }
+
+    /* вызов дня */
+    function chalOf(c) { for (var i = 0; i < DVCHAL.length; i++) if (DVCHAL[i].game === c.game) return DVCHAL[i]; return DVCHAL[0]; }
+    function placeOf(id) { for (var i = 0; i < DVPLACES.length; i++) if (DVPLACES[i].id === id) return DVPLACES[i]; return null; }
+    function pickChal(day) {
+      var r = dvRng(dvDayNum(day) * 13 + 1), open = DVCHAL.filter(function (q) { return isOpen(q.place); }), k = DVKIDS[Math.floor(r() * DVKIDS.length)].id, g = Math.floor(r() * 3);
+      return open.length ? { day: day, kid: k, game: open[g % open.length].game, st: 'new' } : null;
+    }
+    function result() { var r = st.result || (o.getResult && ch ? o.getResult(ch) : ''); return r === 'win' || r === 'lose' ? r : ''; }
+    function chalPanel() {
+      if (!ch) return; var k = kid(ch.kid), res = ch.st === 'taken' ? result() : '', q = chalOf(ch);
+      if (res === 'win') { award(); return; }
+      panel(tr(k.name), tr(ch.st === 'new' ? q.ask : res === 'lose' ? DVCHT.lose : DVCHT.wait), [[tr(ch.st === 'new' ? 'СПОРИМ!' : 'ИГРАТЬ'), function () {
+        closePanel(); if (ch.st === 'new') { ch.st = 'taken'; sv.chal = ch; flush(); } if (o.onChallenge) o.onChallenge(ch); goPlace(placeOf(q.place), { challenge: ch });
+      }], [tr('ПОТОМ'), closePanel, 1]]);
+    }
+    function sticker(k) { return icon(30, 30, function (p) { p.R('#181425', 0, 0, 30, 30, 5); p.R('#ffffff', 1, 1, 28, 28, 4); p.R(k.coat, 3, 3, 24, 24, 3); p.R('#ffffff', 5, 5, 20, 20, 2); var q = {}; for (var a in k) q[a] = k[a]; q.x = 15; q.y = 43; q.ph = 0; q.lost = 0; q.stick = 0; q.small = 0; q.big = 0; dvKid(p, q, 0, false); p.B('#ffffff', 5, 25, 20, 2); p.B(k.coat, 3, 27, 24, 0); }); }
+    function award() {
+      var k = kid(ch.kid), id = 'st-' + k.id; ch.st = 'won'; sv.chal = ch; if (sv.stickers.indexOf(id) < 0) sv.stickers.push(id); flush(); k.goal = [k.hx, k.hy]; labels();
+      panel(tr('НАКЛЕЙКА') + ': ' + tr(k.name), tr(DVCHT.win), [[tr('ЗАБРАТЬ'), closePanel]], sticker(k), tr('Наклеек собрано: ') + sv.stickers.length + tr(' из ') + DVKIDS.length);
+      if (o.onSticker) o.onSticker(id, sv.stickers.slice());
+    }
+
+    /* места */
+    function fire(p, open, x) { if (o.onPlace) o.onPlace(p, open, x); else if (open) location.href = (o.base || '') + p.href; }
+    function goPlace(p, x) {
+      var open = dvOpen(p, st); if (!open) { sayKid(p.kid, 'lock'); fire(p, false, x); return; }
+      sv.dog.plays++; bondUp();
+      if (level() >= 1 && sv.dog.name) { dog.attn = 0; dogGo(p.rect[0] + p.rect[2] / 2, Math.min(DVH - 30, p.rect[1] + p.rect[3] - 14), 160, null); dogSay(DVDOG.escort); setTimeout(function () { if (!dead) fire(p, true, x); }, 600); }
+      else fire(p, true, x);
+    }
+
+    /* что сегодня во дворе: кто на улице, события, вызов. Зовётся на старте и когда меняются дата, время суток или открытые места */
+    var E = { t: function () { return t; }, tod: curTod, day: today, dark: isDark, kid: kid, dog: dog, dogSay: dogSay, sv: sv, flush: flush, later: later, sayKid: sayKid, tr: tr, snow: snowFall,
+      say: function (name, text, x, y, ready) { bubble(tr(name), ready || tr(text), x, y); } };
+    function plan(first) {
+      var day = today(), tod = curTod(), r = dvRng(dvDayNum(day) * 7 + 3), ids = kids.map(function (k) { return k.id; }), i, j, x, n;
+      planTod = tod; planDay = day; rollDay(day); closePanel(); sayEl.hidden = true;
+      ch = sv.chal && sv.chal.day === day ? sv.chal : pickChal(day);
+      if (ch && ch.st === 'new' && !isOpen(chalOf(ch).place)) ch = pickChal(day);
+      for (i = ids.length - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); x = ids[i]; ids[i] = ids[j]; ids[j] = x; }
+      if (ch) { ids.splice(ids.indexOf(ch.kid), 1); ids.unshift(ch.kid); }
+      n = tod === 'night' ? 1 + (r() < 0.6 ? 1 : 0) : ids.length; waver = ids[n] || '';
+      kids.forEach(function (k, q) {
+        k.home = ids.indexOf(k.id) >= n; k.x = k.hx; k.y = k.hy; k.lost = 0; k.goal = ch && ch.kid === k.id && ch.st !== 'won' ? DVMEET : null;
+        kidB[q].hidden = k.home; homeB[q].hidden = !k.home; box(kidB[q], k.x, k.y - 23, 48, 52);
+      });
+      evB.forEach(function (b) { if (b.parentNode) b.parentNode.removeChild(b); }); evs = []; evB = [];
+      (st.events || dvEventsFor(day)).forEach(function (id) {
+        var e = DVEVENTS.filter(function (q) { return q.id === id; })[0], s, b; if (!e || (e.tods && e.tods.indexOf(tod) < 0)) return;
+        s = { ev: e, say: 0 }; if (e.init) e.init(s, E); evs.push(s);
+        b = btn('dv-ev', 'data-ev', e.id); b.addEventListener('click', function () { evTap(s); }); evB.push(b);
+      });
+      if (first) { var lv = level(); if (lv >= 1) dogGo(150, 366, DVDOG.speed[lv], function () { dogSit(2.6); if (lv >= 2) dogHop(); if (lv >= 3) hearts(dog.x, dog.y - 20, 4); dogSay(DVDOG.greet[lv]); }); }
+      labels();
     }
 
     function buildBack() {
@@ -386,55 +818,137 @@
     var TVC = ['#2ce8f5', '#ffffff', '#0099db', '#8cc6ee', '#f6757a', '#fee761', '#2ce8f5', '#c0cbdc'];
 
     function step(dt) {
+      var i, f, q, k, dx, dy, d, mv;
+      for (i = queue.length - 1; i >= 0; i--) if (t >= queue[i][0]) { f = queue[i][1]; queue.splice(i, 1); f(); }
       if (dog.jump > 0 || dog.vy > 0) { dog.jump += dog.vy * dt; dog.vy -= 260 * dt; if (dog.jump <= 0) { dog.jump = 0; dog.vy = 0; } }
-      if (dog.wait > 0) { dog.wait -= dt; dog.run = false; if (dog.wait <= 0) dog.leg = (dog.leg + 1) % DOGWAY.length; }
-      else if (t > dog.say) { var tg = DOGWAY[dog.leg], dx = tg[0] - dog.x; dog.run = true; dog.dir = dx >= 0 ? 1 : -1; if (Math.abs(dx) < 2) { dog.wait = tg[1]; dog.run = false; } else dog.x += dog.dir * 48 * dt; dog.y = 368 + Math.round(Math.sin(dog.x * 0.05) * 2); }
+      if (dog.mode === 'go') {
+        dx = dog.tx - dog.x; dy = dog.ty - dog.y; d = Math.sqrt(dx * dx + dy * dy); mv = dog.sp * dt; dog.run = true; if (Math.abs(dx) > 1) dog.dir = dx > 0 ? 1 : -1;
+        if (d <= mv + 0.5) { dog.x = dog.tx; dog.y = dog.ty; dog.run = false; dog.mode = 'sit'; dog.wait = 1.2; f = dog.after; dog.after = null; if (f) f(); } else { dog.x += dx / d * mv; dog.y += dy / d * mv; }
+      }
+      else if (dog.mode === 'sit') { dog.run = false; dog.wait -= dt; if (dog.wait <= 0 && t > dog.attn && !dim) { dog.mode = 'walk'; dog.wait = 0; } }
+      else if (dog.wait > 0) { dog.wait -= dt; dog.run = false; if (dog.wait <= 0) dog.leg = (dog.leg + 1) % DOGWAY.length; }
+      else if (t > dog.say) {
+        var tg = DOGWAY[dog.leg], wy; dx = tg[0] - dog.x; dog.run = true; dog.dir = dx >= 0 ? 1 : -1; if (Math.abs(dx) < 2) { dog.wait = tg[1]; dog.run = false; } else dog.x += dog.dir * 48 * dt;
+        wy = 368 + Math.round(Math.sin(dog.x * 0.05) * 2); dog.y += Math.max(-40 * dt, Math.min(40 * dt, wy - dog.y)); if (Math.abs(wy - dog.y) < 0.6) dog.y = wy;
+      }
       else dog.run = false;
-      for (var i = 0; i < flakes.length; i++) { var f = flakes[i]; f[1] += f[2] * dt; f[0] += Math.sin(t * 0.8 + f[3]) * 4 * dt; if (f[1] > DVH) { f[1] = -2; f[0] = fr() * DVW; } }
+      for (i = 0; i < kids.length; i++) {
+        k = kids[i]; if (!k.goal) continue;
+        dx = k.goal[0] - k.x; dy = k.goal[1] - k.y; d = Math.sqrt(dx * dx + dy * dy); mv = 30 * dt;
+        if (d <= mv) { k.x = k.goal[0]; k.y = k.goal[1]; k.goal = null; } else { k.x += dx / d * mv; k.y += dy / d * mv; }
+        box(kidB[i], k.x, k.y - 23, 48, 52);
+      }
+      for (i = 0; i < evs.length; i++) if (evs[i].ev.step) evs[i].ev.step(evs[i], dt, E);
+      for (i = shots.length - 1; i >= 0; i--) { q = shots[i]; q.a += dt / q.T; if (q.a >= 1) { shots.splice(i, 1); if (q.land) q.land(); } }
+      for (i = parts.length - 1; i >= 0; i--) { q = parts[i]; q.life -= dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.life <= 0 || (q.ground && q.y >= q.ground)) parts.splice(i, 1); }
+      for (i = items.length - 1; i >= 0; i--) if (t > items[i].till) items.splice(i, 1);
+      for (i = marks.length - 1; i >= 0; i--) if (t - marks[i].t0 > 7) marks.splice(i, 1);
+      for (i = 0; i < flakes.length; i++) { f = flakes[i]; f[1] += f[2] * dt; f[0] += Math.sin(t * 0.8 + f[3]) * 4 * dt; if (f[1] > DVH) { f[1] = -2; f[0] = fr() * DVW; } }
+    }
+    function homeWin(k, wave) {
+      var B = pen.B, w = DVWINS[k.win], x = w[0], y = w[1], ww = w[2], h = w[3], cx = x + Math.floor(ww / 2), wv = Math.floor(t * 5) % 2;
+      B('#fee761', x + 2, y + 2, ww - 4, h - 4); B('#feae34', x + 2, y + 2, 3, h - 4); B('#feae34', x + ww - 5, y + 2, 3, h - 4);
+      B(k.coat, cx - 5, y + 15, 10, h - 17); B('#e8b796', cx - 3, y + 9, 6, 6); B(k.hat === 'none' ? k.hair : k.hatc, cx - 4, y + 6, 8, 4); B('#181425', cx - 2, y + 11, 1, 1); B('#181425', cx + 1, y + 11, 1, 1);
+      if (wave) { B(k.coat2, cx + 5 + wv, y + 8, 2, 9); B(k.mit, cx + 5 + wv, y + 5, 3, 3); }
     }
     function draw() {
-      var tod = curTod(), B = pen.B, D = pen.D, i, own = !art.back, dark = tod === 'evening' || tod === 'night';
+      var tod = curTod(), B = pen.B, D = pen.D, i, q, a, own = !art.back, dark = tod === 'evening' || tod === 'night', g, s, w, sg;
+      if (tod !== planTod || today() !== planDay) plan(false);
       if (tod !== backTod) buildBack();
       c.drawImage(back, 0, 0);
       if (own) {
         if (tod === 'night') for (i = 0; i < stars.length; i++) { c.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.3 + stars[i][2])); B('#ffffff', stars[i][0], stars[i][1], 1, 1); }
         c.globalAlpha = tod === 'night' ? 0.5 : 0.92;
         var cc = tod === 'day' ? ['#ffffff', '#d5e2f1'] : tod === 'morning' ? ['#fff1e8', '#f7c79a'] : tod === 'evening' ? ['#b55088', '#68386c'] : ['#26335c', '#1a2144'];
-        for (i = 0; i < clouds.length; i++) { var q = clouds[i], cx = ((q[0] + t * (2 + i)) % (DVW + 80)) - 60, cy = q[1], w = q[2]; B(cc[1], cx + 2, cy + 6, w, 3); B(cc[0], cx, cy + 3, w, 5); B(cc[0], cx + 5, cy, Math.round(w * 0.4), 4); B(cc[0], cx + Math.round(w * 0.5), cy + 1, Math.round(w * 0.3), 3); }
+        for (i = 0; i < clouds.length; i++) { q = clouds[i]; var cx = ((q[0] + t * (2 + i)) % (DVW + 80)) - 60, cy = q[1]; w = q[2]; B(cc[1], cx + 2, cy + 6, w, 3); B(cc[0], cx, cy + 3, w, 5); B(cc[0], cx + 5, cy, Math.round(w * 0.4), 4); B(cc[0], cx + Math.round(w * 0.5), cy + 1, Math.round(w * 0.3), 3); }
         c.globalAlpha = 1;
       }
       /* телевизор: мигает, если квиз открыт */
-      var g = DVTV.glass, s = DVTV.screen;
+      g = DVTV.glass; s = DVTV.screen;
       if (isOpen('quiz')) {
         var col = TVC[Math.floor(t * 2.6) % TVC.length]; B(col, s[0], s[1], s[2], s[3]); B('rgba(24,20,37,.35)', s[0], s[1] + Math.floor(t * 9) % s[3], s[2], 1);
         c.globalAlpha = (dark ? 0.26 : 0.12) + 0.05 * (Math.floor(t * 5.2) % 2); B(col, g[0], g[1], g[2], g[3]); D(col, s[0] - 14, s[1] + 4, 12, 9); c.globalAlpha = 1;
       }
+      /* окна: ночью ребята дома, один машет; соседка выглядывает, если ей попали в окно */
+      for (i = 0; i < kids.length; i++) if (kids[i].home) homeWin(kids[i], kids[i].id === waver || kids[i].say > t);
+      if (t < sosT) {
+        w = DVWINS[DVSOS.win]; a = Math.floor(t * 7) % 2;
+        B('#fee761', w[0] + 2, w[1] + 2, w[2] - 4, w[3] - 4); B('#b55088', w[0] + 5, w[1] + 15, 11, w[3] - 17); B('#e8b796', w[0] + 8, w[1] + 9, 6, 6); B('#c0cbdc', w[0] + 7, w[1] + 6, 8, 4); B('#c0cbdc', w[0] + 9, w[1] + 4, 4, 2);
+        B('#181425', w[0] + 9, w[1] + 11, 1, 1); B('#181425', w[0] + 12, w[1] + 11, 1, 1); B('#a22633', w[0] + 10, w[1] + 13, 3, 1); B('#68386c', w[0] + 16, w[1] + 8 - a, 2, 9); B('#e8b796', w[0] + 15, w[1] + 5 - a, 4, 3);
+      }
       /* дым из трубы гаража */
-      for (i = 0; i < 5; i++) { var a = ((t * 0.32 + i / 5) % 1); c.globalAlpha = (1 - a) * (dark ? 0.35 : 0.6); D(dark ? '#8b9bb4' : '#ffffff', DVSMOKE[0] + Math.sin(a * 5 + i) * 3 + a * 8, DVSMOKE[1] - a * 30, 2 + Math.round(a * 3), 2 + Math.round(a * 2)); } c.globalAlpha = 1;
-      /* ребята и собака: на своём холсте, чтобы затемнить их под время суток */
+      for (i = 0; i < 5; i++) { a = ((t * 0.32 + i / 5) % 1); c.globalAlpha = (1 - a) * (dark ? 0.35 : 0.6); D(dark ? '#8b9bb4' : '#ffffff', DVSMOKE[0] + Math.sin(a * 5 + i) * 3 + a * 8, DVSMOKE[1] - a * 30, 2 + Math.round(a * 3), 2 + Math.round(a * 2)); } c.globalAlpha = 1;
+      /* живое: на своём холсте, чтобы затемнить под время суток. Порядок по линии ног */
       lc.globalCompositeOperation = 'source-over'; lc.clearRect(0, 0, DVW, DVH);
-      var list = kids.map(function (k) { return { y: k.y, k: k }; }); list.push({ y: dog.y, d: 1 }); list.sort(function (m, n) { return m.y - n.y; });
+      var list = []; sg = dvSnowStage(sv.snow, today());
+      kids.forEach(function (k) { if (!k.home) list.push({ y: k.y, k: k }); });
+      list.push({ y: dog.y, d: 1 }); list.push({ y: DVSNOW.y, sm: 1 });
+      evs.forEach(function (e) { list.push({ y: e.ev.y ? e.ev.y(e) : 0, e: e }); }); items.forEach(function (it) { list.push({ y: it.y - 1, it: it }); });
+      list.sort(function (m, n) { return m.y - n.y; });
       list.forEach(function (m) {
         if (m.d) { if (art.dog) lc.drawImage(art.dog, Math.round(dog.x - art.dog.width / 2), Math.round(dog.y - dog.jump - art.dog.height)); else dvDog(lc, lpen, dog, t); }
-        else if (art.kids && art.kids[m.k.id]) { var im = art.kids[m.k.id]; lc.drawImage(im, Math.round(m.k.x - im.width / 2), m.k.y - im.height); }
-        else dvKid(lpen, m.k, t, m.k.say > t);
+        else if (m.sm) { if (sg.st !== 'gone') dvSnowman(lpen, DVSNOW.x, DVSNOW.y, sg.st, sg.n); }
+        else if (m.e) m.e.ev.draw(m.e, lpen, E);
+        else if (m.it) { if (m.it.kind === 'puck') { lpen.B('rgba(58,68,102,.3)', m.it.x - 3, m.it.y, 7, 1); lpen.B('#181425', m.it.x - 3, m.it.y - 2, 6, 2); lpen.B('#5a6988', m.it.x - 2, m.it.y - 2, 4, 1); } else { lpen.D('#ffffff', m.it.x, m.it.y - 2, 3, 2); lpen.D('#c0cbdc', m.it.x + 1, m.it.y - 1, 1, 1); } }
+        else if (art.kids && art.kids[m.k.id]) { var im = art.kids[m.k.id]; lc.drawImage(im, Math.round(m.k.x - im.width / 2), Math.round(m.k.y) - im.height); }
+        else { var kx = m.k.x, ky = m.k.y; m.k.x = Math.round(kx) + (m.k.hit > t ? Math.floor(t * 20) % 2 : 0); m.k.y = Math.round(ky); dvKid(lpen, m.k, t + (m.k.goal ? t * 3 : 0), m.k.say > t); m.k.x = kx; m.k.y = ky; }
       });
       if (DVTINTL[tod]) { lc.globalCompositeOperation = 'source-atop'; lc.fillStyle = DVTINTL[tod]; lc.fillRect(0, 0, DVW, DVH); }
       c.drawImage(live, 0, 0); c.drawImage(front, 0, 0);
+      evs.forEach(function (e) { if (e.ev.glow) e.ev.glow(e, pen, E); });
       /* фонари чуть дышат */
       if (dark && own) { c.globalAlpha = 0.05 + 0.04 * Math.sin(t * 3.1); DVLAMPS.forEach(function (l) { D('#fee761', l.x, l.y + 2, 12, 12); }); c.globalAlpha = 1; }
+      /* значки над головой: «!» у того, кто спорит, «?» у собаки без клички */
+      if (ch && ch.st !== 'won') { q = kid(ch.kid); if (q && !q.home) mark(q.x, q.y - (q.big ? 54 : q.small ? 44 : 49), '!', ch.st === 'taken' && result() === 'win'); }
+      if (!sv.dog.name && dog.x > 8 && dog.x < DVW - 8) mark(dog.x, dog.y - dog.jump - 26, '?');
+      for (i = 0; i < marks.length; i++) { q = marks[i]; c.globalAlpha = Math.max(0, 1 - (t - q.t0) / 7); D('#ffffff', q.x, q.y, 3, 2); B('#ffffff', q.x - 5, q.y - 1, 2, 1); B('#ffffff', q.x + 4, q.y + 2, 2, 1); B('#d5e2f1', q.x - 1, q.y, 2, 1); } c.globalAlpha = 1;
+      for (i = 0; i < parts.length; i++) {
+        q = parts[i]; c.globalAlpha = Math.min(1, q.life * 2);
+        if (q.k === 'heart') { B('#e43b44', q.x, q.y, 2, 1); B('#e43b44', q.x + 3, q.y, 2, 1); B('#e43b44', q.x, q.y + 1, 5, 2); B('#e43b44', q.x + 1, q.y + 3, 3, 1); B('#e43b44', q.x + 2, q.y + 4, 1, 1); B('#f6757a', q.x, q.y + 1, 1, 1); }
+        else B('#ffffff', q.x, q.y, 2, 2);
+      } c.globalAlpha = 1;
+      for (i = 0; i < shots.length; i++) {
+        q = shots[i]; a = q.a; var sx = q.x0 + (q.x1 - q.x0) * a, sy = q.y0 + (q.y1 - q.y0) * a - Math.sin(a * 3.1416) * 46, rr = Math.max(1, Math.round(q.r0 + (q.r1 - q.r0) * a));
+        if (q.kind === 'puck') { B('#181425', sx - rr, sy - 1, rr * 2, Math.max(2, rr - 1)); B('#5a6988', sx - rr + 1, sy - 1, rr * 2 - 2, 1); } else { D('#c0cbdc', sx + 1, sy + 1, rr, rr); D('#ffffff', sx, sy, rr, rr); }
+      }
       c.globalAlpha = tod === 'day' ? 0.85 : 0.7; for (i = 0; i < flakes.length; i++) B('#ffffff', flakes[i][0], flakes[i][1], flakes[i][4], flakes[i][4]); c.globalAlpha = 1;
+      if (t < scrT) {                                                                              /* ответный снежок прилетел в «камеру» */
+        a = scrT - t; c.globalAlpha = Math.min(1, a * 1.4); i = Math.round((1.4 - a) * 26);
+        D('#ffffff', 160, 380 + i, 46, 30); D('#ffffff', 118, 350 + i, 16, 12); D('#ffffff', 206, 356 + i, 20, 13); D('#d5e2f1', 170, 388 + i, 22, 12); D('#ffffff', 142, 420 + i * 2, 9, 16); D('#ffffff', 190, 414 + i * 2, 7, 13); c.globalAlpha = 1;
+      }
       dogB.style.left = ((dog.x - 24) / DVW * 100) + '%'; dogB.style.top = ((dog.y - 40) / DVH * 100) + '%';
+      var act = actOn() && !dim, ax = Math.max(68, Math.min(DVW - 68, dog.x)), ay = Math.min(DVH - 26, dog.y - 14);
+      if (petB.hidden === act) petB.hidden = feedB.hidden = !act;
+      if (act) { petB.style.left = ((ax - 44) / DVW * 100) + '%'; feedB.style.left = ((ax + 44) / DVW * 100) + '%'; petB.style.top = feedB.style.top = (ay / DVH * 100) + '%'; }
+      for (i = 0; i < evs.length; i++) { q = evs[i].ev.at(evs[i]); if (evB[i].hidden === !!q) evB[i].hidden = !q; if (q) box(evB[i], q[0], q[1], 48, 48); }
+      var smOn = sg.st !== 'gone'; if (smB.hidden === smOn) smB.hidden = !smOn;
       if (!sayEl.hidden && t > sayT) sayEl.hidden = true;
     }
+    function mark(x, y, sym, gold) {
+      var B = pen.B, bob = Math.floor(t * (gold ? 6 : 3)) % 2; x = Math.round(x); y = Math.round(y) - bob;
+      B('#181425', x - 5, y - 1, 10, 12); B(gold ? '#feae34' : '#fee761', x - 4, y, 8, 10); B('#181425', x - 1, y + 10, 3, 2); B(gold ? '#feae34' : '#fee761', x, y + 10, 1, 1);
+      if (sym === '!') { B('#181425', x - 1, y + 2, 2, 4); B('#181425', x - 1, y + 7, 2, 2); }
+      else { B('#181425', x - 2, y + 2, 4, 1); B('#181425', x + 1, y + 3, 1, 2); B('#181425', x - 1, y + 5, 2, 1); B('#181425', x - 1, y + 7, 2, 2); }
+    }
     function loop(now) { if (dead) return; var dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt; step(dt); draw(); raf = requestAnimationFrame(loop); }
-    labels(); buildBack(); draw(); raf = requestAnimationFrame(loop);
+    plan(true); buildBack(); draw(); raf = requestAnimationFrame(loop);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     return {
       stop: function () { dead = true; cancelAnimationFrame(raf); if (ro) ro.disconnect(); window.removeEventListener('resize', fit); if (root.parentNode) root.parentNode.removeChild(root); },
-      set: function (q) { for (var k in q) if (k in st) st[k] = q[k]; backTod = ''; sayEl.hidden = true; labels(); },
-      state: function () { return { tod: curTod(), forced: !!st.tod, matches: st.matches, calm: st.calm, lang: st.lang, open: DVPLACES.filter(function (p) { return dvOpen(p, st); }).map(function (p) { return p.id; }), dog: { x: dog.x, y: dog.y }, t: t }; },
-      say: sayKid, root: root
+      set: function (q) { var re = false, k; for (k in q) if (k in st && st[k] !== q[k]) { st[k] = q[k]; if (k !== 'lang' && k !== 'result') re = true; } backTod = ''; sayEl.hidden = true; if (re) plan(false); else labels(); },
+      reset: function () { for (var k in sv) delete sv[k]; norm(); flush(); armed = false; items = []; marks = []; dog.attn = 0; plan(false); },
+      state: function () {
+        var day = today();
+        return { tod: curTod(), date: day, forced: !!st.tod, matches: st.matches, calm: st.calm, lang: st.lang, open: DVPLACES.filter(function (p) { return dvOpen(p, st); }).map(function (p) { return p.id; }),
+          dog: { x: dog.x, y: dog.y, mode: dog.mode, carry: dog.carry, name: sv.dog.name, bond: sv.dog.bond, level: level(), visits: sv.dog.visits, plays: sv.dog.plays, fed: sv.dog.fed, acts: actOn() },
+          out: kids.filter(function (k) { return !k.home; }).map(function (k) { return k.id; }), home: kids.filter(function (k) { return k.home; }).map(function (k) { return k.id; }), waver: waver,
+          kids: kids.map(function (k) { return { id: k.id, x: k.x, y: k.y, home: k.home, lost: k.lost, walking: !!k.goal }; }),
+          events: evs.map(function (s) { return s.ev.id; }), ev: evs.map(function (s) { return { id: s.ev.id, at: s.ev.at(s), st: s.st }; }),
+          snowman: dvSnowStage(sv.snow, day), challenge: ch ? { day: ch.day, kid: ch.kid, game: ch.game, st: ch.st, result: result() } : null, stickers: sv.stickers.slice(),
+          armed: armed, shots: shots.length, lastHit: lastHit, sosedka: t < sosT, splat: t < scrT, panel: !!dim, t: t };
+      },
+      say: sayKid, challenge: chalPanel, setResult: function (r) { st.result = r || ''; }, root: root
     };
   }
-  if (typeof window !== 'undefined') window.__dvor = { run: dvorRun, tod: dvTod, tods: DVTODS, places: DVPLACES, kids: DVKIDS, isOpen: dvOpen, needText: dvNeedText };
+  if (typeof window !== 'undefined') window.__dvor = { run: dvorRun, tod: dvTod, tods: DVTODS, places: DVPLACES, kids: DVKIDS, isOpen: dvOpen, needText: dvNeedText,
+    events: DVEVENTS, eventsFor: dvEventsFor, inRange: dvInRange, snowStage: dvSnowStage, snow: DVSNOW, dog: DVDOG, chal: DVCHAL, en: DVEN, dayStr: dvDayStr };
