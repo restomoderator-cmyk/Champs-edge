@@ -243,7 +243,8 @@
   function r3Near(q, s) { var b = null, bd = 1e9; for (var i = 0; i < 6; i++) { var o = q.s[i]; if (o.t === s.t) continue; var d = r3Hyp(o.x - s.x, o.y - s.y); if (d < bd) { bd = d; b = o; } } return { s: b, d: bd }; }
   // пас. Голова горит: пас улетает в сторону
   function r3PassGo(q, s, m) {
-    var lx = m.x + m.vx * 0.22 - s.x, ly = m.y + m.vy * 0.22 - s.y, d = r3Hyp(lx, ly) || 1, dx = lx / d, dy = ly / d;
+    // режим А: принимающего сразу ведёт игрок, сам он дальше не едет: упреждение маленькое
+    var ld = q.mode === 'A' && m.t === 0 ? 0.08 : 0.22, lx = m.x + m.vx * ld - s.x, ly = m.y + m.vy * ld - s.y, d = r3Hyp(lx, ly) || 1, dx = lx / d, dy = ly / d;
     if (s.man && q.fire) { var a = (q.rnd() < 0.5 ? -1 : 1) * (0.25 + 0.3 * q.rnd()), ca = Math.cos(a), sa = Math.sin(a), nx = dx * ca - dy * sa; dy = dx * sa + dy * ca; dx = nx; }
     r3Release(q, s.i, dx, dy, R3PASSV, { pass: m.i }); r3Ev(q, 'pass');
   }
@@ -258,7 +259,8 @@
   function r3WallTo(q, s, dir) {
     var i, m, best = null, bs = -1e9, fwd = s.t ? 1 : -1, xw = dir < 0 ? R3XL + 3 : R3XR - 3;
     for (i = 0; i < 6; i++) { m = q.s[i]; if (m.t !== s.t || m === s) continue; if ((m.x - s.x) * dir < 8 || (m.y - s.y) * fwd < -40) continue; var sc = (m.y - s.y) * fwd + (m.hero ? 10 : 0); if (sc > bs) { bs = sc; best = m; } }
-    var tx = best ? best.x + best.vx * 0.3 : r3Cl(s.x + dir * Math.abs(xw - s.x) * 0.3, R3XL + 20, R3XR - 20), ty = best ? best.y + best.vy * 0.3 : r3Cl(s.y + fwd * 120, R3YT + 30, R3YB - 30);
+    // себе: шайба вернётся туда, где ты окажешься, если едешь как едешь
+    var tm = Math.abs(xw - s.x) * (1 + 1 / R3WALLK) / (R3WALLV * 0.85), ld = q.mode === 'A' && s.t === 0 ? 0.1 : 0.3, tx = best ? best.x + best.vx * ld : r3Cl(s.x + s.vx * tm, R3XL + 20, R3XR - 20), ty = best ? best.y + best.vy * ld : r3Cl(s.y + s.vy * tm + fwd * 4, R3YT + 30, R3YB - 30);
     var a = Math.abs(xw - s.x), b = Math.abs(xw - tx) / R3WALLK, hx = dir * (a + b), hy = ty - s.y, d = r3Hyp(hx, hy) || 1;
     return { to: best ? best.i : s.i, dx: hx / d, dy: hy / d, xw: xw, yw: s.y + hy * a / (a + b), tx: tx, ty: ty };
   }
@@ -298,7 +300,7 @@
       r3Shore(q, r3Pick(q, R3YAY)); r3Ev(q, 'goal');
     } else {
       // пропустили: голова горит, пока не выдохнешь долго
-      q.pend = null; q.fire = true; q.calm = 0; q.st.fires++; r3HeatUp(q, 0.25); q.heat = Math.max(q.heat, 0.8); q.lieT = q.T + 5 + 4 * q.rnd();
+      q.pend = null; q.fire = true; q.calm = 0; q.st.fires++; r3HeatUp(q, 0.25); q.heat = Math.max(q.heat, 0.8); q.lieT = q.T + 8 + 6 * q.rnd();
       r3Say(q, 'ПРОПУСТИЛИ', '#e43b44', 2.4, 'ГОЛОВА ГОРИТ. ДЕРЖИ ПАЛЕЦ: ДОЛГИЙ ВЫДОХ');
       var r = q.scorer >= 3 ? q.scorer : 3; r3Bub(q, r, q.s[r].look.g || tier.g || 'Гол!'); r3Bub(q, 1, r3Pick(q, R3SAD)); q.jeerT = 0; r3Jeer(q); r3Ev(q, 'rival');
     }
@@ -508,7 +510,7 @@
     }
     // ничья затянулась: валенки едут всё шире
     if (q.gold) q.gh = Math.min(132, q.gh + (q.left < -5 ? 9 : 3) * dt);
-    if (q.left < -40) return r3End(q, false, 'lamp');
+    if (q.left < -30) return r3End(q, false, 'lamp');
     // события матча: приём соперника или двор. Приём ждёт своей минуты до 18 секунд, потом вместо него выбегает собака
     for (i = 0; i < q.plan.length; i++) { var e = q.plan[i]; if (e.done || e.k === 'mom' || q.T < e.t) continue; if (r3Do(q, e)) { e.done = 1; q.log.push(e.k); } else if (q.T > e.t + 18) e.k = 'dog'; break; }
     if (q.drift && (q.drift.t -= dt) <= 0) q.drift = null; if (q.slip > 0) q.slip -= dt;

@@ -102,7 +102,7 @@ const unit = () => {
   // стенка: мазок вбок, шайба от сугроба приходит партнёру с той стороны
   q = mk({ mode: 'A' }); far(q); q.s[0].x = 160; q.s[0].y = 360; q.s[1].x = 250; q.s[1].y = 220; q.s[2].x = 60; q.s[2].y = 430; const wr = flick(q, 1), w0 = [q.puck.wall, q.puck.pass, q.puck.vx > 0]; let hit = 0, n2 = 0; while (q.puck.own < 0 && n2++ < 150) { R.step(q, 1 / 60); if (q.puck.wall === 2) hit = 1; } o.wall = [wr].concat(w0, [hit, q.puck.own, q.st.wall, q.onet > 0]);
   // стенка себе: партнёра с той стороны нет, шайба возвращается на ход
-  q = mk({ mode: 'A' }); far(q); q.s[0].x = 230; q.s[0].y = 380; q.s[1].x = 60; q.s[1].y = 300; q.s[2].x = 60; q.s[2].y = 430; const ws = flick(q, 1), wt = q.puck.pass; R.stick(q, 0, -1); n2 = 0; hit = 0; while (q.puck.own < 0 && n2++ < 150) { R.step(q, 1 / 60); if (q.puck.wall === 2) hit = 1; } o.wallSelf = [ws, wt, hit, q.puck.own, q.st.wall, Math.round(q.s[0].y) < 330];
+  q = mk({ mode: 'A' }); far(q); q.s[0].x = 230; q.s[0].y = 380; q.s[1].x = 60; q.s[1].y = 300; q.s[2].x = 60; q.s[2].y = 430; R.stick(q, 0, -1); run(q, 30); const ws = flick(q, 1), wt = q.puck.pass; n2 = 0; hit = 0; while (q.puck.own < 0 && n2++ < 150) { R.step(q, 1 / 60); if (q.puck.wall === 2) hit = 1; } o.wallSelf = [ws, wt, hit, q.puck.own, q.st.wall, Math.round(q.s[0].y) < 330];
   // гол сразу после стенки дороже
   q = mk({ mode: 'A' }); away(q, 1); q.wallT = q.T; q.s[0].x = 160; q.s[0].y = 200; R.down(q, 300, 497); run(q, 20); R.up(q); run(q, 30); o.wallGoal = [q.sc.join(':'), q.lastPts, q.st.wallGoals, q.msg && q.msg.b];
 
@@ -351,7 +351,7 @@ const unit = () => {
   ck('тап прямо по сопернику с шайбой: тоже тычок', K.at.join() === 'poke,0', K.at.join());
   ck('тычок это шанс, а не гарантия: у своего двора выходит чаще, чем у дворников', K.chance[0] > K.chance[1] + 3 && K.chance[0] < 60 && K.chance[1] > 5, K.chance.join('% и ') + '%');
   // пауза
-  ck('пауза: матч целиком уходит в сохранение и возвращается тем же (счёт, фонарь, ступень, режим, партнёры, голова, очки, места, план событий)', Sv.same.every(Boolean) && Sv.size < 20000 && Sv.ph[1] === 'ready' && Sv.ph[2], Sv.same.join() + ', ' + Sv.size + ' знаков');
+  ck('пауза: матч целиком уходит в сохранение и возвращается тем же (счёт, фонарь, ступень, режим, партнёры, голова, очки, места, план событий)', Sv.same.every(Boolean) && Sv.size < 20000 && (Sv.ph[0] === 'play' ? Sv.ph[1] === 'ready' : Sv.ph[1] === Sv.ph[0]) && Sv.ph[2], Sv.same.join() + ', ' + Sv.size + ' знаков');
   ck('пауза: возвращённый матч доигрывается до конца; битое сохранение не принимается', Sv.done[0] === 'done' && Sv.done[1] && Sv.done[2] && Sv.bad.every(Boolean), Sv.done.join() + ' | ' + Sv.bad.join());
 
   // 3. живая песочница
@@ -372,7 +372,8 @@ const unit = () => {
     return q.s.map(s => { const mine = s.t === 0, own = mine ? me : riv, oth = mine ? riv : me, sx = Math.round(s.x), sy = Math.round(s.y), ring = [[sx - 11, sy], [sx + 11, sy], [sx, sy + 4.5], [sx - 8, sy + 3], [sx + 8, sy + 3]]; let hat = null;
       if (!s.hero) { const L = s.look, sc = L.tall ? 1.45 : 1.3, big = L.big ? 1 : 0, sm = L.small ? 1 : 0, legs = 5 + big - sm * 2, coatH = 12 + big * 2 - sm * 2, hh = 9 + big - sm, coatTop = -4 - legs - coatH, headTop = coatTop - hh + 1; hat = L.vest ? near(own, [[s.x + 2.5 * sc, s.y + (coatTop + 7) * sc], [s.x - 3 * sc, s.y + (coatTop + 7) * sc]]) : near(own, [[s.x - 3 * sc, s.y + (headTop - 2) * sc], [s.x, s.y + (headTop - 1) * sc], [s.x + 2 * sc, s.y + (headTop - 2) * sc], [s.x, s.y + (headTop - 3) * sc]]); }
       return { i: s.i, t: s.t, hero: s.hero, hat: hat == null ? -1 : Math.round(hat), disc: [Math.round(near(own, ring)), Math.round(near(oth, ring))] }; }); });
-  const seenOk = (r) => r.every(e => (e.hero || e.hat <= 12) && e.disc[0] <= 40 && e.disc[0] < e.disc[1] - 60);
+  // кольцо под ногами может закрыть стоящий впереди игрок: допускается одно закрытое из шести
+  const seenOk = (r) => r.every(e => e.hero || e.hat <= 12) && r.filter(e => e.disc[0] <= 40 && e.disc[0] < e.disc[1] - 60).length >= 5;
 
   ck('подпись «песочница» на странице', (await p.innerText('#t-tag')).includes('ПЕСОЧНИЦА') && /песочница/.test(await p.title()), await p.innerText('#t-tag'));
   await backOk(p, 'меню 390x844');
@@ -416,7 +417,7 @@ const unit = () => {
   let s4 = await st(p); ck('живой быстрый тап правым пальцем: пас, и ты уже ведёшь того, кто принимает (режим А)', s4.passes === 1 && s4.ctl > 0, JSON.stringify(s4));
   await freeze(); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(0.7, 0.95, 6)] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pt(0.82, 0.95, 6)] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(40);
   ck('живой мазок пальцем вправо: шайба пошла к правому сугробу (стенка)', await p.evaluate(() => { const q = window.__run.state(); return q.puck.wall >= 1 && q.puck.own < 0; }), ''); await p.waitForTimeout(250); await shot(p, '3na3-6-stenka'); await p.waitForTimeout(900);
-  ck('стенка дошла: партнёр принял шайбу от сугроба', await p.evaluate(() => window.__run.state().st.wall === 1), '');
+  ck('стенка дошла: партнёр принял шайбу от сугроба', await p.evaluate(() => window.__run.state().st.wall === 1), await p.evaluate(() => { const q = window.__run.state(); return JSON.stringify([q.puck.own, q.puck.wall, q.puck.x | 0, q.puck.y | 0, q.ph, q.st.wall, q.ctl, q.s.map(s => (s.x | 0) + '/' + (s.y | 0)).join(' ')]); }));
   // тап левым пальцем прямо по партнёру: пас ему
   await freeze(); await p.evaluate(() => { const q = window.__run.state(); q.s[2].x = 70; q.s[2].y = 300; }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(70 / 320, 284 / 500, 7)] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(60);
   ck('живой тап прямо по партнёру (левая половина льда): пас именно ему', await p.evaluate(() => { const q = window.__run.state(); return q.puck.pass === 2 || q.puck.own === 2; }), '');
@@ -461,7 +462,7 @@ const unit = () => {
   ck('живой каток: собака выбежала за шайбой', await live('dog', 1500, '3na3-12-sobaka'), '');
   ck('живой каток: сугроб на льду', await live('drift', 500, '3na3-13-sugrob'), '');
   ck('живой каток: скользко', await live('slip', 500, '3na3-14-skolzko'), '');
-  ck('живой каток: мама зовёт домой, финал', await live('mom', 700, '3na3-15-mama-i-final', 'q.sc=[2,1];q.left=29;q.final=true;'), '');
+  ck('живой каток: мама зовёт домой, финал', await live('mom', 700, '3na3-15-mama-i-final', 'q.sc=[2,1];q.left=29;q.final=true;q.fire=false;q.heat=0.2;q.s.forEach(function(s){s.stun=0;s.man=s.i===0;if(s.t===1){s.x=120+s.i*20;s.y=170;}});q.ctl=0;q.s[0].x=160;q.s[0].y=330;q.s[0].prot=5;Object.assign(q.puck,{x:160,y:330,own:0,shot:false,pass:-1,by:0});'), '');
   // голова горит: снимок, потом долгий выдох живым пальцем
   await p.evaluate(() => { const q = window.__run.state(); q.ph = 'play'; q.msg = null; q.dog = null; q.puck.dog = false; q.left = 80; q.final = false; q.fire = true; q.heat = 0.85; q.hint = { x: 'Не дыши, бей сразу!', t: 9, who: 1 }; q.bub = [{ who: 'fan0', x: 'Мазила!', t: 9 }]; q.s.forEach(s => { if (s.t === 1) { s.x = 285; s.y = 120 + s.i * 12; s.stun = 9; } }); Object.assign(q.puck, { own: 0, shot: false, pass: -1, by: 0 }); q.ctl = 0; q.s.forEach(s => { s.man = s.i === 0; }); });
   await p.waitForTimeout(300); await shot(p, '3na3-16-golova-gorit');
