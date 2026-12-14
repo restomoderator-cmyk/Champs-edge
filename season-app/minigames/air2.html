@@ -26,51 +26,70 @@ p { margin: 0; line-height: 1.1; color: var(--mist); }
 .row { display: flex; gap: 8px; }
 .row button, .wide { flex: 1 1 0; min-height: 44px; border: 0; background: none; color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 16px var(--body); letter-spacing: .03em; cursor: pointer; }
 #last:empty { display: none; }
+#back { position: fixed; right: 8px; top: 8px; z-index: 30; min-height: 32px; display: flex; align-items: center; padding: 0 9px; background: var(--navy); color: var(--yellow); box-shadow: inset 0 0 0 2px var(--steel); font: 8px var(--head); text-decoration: none; }
+.tag { margin-right: 96px; }
 #game { position: fixed; inset: 0; display: none; background: var(--ink); }
 #mount { width: 100%; height: 100%; max-width: 430px; margin: 0 auto; }
 body.play #menu { display: none; } body.play #game { display: block; }
 .wide { flex: none; }
+@media (max-height: 700px) { #menu { padding-top: 12px; gap: 8px; } .btn { min-height: 50px; } .row button, .wide { min-height: 40px; } }
 </style>
 </head>
 <body>
+<a id="back" href="dvor.html">← ДВОР</a>
 <main id="menu">
-  <span class="tag">ПЕСОЧНИЦА · ДВОР</span>
-  <h1>АЭРОХОККЕЙ 2.0</h1>
-  <p>Пять соперников из двора, лестница до чемпиона подъезда, бонусы на столе. Игра с другом на одном телефоне осталась.</p>
-  <section class="panel"><div class="rec"><span>ПОБЕЖДЕНО СОПЕРНИКОВ</span><b id="beat">0 ИЗ 5</b></div><div class="rec"><span>ЧЕМПИОН ПОДЪЕЗДА</span><b id="champ">НЕТ</b></div><div class="rec"><span>РЕКОРД ПОБЕД ПОДРЯД</span><b id="best">0</b></div></section>
+  <span class="tag" id="t-tag"></span>
+  <h1 id="t-h1"></h1>
+  <p id="t-lead"></p>
+  <section class="panel"><div class="rec"><span id="t-beat"></span><b id="beat">0</b></div><div class="rec"><span id="t-title"></span><b id="champ"></b></div><div class="rec"><span id="t-best"></span><b id="best">0</b></div></section>
   <p id="last"></p>
-  <button class="btn" id="go" type="button">В ПОДЪЕЗД</button>
-  <button class="wide" id="pvp" type="button">С ДРУГОМ НА ОДНОМ ТЕЛЕФОНЕ</button>
+  <button class="btn" id="go" type="button"></button>
+  <button class="wide" id="pvp" type="button"></button>
   <div class="row"><button id="snd" type="button"></button><button id="bon" type="button"></button></div>
-  <div class="row"><button id="open" type="button">ОТКРЫТЬ ВСЕХ</button><button id="reset" type="button">СБРОСИТЬ ПРОГРЕСС</button></div>
+  <div class="row"><button id="lang" type="button"></button><button id="open" type="button"></button></div>
+  <div class="row"><button id="reset" type="button"></button></div>
 </main>
 <div id="game"><div id="mount"></div></div>
 <script src="air2-next.js"></script>
 <script>
 (function () {
-  var KEY = 'ce-air2-sandbox', A2 = window.__air2, S = { sound: true, bonus: true, air2: {} }, run = null;
+  var KEY = 'ce-air2-sandbox', A2 = window.__air2, S = { sound: true, bonus: true, lang: 'ru', air2: {} }, run = null, last = null;
   try { var q = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in q) S[k] = q[k]; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-  var P = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); }, N = A2.rivals.length;
+  var P = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); }, N = A2.ladder;
+  if (P.has('lang')) S.lang = P.get('lang') === 'en' ? 'en' : 'ru';
+  var TX = {
+    ru: { back: '← ДВОР', tag: 'ПЕСОЧНИЦА · ДВОР', h1: 'АЭРОХОККЕЙ 2.0', lead: 'Пять соперников из двора и секретный босс. У каждого коронный удар, у тебя суперудар. Бита стоит выше пальца. Ребята болеют, соседка ругается. С другом: матч до трёх побед.',
+      beat: 'ПОБЕЖДЕНО СОПЕРНИКОВ', of: ' ИЗ ', title: 'ТИТУЛ', none: 'НЕТ', champ: 'ЧЕМПИОН', lord: 'ХОЗЯИН ПОДЪЕЗДА', best: 'РЕКОРД ПОБЕД ПОДРЯД', go: 'В ПОДЪЕЗД', pvp: 'С ДРУГОМ НА ОДНОМ ТЕЛЕФОНЕ', on: 'ЗВУК: ДА', off: 'ЗВУК: НЕТ', bon: 'БОНУСЫ: ДА', boff: 'БОНУСЫ: НЕТ',
+      lang: 'ЯЗЫК: РУССКИЙ', open: 'ОТКРЫТЬ ВСЕХ', reset: 'СБРОСИТЬ ПРОГРЕСС', last: 'Последняя партия: ', ch: ' Ты чемпион подъезда!', bs: ' Ты хозяин подъезда!' },
+    en: { back: '← YARD', tag: 'SANDBOX · YARD', h1: 'AIR HOCKEY 2.0', lead: 'Five rivals from the yard and a secret boss. Each has a signature shot, you have a super shot. The mallet stays above your finger. The kids cheer, the neighbor complains. With a friend: a match to three wins.',
+      beat: 'RIVALS BEATEN', of: ' OF ', title: 'TITLE', none: 'NONE', champ: 'CHAMPION', lord: 'STAIRWELL BOSS', best: 'BEST WIN STREAK', go: 'TO THE STAIRWELL', pvp: 'WITH A FRIEND ON ONE PHONE', on: 'SOUND: ON', off: 'SOUND: OFF', bon: 'BONUSES: ON', boff: 'BONUSES: OFF',
+      lang: 'LANGUAGE: ENGLISH', open: 'UNLOCK ALL', reset: 'RESET PROGRESS', last: 'Last game: ', ch: ' You are the stairwell champion!', bs: ' You are the boss of the stairwell!' }
+  };
   function menu() {
-    var a = S.air2; $('beat').textContent = Math.min(a.beat || 0, N) + ' ИЗ ' + N; $('champ').textContent = a.champ ? 'ДА' + (a.champ > 1 ? ' x' + a.champ : '') : 'НЕТ'; $('best').textContent = a.best || 0;
-    $('snd').textContent = S.sound ? 'ЗВУК: ДА' : 'ЗВУК: НЕТ'; $('bon').textContent = S.bonus ? 'БОНУСЫ: ДА' : 'БОНУСЫ: НЕТ';
+    var a = S.air2, L = TX[S.lang]; document.documentElement.lang = S.lang;
+    $('back').textContent = L.back; $('t-tag').textContent = L.tag; $('t-h1').textContent = L.h1; $('t-lead').textContent = L.lead; $('t-beat').textContent = L.beat; $('t-title').textContent = L.title; $('t-best').textContent = L.best;
+    $('beat').textContent = Math.min(a.beat || 0, N) + L.of + N; $('champ').textContent = a.boss ? L.lord : a.champ ? L.champ + (a.champ > 1 ? ' x' + a.champ : '') : L.none; $('best').textContent = a.best || 0;
+    $('go').textContent = L.go; $('pvp').textContent = L.pvp; $('snd').textContent = S.sound ? L.on : L.off; $('bon').textContent = S.bonus ? L.bon : L.boff; $('lang').textContent = L.lang; $('open').textContent = L.open; $('reset').textContent = L.reset;
+    var r = last; $('last').textContent = r ? L.last + r.sc[0] + ' : ' + r.sc[1] + '.' + (r.boss ? L.bs : r.champ ? L.ch : '') : '';
   }
   $('snd').addEventListener('click', function () { S.sound = !S.sound; save(); menu(); });
   $('bon').addEventListener('click', function () { S.bonus = !S.bonus; save(); menu(); });
-  $('open').addEventListener('click', function () { S.air2.beat = N - 1; save(); menu(); });
-  $('reset').addEventListener('click', function () { S.air2 = {}; save(); $('last').textContent = ''; menu(); });
+  $('lang').addEventListener('click', function () { S.lang = S.lang === 'en' ? 'ru' : 'en'; save(); menu(); });
+  // открыть всех: остаётся последняя ступень лестницы, босс открыт
+  $('open').addEventListener('click', function () { S.air2.beat = N - 1; S.air2.champ = S.air2.champ || 1; save(); menu(); });
+  $('reset').addEventListener('click', function () { for (var k in S.air2) delete S.air2[k]; last = null; try { localStorage.removeItem(A2.key); } catch (e) {} save(); menu(); });
   function back() { if (run) run.stop(); run = null; document.body.classList.remove('play'); menu(); }
   function start(mode) {
     document.body.classList.add('play');
     // так модуль подключается во двор: одна строка
-    run = A2.run({ mount: $('mount'), state: S.air2, save: save, mode: mode, bonus: S.bonus, sound: function () { return S.sound; },
-      onDone: function (r) { window.__last = r; $('last').textContent = 'Последняя партия: ' + r.sc[0] + ' : ' + r.sc[1] + (r.champ ? '. Ты чемпион подъезда!' : '.'); }, onExit: back });
+    run = A2.run({ mount: $('mount'), state: S.air2, save: save, mode: mode, bonus: S.bonus, lang: S.lang, sound: function () { return S.sound; },
+      onDone: function (r) { window.__last = last = r; }, onExit: back });
     window.__run = run;
   }
   $('go').addEventListener('click', function () { start('ladder'); });
   $('pvp').addEventListener('click', function () { start('pvp'); });
-  window.__sandbox = { start: start, back: back, S: S, save: save };
+  window.__sandbox = { start: start, back: back, S: S, save: save, menu: menu };
   menu();
   if (P.get('go')) (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { start(P.get('go') === 'pvp' ? 'pvp' : 'ladder'); });
 })();
