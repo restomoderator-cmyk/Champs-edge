@@ -102,7 +102,7 @@
     'Шлагбаум поднят. Титул записан: хозяин подъезда. Сумку теперь несёт старший брат.': 'The barrier is up. The title is yours: boss of the stairwell. Big brother carries the bag now.',
     'СЛЕДУЮЩИЙ': 'NEXT UP', 'Проигравший доигрывал с горячей головой: вратарь был меньше. Секунда на месте, и он бы вырос.': 'The loser finished with a hot head: the goalie was smaller. One second of holding still would have fixed it.', 'Оба держали голову холодной. Так и надо.': 'Both kept a cool head. That is the way.',
     'РЕВАНШ': 'REMATCH', 'ДАЛЬШЕ': 'NEXT', 'К ЛЕСТНИЦЕ': 'TO THE LADDER', 'СЧЁТ МАТЧА': 'MATCH SCORE', 'СЛЕДУЮЩАЯ ПАРТИЯ': 'NEXT GAME', 'НОВЫЙ МАТЧ': 'NEW MATCH', 'ИМЕНА': 'NAMES', ' берёт партию.': ' takes the game.', ' выигрывает матч!': ' wins the match!', 'Кто проиграл, тот тащит сумку с формой.': 'The loser carries the kit bag.', 'МАТЧ': 'MATCH', 'ПАРТИЯ': 'GAME',
-    'НОВАЯ НАКЛЕЙКА': 'NEW STICKER', 'РЕДКАЯ НАКЛЕЙКА': 'RARE STICKER', 'Наклейка уже в альбоме.': 'The sticker is in your album.', 'СУМКА ШТАНГИ': 'POSTY\'S BAG', 'ШКАФ ВАЛЕНКА': 'BOOTS\' WARDROBE'
+    'НОВАЯ НАКЛЕЙКА': 'NEW STICKER', 'РЕДКАЯ НАКЛЕЙКА': 'RARE STICKER', 'Она теперь в общем альбоме.': 'It is in the shared album now.', 'СУМКА ШТАНГИ': 'POSTY\'S BAG', 'ШКАФ ВАЛЕНКА': 'BOOTS\' WARDROBE'
   };
   /* фильтр имён: тот же, что у клички собаки во дворе (dvor-next.js DVBAD и dvBadName), скопирован, чтобы модуль не зависел от двора */
   var A2BAD = {
@@ -597,7 +597,7 @@
       else if (champ) h += '<section class="a2-panel"><p>' + T('Все пятеро позади. Звезда чемпиона теперь на двери подъезда. А на лестнице кто-то большой ждёт тебя.') + '</p></section>';
       else if (up) h += '<section class="a2-panel"><h2>' + T('СЛЕДУЮЩИЙ') + ': ' + T(A2RIV[St.beat].name) + '</h2><p>' + T(A2RIV[St.beat].style) + '</p></section>';
       if (ai) h += '<section class="a2-panel a2-stat"><span>' + T('ПОБЕД ПОДРЯД') + ': ' + St.streak + '</span><span>' + T('РЕКОРД') + ' <b>' + St.best + '</b></span></section>';
-      gotSt.forEach(function (id) { var s = null; A2STICK.forEach(function (q) { if (q.id === id) s = q; }); h += '<section class="a2-panel a2-st"><canvas width="30" height="30" data-st="' + id + '"></canvas><div><h2>' + T(s.rare ? 'РЕДКАЯ НАКЛЕЙКА' : 'НОВАЯ НАКЛЕЙКА') + ': ' + T(s.name) + '</h2><p>' + T('Наклейка уже в альбоме.') + '</p></div></section>'; });
+      gotSt.forEach(function (id) { var s = null; A2STICK.forEach(function (q) { if (q.id === id) s = q; }); h += '<section class="a2-panel a2-st"><canvas width="30" height="30" data-st="' + id + '"></canvas><div><h2>' + T(s.rare ? 'РЕДКАЯ НАКЛЕЙКА' : 'НОВАЯ НАКЛЕЙКА') + ': ' + T(s.name) + '</h2><p>' + T('Она теперь в общем альбоме.') + '</p></div></section>'; });
       if (!gotSt.length) h += '<p class="a2-note">' + T(head) + '</p>';
       if (!ai) foot = over ? '<button class="a2-btn" type="button" data-a2="rematch">' + T('НОВЫЙ МАТЧ') + '</button>' : '<button class="a2-btn" type="button" data-a2="go" data-m="pvp" data-r="0">' + T('СЛЕДУЮЩАЯ ПАРТИЯ') + '</button>';
       else if (champ) foot = '<button class="a2-btn" type="button" data-a2="go" data-m="ai" data-r="' + A2BOSS + '">' + T('ВЫЗОВ') + ': ' + T(A2RIV[A2BOSS].name) + '</button>';
