@@ -507,13 +507,13 @@
       q.gold = true; q.gh = R3GHW; r3Say(q, 'НИЧЬЯ', '#fee761', 2.6, 'ВАЛЕНКИ ШИРЕ. ИГРАЕМ ДО ГОЛА'); r3Ev(q, 'lamp');
     }
     // ничья затянулась: валенки едут всё шире
-    if (q.gold) q.gh = Math.min(120, q.gh + (q.left < -8 ? 6 : 2) * dt);
-    if (q.left < -90) return r3End(q, false, 'lamp');
+    if (q.gold) q.gh = Math.min(132, q.gh + (q.left < -5 ? 9 : 3) * dt);
+    if (q.left < -40) return r3End(q, false, 'lamp');
     // события матча: приём соперника или двор. Приём ждёт своей минуты до 18 секунд, потом вместо него выбегает собака
     for (i = 0; i < q.plan.length; i++) { var e = q.plan[i]; if (e.done || e.k === 'mom' || q.T < e.t) continue; if (r3Do(q, e)) { e.done = 1; q.log.push(e.k); } else if (q.T > e.t + 18) e.k = 'dog'; break; }
     if (q.drift && (q.drift.t -= dt) <= 0) q.drift = null; if (q.slip > 0) q.slip -= dt;
-    // ложная подсказка с берега: только пока голова горит, не больше двух за матч
-    if (q.fire && q.hintN < 2 && q.T > q.lieT && !q.hint) { q.hintN++; q.st.lies++; q.lieT = q.T + 9; q.hint = { x: r3Pick(q, R3LIE), t: 2.6, who: Math.floor(q.rnd() * R3FANS.length) }; r3Ev(q, 'lie'); }
+    // ложная подсказка с берега: только пока голова горит, одна за матч
+    if (q.fire && q.hintN < 1 && q.T > q.lieT && !q.hint) { q.hintN++; q.st.lies++; q.lieT = q.T + 9; q.hint = { x: r3Pick(q, R3LIE), t: 2.6, who: Math.floor(q.rnd() * R3FANS.length) }; r3Ev(q, 'lie'); }
     r3Ctl(q); h = q.s[q.ctl];
     // тот, кого ведёт игрок: левый палец
     var ix = q.ix, iy = q.iy, im = r3Hyp(ix, iy); if (im > 1) { ix /= im; iy /= im; } if (im < 0.18) { ix = 0; iy = 0; }
