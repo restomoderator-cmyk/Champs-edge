@@ -19,13 +19,14 @@ header { align-self: stretch; display: flex; align-items: center; gap: 8px; padd
 .tag { background: var(--yellow); color: var(--ink); font: 8px var(--head); padding: 5px 7px; white-space: nowrap; }
 h1 { flex: 1; font: 11px/1 var(--head); margin: 0; color: var(--yellow); white-space: nowrap; }
 #lang { min-width: 52px; min-height: 44px; border: 0; background: none; color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 9px var(--head); cursor: pointer; }
-#mount { width: min(100%, calc((100vh - 292px) * 0.6667)); width: min(100%, calc((100dvh - 292px) * 0.6667)); min-width: min(100%, 300px); }
+#mount { width: min(100%, calc((100vh - 190px) * 0.6667)); width: min(100%, calc((100dvh - 190px) * 0.6667)); min-width: min(100%, 300px); }
 .ctl { align-self: stretch; padding: 8px 10px 0; display: flex; flex-direction: column; gap: 5px; }
-h2 { font: 8px var(--head); margin: 2px 0 0; color: var(--mist); }
 .grid { display: grid; gap: 5px; }
 .grid button { min-height: 44px; border: 0; background: var(--navy); color: #fff; box-shadow: inset 0 0 0 2px var(--steel); font: 17px/1 var(--body); letter-spacing: .03em; padding: 3px 2px; cursor: pointer; }
 .grid button.on { background: var(--yellow); color: var(--ink); box-shadow: inset 0 -4px 0 var(--gold); }
-.grid button small { display: block; font-size: 13px; opacity: .75; line-height: 1; }
+.grid button small { display: block; font-size: 13px; opacity: .75; line-height: 1; white-space: nowrap; overflow: hidden; }
+.grid[hidden] { display: none; }
+#tabs button { font: 7px/1 var(--head); letter-spacing: 0; }
 #log { margin: 2px 0 0; min-height: 18px; line-height: 1; color: var(--dim); font-size: 16px; }
 </style>
 </head>
@@ -34,47 +35,66 @@ h2 { font: 8px var(--head); margin: 2px 0 0; color: var(--mist); }
   <header><span class="tag" id="tag"></span><h1 id="ttl"></h1><button id="lang" type="button"></button></header>
   <div id="mount"></div>
   <section class="ctl">
-    <h2 id="h-tod"></h2><div class="grid" id="tods" style="grid-template-columns:repeat(5,1fr)"></div>
-    <h2 id="h-prog"></h2><div class="grid" id="prog" style="grid-template-columns:repeat(4,1fr)"></div>
-    <h2 id="h-day"></h2><div class="grid" id="days" style="grid-template-columns:repeat(5,1fr)"></div>
+    <div class="grid" id="tabs" style="grid-template-columns:repeat(5,1fr)"></div>
+    <div class="grid" id="tods" style="grid-template-columns:repeat(5,1fr)"></div>
+    <div class="grid" id="prog" style="grid-template-columns:repeat(4,1fr)"></div>
+    <div class="grid" id="days" style="grid-template-columns:repeat(5,1fr)"></div>
+    <div class="grid" id="wx" style="grid-template-columns:repeat(6,1fr)"></div>
+    <div class="grid" id="evs" style="grid-template-columns:repeat(4,1fr)"></div>
     <p id="log"></p>
   </section>
 </main>
 <script src="dvor-next.js"></script>
 <script>
 (function () {
-  var KEY = 'ce-dvor-sandbox', DV = window.__dvor, S = { tod: '', prog: 0, lang: 'ru', shift: 0, win: 0 }, $ = function (id) { return document.getElementById(id); };
+  var KEY = 'ce-dvor-sandbox', DV = window.__dvor, S = { tod: '', prog: 0, lang: 'ru', shift: 0, win: 0, wx: '', tab: 'tods' }, $ = function (id) { return document.getElementById(id); };
   try { var q = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in q) if (k in S) S[k] = q[k]; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-  /* Параметры адреса (для проверки): tod, prog, lang, date=ГГГГ-ММ-ДД, ev=cat,crow (или none), win=1, fresh=1 (стереть сохранение двора), stay=1 (не уходить по ссылкам) */
-  var P = new URLSearchParams(location.search), FIX = P.get('date') || '', EV = P.has('ev') ? P.get('ev').split(',').filter(function (x) { return x && x !== 'none'; }) : null;
+  /* Параметры адреса (для проверки): tod, prog, lang, date=ГГГГ-ММ-ДД, ev=cat,crow (или none), win=1, wx=clear|snow|blizzard|frost|thaw|auto (погода; auto: погода дня),
+     fresh=1 (стереть сохранение двора, лужу и погоду дня), stay=1 (не уходить по ссылкам) */
+  var P = new URLSearchParams(location.search), FIX = P.get('date') || '', EV = P.has('ev') ? P.get('ev').split(',').filter(function (x) { return x && x !== 'none'; }) : null, FORCE = '';
   if (P.has('tod')) S.tod = P.get('tod'); if (P.has('prog')) S.prog = +P.get('prog') || 0; if (P.has('lang')) S.lang = P.get('lang') === 'en' ? 'en' : 'ru'; if (P.has('win')) S.win = +P.get('win') ? 1 : 0;
-  if (P.has('fresh')) { try { localStorage.removeItem('ce-dvor-save'); } catch (e) {} S.shift = 0; }
+  if (P.has('wx')) S.wx = DV.weathers.indexOf(P.get('wx')) >= 0 ? P.get('wx') : '';
+  if (P.has('fresh')) { try { localStorage.removeItem('ce-dvor-save'); localStorage.removeItem(DV.puddleKey); localStorage.removeItem(DV.weatherKey); } catch (e) {} S.shift = 0; }
+  if (['tods', 'prog', 'days', 'wx', 'evs'].indexOf(S.tab) < 0) S.tab = 'tods';
   /* Четыре состояния для проверки открытия: сколько матчей и сколько из них с холодной головой */
   var PROG = [{ matches: 0, calm: 0 }, { matches: 1, calm: 0 }, { matches: 3, calm: 0 }, { matches: 3, calm: 3 }];
   var T = {
-    ru: { tag: 'ПЕСОЧНИЦА', ttl: 'ЖИВОЙ ДВОР', tod: 'ВРЕМЯ СУТОК', prog: 'МАТЧЕЙ СЫГРАНО', day: 'ДЕНЬ И ВЫЗОВ', clock: 'ПО ЧАСАМ', tods: { morning: 'УТРО', day: 'ДЕНЬ', evening: 'ВЕЧЕР', night: 'НОЧЬ' }, pr: [['0', 'всё закрыто'], ['1', ''], ['3', ''], ['3', 'холодная голова']],
+    ru: { tag: 'ПЕСОЧНИЦА', ttl: 'ЖИВОЙ ДВОР', tabs: { tods: 'ВРЕМЯ', prog: 'МАТЧИ', days: 'ДЕНЬ', wx: 'ПОГОДА', evs: 'СОБЫТИЯ' }, clock: 'ПО ЧАСАМ', tods: { morning: 'УТРО', day: 'ДЕНЬ', evening: 'ВЕЧЕР', night: 'НОЧЬ' }, pr: [['0', 'всё закрыто'], ['1', ''], ['3', ''], ['3', 'холодная голова']],
       today: 'СЕГОДНЯ', d1: '+1 ДЕНЬ', d7: '+7 ДНЕЙ', won: 'ВЫЗОВ', wonS: ['не выигран', 'выигран'], reset: 'СБРОС', resetS: 'сохранения', mon: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+      wx: { '': 'АВТО', clear: 'ЯСНО', snow: 'СНЕГ', blizzard: 'МЕТЕЛЬ', frost: 'МОРОЗ', thaw: 'ТЕПЛО' }, wxLog: 'Погода дня: ', src: { geo: 'как за окном', date: 'по дате', test: 'задана кнопкой' },
+      byDate: 'ПО ДАТЕ', grp: { day: 'ДНЁМ', night: 'НОЧЬЮ', guest: 'ГОСТЬ' }, next: 'дальше', evLog: 'Событие: ',
       hint: 'Жми на места, ребят, собаку и снег.', closed: 'Закрыто: ', go: 'Открываю: ', wiped: 'Сохранение двора стёрто.' },
-    en: { tag: 'SANDBOX', ttl: 'LIVING YARD', tod: 'TIME OF DAY', prog: 'GAMES PLAYED', day: 'DAY AND CHALLENGE', clock: 'BY CLOCK', tods: { morning: 'MORNING', day: 'DAY', evening: 'EVENING', night: 'NIGHT' }, pr: [['0', 'all locked'], ['1', ''], ['3', ''], ['3', 'cool head']],
+    en: { tag: 'SANDBOX', ttl: 'LIVING YARD', tabs: { tods: 'TIME', prog: 'GAMES', days: 'DAY', wx: 'WEATHER', evs: 'EVENTS' }, clock: 'BY CLOCK', tods: { morning: 'MORNING', day: 'DAY', evening: 'EVENING', night: 'NIGHT' }, pr: [['0', 'all locked'], ['1', ''], ['3', ''], ['3', 'cool head']],
       today: 'TODAY', d1: '+1 DAY', d7: '+7 DAYS', won: 'CHALLENGE', wonS: ['not won', 'won'], reset: 'RESET', resetS: 'the save', mon: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      wx: { '': 'AUTO', clear: 'CLEAR', snow: 'SNOW', blizzard: 'BLIZZ.', frost: 'FROST', thaw: 'THAW' }, wxLog: 'Weather today: ', src: { geo: 'like outside', date: 'by date', test: 'set by button' },
+      byDate: 'BY DATE', grp: { day: 'DAYTIME', night: 'NIGHT', guest: 'GUEST' }, next: 'next', evLog: 'Event: ',
       hint: 'Tap places, kids, the dog and the snow.', closed: 'Locked: ', go: 'Opening: ', wiped: 'Yard save wiped.' }
   };
   function low(t) { return t.charAt(0) + t.slice(1).toLowerCase(); }
+  function evName(e) { return S.lang === 'en' ? DV.en[e.name] || e.name : e.name; }
+  function evOf(id) { return DV.events.filter(function (e) { return e.id === id; })[0]; }
+  /* События песочницы по группам: дневные и праздники, ночные, редкие гости. Кнопка группы листает их по кругу */
+  var GRP = { day: DV.events.filter(function (e) { return !e.night && !e.guest; }), night: DV.events.filter(function (e) { return e.night; }), guest: DV.events.filter(function (e) { return e.guest; }) };
   /* День песочницы: сегодня плюс сдвиг (кнопки «+1 день», «+7 дней») или дата из адреса */
   function dateStr() { var d = FIX ? new Date(FIX + 'T12:00:00') : new Date(); d.setDate(d.getDate() + S.shift); return DV.dayStr(d); }
   function dateShort() { var a = dateStr().split('-'); return +a[2] + ' ' + T[S.lang].mon[+a[1] - 1]; }
+  function events() { return FORCE ? [FORCE] : EV; }
   /* Итог вызова дня. Сейчас его задаёт переключатель; когда мини-игры начнут отдавать результат, он придёт сюда же (opts.getResult) */
   function chalResult() { return S.win ? 'win' : ''; }
-  var run = DV.run({ mount: $('mount'), tod: S.tod, matches: PROG[S.prog].matches, calm: PROG[S.prog].calm, lang: S.lang, date: dateStr(), events: EV, getResult: chalResult,
+  function wxLog(kind, src) { var L = T[S.lang]; $('log').textContent = L.wxLog + (S.lang === 'en' ? DV.en[DV.weatherNames[kind]] : DV.weatherNames[kind]) + ' (' + (L.src[src] || src) + ')'; }
+  var run = DV.run({ mount: $('mount'), tod: S.tod, matches: PROG[S.prog].matches, calm: PROG[S.prog].calm, lang: S.lang, date: dateStr(), events: events(), weather: S.wx, getResult: chalResult,
+    hero: '../art/designer-block2/ch_hero_stand.png', onWeather: function (kind, src) { if (window.__sandbox) wxLog(kind, src); },
     onPlace: function (p, open, x) {
       var L = T[S.lang]; window.__last = { id: p.id, open: open, href: p.href, challenge: x && x.challenge ? x.challenge.game : '' };
       $('log').textContent = open ? L.go + p.href : L.closed + p.name[S.lang] + ' (' + DV.needText(p.need, S.lang === 'en').toLowerCase() + ')';
       if (open && !P.has('stay')) location.href = p.href;
     } });
   function menu() {
-    var L = T[S.lang], h;
-    document.documentElement.lang = S.lang; $('tag').textContent = L.tag; $('ttl').textContent = L.ttl; $('h-tod').textContent = L.tod; $('h-prog').textContent = L.prog; $('h-day').textContent = L.day; $('lang').textContent = S.lang === 'en' ? 'EN' : 'RU';
+    var L = T[S.lang], h = '', g;
+    document.documentElement.lang = S.lang; $('tag').textContent = L.tag; $('ttl').textContent = L.ttl; $('lang').textContent = S.lang === 'en' ? 'EN' : 'RU';
+    ['tods', 'prog', 'days', 'wx', 'evs'].forEach(function (id) { h += '<button type="button" data-tab="' + id + '" class="' + (S.tab === id ? 'on' : '') + '">' + L.tabs[id] + '</button>'; $(id).hidden = S.tab !== id; });
+    $('tabs').innerHTML = h;
     h = '<button type="button" data-t="" class="' + (S.tod ? '' : 'on') + '">' + L.clock + '<small>' + low(L.tods[DV.tod(new Date().getHours())]) + '</small></button>';
     DV.tods.forEach(function (t) { h += '<button type="button" data-t="' + t + '" class="' + (S.tod === t ? 'on' : '') + '">' + L.tods[t] + '</button>'; });
     $('tods').innerHTML = h; h = '';
@@ -82,15 +102,32 @@ h2 { font: 8px var(--head); margin: 2px 0 0; color: var(--mist); }
     $('prog').innerHTML = h;
     $('days').innerHTML = '<button type="button" data-d="0" class="' + (S.shift ? '' : 'on') + '">' + L.today + '<small>' + dateShort() + '</small></button><button type="button" data-d="1">' + L.d1 + '</button><button type="button" data-d="7">' + L.d7 + '</button>' +
       '<button type="button" data-d="win" class="' + (S.win ? 'on' : '') + '">' + L.won + '<small>' + L.wonS[S.win] + '</small></button><button type="button" data-d="reset">' + L.reset + '<small>' + L.resetS + '</small></button>';
+    h = ''; [''].concat(DV.weathers).forEach(function (w) { h += '<button type="button" data-w="' + w + '" class="' + (S.wx === w ? 'on' : '') + '">' + L.wx[w] + '</button>'; });
+    $('wx').innerHTML = h;
+    h = '<button type="button" data-g="" class="' + (FORCE ? '' : 'on') + '">' + L.byDate + '</button>';
+    for (g in GRP) { var cur = GRP[g].filter(function (e) { return e.id === FORCE; })[0]; h += '<button type="button" data-g="' + g + '" class="' + (cur ? 'on' : '') + '">' + L.grp[g] + '<small>' + (cur ? low(evName(cur)) : L.next) + '</small></button>'; }
+    $('evs').innerHTML = h;
     if (!$('log').textContent) $('log').textContent = L.hint;
   }
-  function apply() { save(); run.set({ tod: S.tod, matches: PROG[S.prog].matches, calm: PROG[S.prog].calm, lang: S.lang, date: dateStr() }); $('log').textContent = ''; menu(); }
+  function apply() { save(); run.set({ tod: S.tod, matches: PROG[S.prog].matches, calm: PROG[S.prog].calm, lang: S.lang, date: dateStr(), weather: S.wx, events: events() }); $('log').textContent = ''; menu(); }
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.tab = b.getAttribute('data-tab'); save(); menu(); } });
   $('tods').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.tod = b.getAttribute('data-t'); apply(); } });
   $('prog').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.prog = +b.getAttribute('data-p'); apply(); } });
   $('days').addEventListener('click', function (e) {
     var b = e.target.closest('button'), d; if (!b) return; d = b.getAttribute('data-d');
     if (d === 'win') S.win = S.win ? 0 : 1; else if (d === 'reset') { S.shift = 0; run.reset(); } else S.shift = +d ? S.shift + +d : 0;
     apply(); if (d === 'reset') $('log').textContent = T[S.lang].wiped;
+  });
+  /* Погода: «АВТО» возвращает погоду дня и заново спрашивает про геолокацию; остальные кнопки задают погоду на сегодня (она же уйдёт в слалом через ce_weather_today) */
+  $('wx').addEventListener('click', function (e) {
+    var b = e.target.closest('button'), w, s; if (!b) return; w = b.getAttribute('data-w'); S.wx = w; apply(); s = run.state().weather; wxLog(s.kind, s.src);
+    if (!w) run.askWeather();
+  });
+  /* События: кнопка группы листает события по кругу; если событие бывает не во всякое время суток, песочница сама ставит подходящее */
+  $('evs').addEventListener('click', function (e) {
+    var b = e.target.closest('button'), g, list, i, ev, tod; if (!b) return; g = b.getAttribute('data-g');
+    if (!g) FORCE = ''; else { list = GRP[g]; i = -1; list.forEach(function (x, n) { if (x.id === FORCE) i = n; }); ev = list[(i + 1) % list.length]; FORCE = ev.id; tod = S.tod || DV.tod(new Date().getHours()); if (ev.tods && ev.tods.indexOf(tod) < 0) S.tod = ev.tods[0]; }
+    apply(); if (FORCE) $('log').textContent = T[S.lang].evLog + low(evName(evOf(FORCE)));
   });
   $('lang').addEventListener('click', function () { S.lang = S.lang === 'en' ? 'ru' : 'en'; apply(); });
   window.__sandbox = { S: S, run: run, apply: apply };
