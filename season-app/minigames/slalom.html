@@ -32,7 +32,7 @@ p { margin: 0; line-height: 1.1; color: var(--mist); }
 .row button { flex: 1; min-height: 44px; border: 0; background: none; color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 16px var(--body); letter-spacing: .03em; cursor: pointer; }
 .row button.on { color: var(--yellow); box-shadow: inset 0 0 0 2px var(--yellow); }
 #last:empty, #note:empty { display: none; } #note, #gnote { font-size: 16px; color: var(--dim); margin-top: 6px; }
-#badges { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 16px; color: var(--dim); } #badges b { color: var(--yellow); font-weight: normal; }
+#badges, #tricks { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 16px; color: var(--dim); } #badges b, #tricks b { color: var(--yellow); font-weight: normal; }
 #code { width: 100%; min-height: 40px; margin-top: 8px; border: 0; background: var(--ink); color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 16px var(--body); padding: 6px 8px; -webkit-user-select: text; user-select: text; }
 #yard { position: fixed; right: 8px; top: 8px; z-index: 5; min-height: 30px; padding: 5px 9px 4px; background: var(--navy); color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 17px var(--body); letter-spacing: .05em; text-decoration: none; line-height: 1.1; }
 #game { position: fixed; inset: 0; display: none; flex-direction: column; background: var(--ink); }
@@ -46,13 +46,14 @@ body.play #menu { display: none; } body.play #game { display: flex; }
 <main id="menu">
   <span class="tag">ПЕСОЧНИЦА · ДВОР</span>
   <h1>СЛАЛОМ ПО ПРУДУ</h1>
-  <p>Веди пальцем влево и вправо. Тап: прыжок, тап-тап: трюк (с трамплина дороже). Три жизни.</p>
+  <p>Веди пальцем влево и вправо. Короткий тап: прыжок, тап-тап: трюк (с трамплина дороже). Три жизни.</p>
   <section class="panel"><div class="rec"><span>РЕКОРД ДАЛЬНОСТИ</span><b id="rec">0 М</b></div><p id="last"></p></section>
   <section class="panel"><h2>ПЕЙЗАЖ: ДЕНЬ НЕДЕЛИ</h2><div class="grid" id="days" style="grid-template-columns:repeat(4,1fr)"></div></section>
   <section class="panel"><h2>ВРЕМЯ СУТОК</h2><div class="grid" id="tods" style="grid-template-columns:repeat(5,1fr)"></div><p id="note"></p></section>
   <button class="btn" id="go" type="button">ЗАЕЗД ▶</button>
   <div class="row"><button id="mode" type="button"></button><button id="snd" type="button"></button><button id="lang" type="button"></button></div>
   <section class="panel"><h2>ЗНАЧКИ ЗА ЗАДАНИЯ</h2><div id="badges"></div></section>
+  <section class="panel"><h2 id="trh">ТРЮКИ</h2><div id="tricks"></div></section>
   <section class="panel"><h2>ПРИЗРАК</h2><div class="row"><button id="gmine" type="button"></button><button id="gcopy" type="button">КОД МОЕГО ЗАЕЗДА</button></div>
     <input id="code" type="text" placeholder="Вставь код друга: с ним поедет его призрак" autocomplete="off" autocapitalize="off" spellcheck="false"><p id="gnote"></p></section>
   <div class="row"><button id="rule" type="button">ПОКАЗАТЬ ПРАВИЛО</button><button id="reset" type="button">СБРОСИТЬ ВСЁ</button></div>
@@ -80,6 +81,8 @@ body.play #menu { display: none; } body.play #game { display: flex; }
     $('tods').innerHTML = h; $('note').textContent = fix ? low(SL.days[d]) + ': всегда ' + TN[fix].toLowerCase() + '.' : '';
     $('rec').textContent = (S.rec || 0) + ' М'; $('snd').textContent = S.sound ? 'ЗВУК: ДА' : 'ЗВУК: НЕТ'; $('mode').textContent = S.daily ? 'РЕЖИМ: МАТЧ ДНЯ' : 'РЕЖИМ: ДВОР'; $('mode').className = S.daily ? 'on' : ''; $('lang').textContent = S.lang === 'en' ? 'НАДПИСИ: EN' : 'НАДПИСИ: RU';
     $('badges').innerHTML = SL.tasks.map(function (t) { var on = S.badges.indexOf(t.id) >= 0; return '<span>' + (on ? '<b>★ ' + low(t.badge) + '</b>' : '☆ ' + low(t.txt)) + '</span>'; }).join('');
+    var seen = SL.seen(), allT = SL.tricks.concat(SL.minis); $('trh').textContent = 'ТРЮКОВ УВИДЕНО: ' + seen.length + ' ИЗ ' + allT.length;
+    $('tricks').innerHTML = allT.map(function (t) { var on = seen.indexOf(t.id) >= 0; return '<span>' + (on ? '<b>★ ' + low(t.txt) + '</b> +' + t.pts : '☆ ???') + '</span>'; }).join('');
     $('gmine').textContent = S.ghostOn ? 'ПРИЗРАК: ЕСТЬ' : 'ПРИЗРАК: НЕТ'; $('gmine').className = S.ghostOn ? 'on' : ''; $('gnote').textContent = !S.ghostOn ? 'Призрак выключен: на трассе его не будет.' : S.friend ? 'Рядом поедет призрак друга.' : S.ghost ? 'Рядом поедет твой лучший заезд.' : 'Призрак появится после первого рекорда.'; $('code').value = S.friend || '';
   }
   $('days').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.day = +b.getAttribute('data-d'); save(); menu(); } });
@@ -91,7 +94,7 @@ body.play #menu { display: none; } body.play #game { display: flex; }
   $('gcopy').addEventListener('click', function () { if (!S.ghost) return; $('code').value = S.ghost; $('code').select(); try { navigator.clipboard.writeText(S.ghost); } catch (e) {} $('last').textContent = 'Код заезда в поле ниже: скопируй и отправь другу.'; });
   $('code').addEventListener('change', function () { var v = $('code').value.trim(); S.friend = v && v !== S.ghost && SL.ghostUnpack(v) ? v : ''; save(); $('last').textContent = v && !S.friend && v !== S.ghost ? 'Код не подошёл.' : S.friend ? 'Призрак друга поедет рядом.' : ''; menu(); });
   $('rule').addEventListener('click', function () { S.rule = 0; save(); start(); });
-  $('reset').addEventListener('click', function () { S.rec = 0; S.ghost = ''; S.friend = ''; S.badges = []; save(); $('last').textContent = ''; menu(); });
+  $('reset').addEventListener('click', function () { S.rec = 0; S.ghost = ''; S.friend = ''; S.badges = []; SL.forget(); save(); $('last').textContent = ''; menu(); });
   function back() { if (run) run.stop(); run = null; document.body.classList.remove('play'); menu(); }
   $('exit').addEventListener('click', back);
   function start(extra) {
@@ -105,7 +108,7 @@ body.play #menu { display: none; } body.play #game { display: flex; }
   $('go').addEventListener('click', function () { start(); });
   window.__sandbox = { start: start, back: back, S: S, save: save, menu: menu };
   menu();
-  if (P.get('go')) { var ex = {}; if (P.has('seed')) ex.seed = +P.get('seed'); if (P.get('bot')) ex.bot = P.get('bot'); if (P.get('task')) ex.task = P.get('task'); (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { start(ex); }); }
+  if (P.get('go')) { var ex = {}; if (P.has('seed')) ex.seed = +P.get('seed'); if (P.get('bot')) ex.bot = P.get('bot'); if (P.get('task')) ex.task = P.get('task'); if (P.has('hints')) ex.hints = !!+P.get('hints'); (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { start(ex); }); }
 })();
 </script>
 </body>
