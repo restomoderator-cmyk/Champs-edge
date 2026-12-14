@@ -964,7 +964,7 @@
     if (a.combo >= 3 && a.ph === 'play') { tx('x' + mult, CX - 2, 56, mult > 1 ? '#fee761' : '#c0cbdc', mult > 1 ? 14 : 10, 'center', 1); tx(tr('КОМБО ') + a.combo, CX, 70, '#ffffff', 5, 'center', 1); B('#3a4466', CX - 20, 76, 40, 2); B('#feae34', CX - 20, 76, 40 * slClamp(a.comboT / 2.5, 0, 1), 2); }
     if (ch && !ch.out && a.ph === 'play') { if (ch.T < 2 && Math.floor(T * 5) % 2) { tx(ch.k === 'dog' ? 'СЗАДИ СОБАКА!' : 'СЗАДИ ДВОРНИК!', CX, HZ + 40, '#e43b44', 10); tx('НЕ ОШИБИСЬ', CX, HZ + 56, '#ffffff', 7); } B('#181425', CX - 61, H - 13, 122, 7); B('#e43b44', CX - 60, H - 12, 120 * slClamp(ch.t / 7, 0, 1), 5); tx('ПОГОНЯ', CX, H - 20, '#ffffff', 5); }
     if (a.fly && a.flTr === 0 && a.spin <= 0 && a.jt < SLRJ - 0.4 && Math.floor(T * 6) % 2) tx('ТАП-ТАП: ТРЮК', CX, HY - 176, '#ffffff', 8);
-    for (i = 0; i < a.pops.length; i++) { o = a.pops[i]; tx(tr(o.txt) + o.add, slClamp(hpx, 90, SLW - 90), HY - 104 - (a.fly ? 60 : 0) - (0.9 - o.t) * 20 - (a.pops.length - 1 - i) * 16, o.c, o.txt.length > 12 || o.txt.length + o.add.length > 16 ? 8 : 12, 'center', 1); }
+    for (i = 0; i < a.pops.length; i++) { o = a.pops[i]; var ps = tr(o.txt) + o.add; tx(ps, ps.length > 20 ? CX : slClamp(hpx, 90, SLW - 90), HY - 104 - (a.fly ? 60 : 0) - (0.9 - o.t) * 20 - (a.pops.length - 1 - i) * 16, o.c, o.txt.length > 12 || ps.length > 14 ? 8 : 12, 'center', 1); }
     if (V.puddle && (V.ph === 'go' || a.ph === 'play' && a.t < 3.5)) { tx('СОБАКА ОБИДЕЛАСЬ', CX, HZ + 132, '#fee761', 8); tx('И ОСТАВИЛА ТЕБЕ СЮРПРИЗ', CX, HZ + 146, '#fee761', 8); }
     if (V.ph === 'go') { tx(V.goT > 0.5 ? 'НА СТАРТ' : 'ПОЕХАЛИ', CX, HZ + 60, '#ffffff', 14); if (a.task) { tx('ЗАДАНИЕ НА ЗАЕЗД', CX, HZ + 92, '#fee761', 7); tx(a.task.txt, CX, HZ + 106, '#ffffff', 7); } }
 
