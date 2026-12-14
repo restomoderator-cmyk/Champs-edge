@@ -136,16 +136,16 @@
     /* табло */
     '.cq-board{flex:1 1 0;min-height:112px;background:#0e0c18;border:4px solid var(--cq-slate);box-shadow:inset 0 0 0 3px #0e0c18,inset 0 0 0 5px var(--cq-gold);padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden}' +
     '.cq-meta{display:flex;justify-content:space-between;gap:8px;font-family:var(--cq-head);font-size:8px;line-height:1.5;color:var(--cq-cyan)}.cq-meta b{font-weight:400;color:var(--cq-gold);white-space:nowrap}' +
-    '.cq-q{margin:auto 0;color:#fff;font-size:27px;line-height:1.08;text-wrap:balance;text-align:center}' +
-    '.cq-sil{margin:auto 0;display:flex;gap:12px;align-items:center}.cq-sil canvas{width:96px;height:112px;flex:0 0 auto;background:linear-gradient(#35507a,#9fd0e6 82%,#eaf6ff 82%);border:3px solid var(--cq-steel);image-rendering:pixelated}' +
+    '.cq .cq-q{margin:auto 0;color:#fff;font-size:27px;line-height:1.08;text-wrap:balance;text-align:center}.cq .cq-q.big{font-size:33px}' +
+    '.cq-sil{margin:auto 0;display:flex;gap:12px;align-items:center}.cq-sil canvas{width:96px;height:108px;flex:0 0 auto;background:linear-gradient(#35507a,#9fd0e6 82%,#eaf6ff 82%);border:3px solid var(--cq-steel);image-rendering:pixelated}' +
     '.cq-sil div{display:flex;flex-direction:column;gap:8px;min-width:0}.cq-sil h3{margin:0;font-family:var(--cq-head);font-size:10px;line-height:1.5;font-weight:400;color:var(--cq-yellow)}.cq-sil p{color:#fff;font-size:24px;line-height:1.05;padding-left:10px;border-left:4px solid var(--cq-cyan)}' +
     /* студия в раздевалке: шкафчики, Дед за пультом, его реплика */
-    '.cq-host{flex:0 0 auto;height:104px;position:relative;display:flex;align-items:flex-end;gap:10px;padding:0 0 0 4px;background:repeating-linear-gradient(90deg,#2b3150 0 42px,#1d2138 42px 46px);border-bottom:4px solid var(--cq-slate)}' +
+    '.cq-host{flex:0 0 auto;min-height:128px;position:relative;display:flex;align-items:stretch;gap:12px;padding:0;background:repeating-linear-gradient(90deg,#2b3150 0 42px,#1d2138 42px 46px);border-bottom:4px solid var(--cq-slate)}' +
     '.cq-host:before{content:"";position:absolute;left:0;right:0;top:14px;height:4px;background:repeating-linear-gradient(90deg,#1d2138 0 12px,transparent 12px 20px,#1d2138 20px 32px,transparent 32px 46px);opacity:.9}' +
-    '.cq-ded{position:relative;flex:0 0 92px;height:100%;overflow:hidden}.cq-ded img,.cq-ded canvas{position:absolute;left:8px;bottom:-66px;width:80px;height:168px;image-rendering:pixelated}' +
-    '.cq-desk{position:absolute;left:0;right:0;bottom:0;height:38px;background:var(--cq-navy);border-top:4px solid var(--cq-gold);box-shadow:inset 0 -6px 0 #1d2138;display:flex;align-items:center;justify-content:center;gap:6px}' +
+    '.cq-ded{position:relative;flex:0 0 104px;overflow:hidden}.cq-ded img,.cq-ded canvas{position:absolute;left:12px;top:10px;width:80px;height:168px;image-rendering:pixelated}' +
+    '.cq-desk{position:absolute;left:0;width:104px;bottom:0;height:36px;background:var(--cq-navy);border-top:4px solid var(--cq-gold);box-shadow:inset 0 -6px 0 #1d2138;display:flex;align-items:center;justify-content:center;gap:6px}' +
     '.cq-desk i{width:8px;height:8px;background:var(--cq-red)}.cq-desk i:nth-child(2){background:var(--cq-yellow)}.cq-desk i:nth-child(3){background:var(--cq-green)}.cq-desk b{font-family:var(--cq-head);font-size:7px;font-weight:400;color:var(--cq-yellow);margin-left:2px}' +
-    '.cq-bub{position:relative;flex:1 1 0;min-width:0;align-self:center;margin:6px 6px 8px 0;background:#fff;color:var(--cq-ink);padding:8px 10px;font-size:21px;line-height:1.05;min-height:52px;display:flex;flex-direction:column;justify-content:center;gap:2px}' +
+    '.cq-bub{position:relative;flex:1 1 0;min-width:0;align-self:center;margin:8px 8px 8px 0;background:#fff;color:var(--cq-ink);padding:8px 10px;font-size:21px;line-height:1.05;min-height:52px;display:flex;flex-direction:column;justify-content:center;gap:2px}' +
     '.cq-bub:before{content:"";position:absolute;left:-10px;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:#fff;border-left-width:4px}' +
     '.cq-bub b{font-family:var(--cq-head);font-size:8px;line-height:1.5;font-weight:400;color:var(--cq-red)}.cq-bub b.ok{color:#2f7d32}' +
     /* время */
@@ -158,7 +158,7 @@
     '.cq-opt span{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.cq-opt:active{transform:translateY(2px);box-shadow:0 2px 0 #0e0c18}' +
     '.cq-opt.gone{opacity:.28;border-style:dashed;box-shadow:none}.cq-opt.ok{background:#1f5a2a;border-color:var(--cq-green)}.cq-opt.ok em{background:var(--cq-green)}.cq-opt.bad{background:#6b1f2a;border-color:var(--cq-red)}.cq-opt.bad em{background:var(--cq-red);color:#fff}.cq-opt.dim{opacity:.45;box-shadow:none}' +
     '.cq-opt[disabled]{cursor:default}' +
-    '.cq-foot{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;min-height:74px}' +
+    '.cq-foot{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;height:78px}' +
     '.cq-btn{font-family:var(--cq-head)!important;font-size:11px!important;line-height:1.4;background:var(--cq-gold);color:var(--cq-ink)!important;border:0;padding:12px;min-height:50px;width:100%;box-shadow:inset 0 4px 0 var(--cq-yellow),inset 0 -4px 0 #b86f50,0 4px 0 #0e0c18}' +
     '.cq-btn--ghost{background:var(--cq-ink);color:var(--cq-cyan)!important;box-shadow:inset 0 0 0 3px var(--cq-cyan)}.cq-btn--ghost small{display:block;font-family:var(--cq-body);font-size:18px;line-height:1;color:var(--cq-mist);margin-top:3px}' +
     '.cq-btn[disabled]{background:var(--cq-ink);color:var(--cq-steel)!important;box-shadow:inset 0 0 0 3px var(--cq-slate);cursor:default}' +
@@ -169,20 +169,20 @@
     '.cq-rows{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cq-rows div{background:var(--cq-navy);border:3px solid var(--cq-slate);padding:10px 8px;text-align:center}.cq-rows b{display:block;font-family:var(--cq-head);font-size:16px;font-weight:400;color:#fff;margin-bottom:6px}.cq-rows span{font-family:var(--cq-head);font-size:8px;line-height:1.5;color:var(--cq-cyan)}' +
     '.cq-sq{display:flex;gap:5px;justify-content:center}.cq-sq i{width:24px;height:24px;background:var(--cq-red)}.cq-sq i.ok{background:var(--cq-green)}.cq-sq i.h{box-shadow:inset 0 0 0 4px var(--cq-yellow)}' +
     '.cq-note{text-align:center;font-size:19px;color:var(--cq-steel)}' +
-    '@media (max-height:700px){.cq{gap:6px;padding-top:6px}.cq-host{height:84px}.cq-ded img,.cq-ded canvas{bottom:-86px}.cq-q{font-size:23px}.cq-opt{min-height:46px;font-size:23px}.cq-board{padding:10px 12px 8px;min-height:96px}.cq-sil canvas{width:72px;height:84px}.cq-sil p{font-size:21px}.cq-bub{font-size:19px}.cq-foot{min-height:66px}.cq-btn{min-height:44px;padding:9px 12px}}' +
+    '@media (max-height:700px){.cq{gap:6px;padding-top:6px}.cq-host{min-height:96px}.cq-ded{flex-basis:92px}.cq-desk{width:92px;height:30px}.cq-ded img,.cq-ded canvas{left:6px;top:4px}.cq .cq-q{font-size:22px}.cq .cq-q.big{font-size:26px}.cq-opt{min-height:44px;font-size:22px;padding-top:4px;padding-bottom:4px}.cq-opt em{width:26px;height:26px}' +
+    '.cq-board{padding:9px 10px 7px;min-height:96px;gap:4px}.cq-sil{gap:10px}.cq-sil canvas{width:64px;height:72px}.cq-sil div{gap:5px}.cq-sil h3{font-size:8px}.cq-sil p{font-size:20px;padding-left:8px}.cq-bub{font-size:19px;margin:4px 6px 4px 0;padding:6px 8px}.cq-foot{height:64px;gap:2px}.cq-btn{min-height:44px;padding:8px 12px}.cq-btn--ghost small{font-size:16px;margin-top:1px}.cq-link{font-size:16px;min-height:16px;padding:0}}' +
     '@media (prefers-reduced-motion:no-preference){.cq-desk i{animation:cq-blink 1.2s steps(2) infinite}.cq-desk i:nth-child(2){animation-delay:.4s}.cq-desk i:nth-child(3){animation-delay:.8s}.cq-pop{animation:cq-pop .18s steps(3)}}' +
     '@keyframes cq-blink{50%{opacity:.25}}@keyframes cq-pop{from{transform:translateY(6px);opacity:0}}';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  // обобщённые фигуры для вопроса «силуэт»: не портреты, только амплуа. Прямоугольники на сетке 24×28
+  // обобщённые фигуры для вопроса «силуэт»: не портреты, только амплуа. Сетка 32×36, строка = 32 бита слева направо
   var SIL = {
-    skater: [[10, 2, 5, 1], [9, 3, 7, 3], [10, 6, 5, 1], [8, 7, 9, 2], [7, 9, 10, 6], [6, 10, 2, 5], [16, 9, 3, 3], [18, 11, 2, 3], [8, 15, 9, 3], [7, 18, 4, 4], [13, 18, 4, 3], [6, 22, 4, 2], [14, 21, 4, 3], [5, 24, 6, 1], [13, 24, 7, 1], [4, 25, 8, 1], [12, 25, 9, 1],
-      [19, 13, 1, 3], [20, 15, 1, 3], [21, 17, 1, 3], [22, 19, 1, 3], [23, 21, 1, 3], [20, 24, 4, 1], [19, 25, 5, 1]],
-    goalie: [[9, 2, 6, 1], [8, 3, 8, 4], [9, 7, 6, 1], [5, 8, 14, 3], [4, 10, 16, 6], [1, 10, 4, 6], [0, 11, 2, 4], [19, 9, 4, 3], [20, 11, 4, 5], [6, 16, 12, 3], [3, 18, 8, 7], [13, 18, 8, 7], [2, 24, 9, 2], [13, 24, 9, 2], [21, 16, 1, 7], [22, 22, 2, 4], [20, 25, 4, 1]]
+    skater: [0, 114688, 253952, 520192, 520192, 520192, 253952, 118784, 522240, 1047552, 4193792, 4194048, 4194048, 4194176, 4194240, 4194240, 4194240, 4193984, 4192448, 8386656, 8387680, 16776288, 16580144, 33308208, 33046040, 66075672, 333462552, 532742028, 532742028, 1069613004, 1065418719, 8388639, 31, 0, 0, 0],
+    goalie: [0, 114688, 520192, 940570624, 2081421312, 4262459392, 4262459392, 4261933056, 4263508992, 4236246784, 4169138048, 4177526752, 2130706416, 1073741808, 1073741816, 536870911, 16777215, 8388607, 8388479, 8388479, 16744447, 16662527, 33439692, 33439692, 66994156, 66994156, 66854904, 133963768, 133697528, 133697528, 133701624, 1073741822, 1073741822, 1073741822, 1073483774, 0]
   };
   function drawSil(cv, kind) {
-    var c = cv.getContext('2d'), s = 4; cv.width = 24 * s; cv.height = 28 * s; c.fillStyle = '#0b0a14';
-    (SIL[kind] || SIL.skater).forEach(function (r) { c.fillRect(r[0] * s, r[1] * s, r[2] * s, r[3] * s); });
+    var c = cv.getContext('2d'), s = 3, rows = SIL[kind] || SIL.skater, x, y; cv.width = 32 * s; cv.height = 36 * s; c.fillStyle = '#0b0a14';
+    for (y = 0; y < rows.length; y++) for (x = 0; x < 32; x++) if ((rows[y] >>> (31 - x)) & 1) c.fillRect(x * s, y * s, s, s);
   }
   // запасной Дед, если рисунка художника на странице нет: простая фигура в тех же цветах
   function drawDed(cv) {
@@ -245,7 +245,7 @@
       var v = st.get(); if (wasReset && S.i === 0) v.seen = {}; v.seen[q.id] = 1; st.set(v);
       var meta = isSil(q) ? L.sil : (q.topic === 'sports' && q.sport && L.sport[q.sport]) || L.topic[q.topic] || '';
       var board = '<div class="cq-board"><div class="cq-meta"><span>' + L.q + ' ' + (S.i + 1) + '/' + qs.length + ' · ' + esc(meta) + '</span><b>' + ['', '★', '★★', '★★★'][q.diff] + ' ' + CFG.base[q.diff] + '</b></div>' +
-        (isSil(q) ? '<div class="cq-sil"><canvas data-cq="sil"></canvas><div><h3>' + esc(q.q[lang]) + '</h3>' + q.hints[lang].map(function (h) { return '<p>' + esc(h) + '</p>'; }).join('') + '</div></div>' : '<p class="cq-q">' + esc(q.q[lang]) + '</p>') + '</div>';
+        (isSil(q) ? '<div class="cq-sil"><canvas data-cq="sil"></canvas><div><h3>' + esc(q.q[lang]) + '</h3>' + q.hints[lang].map(function (h) { return '<p>' + esc(h) + '</p>'; }).join('') + '</div></div>' : '<p class="cq-q' + (q.q[lang].length <= 44 ? ' big' : '') + '">' + esc(q.q[lang]) + '</p>') + '</div>';
       el.innerHTML = head() + board + hostHtml('<span>' + esc(L.think[(hash(q.id) + S.i) % L.think.length]) + '</span>') +
         '<div class="cq-time' + (limit > 0 ? '' : ' off') + '" data-cq="time"><span><i></i></span><b>' + (limit > 0 ? Math.ceil(limit) : '') + '</b></div>' +
         '<div class="cq-opts">' + S.order.map(function (k, n) { return '<button class="cq-opt" data-cq="opt" data-k="' + k + '"><em>' + 'ABCD'[n] + '</em><span>' + esc(q.options[lang][k]) + '</span></button>'; }).join('') + '</div>' +
@@ -291,7 +291,7 @@
         '<div class="cq-sq">' + S.answers.map(function (a) { return '<i class="' + (a.ok ? 'ok' : '') + (a.hint ? ' h' : '') + '"></i>'; }).join('') + '</div>' +
         '<div class="cq-rows"><div><b>' + r.correct + ' ' + L.of + ' ' + r.total + '</b><span>' + L.right + '</span></div><div><b>' + r.bestStreak + '</b><span>' + L.best + '</span></div></div>' +
         hostHtml('<span>' + esc(line) + '</span>') + (mode === 'day' ? '<p class="cq-note">' + esc(L.counted) + '</p>' : '') + '</div>' +
-        '<div class="cq-foot" style="min-height:0"><button class="cq-btn" data-cq="done">' + L.done + '</button></div>';
+        '<div class="cq-foot" style="height:auto"><button class="cq-btn" data-cq="done">' + L.done + '</button></div>';
       paintExtras(); beep(sound, [[523, 0.09], [659, 0.09], [784, 0.09], [1047, 0.2]], 0.06);
     }
     el.addEventListener('click', function (e) {

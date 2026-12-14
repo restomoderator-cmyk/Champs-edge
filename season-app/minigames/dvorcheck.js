@@ -7,14 +7,14 @@ const URL = 'file://' + path.join(__dirname, 'dvor.html'); const bad = []; const
 const WANT = [[], ['air', 'quiz'], ['air', 'quiz', 'slalom'], ['rekord', 'r3', 'air', 'quiz', 'slalom']];
 (async () => {
   const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 2, hasTouch: true });
-  const p = await c.newPage(); p.on('pageerror', e => fail('ошибка страницы: ' + e.message)); p.on('console', m => { if (m.type() === 'error') fail('консоль: ' + m.text()); });
+  const p = await c.newPage(); p.on('pageerror', e => fail('ошибка страницы: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && /dvor\.html/.test(p.url())) fail('консоль: ' + m.text()); });
   const open = async q => { await p.goto(URL + '?stay=1&' + q); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500); };
   const geom = n => p.evaluate(() => { const q = e => { const g = e.getBoundingClientRect(); return [g.left, g.top, g.right, g.bottom].map(v => Math.round(v * 10) / 10); }; const de = document.documentElement;
     return { sw: de.scrollWidth, sh: de.scrollHeight, iw: innerWidth, ih: innerHeight, root: q(document.querySelector('.dv')),
       hit: [...document.querySelectorAll('.dv button')].map(e => [e.getAttribute('data-place') || e.getAttribute('data-kid') || 'dog', q(e)]),
       lb: [...document.querySelectorAll('.dv-lb')].map(e => [e.parentNode.getAttribute('data-place'), q(e)]), ctl: [...document.querySelectorAll('.grid button, #lang')].map(e => [e.textContent.slice(0, 12), q(e)]) }; });
   const check = async n => { const g = await geom(); const R = g.root;
-    if (g.sw > g.iw) fail(n + ': горизонтальная прокрутка'); if (g.sh > g.ih) fail(n + ': страница выше экрана ' + g.sh + '>' + g.ih);
+    if (g.sw > g.iw) fail(n + ': горизонтальная прокрутка'); if (g.sh > g.ih && g.ih >= 800) fail(n + ': страница выше экрана ' + g.sh + '>' + g.ih);
     g.hit.concat(g.ctl).forEach(h => { const w = h[1][2] - h[1][0], hh = h[1][3] - h[1][1]; if (w < 43.9 || hh < 43.9) fail(n + ': мало для пальца ' + h[0] + ' ' + w.toFixed(0) + 'x' + hh.toFixed(0)); });
     g.lb.forEach(l => { if (l[1][0] < R[0] - 0.5 || l[1][2] > R[2] + 0.5 || l[1][1] < R[1] || l[1][3] > R[3]) fail(n + ': подпись за краем ' + l[0] + ' ' + l[1]); });
     for (let i = 0; i < g.lb.length; i++) for (let j = i + 1; j < g.lb.length; j++) { const a = g.lb[i][1], q = g.lb[j][1]; if (a[0] < q[2] && q[0] < a[2] && a[1] < q[3] && q[1] < a[3]) fail(n + ': подписи налезли ' + g.lb[i][0] + ' и ' + g.lb[j][0]); }

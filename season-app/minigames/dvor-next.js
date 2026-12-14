@@ -31,8 +31,8 @@
 
   /* Места. rect: куда жать [x, y, ш, в]. label: середина подписи [x, y верха]. need: что надо для открытия. kid: кто говорит про замок */
   var DVPLACES = [
-    { id: 'rekord', href: 'rekord.html', rect: [2, 142, 124, 100], label: [58, 147], need: { calm: 3 }, kid: 'val', name: { ru: 'ДВОР НА РЕКОРД', en: 'FOR THE RECORD' } },
-    { id: 'r3', href: '3na3.html', rect: [4, 256, 138, 106], label: [74, 338], need: { calm: 3 }, kid: 'val', name: { ru: '3 НА 3', en: '3 ON 3' } },
+    { id: 'rekord', href: 'rekord.html', rect: [2, 142, 124, 100], label: [63, 147], need: { calm: 3 }, kid: 'val', name: { ru: 'ДВОР НА РЕКОРД', en: 'FOR THE RECORD' } },
+    { id: 'r3', href: '3na3.html', rect: [4, 256, 138, 106], label: [74, 330], need: { calm: 3 }, kid: 'val', name: { ru: '3 НА 3', en: '3 ON 3' } },
     { id: 'air', href: 'air2.html', rect: [134, 190, 94, 102], label: [189, 267], need: { matches: 1 }, kid: 'sht', name: { ru: 'АЭРОХОККЕЙ', en: 'AIR HOCKEY' } },
     { id: 'quiz', href: 'quiz.html', rect: [230, 182, 70, 76], label: [265, 229], need: { matches: 1 }, kid: 'knp', name: { ru: 'КВИЗ', en: 'QUIZ' } },
     { id: 'slalom', href: 'slalom.html', rect: [60, 372, 256, 102], label: [190, 446], need: { matches: 3 }, kid: 'bel', name: { ru: 'СЛАЛОМ', en: 'SLALOM' } }
@@ -73,7 +73,7 @@
   })();
   var DVLAMPS = [{ x: 122, y: 190, px: 108, py: 266, rx: 46, ry: 13 }, { x: 250, y: 306, px: 246, py: 366, rx: 50, ry: 13 }];   /* лампа и круг света на снегу */
   var DVTV = { glass: [238, 192, 54, 32], screen: [271, 203, 15, 10] };
-  var DVSMOKE = [117, 150];
+  var DVSMOKE = [119, 150];
   var DVLIT = { morning: 0.3, day: 0, evening: 0.78, night: 0.42 };                                                      /* доля горящих окон */
   var DVTINT = { morning: 'rgba(246,117,122,.13)', day: '', evening: 'rgba(104,56,108,.36)', night: 'rgba(16,20,58,.68)' };
   var DVTINTL = { morning: 'rgba(246,117,122,.08)', day: '', evening: 'rgba(104,56,108,.22)', night: 'rgba(16,20,58,.46)' };
@@ -182,7 +182,7 @@
       B(G[i][2], x + 4, 186, 30, 1); B('#181425', x + 18, 186, 2, 52); B('#fee761', x + 21, 212, 2, 3); B('#181425', x + 5, 192, 3, 1); B('#181425', x + 5, 228, 3, 1);
       B('#262b44', x - 1, 168, 40, 4); B('#ffffff', x - 1, 163, 40, 5); B('#ffffff', x + 3, 161, 13, 2); B('#ffffff', x + 20, 160, 11, 3); B('#c0cbdc', x - 1, 167, 40, 1);
     }
-    B('#5a6988', 115, 150, 4, 14); B('#3a4466', 114, 150, 6, 2); B('#c0cbdc', 122, 176, 3, 2);
+    B('#5a6988', 117, 150, 4, 14); B('#3a4466', 116, 150, 6, 2); B('#c0cbdc', 122, 176, 3, 2);
     D('#ffffff', 23, 210, 9, 9); D('#e43b44', 23, 210, 7, 7); D('#ffffff', 23, 210, 4, 4); D('#e43b44', 23, 210, 1, 1);                 /* мишень на воротах */
     B('#ffffff', 2, 236, 124, 4); D('#ffffff', 6, 238, 7, 4); D('#ffffff', 44, 239, 5, 3); D('#ffffff', 122, 238, 6, 4);
     B('#733e39', 54, 239, 8, 7); B('#3e2731', 54, 239, 8, 1); B('#733e39', 92, 239, 8, 7); B('#3e2731', 92, 239, 8, 1); B('#b86f50', 50, 236, 54, 3); B('#e4a672', 50, 236, 54, 1);   /* доска с банками */
@@ -304,7 +304,7 @@
     '.dv-pl:active .dv-lb{transform:translateX(-50%) translateY(calc(var(--u)*1))}' +
     '.dv-lb{position:absolute;transform:translateX(-50%);white-space:nowrap;text-align:center;pointer-events:none;font:calc(var(--u)*6.5)/1 "Press Start 2P","Courier New",monospace;padding:calc(var(--u)*3) calc(var(--u)*5) calc(var(--u)*2.5);background:#fee761;color:#181425;box-shadow:0 calc(var(--u)*2) 0 #feae34,0 0 0 calc(var(--u)*1) #181425}' +
     '.dv-pl.dv-off .dv-lb{background:#181425;color:#8b9bb4;box-shadow:0 0 0 calc(var(--u)*1) #5a6988}' +
-    '.dv-lb small{display:block;margin-top:calc(var(--u)*2.5);font:calc(var(--u)*11.5)/1 "Handjet","Arial Narrow",sans-serif;letter-spacing:.04em;color:#c0cbdc}' +
+    '.dv-lb small{display:block;margin-top:calc(var(--u)*2.5);font:calc(var(--u)*10.5)/1 "Handjet","Arial Narrow",sans-serif;letter-spacing:.02em;color:#c0cbdc}' +
     '.dv-lk{display:inline-block;position:relative;width:.75em;height:.6em;margin-right:.55em;background:currentColor;vertical-align:baseline}' +
     '.dv-lk:before{content:"";position:absolute;left:.12em;right:.12em;bottom:100%;height:.36em;border:.13em solid currentColor;border-bottom:0}' +
     '.dv-say{position:absolute;z-index:6;pointer-events:none;max-width:calc(var(--u)*150);padding:calc(var(--u)*4) calc(var(--u)*6) calc(var(--u)*4);background:#ffffff;color:#181425;font:calc(var(--u)*13.5)/0.95 "Handjet","Arial Narrow",sans-serif;letter-spacing:.03em;box-shadow:0 0 0 calc(var(--u)*1) #181425,0 calc(var(--u)*2) 0 calc(var(--u)*1) rgba(24,20,37,.35);transform:translateY(-100%)}' +
@@ -326,7 +326,7 @@
 
     /* кнопки мест, ребят и собаки */
     var kids = DVKIDS.map(function (k, i) { var q = {}; for (var a in k) q[a] = k[a]; q.ph = i * 1.7; q.say = 0; q.n = -1; return q; });
-    var dog = { x: -30, y: 365, dir: 1, run: true, wait: 0, jump: 0, vy: 0, leg: 0, say: 0 }, DOGWAY = [[232, 2.6], [350, 3], [58, 2.2], [150, 1.4], [-30, 4]];
+    var dog = { x: -30, y: 368, dir: 1, run: true, wait: 0, jump: 0, vy: 0, leg: 0, say: 0 }, DOGWAY = [[232, 2.6], [350, 3], [58, 2.2], [150, 1.4], [-30, 4]];
     var plB = DVPLACES.map(function (p) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'dv-pl'; b.setAttribute('data-place', p.id); b.style.cssText = pct(p.rect);
       b.innerHTML = '<span class="dv-lb" style="left:calc(var(--u)*' + (p.label[0] - p.rect[0]) + ');top:calc(var(--u)*' + (p.label[1] - p.rect[1]) + ')"></span>';
@@ -334,10 +334,10 @@
       root.appendChild(b); return b;
     });
     var kidB = kids.map(function (k) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'dv-kid'; b.setAttribute('data-kid', k.id); b.style.cssText = pct([Math.max(0, Math.min(DVW - 40, k.x - 20)), k.y - 48, 40, 50]);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'dv-kid'; b.setAttribute('data-kid', k.id); b.style.cssText = pct([Math.max(0, Math.min(DVW - 48, k.x - 24)), k.y - 49, 48, 52]);
       b.addEventListener('click', function () { sayKid(k.id); }); root.appendChild(b); return b;
     });
-    var dogB = document.createElement('button'); dogB.type = 'button'; dogB.className = 'dv-dog'; dogB.setAttribute('data-dog', '1'); dogB.style.cssText = 'width:' + (44 / DVW * 100) + '%;height:' + (40 / DVH * 100) + '%';
+    var dogB = document.createElement('button'); dogB.type = 'button'; dogB.className = 'dv-dog'; dogB.setAttribute('data-dog', '1'); dogB.style.cssText = 'width:' + (48 / DVW * 100) + '%;height:' + (48 / DVH * 100) + '%';
     dogB.addEventListener('click', function () { if (dog.jump <= 0) { dog.vy = 62; dog.jump = 0.01; } dog.n = ((dog.n || 0) + 1) % 3; bubble(DVDOG.name[st.lang], DVDOG[st.lang][dog.n], dog.x, dog.y - 22); dog.say = t + 1.4; });
     root.appendChild(dogB);
     var sayEl = document.createElement('div'); sayEl.className = 'dv-say'; sayEl.hidden = true; root.appendChild(sayEl); var sayT = 0, sayWho = '';
@@ -388,7 +388,7 @@
     function step(dt) {
       if (dog.jump > 0 || dog.vy > 0) { dog.jump += dog.vy * dt; dog.vy -= 260 * dt; if (dog.jump <= 0) { dog.jump = 0; dog.vy = 0; } }
       if (dog.wait > 0) { dog.wait -= dt; dog.run = false; if (dog.wait <= 0) dog.leg = (dog.leg + 1) % DOGWAY.length; }
-      else if (t > dog.say) { var tg = DOGWAY[dog.leg], dx = tg[0] - dog.x; dog.run = true; dog.dir = dx >= 0 ? 1 : -1; if (Math.abs(dx) < 2) { dog.wait = tg[1]; dog.run = false; } else dog.x += dog.dir * 48 * dt; dog.y = 365 + Math.round(Math.sin(dog.x * 0.05) * 2); }
+      else if (t > dog.say) { var tg = DOGWAY[dog.leg], dx = tg[0] - dog.x; dog.run = true; dog.dir = dx >= 0 ? 1 : -1; if (Math.abs(dx) < 2) { dog.wait = tg[1]; dog.run = false; } else dog.x += dog.dir * 48 * dt; dog.y = 368 + Math.round(Math.sin(dog.x * 0.05) * 2); }
       else dog.run = false;
       for (var i = 0; i < flakes.length; i++) { var f = flakes[i]; f[1] += f[2] * dt; f[0] += Math.sin(t * 0.8 + f[3]) * 4 * dt; if (f[1] > DVH) { f[1] = -2; f[0] = fr() * DVW; } }
     }
@@ -424,7 +424,7 @@
       /* фонари чуть дышат */
       if (dark && own) { c.globalAlpha = 0.05 + 0.04 * Math.sin(t * 3.1); DVLAMPS.forEach(function (l) { D('#fee761', l.x, l.y + 2, 12, 12); }); c.globalAlpha = 1; }
       c.globalAlpha = tod === 'day' ? 0.85 : 0.7; for (i = 0; i < flakes.length; i++) B('#ffffff', flakes[i][0], flakes[i][1], flakes[i][4], flakes[i][4]); c.globalAlpha = 1;
-      dogB.style.left = ((dog.x - 22) / DVW * 100) + '%'; dogB.style.top = ((dog.y - 34) / DVH * 100) + '%';
+      dogB.style.left = ((dog.x - 24) / DVW * 100) + '%'; dogB.style.top = ((dog.y - 40) / DVH * 100) + '%';
       if (!sayEl.hidden && t > sayT) sayEl.hidden = true;
     }
     function loop(now) { if (dead) return; var dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt; step(dt); draw(); raf = requestAnimationFrame(loop); }

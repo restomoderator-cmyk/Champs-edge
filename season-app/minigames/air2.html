@@ -24,11 +24,12 @@ p { margin: 0; line-height: 1.1; color: var(--mist); }
 .rec b { font: 13px var(--head); color: var(--yellow); font-weight: 400; }
 .btn { min-height: 58px; border: 0; background: var(--yellow); color: var(--ink); font: 13px var(--head); box-shadow: inset 0 -5px 0 var(--gold); cursor: pointer; }
 .row { display: flex; gap: 8px; }
-.row button, .wide { flex: 1; min-height: 44px; border: 0; background: none; color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 16px var(--body); letter-spacing: .03em; cursor: pointer; }
+.row button, .wide { flex: 1 1 0; min-height: 44px; border: 0; background: none; color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 16px var(--body); letter-spacing: .03em; cursor: pointer; }
 #last:empty { display: none; }
 #game { position: fixed; inset: 0; display: none; background: var(--ink); }
 #mount { width: 100%; height: 100%; max-width: 430px; margin: 0 auto; }
 body.play #menu { display: none; } body.play #game { display: block; }
+.wide { flex: none; }
 </style>
 </head>
 <body>
@@ -38,7 +39,7 @@ body.play #menu { display: none; } body.play #game { display: block; }
   <p>Пять соперников из двора, лестница до чемпиона подъезда, бонусы на столе. Игра с другом на одном телефоне осталась.</p>
   <section class="panel"><div class="rec"><span>ПОБЕЖДЕНО СОПЕРНИКОВ</span><b id="beat">0 ИЗ 5</b></div><div class="rec"><span>ЧЕМПИОН ПОДЪЕЗДА</span><b id="champ">НЕТ</b></div><div class="rec"><span>РЕКОРД ПОБЕД ПОДРЯД</span><b id="best">0</b></div></section>
   <p id="last"></p>
-  <button class="btn" id="go" type="button">В ПОДЪЕЗД ▶</button>
+  <button class="btn" id="go" type="button">В ПОДЪЕЗД</button>
   <button class="wide" id="pvp" type="button">С ДРУГОМ НА ОДНОМ ТЕЛЕФОНЕ</button>
   <div class="row"><button id="snd" type="button"></button><button id="bon" type="button"></button></div>
   <div class="row"><button id="open" type="button">ОТКРЫТЬ ВСЕХ</button><button id="reset" type="button">СБРОСИТЬ ПРОГРЕСС</button></div>
@@ -52,7 +53,7 @@ body.play #menu { display: none; } body.play #game { display: block; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   var P = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); }, N = A2.rivals.length;
   function menu() {
-    var a = S.air2; $('beat').textContent = Math.min(a.beat || 0, N) + ' ИЗ ' + N; $('champ').textContent = a.champ ? '★' + (a.champ > 1 ? ' ×' + a.champ : '') : 'НЕТ'; $('best').textContent = a.best || 0;
+    var a = S.air2; $('beat').textContent = Math.min(a.beat || 0, N) + ' ИЗ ' + N; $('champ').textContent = a.champ ? 'ДА' + (a.champ > 1 ? ' x' + a.champ : '') : 'НЕТ'; $('best').textContent = a.best || 0;
     $('snd').textContent = S.sound ? 'ЗВУК: ДА' : 'ЗВУК: НЕТ'; $('bon').textContent = S.bonus ? 'БОНУСЫ: ДА' : 'БОНУСЫ: НЕТ';
   }
   $('snd').addEventListener('click', function () { S.sound = !S.sound; save(); menu(); });

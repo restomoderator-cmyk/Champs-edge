@@ -87,11 +87,11 @@
       q.puck = { s: 'ready', t: 0 }; } }
     if (q.left <= 0 && q.puck.s === 'ready') { q.ph = 'end'; q.endT = 1.3; q.held = false; rkEv(q, 'end'); }
   }
-  // бот для автопроверки. calm: целится в мишень и ждёт полный выдох. rush: целится, но бросает сразу. wild: бросает в середину ворот
+  // бот для автопроверки. calm: целится в мишень и ждёт полный выдох. mid: целится неточно, бросает с половины выдоха. rush: целится, но бросает сразу. wild: бросает в середину ворот
   function rkBot(q, style, b) {
     if (q.ph !== 'play' || q.puck.s !== 'ready') return;
-    if (!q.held) { var t = null, i; for (i = 0; i < q.tg.length; i++) if (q.tg[i].up && (!t || q.rnd() < 0.5)) t = q.tg[i]; b.tx = style === 'wild' || !t ? 160 : t.x + (q.rnd() - 0.5) * 3; rkDown(q, 160 + (b.tx - 160) / 0.8); return; }
-    if (style === 'calm' ? q.wasFull : q.breath >= 0.12) rkUp(q);
+    if (!q.held) { var t = null, i; for (i = 0; i < q.tg.length; i++) if (q.tg[i].up && (!t || q.rnd() < 0.5)) t = q.tg[i]; b.tx = style === 'wild' || !t ? 160 : t.x + (q.rnd() - 0.5) * (style === 'mid' ? 22 : 3); rkDown(q, 160 + (b.tx - 160) / 0.8); return; }
+    if (style === 'calm' || (style === 'mid' && q.heat >= 0.4) ? q.wasFull : q.breath >= (style === 'mid' ? 0.55 : 0.12)) rkUp(q);
   }
   function rekordSim(n, style, o) {
     o = o || {}; var out = { n: 0, hung: 0, best: 0, sumBest: 0, shots: 0, hits: 0, ideal: 0, hotCuts: 0, missCuts: 0, changes: 0, resets: 0, cans: 0, snows: 0, sec: 0 }, g, i;

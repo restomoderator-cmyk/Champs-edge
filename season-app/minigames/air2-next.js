@@ -33,6 +33,7 @@
     { id: 'yula', name: 'ЮЛА', col: '#0099db', style: 'Самая быстрая во дворе. Моргнёшь, и гол.', hi: 'Моргнёшь, пропустишь.', g1: 'Уже там!', g0: 'Ой. Не успела.', win: 'Быстро? Это я ещё стояла.', lose: 'Ты быстрее. Ты чемпион подъезда!',
       bot: { v: 470, gy: 62, gk: 0.55, err: 110, tick: 0.12, back: 0.22, push: 12, side: 6, zone: 226 } }
   ];
+  var A2STAR = '<svg viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges" style="vertical-align:-2px" aria-hidden="true"><path fill="currentColor" d="M3 0h1v2h-1zM0 2h7v1h-7zM1 3h5v1h-5zM2 4h3v1h-3zM1 5h2v1h-2zM4 5h2v1h-2zM1 6h1v1h-1zM5 6h1v1h-1z"/></svg>';
   var A2BON = { two: 'ДВЕ ШАЙБЫ', big: 'БИТА БОЛЬШЕ', gate: 'ВОРОТА УЖЕ' }, A2BK = ['two', 'big', 'gate'];
   function a2R(a, s) { return 18 - 7 * a.heat[s] + (a.big[s] > 0 ? A2BIG : 0); }
   function a2Gh(a, s) { return a.nar[s] > 0 ? A2GN : A2GH; }
@@ -156,7 +157,7 @@
     for (s = 0; s < 2; s++) {
       var hy = s ? 16 : A2H - 22, h = a.heat[s], hc = h > 0.66 ? '#e43b44' : h > 0.3 ? '#feae34' : '#2ce8f5', fl = !!s && two;
       B('#181425', s ? 228 : 14, hy, 78, 6); B(hc, s ? 229 + Math.round(76 * (1 - h)) : 15, hy + 1, Math.round(76 * h), 4);
-      tx(a.cool[s] > 0 ? 'ВЫДОХ' : h > 0.66 ? 'ГОЛОВА ГОРИТ' : h > 0.05 ? 'ГОЛОВА ГРЕЕТСЯ' : 'ГОЛОВА ХОЛОДНАЯ', s ? 267 : 53, s ? 30 : A2H - 30, a.cool[s] > 0 ? '#0099db' : '#5a6988', fl, 6);
+      tx(a.cool[s] > 0 ? 'ВЫДОХ' : h > 0.66 ? 'ГОЛОВА ГОРИТ' : h > 0.05 ? 'ГОЛОВА ГРЕЕТСЯ' : 'ГОЛОВА ХОЛОДНАЯ', s ? 306 : 14, s ? 30 : A2H - 30, a.cool[s] > 0 ? '#0099db' : '#5a6988', fl, 6, s ? (fl ? 'left' : 'right') : 'left');
       tx(String(a.sc[s]), s ? 30 : A2W - 30, s ? A2H / 2 - 26 : A2H / 2 + 26, col[s], fl, 24);
       var bt = a.big[s] > 0 ? tr('БИТА БОЛЬШЕ') + ' ' + Math.ceil(a.big[s]) : '', gt = a.nar[s] > 0 ? tr('ВОРОТА УЖЕ') + ' ' + Math.ceil(a.nar[s]) : '';
       if (bt) tx(bt, s ? 14 : A2W - 14, s ? 44 : A2H - 44, '#b86f50', fl, 6, s ? (fl ? 'right' : 'left') : 'right');
@@ -178,7 +179,7 @@
     var first = a.sc[0] + a.sc[1] === 0;
     if (a.ph === 'ready') { tx(first ? 'ДО ПЯТИ' : 'ИГРАЕМ', 160, A2H / 2 + 52, '#181425', false, 10); if (two) tx(first ? 'ДО ПЯТИ' : 'ИГРАЕМ', 160, A2H / 2 - 52, '#181425', true, 10); }
     if (a.ph === 'goal') { tx('ГОЛ', 160, A2H / 2 + 52, col[a.who], false, 16); if (two) tx('ГОЛ', 160, A2H / 2 - 52, col[a.who], true, 16); }
-    if (a.note && a.ph === 'play') { var nt = A2BON[a.note.k], ns = a.note.s; if (two) { plate(nt, 160, A2H / 2 + 26, col[ns], false, 7); plate(nt, 160, A2H / 2 - 26, col[ns], true, 7); } else plate(nt + (a.note.k === 'two' ? '' : ns ? ': ' + R.name : ': ТЫ'), 160, ns ? A2H / 2 - 26 : A2H / 2 + 26, '#fee761', false, 7); }
+    if (a.note && a.ph === 'play') { var nt = A2BON[a.note.k], ns = a.note.s; if (two) { var nc = ns ? '#8fb8e0' : '#ff8a8f'; plate(nt, 160, A2H / 2 + 26, nc, false, 7); plate(nt, 160, A2H / 2 - 26, nc, true, 7); } else plate(nt + (a.note.k === 'two' ? '' : ns ? ': ' + R.name : ': ТЫ'), 160, ns ? A2H / 2 - 26 : A2H / 2 + 26, '#fee761', false, 7); }
     if (R && a.say && a.ph !== 'end') plate(R.name + ': ' + a.say.x, 160, 86, '#ffffff', false, 6);
     if (a.ph === 'end') { x.fillStyle = 'rgba(24,20,37,.92)'; x.fillRect(0, 150, A2W, 140); var w = a.sc[0] > a.sc[1] ? 0 : 1; tx(R ? (w ? tr('ПОБЕДА: ') + tr(R.name) : 'ТЫ ПОБЕДИЛ') : (w ? 'ПОБЕДИЛ СИНИЙ' : 'ПОБЕДИЛ КРАСНЫЙ'), 160, 200, col[w], false, 12); tx(a.sc[0] + ' : ' + a.sc[1], 160, 232, '#ffffff', false, 20); tx('НАЖМИ, ЧТОБЫ ПРОДОЛЖИТЬ', 160, 268, '#8b9bb4', false, 7); }
   }
@@ -214,11 +215,11 @@
     function cur() { return Math.min(St.beat, N - 1); }
     function ladder() {
       var h = '<span class="a2-tag">' + T('ДВОР · ПОДЪЕЗД') + '</span><h1>' + T('АЭРОХОККЕЙ') + '</h1>', i, isCh = St.beat >= N;
-      if (St.champ > 0) h += '<div class="a2-champ">★ ' + T('ЧЕМПИОН ПОДЪЕЗДА') + (St.champ > 1 ? ' ×' + St.champ : '') + '</div>';
+      if (St.champ > 0) h += '<div class="a2-champ">' + A2STAR + ' ' + T('ЧЕМПИОН ПОДЪЕЗДА') + (St.champ > 1 ? ' x' + St.champ : '') + '</div>';
       else h += '<p>' + T('Пять соперников, у каждого свой стиль. Победи всех по очереди и стань чемпионом подъезда.') + '</p>';
       h += '<section class="a2-panel a2-stat"><span>' + T('ПОБЕД ПОДРЯД') + ': ' + St.streak + '</span><span>' + T('РЕКОРД') + ' <b>' + St.best + '</b></span></section>';
       for (i = 0; i < N; i++) { var R = A2RIV[i], won = i < St.beat, now = !isCh && i === St.beat, lock = i > St.beat, can = !lock;
-        h += '<button type="button" class="a2-riv' + (now ? ' is-now' : won ? ' is-won' : ' is-lock') + '"' + (can ? ' data-a2="play" data-r="' + i + '"' : ' disabled') + '><i style="background:' + R.col + '">' + (i + 1) + '</i><div><b>' + T(R.name) + '</b><span>' + T(R.style) + '</span></div><em>' + (won ? '✔ ' + T('ПОБЕЖДЁН') : now ? T('ТВОЙ ХОД') + ' ▶' : T('ЗАКРЫТ')) + '</em></button>'; }
+        h += '<button type="button" class="a2-riv' + (now ? ' is-now' : won ? ' is-won' : ' is-lock') + '"' + (can ? ' data-a2="play" data-r="' + i + '"' : ' disabled') + '><i style="background:' + R.col + '">' + (i + 1) + '</i><div><b>' + T(R.name) + '</b><span>' + T(R.style) + '</span></div><em>' + T(won ? 'ПОБЕЖДЁН' : now ? 'ТВОЙ ХОД' : 'ЗАКРЫТ') + '</em></button>'; }
       if (isCh) h += '<p class="a2-note">' + T('Ты прошёл всех. Играй с любым или пройди лестницу заново: звезда чемпиона остаётся.') + '</p>';
       scr('ladder', h, (isCh ? '<button class="a2-btn" type="button" data-a2="again">' + T('ПРОЙТИ ЛЕСТНИЦУ ЗАНОВО') + '</button>' : '<button class="a2-btn" type="button" data-a2="play" data-r="' + cur() + '">' + T('ИГРАТЬ') + ': ' + T(A2RIV[cur()].name) + '</button>') +
         '<div class="a2-row">' + (opts.noPvp ? '' : '<button class="a2-opt" type="button" data-a2="pvp">' + T('С ДРУГОМ') + '</button>') + '<button class="a2-opt" type="button" data-a2="rule">' + T('ПРАВИЛА') + '</button><button class="a2-opt" type="button" data-a2="exit">' + T('ВЫЙТИ') + '</button></div>');
@@ -259,7 +260,7 @@
       save(); if (ai) (w === 0 ? SFX.win : SFX.lose)();
       var res = { mode: a.mode, rival: R ? R.id : null, win: ai ? w === 0 : null, sc: a.sc.slice(), sec: Math.round(a.T), champ: champ, streak: St.streak, best: St.best, bonuses: a.got.slice() };
       var head = a.heat[1 - w] > 0.5 ? 'Проигравший доигрывал с горячей головой: вратарь был меньше. Секунда на месте, и он бы вырос.' : 'Оба держали голову холодной. Так и надо.';
-      h = '<span class="a2-tag">' + T(ai ? 'АЭРОХОККЕЙ · ЛЕСТНИЦА' : 'АЭРОХОККЕЙ С ДРУГОМ') + '</span>' + (champ ? '<div class="a2-champ">★ ' + T('ТЫ ЧЕМПИОН ПОДЪЕЗДА') + ' ★</div>' : '') +
+      h = '<span class="a2-tag">' + T(ai ? 'АЭРОХОККЕЙ · ЛЕСТНИЦА' : 'АЭРОХОККЕЙ С ДРУГОМ') + '</span>' + (champ ? '<div class="a2-champ">' + A2STAR + ' ' + T('ТЫ ЧЕМПИОН ПОДЪЕЗДА') + ' ' + A2STAR + '</div>' : '') +
         '<div class="a2-final">' + a.sc[0] + ' : ' + a.sc[1] + '<small>' + (ai ? T('ТЫ') + ' · ' + T(R.name) : T('КРАСНЫЙ · СИНИЙ')) + '</small></div>';
       if (ai) h += '<p class="a2-lead">' + T(R.name.charAt(0) + R.name.slice(1).toLowerCase()) + ': «' + T(w ? R.win : R.lose) + '»</p>';
       else h += '<p class="a2-lead">' + T((w ? 'Победил синий.' : 'Победил красный.') + ' Кто проиграл, тот тащит сумку с формой.') + '</p>';
