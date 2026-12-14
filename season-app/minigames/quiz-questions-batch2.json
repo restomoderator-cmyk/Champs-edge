@@ -1,0 +1,3158 @@
+{
+ "version": 1,
+ "note": "Вопросы квиза Деда, пачка 2 (200 новых). correct: номер верного ответа с нуля. Каждый факт проверен по двум источникам: source и source2. Виды: text, truefalse, order, number, silhouette. region: en = только для английской версии. story = id нашей байки. Лимиты: вопрос до 90 знаков, ответ до 22 (order до 30), факт до 100.",
+ "questions": [
+  {
+   "id": "b2_001",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какой команде Овечкин забил 895-й гол 6 апреля 2025 года?",
+    "en": "Which team did Ovechkin score his 895th goal against on April 6, 2025?"
+   },
+   "options": {
+    "ru": [
+     "Айлендерс",
+     "Рейнджерс",
+     "Питтсбург",
+     "Каролина"
+    ],
+    "en": [
+     "Islanders",
+     "Rangers",
+     "Penguins",
+     "Hurricanes"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Забил Сорокину в большинстве. Рекорд Гретцки стоял с 1994 года.",
+    "en": "He beat Sorokin on the power play. Gretzky's record had stood since 1994."
+   },
+   "story": "ovechkin",
+   "source": "https://www.pbs.org/newshour/nation/alex-ovechkin-scores-his-895th-nhl-career-goal-breaking-wayne-gretzkys-record",
+   "source2": "https://en.wikipedia.org/wiki/Alexander_Ovechkin"
+  },
+  {
+   "id": "b2_002",
+   "topic": "history",
+   "diff": 1,
+   "type": "number",
+   "q": {
+    "ru": "Сколько голов было в рекорде Гретцки, который побил Овечкин?",
+    "en": "How many goals was the Gretzky record that Ovechkin broke?"
+   },
+   "options": {
+    "ru": [
+     "802",
+     "894",
+     "850",
+     "921"
+    ],
+    "en": [
+     "802",
+     "894",
+     "850",
+     "921"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "894. Тридцать лет все говорили: не побить. Побили.",
+    "en": "894. For thirty years they said nobody would touch it. Somebody did."
+   },
+   "story": "ovechkin",
+   "source": "https://www.pbs.org/newshour/nation/alex-ovechkin-scores-his-895th-nhl-career-goal-breaking-wayne-gretzkys-record",
+   "source2": "https://www.hockey-reference.com/players/g/gretzwa01.html"
+  },
+  {
+   "id": "b2_003",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "В 2016 году Овечкин сам сказал, что побить рекорд Гретцки невозможно.",
+    "en": "In 2016 Ovechkin himself said that breaking Gretzky's record was impossible."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Сказал: «Невозможно». А потом девять лет шёл к рекорду, гол за голом.",
+    "en": "He said, \"It's impossible.\" Then he spent nine years getting there, goal by goal."
+   },
+   "story": "ovechkin",
+   "source": "https://www.si.com/nhl/alex-ovechkin-called-wayne-gretzky-record-impossible-to-break",
+   "source2": "https://www.nhl.com/news/alex-ovechkin-interview-wayne-gretzky-record-impossible"
+  },
+  {
+   "id": "b2_004",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Кому из соперников подмигнул Патрик Руа в финале Кубка Стэнли 1993 года?",
+    "en": "Which opponent did Patrick Roy wink at in the 1993 Stanley Cup Final?"
+   },
+   "options": {
+    "ru": [
+     "Томас Сандстрём",
+     "Люк Робитайл",
+     "Уэйн Гретцки",
+     "Яри Курри"
+    ],
+    "en": [
+     "Tomas Sandstrom",
+     "Luc Robitaille",
+     "Wayne Gretzky",
+     "Jari Kurri"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Сандстрём лез на пятачок. Руа накрыл шайбу и подмигнул: не пройдёшь.",
+    "en": "Sandstrom kept crashing the crease. Roy covered the puck and winked: not today."
+   },
+   "story": "roy",
+   "source": "https://www.nhl.com/kings/news/50-forgotten-stories-super-swede-tomas-sandstrom-285406456",
+   "source2": "https://thehockeynews.com/news/all-access/top-100-goalies-no-2-patrick-roy"
+  },
+  {
+   "id": "b2_005",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько овертаймов подряд выиграл Монреаль в плей-офф 1993 года?",
+    "en": "How many overtime games in a row did Montreal win in the 1993 playoffs?"
+   },
+   "options": {
+    "ru": [
+     "4",
+     "7",
+     "10",
+     "13"
+    ],
+    "en": [
+     "4",
+     "7",
+     "10",
+     "13"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Десять овертаймов, десять побед. Нервы у Руа были как канаты.",
+    "en": "Ten overtimes, ten wins. Roy had nerves like steel cable."
+   },
+   "story": "roy",
+   "source": "https://nhl.com/news/patrick-roy-discusses-montreal-canadiens-1993-stanley-cup-300830150",
+   "source2": "https://en.wikipedia.org/wiki/1993_Stanley_Cup_Finals"
+  },
+  {
+   "id": "b2_006",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько лет было Дэвиду Эйрсу, когда он встал в ворота в матче НХЛ?",
+    "en": "How old was David Ayres when he went in goal in an NHL game?"
+   },
+   "options": {
+    "ru": [
+     "29",
+     "35",
+     "42",
+     "51"
+    ],
+    "en": [
+     "29",
+     "35",
+     "42",
+     "51"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Сорок два. Пропустил две, потом отбил восемь бросков и выиграл матч.",
+    "en": "Forty-two. He let in two, then stopped eight shots and won the game."
+   },
+   "story": "ayres",
+   "source": "https://en.wikipedia.org/wiki/David_Ayres",
+   "source2": "https://www.nhl.com/news/hurricanes-emergency-backup-goalie-against-maple-leafs-315410618"
+  },
+  {
+   "id": "b2_007",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "За какую команду запасной вратарь Эйрс выиграл матч НХЛ в феврале 2020 года?",
+    "en": "Which team did emergency goalie David Ayres win an NHL game for in February 2020?"
+   },
+   "options": {
+    "ru": [
+     "Каролина",
+     "Торонто",
+     "Детройт",
+     "Баффало"
+    ],
+    "en": [
+     "Carolina",
+     "Toronto",
+     "Detroit",
+     "Buffalo"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Играл за Каролину против Торонто. А работал он на арене в Торонто.",
+    "en": "He played for Carolina against Toronto. And his day job was at a Toronto rink."
+   },
+   "story": "ayres",
+   "source": "https://en.wikipedia.org/wiki/David_Ayres",
+   "source2": "https://www.nhl.com/news/hurricanes-emergency-backup-goalie-against-maple-leafs-315410618"
+  },
+  {
+   "id": "b2_008",
+   "topic": "history",
+   "diff": 2,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Сергей Фёдоров",
+     "Павел Буре",
+     "Александр Могильный",
+     "Игорь Ларионов"
+    ],
+    "en": [
+     "Sergei Fedorov",
+     "Pavel Bure",
+     "Alexander Mogilny",
+     "Igor Larionov"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "В 1994 году Фёдоров взял Харт Трофи: лучший игрок сезона НХЛ.",
+    "en": "In 1994 Fedorov won the Hart Trophy as the NHL's most valuable player."
+   },
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Центр, номер 91",
+     "Детройт, три Кубка Стэнли"
+    ],
+    "en": [
+     "Center, number 91",
+     "Detroit, three Stanley Cups"
+    ]
+   },
+   "story": "fedorov",
+   "source": "https://en.wikipedia.org/wiki/Sergei_Fedorov",
+   "source2": "https://www.hockey-reference.com/players/f/fedorse01.html"
+  },
+  {
+   "id": "b2_009",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какой тренер Детройта ставил центра Фёдорова играть в защите?",
+    "en": "Which Detroit coach put center Sergei Fedorov on defense?"
+   },
+   "options": {
+    "ru": [
+     "Скотти Боумен",
+     "Майк Бэбкок",
+     "Майк Кинэн",
+     "Эл Арбор"
+    ],
+    "en": [
+     "Scotty Bowman",
+     "Mike Babcock",
+     "Mike Keenan",
+     "Al Arbour"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Боумен потом сказал: из него вышел бы защитник уровня всех звёзд.",
+    "en": "Bowman said later he could have been an all-star defenseman."
+   },
+   "story": "fedorov",
+   "source": "https://en.wikipedia.org/wiki/Sergei_Fedorov",
+   "source2": "https://www.nhl.com/news/sergei-fedorov-100-greatest-nhl-hockey-players-285497404"
+  },
+  {
+   "id": "b2_010",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "На МЧМ 1987 года драку СССР и Канады пытались остановить, выключив свет.",
+    "en": "At the 1987 World Juniors, the lights were shut off to try to stop a USSR-Canada brawl."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Пьештяны, 4 января. Свет погасили, драка не кончилась. Сняли обе команды.",
+    "en": "Piestany, January 4. The lights went out, the brawl went on. Both teams were thrown out."
+   },
+   "story": "piestany",
+   "source": "https://en.wikipedia.org/wiki/Punch-up_in_Piestany",
+   "source2": "https://thehockeynews.com/news/article/punch-up-in-piestany-canada-russia-remember-the-melee-30-years-later"
+  },
+  {
+   "id": "b2_011",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько шайб забил Фрэнк Макги в одном матче за Кубок Стэнли в 1905 году?",
+    "en": "How many goals did Frank McGee score in one Stanley Cup game in 1905?"
+   },
+   "options": {
+    "ru": [
+     "5",
+     "8",
+     "11",
+     "14"
+    ],
+    "en": [
+     "5",
+     "8",
+     "11",
+     "14"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Четырнадцать. Оттава обыграла Доусон-Сити 23:2.",
+    "en": "Fourteen. Ottawa beat Dawson City 23-2."
+   },
+   "story": "dawson",
+   "source": "https://www.nhl.com/news/dawson-city-nuggets-improbable-stanley-cup-challenge-317636904",
+   "source2": "https://www.thecanadianencyclopedia.ca/en/article/klondikers-challenge-for-the-stanley-cup-feature"
+  },
+  {
+   "id": "b2_012",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "В 1905 году команда с Юкона больше трёх недель добиралась на матч за Кубок Стэнли.",
+    "en": "In 1905 a team from the Yukon travelled more than three weeks to play for the Stanley Cup."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Вышли 18 декабря, приехали 11 января. И проиграли 2:9 и 2:23.",
+    "en": "They set out December 18 and arrived January 11. Then lost 9-2 and 23-2."
+   },
+   "story": "dawson",
+   "source": "https://www.nhl.com/news/dawson-city-nuggets-improbable-stanley-cup-challenge-317636904",
+   "source2": "https://www.thecanadianencyclopedia.ca/en/article/klondikers-challenge-for-the-stanley-cup-feature"
+  },
+  {
+   "id": "b2_013",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "В финале Кубка Стэнли 1928 года в ворота встал тренер команды и выиграл матч.",
+    "en": "In the 1928 Stanley Cup Final a team's coach went in goal and won the game."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Лестеру Патрику было 44. Вратаря увезли в больницу, он надел щитки сам.",
+    "en": "Lester Patrick was 44. His goalie went to hospital, so he put the pads on himself."
+   },
+   "story": "patrick",
+   "source": "https://nhl.com/news/lester-patrick-s-heroics-helped-rangers-win-first-cup-286737214",
+   "source2": "https://www.hockey-reference.com/boxscores/192804070MTM.html"
+  },
+  {
+   "id": "b2_014",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "За сколько секунд Билл Мосиенко забил три шайбы в матче НХЛ в 1952 году?",
+    "en": "In how many seconds did Bill Mosienko score three goals in an NHL game in 1952?"
+   },
+   "options": {
+    "ru": [
+     "21",
+     "34",
+     "47",
+     "58"
+    ],
+    "en": [
+     "21",
+     "34",
+     "47",
+     "58"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Двадцать одна секунда. Рекорд НХЛ с 23 марта 1952 года.",
+    "en": "Twenty-one seconds. An NHL record since March 23, 1952."
+   },
+   "story": "mosienko",
+   "source": "https://nhl.com/news/bill-mosienko-scores-fastest-hat-trick-in-nhl-history-290802314",
+   "source2": "https://www.guinnessworldrecords.com/world-records/fastest-nhl-hat-trick"
+  },
+  {
+   "id": "b2_015",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько очков набрал Дэррил Ситтлер в одном матче НХЛ 7 февраля 1976 года?",
+    "en": "How many points did Darryl Sittler get in one NHL game on February 7, 1976?"
+   },
+   "options": {
+    "ru": [
+     "7",
+     "8",
+     "10",
+     "12"
+    ],
+    "en": [
+     "7",
+     "8",
+     "10",
+     "12"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Шесть голов и четыре передачи. Десять очков, рекорд НХЛ.",
+    "en": "Six goals and four assists. Ten points, an NHL record."
+   },
+   "story": "sittler",
+   "source": "https://nhl.com/news/remembering-darryl-sittler-s-10-point-game-for-maple-leafs-286495766",
+   "source2": "https://www.hockey-reference.com/boxscores/197602070TOR.html"
+  },
+  {
+   "id": "b2_016",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "В 1950-х девятилетняя Эбби Хоффман играла в хоккей в лиге мальчиков.",
+    "en": "In the 1950s nine-year-old Abby Hoffman played hockey in a boys' league."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Записали её как Эб. Потом она бегала на четырёх Олимпиадах.",
+    "en": "She signed up as Ab. Later she ran at four Olympic Games."
+   },
+   "story": "hoffman",
+   "source": "https://www.canada.ca/en/women-gender-equality/commemorations-celebrations/women-impact/trailblazers/abby-hoffman.html",
+   "source2": "https://www.thecanadianencyclopedia.ca/en/article/abigail-hoffman"
+  },
+  {
+   "id": "b2_017",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какую сборную Белоруссия выбила в четвертьфинале Олимпиады 2002 года?",
+    "en": "Which team did Belarus knock out in the 2002 Olympic quarterfinal?"
+   },
+   "options": {
+    "ru": [
+     "Швеция",
+     "Канада",
+     "Россия",
+     "Чехия"
+    ],
+    "en": [
+     "Sweden",
+     "Canada",
+     "Russia",
+     "Czech Republic"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "4:3. Копать бросил почти с центра, шайба от вратаря отскочила в ворота.",
+    "en": "4-3. Kopat shot from near center ice and it bounced in off the goalie."
+   },
+   "story": "kopat",
+   "source": "https://www.deseret.com/2002/2/21/20630568/belarus-stuns-sweden-advances-to-semis/",
+   "source2": "https://rg.ru/2022/02/24/kak-20-let-nazad-belorusy-oderzhali-hokkejnuiu-pobedu.html"
+  },
+  {
+   "id": "b2_018",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "С каким счётом Канада обыграла Данию на чемпионате мира 1949 года?",
+    "en": "By what score did Canada beat Denmark at the 1949 World Championship?"
+   },
+   "options": {
+    "ru": [
+     "47:0",
+     "23:2",
+     "31:1",
+     "18:0"
+    ],
+    "en": [
+     "47-0",
+     "23-2",
+     "31-1",
+     "18-0"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "47:0. А 22 мая 2025 года Дания выбила Канаду с чемпионата мира: 2:1.",
+    "en": "47-0. And on May 22, 2025, Denmark knocked Canada out of the Worlds, 2-1."
+   },
+   "story": "denmark",
+   "source": "https://en.wikipedia.org/wiki/1949_Ice_Hockey_World_Championships",
+   "source2": "https://olympic.ca/2025/05/22/team-canada-suffers-tight-loss-to-denmark-at-mens-hockey-worlld-championship"
+  },
+  {
+   "id": "b2_019",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколькими разными способами Марио Лемьё забил в одном матче 31 декабря 1988 года?",
+    "en": "In how many different ways did Mario Lemieux score in one game on December 31, 1988?"
+   },
+   "options": {
+    "ru": [
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "en": [
+     "3",
+     "4",
+     "5",
+     "6"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "В равных, в большинстве, в меньшинстве, с буллита и в пустые. Все пять.",
+    "en": "Even strength, power play, shorthanded, penalty shot, empty net. All five."
+   },
+   "story": "lemieux",
+   "source": "https://nhl.com/news/ken-daneyko-remembers-mario-lemieux-scoring-five-ways-292265468",
+   "source2": "https://www.nbcsports.com/nhl/news/mario-lemieux-five-goals-five-different-ways"
+  },
+  {
+   "id": "b2_020",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кого болельщики выбрали капитаном на Матч звёзд 2016 года, а он стал там MVP?",
+    "en": "Who was voted in as a captain for the 2016 All-Star Game and left as its MVP?"
+   },
+   "options": {
+    "ru": [
+     "Джон Скотт",
+     "Зденек Хара",
+     "Фил Кессел",
+     "Патрик Кейн"
+    ],
+    "en": [
+     "John Scott",
+     "Zdeno Chara",
+     "Phil Kessel",
+     "Patrick Kane"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "У Скотта было пять голов за всю карьеру. На Матче звёзд он забил два.",
+    "en": "Scott had five career goals. At the All-Star Game he scored two."
+   },
+   "story": "scott",
+   "source": "https://www.cbssports.com/nhl/news/john-scott-wins-all-star-game-mvp-award-takes-home-new-car",
+   "source2": "https://en.wikipedia.org/wiki/John_Scott_(ice_hockey,_born_1982)"
+  },
+  {
+   "id": "b2_021",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько овертаймов длился самый долгий матч в истории хоккея (Норвегия, 2017)?",
+    "en": "How many overtimes did the longest hockey game ever last (Norway, 2017)?"
+   },
+   "options": {
+    "ru": [
+     "5",
+     "6",
+     "8",
+     "10"
+    ],
+    "en": [
+     "5",
+     "6",
+     "8",
+     "10"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Восемь овертаймов, 217 минут игры. Больше трёх матчей подряд.",
+    "en": "Eight overtimes, 217 minutes of hockey. More than three games back to back."
+   },
+   "story": "storhamar",
+   "source": "https://nhl.com/news/incredible-hockey-game-in-norway-goes-8-overtimes-287656214",
+   "source2": "https://www.guinnessworldrecords.com/news/2017/3/norwegian-hockey-team-face-off-results-in-the-world-longest-match-465517"
+  },
+  {
+   "id": "b2_022",
+   "topic": "history",
+   "diff": 3,
+   "type": "truefalse",
+   "q": {
+    "ru": "В 1929 году Эдди Шор опоздал на поезд, ночь ехал в метель и забил победный гол.",
+    "en": "In 1929 Eddie Shore missed the train, drove all night in a storm and scored the winner."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Бостон выиграл 1:0, и забил как раз Шор. Опоздал, но команду не подвёл.",
+    "en": "Boston won 1-0 and Shore got the goal. Late for the train, on time for the team."
+   },
+   "story": "shore",
+   "source": "https://www.nhl.com/news/hall-of-famer-eddie-shore-had-famous-midnight-ride-to-game-285736284",
+   "source2": "https://thehockeynews.com/news/article/how-eddie-shores-legendary-toughness-extended-off-the-ice"
+  },
+  {
+   "id": "b2_023",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько голов забил Уэйн Гретцки в сезоне 1981/82, рекордном для НХЛ?",
+    "en": "How many goals did Wayne Gretzky score in 1981-82, an NHL record season?"
+   },
+   "options": {
+    "ru": [
+     "76",
+     "86",
+     "92",
+     "99"
+    ],
+    "en": [
+     "76",
+     "86",
+     "92",
+     "99"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Девяносто две шайбы за сезон. Вратари той зимой плохо спали.",
+    "en": "Ninety-two in one season. Goalies did not sleep well that winter."
+   },
+   "source": "https://en.wikipedia.org/wiki/List_of_NHL_records_(individual)",
+   "source2": "https://www.hockey-reference.com/players/g/gretzwa01.html"
+  },
+  {
+   "id": "b2_024",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько раз Гретцки признавали самым ценным игроком сезона НХЛ?",
+    "en": "How many times was Gretzky named the NHL's most valuable player?"
+   },
+   "options": {
+    "ru": [
+     "5",
+     "7",
+     "9",
+     "11"
+    ],
+    "en": [
+     "5",
+     "7",
+     "9",
+     "11"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Девять Харт Трофи. Больше нет ни у кого.",
+    "en": "Nine Hart Trophies. Nobody has more."
+   },
+   "source": "https://en.wikipedia.org/wiki/Hart_Memorial_Trophy",
+   "source2": "https://www.hockey-reference.com/players/g/gretzwa01.html"
+  },
+  {
+   "id": "b2_025",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "У Гретцки одних голевых передач больше, чем очков у любого другого игрока НХЛ.",
+    "en": "Gretzky has more assists alone than any other NHL player has total points."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Передач 1963. А у второго в списке, Ягра, всего 1921 очко.",
+    "en": "He has 1,963 assists. Jagr, second on the list, has 1,921 points in all."
+   },
+   "source": "https://www.hockey-reference.com/players/g/gretzwa01.html",
+   "source2": "https://en.wikipedia.org/wiki/Mark_Messier"
+  },
+  {
+   "id": "b2_026",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Кто набрал больше всех очков в истории НХЛ?",
+    "en": "Who has the most points in NHL history?"
+   },
+   "options": {
+    "ru": [
+     "Уэйн Гретцки",
+     "Горди Хоу",
+     "Яромир Ягр",
+     "Марио Лемьё"
+    ],
+    "en": [
+     "Wayne Gretzky",
+     "Gordie Howe",
+     "Jaromir Jagr",
+     "Mario Lemieux"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "2857 очков. До второго места почти тысяча.",
+    "en": "2,857 points. Almost a thousand clear of second place."
+   },
+   "source": "https://en.wikipedia.org/wiki/List_of_NHL_records_(individual)",
+   "source2": "https://www.hockey-reference.com/players/g/gretzwa01.html"
+  },
+  {
+   "id": "b2_027",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько матчей на ноль отыграл в НХЛ вратарь Мартин Бродёр?",
+    "en": "How many NHL shutouts did goalie Martin Brodeur record?"
+   },
+   "options": {
+    "ru": [
+     "84",
+     "103",
+     "125",
+     "141"
+    ],
+    "en": [
+     "84",
+     "103",
+     "125",
+     "141"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "125 сухих матчей. Рекорд лиги.",
+    "en": "125 shutouts. The league record."
+   },
+   "source": "https://en.wikipedia.org/wiki/List_of_NHL_records_(individual)",
+   "source2": "https://www.hockey-reference.com/players/b/brodema01.html"
+  },
+  {
+   "id": "b2_028",
+   "topic": "history",
+   "diff": 2,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Мартин Бродёр",
+     "Доминик Гашек",
+     "Эд Белфор",
+     "Кёртис Джозеф"
+    ],
+    "en": [
+     "Martin Brodeur",
+     "Dominik Hasek",
+     "Ed Belfour",
+     "Curtis Joseph"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "У Бродёра 691 победа в НХЛ. Больше нет ни у кого.",
+    "en": "Brodeur has 691 NHL wins. Nobody has more."
+   },
+   "sil": "goalie",
+   "hints": {
+    "ru": [
+     "Вратарь, номер 30",
+     "Нью-Джерси, три Кубка Стэнли"
+    ],
+    "en": [
+     "Goalie, number 30",
+     "New Jersey, three Stanley Cups"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/List_of_NHL_records_(individual)",
+   "source2": "https://www.hockey-reference.com/players/b/brodema01.html"
+  },
+  {
+   "id": "b2_029",
+   "topic": "history",
+   "diff": 3,
+   "type": "truefalse",
+   "q": {
+    "ru": "Кен Драйден стал лучшим игроком плей-офф раньше, чем лучшим новичком НХЛ.",
+    "en": "Ken Dryden was named playoff MVP before he was named the NHL's top rookie."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Конн Смайт в 1971-м, приз новичку в 1972-м. Так тоже бывает.",
+    "en": "Conn Smythe in 1971, rookie of the year in 1972. It can happen."
+   },
+   "source": "https://en.wikipedia.org/wiki/Conn_Smythe_Trophy",
+   "source2": "https://www.hockey-reference.com/players/d/drydeke01.html"
+  },
+  {
+   "id": "b2_030",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Сергей Макаров получил приз лучшему новичку НХЛ в 31 год.",
+    "en": "Sergei Makarov was named the NHL's best rookie at the age of 31."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Сезон 1989/90, Калгари. После этого для новичков ввели предел возраста.",
+    "en": "1989-90, Calgary. After that the league put an age limit on rookies."
+   },
+   "source": "https://en.wikipedia.org/wiki/Calder_Memorial_Trophy",
+   "source2": "https://www.hockey-reference.com/players/m/makarse01.html"
+  },
+  {
+   "id": "b2_031",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какой вратарь дважды получил Харт Трофи, приз самому ценному игроку НХЛ?",
+    "en": "Which goalie won the Hart Trophy, the NHL's MVP award, twice?"
+   },
+   "options": {
+    "ru": [
+     "Доминик Гашек",
+     "Патрик Руа",
+     "Мартин Бродёр",
+     "Кен Драйден"
+    ],
+    "en": [
+     "Dominik Hasek",
+     "Patrick Roy",
+     "Martin Brodeur",
+     "Ken Dryden"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "1997 и 1998 годы. Вратарям этот приз дают редко, а ему дали дважды.",
+    "en": "1997 and 1998. Goalies rarely get that one. He got it twice."
+   },
+   "source": "https://en.wikipedia.org/wiki/Hart_Memorial_Trophy",
+   "source2": "https://www.hockey-reference.com/players/h/hasekdo01.html"
+  },
+  {
+   "id": "b2_032",
+   "topic": "history",
+   "diff": 2,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Доминик Гашек",
+     "Патрик Руа",
+     "Николай Хабибулин",
+     "Эд Белфор"
+    ],
+    "en": [
+     "Dominik Hasek",
+     "Patrick Roy",
+     "Nikolai Khabibulin",
+     "Ed Belfour"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "У Гашека шесть Везин: шесть раз он был лучшим вратарём лиги.",
+    "en": "Hasek won six Vezinas: six times the best goalie in the league."
+   },
+   "sil": "goalie",
+   "hints": {
+    "ru": [
+     "Вратарь, номер 39",
+     "Баффало, прозвище Доминатор"
+    ],
+    "en": [
+     "Goalie, number 39",
+     "Buffalo, The Dominator"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Vezina_Trophy",
+   "source2": "https://www.hockey-reference.com/players/h/hasekdo01.html"
+  },
+  {
+   "id": "b2_033",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто из россиян первым получил Конн Смайт Трофи, приз лучшему в плей-офф НХЛ?",
+    "en": "Who was the first Russian to win the Conn Smythe Trophy as NHL playoff MVP?"
+   },
+   "options": {
+    "ru": [
+     "Евгений Малкин",
+     "Александр Овечкин",
+     "Сергей Фёдоров",
+     "Павел Дацюк"
+    ],
+    "en": [
+     "Evgeni Malkin",
+     "Alexander Ovechkin",
+     "Sergei Fedorov",
+     "Pavel Datsyuk"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "2009 год, Кубок с Питтсбургом. Овечкин взял такой же в 2018-м.",
+    "en": "2009, a Cup with Pittsburgh. Ovechkin won the same trophy in 2018."
+   },
+   "source": "https://en.wikipedia.org/wiki/Conn_Smythe_Trophy",
+   "source2": "https://www.hockey-reference.com/players/m/malkiev01.html"
+  },
+  {
+   "id": "b2_034",
+   "topic": "history",
+   "diff": 3,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Никлас Лидстрём",
+     "Бёрье Сальминг",
+     "Рэй Бурк",
+     "Крис Челиос"
+    ],
+    "en": [
+     "Nicklas Lidstrom",
+     "Borje Salming",
+     "Ray Bourque",
+     "Chris Chelios"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Семь раз Лидстрёма признавали лучшим защитником НХЛ.",
+    "en": "Seven times Lidstrom was named the NHL's best defenseman."
+   },
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Защитник, номер 5",
+     "Швеция, 20 сезонов в Детройте"
+    ],
+    "en": [
+     "Defenseman, number 5",
+     "Sweden, 20 seasons in Detroit"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/James_Norris_Memorial_Trophy",
+   "source2": "https://www.hockey-reference.com/players/l/lidstni01.html"
+  },
+  {
+   "id": "b2_035",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько раз подряд Бобби Орр получал приз лучшему защитнику НХЛ?",
+    "en": "How many times in a row did Bobby Orr win the award for the NHL's best defenseman?"
+   },
+   "options": {
+    "ru": [
+     "4",
+     "6",
+     "8",
+     "10"
+    ],
+    "en": [
+     "4",
+     "6",
+     "8",
+     "10"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Восемь Норрисов подряд, с 1968 по 1975 год.",
+    "en": "Eight straight Norris Trophies, 1968 through 1975."
+   },
+   "source": "https://en.wikipedia.org/wiki/James_Norris_Memorial_Trophy",
+   "source2": "https://www.hockey-reference.com/players/o/orrbo01.html"
+  },
+  {
+   "id": "b2_036",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько очков набрал Никита Кучеров в сезоне НХЛ 2023/24?",
+    "en": "How many points did Nikita Kucherov put up in the 2023-24 NHL season?"
+   },
+   "options": {
+    "ru": [
+     "128",
+     "136",
+     "144",
+     "153"
+    ],
+    "en": [
+     "128",
+     "136",
+     "144",
+     "153"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "144 очка, из них ровно сто передач. Первый по очкам в лиге.",
+    "en": "144 points, exactly 100 of them assists. Tops in the league."
+   },
+   "source": "https://en.wikipedia.org/wiki/Art_Ross_Trophy",
+   "source2": "https://www.hockey-reference.com/players/k/kucheni01.html"
+  },
+  {
+   "id": "b2_037",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "В 2024 году лучшим игроком плей-офф НХЛ признали хоккеиста проигравшей команды.",
+    "en": "In 2024 the NHL playoff MVP award went to a player from the losing team."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Коннор Макдэвид. Эдмонтон финал проиграл, а приз дали ему.",
+    "en": "Connor McDavid. Edmonton lost the Final, and he still got the trophy."
+   },
+   "source": "https://en.wikipedia.org/wiki/Conn_Smythe_Trophy",
+   "source2": "https://www.hockey-reference.com/players/m/mcdavco01.html"
+  },
+  {
+   "id": "b2_038",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто забил 69 голов в сезоне НХЛ 2023/24?",
+    "en": "Who scored 69 goals in the 2023-24 NHL season?"
+   },
+   "options": {
+    "ru": [
+     "Остон Мэттьюс",
+     "Коннор Макдэвид",
+     "Леон Драйзайтль",
+     "Давид Пастрняк"
+    ],
+    "en": [
+     "Auston Matthews",
+     "Connor McDavid",
+     "Leon Draisaitl",
+     "David Pastrnak"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "69 шайб за сезон. Первый номер драфта 2016 года, играет за Торонто.",
+    "en": "69 in one season. First pick of the 2016 draft, plays for Toronto."
+   },
+   "source": "https://en.wikipedia.org/wiki/Maurice_%22Rocket%22_Richard_Trophy",
+   "source2": "https://www.hockey-reference.com/players/m/matthau01.html"
+  },
+  {
+   "id": "b2_039",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Кто выиграл больше всех Кубков Стэнли как игрок: одиннадцать?",
+    "en": "Who won the most Stanley Cups as a player, with eleven?"
+   },
+   "options": {
+    "ru": [
+     "Анри Ришар",
+     "Морис Ришар",
+     "Жан Беливо",
+     "Горди Хоу"
+    ],
+    "en": [
+     "Henri Richard",
+     "Maurice Richard",
+     "Jean Beliveau",
+     "Gordie Howe"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Одиннадцать Кубков за двадцать сезонов. И ни разу не менял клуб.",
+    "en": "Eleven Cups in twenty seasons. And he never changed teams."
+   },
+   "source": "https://en.wikipedia.org/wiki/List_of_NHL_records_(individual)",
+   "source2": "https://www.hockey-reference.com/players/r/richahe01.html"
+  },
+  {
+   "id": "b2_040",
+   "topic": "history",
+   "diff": 3,
+   "type": "truefalse",
+   "q": {
+    "ru": "Братья Морис и Анри Ришары вдвоём выиграли 19 Кубков Стэнли.",
+    "en": "Brothers Maurice and Henri Richard won 19 Stanley Cups between them."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "У Мориса восемь, у Анри одиннадцать. Все с Монреалем.",
+    "en": "Eight for Maurice, eleven for Henri. All with Montreal."
+   },
+   "source": "https://en.wikipedia.org/wiki/Maurice_Richard",
+   "source2": "https://www.hockey-reference.com/players/r/richahe01.html"
+  },
+  {
+   "id": "b2_041",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "В каком возрасте Горди Хоу сыграл свой последний матч в НХЛ?",
+    "en": "How old was Gordie Howe when he played his last NHL game?"
+   },
+   "options": {
+    "ru": [
+     "41",
+     "45",
+     "48",
+     "52"
+    ],
+    "en": [
+     "41",
+     "45",
+     "48",
+     "52"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "В 52 года, весной 1980-го. Старше в НХЛ не играл никто.",
+    "en": "He was 52, in the spring of 1980. Nobody older has played in the NHL."
+   },
+   "source": "https://en.wikipedia.org/wiki/List_of_NHL_records_(individual)",
+   "source2": "https://www.hockey-reference.com/players/h/howego01.html"
+  },
+  {
+   "id": "b2_042",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто пять раз становился лучшим бомбардиром сезона НХЛ между 1995 и 2001 годом?",
+    "en": "Who led the NHL in points five times between 1995 and 2001?"
+   },
+   "options": {
+    "ru": [
+     "Яромир Ягр",
+     "Марио Лемьё",
+     "Уэйн Гретцки",
+     "Петер Форсберг"
+    ],
+    "en": [
+     "Jaromir Jagr",
+     "Mario Lemieux",
+     "Wayne Gretzky",
+     "Peter Forsberg"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Пять Арт Россов. Два других в те годы забрал Лемьё.",
+    "en": "Five Art Ross Trophies. Lemieux took the other two in those years."
+   },
+   "source": "https://en.wikipedia.org/wiki/Art_Ross_Trophy",
+   "source2": "https://www.hockey-reference.com/players/j/jagrja01.html"
+  },
+  {
+   "id": "b2_043",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Под каким номером выбрали Овечкина на драфте НХЛ 2004 года?",
+    "en": "Where was Ovechkin picked in the 2004 NHL draft?"
+   },
+   "options": {
+    "ru": [
+     "Первым",
+     "Вторым",
+     "Третьим",
+     "Пятым"
+    ],
+    "en": [
+     "First",
+     "Second",
+     "Third",
+     "Fifth"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Первым. Вторым в тот год ушёл Малкин.",
+    "en": "First overall. Malkin went second that year."
+   },
+   "source": "https://en.wikipedia.org/wiki/Alexander_Ovechkin",
+   "source2": "https://www.hockey-reference.com/players/o/ovechal01.html"
+  },
+  {
+   "id": "b2_044",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько голов забил Овечкин в сезоне НХЛ 2007/08?",
+    "en": "How many goals did Ovechkin score in the 2007-08 NHL season?"
+   },
+   "options": {
+    "ru": [
+     "52",
+     "58",
+     "65",
+     "71"
+    ],
+    "en": [
+     "52",
+     "58",
+     "65",
+     "71"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "65 шайб. В тот год ему дали и Харт Трофи.",
+    "en": "65 goals. He took the Hart Trophy that year too."
+   },
+   "source": "https://en.wikipedia.org/wiki/Alexander_Ovechkin",
+   "source2": "https://www.hockey-reference.com/players/o/ovechal01.html"
+  },
+  {
+   "id": "b2_045",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько раз Овечкин становился лучшим снайпером сезона НХЛ (приз Ришара)?",
+    "en": "How many times did Ovechkin lead the NHL in goals (the Richard Trophy)?"
+   },
+   "options": {
+    "ru": [
+     "5",
+     "7",
+     "9",
+     "11"
+    ],
+    "en": [
+     "5",
+     "7",
+     "9",
+     "11"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Девять раз, первый в сезоне 2007/08. Больше нет ни у кого.",
+    "en": "Nine times, the first in 2007-08. Nobody has more."
+   },
+   "source": "https://en.wikipedia.org/wiki/Maurice_%22Rocket%22_Richard_Trophy",
+   "source2": "https://www.hockey-reference.com/players/o/ovechal01.html"
+  },
+  {
+   "id": "b2_046",
+   "topic": "history",
+   "diff": 1,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Павел Буре",
+     "Александр Могильный",
+     "Сергей Макаров",
+     "Валерий Каменский"
+    ],
+    "en": [
+     "Pavel Bure",
+     "Alexander Mogilny",
+     "Sergei Makarov",
+     "Valeri Kamensky"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "В 1992 году Буре признали лучшим новичком НХЛ.",
+    "en": "In 1992 Bure was named the NHL's best rookie."
+   },
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Правый крайний, номер 10",
+     "Прозвище: Русская ракета"
+    ],
+    "en": [
+     "Right wing, number 10",
+     "Nickname: The Russian Rocket"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Calder_Memorial_Trophy",
+   "source2": "https://www.hockey-reference.com/players/b/burepa01.html"
+  },
+  {
+   "id": "b2_047",
+   "topic": "history",
+   "diff": 3,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Морис Ришар",
+     "Жан Беливо",
+     "Ги Лефлёр",
+     "Бобби Халл"
+    ],
+    "en": [
+     "Maurice Richard",
+     "Jean Beliveau",
+     "Guy Lafleur",
+     "Bobby Hull"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Ришар первым в НХЛ забил 500 голов. Всего у него 544.",
+    "en": "Richard was the first to 500 NHL goals. He finished with 544."
+   },
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Правый крайний, номер 9",
+     "Монреаль, прозвище Ракета"
+    ],
+    "en": [
+     "Right wing, number 9",
+     "Montreal, The Rocket"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Maurice_Richard",
+   "source2": "https://www.hockey-reference.com/players/r/richama01.html"
+  },
+  {
+   "id": "b2_048",
+   "topic": "history",
+   "diff": 3,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Марк Мессье",
+     "Стив Айзерман",
+     "Яри Курри",
+     "Джо Сакик"
+    ],
+    "en": [
+     "Mark Messier",
+     "Steve Yzerman",
+     "Jari Kurri",
+     "Joe Sakic"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Шесть Кубков Стэнли: пять с Эдмонтоном и один с Рейнджерс.",
+    "en": "Six Stanley Cups: five with Edmonton and one with the Rangers."
+   },
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Центр, номер 11",
+     "Эдмонтон и Рейнджерс"
+    ],
+    "en": [
+     "Center, number 11",
+     "Edmonton and the Rangers"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Mark_Messier",
+   "source2": "https://www.hockey-reference.com/players/m/messima01.html"
+  },
+  {
+   "id": "b2_049",
+   "topic": "history",
+   "diff": 1,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Сидни Кросби",
+     "Коннор Макдэвид",
+     "Джонатан Тэйвз",
+     "Патрик Кейн"
+    ],
+    "en": [
+     "Sidney Crosby",
+     "Connor McDavid",
+     "Jonathan Toews",
+     "Patrick Kane"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Кросби родился 7 августа 1987 года. Отсюда и номер 87.",
+    "en": "Crosby was born on August 7, 1987. That is where the 87 comes from."
+   },
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Центр, номер 87",
+     "Питтсбург, первый номер драфта"
+    ],
+    "en": [
+     "Center, number 87",
+     "Pittsburgh, first overall pick"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Sidney_Crosby",
+   "source2": "https://www.hockey-reference.com/players/c/crosbsi01.html"
+  },
+  {
+   "id": "b2_050",
+   "topic": "history",
+   "diff": 3,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Игорь Ларионов",
+     "Сергей Макаров",
+     "Владимир Крутов",
+     "Вячеслав Быков"
+    ],
+    "en": [
+     "Igor Larionov",
+     "Sergei Makarov",
+     "Vladimir Krutov",
+     "Vyacheslav Bykov"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Ларионов играл в НХЛ до 43 лет и взял три Кубка с Детройтом.",
+    "en": "Larionov played in the NHL until 43 and won three Cups with Detroit."
+   },
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Центр, прозвище Профессор",
+     "ЦСКА, потом Детройт"
+    ],
+    "en": [
+     "Center, The Professor",
+     "CSKA, later Detroit"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Igor_Larionov",
+   "source2": "https://www.hockey-reference.com/players/l/larioig01.html"
+  },
+  {
+   "id": "b2_051",
+   "topic": "history",
+   "diff": 2,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Теему Селянне",
+     "Яри Курри",
+     "Саку Койву",
+     "Микко Рантанен"
+    ],
+    "en": [
+     "Teemu Selanne",
+     "Jari Kurri",
+     "Saku Koivu",
+     "Mikko Rantanen"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Новичком Селянне забил 76 голов за сезон. Рекорд для новичков НХЛ.",
+    "en": "As a rookie Selanne scored 76 goals. Still the NHL rookie record."
+   },
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Правый крайний, номер 8",
+     "Финляндия, начинал в Виннипеге"
+    ],
+    "en": [
+     "Right wing, number 8",
+     "Finland, broke in with Winnipeg"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/List_of_NHL_records_(individual)",
+   "source2": "https://www.hockey-reference.com/players/s/selante01.html"
+  },
+  {
+   "id": "b2_052",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "За что в НХЛ вручают Леди Бинг Трофи?",
+    "en": "What is the NHL's Lady Byng Trophy awarded for?"
+   },
+   "options": {
+    "ru": [
+     "За честную игру",
+     "За лучший бросок",
+     "За верность клубу",
+     "За лучшую оборону"
+    ],
+    "en": [
+     "Sportsmanship",
+     "Best shot",
+     "Loyalty to one club",
+     "Best defensive play"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "За мастерство и джентльменское поведение. Гретцки брал его пять раз.",
+    "en": "For skill plus gentlemanly conduct. Gretzky won it five times."
+   },
+   "source": "https://en.wikipedia.org/wiki/Lady_Byng_Memorial_Trophy",
+   "source2": "https://www.hockey-reference.com/awards/byng.html"
+  },
+  {
+   "id": "b2_053",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Кому в НХЛ вручают Колдер Трофи?",
+    "en": "Who gets the NHL's Calder Trophy?"
+   },
+   "options": {
+    "ru": [
+     "Лучшему новичку",
+     "Лучшему вратарю",
+     "Лучшему тренеру",
+     "Лучшему защитнику"
+    ],
+    "en": [
+     "The best rookie",
+     "The best goalie",
+     "The best coach",
+     "The best defenseman"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Лучшему новичку сезона. Овечкин получил его в 2006 году.",
+    "en": "The rookie of the year. Ovechkin won it in 2006."
+   },
+   "source": "https://en.wikipedia.org/wiki/Calder_Memorial_Trophy",
+   "source2": "https://www.hockey-reference.com/awards/calder.html"
+  },
+  {
+   "id": "b2_054",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какой приз НХЛ вручают лучшему защитнику сезона?",
+    "en": "Which NHL trophy goes to the best defenseman of the season?"
+   },
+   "options": {
+    "ru": [
+     "Норрис Трофи",
+     "Везина Трофи",
+     "Харт Трофи",
+     "Арт Росс Трофи"
+    ],
+    "en": [
+     "Norris Trophy",
+     "Vezina Trophy",
+     "Hart Trophy",
+     "Art Ross Trophy"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Бобби Орр собрал восемь таких. Рекорд.",
+    "en": "Bobby Orr collected eight of them. The record."
+   },
+   "source": "https://en.wikipedia.org/wiki/James_Norris_Memorial_Trophy",
+   "source2": "https://www.hockey-reference.com/awards/norris.html"
+  },
+  {
+   "id": "b2_055",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Какой вратарь первым в НХЛ сам забил гол броском по чужим воротам?",
+    "en": "Which goalie was the first in the NHL to score by shooting the puck into the other net?"
+   },
+   "options": {
+    "ru": [
+     "Рон Хекстолл",
+     "Билли Смит",
+     "Мартин Бродёр",
+     "Патрик Руа"
+    ],
+    "en": [
+     "Ron Hextall",
+     "Billy Smith",
+     "Martin Brodeur",
+     "Patrick Roy"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "8 декабря 1987 года, в пустые ворота Бостона. Через всю площадку.",
+    "en": "December 8, 1987, into Boston's empty net. The full length of the ice."
+   },
+   "source": "https://nhl.com/news/this-date-in-nhl-history-december-8-284340322",
+   "source2": "https://en.wikipedia.org/wiki/List_of_goalscoring_NHL_goaltenders"
+  },
+  {
+   "id": "b2_056",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Кто сыграл больше всех матчей в истории НХЛ: 1779?",
+    "en": "Who played the most games in NHL history, with 1,779?"
+   },
+   "options": {
+    "ru": [
+     "Патрик Марло",
+     "Горди Хоу",
+     "Марк Мессье",
+     "Яромир Ягр"
+    ],
+    "en": [
+     "Patrick Marleau",
+     "Gordie Howe",
+     "Mark Messier",
+     "Jaromir Jagr"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Марло обошёл Хоу на двенадцать матчей: 1779 против 1767.",
+    "en": "Marleau passed Howe by twelve games: 1,779 to 1,767."
+   },
+   "source": "https://en.wikipedia.org/wiki/List_of_NHL_records_(individual)",
+   "source2": "https://www.hockey-reference.com/leaders/games_played_career.html"
+  },
+  {
+   "id": "b2_057",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько Кубков Стэнли выиграл Скотти Боумен как главный тренер?",
+    "en": "How many Stanley Cups did Scotty Bowman win as a head coach?"
+   },
+   "options": {
+    "ru": [
+     "5",
+     "7",
+     "9",
+     "11"
+    ],
+    "en": [
+     "5",
+     "7",
+     "9",
+     "11"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Девять, с тремя разными клубами: Монреаль, Питтсбург, Детройт.",
+    "en": "Nine, with three different clubs: Montreal, Pittsburgh, Detroit."
+   },
+   "source": "https://en.wikipedia.org/wiki/Scotty_Bowman",
+   "source2": "https://www.hockey-reference.com/coaches/bowmasc99c.html"
+  },
+  {
+   "id": "b2_058",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "«Вегас» дошёл до финала Кубка Стэнли в первом же своём сезоне в НХЛ.",
+    "en": "Vegas reached the Stanley Cup Final in its very first NHL season."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Сезон 2017/18. В финале «Вегас» уступил «Вашингтону» Овечкина.",
+    "en": "The 2017-18 season. Vegas lost the Final to Ovechkin's Washington."
+   },
+   "source": "https://en.wikipedia.org/wiki/National_Hockey_League",
+   "source2": "https://www.hockey-reference.com/teams/VEG/2018.html"
+  },
+  {
+   "id": "b2_059",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько команд играло в первом сезоне НХЛ, 1917/18?",
+    "en": "How many teams played in the NHL's first season, 1917-18?"
+   },
+   "options": {
+    "ru": [
+     "4",
+     "6",
+     "8",
+     "10"
+    ],
+    "en": [
+     "4",
+     "6",
+     "8",
+     "10"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Четыре, и все из Канады. Одна снялась, не доиграв сезон.",
+    "en": "Four, all Canadian. One of them dropped out before the season ended."
+   },
+   "source": "https://en.wikipedia.org/wiki/National_Hockey_League",
+   "source2": "https://www.hockey-reference.com/leagues/NHL_1918.html"
+  },
+  {
+   "id": "b2_060",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "В 1967 году НХЛ за одно лето выросла с шести команд до двенадцати.",
+    "en": "In 1967 the NHL grew from six teams to twelve in a single summer."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Шесть новых клубов разом. Среди них Питтсбург, Филадельфия и Сент-Луис.",
+    "en": "Six new clubs at once. Pittsburgh, Philadelphia and St. Louis among them."
+   },
+   "source": "https://en.wikipedia.org/wiki/National_Hockey_League",
+   "source2": "https://www.hockey-reference.com/leagues/NHL_1968.html"
+  },
+  {
+   "id": "b2_061",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто тренировал студентов США, обыгравших СССР на Олимпиаде 1980 года?",
+    "en": "Who coached the US college kids that beat the USSR at the 1980 Olympics?"
+   },
+   "options": {
+    "ru": [
+     "Херб Брукс",
+     "Скотти Боумен",
+     "Боб Джонсон",
+     "Лу Ламорелло"
+    ],
+    "en": [
+     "Herb Brooks",
+     "Scotty Bowman",
+     "Bob Johnson",
+     "Lou Lamoriello"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Арена в Лейк-Плэсиде теперь носит его имя.",
+    "en": "The arena in Lake Placid now carries his name."
+   },
+   "source": "https://en.wikipedia.org/wiki/Miracle_on_Ice",
+   "source2": "https://www.olympedia.org/editions/41/sports/IHO"
+  },
+  {
+   "id": "b2_062",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какая сборная выиграла Олимпиаду 1998 года, первую с игроками НХЛ?",
+    "en": "Which team won the 1998 Olympics, the first with NHL players?"
+   },
+   "options": {
+    "ru": [
+     "Чехия",
+     "Россия",
+     "Канада",
+     "Финляндия"
+    ],
+    "en": [
+     "Czech Republic",
+     "Russia",
+     "Canada",
+     "Finland"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Чехи в финале обыграли Россию 1:0. Канада осталась без медалей.",
+    "en": "The Czechs beat Russia 1-0 in the final. Canada went home with no medal."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey_at_the_1998_Winter_Olympics_%E2%80%93_Men%27s_tournament",
+   "source2": "https://www.olympedia.org/editions/46/sports/IHO"
+  },
+  {
+   "id": "b2_063",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Кто забил победный гол в овертайме финала Олимпиады 2010 года?",
+    "en": "Who scored the overtime winner in the 2010 Olympic final?"
+   },
+   "options": {
+    "ru": [
+     "Сидни Кросби",
+     "Джером Игинла",
+     "Джонатан Тэйвз",
+     "Рик Нэш"
+    ],
+    "en": [
+     "Sidney Crosby",
+     "Jarome Iginla",
+     "Jonathan Toews",
+     "Rick Nash"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Ванкувер, Канада против США. Дома, в овертайме. Гол назвали золотым.",
+    "en": "Vancouver, Canada against the USA. At home, in overtime. They call it the Golden Goal."
+   },
+   "source": "https://en.wikipedia.org/wiki/Sidney_Crosby",
+   "source2": "https://www.olympedia.org/editions/57/sports/IHO"
+  },
+  {
+   "id": "b2_064",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кого сборная россиян обыграла в финале Олимпиады 2018 года?",
+    "en": "Who did the Russian team beat in the 2018 Olympic final?"
+   },
+   "options": {
+    "ru": [
+     "Германию",
+     "Канаду",
+     "Швецию",
+     "Чехию"
+    ],
+    "en": [
+     "Germany",
+     "Canada",
+     "Sweden",
+     "Czech Republic"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "4:3 в овертайме. Игроков НХЛ на ту Олимпиаду не отпустили.",
+    "en": "4-3 in overtime. NHL players were not released for those Games."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey_at_the_2018_Winter_Olympics_%E2%80%93_Men%27s_tournament",
+   "source2": "https://www.olympedia.org/editions/60/sports/IHO"
+  },
+  {
+   "id": "b2_065",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "В каком году сборная СССР впервые выиграла олимпийский хоккейный турнир?",
+    "en": "In what year did the USSR win its first Olympic hockey tournament?"
+   },
+   "options": {
+    "ru": [
+     "1956",
+     "1964",
+     "1972",
+     "1948"
+    ],
+    "en": [
+     "1956",
+     "1964",
+     "1972",
+     "1948"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Кортина-д'Ампеццо, Италия. Выиграли все матчи до одного.",
+    "en": "Cortina d'Ampezzo, Italy. They won every single game."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey_at_the_1956_Winter_Olympics",
+   "source2": "https://www.olympedia.org/editions/35/sports/IHO"
+  },
+  {
+   "id": "b2_066",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько зрителей пришло на первую Зимнюю классику НХЛ 1 января 2008 года?",
+    "en": "How many fans came to the NHL's first Winter Classic on January 1, 2008?"
+   },
+   "options": {
+    "ru": [
+     "18 690",
+     "41 502",
+     "71 217",
+     "104 173"
+    ],
+    "en": [
+     "18,690",
+     "41,502",
+     "71,217",
+     "104,173"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "71 217 человек на футбольном стадионе. Шёл снег, решили всё буллиты.",
+    "en": "71,217 people in a football stadium. It snowed, and a shootout settled it."
+   },
+   "source": "https://en.wikipedia.org/wiki/2008_NHL_Winter_Classic",
+   "source2": "https://www.hockey-reference.com/boxscores/200801010BUF.html"
+  },
+  {
+   "id": "b2_067",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько раз Патрик Руа становился лучшим игроком плей-офф НХЛ?",
+    "en": "How many times was Patrick Roy named NHL playoff MVP?"
+   },
+   "options": {
+    "ru": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "en": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Трижды: в 1986, 1993 и 2001 годах. Рекорд.",
+    "en": "Three times: 1986, 1993 and 2001. The record."
+   },
+   "source": "https://en.wikipedia.org/wiki/Conn_Smythe_Trophy",
+   "source2": "https://www.hockey-reference.com/players/r/roypa01.html"
+  },
+  {
+   "id": "b2_068",
+   "topic": "rules",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Как называют обманное движение, которым игрок убирает соперника с пути?",
+    "en": "What is the hockey word for faking an opponent out of position?"
+   },
+   "options": {
+    "ru": [
+     "Финт",
+     "Проброс",
+     "Заслон",
+     "Подбор"
+    ],
+    "en": [
+     "Deke",
+     "Icing",
+     "Screen",
+     "Rebound"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "По-английски «дик», от слова decoy, приманка.",
+    "en": "Short for decoy. In print since 1946."
+   },
+   "source": "https://en.wikipedia.org/wiki/Glossary_of_ice_hockey_terms",
+   "source2": "https://www.merriam-webster.com/dictionary/deke"
+  },
+  {
+   "id": "b2_069",
+   "topic": "rules",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Как называют игру, когда соперник удалён и у тебя на льду больше игроков?",
+    "en": "What is it called when the other team has a penalty and you have more players on the ice?"
+   },
+   "options": {
+    "ru": [
+     "Большинство",
+     "Меньшинство",
+     "Овертайм",
+     "Проброс"
+    ],
+    "en": [
+     "Power play",
+     "Penalty kill",
+     "Overtime",
+     "Icing"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Пять на четыре. Тут не суетись: шайба бегает быстрее любого игрока.",
+    "en": "Five on four. No rushing: the puck moves faster than any skater."
+   },
+   "source": "https://en.wikipedia.org/wiki/Glossary_of_ice_hockey_terms",
+   "source2": "https://www.merriam-webster.com/dictionary/power%20play"
+  },
+  {
+   "id": "b2_070",
+   "topic": "rules",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Как называют бросок сразу с передачи, без обработки шайбы?",
+    "en": "What do you call a shot taken straight off a pass, without stopping the puck?"
+   },
+   "options": {
+    "ru": [
+     "Бросок в касание",
+     "Кистевой бросок",
+     "Бросок с неудобной",
+     "Подправление"
+    ],
+    "en": [
+     "One-timer",
+     "Wrist shot",
+     "Backhand",
+     "Deflection"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Вратарь не успевает переехать. Потому в большинстве его так любят.",
+    "en": "The goalie has no time to get across. That is why power plays love it."
+   },
+   "source": "https://en.wikipedia.org/wiki/Glossary_of_ice_hockey_terms",
+   "source2": "https://www.merriam-webster.com/dictionary/one-timer"
+  },
+  {
+   "id": "b2_071",
+   "topic": "rules",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Как называют матч, в котором вратарь не пропустил ни одной шайбы?",
+    "en": "What is it called when a goalie does not allow a single goal in a game?"
+   },
+   "options": {
+    "ru": [
+     "Сухой матч",
+     "Хет-трик",
+     "Овертайм",
+     "Буллит"
+    ],
+    "en": [
+     "Shutout",
+     "Hat trick",
+     "Overtime",
+     "Shootout"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Ещё говорят: сыграл на ноль. Вратарю лучше подарка нет.",
+    "en": "Zero on the board. A goalie could not ask for a better present."
+   },
+   "source": "https://en.wikipedia.org/wiki/Glossary_of_ice_hockey_terms",
+   "source2": "https://www.merriam-webster.com/dictionary/shutout"
+  },
+  {
+   "id": "b2_072",
+   "topic": "rules",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Как называют момент, когда между игроком с шайбой и вратарём никого нет?",
+    "en": "What do you call it when nobody stands between the puck carrier and the goalie?"
+   },
+   "options": {
+    "ru": [
+     "Выход один на один",
+     "Проброс",
+     "Отложенный штраф",
+     "Смена на лету"
+    ],
+    "en": [
+     "Breakaway",
+     "Icing",
+     "Delayed penalty",
+     "Line change"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Если тут сбить игрока сзади, судья назначит буллит.",
+    "en": "Pull him down from behind here and the referee calls a penalty shot."
+   },
+   "source": "https://en.wikipedia.org/wiki/Glossary_of_ice_hockey_terms",
+   "source2": "https://www.merriam-webster.com/dictionary/breakaway"
+  },
+  {
+   "id": "b2_073",
+   "topic": "rules",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Куда попала шайба, если говорят, что забили в «пятую дыру» (five-hole)?",
+    "en": "Where did the puck go if they say it went five-hole?"
+   },
+   "options": {
+    "ru": [
+     "Между щитками вратаря",
+     "Под перекладину",
+     "В ближний угол",
+     "Над плечом вратаря"
+    ],
+    "en": [
+     "Between the pads",
+     "Under the crossbar",
+     "Short side",
+     "Over the shoulder"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "По-русски говорят: забил в домик.",
+    "en": "Through the legs. Goalies hate that one."
+   },
+   "source": "https://en.wikipedia.org/wiki/Glossary_of_ice_hockey_terms",
+   "source2": "https://www.merriam-webster.com/dictionary/five-hole"
+  },
+  {
+   "id": "b2_074",
+   "topic": "rules",
+   "diff": 1,
+   "type": "number",
+   "q": {
+    "ru": "Сколько минут длится большой штраф?",
+    "en": "How many minutes is a major penalty?"
+   },
+   "options": {
+    "ru": [
+     "3",
+     "4",
+     "5",
+     "10"
+    ],
+    "en": [
+     "3",
+     "4",
+     "5",
+     "10"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Пять минут, и гол его не отменяет. Сидишь до конца.",
+    "en": "Five minutes, and a goal does not end it. You sit the whole thing."
+   },
+   "source": "https://en.wikipedia.org/wiki/Penalty_(ice_hockey)",
+   "source2": "https://www.chicagowolves.com/gameday/hockey-101/explanation-of-common-rules/"
+  },
+  {
+   "id": "b2_075",
+   "topic": "rules",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Если команда забила в большинстве, малый штраф соперника заканчивается досрочно.",
+    "en": "If a team scores on the power play, the other side's minor penalty ends early."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Малый да. А большой, пять минут, отсиживают полностью.",
+    "en": "A minor, yes. A five-minute major is served in full."
+   },
+   "source": "https://en.wikipedia.org/wiki/Penalty_(ice_hockey)",
+   "source2": "https://www.chicagowolves.com/gameday/hockey-101/explanation-of-common-rules/"
+  },
+  {
+   "id": "b2_076",
+   "topic": "rules",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Команде, которая играет в меньшинстве, проброс не фиксируют.",
+    "en": "Icing is not called against a team that is shorthanded."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Поэтому в меньшинстве шайбу просто выбрасывают подальше. Это по правилам.",
+    "en": "That is why penalty killers just fire it down the ice. Perfectly legal."
+   },
+   "source": "https://en.wikipedia.org/wiki/Icing_(ice_hockey)",
+   "source2": "https://www.chicagowolves.com/gameday/hockey-101/explanation-of-common-rules/"
+  },
+  {
+   "id": "b2_077",
+   "topic": "rules",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Что должно пересечь синюю линию раньше шайбы, чтобы судья зафиксировал офсайд?",
+    "en": "What has to cross the blue line ahead of the puck for offside to be called?"
+   },
+   "options": {
+    "ru": [
+     "Оба конька игрока",
+     "Клюшка игрока",
+     "Один конёк игрока",
+     "Шлем игрока"
+    ],
+    "en": [
+     "Both skates",
+     "The stick",
+     "One skate",
+     "The helmet"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Один конёк на линии, значит, ты ещё в игре. Клюшка не считается.",
+    "en": "One skate on the line and you are still onside. The stick does not count."
+   },
+   "source": "https://en.wikipedia.org/wiki/Offside_(ice_hockey)",
+   "source2": "https://www.chicagowolves.com/gameday/hockey-101/explanation-of-common-rules/"
+  },
+  {
+   "id": "b2_078",
+   "topic": "rules",
+   "diff": 1,
+   "type": "number",
+   "q": {
+    "ru": "Сколько минут длится овертайм в регулярном сезоне НХЛ?",
+    "en": "How many minutes is overtime in the NHL regular season?"
+   },
+   "options": {
+    "ru": [
+     "3",
+     "5",
+     "10",
+     "20"
+    ],
+    "en": [
+     "3",
+     "5",
+     "10",
+     "20"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Пять минут, три на три. Не забили, идут буллиты.",
+    "en": "Five minutes of three-on-three. No goal, and it goes to a shootout."
+   },
+   "source": "https://en.wikipedia.org/wiki/Overtime_(ice_hockey)",
+   "source2": "https://www.chicagowolves.com/gameday/hockey-101/explanation-of-common-rules/"
+  },
+  {
+   "id": "b2_079",
+   "topic": "rules",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "В плей-офф НХЛ ничью тоже разбивают серией буллитов.",
+    "en": "In the NHL playoffs a tie game is also settled by a shootout."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "В плей-офф буллитов нет. Играют периоды по 20 минут до первого гола.",
+    "en": "No shootouts in the playoffs. They play 20-minute periods until somebody scores."
+   },
+   "source": "https://en.wikipedia.org/wiki/Overtime_(ice_hockey)",
+   "source2": "https://www.chicagowolves.com/gameday/hockey-101/explanation-of-common-rules/"
+  },
+  {
+   "id": "b2_080",
+   "topic": "rules",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "По сколько бросков делают команды в основной серии буллитов в НХЛ?",
+    "en": "How many shots does each team get in the main round of an NHL shootout?"
+   },
+   "options": {
+    "ru": [
+     "3",
+     "5",
+     "7",
+     "10"
+    ],
+    "en": [
+     "3",
+     "5",
+     "7",
+     "10"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "По три. Если поровну, бросают дальше до первого промаха.",
+    "en": "Three each. Still even, and they keep going until one side misses."
+   },
+   "source": "https://en.wikipedia.org/wiki/Overtime_(ice_hockey)",
+   "source2": "https://www.chicagowolves.com/gameday/hockey-101/explanation-of-common-rules/"
+  },
+  {
+   "id": "b2_081",
+   "topic": "rules",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Гол засчитают, если шайбу подправили в ворота клюшкой выше перекладины.",
+    "en": "A goal counts if the puck is tipped in with a stick above the crossbar."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Выше перекладины нельзя. Такой гол судьи отменят.",
+    "en": "Not above the crossbar. The referees will wave that goal off."
+   },
+   "source": "https://en.wikipedia.org/wiki/National_Hockey_League_rules",
+   "source2": "https://www.chicagowolves.com/gameday/hockey-101/explanation-of-common-rules/"
+  },
+  {
+   "id": "b2_082",
+   "topic": "rules",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько игроков команда заявляет на один матч НХЛ?",
+    "en": "How many players does a team dress for one NHL game?"
+   },
+   "options": {
+    "ru": [
+     "16",
+     "18",
+     "20",
+     "23"
+    ],
+    "en": [
+     "16",
+     "18",
+     "20",
+     "23"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Восемнадцать полевых и два вратаря.",
+    "en": "Eighteen skaters and two goalies."
+   },
+   "source": "https://www.goal.com/en-ca/lists/nhl-for-dummies-the-hockey-beginner-s-guide/blt4adf7d890e450000",
+   "source2": "https://www.rulesofsport.com/sports/ice-hockey.html"
+  },
+  {
+   "id": "b2_083",
+   "topic": "rules",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько кругов вбрасывания нарисовано на хоккейной площадке?",
+    "en": "How many faceoff circles are painted on a hockey rink?"
+   },
+   "options": {
+    "ru": [
+     "3",
+     "5",
+     "7",
+     "9"
+    ],
+    "en": [
+     "3",
+     "5",
+     "7",
+     "9"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Пять кругов. А точек вбрасывания девять.",
+    "en": "Five circles. The faceoff spots number nine."
+   },
+   "source": "https://en.wikipedia.org/wiki/National_Hockey_League_rules",
+   "source2": "https://www.chicagowolves.com/gameday/hockey-101/explanation-of-common-rules/"
+  },
+  {
+   "id": "b2_084",
+   "topic": "rules",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Какова длина площадки НХЛ?",
+    "en": "How long is an NHL rink?"
+   },
+   "options": {
+    "ru": [
+     "51 метр",
+     "56 метров",
+     "61 метр",
+     "70 метров"
+    ],
+    "en": [
+     "167 feet",
+     "185 feet",
+     "200 feet",
+     "230 feet"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "200 футов, это 61 метр. И так туда-обратно всю смену.",
+    "en": "200 feet, or 61 meters. Up and back, all shift long."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey_rink",
+   "source2": "https://www.rulesofsport.com/sports/ice-hockey.html"
+  },
+  {
+   "id": "b2_085",
+   "topic": "rules",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько примерно весит хоккейная шайба?",
+    "en": "About how much does a hockey puck weigh?"
+   },
+   "options": {
+    "ru": [
+     "90 граммов",
+     "170 граммов",
+     "250 граммов",
+     "400 граммов"
+    ],
+    "en": [
+     "3 ounces",
+     "6 ounces",
+     "9 ounces",
+     "14 ounces"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "От 156 до 170 граммов. А летит так, что щитки не лишние.",
+    "en": "Between 5.5 and 6 ounces. And it flies hard enough to make you glad of the pads."
+   },
+   "source": "https://en.wikipedia.org/wiki/Hockey_puck",
+   "source2": "https://www.rulesofsport.com/sports/ice-hockey.html"
+  },
+  {
+   "id": "b2_086",
+   "topic": "rules",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько команд выходит в плей-офф НХЛ?",
+    "en": "How many teams make the NHL playoffs?"
+   },
+   "options": {
+    "ru": [
+     "8",
+     "12",
+     "16",
+     "20"
+    ],
+    "en": [
+     "8",
+     "12",
+     "16",
+     "20"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Шестнадцать, по восемь от конференции. Четыре раунда до Кубка.",
+    "en": "Sixteen, eight from each conference. Four rounds to the Cup."
+   },
+   "source": "https://en.wikipedia.org/wiki/Stanley_Cup_playoffs",
+   "source2": "https://www.goal.com/en-ca/lists/nhl-for-dummies-the-hockey-beginner-s-guide/blt4adf7d890e450000"
+  },
+  {
+   "id": "b2_087",
+   "topic": "rules",
+   "diff": 1,
+   "type": "number",
+   "q": {
+    "ru": "Сколько побед в серии нужно, чтобы пройти раунд плей-офф НХЛ?",
+    "en": "How many wins does it take to get through one round of the NHL playoffs?"
+   },
+   "options": {
+    "ru": [
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "en": [
+     "2",
+     "3",
+     "4",
+     "5"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Серии идут до четырёх побед, в каждой до семи матчей.",
+    "en": "Every series is best of seven. First to four wins moves on."
+   },
+   "source": "https://en.wikipedia.org/wiki/Stanley_Cup_playoffs",
+   "source2": "https://www.goal.com/en-ca/lists/nhl-for-dummies-the-hockey-beginner-s-guide/blt4adf7d890e450000"
+  },
+  {
+   "id": "b2_088",
+   "topic": "mind",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Как психолог Бандура назвал веру человека в то, что он справится с задачей?",
+    "en": "What did psychologist Albert Bandura call a person's belief that they can handle a task?"
+   },
+   "options": {
+    "ru": [
+     "Самоэффективность",
+     "Самооценка",
+     "Выдержка",
+     "Темперамент"
+    ],
+    "en": [
+     "Self-efficacy",
+     "Self-esteem",
+     "Composure",
+     "Temperament"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Веришь, что справишься, и берёшься за трудное. Не веришь, обходишь.",
+    "en": "Believe you can and you take on the hard stuff. Doubt it and you steer around."
+   },
+   "source": "https://dictionary.apa.org/self-efficacy",
+   "source2": "https://en.wikipedia.org/wiki/Self-efficacy"
+  },
+  {
+   "id": "b2_089",
+   "topic": "mind",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Как называют мотивацию, когда занимаешься делом ради него самого?",
+    "en": "What kind of motivation is it when you do something for its own sake?"
+   },
+   "options": {
+    "ru": [
+     "Внутренняя",
+     "Внешняя",
+     "Соревновательная",
+     "Командная"
+    ],
+    "en": [
+     "Intrinsic",
+     "Extrinsic",
+     "Competitive",
+     "Team"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Не за медаль и не за похвалу. Просто потому, что любишь лёд.",
+    "en": "Not for a medal, not for praise. Just because you love the ice."
+   },
+   "source": "https://dictionary.apa.org/intrinsic-motivation",
+   "source2": "https://en.wikipedia.org/wiki/Motivation"
+  },
+  {
+   "id": "b2_090",
+   "topic": "mind",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Что заметил инженер Рингельман, когда люди тянули канат вместе?",
+    "en": "What did the engineer Ringelmann notice when people pulled a rope together?"
+   },
+   "options": {
+    "ru": [
+     "Каждый тянул слабее",
+     "Каждый тянул сильнее",
+     "Сила не менялась",
+     "Тянули дольше"
+    ],
+    "en": [
+     "Each pulled less hard",
+     "Each pulled harder",
+     "Effort stayed the same",
+     "They pulled longer"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Чем больше группа, тем меньше старается каждый. В пятёрке так нельзя.",
+    "en": "The bigger the group, the less each one tries. A line of five cannot afford that."
+   },
+   "source": "https://dictionary.apa.org/ringelmann-effect",
+   "source2": "https://en.wikipedia.org/wiki/Ringelmann_effect"
+  },
+  {
+   "id": "b2_091",
+   "topic": "mind",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Какой приём придумал врач Эдмунд Джекобсон: напрячь мышцы и отпустить?",
+    "en": "Which technique did Dr. Edmund Jacobson invent: tense the muscles, then let go?"
+   },
+   "options": {
+    "ru": [
+     "Мышечная релаксация",
+     "Дыхание по квадрату",
+     "Визуализация",
+     "Закаливание"
+    ],
+    "en": [
+     "Progressive relaxation",
+     "Box breathing",
+     "Visualization",
+     "Cold exposure"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Напряг, подержал, отпустил. И так одна группа мышц за другой.",
+    "en": "Tense, hold, release. One muscle group after another."
+   },
+   "source": "https://dictionary.apa.org/progressive-relaxation",
+   "source2": "https://en.wikipedia.org/wiki/Progressive_muscle_relaxation"
+  },
+  {
+   "id": "b2_092",
+   "topic": "mind",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Какой учёный первым описал реакцию «бей или беги»?",
+    "en": "Which scientist first described the fight-or-flight response?"
+   },
+   "options": {
+    "ru": [
+     "Уолтер Кэннон",
+     "Иван Павлов",
+     "Зигмунд Фрейд",
+     "Ганс Селье"
+    ],
+    "en": [
+     "Walter Cannon",
+     "Ivan Pavlov",
+     "Sigmund Freud",
+     "Hans Selye"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Сердце колотится, ладони мокрые. Это тело готовит тебя к игре.",
+    "en": "Heart pounding, palms wet. That is your body getting you ready to play."
+   },
+   "source": "https://dictionary.apa.org/fight-or-flight-response",
+   "source2": "https://en.wikipedia.org/wiki/Fight-or-flight_response"
+  },
+  {
+   "id": "b2_093",
+   "topic": "mind",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Как называют привычку объяснять результат своими действиями, а не судьбой?",
+    "en": "What is it called when you explain results by your own actions rather than fate?"
+   },
+   "options": {
+    "ru": [
+     "Внутренний локус",
+     "Внешний локус",
+     "Сила привычки",
+     "Эффект зрителя"
+    ],
+    "en": [
+     "Internal locus",
+     "External locus",
+     "Force of habit",
+     "Audience effect"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Понятие ввёл Джулиан Роттер. Проиграл? Ищи, что зависело от тебя.",
+    "en": "Julian Rotter coined it. Lost the game? Look for what was up to you."
+   },
+   "source": "https://dictionary.apa.org/locus-of-control",
+   "source2": "https://en.wikipedia.org/wiki/Locus_of_control"
+  },
+  {
+   "id": "b2_094",
+   "topic": "mind",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Как называют эффект, когда высокие ожидания тренера улучшают игру учеников?",
+    "en": "What is the effect called when a coach's high expectations lift the players' performance?"
+   },
+   "options": {
+    "ru": [
+     "Эффект Пигмалиона",
+     "Эффект плацебо",
+     "Эффект зрителя",
+     "Эффект новизны"
+    ],
+    "en": [
+     "Pygmalion effect",
+     "Placebo effect",
+     "Audience effect",
+     "Novelty effect"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Назван по мифу о скульпторе. В тебя верят, и ты тянешься вверх.",
+    "en": "Named after the sculptor in the myth. Someone believes in you and you reach higher."
+   },
+   "source": "https://dictionary.apa.org/pygmalion-effect",
+   "source2": "https://en.wikipedia.org/wiki/Pygmalion_effect"
+  },
+  {
+   "id": "b2_095",
+   "topic": "mind",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Что психолог Анджела Дакворт называет словом grit?",
+    "en": "What does psychologist Angela Duckworth mean by grit?"
+   },
+   "options": {
+    "ru": [
+     "Упорство и страсть",
+     "Быстроту реакции",
+     "Врождённый талант",
+     "Умение расслабиться"
+    ],
+    "en": [
+     "Perseverance, passion",
+     "Quick reactions",
+     "Natural talent",
+     "Ability to relax"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Упорство и страсть на долгой дистанции. Сезон длинный, малой.",
+    "en": "Perseverance and passion for the long haul. It is a long season, kid."
+   },
+   "source": "https://dictionary.apa.org/grit",
+   "source2": "https://en.wikipedia.org/wiki/Grit_(personality_trait)"
+  },
+  {
+   "id": "b2_096",
+   "topic": "mind",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Что тренирует осознанность (mindfulness)?",
+    "en": "What does mindfulness train?"
+   },
+   "options": {
+    "ru": [
+     "Внимание к моменту",
+     "Скорость бега",
+     "Силу броска",
+     "Память на счёт"
+    ],
+    "en": [
+     "Present-moment focus",
+     "Running speed",
+     "Shot power",
+     "Memory for scores"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Не вчерашний промах и не завтрашний матч. Только эта смена.",
+    "en": "Not yesterday's miss, not tomorrow's game. Just this shift."
+   },
+   "source": "https://dictionary.apa.org/mindfulness",
+   "source2": "https://en.wikipedia.org/wiki/Mindfulness"
+  },
+  {
+   "id": "b2_097",
+   "topic": "mind",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Как называют эффект, когда при зрителях простое дело получается лучше?",
+    "en": "What is the effect called when a simple task goes better with people watching?"
+   },
+   "options": {
+    "ru": [
+     "Социальная фасилитация",
+     "Эффект новичка",
+     "Выгорание",
+     "Эффект плацебо"
+    ],
+    "en": [
+     "Social facilitation",
+     "Beginner's luck",
+     "Burnout",
+     "Placebo effect"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Простое при зрителях идёт лучше, а сложное может посыпаться.",
+    "en": "Simple things go better in front of a crowd. Hard ones can fall apart."
+   },
+   "source": "https://dictionary.apa.org/social-facilitation",
+   "source2": "https://en.wikipedia.org/wiki/Social_facilitation"
+  },
+  {
+   "id": "b2_098",
+   "topic": "history",
+   "diff": 2,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "10 очков Ситтлера за матч",
+     "5 голов Лемьё 5 способами"
+    ],
+    "en": [
+     "Sittler's 10-point game",
+     "Lemieux's five goals five ways"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Ситтлер в 1976-м, Лемьё в 1988-м. Оба вечера помнят до сих пор.",
+    "en": "Sittler in 1976, Lemieux in 1988. People still talk about both nights."
+   },
+   "source": "https://nhl.com/news/remembering-darryl-sittler-s-10-point-game-for-maple-leafs-286495766",
+   "source2": "https://www.nbcsports.com/nhl/news/mario-lemieux-five-goals-five-different-ways"
+  },
+  {
+   "id": "b2_099",
+   "topic": "history",
+   "diff": 2,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "«Чудо на льду» в Лейк-Плэсиде",
+     "Драка в Пьештянах"
+    ],
+    "en": [
+     "The Miracle on Ice",
+     "The Piestany brawl"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Лейк-Плэсид был в 1980 году, Пьештяны в 1987-м.",
+    "en": "Lake Placid was 1980, Piestany was 1987."
+   },
+   "source": "https://en.wikipedia.org/wiki/Miracle_on_Ice",
+   "source2": "https://thehockeynews.com/news/article/punch-up-in-piestany-canada-russia-remember-the-melee-30-years-later"
+  },
+  {
+   "id": "b2_100",
+   "topic": "history",
+   "diff": 2,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Джон Скотт MVP Матча звёзд",
+     "Дэвид Эйрс выиграл матч НХЛ"
+    ],
+    "en": [
+     "John Scott, All-Star MVP",
+     "David Ayres wins an NHL game"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Скотт в 2016-м, Эйрс в 2020-м. Обоих туда никто не ждал.",
+    "en": "Scott in 2016, Ayres in 2020. Nobody expected either of them there."
+   },
+   "source": "https://www.cbssports.com/nhl/news/john-scott-wins-all-star-game-mvp-award-takes-home-new-car",
+   "source2": "https://www.nhl.com/news/hurricanes-emergency-backup-goalie-against-maple-leafs-315410618"
+  }
+ ]
+}
