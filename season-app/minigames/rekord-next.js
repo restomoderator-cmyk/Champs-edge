@@ -35,7 +35,7 @@
   // особые места вне ворот: окно соседа, сосулька на гараже, снежная баба
   var RKWIN = { x: 34, y: 53, hw: 13 }, RKICE = { x: 68, y: 54, hw: 3 }, RKBABA = { x: 262, y: 78, hw: 9 };
   var RKPX = [160, 138, 182, 150, 170, 160, 144, 176];
-  var RKHC = [7, 7, 7, 6, 5, 5, 4], RKHS = [6, 6, 6, 5, 5, 4, 4];
+  var RKHC = [8, 8, 8, 7, 6, 6, 5], RKHS = [7, 7, 7, 6, 5, 5, 4];
   /* Ребята двора, одна компания на всё (решение владельца): Штанга, Валенок, Пушка, Рикошет, Юла, те же, что в аэрохоккее (A2RIV).
      Штанга и Валенок один в один из minigames/dvor-next.js (DVKIDS). У Пушки, Рикошета и Юлы готовых фигурок пока нет: они собраны тем же кодом фигурки (rkKid),
      куртка в цвет из аэрохоккея (A2RIV.col). Временно, до рисунков художника. sx, sy: где стоят у катка */
@@ -44,7 +44,7 @@
     val: { id: 'val', sx: 26, sy: 350, hat: 'ush', hatc: '#5a6988', hat2: '#8b9bb4', hair: '#733e39', coat: '#3e8948', coat2: '#265c42', scarf: '#feae34', pants: '#3a4466', boots: '#8b9bb4', mit: '#733e39', stick: 1, name: 'ВАЛЕНОК' },
     push: { id: 'push', sx: 296, sy: 262, hat: 'ush', hatc: '#3a4466', hat2: '#5a6988', hair: '#3e2731', coat: '#f77622', coat2: '#be4a2f', scarf: '#fee761', pants: '#262b44', boots: '#181425', mit: '#181425', stick: 1, name: 'ПУШКА' },
     rik: { id: 'rik', sx: 290, sy: 334, hat: 'pom', hatc: '#262b44', hat2: '#5a6988', hair: '#181425', coat: '#b55088', coat2: '#68386c', scarf: '#2ce8f5', pants: '#3a4466', boots: '#733e39', mit: '#2ce8f5', name: 'РИКОШЕТ' },
-    yula: { id: 'yula', sx: 303, sy: 396, small: 1, hat: 'pom', hatc: '#ffffff', hat2: '#c0cbdc', hair: '#feae34', coat: '#0099db', coat2: '#124e89', scarf: '#fee761', pants: '#262b44', boots: '#ffffff', mit: '#fee761', braids: 1, skates: 1, name: 'ЮЛА' }
+    yula: { id: 'yula', sx: 292, sy: 398, small: 1, hat: 'pom', hatc: '#ffffff', hat2: '#c0cbdc', hair: '#feae34', coat: '#0099db', coat2: '#124e89', scarf: '#fee761', pants: '#262b44', boots: '#ffffff', mit: '#fee761', braids: 1, skates: 1, name: 'ЮЛА' }
   };
   var RKKEEP = ['val', 'val', 'rik', 'yula'];
   /* Реплики. Всё, что ребята кричат, лежит здесь */
@@ -227,7 +227,7 @@
     } else { q.breath = Math.max(0, q.breath - 3 * dt); q.wasFull = false; q.over = 0; q.breathing = false; q.mv = 0; }
     if (p.s === 'fly') { p.t += dt; if (p.t >= p.T) rkLand(q); }
     else if (p.s === 'wait') { p.t -= dt; if (p.t <= 0) {
-      if (q.lvN >= RKEACH) { q.lv++; if (q.lv > q.maxLv) q.maxLv = q.lv; rkLayout(q); q.changes++; rkEv(q, 'change'); if (q.gk && q.lv >= 2 && q.lv !== 3 && q.lv <= 5) { rkBub(q, 'gk', RKSAY.keep[q.gk.id], 1.8); q.gk.say = 1.2; } if (!q.msg || q.msg.l < 0.4) rkMsg(q, 'СЛОЖНЕЕ', '#2ce8f5', q.lv === 2 ? 'ВРАТАРЬ В ВОРОТАХ. ' + RKLVL[2] : RKLVL[Math.min(q.lv, RKLVL.length - 1)], 1.7); }
+      if (q.lvN >= RKEACH) { q.lv++; if (q.lv > q.maxLv) q.maxLv = q.lv; rkLayout(q); q.changes++; rkEv(q, 'change'); if (q.gk && q.lv >= 2 && q.lv !== 3 && q.lv <= 5) { rkBub(q, 'gk', RKSAY.keep[q.gk.id], 1.8); q.gk.say = 1.2; } if (!q.msg || q.msg.l < 0.4) rkMsg(q, 'СЛОЖНЕЕ', '#2ce8f5', q.lv === 2 ? 'ВРАТАРЬ В ВОРОТАХ' + '. ' + RKLVL[2] : RKLVL[Math.min(q.lv, RKLVL.length - 1)], 1.7); }
       else { var any = false; for (i = 0; i < q.tg.length; i++) if (q.tg[i].up) any = true; if (!any) { for (i = 0; i < q.tg.length; i++) { q.tg[i].up = true; q.tg[i].pop = 0.3; q.tg[i].gold = false; } q.resets++; } }
       q.puck = { s: 'ready', t: 0 }; } }
     if (q.left <= 0 && q.puck.s === 'ready' && q.ph === 'play') { rkEndTry(q, 'ФОНАРЬ МИГНУЛ', q.untilCut ? 'СЕРИЯ В ЗАЧЁТ' : 'ЛУЧШАЯ СЕРИЯ В ЗАЧЁТ', 'lamp'); }
@@ -477,9 +477,9 @@
       B(RKOUT, ax0 - 1, ay0 - 1, mw + 2, bh + 2); B('#ffffff', ax0, ay0, mw, bh); if (tail >= 0) { B(RKOUT, tail - 1, who === 'nb' ? ay0 - 4 : ay0 + bh, 6, 4); B('#ffffff', tail, who === 'nb' ? ay0 - 3 : ay0 + bh - 1, 4, 4); }
       tx(nm, ax0 + 5, ay0 + 7, '#e43b44', 5, 'left'); x.font = '14px "Handjet", "Arial Narrow", sans-serif'; x.fillStyle = RKOUT; x.textAlign = 'left'; x.textBaseline = 'middle'; for (wi = 0; wi < lines.length; wi++) x.fillText(lines[wi], ax0 + 5, ay0 + 18 + wi * 11); }
     // счёт слева вверху: правый верхний угол свободен под кнопку «двор»
-    var e1 = plate(tr('СЕРИЯ ') + q.n, 14, q.n >= 3 ? '#fee761' : '#ffffff', 10, 6); plate(tr('РЕКОРД ') + Math.max(q.rec, q.best), 14, '#c0cbdc', 6, e1 + 3);
+    var e1 = plate(tr('СЕРИЯ ') + q.n, 14, q.n >= 3 ? '#fee761' : '#ffffff', 10, 6), e3 = plate(tr('РЕКОРД ') + Math.max(q.rec, q.best), 14, '#c0cbdc', 6, e1 + 3);
     var e2 = plate(tr('ПОПЫТКА ') + Math.min(q.tryN, q.maxTries) + tr(' ИЗ ') + q.maxTries, 32, '#c0cbdc', 6, 6);
-    for (i = 0; i < RKEACH; i++) { B(RKOUT, e2 + 4 + i * 9, 28, 8, 8); B(i < q.lvN ? '#5a6988' : '#fee761', e2 + 5 + i * 9, 29, 6, 6); }
+    for (i = 0; i < RKEACH; i++) { B(RKOUT, e2 + 4 + i * 9, 28, 8, 8); B(i < q.lvN ? '#5a6988' : '#fee761', e2 + 5 + i * 9, 29, 6, 6); } q.hudR = Math.max(e3, e2 + 4 + RKEACH * 9); q.hudB = 40;
     // сообщения
     if (q.ph === 'next') {
       B('rgba(14,12,24,.9)', 30, 150, 260, 132); B('#fee761', 30, 150, 260, 3); tx(tr('ПОПЫТКА ') + q.tries.length + tr(': СЕРИЯ ') + q.tries[q.tries.length - 1], 160, 176, '#ffffff', 9);
