@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Слалом по пруду: песочница</title>
+<style>
+/*FONTS*/
+@font-face { font-family: "Press Start 2P"; src: url("../../fonts/press-start-2p-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Press Start 2P"; src: url("../../fonts/press-start-2p-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Handjet"; src: url("../../fonts/handjet-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Handjet"; src: url("../../fonts/handjet-latin-500-normal.woff2") format("woff2"); }
+/*/FONTS*/
+:root { --ink: #181425; --navy: #262b44; --slate: #3a4466; --steel: #5a6988; --mist: #c0cbdc; --yellow: #fee761; --gold: #feae34; --dim: #8b9bb4; --head: "Press Start 2P", "Courier New", monospace; --body: "Handjet", "Arial Narrow", sans-serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--ink); color: #fff; font-family: var(--body); font-size: 19px; letter-spacing: .03em; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+#menu { max-width: 430px; margin: 0 auto; padding: 18px 14px 24px; display: flex; flex-direction: column; gap: 12px; min-height: 100%; }
+.tag { align-self: flex-start; background: var(--yellow); color: var(--ink); font: 8px var(--head); padding: 5px 7px; }
+h1 { font: 15px/1.3 var(--head); margin: 0; color: var(--yellow); }
+h2 { font: 9px var(--head); margin: 0 0 8px; color: var(--mist); }
+p { margin: 0; line-height: 1.1; color: var(--mist); }
+.panel { background: var(--navy); box-shadow: inset 0 0 0 2px var(--slate); padding: 12px; }
+.grid { display: grid; gap: 6px; }
+.grid button { min-height: 44px; border: 0; background: var(--ink); color: #fff; box-shadow: inset 0 0 0 2px var(--steel); font: 17px var(--body); letter-spacing: .03em; padding: 4px 2px; cursor: pointer; }
+.grid button.on { background: var(--yellow); color: var(--ink); box-shadow: inset 0 -4px 0 var(--gold); }
+.grid button small { display: block; font-size: 13px; opacity: .75; line-height: 1; }
+.rec { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.rec b { font: 16px var(--head); color: var(--yellow); }
+.btn { min-height: 58px; border: 0; background: var(--yellow); color: var(--ink); font: 13px var(--head); box-shadow: inset 0 -5px 0 var(--gold); cursor: pointer; }
+.row { display: flex; gap: 8px; }
+.row button { flex: 1; min-height: 44px; border: 0; background: none; color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 16px var(--body); letter-spacing: .03em; cursor: pointer; }
+#last:empty { display: none; }
+#game { position: fixed; inset: 0; display: none; flex-direction: column; background: var(--ink); }
+#mount { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+#exit { flex: none; height: 46px; margin: 0; border: 0; border-top: 3px solid var(--slate); background: var(--navy); color: var(--mist); font: 17px var(--body); letter-spacing: .05em; padding-bottom: env(safe-area-inset-bottom, 0px); cursor: pointer; }
+body.play #menu { display: none; } body.play #game { display: flex; }
+</style>
+</head>
+<body>
+<main id="menu">
+  <span class="tag">ПЕСОЧНИЦА · ДВОР</span>
+  <h1>СЛАЛОМ ПО ПРУДУ</h1>
+  <p>Веди пальцем влево и вправо. Тап: прыжок. Три жизни, едешь до третьего удара.</p>
+  <section class="panel"><div class="rec"><span>РЕКОРД ДАЛЬНОСТИ</span><b id="rec">0 М</b></div><p id="last"></p></section>
+  <section class="panel"><h2>ПЕЙЗАЖ: ДЕНЬ НЕДЕЛИ</h2><div class="grid" id="days" style="grid-template-columns:repeat(4,1fr)"></div></section>
+  <section class="panel"><h2>ВРЕМЯ СУТОК</h2><div class="grid" id="tods" style="grid-template-columns:repeat(5,1fr)"></div></section>
+  <button class="btn" id="go" type="button">ЗАЕЗД ▶</button>
+  <div class="row"><button id="snd" type="button"></button><button id="rule" type="button">ПОКАЗАТЬ ПРАВИЛО</button><button id="reset" type="button">СБРОСИТЬ РЕКОРД</button></div>
+</main>
+<div id="game"><div id="mount"></div><button id="exit" type="button">ВЫЙТИ</button></div>
+<img id="hero" src="../assets/ch_hero_stand.png" alt="" hidden>
+<script src="../slalom-next.js"></script>
+<script>
+(function () {
+  var KEY = 'ce-slalom-sandbox', SL = window.__slalom, S = { rec: 0, rule: 0, sound: true, day: -1, tod: '' }, run = null, YOU = { shirt: '#e43b44', hair: '#b86f50' };
+  try { var q = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in q) S[k] = q[k]; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  var P = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
+  if (P.has('day')) S.day = +P.get('day'); if (P.has('tod')) S.tod = P.get('tod');
+  var DN = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'], TN = { morning: 'УТРО', day: 'ДЕНЬ', evening: 'ВЕЧЕР', night: 'НОЧЬ' };
+  function low(t) { return t.charAt(0) + t.slice(1).toLowerCase(); }
+  function menu() {
+    var h = '<button type="button" data-d="-1" class="' + (S.day < 0 ? 'on' : '') + '">СЕГОДНЯ<small>' + DN[new Date().getDay()] + '</small></button>';
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (d) { h += '<button type="button" data-d="' + d + '" class="' + (S.day === d ? 'on' : '') + '">' + DN[d] + '<small>' + low(SL.days[d]) + '</small></button>'; });
+    $('days').innerHTML = h;
+    h = '<button type="button" data-t="" class="' + (S.tod ? '' : 'on') + '">ПО ЧАСАМ<small>' + low(TN[SL.tod(new Date().getHours())]) + '</small></button>';
+    SL.tods.forEach(function (t) { h += '<button type="button" data-t="' + t + '" class="' + (S.tod === t ? 'on' : '') + '">' + TN[t] + '</button>'; });
+    $('tods').innerHTML = h; $('rec').textContent = (S.rec || 0) + ' М'; $('snd').textContent = S.sound ? 'ЗВУК: ДА' : 'ЗВУК: НЕТ';
+  }
+  $('days').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.day = +b.getAttribute('data-d'); save(); menu(); } });
+  $('tods').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.tod = b.getAttribute('data-t'); save(); menu(); } });
+  $('snd').addEventListener('click', function () { S.sound = !S.sound; save(); menu(); });
+  $('rule').addEventListener('click', function () { S.rule = 0; save(); start(); });
+  $('reset').addEventListener('click', function () { S.rec = 0; save(); $('last').textContent = ''; menu(); });
+  function back() { if (run) run.stop(); run = null; document.body.classList.remove('play'); menu(); }
+  $('exit').addEventListener('click', back);
+  function start(extra) {
+    document.body.classList.add('play'); var o = { mount: $('mount'), hero: $('hero'), colors: YOU, rec: S.rec || 0, rule: !S.rule, sound: function () { return S.sound; },
+      onDone: function (r) { window.__last = r; if (r.rec) S.rec = r.dist; save(); $('last').textContent = 'Последний заезд: ' + r.dist + ' м, шайб ' + r.coins + ', очки ' + r.score + (r.rec ? '. Новый рекорд!' : '.'); back(); } };
+    if (S.day >= 0) o.day = S.day; if (S.tod) o.tod = S.tod; for (var k in (extra || {})) o[k] = extra[k];
+    S.rule = 1; save(); run = SL.run(o); window.__run = run;
+  }
+  $('go').addEventListener('click', function () { start(); });
+  window.__sandbox = { start: start, back: back, S: S, save: save };
+  menu();
+  if (P.get('go')) { var ex = {}; if (P.has('seed')) ex.seed = +P.get('seed'); if (P.get('bot')) ex.bot = P.get('bot'); (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { start(ex); }); }
+})();
+</script>
+</body>
+</html>
