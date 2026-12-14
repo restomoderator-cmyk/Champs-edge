@@ -1,6 +1,6 @@
 {
- "version": 1,
- "note": "Вопросы квиза Деда. correct: номер верного ответа с нуля. Лимиты: вопрос до 90 знаков, ответ до 22, факт до 80.",
+ "version": 2,
+ "note": "Вопросы квиза Деда. correct: номер верного ответа с нуля. Виды (type): text и silhouette (4 ответа), truefalse (ответы строго Правда/Байка, True/Tall tale), order (2 события), number (4 числа). Необязательные поля: source2, region (all или en), story (номер ролика из STORY_LINKS в quiz-next.js). Лимиты: вопрос до 90 знаков, ответ до 22, событие в order до 40, факт до 100. Другие файлы банка: quiz-questions-batch*.json.",
  "questions": [
   {
    "id": "h001",
@@ -3141,6 +3141,257 @@
     "en": "His total Olympic medal count is 28. He competed at five Games."
    },
    "source": "https://en.wikipedia.org/wiki/Michael_Phelps"
+  },
+  {
+   "id": "tf001",
+   "topic": "history",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "Водитель ледового комбайна в 42 года вышел в ворота в матче НХЛ и победил.",
+    "en": "A Zamboni driver, aged 42, went in goal in an NHL game and got the win."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Дэвид Эйрс, 22 февраля 2020 года: «Каролина» обыграла «Торонто» 6:3.",
+    "en": "David Ayres, February 22, 2020: Carolina beat Toronto 6-3."
+   },
+   "source": "https://en.wikipedia.org/wiki/David_Ayres",
+   "story": "ayres"
+  },
+  {
+   "id": "tf002",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Вратарь НХЛ однажды сам забросил шайбу в ворота соперника броском через всю площадку.",
+    "en": "An NHL goalie once scored a goal himself with a shot down the whole rink."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Рон Хекстолл, 8 декабря 1987 года: бросил через всю площадку в пустые ворота «Бостона».",
+    "en": "Ron Hextall, December 8, 1987: he shot the length of the ice into Boston's empty net."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ron_Hextall"
+  },
+  {
+   "id": "tf003",
+   "topic": "rules",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "Перед матчем шайбы греют, чтобы они лучше скользили по льду.",
+    "en": "Before a game the pucks are warmed up so they slide better on the ice."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Наоборот: шайбы перед игрой замораживают, чтобы они меньше прыгали.",
+    "en": "The other way round: pucks are frozen before the game so they bounce less."
+   },
+   "source": "https://en.wikipedia.org/wiki/Hockey_puck"
+  },
+  {
+   "id": "or001",
+   "topic": "history",
+   "diff": 2,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Первый матч НХЛ",
+     "Первые зимние Олимпийские игры"
+    ],
+    "en": [
+     "The first NHL game",
+     "The first Winter Olympics"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "НХЛ сыграла первые матчи 19 декабря 1917 года. Зимние Игры начались в 1924-м.",
+    "en": "The NHL played its first games on December 19, 1917. The Winter Games began in 1924."
+   },
+   "source": "https://en.wikipedia.org/wiki/1917%E2%80%9318_NHL_season",
+   "source2": "https://en.wikipedia.org/wiki/1924_Winter_Olympics"
+  },
+  {
+   "id": "or002",
+   "topic": "history",
+   "diff": 3,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Первое вручение Кубка Стэнли",
+     "Первая Олимпиада в Афинах"
+    ],
+    "en": [
+     "The first Stanley Cup award",
+     "The first Olympics in Athens"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Кубок впервые вручили в 1893 году. Первые Игры в Афинах прошли в 1896-м.",
+    "en": "The Cup was first awarded in 1893. The first Games in Athens came in 1896."
+   },
+   "source": "https://en.wikipedia.org/wiki/Stanley_Cup",
+   "source2": "https://en.wikipedia.org/wiki/1896_Summer_Olympics"
+  },
+  {
+   "id": "or003",
+   "topic": "history",
+   "diff": 2,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "«Чудо на льду» в Лейк-Плэсиде",
+     "Матч в Пьештянах, где погасили свет"
+    ],
+    "en": [
+     "The Miracle on Ice in Lake Placid",
+     "The lights-out game in Piestany"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "«Чудо на льду»: 22 февраля 1980 года. Матч в Пьештянах: 4 января 1987-го.",
+    "en": "The Miracle on Ice: February 22, 1980. The Piestany game: January 4, 1987."
+   },
+   "source": "https://en.wikipedia.org/wiki/Miracle_on_Ice",
+   "source2": "https://en.wikipedia.org/wiki/Punch-up_in_Piestany",
+   "story": "piestany"
+  },
+  {
+   "id": "nm001",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько матчей было в Суперсерии СССР и Канады в 1972 году?",
+    "en": "How many games were played in the 1972 Summit Series?"
+   },
+   "options": {
+    "ru": [
+     "4",
+     "6",
+     "7",
+     "8"
+    ],
+    "en": [
+     "4",
+     "6",
+     "7",
+     "8"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Четыре матча сыграли в Канаде и четыре в Москве.",
+    "en": "Four games were played in Canada and four in Moscow."
+   },
+   "source": "https://en.wikipedia.org/wiki/Summit_Series"
+  },
+  {
+   "id": "nm002",
+   "topic": "rules",
+   "diff": 1,
+   "type": "number",
+   "q": {
+    "ru": "Сколько периодов в хоккейном матче, если нет овертайма?",
+    "en": "How many periods are there in a hockey game without overtime?"
+   },
+   "options": {
+    "ru": [
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "en": [
+     "2",
+     "3",
+     "4",
+     "5"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Три периода по 20 минут чистого времени.",
+    "en": "Three periods, 20 minutes of playing time each."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey"
+  },
+  {
+   "id": "nm003",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько шайб забросил Уэйн Гретцки в сезоне 1981/82, рекордном для НХЛ?",
+    "en": "How many goals did Wayne Gretzky score in 1981-82, the NHL record season?"
+   },
+   "options": {
+    "ru": [
+     "76",
+     "85",
+     "92",
+     "99"
+    ],
+    "en": [
+     "76",
+     "85",
+     "92",
+     "99"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "92 гола в 80 матчах. Первые 50 он забил всего за 39 игр.",
+    "en": "92 goals in 80 games. He scored the first 50 in just 39 games."
+   },
+   "source": "https://en.wikipedia.org/wiki/Wayne_Gretzky"
   }
  ]
 }

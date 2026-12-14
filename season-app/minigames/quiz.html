@@ -33,13 +33,17 @@ p { margin: 0; }
 .dim { color: #8b9bb4; font-size: 19px; }
 #last b { color: #fff; font-weight: 400; }
 #err { color: var(--red); }
+#back { position: fixed; right: 8px; top: 8px; z-index: 30; min-height: 32px; display: flex; align-items: center; padding: 0 9px; background: var(--navy); color: var(--yellow); box-shadow: inset 0 0 0 2px var(--steel); font: 8px var(--head); text-decoration: none; }
+body.play #back { display: none; }
+.tag { margin-right: 96px; }
 </style>
 </head>
 <body>
+<a id="back" href="dvor.html">← ДВОР</a>
 <div id="menu">
   <span class="tag" id="t-tag">ПЕСОЧНИЦА</span>
   <h1 id="t-title">КВИЗ ДЕДА</h1>
-  <p id="t-lead">Мини-игра отдельно от «Сезона». Десять вопросов, четыре ответа, одна подсказка Деда.</p>
+  <p id="t-lead"></p>
   <div class="panel">
     <h2 id="t-lang">ЯЗЫК</h2>
     <div class="seg"><button data-lang="ru" aria-pressed="true">Русский</button><button data-lang="en" aria-pressed="false">English</button></div>
@@ -56,11 +60,16 @@ p { margin: 0; }
     <p class="dim" id="seen"></p>
     <button class="btn btn--red" id="reset">СБРОСИТЬ ПАМЯТЬ</button>
   </div>
+  <div class="panel">
+    <h2 id="t-demo">НОВОЕ: ВСЕ ВИДЫ ВОПРОСОВ И СУПЕРИГРА</h2>
+    <button class="btn" id="demo">ПРОБА НОВЫХ ВИДОВ</button>
+    <p class="dim" id="t-demon"></p>
+  </div>
   <div class="panel" id="lastp" hidden><h2 id="t-last">ПОСЛЕДНИЙ РЕЗУЛЬТАТ</h2><p id="last"></p></div>
   <p id="err"></p>
 </div>
 <div id="game"></div>
-<script>window.__assets = { 'ch_grandfather_point.png': '../assets/ch_grandfather_point.png' };</script>
+<script>window.__assets = { 'ch_grandfather_point.png': '../assets/ch_grandfather_point.png', 'ch_grandfather_cross.png': '../assets/ch_grandfather_cross.png', 'ch_grandfather_note.png': '../assets/ch_grandfather_note.png', 'ch_grandfather_paper.png': '../assets/ch_grandfather_paper.png' };</script>
 <script>/*QUESTIONS*/</script>
 <script src="../quiz-next.js"></script>
 <script>
@@ -68,17 +77,22 @@ p { margin: 0; }
   var $ = function (id) { return document.getElementById(id); }, lang = 'ru', shift = 0, tm = 10, data = window.__quizQuestions || null;
   try { lang = localStorage.getItem('ce-quiz-sandbox-lang') === 'en' ? 'en' : 'ru'; } catch (e) {}
   var TX = {
-    ru: { tag: 'ПЕСОЧНИЦА', title: 'КВИЗ ДЕДА', lead: 'Мини-игра отдельно от «Сезона». Десять вопросов, четыре ответа, одна подсказка Деда.', lang: 'ЯЗЫК', day: 'МАТЧ ДНЯ: ОДИН НАБОР НА ВСЕХ, 10 СЕКУНД НА ОТВЕТ', dayb: 'МАТЧ ДНЯ', dayn: 'Стрелками можно посмотреть набор другого дня.',
+    ru: { tag: 'ПЕСОЧНИЦА', title: 'КВИЗ ДЕДА', lead: 'Мини-игра отдельно от «Сезона». Десять вопросов разных видов, одна подсказка Деда, в конце суперигра. Ведёт Дед, в зале ребята двора.', back: '← ДВОР', demo: 'НОВОЕ: ВСЕ ВИДЫ ВОПРОСОВ И СУПЕРИГРА', demob: 'ПРОБА НОВЫХ ВИДОВ', demon: 'Правда или байка, что раньше, угадай число, силуэт. Память виденных не трогает. Кнопка байки здесь ведёт на канал (в игре ссылки пока пустые).', sup: 'Суперигра: ', skip: 'пропущена', lang: 'ЯЗЫК', day: 'МАТЧ ДНЯ: ОДИН НАБОР НА ВСЕХ, 10 СЕКУНД НА ОТВЕТ', dayb: 'МАТЧ ДНЯ', dayn: 'Стрелками можно посмотреть набор другого дня.',
       yard: 'ДВОР: БЛОК ИЗ 10 НЕВИДЕННЫХ', yardb: 'ДВОР: БЛОК 10', t10: 'Таймер 10 с', t0: 'Без таймера', seen: 'Видел вопросов: ', of: ' из ', reset: 'СБРОСИТЬ ПАМЯТЬ', last: 'ПОСЛЕДНИЙ РЕЗУЛЬТАТ', pts: 'Очки: ', right: 'Верных: ', streak: 'Лучшая серия: ', quit: 'Блок прерван.', load: 'Не удалось загрузить вопросы. Откройте quiz-all.html или запустите страницу с сервера.', mem: 'Запас кончился: память сброшена, пошёл новый круг.' },
-    en: { tag: 'SANDBOX', title: 'GRAMPS\' QUIZ', lead: 'A mini-game outside of EDGE SEASON. Ten questions, four answers, one hint from Gramps.', lang: 'LANGUAGE', day: 'DAILY GAME: SAME SET FOR EVERYONE, 10 SECONDS EACH', dayb: 'DAILY GAME', dayn: 'Use the arrows to see another day\'s set.',
+    en: { tag: 'SANDBOX', title: 'GRAMPS\' QUIZ', lead: 'A mini-game outside of EDGE SEASON. Ten questions of different kinds, one hint from Gramps, a super game at the end. Gramps hosts, the yard kids watch.', back: '← YARD', demo: 'NEW: EVERY KIND OF QUESTION AND THE SUPER GAME', demob: 'TRY THE NEW KINDS', demon: 'True or tall tale, which came first, guess the number, silhouette. Does not touch the memory. The story button here opens the channel (in the game the links are empty for now).', sup: 'Super game: ', skip: 'skipped', lang: 'LANGUAGE', day: 'DAILY GAME: SAME SET FOR EVERYONE, 10 SECONDS EACH', dayb: 'DAILY GAME', dayn: 'Use the arrows to see another day\'s set.',
       yard: 'BACKYARD: A BLOCK OF 10 UNSEEN', yardb: 'BACKYARD: BLOCK OF 10', t10: '10 s timer', t0: 'No timer', seen: 'Questions seen: ', of: ' of ', reset: 'RESET MEMORY', last: 'LAST RESULT', pts: 'Score: ', right: 'Correct: ', streak: 'Best streak: ', quit: 'Block was quit.', load: 'Could not load the questions. Open quiz-all.html or serve the page over HTTP.', mem: 'Out of questions: memory was reset, a new lap began.' }
   };
   function date() { var d = new Date(); d.setDate(d.getDate() + shift); return d; }
-  function total() { return data ? (data.questions || data).length : 0; }
+  function total() { return data ? CEQuiz.count(data, lang) : 0; }
+  // проба: по одному-два вопроса каждого вида из банка, в конце суперигра. Ссылки на канал только здесь, чтобы показать кнопку байки и замок
+  var DEMO_LINKS = { ru: 'https://www.youtube.com/@edgechamps_ru', en: 'https://www.youtube.com/@edgechamps' };
+  function demoIds() { var q = CEQuiz.merge(data).questions, out = [], take = function (t, n, f) { q.filter(function (x) { return (x.type || 'text') === t && (!x.region || x.region === 'all') && (!f || f(x)); }).slice(0, n).forEach(function (x) { if (out.indexOf(x.id) < 0) out.push(x.id); }); };
+    take('truefalse', 1, function (x) { return x.story; }); take('order', 1); take('number', 1); take('silhouette', 1); take('text', 1); take('truefalse', 2); take('order', 3, function (x) { return x.story; }); take('order', 2); take('number', 3); take('truefalse', 3); take('text', 4); return out.slice(0, 10); }
+  function demoLinks() { var o = {}; CEQuiz.merge(data).questions.forEach(function (x) { if (x.story) o[x.story] = DEMO_LINKS; }); return o; }
   function paint() {
     var L = TX[lang]; document.documentElement.lang = lang;
-    ['tag', 'title', 'lead', 'lang', 'day', 'dayn', 'yard', 'last'].forEach(function (k) { $('t-' + k).textContent = L[k]; });
-    $('day').textContent = L.dayb + ' (' + CEQuiz.dayName(CEQuiz.dayKey(date()), lang).toUpperCase() + ')'; $('yard').textContent = L.yardb; $('reset').textContent = L.reset;
+    ['tag', 'title', 'lead', 'lang', 'day', 'dayn', 'yard', 'last', 'demo', 'demon'].forEach(function (k) { $('t-' + k).textContent = L[k]; });
+    $('day').textContent = L.dayb + ' (' + CEQuiz.dayName(CEQuiz.dayKey(date()), lang).toUpperCase() + ')'; $('yard').textContent = L.yardb; $('reset').textContent = L.reset; $('demo').textContent = L.demob; $('back').textContent = L.back;
     $('seen').textContent = L.seen + CEQuiz.seenCount() + L.of + total();
     [].forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang)); });
     [].forEach.call(document.querySelectorAll('[data-tm]'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-tm') === tm)); b.textContent = +b.getAttribute('data-tm') ? L.t10 : L.t0; });
@@ -86,20 +100,25 @@ p { margin: 0; }
   function run(mode) {
     if (!data) { $('err').textContent = TX[lang].load; return; }
     document.body.classList.add('play');
-    var o = { mode: mode, lang: lang, questions: data, mount: $('game'), date: date() }; if (mode === 'yard') o.time = tm;
+    var o = { mode: mode === 'day' ? 'day' : 'yard', lang: lang, questions: data, mount: $('game'), date: date() }; if (mode !== 'day') o.time = tm;
+    if (mode === 'demo') { o.ids = demoIds(); o.storyLinks = demoLinks(); }
     CEQuiz.start(o).then(function (r) {
       document.body.classList.remove('play'); window.__lastQuiz = r; var L = TX[lang];
-      $('lastp').hidden = false; $('last').innerHTML = r.aborted ? L.quit : L.pts + '<b>' + r.score + '</b> · ' + L.right + '<b>' + r.correct + L.of + r.total + '</b> · ' + L.streak + '<b>' + r.bestStreak + '</b>' + (r.memoryReset ? '<br>' + L.mem : '');
+      $('lastp').hidden = false; $('last').innerHTML = r.aborted ? L.quit : L.pts + '<b>' + r.score + '</b> · ' + L.right + '<b>' + r.correct + L.of + r.total + '</b> · ' + L.streak + '<b>' + r.bestStreak + '</b>' + (r['super'] ? '<br>' + L.sup + '<b>' + (r['super'].skipped ? L.skip : (r['super'].delta > 0 ? '+' : '') + r['super'].delta) + '</b>' : '') + (r.memoryReset ? '<br>' + L.mem : '');
       paint();
     });
   }
-  $('day').onclick = function () { run('day'); }; $('yard').onclick = function () { run('yard'); };
+  $('day').onclick = function () { run('day'); }; $('yard').onclick = function () { run('yard'); }; $('demo').onclick = function () { run('demo'); };
   $('prev').onclick = function () { shift--; paint(); }; $('nextd').onclick = function () { shift++; paint(); };
   $('reset').onclick = function () { CEQuiz.resetSeen(); paint(); };
   [].forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.onclick = function () { lang = b.getAttribute('data-lang'); try { localStorage.setItem('ce-quiz-sandbox-lang', lang); } catch (e) {} paint(); }; });
   [].forEach.call(document.querySelectorAll('[data-tm]'), function (b) { b.onclick = function () { tm = +b.getAttribute('data-tm'); paint(); }; });
   paint();
-  if (!data) fetch('quiz-questions.json').then(function (r) { return r.json(); }).then(function (j) { data = j; window.__quizQuestions = j; paint(); }).catch(function () { $('err').textContent = TX[lang].load; });
+  // банк из нескольких файлов: список лежит в quiz-bank.json (его пишет build_quiz.py). Нет списка: берём один главный файл
+  function getJson(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
+  if (!data) getJson('quiz-bank.json').then(function (m) { return m.files; }, function () { return ['quiz-questions.json']; })
+    .then(function (files) { return Promise.all(files.map(function (f, i) { return i ? getJson(f).catch(function () { return null; }) : getJson(f); })); })
+    .then(function (parts) { data = CEQuiz.merge(parts); window.__quizQuestions = data; paint(); }).catch(function () { $('err').textContent = TX[lang].load; });
 })();
 </script>
 </body>
