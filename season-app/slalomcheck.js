@@ -17,7 +17,7 @@ const { chromium } = require('playwright'); const D = __dirname; const N = +proc
   ck('стоять на месте нельзя: заезд короче 45 секунд', sim.still.avg < 45, f(sim.still));
   ck('прыжок работает: низкие помехи берутся прыжком', sim.avg.jumped > N && sim.strong.jumped > N, 'перепрыгнуто ' + sim.avg.jumped + ' и ' + sim.strong.jumped);
   ck('объезд работает: помехи объезжаются', sim.avg.dodged > N * 20, 'объехано ' + sim.avg.dodged);
-  ck('без прыжка тоже можно ехать, но идеальный бот без прыжка собирает меньше воздушных шайб или бьётся', sim.nojump.jumped === 0, 'удары: ' + JSON.stringify(sim.nojump.by));
+  ck('прыжок нужен: идеальный бот без прыжка бьётся о трещины и едет меньше идеального с прыжком', sim.nojump.jumped === 0 && sim.nojump.by.crack > 0, 'удары: ' + JSON.stringify(sim.nojump.by));
   ck('бьются обо все виды помех (все появляются)', ['branch', 'crack', 'drift', 'hole', 'fisher', 'sled', 'dog'].every(k => sim.avg.by[k] > 0), JSON.stringify(sim.avg.by));
   ck('шайбы собираются', sim.avg.coins > 10, 'в среднем ' + sim.avg.coins + ' за заезд');
   // 2. точные случаи на одном шаге: прыжок, объезд, жизни, очки

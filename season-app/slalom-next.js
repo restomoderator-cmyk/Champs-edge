@@ -466,7 +466,7 @@
     var ptr = {}, lead = null;
     function down(e) { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (x) {}
       if (V.ph === 'rule') { V.ph = 'go'; V.goT = 1.1; sfx('start'); return; }
-      if (a.ph === 'end') { if (a.endT > 0.9) done(); return; }
+      if (a.ph === 'end') return; // итог закрывается по click (ниже): иначе нажатие провалится в экран под холстом
       ptr[e.pointerId] = { x: e.clientX, y: e.clientY, t: performance.now(), mv: 0 };
       if (lead == null) lead = e.pointerId; else jump(); }
     function move(e) { var p = ptr[e.pointerId]; if (!p) return; var r = c.getBoundingClientRect(), dx = (e.clientX - p.x) / r.width * SLW; p.mv += Math.abs(dx) + Math.abs(e.clientY - p.y) / r.width * SLW; p.x = e.clientX; p.y = e.clientY;
@@ -474,7 +474,7 @@
     function up(e) { var p = ptr[e.pointerId]; if (!p) return; delete ptr[e.pointerId]; if (e.pointerId === lead) { lead = null; for (var k in ptr) { lead = +k; break; } if (performance.now() - p.t < 260 && p.mv < 10) jump(); } }
     function jump() { if (slJump(a)) { } }
     function key(e) { if (dead) return; var k = e.key; if (V.ph === 'rule' && (k === ' ' || k === 'Enter')) { V.ph = 'go'; V.goT = 1.1; return; } if (a.ph === 'end' && a.endT > 0.9 && (k === ' ' || k === 'Enter')) return done(); if (k === 'ArrowLeft') a.tx = slClamp(a.tx, -1, 1) - 0.3; else if (k === 'ArrowRight') a.tx = slClamp(a.tx, -1, 1) + 0.3; else if (k === ' ' || k === 'ArrowUp') { e.preventDefault(); jump(); } }
-    c.addEventListener('pointerdown', down); c.addEventListener('pointermove', move); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    c.addEventListener('pointerdown', down); c.addEventListener('pointermove', move); c.addEventListener('click', function () { if (a.ph === 'end' && a.endT > 0.9) done(); }); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
     window.addEventListener('keydown', key); window.addEventListener('resize', fit);
     function done() { if (sent) return; sent = true; var r = slResult(a, V.rec); stop(); if (opts.onDone) opts.onDone(r); }
     function stop() { dead = true; cancelAnimationFrame(raf); window.removeEventListener('keydown', key); window.removeEventListener('resize', fit); }
