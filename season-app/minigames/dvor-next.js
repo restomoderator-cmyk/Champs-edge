@@ -43,11 +43,11 @@
 
   /* Места. rect: куда жать [x, y, ш, в]. label: середина подписи [x, y верха]. need: что надо для открытия. kid: кто говорит про замок */
   var DVPLACES = [
-    { id: 'rekord', href: 'rekord.html', rect: [2, 142, 124, 100], label: [63, 147], need: { calm: 3 }, kid: 'val', name: { ru: 'ДВОР НА РЕКОРД', en: 'FOR THE RECORD' } },
+    { id: 'rekord', href: 'rekord.html', rect: [2, 142, 124, 100], label: [63, 147], need: { calm: 3 }, kid: 'push', name: { ru: 'ДВОР НА РЕКОРД', en: 'FOR THE RECORD' } },
     { id: 'r3', href: '3na3.html', rect: [4, 256, 138, 106], label: [74, 330], need: { calm: 3 }, kid: 'val', name: { ru: '3 НА 3', en: '3 ON 3' } },
     { id: 'air', href: 'air2.html', rect: [134, 190, 94, 102], label: [189, 267], need: { matches: 1 }, kid: 'sht', name: { ru: 'АЭРОХОККЕЙ', en: 'AIR HOCKEY' } },
-    { id: 'quiz', href: 'quiz.html', rect: [230, 182, 70, 76], label: [265, 229], need: { matches: 1 }, kid: 'knp', name: { ru: 'КВИЗ', en: 'QUIZ' } },
-    { id: 'slalom', href: 'slalom.html', rect: [60, 372, 256, 102], label: [190, 446], need: { matches: 3 }, kid: 'bel', name: { ru: 'СЛАЛОМ', en: 'SLALOM' } }
+    { id: 'quiz', href: 'quiz.html', rect: [230, 182, 70, 76], label: [265, 229], need: { matches: 1 }, kid: 'rik', name: { ru: 'КВИЗ', en: 'QUIZ' } },
+    { id: 'slalom', href: 'slalom.html', rect: [60, 372, 256, 102], label: [190, 446], need: { matches: 3 }, kid: 'yula', name: { ru: 'СЛАЛОМ', en: 'SLALOM' } }
   ];
   function dvNeedText(n, en) {
     if (n.calm) return en ? n.calm + ' GAMES WITH A COOL HEAD' : n.calm + ' МАТЧА С ХОЛОДНОЙ ГОЛОВОЙ';
@@ -377,7 +377,7 @@
        tap(s, E) нажатие или попадание снежком (вернёт true: фразу из say не говорить).
      E: { t(), tod(), day(), dark(), say(имя, фраза, x, y, готовый_текст), snow(x, y, сколько, земля), kid(id), dog, dogSay(фраза), sv, flush(), later(сек, fn), sayKid(id, вид, фраза), tr(строка) }.
      В обычный день из жребия выпадает одно или два события (по дате), в дни отрезка from..to к нему добавляется одно. */
-  var DVCATROOF = [23, 63, 103];
+  var DVCATROOF = [40, 63, 88], DVCATY = 146;                                                                             /* кот сидит над гаражами, на их вывеске: где по x и на какой высоте */
   var DVEVENTS = [
     { id: 'janitor', name: 'ДВОРНИК', tods: ['morning', 'day', 'evening'], say: ['Лёд как зеркало. Не царапать!', 'Снег сам себя не уберёт.', 'Коньки точил? Тогда катайся.'],
       init: function (s) { s.x = 34; s.dir = 1; s.p = 0; },
@@ -386,14 +386,14 @@
         var x = Math.round(s.x), y = 304, d = s.dir, i;
         for (i = 0; i < 9; i++) p.B('#b86f50', x + d * (7 + i), y - 12 + i, 1, 2);
         p.B('#5a6988', x + d * 16 - 1, y - 6, 2, 7); p.B('#8b9bb4', x + d * 16 - 1, y - 6, 2, 1); p.D('#ffffff', x + d * 20, y - 1, 3, 2);
-        dvKid(p, { x: x, y: y, ph: 0.4, big: 1, hat: 'ush', hatc: '#3e2731', hat2: '#733e39', hair: '#c0cbdc', coat: '#feae34', coat2: '#be4a2f', scarf: '#5a6988', pants: '#3a4466', boots: '#181425', mit: '#733e39' }, E.t(), s.say > E.t());
-        p.B('#c0cbdc', x - 4, y - 23, 8, 1);
+        dvKid(p, { x: x, y: y, ph: 0.4, big: 1, hat: 'ush', hatc: '#3e2731', hat2: '#733e39', hair: '#c0cbdc', coat: '#5a6988', coat2: '#3a4466', scarf: '#c0cbdc', pants: '#262b44', boots: '#181425', mit: '#733e39' }, E.t(), s.say > E.t());
+        p.B('#feae34', x - 7, y - 19, 14, 2); p.B('#feae34', x - 7, y - 14, 14, 2);                                                   /* жилет с полосами, чтобы не путать с Пушкой */
       },
       at: function (s) { return [s.x, 282]; }, y: function () { return 304; } },
     { id: 'truck', name: 'МАШИНА', tods: ['morning', 'day', 'evening'], say: ['Би-бип! Снег вывозим.', 'Би-бип! Посторонись.'],
       init: function (s) { s.x = 372; s.ph = 0; s.w = 0; },
       step: function (s, dt) {
-        if (s.ph === 0) { s.x -= 30 * dt; if (s.x <= 268) { s.x = 268; s.ph = 1; s.w = 7; } }
+        if (s.ph === 0) { s.x -= 30 * dt; if (s.x <= 208) { s.x = 208; s.ph = 1; s.w = 7; } }
         else if (s.ph === 1) { s.w -= dt; if (s.w <= 0) s.ph = 2; }
         else if (s.ph === 2) { s.x += 22 * dt; if (s.x >= 372) { s.ph = 3; s.w = 12; } }
         else { s.w -= dt; if (s.w <= 0) s.ph = 0; }
@@ -414,12 +414,12 @@
       init: function (s, E) { s.i = dvDayNum(E.day()) % 3; s.x = DVCATROOF[s.i]; s.j = 0; s.fx = s.x; },
       step: function (s, dt) { if (s.j > 0) { s.j = Math.max(0, s.j - dt * 2.4); s.x = DVCATROOF[s.i] + (s.fx - DVCATROOF[s.i]) * s.j; } },
       draw: function (s, p, E) {
-        var B = p.B, x = Math.round(s.x), y = 164 - Math.round(Math.sin(s.j * 3.14) * 12), c1 = '#f77622', c2 = '#be4a2f', w = Math.floor(E.t() * 3) % 2;
+        var B = p.B, x = Math.round(s.x), y = DVCATY - Math.round(Math.sin(s.j * 3.14) * 10), c1 = '#f77622', c2 = '#be4a2f', w = Math.floor(E.t() * 3) % 2;
         B(c1, x - 5, y - 7, 9, 7); B(c2, x - 3, y - 7, 1, 4); B(c2, x, y - 7, 1, 3); B('#ffffff', x + 1, y - 3, 3, 3);
         B(c1, x + 1, y - 12, 7, 6); B(c1, x + 1, y - 14, 2, 2); B(c1, x + 6, y - 14, 2, 2); B('#fee761', x + 2, y - 10, 2, 1); B('#fee761', x + 6, y - 10, 2, 1); B('#181425', x + 3, y - 10, 1, 1); B('#181425', x + 7, y - 10, 1, 1); B('#f6757a', x + 4, y - 8, 2, 1);
         B(c2, x - 8 - w, y - 3, 4, 2); B(c2, x - 9 - w, y - 6 + w, 2, 3);
       },
-      at: function (s) { return [s.x, 152]; }, y: function () { return 1; },
+      at: function (s) { return [s.x, DVCATY - 12]; }, y: function () { return 1; },
       tap: function (s, E) { s.fx = s.x; s.i = (s.i + 1) % 3; s.j = 1; if (E.dog.x > 0 && E.dog.x < 320) E.later(1.2, function () { E.dogSay(DVDOG.cat); }); } },
     { id: 'crow', name: 'ВОРОНА', tods: ['morning', 'day', 'evening'], say: ['Кар!'], who: 'sht', thanks: 'Моя варежка! Спасибо.',
       init: function (s, E) { var k = E.kid(this.who); s.x = 283; s.y = 297; s.st = E.sv.crow === E.day() ? 'gone' : 'sit'; s.mx = 0; s.my = 0; s.m = 0; if (s.st === 'sit' && k) k.lost = 1; },
@@ -438,7 +438,7 @@
       at: function (s) { return s.st === 'sit' ? [s.x, s.y - 8] : null; }, y: function () { return 353; },
       tap: function (s, E) { if (s.st !== 'sit') return true; s.st = 'fly'; s.m = 1; s.mx = s.x + 8; s.my = s.y; E.sv.crow = E.day(); E.flush(); E.snow(s.x, s.y, 5, 350); } },
     { id: 'tree', name: 'ЁЛКА', from: [12, 20], to: [1, 10],
-      init: function (s) { s.x = 232; s.y = 313; s.mode = 0; },
+      init: function (s) { s.x = 282; s.y = 302; s.mode = 0; },
       bulbs: [[-2, -40, 0], [3, -34, 1], [-5, -31, 2], [1, -27, 3], [7, -24, 0], [-8, -21, 1], [-2, -18, 2], [5, -15, 3], [10, -13, 1], [-11, -11, 0], [-5, -9, 3], [2, -8, 0], [9, -6, 2]],
       cols: ['#e43b44', '#fee761', '#2ce8f5', '#f6757a'],
       draw: function (s, p, E) {
@@ -458,7 +458,7 @@
         }
       },
       glow: function (s, p, E) { if (!E.dark()) return; this.lamps(s, p, E, 1); p.D('rgba(254,231,97,.2)', s.x, s.y - 48, 6, 5); p.B('#fffbe0', s.x - 1, s.y - 50, 3, 5); p.B('#fee761', s.x - 3, s.y - 48, 7, 1); },
-      at: function (s) { return [s.x, s.y - 24]; }, y: function (s) { return s.y; },
+      at: function (s) { return [s.x - 3, s.y - 20]; }, y: function (s) { return s.y; },
       tap: function (s, E) {
         var a = E.day().split('-'), m = +a[1], d = +a[2], left = 32 - d, text;
         s.mode = (s.mode + 1) % 3;
@@ -577,7 +577,7 @@
     norm();
 
     /* ребята, собака и всё, что летает */
-    var kids = DVKIDS.map(function (k, i) { var q = {}; for (var a in k) q[a] = k[a]; q.hx = k.x; q.hy = k.y; q.ph = i * 1.7; q.say = 0; q.n = -1; q.home = false; q.goal = null; q.lost = 0; q.hit = 0; return q; });
+    var kids = DVKIDS.map(function (k, i) { var q = {}; for (var a in k) q[a] = k[a]; q.hx = k.x; q.hy = k.y; q.ph = i * 1.7; q.talk = 0; q.n = -1; q.home = false; q.goal = null; q.lost = 0; q.hit = 0; return q; });
     function kid(id) { for (var i = 0; i < kids.length; i++) if (kids[i].id === id) return kids[i]; return null; }
     var dog = { x: -30, y: 368, dir: 1, run: true, wait: 0, jump: 0, vy: 0, leg: 0, say: 0, mode: 'walk', tx: 0, ty: 0, sp: 48, after: null, attn: 0, carry: '', eat: 0, n: 0 }, DOGWAY = [[232, 2.6], [350, 3], [58, 2.2], [150, 1.4], [-30, 4]];
     var evs = [], evB = [], ch = null, waver = '', planTod = '', planDay = '', armed = false, sosT = 0, scrT = 0;
@@ -630,7 +630,7 @@
       else if (kind === 'lock' || kind === 'snow' || kind === 'home') text = T[kind];
       else if (!isOpen(k.place) && k.n % 2 === 0) text = T.lock;
       else { var list = [T[curTod()]].concat(T.gen); k.n2 = ((k.n2 === undefined ? -1 : k.n2) + 1) % list.length; text = list[k.n2]; }
-      k.n++; k.say = t + 3.2; bubble(tr(k.name), tr(text), at[0], at[1]);
+      k.n++; k.talk = t + 3.2; bubble(tr(k.name), tr(text), at[0], at[1]);
       if (o.onSay) o.onSay(k, tr(text));
     }
     function kidTap(k) { if (ch && ch.kid === k.id && ch.st !== 'won') chalPanel(); else sayKid(k.id); }
@@ -870,7 +870,7 @@
         c.globalAlpha = (dark ? 0.26 : 0.12) + 0.05 * (Math.floor(t * 5.2) % 2); B(col, g[0], g[1], g[2], g[3]); D(col, s[0] - 14, s[1] + 4, 12, 9); c.globalAlpha = 1;
       }
       /* окна: ночью ребята дома, один машет; соседка выглядывает, если ей попали в окно */
-      for (i = 0; i < kids.length; i++) if (kids[i].home) homeWin(kids[i], kids[i].id === waver || kids[i].say > t);
+      for (i = 0; i < kids.length; i++) if (kids[i].home) homeWin(kids[i], kids[i].id === waver || kids[i].talk > t);
       if (t < sosT) {
         w = DVWINS[DVSOS.win]; a = Math.floor(t * 7) % 2;
         B('#fee761', w[0] + 2, w[1] + 2, w[2] - 4, w[3] - 4); B('#b55088', w[0] + 5, w[1] + 15, 11, w[3] - 17); B('#e8b796', w[0] + 8, w[1] + 9, 6, 6); B('#c0cbdc', w[0] + 7, w[1] + 6, 8, 4); B('#c0cbdc', w[0] + 9, w[1] + 4, 4, 2);
@@ -891,7 +891,7 @@
         else if (m.e) m.e.ev.draw(m.e, lpen, E);
         else if (m.it) { if (m.it.kind === 'puck') { lpen.B('rgba(58,68,102,.3)', m.it.x - 3, m.it.y, 7, 1); lpen.B('#181425', m.it.x - 3, m.it.y - 2, 6, 2); lpen.B('#5a6988', m.it.x - 2, m.it.y - 2, 4, 1); } else { lpen.D('#ffffff', m.it.x, m.it.y - 2, 3, 2); lpen.D('#c0cbdc', m.it.x + 1, m.it.y - 1, 1, 1); } }
         else if (art.kids && art.kids[m.k.id]) { var im = art.kids[m.k.id]; lc.drawImage(im, Math.round(m.k.x - im.width / 2), Math.round(m.k.y) - im.height); }
-        else { var kx = m.k.x, ky = m.k.y; m.k.x = Math.round(kx) + (m.k.hit > t ? Math.floor(t * 20) % 2 : 0); m.k.y = Math.round(ky); dvKid(lpen, m.k, t + (m.k.goal ? t * 3 : 0), m.k.say > t); m.k.x = kx; m.k.y = ky; }
+        else { var kx = m.k.x, ky = m.k.y; m.k.x = Math.round(kx) + (m.k.hit > t ? Math.floor(t * 20) % 2 : 0); m.k.y = Math.round(ky); dvKid(lpen, m.k, t + (m.k.goal ? t * 3 : 0), m.k.talk > t); m.k.x = kx; m.k.y = ky; }
       });
       if (DVTINTL[tod]) { lc.globalCompositeOperation = 'source-atop'; lc.fillStyle = DVTINTL[tod]; lc.fillRect(0, 0, DVW, DVH); }
       c.drawImage(live, 0, 0); c.drawImage(front, 0, 0);
@@ -917,9 +917,9 @@
         D('#ffffff', 160, 380 + i, 46, 30); D('#ffffff', 118, 350 + i, 16, 12); D('#ffffff', 206, 356 + i, 20, 13); D('#d5e2f1', 170, 388 + i, 22, 12); D('#ffffff', 142, 420 + i * 2, 9, 16); D('#ffffff', 190, 414 + i * 2, 7, 13); c.globalAlpha = 1;
       }
       dogB.style.left = ((dog.x - 24) / DVW * 100) + '%'; dogB.style.top = ((dog.y - 40) / DVH * 100) + '%';
-      var act = actOn() && !dim, ax = Math.max(68, Math.min(DVW - 68, dog.x)), ay = Math.min(DVH - 26, dog.y - 14);
+      var act = actOn() && !dim, ao = dog.x < 68 ? [44, 90] : dog.x > DVW - 68 ? [-90, -44] : [-44, 44], ay = Math.min(DVH - 26, dog.y - 14);
       if (petB.hidden === act) petB.hidden = feedB.hidden = !act;
-      if (act) { petB.style.left = ((ax - 44) / DVW * 100) + '%'; feedB.style.left = ((ax + 44) / DVW * 100) + '%'; petB.style.top = feedB.style.top = (ay / DVH * 100) + '%'; }
+      if (act) { petB.style.left = ((dog.x + ao[0]) / DVW * 100) + '%'; feedB.style.left = ((dog.x + ao[1]) / DVW * 100) + '%'; petB.style.top = feedB.style.top = (ay / DVH * 100) + '%'; }
       for (i = 0; i < evs.length; i++) { q = evs[i].ev.at(evs[i]); if (evB[i].hidden === !!q) evB[i].hidden = !q; if (q) box(evB[i], q[0], q[1], 48, 48); }
       var smOn = sg.st !== 'gone'; if (smB.hidden === smOn) smB.hidden = !smOn;
       if (!sayEl.hidden && t > sayT) sayEl.hidden = true;
