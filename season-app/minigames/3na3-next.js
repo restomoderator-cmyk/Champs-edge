@@ -1,79 +1,101 @@
-  /* ---------- Матч 3 на 3 во дворе. Самостоятельный модуль: игру не трогает и от неё не зависит ----------
-     Ночной каток за гаражами, фонарь, валенки вместо штанг, вратаря нет. Маленький матч до 5 голов.
-     Управление как в обычном матче (engine-next.js): левый палец ведёт героя, правый палец держит выдох (линия броска сужается, голова остывает),
-     ведёшь правый палец вбок: прицел едет по воротам, отпустил: бросок. Быстрый тап правым: пас. Числа те же: скорость 190, полёт шайбы 620, выдох 0.9 с,
-     разброс и «горячая голова» (0.66 и выше) считаются той же формулой, что spreadA в игре.
+  /* ---------- Матч 3 на 3 во дворе, второй круг. Самостоятельный модуль: игру не трогает и от неё не зависит ----------
+     Ночной каток за гаражами, фонарь, валенки вместо штанг, вратаря нет. Маленький матч до 5 голов, фонарь мигает через 2,5 минуты.
+     Бросок и выдох как в обычном матче (engine-next.js): правый палец держит выдох (линия броска сужается, голова остывает),
+     ведёшь правый палец вбок: прицел едет по воротам, отпустил: бросок. Числа те же: скорость 190, полёт шайбы 620, выдох 0.9 с, «горячая голова» с 0.66.
 
-     Дворовые правила (R3RULES): до пяти; ворота два валенка, вратаря нет; гол только с чужой половины; от сугроба шайба отскакивает;
-     пропустил: начинаешь с шайбой; фонарь мигнул: победил тот, кто впереди, при ничьей валенки шире и игра до гола; победил: остаёшься на льду.
-
-     Серия побед подряд, соперники крепчают (R3TIER): свой двор, соседний двор, старшие ребята, дворники с мётлами. Дальше дворники выходят новыми сменами, каждая сильнее.
-     Команда игрока: герой и двое ребят двора (Штанга, Валенок, Пушка, Рикошет, Юла), пара меняется от матча к матчу (R3PAIRS). Трое остальных: соперники «своего двора», потом зрители.
-     Герой рисуется только спрайтами художника (ch_hero_stand, ch_hero_up), без перекраски. Ребята и соперники временно рисуются кодом, как в живом дворе (dvKid).
+     Что нового во втором круге (решения владельца, docs/voprosy-vladeltsu-14dec.md):
+     1. Цвета команд: шапки, шарфы и варежки своих жёлтые, соперников красные, у дворников оранжевые жилеты (r3Wear). Под ногами диск цвета команды.
+     2. Два режима управления (opts.mode или state.mode): 'A' ведёшь того, у кого шайба, в защите ближайшего к шайбе (q.ctl), над ним маркер;
+        'B' ведёшь только героя, тап: «дай пас», партнёр отдаёт сразу. Голы героя вдвое дороже в очках двора.
+     3. Партнёров выбирает игрок: двое из пяти (state.pair). У каждого характер (R3KIDS.trait). Трое невыбранных: соперники «своего двора».
+     4. Комбинации: бросок с лёта (принял пас и сразу бросил: точнее и сильнее) и стенка от сугроба (быстрый мазок пальцем вбок: шайба от сугроба партнёру или себе).
+     5. Праздник гола без повтора: замедление, валенки подпрыгивают, берег орёт, вспышка.
+     6. Финал: последние 30 секунд фонарь мигает, темп быстрее. При 4:4 «гол решает».
+     7. Приёмы соперников (R3TIER.tricks) и двор (собака, мама, погода): вместе 1–2 события за матч (r3Plan).
+     8. «Голова»: пропустил, и голова горит (q.fire): броски кривые, пасы улетают. Снимается долгим выдохом: держать палец 2 секунды. Берег подкалывает, редко кричит ложные подсказки.
+     9. Отбор: тап рядом с соперником с шайбой: тычок клюшкой. Наезд тоже работает.
+     10. Выход посреди матча: пауза, матч сохраняется в state.saved (r3Snap, r3Wake).
+     11. Наклейка за каждую новую ступень: localStorage ce_stickers (массив id, дополняется): r3_own, r3_next, r3_big, r3_jan.
 
      Вход один: run3na3(opts) -> { stop(), state(), view() }. Модуль сам рисует в mount экран перед матчем, каток и итог.
        mount   элемент, в который встаёт модуль (обязателен)
-       state   объект прогресса, хранит тот, кто вызывает: { streak, best, n, tip }. Модуль меняет его и зовёт save()
+       state   объект прогресса, хранит тот, кто вызывает: { streak, best, n, tip, mode, pair, saved, won, pts }. Модуль меняет его и зовёт save()
        save    function (): сохранить state
+       mode    'A' | 'B': режим управления, если его нет в state.mode. По умолчанию 'A'
        hero, heroUp  картинки героя ch_hero_stand.png и ch_hero_up.png (Image). Нет: модуль сам грузит их из папки art (по умолчанию '../assets/')
        lang    'ru' | 'en'; tr функция перевода игры (если её нет или она не знает строку, модуль берёт свой словарь R3EN)
        lefty   true: пальцы меняются местами, как в игре
        sound   true/false или функция, которая отвечает, включён ли звук
-       sfx     свои звуки { shot, pass, goal, rival, post, block, steal, lost, full, lamp, win, lose }
-       buzz    function (ms)
-       onDone  function (result) после каждого матча, onExit function () при выходе
-     result: { win, sc: [ты, соперник], how: 'five' | 'lamp' | 'gold' | 'quit', level, rival, streak, best, isRec, sec, shots, goals, mateGoals, passes, steals, lost, hotShots, topShots }
-
-     Подключить во двор потом одной строкой, например:
-       run3na3({ mount: el, state: S.r3 || (S.r3 = {}), save: save, hero: img('ch_hero_stand.png'), heroUp: img('ch_hero_up.png'), lang: LANG, tr: tr,
-                 sound: function () { return S.sound; }, onExit: yardScreen }); */
-  var R3W = 320, R3H = 500, R3XL = 18, R3XR = 302, R3YT = 104, R3YB = 456, R3MID = 280, R3GH = 27, R3GHW = 46, R3TO = 5, R3LAMP = 150;
-  var R3FLY = 620, R3PASSV = 400, R3SPEED = 190, R3BREATH = 0.9, R3BT = 1.0, R3HOT = 0.66, R3AIMK = 1.15, R3QUICK = 0.22, R3OUT = '#181425';
+       weather 'blizzard' | 'thaw' | 'frost' | 'clear' | 'snow'. Нет: модуль читает localStorage ce_weather_today, нет и там: погода случайная
+       sfx, buzz, onDone(result), onExit(), onSticker(id, все)
+     result: { win, sc, how: 'five' | 'lamp' | 'gold' | 'quit', level, rival, streak, best, isRec, sec, shots, goals, mateGoals, passes, steals, lost, hotShots, topShots, pts, oneTimers, walls, mode, sticker } */
+  var R3W = 320, R3H = 500, R3XL = 18, R3XR = 302, R3YT = 104, R3YB = 456, R3MID = 280, R3GH = 27, R3GHW = 46, R3TO = 5, R3LAMP = 150, R3FIN = 30;
+  var R3FLY = 620, R3PASSV = 400, R3WALLV = 480, R3WALLK = 0.85, R3SPEED = 190, R3BREATH = 0.9, R3BT = 1.0, R3HOT = 0.66, R3AIMK = 1.15, R3QUICK = 0.22, R3OUT = '#181425';
+  // R3CALM сколько секунд держать палец, чтобы потушить голову; R3ONE окно броска с лёта после приёма паса; R3POKE длина тычка клюшкой; R3FLICK мазок пальцем вбок для стенки
+  var R3CALM = 2, R3ONE = 0.6, R3POKE = 36, R3FLICK = 18;
+  var R3COL = { me: ['#fee761', '#feae34'], riv: ['#e43b44', '#a22633'], jan: ['#f77622', '#be4a2f'] };
   /* Соперники по ступеням серии. bot: v скорость, kv скорость сторожа у валенок, kd как далеко сторож выходит от ворот, read насколько сторож читает прицел,
-     steal отборов в секунду вплотную, guard как бережёт шайбу от героя, slop как неточно стоит сторож, sd где стоит второй защитник, iq как часто бьёт мимо сторожа, reach длина клюшки (у дворников метла), err ошибка броска, range дальность броска, tick как часто думает, pass охота пасовать, pow сила броска */
+     steal отборов в секунду вплотную, guard как бережёт шайбу от игрока, slop как неточно стоит сторож, sd где стоит второй защитник, iq как часто бьёт мимо сторожа, reach длина клюшки (у дворников метла), err ошибка броска, range дальность броска, tick как часто думает, pass охота пасовать, pow сила броска.
+     tricks: приёмы команды (1 за матч): fake ложный пас, trip подножка, shove толчок, taunt задирают, sweep метла */
   var R3TIER = [
-    { id: 'own', name: 'СВОЙ ДВОР', short: 'СВОИ', hi: 'Свои своих не жалеют. Играем!', win: 'Свой двор обыгран. Соседи уже лезут через сугроб.', lose: 'Свои обыграли. Бывает. Ещё раз?',
-      bot: { v: 116, kv: 70, kd: 28, sd: 60, slop: 8, read: 0, steal: 0.3, guard: 0.7, reach: 9.5, err: 0.2, range: 120, tick: 0.5, pass: 0.4, pow: 0.8, iq: 0.2 } },
-    { id: 'next', name: 'СОСЕДНИЙ ДВОР', short: 'СОСЕДИ', hi: 'Ваш каток будет наш.', win: 'Соседи ушли к себе. Каток наш.', lose: 'Соседний двор сегодня сильнее.', g: 'Наш двор сильнее!',
-      bot: { v: 122, kv: 82, kd: 30, sd: 64, slop: 8, read: 0.04, steal: 0.42, guard: 0.7, reach: 10, err: 0.19, range: 130, tick: 0.4, pass: 0.5, pow: 0.86, iq: 0.25 } },
-    { id: 'big', name: 'СТАРШИЕ РЕБЯТА', short: 'СТАРШИЕ', hi: 'Малышня, на пять минут. Потом лёд наш.', win: 'Старшие молча ушли. Такого двор не видел.', lose: 'Старшие забрали лёд. Вернём.', g: 'Учись, малышня.',
-      bot: { v: 132, kv: 94, kd: 32, sd: 66, slop: 9, read: 0.06, steal: 0.6, guard: 0.72, reach: 10, err: 0.15, range: 145, tick: 0.3, pass: 0.55, pow: 0.94, iq: 0.4 } },
-    { id: 'jan', name: 'ДВОРНИКИ С МЁТЛАМИ', short: 'ДВОРНИКИ', hi: 'Нам лёд чистить. Проиграете: берёте лопаты!', win: 'Дворники сняли шапки. Лёд ваш до утра.', lose: 'Дворники победили. Лопаты в руки.', g: 'Чисто сработано!',
-      bot: { v: 142, kv: 104, kd: 34, sd: 68, slop: 8, read: 0.1, steal: 0.72, guard: 0.75, reach: 10.5, err: 0.12, range: 160, tick: 0.3, pass: 0.7, pow: 1, iq: 0.5 } }
+    { id: 'own', name: 'СВОЙ ДВОР', short: 'СВОИ', hi: 'Свои своих не жалеют. Играем!', win: 'Свой двор обыгран. Соседи уже лезут через сугроб.', lose: 'Свои обыграли. Бывает. Ещё раз?', tricks: [],
+      bot: { v: 116, kv: 70, kd: 28, sd: 60, slop: 8, read: 0, steal: 0.3, guard: 0.66, anti: 0.3, reach: 9.5, err: 0.2, range: 120, tick: 0.5, pass: 0.4, pow: 0.8, iq: 0.2 } },
+    { id: 'next', name: 'СОСЕДНИЙ ДВОР', short: 'СОСЕДИ', hi: 'Ваш каток будет наш.', win: 'Соседи ушли к себе. Каток наш.', lose: 'Соседний двор сегодня сильнее.', g: 'Наш двор сильнее!', tricks: ['fake', 'trip'],
+      bot: { v: 122, kv: 82, kd: 30, sd: 64, slop: 8, read: 0.04, steal: 0.42, guard: 0.7, anti: 0.5, reach: 10, err: 0.19, range: 130, tick: 0.4, pass: 0.5, pow: 0.86, iq: 0.25 } },
+    { id: 'big', name: 'СТАРШИЕ РЕБЯТА', short: 'СТАРШИЕ', hi: 'Малышня, на пять минут. Потом лёд наш.', win: 'Старшие молча ушли. Такого двор не видел.', lose: 'Старшие забрали лёд. Вернём.', g: 'Учись, малышня.', tricks: ['shove', 'taunt'],
+      bot: { v: 134, kv: 94, kd: 32, sd: 66, slop: 9, read: 0.06, steal: 0.66, guard: 0.76, anti: 0.8, reach: 10, err: 0.15, range: 145, tick: 0.3, pass: 0.55, pow: 0.94, iq: 0.4 } },
+    { id: 'jan', name: 'ДВОРНИКИ С МЁТЛАМИ', short: 'ДВОРНИКИ', hi: 'Нам лёд чистить. Проиграете: берёте лопаты!', win: 'Дворники сняли шапки. Лёд ваш до утра.', lose: 'Дворники победили. Лопаты в руки.', g: 'Чисто сработано!', tricks: ['sweep'],
+      bot: { v: 145, kv: 116, kd: 34, sd: 68, slop: 5, read: 0.1, steal: 0.8, guard: 0.78, anti: 0.8, reach: 10.5, err: 0.12, range: 160, tick: 0.3, pass: 0.7, pow: 1, iq: 0.5 } }
   ];
   /* Ребята двора, одна компания на всё (решение владельца). Фигурки один в один из minigames/dvor-next.js (DVKIDS) и rekord-next.js (RKKIDS).
-     trait: чем хорош на льду (к общим числам R3MATE) */
+     trait: характер на льду (к общим числам R3MATE). mv скорость, когда ведёт игрок; fly сила броска игрока; acc точность броска игрока; hold как трудно отнять шайбу;
+     shoot сам бьёт при первой возможности; wall пасует от сугроба; boot шайба от валенка идёт в ворота; keeper стоит у валенок */
   var R3KIDS = {
-    sht: { id: 'sht', big: 1, hat: 'none', hair: '#fee761', coat: '#2ce8f5', coat2: '#0099db', scarf: '#ffffff', pants: '#262b44', boots: '#181425', mit: '#e43b44', grin: 1, stick: 1, name: 'ШТАНГА', what: 'бьёт прямо и честно', trait: { err: 0.07, pow: 1 },
+    sht: { id: 'sht', big: 1, hat: 'none', hair: '#fee761', coat: '#2ce8f5', coat2: '#0099db', scarf: '#ffffff', pants: '#262b44', boots: '#181425', mit: '#e43b44', grin: 1, stick: 1, name: 'ШТАНГА', what: 'надёжный: шайбу у него не отнять', trait: { err: 0.07, pow: 1, hold: 0.5, acc: 0.75, mv: 186 },
       g: 'Штанга! И в ворота.', c: 'Вот это бросок!' },
-    val: { id: 'val', hat: 'ush', hatc: '#5a6988', hat2: '#8b9bb4', hair: '#733e39', coat: '#3e8948', coat2: '#265c42', scarf: '#feae34', pants: '#3a4466', boots: '#8b9bb4', mit: '#733e39', stick: 1, name: 'ВАЛЕНОК', what: 'стоит у валенок как шкаф', trait: { kv: 112, reach: 14, v: 128, keeper: 1 },
+    val: { id: 'val', hat: 'ush', hatc: '#5a6988', hat2: '#8b9bb4', hair: '#733e39', coat: '#3e8948', coat2: '#265c42', scarf: '#feae34', pants: '#3a4466', boots: '#8b9bb4', mit: '#733e39', stick: 1, name: 'ВАЛЕНОК', what: 'стоит у валенок как шкаф', trait: { kv: 112, reach: 14, v: 128, keeper: 1, mv: 172, hold: 0.25 },
       g: 'Я никуда не спешил.', c: 'Наш человек!' },
-    push: { id: 'push', hat: 'ush', hatc: '#3a4466', hat2: '#5a6988', hair: '#3e2731', coat: '#f77622', coat2: '#be4a2f', scarf: '#fee761', pants: '#262b44', boots: '#181425', mit: '#181425', stick: 1, name: 'ПУШКА', what: 'бьёт издалека и сильно', trait: { range: 180, pow: 1.2, err: 0.13 },
+    push: { id: 'push', hat: 'ush', hatc: '#3a4466', hat2: '#5a6988', hair: '#3e2731', coat: '#f77622', coat2: '#be4a2f', scarf: '#fee761', pants: '#262b44', boots: '#181425', mit: '#181425', stick: 1, name: 'ПУШКА', what: 'бьёт сам, издалека и сильно', trait: { range: 180, pow: 1.2, err: 0.13, pass: 0.15, shoot: 1, fly: 1.2, mv: 184 },
       g: 'Ба-бах!', c: 'Ба-бах! Вот так!' },
-    rik: { id: 'rik', hat: 'pom', hatc: '#262b44', hat2: '#5a6988', hair: '#181425', coat: '#b55088', coat2: '#68386c', scarf: '#2ce8f5', pants: '#3a4466', boots: '#733e39', mit: '#2ce8f5', stick: 1, name: 'РИКОШЕТ', what: 'хитро пасует', trait: { pass: 0.95, tick: 0.2 },
+    rik: { id: 'rik', hat: 'pom', hatc: '#262b44', hat2: '#5a6988', hair: '#181425', coat: '#b55088', coat2: '#68386c', scarf: '#2ce8f5', pants: '#3a4466', boots: '#733e39', mit: '#2ce8f5', stick: 1, name: 'РИКОШЕТ', what: 'хитрит: пас от сугроба, гол от валенка', trait: { pass: 0.95, tick: 0.2, iq: 0.85, wall: 1, boot: 1, mv: 190 },
       g: 'От сугроба и в угол.', c: 'В самый угол!' },
-    yula: { id: 'yula', small: 1, hat: 'pom', hatc: '#ffffff', hat2: '#c0cbdc', hair: '#feae34', coat: '#0099db', coat2: '#124e89', scarf: '#fee761', pants: '#262b44', boots: '#ffffff', mit: '#fee761', braids: 1, skates: 1, stick: 1, name: 'ЮЛА', what: 'самая быстрая во дворе', trait: { v: 176, steal: 1.3 },
+    yula: { id: 'yula', small: 1, hat: 'pom', hatc: '#ffffff', hat2: '#c0cbdc', hair: '#feae34', coat: '#0099db', coat2: '#124e89', scarf: '#fee761', pants: '#262b44', boots: '#ffffff', mit: '#fee761', braids: 1, skates: 1, stick: 1, name: 'ЮЛА', what: 'самая быстрая, сразу отдаёт пас', trait: { v: 176, steal: 1.3, pass: 0.9, mv: 208 },
       g: 'Уже там!', c: 'Ещё! Ещё!' }
   };
   var R3IDS = ['sht', 'val', 'push', 'rik', 'yula'], R3PAIRS = [['sht', 'val'], ['push', 'yula'], ['rik', 'val'], ['sht', 'yula'], ['push', 'rik']];
-  var R3MATE = { v: 144, kv: 96, kd: 30, sd: 64, slop: 8, read: 0, steal: 0.6, guard: 0, reach: 11, err: 0.17, range: 130, tick: 0.3, pass: 0.6, pow: 0.95, iq: 0.3 }, R3ME = { v: R3SPEED, reach: 12 };
+  var R3MATE = { v: 144, kv: 96, kd: 30, sd: 64, slop: 8, read: 0, steal: 0.6, guard: 0, reach: 11, err: 0.17, range: 130, tick: 0.3, pass: 0.6, pow: 0.95, iq: 0.3 };
+  // герой: когда его ведёт игра (режим А, шайба не у него), он играет как крепкий партнёр
+  var R3ME = { v: 150, kv: 96, kd: 30, sd: 64, slop: 8, read: 0, steal: 0.7, guard: 0, reach: 12, err: 0.14, range: 130, tick: 0.3, pass: 0.6, pow: 1, iq: 0.4, mv: R3SPEED };
   // временные фигурки соперников: тем же кодом, что ребята двора. У дворников жилет и метла
   var R3LOOK = {
-    next: [{ hat: 'pom', hatc: '#e43b44', hat2: '#a22633', hair: '#3e2731', coat: '#e43b44', coat2: '#a22633', scarf: '#ffffff', pants: '#262b44', boots: '#181425', mit: '#ffffff', stick: 1 },
-      { hat: 'ush', hatc: '#733e39', hat2: '#b86f50', hair: '#181425', coat: '#fee761', coat2: '#feae34', scarf: '#e43b44', pants: '#3a4466', boots: '#181425', mit: '#e43b44', stick: 1 },
-      { hat: 'pom', hatc: '#63c74d', hat2: '#3e8948', hair: '#feae34', coat: '#ffffff', coat2: '#c0cbdc', scarf: '#63c74d', pants: '#262b44', boots: '#733e39', mit: '#63c74d', stick: 1, grin: 1 }],
-    big: [{ big: 1, tall: 1, hat: 'ush', hatc: '#181425', hat2: '#3a4466', hair: '#181425', coat: '#3a4466', coat2: '#262b44', scarf: '#e43b44', pants: '#181425', boots: '#181425', mit: '#e43b44', stick: 1 },
-      { big: 1, tall: 1, hat: 'none', hair: '#733e39', coat: '#68386c', coat2: '#3e2731', scarf: '#c0cbdc', pants: '#262b44', boots: '#181425', mit: '#c0cbdc', stick: 1, grin: 1 },
-      { big: 1, tall: 1, hat: 'pom', hatc: '#124e89', hat2: '#0099db', hair: '#3e2731', coat: '#124e89', coat2: '#0c2a52', scarf: '#fee761', pants: '#181425', boots: '#733e39', mit: '#fee761', stick: 1 }],
+    next: [{ hat: 'pom', hair: '#3e2731', coat: '#5a6988', coat2: '#3a4466', pants: '#262b44', boots: '#181425', stick: 1 },
+      { hat: 'ush', hair: '#181425', coat: '#b86f50', coat2: '#733e39', pants: '#3a4466', boots: '#181425', stick: 1 },
+      { hat: 'pom', hair: '#feae34', coat: '#ffffff', coat2: '#c0cbdc', pants: '#262b44', boots: '#733e39', stick: 1, grin: 1 }],
+    big: [{ big: 1, tall: 1, hat: 'ush', hair: '#181425', coat: '#3a4466', coat2: '#262b44', pants: '#181425', boots: '#181425', stick: 1 },
+      { big: 1, tall: 1, hat: 'pom', hair: '#733e39', coat: '#68386c', coat2: '#3e2731', pants: '#262b44', boots: '#181425', stick: 1, grin: 1 },
+      { big: 1, tall: 1, hat: 'pom', hair: '#3e2731', coat: '#124e89', coat2: '#0c2a52', pants: '#181425', boots: '#733e39', stick: 1 }],
     jan: [{ big: 1, tall: 1, hat: 'ush', hatc: '#5a6988', hat2: '#8b9bb4', hair: '#8b9bb4', coat: '#f77622', coat2: '#be4a2f', scarf: '#3a4466', pants: '#3a4466', boots: '#8b9bb4', mit: '#733e39', broom: 1, vest: 1 },
       { big: 1, tall: 1, hat: 'ush', hatc: '#733e39', hat2: '#b86f50', hair: '#181425', coat: '#f77622', coat2: '#be4a2f', scarf: '#262b44', pants: '#262b44', boots: '#181425', mit: '#181425', broom: 1, vest: 1, grin: 1 },
-      { big: 1, tall: 1, hat: 'pom', hatc: '#3a4466', hat2: '#5a6988', hair: '#c0cbdc', coat: '#f77622', coat2: '#be4a2f', scarf: '#fee761', pants: '#3a4466', boots: '#8b9bb4', mit: '#fee761', broom: 1, vest: 1 }]
+      { big: 1, tall: 1, hat: 'pom', hatc: '#3a4466', hat2: '#5a6988', hair: '#c0cbdc', coat: '#f77622', coat2: '#be4a2f', scarf: '#c0cbdc', pants: '#3a4466', boots: '#8b9bb4', mit: '#c0cbdc', broom: 1, vest: 1 }]
   };
+  // малышня на сугробе за воротами: стоит всегда, орёт на голах и подкалывает. Одежда не жёлтая и не красная, чтобы не путать с командами
+  var R3FANS = [{ small: 1, hat: 'pom', hatc: '#63c74d', hat2: '#3e8948', hair: '#733e39', coat: '#8b9bb4', coat2: '#5a6988', scarf: '#63c74d', pants: '#262b44', boots: '#181425', mit: '#63c74d' },
+    { small: 1, hat: 'ush', hatc: '#b55088', hat2: '#68386c', hair: '#feae34', coat: '#124e89', coat2: '#0c2a52', scarf: '#ffffff', pants: '#3a4466', boots: '#733e39', mit: '#ffffff', braids: 1 },
+    { small: 1, hat: 'pom', hatc: '#2ce8f5', hat2: '#0099db', hair: '#181425', coat: '#733e39', coat2: '#3e2731', scarf: '#2ce8f5', pants: '#262b44', boots: '#8b9bb4', mit: '#2ce8f5', grin: 1 }];
+  var R3FANX = [44, 76, 250];
   // дворовые правила: коротко, чтобы понял ребёнок 8–14 лет
   var R3RULES = ['Трое на трое, до пяти голов.', 'Ворота: два валенка. Вратаря нет, ворота бережёт вся тройка.', 'Гол считается только с чужой половины. Через весь каток не считается.',
     'От сугроба шайба отскакивает. Игра не стоит.', 'Пропустил: начинаешь с шайбой.', 'Фонарь мигнул: победил тот, кто впереди. Ничья: валенки шире, играем до гола.', 'Победил: остаёшься на льду. Выходит команда сильнее.'];
   var R3SAD = ['Ничего. Выдохни.', 'Отыграемся.', 'Остуди голову.'];
+  // берег: радость, подколки и ложные подсказки (на них не надо отвлекаться)
+  var R3YAY = ['ГОООЛ!', 'Ура-а-а!', 'Красота!'], R3JEER = ['Мазила!', 'Дырка!', 'Горячая голова!', 'Клюшку переверни!'], R3LIE = ['Бей со своей половины!', 'Не дыши, бей сразу!', 'Отдай шайбу чужим!'];
+  // наклейки за ступени, впервые пройденные
+  var R3STK = { own: { id: 'r3_own', name: 'ДВА ВАЛЕНКА', bg: '#0099db' }, next: { id: 'r3_next', name: 'КАТОК НАШ', bg: '#3e8948' }, big: { id: 'r3_big', name: 'МАЛЫШНЯ СИЛЬНЕЕ', bg: '#68386c' }, jan: { id: 'r3_jan', name: 'ЗОЛОТАЯ МЕТЛА', bg: '#f77622' } };
+  // очки двора: гол партнёра 100, гол героя 200, с лёта +100, после стенки +100, идеальный +50
+  var R3PTS = { goal: 100, hero: 200, one: 100, wall: 100, top: 50 };
   // расстановка от своих ворот: с шайбой (первый с шайбой) и без шайбы (первый сторож у валенок). У героя в защите место третье: сторожит партнёр
+  // режим А: игрок один ведёт всю атаку и весь отбор, поэтому соперник чуть мягче
+  var R3EASE = { steal: 0.88, err: 1.15 }, R3LUNGE = 10;
   var R3ATT = [[160, 100], [92, 130], [226, 44]], R3DEF = [[160, 30], [122, 86], [204, 124]];
 
   function r3Rng(s) { return function () { s = (s + 0x6D2B79F5) | 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -83,26 +105,53 @@
   function r3Cfg(level) {
     var i = Math.min(level, R3TIER.length - 1), b = R3TIER[i].bot, c = {}, k, x = Math.min(5, level - i);
     for (k in b) c[k] = b[k];
-    if (x > 0) { c.v += 5 * x; c.kv += 7 * x; c.steal += 0.1 * x; c.guard += 0.03 * x; c.read += 0.04 * x; c.iq += 0.08 * x; c.reach += 0.4 * x; c.err *= Math.pow(0.9, x); c.range += 4 * x; c.slop = Math.max(0, c.slop - x); }
+    if (x > 0) { c.v += 6 * x; c.kv += 7 * x; c.steal += 0.14 * x; c.anti = Math.min(1, c.anti + 0.1 * x); c.guard += 0.03 * x; c.guard = Math.min(0.92, c.guard); c.read += 0.04 * x; c.iq += 0.08 * x; c.reach += 0.4 * x; c.err *= Math.pow(0.9, x); c.range += 4 * x; c.slop = Math.max(0, c.slop - x); }
     return c;
   }
   function r3TierOf(level) { return R3TIER[Math.min(level, R3TIER.length - 1)]; }
   function r3Shift(level) { return Math.max(1, level - R3TIER.length + 2); }
   function r3Rest(pair) { return R3IDS.filter(function (id) { return pair.indexOf(id) < 0; }); }
+  // пара партнёров из сохранения: двое разных ребят из пяти, иначе Штанга и Валенок
+  function r3Pair(p) { return p && p.length === 2 && p[0] !== p[1] && R3IDS.indexOf(p[0]) >= 0 && R3IDS.indexOf(p[1]) >= 0 ? [p[0], p[1]] : R3PAIRS[0].slice(); }
+  /* цвета команд: шапка, шарф и варежки цвета команды, остальная одежда домашняя. У дворников вместо этого оранжевый жилет.
+     Штанга дома ходит без шапки: на матч надевает командную */
+  function r3Wear(look, team) {
+    var o = {}, k, c = team === 0 ? R3COL.me : R3COL.riv; for (k in look) o[k] = look[k]; o.team = team;
+    if (look.vest) { o.coat = R3COL.jan[0]; o.coat2 = R3COL.jan[1]; o.teamc = R3COL.jan[0]; return o; }
+    if (o.hat === 'none') o.hat = 'pom'; o.hatc = c[0]; o.hat2 = c[1]; o.scarf = c[0]; o.mit = c[0]; o.teamc = c[0]; return o;
+  }
+  /* события матча: приёмы соперников и двор, вместе одно или два. Погода дня решает, что случится со льдом:
+     метель и снег: сугроб на льду; оттепель и мороз: скользко; ясно: без погоды; погоды нет: случайно */
+  function r3Plan(q, o) {
+    if (o.plan) return o.plan.map(function (e) { return { k: e.k, t: e.t, done: 0 }; });
+    if (o.events === false) return [];
+    var r = q.rnd, tr = r3TierOf(q.level).tricks || [], wx = q.wx, yard = ['dog', 'mom'], n = r() < 0.5 ? 1 : 2, a, y, t;
+    if (wx === 'blizzard' || wx === 'snow') yard.push('drift', 'drift'); else if (wx === 'thaw' || wx === 'frost') yard.push('slip', 'slip'); else if (wx !== 'clear') yard.push('drift', 'slip');
+    y = yard[Math.floor(r() * yard.length)]; t = tr.length ? tr[Math.floor(r() * tr.length)] : '';
+    if (n === 1) a = [t && r() < 0.5 ? t : y];
+    else if (t) a = r() < 0.5 ? [t, y] : [y, t];
+    else { var y2 = yard.filter(function (e) { return e !== y; }); a = [y, y2[Math.floor(r() * y2.length)]]; }
+    if (a.length === 2 && a[0] === 'mom') a.reverse();
+    return a.map(function (k, i) { return { k: k, t: a.length === 1 ? 22 + r() * 40 : i ? 58 + r() * 34 : 15 + r() * 25, done: 0 }; });
+  }
   function r3New(o) {
-    o = o || {}; var lv = o.level || 0, tier = r3TierOf(lv), pair = o.pair || R3PAIRS[0], rest = r3Rest(pair), rc = r3Cfg(lv), i, k, q;
-    q = { T: 0, left: o.lamp || R3LAMP, lamp: o.lamp || R3LAMP, level: lv, tier: tier.id, to: o.to || R3TO, sc: [0, 0], ph: 'ready', phT: 1.2, gold: false, gh: R3GH, win: null, how: '',
-      heat: 0, breath: 0, wasFull: false, over: 0, breathing: false, PR: null, ix: 0, iy: 0, aimX: null, aim: { x: 160, a: 0, armed: false }, call: 0, pend: null,
-      s: [], puck: { own: 0, x: 160, y: 330, vx: 0, vy: 0, shot: false, pass: -1, by: 0, who: 0, fromY: 330, top: false, gone: false }, roleT: 0, scorer: -1, scT: -1,
+    o = o || {}; var lv = o.level || 0, tier = r3TierOf(lv), pair = r3Pair(o.pair), rest = r3Rest(pair), rc = r3Cfg(lv), i, k, q;
+    q = { v: 2, T: 0, left: o.lamp || R3LAMP, lamp: o.lamp || R3LAMP, level: lv, tier: tier.id, to: o.to || R3TO, sc: [0, 0], ph: 'ready', phT: 1.2, gold: false, gh: R3GH, win: null, how: '',
+      mode: o.mode === 'B' ? 'B' : 'A', ctl: 0, ctlT: 0, heat: 0, breath: 0, wasFull: false, over: 0, breathing: false, fire: false, calm: 0, PR: null, ix: 0, iy: 0, aimX: null, aim: { x: 160, a: 0, armed: false }, pend: null,
+      onet: 0, oneQ: 0, oneX: 160, wallT: -9, pokeT: 0, pokeFx: null, pts: 0, lastPts: 0, final: false, decider: false, slow: 0, flash: 0, bootJ: null, dog: null, drift: null, slip: 0, mom: 0, hint: null, hintN: 0, jeerT: 0, lieT: 0,
+      wx: o.weather || '', plan: [], log: [],
+      s: [], puck: { own: 0, x: 160, y: 330, vx: 0, vy: 0, shot: false, pass: -1, by: 0, who: 0, fromY: 330, top: false, gone: false, wall: 0, one: false, pow: 1, dog: false, boot: false }, roleT: 0, scorer: -1, scT: -1,
       msg: null, bub: [], parts: [], shake: 0, pair: pair, rest: rest, tipT: o.tip ? 7 : 0,
-      st: { shots: 0, goals: 0, mate: 0, passes: 0, steals: 0, lost: 0, hot: 0, top: 0, blocks: 0, noGoal: 0, posts: 0, rivShots: 0 }, rnd: o.rnd || Math.random, ev: o.ev || null, sim: o.sim ? 1 : 0 };
+      st: { shots: 0, goals: 0, mate: 0, passes: 0, steals: 0, lost: 0, hot: 0, top: 0, blocks: 0, noGoal: 0, posts: 0, rivShots: 0, onet: 0, oneGoals: 0, wall: 0, wallGoals: 0, poke: 0, pokeOk: 0, tricks: 0, yard: 0, calm: 0, fires: 0, jeers: 0, lies: 0, mateOne: 0, heroG: 0, kidG: 0 },
+      rnd: o.rnd || Math.random, ev: o.ev || null, sim: o.sim ? 1 : 0 };
     for (i = 0; i < 6; i++) {
-      var s = { i: i, t: i < 3 ? 0 : 1, man: i === 0, x: 0, y: 0, vx: 0, vy: 0, tvx: 0, tvy: 0, fx: 0, fy: i < 3 ? -1 : 1, role: '', think: 0, prot: 0, stun: 0, noPick: 0, carry: 0, side: i % 2 ? 1 : -1, st: i * 1.3, up: 0, id: '', look: null, cfg: null };
+      var s = { i: i, t: i < 3 ? 0 : 1, man: i === 0, hero: i === 0, x: 0, y: 0, vx: 0, vy: 0, tvx: 0, tvy: 0, fx: 0, fy: i < 3 ? -1 : 1, role: '', think: 0, prot: 0, stun: 0, noPick: 0, carry: 0, side: i % 2 ? 1 : -1, st: i * 1.3, up: 0, spd: 0, one: 0, id: '', look: null, cfg: null };
       if (i === 0) { s.id = 'hero'; s.cfg = R3ME; }
-      else if (i < 3) { var kid = R3KIDS[pair[i - 1]]; s.id = kid.id; s.look = kid; s.cfg = {}; for (k in R3MATE) s.cfg[k] = R3MATE[k]; for (k in kid.trait) s.cfg[k] = kid.trait[k]; }
-      else { s.cfg = rc; if (tier.id === 'own') { s.id = rest[i - 3]; s.look = R3KIDS[s.id]; } else { s.id = tier.id + (i - 3); s.look = R3LOOK[tier.id][i - 3]; } }
+      else if (i < 3) { var kid = R3KIDS[pair[i - 1]]; s.id = kid.id; s.look = r3Wear(kid, 0); s.cfg = {}; for (k in R3MATE) s.cfg[k] = R3MATE[k]; for (k in kid.trait) s.cfg[k] = kid.trait[k]; }
+      else { s.cfg = rc; if (q.mode === 'A') { s.cfg = {}; for (k in rc) s.cfg[k] = rc[k]; for (k in R3EASE) s.cfg[k] *= R3EASE[k]; } if (tier.id === 'own') { s.id = rest[i - 3]; s.look = r3Wear(R3KIDS[s.id], 1); } else { s.id = tier.id + (i - 3); s.look = r3Wear(R3LOOK[tier.id][i - 3], 1); } }
       q.s.push(s);
     }
+    q.plan = r3Plan(q, o);
     r3Place(q, 0); return q;
   }
   // расстановка: шайба у команды team (в начале у героя, потом у того, кто пропустил)
@@ -110,90 +159,178 @@
     var p = q.puck, i, s;
     for (i = 0; i < 6; i++) { s = q.s[i]; var mine = s.t === team, j = i % 3, a = mine ? R3ATT : R3DEF, kp = q.s[1].cfg.keeper ? 1 : 0;
       if (s.t === 0) j = mine ? (i === 0 ? 0 : i === 1 ? 1 + kp : 2 - kp) : (i === 0 ? 2 : i === 1 ? 1 - kp : kp);
-      s.x = a[j][0]; s.y = s.t ? R3YT + a[j][1] : R3YB - a[j][1]; s.vx = s.vy = s.tvx = s.tvy = 0; s.fx = 0; s.fy = s.t ? 1 : -1; s.prot = 1.6; s.stun = 0; s.slop = 0; s.slopT = 0; s.noPick = 0; s.carry = 0; s.think = 0.3 + 0.1 * i; s.role = ''; s.up = 0; }
-    p.own = team ? 3 : 0; p.vx = p.vy = 0; p.shot = false; p.pass = -1; p.by = team; p.who = p.own; p.gone = false; p.top = false; s = q.s[p.own]; p.x = s.x; p.y = s.y + s.fy * 6; p.fromY = s.y;
-    q.breath = 0; q.wasFull = false; q.over = 0; q.breathing = false; q.aimX = null; q.call = 0; q.pend = null; q.roleT = 0; q.scorer = -1;
+      s.x = a[j][0]; s.y = s.t ? R3YT + a[j][1] : R3YB - a[j][1]; s.vx = s.vy = s.tvx = s.tvy = 0; s.fx = 0; s.fy = s.t ? 1 : -1; s.prot = 1.6; s.stun = 0; s.slop = 0; s.slopT = 0; s.noPick = 0; s.carry = 0; s.think = 0.3 + 0.1 * i; s.role = ''; s.up = 0; s.one = 0; s.man = i === 0; }
+    p.own = team ? 3 : 0; p.vx = p.vy = 0; p.shot = false; p.pass = -1; p.by = team; p.who = p.own; p.gone = false; p.top = false; p.wall = 0; p.one = false; p.pow = 1; p.dog = false; p.boot = false; s = q.s[p.own]; p.x = s.x; p.y = s.y + s.fy * 6; p.fromY = s.y;
+    q.ctl = 0; q.ctlT = 0; q.breath = 0; q.wasFull = false; q.over = 0; q.breathing = false; q.aimX = null; q.pend = null; q.roleT = 0; q.scorer = -1; q.onet = 0; q.oneQ = 0;
+    if (q.dog) q.dog.st = 'out';
   }
   function r3Ev(q, k, x) { if (q.ev) q.ev(k, x); }
   function r3Say(q, t, c, sec, sub) { q.msg = { a: t, b: sub || '', c: c || '#fee761', t: sec || 1.6 }; }
   function r3Bub(q, who, t) { if (q.sim) return; q.bub = q.bub.filter(function (b) { return b.who !== who; }); q.bub.push({ who: who, x: t, t: 2.2 }); }
+  function r3Pick(q, a) { return a[Math.floor(q.rnd() * a.length)]; }
+  // кто-то с берега кричит
+  function r3Shore(q, t) { r3Bub(q, 'fan' + Math.floor(q.rnd() * R3FANS.length), t); }
+  function r3Jeer(q) { if (q.T < q.jeerT) return; q.jeerT = q.T + 5; q.st.jeers++; r3Shore(q, r3Pick(q, R3JEER)); }
   function r3HeatUp(q, v) { q.heat = Math.min(1, q.heat + v); q.shake = 0.25; }
-  function r3Spread(q) { var b = Math.min(1, q.breath), e = (1 - (1 - b) * (1 - b)) * (q.s[0].y < R3MID ? 1 : 0.5); return Math.max(0.008, (0.035 + q.heat * 0.5) * (1 - 0.85 * e * (1 - 0.6 * q.heat))); }
-  function r3Top(q) { return q.wasFull && q.over <= R3BT && q.s[0].y < R3MID; }
+  function r3Cool(q, v) { q.heat = Math.max(q.fire ? 0.8 : 0, q.heat - v); }
+  function r3Spread(q) { var b = Math.min(1, q.breath), e = (1 - (1 - b) * (1 - b)) * (q.s[q.ctl].y < R3MID ? 1 : 0.5); return Math.max(0.008, (0.035 + q.heat * 0.5) * (1 - 0.85 * e * (1 - 0.6 * q.heat))); }
+  function r3Top(q) { return q.wasFull && q.over <= R3BT && q.s[q.ctl].y < R3MID; }
+  // темп: в последние 30 секунд, при «гол решает» и в игре до гола всё быстрее (музыка и мигание фонаря)
+  function r3Tempo(q) { return q.final || q.decider || q.gold ? 1.6 : 1; }
   // прицел: как aim() в игре. Палец не ведёшь: бросок в центр ворот. Ведёшь вбок: метка едет по воротам
   function r3Aim(q) {
-    var h = q.s[0], P = q.PR, tx = 160, armed = false;
+    var h = q.s[q.ctl], P = q.PR, tx = 160, armed = false;
     if (P) { var ax = P.x - P.ox; if (Math.abs(ax) >= 4 || q.T - P.t0 > 0.2) { var ax2 = Math.abs(ax) < 4 ? 0 : ax - (ax > 0 ? 4 : -4); tx = r3Cl(160 + ax2 * R3AIMK, 160 - q.gh - 14, 160 + q.gh + 14); q.aimX = q.aimX == null ? tx : q.aimX + (tx - q.aimX) * 0.4; tx = q.aimX; armed = true; } else q.aimX = null; } else q.aimX = null;
     q.aim = { x: tx, a: Math.atan2(tx - h.x, Math.max(8, h.y - 8 - R3YT)), armed: armed }; return q.aim;
   }
-  /* пальцы. Левый: r3Stick(ix, iy) от -1 до 1. Правый: r3Down, r3Move, r3Up */
+  /* пальцы. Левый: r3Stick(ix, iy) от -1 до 1. Правый: r3Down, r3Move, r3Up.
+     Правый палец: держишь: выдох и прицел, отпустил: бросок. Быстрый тап: пас, «дай пас» или тычок клюшкой. Быстрый мазок вбок: стенка от сугроба.
+     r3TapAt: тап любым пальцем прямо по партнёру или по сопернику с шайбой */
   function r3Stick(q, ix, iy) { q.ix = ix; q.iy = iy; }
   function r3Down(q, x, y) { q.PR = { ox: x, oy: y, x: x, y: y, mv: 0, sp: 0, t0: q.T }; }
   function r3Move(q, x, y) { var P = q.PR; if (!P) return; P.mv += r3Hyp(x - P.x, y - P.y); P.x = x; P.y = y; }
   function r3Up(q, cancel) {
-    var P = q.PR; if (!P) return ''; var quick = q.T - P.t0 < R3QUICK, r = '';
-    if (!cancel && q.ph === 'play') { r3Aim(q); r = quick ? r3Tap(q) : r3Shoot(q); }
-    q.PR = null; q.aimX = null; return r;
+    var P = q.PR; if (!P) return ''; var quick = q.T - P.t0 < R3QUICK, r = '', dx = P.x - P.ox, dy = P.y - P.oy;
+    if (!cancel && q.ph === 'play') { r3Aim(q); r = !quick ? r3Shoot(q) : Math.abs(dx) >= R3FLICK && Math.abs(dx) > Math.abs(dy) * 1.2 ? r3Wall(q, dx > 0 ? 1 : -1) : r3Tap(q, P.x, P.y); }
+    q.PR = null; q.aimX = null; q.calm = 0; return r;
   }
-  // быстрый тап: с шайбой пас партнёру, без шайбы «дай пас!»
-  function r3Tap(q) {
-    var p = q.puck; if (p.own === 0) return r3HeroPass(q) ? 'pass' : '';
-    if (p.own > 0 && p.own < 3) { q.call = 1; return 'call'; } return '';
+  function r3TapAt(q, x, y) {
+    if (q.ph !== 'play') return ''; var p = q.puck, c = p.own >= 0 ? q.s[p.own] : null, i;
+    if (c && c.t === 1 && r3Hyp(c.x - x, c.y - 16 - y) < 34) return r3Poke(q);
+    if (c && c.t === 0 && !c.man && r3Hyp(c.x - x, c.y - 16 - y) < 30) return r3Call(q);
+    if (c && c.man) for (i = 0; i < 3; i++) if (i !== q.ctl && r3Hyp(q.s[i].x - x, q.s[i].y - 16 - y) < 30) return r3HeroPass(q, q.s[i]) ? 'pass' : '';
+    return '';
+  }
+  // быстрый тап: с шайбой пас партнёру; шайба у партнёра: «дай пас!», он отдаёт сразу; шайба у соперника: тычок клюшкой
+  function r3Tap(q, x, y) {
+    var p = q.puck, r = x == null ? '' : r3TapAt(q, x, y); if (r) return r;
+    if (p.own === q.ctl) return r3HeroPass(q) ? 'pass' : '';
+    if (p.own >= 0 && p.own < 3) return r3Call(q);
+    if (p.own >= 3) return r3Poke(q);
+    return '';
+  }
+  function r3Call(q) { var p = q.puck, m = p.own >= 0 ? q.s[p.own] : null; if (!m || m.t !== 0 || m.man) return ''; r3PassGo(q, m, q.s[q.ctl]); return 'call'; }
+  // тычок клюшкой: рядом с соперником с шайбой. Попал: шайба твоя. Промахнулся: секунду не повторить
+  function r3Poke(q) {
+    var p = q.puck, h = q.s[q.ctl], c = p.own >= 3 ? q.s[p.own] : null; if (!c || q.pokeT > 0 || h.stun > 0) return '';
+    var d = r3Hyp(c.x - h.x, c.y - h.y); if (d > R3POKE) return 'far';
+    q.pokeT = 1; q.st.poke++; q.pokeFx = { x: c.x, y: c.y, t: 0.25, ok: 0 }; h.fx = (c.x - h.x) / (d || 1); h.fy = (c.y - h.y) / (d || 1);
+    var ch = c.prot > 0 ? 0 : r3Cl(0.5 * (1 - (c.cfg.guard || 0) * 0.7) - q.heat * 0.15 + (d < 20 ? 0.08 : 0), 0.04, 0.9);
+    if (q.rnd() < ch) { p.own = -1; r3Take(q, h.i, 'steal'); c.stun = 0.5; q.st.steals++; q.st.pokeOk++; q.pokeFx.ok = 1; r3Ev(q, 'steal'); return 'poke'; }
+    h.stun = Math.max(h.stun, 0.3); r3Ev(q, 'block'); return 'miss';
   }
   function r3Release(q, k, dx, dy, v, o) {
     var p = q.puck, s = q.s[k]; p.own = -1; p.x = r3Cl(s.x + dx * 9, R3XL + 3, R3XR - 3); p.y = r3Cl(s.y + dy * 9, R3YT + 2, R3YB - 2); p.vx = dx * v; p.vy = dy * v; p.shot = !!o.shot; p.pass = o.pass == null ? -1 : o.pass; p.by = s.t; p.who = k; p.fromY = s.y; p.top = !!o.top;
+    p.wall = o.wall ? 1 : 0; p.one = !!o.one; p.pow = o.pow || 1; p.boot = !!(o.shot && s.cfg.boot);
     s.noPick = 0.35; s.carry = 0; s.fx = dx; s.fy = dy;
+    // бросок с лёта: сторож посильнее успевает шагнуть под шайбу (anti)
+    if (o.one && Math.abs(dy) > 0.2) for (var i = 0; i < 6; i++) { var g = q.s[i]; if (g.t === s.t || g.role !== 'keep' || g.stun > 0 || !g.cfg.anti) continue; var lx = p.x + dx * (g.y - p.y) / dy, e = lx - g.x, m = Math.min(Math.abs(e), g.cfg.anti * R3LUNGE); g.x += (e > 0 ? 1 : -1) * m; }
   }
+  /* бросок того, кого ведёт игрок. С лёта (принял пас и бросил за 0.6 с): разброс вдвое уже, шайба на 20% быстрее.
+     Отпустил палец, пока пас ещё летит к тебе: бросок сам случится в момент приёма */
   function r3Shoot(q) {
-    var h = q.s[0], p = q.puck; if (p.own !== 0 || q.ph !== 'play') return '';
-    var A = q.aim, b = Math.min(1, q.breath), top = r3Top(q), sp = top ? 0 : r3Spread(q), ang = A.a + (q.rnd() * 2 - 1) * sp;
-    q.pend = { breath: b >= 0.5, top: top, hot: q.heat >= R3HOT, far: h.y >= R3MID };
-    r3Release(q, 0, Math.sin(ang), -Math.cos(ang), R3FLY * (top ? 1.25 : 1), { shot: 1, top: top });
-    q.st.shots++; if (top) q.st.top++; if (q.heat >= R3HOT) q.st.hot++; q.breath = 0; q.over = 0; q.wasFull = false; q.breathing = false; r3Ev(q, 'shot'); return 'shot';
+    var h = q.s[q.ctl], p = q.puck; if (q.ph !== 'play') return '';
+    if (p.own !== h.i) { if (p.own < 0 && p.pass === h.i && p.by === 0 && !p.dog) { q.oneQ = 0.7; q.oneX = q.aim.armed ? q.aim.x : 160; return 'wait'; } return ''; }
+    var A = q.aim, b = Math.min(1, q.breath), one = q.onet > 0, top = r3Top(q), sp = top ? 0 : r3Spread(q) * (one ? 0.6 : 1) * (h.cfg.acc || 1), ang = A.a + (q.rnd() * 2 - 1) * sp, pow = (top ? 1.25 : 1) * (one ? 1.15 : 1) * (h.cfg.fly || 1);
+    q.pend = { breath: b >= 0.5, top: top, hot: q.heat >= R3HOT, far: h.y >= R3MID, one: one, wall: q.T - q.wallT < 2.5 };
+    r3Release(q, h.i, Math.sin(ang), -Math.cos(ang), R3FLY * pow, { shot: 1, top: top, one: one, pow: pow });
+    q.st.shots++; if (top) q.st.top++; if (one) q.st.onet++; if (q.heat >= R3HOT) q.st.hot++; q.breath = 0; q.over = 0; q.wasFull = false; q.breathing = false; q.onet = 0; q.oneQ = 0; r3Ev(q, one ? 'one' : 'shot'); return one ? 'one' : 'shot';
   }
   // расстояние от точки до отрезка
   function r3Seg(px, py, ax, ay, bx, by) { var dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? r3Cl(((px - ax) * dx + (py - ay) * dy) / l, 0, 1) : 0; return r3Hyp(px - ax - dx * t, py - ay - dy * t); }
-  function r3Open(q, s, tx, ty, add) { for (var i = 0; i < 6; i++) { var o = q.s[i]; if (o.t === s.t || o.stun > 0) continue; if (r3Seg(o.x, o.y, s.x, s.y, tx, ty) < o.cfg.reach + (add || 3)) return false; } return true; }
+  function r3Lane(q, team, ax, ay, bx, by, add) { for (var i = 0; i < 6; i++) { var o = q.s[i]; if (o.t === team || o.stun > 0) continue; if (r3Seg(o.x, o.y, ax, ay, bx, by) < o.cfg.reach + (add || 3)) return false; } return true; }
+  function r3Open(q, s, tx, ty, add) { return r3Lane(q, s.t, s.x, s.y, tx, ty, add); }
   function r3Near(q, s) { var b = null, bd = 1e9; for (var i = 0; i < 6; i++) { var o = q.s[i]; if (o.t === s.t) continue; var d = r3Hyp(o.x - s.x, o.y - s.y); if (d < bd) { bd = d; b = o; } } return { s: b, d: bd }; }
+  // пас. Голова горит: пас улетает в сторону
   function r3PassGo(q, s, m) {
-    var lx = m.x + m.vx * 0.22 - s.x, ly = m.y + m.vy * 0.22 - s.y, d = r3Hyp(lx, ly) || 1;
-    r3Release(q, s.i, lx / d, ly / d, R3PASSV, { pass: m.i }); r3Ev(q, 'pass');
+    var lx = m.x + m.vx * 0.22 - s.x, ly = m.y + m.vy * 0.22 - s.y, d = r3Hyp(lx, ly) || 1, dx = lx / d, dy = ly / d;
+    if (s.man && q.fire) { var a = (q.rnd() < 0.5 ? -1 : 1) * (0.25 + 0.3 * q.rnd()), ca = Math.cos(a), sa = Math.sin(a), nx = dx * ca - dy * sa; dy = dx * sa + dy * ca; dx = nx; }
+    r3Release(q, s.i, dx, dy, R3PASSV, { pass: m.i }); r3Ev(q, 'pass');
   }
-  function r3HeroPass(q) {
-    var h = q.s[0], ix = q.ix, iy = q.iy, im = r3Hyp(ix, iy), best = null, bs = -1e9, i;
-    for (i = 1; i < 3; i++) { var m = q.s[i], dx = m.x - h.x, dy = m.y - h.y, d = r3Hyp(dx, dy) || 1, sc = (h.y - m.y) * 0.4 - d * 0.1 + (r3Open(q, h, m.x, m.y) ? 40 : 0); if (im > 0.3) sc += (dx * ix + dy * iy) / d / im * 70; if (sc > bs) { bs = sc; best = m; } }
+  function r3HeroPass(q, to) {
+    var h = q.s[q.ctl], ix = q.ix, iy = q.iy, im = r3Hyp(ix, iy), best = to || null, bs = -1e9, i;
+    if (q.puck.own !== h.i) return false;
+    if (!best) for (i = 0; i < 3; i++) { if (i === h.i) continue; var m = q.s[i], dx = m.x - h.x, dy = m.y - h.y, d = r3Hyp(dx, dy) || 1, sc = (h.y - m.y) * 0.4 - d * 0.1 + (r3Open(q, h, m.x, m.y) ? 40 : 0) + (m.hero ? 12 : 0); if (im > 0.3) sc += (dx * ix + dy * iy) / d / im * 70; if (sc > bs) { bs = sc; best = m; } }
     if (!best) return false; r3PassGo(q, h, best); q.st.passes++; q.pend = null; return true;
+  }
+  /* стенка: шайба от бокового сугроба. dir: -1 левый сугроб, 1 правый. Партнёр с той стороны: шайба придёт ему. Никого: шайба вернётся тебе самому, на ход.
+     Угол считается с учётом того, что сугроб гасит скорость поперёк (R3WALLK) */
+  function r3WallTo(q, s, dir) {
+    var i, m, best = null, bs = -1e9, fwd = s.t ? 1 : -1, xw = dir < 0 ? R3XL + 3 : R3XR - 3;
+    for (i = 0; i < 6; i++) { m = q.s[i]; if (m.t !== s.t || m === s) continue; if ((m.x - s.x) * dir < 8 || (m.y - s.y) * fwd < -40) continue; var sc = (m.y - s.y) * fwd + (m.hero ? 10 : 0); if (sc > bs) { bs = sc; best = m; } }
+    var tx = best ? best.x + best.vx * 0.3 : r3Cl(s.x + dir * Math.abs(xw - s.x) * 0.3, R3XL + 20, R3XR - 20), ty = best ? best.y + best.vy * 0.3 : r3Cl(s.y + fwd * 120, R3YT + 30, R3YB - 30);
+    var a = Math.abs(xw - s.x), b = Math.abs(xw - tx) / R3WALLK, hx = dir * (a + b), hy = ty - s.y, d = r3Hyp(hx, hy) || 1;
+    return { to: best ? best.i : s.i, dx: hx / d, dy: hy / d, xw: xw, yw: s.y + hy * a / (a + b), tx: tx, ty: ty };
+  }
+  function r3Wall(q, dir, who) {
+    var s = who || q.s[q.ctl], p = q.puck; if (p.own !== s.i || q.ph !== 'play') return '';
+    var w = r3WallTo(q, s, dir), dx = w.dx, dy = w.dy;
+    if (s.man && q.fire) { var a = (q.rnd() < 0.5 ? -1 : 1) * (0.2 + 0.2 * q.rnd()), ca = Math.cos(a), sa = Math.sin(a), nx = dx * ca - dy * sa; dy = dx * sa + dy * ca; dx = nx; }
+    r3Release(q, s.i, dx, dy, R3WALLV, { pass: w.to, wall: 1 }); if (s.man) { q.st.passes++; q.pend = null; } r3Ev(q, 'pass'); return 'wall';
   }
   // шайбу взял игрок k
   function r3Take(q, k, how) {
-    var p = q.puck, s = q.s[k], was = p.by; r3ShotEnd(q, false);
+    var p = q.puck, s = q.s[k], was = p.by, wall = p.wall === 2 && how === 'recv'; r3ShotEnd(q, false);
     if (how === 'icept' && s.man) { q.st.steals++; r3Ev(q, 'steal'); }
-    p.own = k; p.shot = false; p.pass = -1; p.vx = p.vy = 0; p.by = s.t; s.prot = how === 'block' ? 1.2 : 0.7; s.clear = how === 'block' ? 1 : 0; s.carry = 0; s.side = q.rnd() < 0.5 ? -1 : 1; s.think = Math.min(s.think, 0.25); q.roleT = 0;
-    if (s.man) { q.breath = 0; q.wasFull = false; q.over = 0; } return was;
+    p.own = k; p.shot = false; p.pass = -1; p.vx = p.vy = 0; p.by = s.t; p.wall = 0; p.one = false; p.boot = false; s.prot = how === 'block' ? 1.2 : 0.7; s.clear = how === 'block' ? 1 : 0; s.carry = 0; s.side = q.rnd() < 0.5 ? -1 : 1; s.think = Math.min(s.think, 0.25); q.roleT = 0; s.one = 0;
+    if (s.t === 0 && q.mode === 'A') r3SetCtl(q, k);
+    if (wall && s.t === 0) { q.st.wall++; q.wallT = q.T; r3Say(q, 'СТЕНКА!', '#2ce8f5', 0.9); r3Ev(q, 'wallok'); }
+    if (s.man) { q.breath = 0; q.wasFull = false; q.over = 0; if (how === 'recv') { q.onet = R3ONE; if (q.oneQ > 0) { q.oneQ = 0; q.aim = { x: q.oneX, a: Math.atan2(q.oneX - s.x, Math.max(8, s.y - 8 - R3YT)), armed: true }; r3Shoot(q); } } }
+    else if (how === 'recv' && s.t === 0) {
+      // партнёр принял пас в зоне броска: может ударить с лёта сам (Пушка почти всегда)
+      var d = r3Hyp(160 - s.x, R3YT - s.y); if (s.y < R3MID - 10 && d < s.cfg.range && q.rnd() < (s.cfg.shoot ? 0.9 : 0.35) && r3Open(q, s, 160, R3YT, 1)) { s.one = 1; s.prot = 0.3; s.think = 0.1; }
+    }
+    return was;
   }
-  // бросок героя кончился: гол или мимо. Мимо без выдоха греет голову сильнее
-  function r3ShotEnd(q, goal) { var e = q.pend; if (!e) return; q.pend = null; if (goal) { q.heat = Math.max(0, q.heat - (e.breath ? 0.12 : 0.04)); return; } r3HeatUp(q, e.breath ? 0.05 : 0.13); }
+  // бросок игрока кончился: гол или мимо. Мимо без выдоха греет голову сильнее. Горячая голова промазала: берег подкалывает
+  function r3ShotEnd(q, goal) { var e = q.pend; if (!e) return; q.pend = null; if (goal) { r3Cool(q, e.breath ? 0.12 : 0.04); return; } r3HeatUp(q, e.breath ? 0.05 : 0.13); if (e.hot || q.fire) r3Jeer(q); }
   function r3Goal(q, team) {
-    var p = q.puck, i, sc = q.s[p.who], tier = r3TierOf(q.level), mine = team === 0;
-    var top = !!(q.pend && q.pend.top); q.lastT = team; q.sc[team]++; p.gone = true; p.vx = p.vy = 0; p.shot = false; p.pass = -1; q.ph = 'goal'; q.phT = 3; q.scorer = sc && sc.t === team ? sc.i : -1; q.scT = q.T; q.PR = null; q.aimX = null; q.breath = 0; q.wasFull = false; q.breathing = false;
-    for (i = 0; i < 6; i++) if (q.s[i].t === team) q.s[i].up = 2.2;
-    if (mine) { var byMe = q.scorer === 0; r3ShotEnd(q, byMe); if (byMe) q.st.goals++; else q.st.mate++; r3Say(q, 'ГОЛ!', '#fee761', 2, byMe ? (top ? 'ИДЕАЛЬНЫЙ БРОСОК' : '') : sc && sc.look && q.scorer > 0 ? sc.look.name : '');
-      if (q.scorer > 0) r3Bub(q, q.scorer, q.s[q.scorer].look.g); else { var m = q.s[1 + Math.floor(q.rnd() * 2)]; r3Bub(q, m.i, m.look.c); } r3Ev(q, 'goal'); }
-    else { q.pend = null; r3HeatUp(q, 0.25); r3Say(q, 'ПРОПУСТИЛИ', '#e43b44', 2, 'ВЫДОХНИ: ГОЛОВА ОСТЫНЕТ'); var r = q.scorer >= 3 ? q.scorer : 3; r3Bub(q, r, q.s[r].look.g || tier.g || 'Гол!'); r3Bub(q, 1, R3SAD[Math.floor(q.rnd() * R3SAD.length)]); r3Ev(q, 'rival'); }
-    for (i = 0; i < 14; i++) q.parts.push({ x: p.x, y: mine ? R3YT : R3YB, vx: -90 + q.rnd() * 180, vy: (mine ? 1 : -1) * (30 + q.rnd() * 120), l: 0.6, c: i % 2 ? '#ffffff' : mine ? '#fee761' : '#e43b44' });
+    var p = q.puck, i, sc = q.s[p.who], tier = r3TierOf(q.level), mine = team === 0, e = q.pend, byMan = !!e;
+    var top = !!(e && e.top), one = p.one, wall = !!(e ? e.wall : q.T - q.wallT < 2.5), boot = p.boot === 2;
+    q.lastT = team; q.sc[team]++; p.gone = false; p.shot = false; p.pass = -1; p.vx *= 0.5; p.vy *= 0.5; q.ph = 'goal'; q.phT = 3.6; q.scorer = sc && sc.t === team ? sc.i : -1; q.scT = q.T; q.aimX = null; q.breath = 0; q.wasFull = false; q.breathing = false; q.onet = 0; q.oneQ = 0;
+    q.slow = 0.9; q.flash = 0.4; q.bootJ = { top: mine ? 1 : 0, t: 1.4 }; q.hint = null;
+    for (i = 0; i < 6; i++) if (q.s[i].t === team) q.s[i].up = 2.4;
+    if (mine) {
+      var hero = q.scorer === 0, pts = (hero ? R3PTS.hero : R3PTS.goal) + (one ? R3PTS.one : 0) + (wall ? R3PTS.wall : 0) + (top ? R3PTS.top : 0);
+      r3ShotEnd(q, byMan); if (byMan || q.scorer === 0) q.st.goals++; else q.st.mate++; if (hero) q.st.heroG++; else q.st.kidG++; if (one) q.st.oneGoals++; if (wall) q.st.wallGoals++; q.pts += pts; q.lastPts = pts;
+      r3Say(q, 'ГОЛ!', '#fee761', 2.2, boot ? 'ОТ ВАЛЕНКА И В ВОРОТА' : one ? 'С ЛЁТА!' : wall ? 'ПОСЛЕ СТЕНКИ!' : top ? 'ИДЕАЛЬНЫЙ БРОСОК' : hero ? 'ЗАБИЛ ГЕРОЙ' : sc && sc.look && q.scorer > 0 ? sc.look.name : '');
+      if (q.scorer > 0) r3Bub(q, q.scorer, q.s[q.scorer].look.g); else { var m = q.s[1 + Math.floor(q.rnd() * 2)]; r3Bub(q, m.i, m.look.c); }
+      r3Shore(q, r3Pick(q, R3YAY)); r3Ev(q, 'goal');
+    } else {
+      // пропустили: голова горит, пока не выдохнешь долго
+      q.pend = null; q.fire = true; q.calm = 0; q.st.fires++; r3HeatUp(q, 0.25); q.heat = Math.max(q.heat, 0.8); q.lieT = q.T + 5 + 4 * q.rnd();
+      r3Say(q, 'ПРОПУСТИЛИ', '#e43b44', 2.4, 'ГОЛОВА ГОРИТ. ДЕРЖИ ПАЛЕЦ: ДОЛГИЙ ВЫДОХ');
+      var r = q.scorer >= 3 ? q.scorer : 3; r3Bub(q, r, q.s[r].look.g || tier.g || 'Гол!'); r3Bub(q, 1, r3Pick(q, R3SAD)); q.jeerT = 0; r3Jeer(q); r3Ev(q, 'rival');
+    }
+    for (i = 0; i < 22; i++) q.parts.push({ x: p.x, y: mine ? R3YT : R3YB, vx: -110 + q.rnd() * 220, vy: (mine ? 1 : -1) * (30 + q.rnd() * 150), l: 0.9, c: i % 2 ? '#ffffff' : mine ? '#fee761' : '#e43b44' });
     if (q.sc[team] >= q.to || q.gold) { q.win = mine; q.how = q.gold ? 'gold' : 'five'; }
+    else if (q.sc[0] === q.to - 1 && q.sc[1] === q.to - 1) q.decider = true;
   }
-  function r3End(q, win, how) { q.win = win; q.how = how; q.ph = 'end'; q.phT = 2.4; q.PR = null; r3Say(q, win ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ', win ? '#fee761' : '#e43b44', 3, how === 'lamp' ? 'ФОНАРЬ МИГНУЛ: ПО ДОМАМ' : ''); r3Ev(q, win ? 'win' : 'lose'); }
+  function r3End(q, win, how) { q.win = win; q.how = how; q.ph = 'end'; q.phT = 2.4; q.PR = null; q.hint = null; r3Say(q, win ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ', win ? '#fee761' : '#e43b44', 3, how === 'lamp' ? 'ФОНАРЬ МИГНУЛ: ПО ДОМАМ' : ''); r3Ev(q, win ? 'win' : 'lose'); }
+  /* кого ведёт игрок. Режим Б: всегда героя. Режим А: того, у кого шайба; пас летит своему: принимающего;
+     шайба у соперника или ничья: ближайшего к шайбе (смена не чаще раза в полсекунды и только если другой заметно ближе) */
+  function r3SetCtl(q, k) { if (q.ctl === k) return; q.ctl = k; q.ctlT = q.T; q.roleT = 0; for (var i = 0; i < 3; i++) q.s[i].man = i === k; q.breath = 0; q.wasFull = false; q.over = 0; q.aimX = null; }
+  function r3Ctl(q) {
+    if (q.mode !== 'A') { if (q.ctl !== 0) r3SetCtl(q, 0); return; }
+    var p = q.puck, i, b = q.ctl, bd, d, tx = p.x + p.vx * 0.12, ty = p.y + p.vy * 0.12;
+    if (p.own >= 0 && p.own < 3) return r3SetCtl(q, p.own);
+    if (p.own < 0 && p.pass >= 0 && p.pass < 3 && p.by === 0 && !p.dog) return r3SetCtl(q, p.pass);
+    if (q.T - q.ctlT < 0.5) return;
+    bd = r3Hyp(q.s[b].x - tx, q.s[b].y - ty) - 26;
+    for (i = 0; i < 3; i++) { if (i === q.ctl || q.s[i].stun > 0.3 || q.s[i].role === 'keep') continue; d = r3Hyp(q.s[i].x - tx, q.s[i].y - ty); if (d < bd) { bd = d; b = i; } }
+    r3SetCtl(q, b);
+  }
   // роли тех, кого ведёт игра. С шайбой: car ведёт, wing открывается, back страхует. Без шайбы: keep сторожит валенки, chase идёт в отбор, cover закрывает пас
   function r3Roles(q) {
     var p = q.puck, own = p.own, ot = own >= 0 ? q.s[own].t : -1, t;
     function dist(s, x, y) { return r3Hyp(s.x - x, s.y - y); }
     for (t = 0; t < 2; t++) {
-      var a = q.s.filter(function (s) { return s.t === t && !s.man; }), gy = t ? R3YT : R3YB, ay = t ? R3YB : R3YT, hero = t === 0 ? q.s[0] : null, rest, k;
+      var a = q.s.filter(function (s) { return s.t === t && !s.man; }), gy = t ? R3YT : R3YB, ay = t ? R3YB : R3YT, hero = t === 0 ? q.s[q.ctl] : null, rest, k;
       a.forEach(function (s) { s.role = ''; });
       if (ot === t) {
         rest = a.filter(function (s) { if (s.i === own) { s.role = 'car'; return false; } return true; }).sort(function (u, v) { return dist(u, 160, ay) + (u.cfg.keeper ? 200 : 0) - dist(v, 160, ay) - (v.cfg.keeper ? 200 : 0); });
-        if (rest.length === 2) { rest[0].role = 'wing'; rest[1].role = 'back'; } else if (rest.length === 1) rest[0].role = hero && own !== 0 ? 'back' : 'wing';
+        if (rest.length === 2) { rest[0].role = 'wing'; rest[1].role = 'back'; } else if (rest.length === 1) rest[0].role = hero && own !== hero.i ? 'back' : 'wing';
+        if (hero && own === hero.i && q.mode === 'A' && rest.length === 2 && hero.y < R3MID + 10) { rest[0].role = 'wing'; rest[1].role = rest[1].cfg.keeper ? 'back' : 'wing2'; }
       } else if (ot >= 0) {
         var c = q.s[own]; rest = a.slice().sort(function (u, v) { return dist(u, 160, gy) - (u.cfg.keeper ? 90 : 0) - dist(v, 160, gy) + (v.cfg.keeper ? 90 : 0); });
         k = rest.shift(); k.role = q.gold ? 'chase' : 'keep'; rest.sort(function (u, v) { return dist(u, c.x, c.y) - dist(v, c.x, c.y); });
@@ -213,12 +350,14 @@
     var p = q.puck, c = s.cfg, dir = s.t ? 1 : -1, ag = s.t ? R3YB : R3YT, og = s.t ? R3YT : R3YB, tx = s.x, ty = s.y, v = c.v, car = p.own >= 0 ? q.s[p.own] : null, n, dx, dy, d;
     if (s.role === 'car') { tx = 160 + s.side * 34; ty = ag - dir * 80; n = r3Near(q, s); if (n.s && n.d < 48 && (n.s.y - s.y) * dir > -8) tx += (s.x >= n.s.x ? 1 : -1) * 62; v *= 0.9; }
     else if (s.role === 'wing') { tx = (car ? car.x : p.x) > 160 ? 98 : 222; ty = ag - dir * 72; }
+    else if (s.role === 'wing2') { tx = (car ? car.x : p.x) > 160 ? 196 : 124; ty = ag - dir * 128; }
     else if (s.role === 'back') { dx = p.x - 160; dy = p.y - og; d = r3Hyp(dx, dy) || 1; var bd = Math.min(96, Math.max(c.kd, d * 0.4)); tx = 160 + dx / d * bd; ty = og + dy / d * bd; }
     else if (s.role === 'keep') {
-      dx = p.x - 160; dy = p.y - og; d = r3Hyp(dx, dy) || 1; tx = 160 + dx / d * c.kd + s.slop; ty = og + dy / d * c.kd; if (r3Hyp(tx - s.x, ty - s.y) < 26) v = c.kv;
-      if (s.t === 1 && p.own === 0 && q.aim.armed) tx += c.read * (q.aim.x - 160) * 1.4;
+      var kx = p.x, ky = p.y; if (c.anti && p.own < 0 && p.pass >= 0 && q.s[p.pass].t !== s.t) { kx += (q.s[p.pass].x - kx) * c.anti; ky += (q.s[p.pass].y - ky) * c.anti; }
+      dx = kx - 160; dy = ky - og; d = r3Hyp(dx, dy) || 1; tx = 160 + dx / d * c.kd + s.slop; ty = og + dy / d * c.kd; if (r3Hyp(tx - s.x, ty - s.y) < 26 && kx === p.x) v = c.kv;
+      if (s.t === 1 && p.own === q.ctl && q.aim.armed) tx += c.read * (q.aim.x - 160) * 1.4;
       tx = r3Cl(tx, 160 - q.gh - 8, 160 + q.gh + 8);
-      if (p.own < 0 && !p.shot && r3Hyp(p.x - s.x, p.y - s.y) < 46) { tx = p.x; ty = p.y; v = c.v; }
+      if (p.own < 0 && !p.shot && !p.dog && r3Hyp(p.x - s.x, p.y - s.y) < 46) { tx = p.x; ty = p.y; v = c.v; }
     }
     else if (s.role === 'chase' && car) { tx = car.x + car.vx * 0.15; ty = car.y + car.vy * 0.15; }
     else if (s.role === 'cover') { dx = p.x - 160; dy = p.y - og; d = r3Hyp(dx, dy) || 1; var cd = Math.min(c.sd || 66, d * 0.6); tx = 160 + dx / d * cd; ty = og + dy / d * cd; }
@@ -229,7 +368,12 @@
   // решение того, кто с шайбой: бросить, отдать или ехать дальше
   function r3Think(q, s) {
     var p = q.puck; if (p.own !== s.i) return; var c = s.cfg, dir = s.t ? 1 : -1, ag = s.t ? R3YB : R3YT, d = r3Hyp(160 - s.x, ag - s.y), inHalf = (s.y - R3MID) * dir > 10, n = r3Near(q, s), h = q.s[0], i;
-    if (s.t === 0 && q.call > 0) { q.call = 0; r3PassGo(q, s, h); return; }
+    function shoot(one) {
+      var k = null, kd = 1e9; for (i = 0; i < 6; i++) { var o = q.s[i]; if (o.t === s.t) continue; var e = r3Hyp(o.x - 160, o.y - ag); if (e < kd) { kd = e; k = o; } }
+      var ax = q.rnd() < (c.iq || 0) ? 160 + (k && k.x > 160 ? -1 : 1) * (q.gh - 8) * (0.4 + 0.6 * q.rnd()) : 160 + (q.rnd() * 2 - 1) * (q.gh - 6), a = Math.atan2(ax - s.x, Math.abs(ag - s.y)) + (q.rnd() * 2 - 1) * c.err * (one ? 0.6 : 1), pw = (c.pow || 0.9) * (one ? 1.15 : 1);
+      r3Release(q, s.i, Math.sin(a), dir * Math.cos(a), R3FLY * pw, { shot: 1, one: one, pow: pw }); if (s.t) q.st.rivShots++; else if (one) q.st.mateOne++; r3Ev(q, one ? 'one' : 'shot');
+    }
+    if (s.one) { s.one = 0; return shoot(true); }
     // у своих ворот под давлением или после пойманного броска: пас вперёд, а если некому, выброс к сугробу
     var og = s.t ? R3YT : R3YB, dOwn = r3Hyp(s.x - 160, s.y - og);
     if (dOwn < 100 && (n.d < 44 || s.clear)) {
@@ -237,148 +381,305 @@
       if (fw) { r3PassGo(q, s, fw); return; }
       var cx = s.x < 160 ? R3XL + 20 : R3XR - 20, cy = R3MID + dir * 40, cl = r3Hyp(cx - s.x, cy - s.y) || 1; r3Release(q, s.i, (cx - s.x) / cl, (cy - s.y) / cl, 430, {}); r3Ev(q, 'pass'); return;
     }
-    function shoot() {
-      var k = null, kd = 1e9; for (i = 0; i < 6; i++) { var o = q.s[i]; if (o.t === s.t) continue; var e = r3Hyp(o.x - 160, o.y - ag); if (e < kd) { kd = e; k = o; } }
-      var ax = q.rnd() < (c.iq || 0) ? 160 + (k && k.x > 160 ? -1 : 1) * (q.gh - 8) * (0.4 + 0.6 * q.rnd()) : 160 + (q.rnd() * 2 - 1) * (q.gh - 6), a = Math.atan2(ax - s.x, Math.abs(ag - s.y)) + (q.rnd() * 2 - 1) * c.err;
-      r3Release(q, s.i, Math.sin(a), dir * Math.cos(a), R3FLY * (c.pow || 0.9), { shot: 1 }); if (s.t) q.st.rivShots++; r3Ev(q, 'shot');
-    }
-    if (inHalf && (d < c.range || q.gold)) { var open = r3Open(q, s, 160, ag, 1); if (q.rnd() < (open ? 0.75 : 0.22) || s.carry > 3) return shoot(); }
+    if (inHalf && (d < c.range || q.gold)) { var open = r3Open(q, s, 160, ag, 1); if (q.rnd() < (open ? (c.shoot ? 0.95 : 0.75) : (c.shoot ? 0.5 : 0.22)) || s.carry > 3) return shoot(); }
     if (inHalf && s.carry > 4.5) return shoot();
     var want = (n.d < 36 && q.rnd() < c.pass) || s.carry > 6;
-    if (s.t === 0 && s.carry > 1 && r3Hyp(160 - h.x, ag - h.y) < d - 24 && r3Open(q, s, h.x, h.y) && q.rnd() < 0.55) { r3PassGo(q, s, h); return; }
-    if (want) { var best = null, bs = -1e9; for (i = 0; i < 6; i++) { var m = q.s[i]; if (m.t !== s.t || m === s || !r3Open(q, s, m.x, m.y)) continue; var sc = (m.y - s.y) * dir + (m.man ? 30 : 0) + q.rnd() * 20; if (sc > bs) { bs = sc; best = m; } } if (best) r3PassGo(q, s, best); }
+    if (s.t === 0 && h.man && s.carry > 1 && r3Hyp(160 - h.x, ag - h.y) < d - 24 && r3Open(q, s, h.x, h.y) && q.rnd() < (c.shoot ? 0.2 : 0.55)) { r3PassGo(q, s, h); return; }
+    if (want) {
+      var best = null, bs = -1e9; for (i = 0; i < 6; i++) { var m = q.s[i]; if (m.t !== s.t || m === s || !r3Open(q, s, m.x, m.y)) continue; var sc = (m.y - s.y) * dir + (m.man ? 30 : 0) + q.rnd() * 20; if (sc > bs) { bs = sc; best = m; } }
+      if (best) r3PassGo(q, s, best);
+      // хитрец: прямой пас закрыт, шайба идёт от сугроба
+      else if (c.wall) { var wd2 = s.x < 160 ? -1 : 1, w2 = r3WallTo(q, s, wd2); if (w2.to === s.i) { w2 = r3WallTo(q, s, -wd2); wd2 = -wd2; } if (w2.to !== s.i && r3Lane(q, s.t, s.x, s.y, w2.xw, w2.yw) && r3Lane(q, s.t, w2.xw, w2.yw, w2.tx, w2.ty)) r3Wall(q, wd2, s); }
+    }
+  }
+  // шайба выбита у игрока c: катится сама
+  function r3Drop(q, c, vx, vy) {
+    var p = q.puck; p.own = -1; p.x = c.x; p.y = c.y; p.vx = vx; p.vy = vy; p.shot = false; p.pass = -1; p.by = c.t; p.who = c.i; p.fromY = c.y; p.wall = 0; p.one = false; p.boot = false; c.noPick = 0.7; c.carry = 0;
+    if (c.man) { q.st.lost++; r3HeatUp(q, 0.08); r3Ev(q, 'lost'); }
+  }
+  /* одно событие матча. Приёму нужна своя минута: если её нет, вернёт false и попробует в следующий шаг.
+     Приёмы: соседи хитрят (ложный пас, подножка), старшие толкаются и задирают, дворники метут шайбу. Двор: собака, сугроб, скользко, мама */
+  function r3Do(q, e) {
+    var p = q.puck, k = e.k, c = p.own >= 0 ? q.s[p.own] : null, n, i, o, d;
+    if (k === 'dog') {
+      if (q.dog || p.shot) return false; var L = q.rnd() < 0.5; q.dog = { x: L ? R3XL - 8 : R3XR + 8, y: R3MID + (q.rnd() * 2 - 1) * 70, st: 'in', has: 0, t: 0, tx: 0, ty: 0, f: L ? 1 : -1, run: 0 };
+      r3Say(q, 'СОБАКА!', '#feae34', 1.6, 'УНЕСЁТ ШАЙБУ'); r3Shore(q, 'Держи её!'); r3Ev(q, 'dog'); q.st.yard++; return true;
+    }
+    if (k === 'drift') { q.drift = { x: 84 + q.rnd() * 152, y: R3MID + (q.rnd() * 2 - 1) * 50, r: 24, t: 28 }; r3Say(q, 'СУГРОБ НА ЛЬДУ', '#c0cbdc', 1.8, q.wx === 'blizzard' ? 'МЕТЕЛЬ НАМЕЛА' : 'СНЕГУ НАМЕЛО'); r3Ev(q, 'drift'); q.st.yard++; return true; }
+    if (k === 'slip') { q.slip = 14; r3Say(q, 'СКОЛЬЗКО!', '#2ce8f5', 1.8, q.wx === 'thaw' ? 'ОТТЕПЕЛЬ: ЛЁД В ЛУЖАХ' : q.wx === 'frost' ? 'МОРОЗ: ЛЁД КАК СТЕКЛО' : 'ЛЁД КАК СТЕКЛО'); r3Ev(q, 'slip'); q.st.yard++; return true; }
+    if (k === 'mom') {
+      // мама зовёт домой: по одному игроку с каждой стороны оглядывается
+      q.mom = 3.2; var a = q.s.filter(function (s) { return s.t === 0 && !s.man && !s.hero && p.own !== s.i; }), b = q.s.filter(function (s) { return s.t === 1 && p.own !== s.i; });
+      if (a.length) { o = r3Pick(q, a); o.stun = 1.5; r3Bub(q, o.i, 'Ну мам!'); } if (b.length) { o = r3Pick(q, b); o.stun = 1.5; r3Bub(q, o.i, 'Ещё пять минут!'); }
+      r3Say(q, 'МАМА ЗОВЁТ ДОМОЙ', '#feae34', 2, 'ФОНАРЬ СКОРО МИГНЁТ'); r3Ev(q, 'mom'); q.st.yard++; return true;
+    }
+    if (k === 'fake') {
+      if (!c || c.t !== 1 || c.prot > 0.3) return false; n = r3Near(q, c); if (n.d > 60) return false;
+      n.s.stun = 0.9; c.prot = 1.2; c.side = -c.side; q.parts.push({ x: c.x, y: c.y, vx: (n.s.x > c.x ? -1 : 1) * 260, vy: 0, l: 0.4, c: '#181425' });
+      r3Bub(q, c.i, 'Обманул!'); r3Say(q, 'ЛОЖНЫЙ ПАС', '#e43b44', 1.4, 'СОСЕДИ ХИТРЯТ'); r3Ev(q, 'trick'); q.st.tricks++; return true;
+    }
+    if (k === 'trip' || k === 'shove') {
+      if (!c || c.t !== 0 || c.prot > 0) return false; n = r3Near(q, c); if (n.d > 28) return false;
+      var ux = (c.x - n.s.x) / (n.d || 1), uy = (c.y - n.s.y) / (n.d || 1);
+      if (k === 'trip') { c.stun = 0.8; r3Drop(q, c, ux * 90, uy * 90 - 40); r3Bub(q, n.s.i, 'Сам упал!'); r3Say(q, 'ПОДНОЖКА', '#e43b44', 1.4, 'СУДЬИ ВО ДВОРЕ НЕТ'); }
+      else { c.stun = 0.9; c.vx = ux * 300; c.vy = uy * 300; r3Drop(q, c, -ux * 60, 120); r3Bub(q, n.s.i, 'Подвинься!'); r3Say(q, 'ТОЛКНУЛИ', '#e43b44', 1.4, 'СТАРШИЕ ТОЛКАЮТСЯ'); q.shake = 0.3; }
+      n.s.noPick = 0.5; r3Ev(q, 'trick'); q.st.tricks++; return true;
+    }
+    if (k === 'taunt') {
+      if (!c || !c.man) return false; n = r3Near(q, c); if (n.d > 80) return false;
+      r3Bub(q, n.s.i, 'Промажешь, малышня!'); r3HeatUp(q, 0.22); r3Say(q, 'ЗАДИРАЮТ', '#e43b44', 1.6, 'НЕ СЛУШАЙ. ВЫДОХНИ'); r3Ev(q, 'trick'); q.st.tricks++; return true;
+    }
+    if (k === 'sweep') {
+      // дворник метёт шайбу метлой в угол к нашим воротам: и ничью, и из-под клюшки
+      if (p.shot || p.dog || (c && (c.t !== 0 || c.prot > 0))) return false;
+      for (i = 3, o = null; i < 6; i++) { d = r3Hyp(q.s[i].x - p.x, q.s[i].y - p.y); if (q.s[i].stun <= 0 && d < (c ? 26 : 34)) o = q.s[i]; }
+      if (!o) return false;
+      var gx = p.x < 160 ? R3XL + 30 : R3XR - 30, gy = R3YB - 30, l = r3Hyp(gx - p.x, gy - p.y) || 1;
+      if (c) { c.stun = 0.4; r3Drop(q, c, 0, 0); } p.vx = (gx - p.x) / l * 520; p.vy = (gy - p.y) / l * 520; p.by = 1; p.who = o.i; p.fromY = R3YT; p.pass = -1; p.shot = false; o.noPick = 0.5; o.fx = (gx - p.x) / l; o.fy = (gy - p.y) / l;
+      for (i = 0; i < 10; i++) q.parts.push({ x: p.x, y: p.y, vx: p.vx * 0.2 + (q.rnd() * 2 - 1) * 60, vy: p.vy * 0.2 + (q.rnd() * 2 - 1) * 60, l: 0.5, c: '#ffffff' });
+      r3Bub(q, o.i, 'Мусор со льда!'); r3Say(q, 'МЕТЛОЙ!', '#f77622', 1.4, 'ДВОРНИК ВЫМЕЛ ШАЙБУ'); r3Ev(q, 'trick'); q.st.tricks++; return true;
+    }
+    return true;
+  }
+  // собака: выбегает из-за сугроба, хватает шайбу (и ничью, и из-под клюшки), уносит и бросает у середины катка
+  function r3Dog(q, dt) {
+    var g = q.dog, p = q.puck, tx, ty, v = 250, dx, dy, d;
+    g.t += dt;
+    if (g.st === 'in') {
+      tx = p.x; ty = p.y; if (r3Hyp(tx - g.x, ty - g.y) < 13 && !p.shot) {
+        var c = p.own >= 0 ? q.s[p.own] : null; if (c) { c.stun = 0.4; r3Drop(q, c, 0, 0); } r3ShotEnd(q, false);
+        p.own = -1; p.dog = true; p.vx = p.vy = 0; p.pass = -1; p.shot = false; p.wall = 0; g.has = 1; g.st = 'run'; g.t = 0; g.tx = 70 + q.rnd() * 180; g.ty = R3MID + (q.rnd() * 2 - 1) * 40; if (r3Hyp(g.tx - g.x, g.ty - g.y) < 90) g.tx = g.x < 160 ? 236 : 84;
+        r3Say(q, 'СОБАКА!', '#feae34', 1.4, 'УНЕСЛА ШАЙБУ'); r3Ev(q, 'dogtake');
+      }
+      if (g.t > 6) g.st = 'out';
+    }
+    if (g.st === 'run') { tx = g.tx; ty = g.ty; v = 230; if (r3Hyp(tx - g.x, ty - g.y) < 8 || g.t > 2.6) { g.has = 0; g.st = 'out'; p.dog = false; p.x = r3Cl(g.x, R3XL + 8, R3XR - 8); p.y = g.y; p.vx = p.vy = 0; p.by = -1; p.who = -1; p.fromY = R3MID; for (var i = 0; i < 6; i++) q.s[i].noPick = Math.max(q.s[i].noPick, 0.25); } }
+    if (g.st === 'out') { tx = g.x < 160 ? R3XL - 30 : R3XR + 30; ty = g.y; if (Math.abs(tx - g.x) < 6) { q.dog = null; return; } }
+    dx = tx - g.x; dy = ty - g.y; d = r3Hyp(dx, dy) || 1; g.x += dx / d * v * dt; g.y = r3Cl(g.y + dy / d * v * dt, R3YT + 8, R3YB - 6); g.f = dx >= 0 ? 1 : -1; g.run += dt;
+    if (g.has) { p.x = r3Cl(g.x + g.f * 10, R3XL, R3XR); p.y = g.y - 2; }
+  }
+  /* выдох: правый палец держится ровно. Голова остывает только так. Работает и в игре, и пока команды встают после гола.
+     Голова горит (q.fire): короткий выдох не тушит. Надо держать палец 2 секунды подряд (R3CALM) */
+  function r3Breath(q, dt) {
+    var P = q.PR, h = q.s[q.ctl];
+    if (P) {
+      P.sp = P.sp * 0.75 + (P.mv / dt) * 0.25; P.mv = 0;
+      var steady = r3Cl(1 - (P.sp - 25) / 90, 0, 1), rate = steady * (0.85 + 0.45 * Math.min(1, (h.spd || 0) / 170));
+      if (P.sp > 140) { q.breath = Math.max(0, q.breath - 2 * dt); q.wasFull = false; q.over = 0; q.breathing = false; q.calm = 0; }
+      else {
+        if (q.fire && steady > 0.5) { q.calm += dt; if (q.calm >= R3CALM) { q.fire = false; q.calm = 0; q.heat = Math.min(q.heat, 0.2); q.hint = null; q.st.calm++; r3Say(q, 'ГОЛОВА ОСТЫЛА', '#2ce8f5', 1.3); r3Ev(q, 'calm'); } }
+        if (q.wasFull) { q.over += dt; q.breath = q.over <= R3BT ? 1 : Math.max(0.5, 1 - (q.over - R3BT) * 0.5); q.breathing = false; }
+        else if (rate > 0.05) { q.breathing = true; q.breath += rate * dt / R3BREATH; r3Cool(q, 0.08 * rate * dt); if (q.breath >= 1) { q.breath = 1; q.wasFull = true; q.over = 0; r3Cool(q, 0.3); r3Ev(q, 'full'); } }
+        else q.breathing = false;
+      }
+    } else { q.breath = Math.max(0, q.breath - 3 * dt); q.wasFull = false; q.over = 0; q.breathing = false; q.calm = 0; }
+    if (q.fire && q.heat < 0.8) q.heat = 0.8;
   }
   // один шаг игры: вынесен отдельно, чтобы его могла гонять автопроверка
   function r3Step(q, dt) {
-    var p = q.puck, i, j, s, o, d, h = q.s[0];
-    q.T += dt; if (q.msg && (q.msg.t -= dt) <= 0) q.msg = null; if (q.shake > 0) q.shake -= dt; if (q.tipT > 0) q.tipT -= dt; if (q.call > 0) q.call -= dt;
+    var p = q.puck, i, j, s, o, d, h, slow = q.ph === 'goal' && q.slow > 0, sdt = slow ? dt * 0.25 : dt;
+    q.T += dt; if (q.msg && (q.msg.t -= dt) <= 0) q.msg = null; if (q.shake > 0) q.shake -= dt; if (q.tipT > 0) q.tipT -= dt; if (q.flash > 0) q.flash -= dt; if (q.pokeT > 0) q.pokeT -= dt; if (q.mom > 0) q.mom -= dt;
+    if (q.bootJ && (q.bootJ.t -= dt) <= 0) q.bootJ = null; if (q.pokeFx && (q.pokeFx.t -= dt) <= 0) q.pokeFx = null; if (q.hint && (q.hint.t -= dt) <= 0) q.hint = null;
     for (i = q.bub.length - 1; i >= 0; i--) if ((q.bub[i].t -= dt) <= 0) q.bub.splice(i, 1);
-    for (i = q.parts.length - 1; i >= 0; i--) { var pa = q.parts[i]; pa.l -= dt; pa.x += pa.vx * dt; pa.y += pa.vy * dt; if (pa.l <= 0) q.parts.splice(i, 1); }
+    for (i = q.parts.length - 1; i >= 0; i--) { var pa = q.parts[i]; pa.l -= sdt; pa.x += pa.vx * sdt; pa.y += pa.vy * sdt; if (pa.l <= 0) q.parts.splice(i, 1); }
     if (q.ph === 'done') return;
-    if (q.ph === 'ready') { if (q.sc[0] + q.sc[1]) q.left -= dt; if ((q.phT -= dt) <= 0) { q.ph = 'play'; if (q.PR) q.PR.t0 = q.T - 1; } r3Aim(q); return; }
+    if (q.ph === 'ready') { if (q.sc[0] + q.sc[1]) q.left -= dt; if ((q.phT -= dt) <= 0) { q.ph = 'play'; if (q.PR) q.PR.t0 = q.T - 1; } r3Breath(q, dt); r3Aim(q); return; }
     if (q.ph === 'end') { if ((q.phT -= dt) <= 0) q.ph = 'done'; return; }
     if (q.ph === 'goal') {
-      q.phT -= dt; q.left -= dt; for (i = 0; i < 6; i++) { s = q.s[i]; s.vx *= Math.pow(0.05, dt); s.vy *= Math.pow(0.05, dt); s.x = r3Cl(s.x + s.vx * dt, R3XL + 6, R3XR - 6); s.y = r3Cl(s.y + s.vy * dt, R3YT + 6, R3YB - 2); if (s.up > 0) s.up -= dt; }
-      if (q.phT <= 0) { if (q.win != null) r3End(q, q.win, q.how); else { r3Place(q, q.lastT === 0 ? 1 : 0); q.ph = 'ready'; q.phT = 1.3; } }
+      // праздник гола: первые мгновения всё замедлено, шайба влетает в сугроб за валенками
+      q.phT -= dt; q.left -= dt; if (q.slow > 0) q.slow -= dt;
+      for (i = 0; i < 6; i++) { s = q.s[i]; if (!slow) { s.vx *= Math.pow(0.05, dt); s.vy *= Math.pow(0.05, dt); } s.x = r3Cl(s.x + s.vx * sdt, R3XL + 6, R3XR - 6); s.y = r3Cl(s.y + s.vy * sdt, R3YT + 6, R3YB - 2); if (s.up > 0) s.up -= dt; }
+      if (!p.gone) { p.x += p.vx * sdt; p.y += p.vy * sdt; if (p.y < R3YT - 12 || p.y > R3YB + 12 || !slow) { p.gone = true; p.vx = p.vy = 0; } }
+      if (q.dog) { if (q.dog.st === 'in') q.dog.st = 'out'; r3Dog(q, dt); }
+      r3Breath(q, dt);
+      if (q.phT <= 0) { if (q.win != null) r3End(q, q.win, q.how); else { r3Place(q, q.lastT === 0 ? 1 : 0); q.ph = 'ready'; q.phT = 1.5; if (q.decider) { r3Say(q, 'ГОЛ РЕШАЕТ', '#feae34', 1.8, 'КТО ЗАБЬЁТ, ТОТ ПОБЕДИЛ'); r3Ev(q, 'decider'); } } }
       return;
     }
     // фонарь: время идёт и в игре, и пока команды встают после гола
     q.left -= dt;
+    if (!q.final && !q.gold && q.left <= R3FIN && q.left > 0) {
+      q.final = true; var mom = null; for (i = 0; i < q.plan.length; i++) if (q.plan[i].k === 'mom' && !q.plan[i].done) mom = q.plan[i];
+      if (mom) { mom.done = 1; q.log.push('mom'); r3Do(q, mom); } else r3Say(q, '30 СЕКУНД', '#feae34', 1.8, 'ФОНАРЬ СКОРО МИГНЁТ');
+      r3Ev(q, 'final');
+    }
     if (q.left <= 0 && !q.gold) {
       if (q.sc[0] !== q.sc[1]) return r3End(q, q.sc[0] > q.sc[1], 'lamp');
       q.gold = true; q.gh = R3GHW; r3Say(q, 'НИЧЬЯ', '#fee761', 2.6, 'ВАЛЕНКИ ШИРЕ. ИГРАЕМ ДО ГОЛА'); r3Ev(q, 'lamp');
     }
-    if (q.gold) q.gh = Math.min(120, q.gh + (q.left < -8 ? 6 : 2) * dt); // ничья затянулась: валенки едут всё шире
+    // ничья затянулась: валенки едут всё шире
+    if (q.gold) q.gh = Math.min(120, q.gh + (q.left < -8 ? 6 : 2) * dt);
     if (q.left < -90) return r3End(q, false, 'lamp');
-    // герой: левый палец
+    // события матча: приём соперника или двор. Приём ждёт своей минуты до 18 секунд, потом вместо него выбегает собака
+    for (i = 0; i < q.plan.length; i++) { var e = q.plan[i]; if (e.done || e.k === 'mom' || q.T < e.t) continue; if (r3Do(q, e)) { e.done = 1; q.log.push(e.k); } else if (q.T > e.t + 18) e.k = 'dog'; break; }
+    if (q.drift && (q.drift.t -= dt) <= 0) q.drift = null; if (q.slip > 0) q.slip -= dt;
+    // ложная подсказка с берега: только пока голова горит, не больше двух за матч
+    if (q.fire && q.hintN < 2 && q.T > q.lieT && !q.hint) { q.hintN++; q.st.lies++; q.lieT = q.T + 9; q.hint = { x: r3Pick(q, R3LIE), t: 2.6, who: Math.floor(q.rnd() * R3FANS.length) }; r3Ev(q, 'lie'); }
+    r3Ctl(q); h = q.s[q.ctl];
+    // тот, кого ведёт игрок: левый палец
     var ix = q.ix, iy = q.iy, im = r3Hyp(ix, iy); if (im > 1) { ix /= im; iy /= im; } if (im < 0.18) { ix = 0; iy = 0; }
-    var hk = h.stun > 0 ? 0.35 : 1; h.tvx = ix * R3SPEED * hk; h.tvy = iy * R3SPEED * hk;
+    var hk = h.stun > 0 ? 0.35 : 1, mv = h.cfg.mv || R3SPEED; h.tvx = ix * mv * hk; h.tvy = iy * mv * hk;
     // остальные
     if ((q.roleT -= dt) <= 0) { q.roleT = 0.2; r3Roles(q); }
-    for (i = 1; i < 6; i++) { s = q.s[i]; r3Go(q, s); if (s.stun > 0) { s.tvx *= 0.3; s.tvy *= 0.3; } if ((s.slopT -= dt) <= 0) { s.slopT = 0.7 + 0.6 * q.rnd(); s.slop = (q.rnd() * 2 - 1) * (s.cfg.slop || 0); } if ((s.think -= dt) <= 0) { s.think = s.cfg.tick * (0.7 + 0.6 * q.rnd()); if (p.own === s.i && s.prot <= 0.35) r3Think(q, s); } }
+    for (i = 0; i < 6; i++) { s = q.s[i]; if (s.man) continue; r3Go(q, s); if (s.stun > 0) { s.tvx *= 0.3; s.tvy *= 0.3; } if ((s.slopT -= dt) <= 0) { s.slopT = 0.7 + 0.6 * q.rnd(); s.slop = (q.rnd() * 2 - 1) * (s.cfg.slop || 0); } if ((s.think -= dt) <= 0) { s.think = s.cfg.tick * (0.7 + 0.6 * q.rnd()); if (p.own === s.i && s.prot <= 0.35) r3Think(q, s); } }
+    var grip = q.slip > 0 ? 2.2 : 9, dr = q.drift;
     for (i = 0; i < 6; i++) {
-      s = q.s[i]; var kk = Math.min(1, dt * 9); s.vx += (s.tvx - s.vx) * kk; s.vy += (s.tvy - s.vy) * kk;
+      s = q.s[i]; var kk = Math.min(1, dt * grip), sl = dr && r3Hyp(s.x - dr.x, s.y - dr.y) < dr.r ? 0.5 : 1; s.vx += (s.tvx * sl - s.vx) * kk; s.vy += (s.tvy * sl - s.vy) * kk;
       s.x = r3Cl(s.x + s.vx * dt, R3XL + 6, R3XR - 6); s.y = r3Cl(s.y + s.vy * dt, R3YT + 6, R3YB - 2);
       var sp = r3Hyp(s.vx, s.vy); s.spd = sp; s.st += sp * dt * 0.09; if (sp > 25) { var fk = Math.min(1, dt * 10); s.fx += (s.vx / sp - s.fx) * fk; s.fy += (s.vy / sp - s.fy) * fk; }
       if (s.prot > 0) s.prot -= dt; if (s.stun > 0) s.stun -= dt; if (s.noPick > 0) s.noPick -= dt; if (s.up > 0) s.up -= dt; if (p.own === i) s.carry += dt;
     }
     for (i = 0; i < 6; i++) for (j = i + 1; j < 6; j++) { s = q.s[i]; o = q.s[j]; var ex = o.x - s.x, ey = o.y - s.y; d = r3Hyp(ex, ey); if (d < 15 && d > 0.01) { var push = (15 - d) / 2; ex /= d; ey /= d; s.x -= ex * push; s.y -= ey * push; o.x += ex * push; o.y += ey * push; } }
-    // выдох: правый палец держится ровно. Голова остывает только так
-    var P = q.PR;
-    if (P) {
-      P.sp = P.sp * 0.75 + (P.mv / dt) * 0.25; P.mv = 0;
-      var steady = r3Cl(1 - (P.sp - 25) / 90, 0, 1), rate = steady * (0.85 + 0.45 * Math.min(1, h.spd / 170));
-      if (P.sp > 140) { q.breath = Math.max(0, q.breath - 2 * dt); q.wasFull = false; q.over = 0; q.breathing = false; }
-      else if (q.wasFull) { q.over += dt; q.breath = q.over <= R3BT ? 1 : Math.max(0.5, 1 - (q.over - R3BT) * 0.5); q.breathing = false; }
-      else if (rate > 0.05) { q.breathing = true; q.breath += rate * dt / R3BREATH; q.heat = Math.max(0, q.heat - 0.08 * rate * dt); if (q.breath >= 1) { q.breath = 1; q.wasFull = true; q.over = 0; q.heat = Math.max(0, q.heat - 0.3); r3Ev(q, 'full'); } }
-      else q.breathing = false;
-    } else { q.breath = Math.max(0, q.breath - 3 * dt); q.wasFull = false; q.over = 0; q.breathing = false; }
+    r3Breath(q, dt);
+    if (q.onet > 0) q.onet -= dt; if (q.oneQ > 0) q.oneQ -= dt;
     r3Aim(q);
+    if (q.dog) r3Dog(q, dt);
+    if (p.dog) return;
     // шайба
     if (p.own >= 0) {
       var c = q.s[p.own]; p.x = r3Cl(c.x + c.fx * 8, R3XL + 3, R3XR - 3); p.y = r3Cl(c.y + c.fy * 6 - 1, R3YT + 2, R3YB - 2);
       if (c.prot <= 0) for (i = 0; i < 6; i++) {
         o = q.s[i]; if (o.t === c.t || o.stun > 0) continue; d = r3Hyp(o.x - c.x, o.y - c.y); if (d > o.cfg.reach + 7) continue;
-        var rate2 = o.man ? 5 * (1 - (c.cfg.guard || 0)) : o.cfg.steal * (c.man ? 1 + q.heat * 0.8 : 1.15);
-        if (q.rnd() < rate2 * dt) { p.own = -1; r3Take(q, i, 'steal'); c.stun = 0.45; if (c.man) { q.st.lost++; r3HeatUp(q, 0.1); r3Ev(q, 'lost'); r3Say(q, 'ОТОБРАЛИ', '#e43b44', 1.1); } if (o.man) { q.st.steals++; r3Ev(q, 'steal'); } break; }
+        var rate2 = o.man ? 5 * (1 - (c.cfg.guard || 0)) : o.cfg.steal * (c.man ? 1 + q.heat * 0.8 : 1.15) * (1 - (c.cfg.hold || 0));
+        if (q.rnd() < rate2 * dt) { p.own = -1; r3Take(q, i, 'steal'); c.stun = 0.45; if (c.man) { q.st.lost++; r3HeatUp(q, 0.1); r3Ev(q, 'lost'); r3Say(q, 'ОТОБРАЛИ', '#e43b44', 1.1); if (q.fire) r3Jeer(q); q.ctlT = -9; } if (o.man) { q.st.steals++; r3Ev(q, 'steal'); } break; }
       }
       return;
     }
     for (var k = 0; k < 4; k++) {
       var hh = dt / 4, gy; p.x += p.vx * hh; p.y += p.vy * hh;
-      if (p.x < R3XL + 3) { p.x = R3XL + 3; p.vx = Math.abs(p.vx) * 0.6; } if (p.x > R3XR - 3) { p.x = R3XR - 3; p.vx = -Math.abs(p.vx) * 0.6; }
+      // сугроб на льду: шайба в нём вязнет
+      if (dr && r3Hyp(p.x - dr.x, p.y - dr.y) < dr.r) { var fd = Math.pow(0.0005, hh); p.vx *= fd; p.vy *= fd; }
+      if (p.x < R3XL + 3 || p.x > R3XR - 3) {
+        var left = p.x < R3XL + 3, rk = p.wall ? R3WALLK : 0.6; p.x = left ? R3XL + 3 : R3XR - 3; p.vx = (left ? 1 : -1) * Math.abs(p.vx) * rk;
+        if (p.wall === 1) { p.wall = 2; r3Ev(q, 'wall'); for (i = 0; i < 6; i++) q.parts.push({ x: p.x, y: p.y, vx: (left ? 1 : -1) * (20 + q.rnd() * 70), vy: (q.rnd() * 2 - 1) * 60, l: 0.4, c: '#ffffff' }); }
+      }
       if (p.y < R3YT || p.y > R3YB) {
         var topG = p.y < R3YT, team = topG ? 0 : 1, gx = Math.abs(p.x - 160), okFrom = topG ? p.fromY < R3MID : p.fromY > R3MID;
         if (gx < q.gh - 2 && okFrom) return r3Goal(q, team);
+        // Рикошет: шайба от валенка идёт в ворота
+        if (p.boot && p.shot && okFrom && gx >= q.gh - 2 && gx < q.gh + 4) { p.boot = 2; q.st.posts++; r3Ev(q, 'post'); return r3Goal(q, team); }
         gy = topG ? R3YT : R3YB; p.y = gy; p.vy = (topG ? 1 : -1) * Math.abs(p.vy) * 0.55;
         if (gx < q.gh - 2) { q.st.noGoal++; p.vy = (topG ? 1 : -1) * Math.max(60, Math.abs(p.vy)); p.vx *= 0.5; r3Say(q, 'НЕ СЧИТАЕТСЯ', '#feae34', 1.8, 'ГОЛ ТОЛЬКО С ЧУЖОЙ ПОЛОВИНЫ'); r3Ev(q, 'post'); }
         else if (gx < q.gh + 4) { q.st.posts++; p.vx += (p.x < 160 ? -1 : 1) * 60 * (gx < q.gh ? -1 : 1); r3Say(q, 'ВАЛЕНОК!', '#feae34', 1.1); r3Ev(q, 'post'); }
-        if (p.shot) { p.shot = false; if (p.who === 0) r3ShotEnd(q, false); }
+        if (p.shot) { p.shot = false; if (q.pend) r3ShotEnd(q, false); }
       }
       var v = r3Hyp(p.vx, p.vy);
       for (i = 0; i < 6; i++) {
         s = q.s[i]; if (s.stun > 0 || s.noPick > 0) continue; d = r3Hyp(p.x - s.x, p.y - s.y + 2);
-        if (p.shot && v > 250) { if (s.t === p.by || d >= s.cfg.reach * (p.top ? 0.5 : 1) * (s.role === 'keep' || s.man ? 1 : 0.7)) continue; if (s.man) q.st.blocks++; r3Ev(q, 'block'); if (q.rnd() < (s.role === 'keep' ? 0.6 : 0.35)) { r3Take(q, i, 'block'); return; } p.vx = (p.vx > 0 ? -1 : 1) * (q.rnd() < 0.75 ? 1 : -1) * (170 + q.rnd() * 150); p.vy = -p.vy * 0.2; p.shot = false; s.noPick = 0.3; if (p.who === 0) r3ShotEnd(q, false); break; }
+        // сильный бросок (Пушка, бросок с лёта) закрыть труднее
+        if (p.shot && v > 250) { if (s.t === p.by || d >= s.cfg.reach * (p.top ? 0.5 : p.pow > 1.1 ? 0.8 : 1) * (s.role === 'keep' || s.man ? 1 : 0.7)) continue; if (s.man) q.st.blocks++; r3Ev(q, 'block'); if (q.rnd() < (s.role === 'keep' ? 0.6 : 0.35)) { r3Take(q, i, 'block'); return; } p.vx = (p.vx > 0 ? -1 : 1) * (q.rnd() < 0.75 ? 1 : -1) * (170 + q.rnd() * 150); p.vy = -p.vy * 0.2; p.shot = false; s.noPick = 0.3; if (q.pend) r3ShotEnd(q, false); break; }
         if (p.pass >= 0 && v > 150) { if (i === p.pass) { if (d < 15) { r3Take(q, i, 'recv'); return; } } else if (s.t !== p.by && d < s.cfg.reach - 1) { r3Take(q, i, 'icept'); return; } continue; }
         if (d < 12) { r3Take(q, i, s.t !== p.by ? 'icept' : 'get'); return; }
       }
     }
-    var f = Math.pow(p.shot ? 0.72 : 0.4, dt); p.vx *= f; p.vy *= f; if (p.shot && r3Hyp(p.vx, p.vy) < 250) { p.shot = false; if (p.who === 0) r3ShotEnd(q, false); }
+    var f = Math.pow(p.shot ? 0.72 : p.wall ? 0.55 : 0.4, dt); p.vx *= f; p.vy *= f; if (p.shot && r3Hyp(p.vx, p.vy) < 250) { p.shot = false; if (q.pend) r3ShotEnd(q, false); }
   }
-  /* Боты для автопроверки. Играют теми же «пальцами», что и человек (r3Stick, r3Down, r3Up).
-     ace: едет к воротам, всегда выдыхает до конца, целит точно в угол от сторожа, зовёт пас, идёт в отбор. Так не играет никто, это верхняя планка.
-     good: то же, но как хороший игрок: прицел гуляет на несколько точек, каждый четвёртый бросок без полного выдоха.  mid: едет и бросает без выдоха и без прицела, в отбор идёт лениво.
+  /* матч целиком в сохранение и обратно: выход посреди матча это пауза. Функции и палец не сохраняются.
+     После возврата матч начинается с короткой паузы «играем!» с того же места */
+  function r3Snap(q) { var o = {}, k; for (k in q) if (typeof q[k] !== 'function' && k !== 'PR' && k !== 'bub' && k !== 'parts' && k !== 'msg') o[k] = q[k]; return JSON.parse(JSON.stringify(o)); }
+  function r3Wake(snap, o) {
+    if (!snap || snap.v !== 2 || !snap.s || snap.s.length !== 6 || !snap.puck || snap.ph === 'done' || snap.ph === 'end') return null;
+    var q = JSON.parse(JSON.stringify(snap)); o = o || {}; q.rnd = o.rnd || Math.random; q.ev = o.ev || null; q.sim = o.sim ? 1 : 0; q.PR = null; q.bub = []; q.parts = []; q.msg = null; q.ix = q.iy = 0; q.aimX = null; q.tipT = 0;
+    if (q.ph === 'play') { q.ph = 'ready'; q.phT = 1.6; for (var i = 0; i < 6; i++) q.s[i].prot = Math.max(q.s[i].prot, 0.6); }
+    return q;
+  }
+  /* Боты для автопроверки. Играют теми же «пальцами», что и человек (r3Stick, r3Down, r3Move, r3Up), в обоих режимах управления.
+     ace: едет к воротам, всегда выдыхает до конца, целит точно в угол от сторожа, зовёт пас, бьёт с лёта, тычет клюшкой, тушит голову. Так не играет никто, это верхняя планка.
+     good: то же, но как хороший игрок: прицел гуляет на несколько точек, каждый четвёртый бросок без полного выдоха.
+     mid: едет и бросает без выдоха и без прицела, в отбор идёт лениво, тычет клюшкой редко, голову после пропущенной тушит через раз.
      rush: бросает сразу, откуда угодно.  idle: стоит.
      У ботов есть задержка, как у живых пальцев: шайба сменила хозяина, и бот соображает 0.35 с (ace), 0.45 с (good) или 0.6 с (mid, rush) */
+  var R3BX = 300, R3BY = 497;
   function r3Bot(q, style, b) { r3BotGo(q, style, b); b.lx = q.ix; b.ly = q.iy; }
   function r3BotGo(q, style, b) {
-    var h = q.s[0], p = q.puck, P = q.PR, i, o; q.ix = q.iy = 0;
-    if (q.ph !== 'play') { if (P) r3Up(q, true); b.t = 0; return; }
+    var h = q.s[q.ctl], p = q.puck, P = q.PR, i, o; q.ix = q.iy = 0;
+    var ace = style === 'ace', smart = ace || style === 'good', mid = style === 'mid';
+    function press() { r3Down(q, R3BX, R3BY); b.t = q.T; P = q.PR; }
+    function drop() { if (q.PR) r3Up(q, true); P = null; b.one = 0; }
+    function tap() { drop(); r3Down(q, R3BX, R3BY); return r3Up(q); }
+    function flick(dir) { drop(); r3Down(q, R3BX, R3BY); r3Move(q, R3BX + dir * 30, R3BY); return r3Up(q); }
+    if (b.fires !== q.st.fires) { b.fires = q.st.fires; b.rem = q.rnd() < 0.5; }
+    if (q.ph !== 'play') {
+      // пауза после гола: голова горит: умный бот держит палец, средний вспоминает через раз
+      if (q.fire && (smart || (mid && b.rem))) { if (!P) press(); b.hold = 1; } else if (P) drop();
+      return;
+    }
+    if (b.hold) { b.hold = 0; drop(); }
     if (style === 'idle') return;
-    var key = p.own === 0 ? 4 : p.own < 0 ? 3 : p.own < 3 ? 2 : 1, ace = style === 'ace', lag = ace ? 0.35 : style === 'good' ? 0.45 : 0.6; if (ace) style = 'good'; if (b.key !== key) { b.key = key; b.keyT = q.T; }
-    if (q.T - b.keyT < lag) { q.ix = b.lx || 0; q.iy = b.ly || 0; return; }
+    var key = p.own === h.i ? 4 : p.own < 0 ? 3 : p.own < 3 ? 2 : 1, lag = ace ? 0.35 : smart ? 0.45 : 0.6; if (b.key !== key) { b.key = key; b.keyT = q.T; }
+    // пас летит тому, кого ведёшь: умный бот заранее прижимает палец, чтобы ударить с лёта
+    var mineFly = p.own < 0 && p.pass === h.i && p.by === 0 && !p.dog;
+    if (mineFly && !P && !b.one && !b.flyT) { b.flyT = 1; if (smart || (mid && q.mode === 'A' && q.rnd() < 0.4)) { press(); b.one = 1; } }
+    if (!mineFly) b.flyT = 0;
+    if (q.T - b.keyT < lag && !(b.one && p.own === h.i)) { q.ix = b.lx || 0; q.iy = b.ly || 0; return; }
     function go(x, y, k) { var dx = x - h.x, dy = y - h.y, d = r3Hyp(dx, dy); if (d > 4) { q.ix = dx / d * (k || 1); q.iy = dy / d * (k || 1); } }
     var n = r3Near(q, h), kp = null, kd = 1e9; for (i = 3; i < 6; i++) { o = q.s[i]; var e = r3Hyp(o.x - 160, o.y - R3YT); if (e < kd) { kd = e; kp = o; } }
-    if (p.own === 0) {
-      if (style === 'rush') { go(160, R3YT + 70); if (!P) { r3Down(q, 240, 400); b.t = q.T; } else if (q.T - b.t > 0.26) r3Up(q); return; }
+    if (p.own === h.i) {
+      if (style === 'rush') { go(160, R3YT + 70); if (!P) press(); else if (q.T - b.t > 0.26) r3Up(q); return; }
       if (!b.side) b.side = kp.x > 160 ? -1 : 1;
       var sx = 160 + b.side * 44, sy = R3YT + 92; if (n.d < 46 && n.s.y < h.y + 8) sx += (h.x >= n.s.x ? 1 : -1) * 64;
-      go(sx, sy, style === 'mid' ? 0.85 : 1);
+      go(sx, sy, mid ? 0.85 : 1);
       var inR = h.y < R3MID - 34 && r3Hyp(160 - h.x, R3YT - h.y) < 150;
-      if (style === 'good') {
-        if (inR && !P) { r3Down(q, 240, 400); b.t = q.T; b.jit = ace ? 0 : (q.rnd() * 2 - 1) * 8; b.part = !ace && q.rnd() < 0.25; }
-        if (P) { var tx = 160 + (kp.x > 160 ? -1 : 1) * (q.gh - 9) + b.jit, off = (tx - 160) / R3AIMK; P.x = P.ox + off + (off > 0 ? 4 : -4);
+      if (b.one) {
+        // бросок с лёта: палец уже прижат, отпустить сразу после приёма
+        if (!P) { b.one = 0; return; }
+        if (h.y >= R3MID - 10) { drop(); return; }
+        if (smart) { var ox = (kp.x > 160 ? -1 : 1) * (q.gh - 10) / R3AIMK; P.x = P.ox + ox + (ox > 0 ? 4 : -4); }
+        if (q.T - b.t > R3QUICK + 0.03) { r3Up(q); b.one = 0; b.side = 0; }
+        return;
+      }
+      if (smart) {
+        if (inR && !P) { press(); b.jit = ace ? 0 : (q.rnd() * 2 - 1) * 8; b.part = !ace && q.rnd() < 0.25; }
+        if (P) { var tx = 160 + (kp.x > 160 ? -1 : 1) * (q.gh - 9) + (b.jit || 0), off = (tx - 160) / R3AIMK; P.x = P.ox + off + (off > 0 ? 4 : -4);
           if (q.wasFull || (b.part && q.breath > 0.6) || (n.d < 20 && q.T - b.t > 0.35)) { r3Up(q); b.side = 0; } }
-        else if (!inR && n.d < 24 && h.y > R3MID - 20 && q.T - (b.pt || -9) > 1.5) { b.pt = q.T; r3Down(q, 240, 400); r3Up(q); }
-      } else { if (inR && !P) { r3Down(q, 240, 400); b.t = q.T; } if (P && q.T - b.t > 0.3) { r3Up(q); b.side = 0; } }
+        else if (n.d < 30 && n.s.y < h.y && q.T - (b.pt || -9) > 1.5) {
+          // прижали: пас партнёру, который открыт впереди, или стенка от ближнего сугроба
+          var m = null; for (i = 0; i < 3; i++) { o = q.s[i]; if (o !== h && o.y < h.y - 20 && r3Open(q, h, o.x, o.y)) m = o; }
+          b.pt = q.T; if (m || h.y > R3MID - 20) tap(); else if (q.T - (b.wt || -9) > 5 && Math.min(h.x - R3XL, R3XR - h.x) < 110) { b.wt = q.T; flick(h.x < 160 ? -1 : 1); }
+        }
+      } else {
+        if (inR && !P) { press(); b.aim = q.rnd() < 0.5 ? (kp.x > 160 ? -1 : 1) * (q.gh - 12) + (q.rnd() * 2 - 1) * 10 : 0; }
+        if (P && b.aim) P.x = P.ox + b.aim / R3AIMK + (b.aim > 0 ? 4 : -4);
+        if (P && q.T - b.t > 0.3) { r3Up(q); b.side = 0; }
+        else if (!P && mid && q.T - (b.pt || -9) > 0.9) {
+          // средний игрок: отдаёт пас тому, кто открыт и ближе к воротам. В режиме А это его главный приём, в режиме Б только когда прижали
+          b.pt = q.T; var mo = null, hd = r3Hyp(160 - h.x, R3YT - h.y); for (i = 0; i < 3; i++) { o = q.s[i]; if (o !== h && r3Hyp(160 - o.x, R3YT - o.y) < hd - 30 && r3Open(q, h, o.x, o.y)) mo = o; }
+          if (mo && (q.mode === 'A' ? (n.d < 50 || !inR) && q.rnd() < 0.6 : n.d < 22 && !inR && q.rnd() < 0.5)) tap();
+        }
+      }
       return;
     }
     b.side = 0;
-    if (style === 'rush') { if (P) r3Up(q, true); if (p.own < 0) go(p.x, p.y); else if (p.own >= 3) go(q.s[p.own].x, q.s[p.own].y); return; }
-    var k = style === 'mid' ? 0.75 : 1;
-    if (style === 'good') { if (!P && q.heat > 0.3 && p.own >= 3) { r3Down(q, 240, 400); b.t = q.T; } else if (P && (q.wasFull || q.heat < 0.05)) r3Up(q, true); } else if (P) r3Up(q, true);
-    if (p.own < 0) { if (p.pass < 0 || p.pass === 0 || q.s[p.pass].t === 1) go(p.x + p.vx * 0.1, p.y + p.vy * 0.1, k); else go(q.s[p.pass].x > 160 ? 110 : 210, R3YT + 96, k); }
-    else if (p.own < 3) { var m = q.s[p.own]; go(m.x > 160 ? 112 : 208, R3YT + 92, k); if (style === 'good' && !P && h.y < R3MID && q.T - (b.ct || -9) > 1.2) { b.ct = q.T; r3Down(q, 240, 400); r3Up(q); } }
-    else { var c = q.s[p.own]; go(c.x + c.vx * 0.18, c.y + c.vy * 0.18, k); }
+    if (b.one && !mineFly) drop();
+    if (style === 'rush') { if (P) drop(); if (p.own < 0) go(p.x, p.y); else if (p.own >= 3) go(q.s[p.own].x, q.s[p.own].y); return; }
+    var k = mid ? 0.75 : 1, c = p.own >= 3 ? q.s[p.own] : null, cd = c ? r3Hyp(c.x - h.x, c.y - h.y) : 1e9;
+    // тычок клюшкой: соперник с шайбой рядом
+    if (c && cd < R3POKE - 4 && q.pokeT <= 0 && c.prot <= 0 && q.T > (b.pk || 0)) { b.pk = q.T + (smart ? 0.3 : 1.6); if (smart || q.rnd() < 0.5) tap(); }
+    else if (smart) { if (!P && !b.one && (q.fire || q.heat > 0.3) && c) press(); else if (P && !b.one && !q.fire && (q.wasFull || q.heat < 0.05)) drop(); }
+    else if (P && !b.one) drop();
+    if (p.own < 0) { if (p.pass < 0 || p.pass === h.i || q.s[p.pass].t === 1) go(p.x + p.vx * 0.1, p.y + p.vy * 0.1, k); else go(q.s[p.pass].x > 160 ? 110 : 210, R3YT + 96, k); }
+    else if (p.own < 3) { var mm = q.s[p.own]; go(mm.x > 160 ? 112 : 208, R3YT + 92, k); if (smart && !P && h.y < R3MID && q.T - (b.ct || -9) > 1.2) { b.ct = q.T; tap(); } }
+    else go(c.x + c.vx * 0.18, c.y + c.vy * 0.18, k);
   }
-  // один матч без рисования
+  // один матч без рисования. o: mode 'A' | 'B', pair, plan, weather, events
   function r3Match(style, level, o) {
-    o = o || {}; var q = r3New({ sim: 1, level: level, pair: o.pair || R3PAIRS[(o.n || 0) % R3PAIRS.length], rnd: o.rnd, lamp: o.lamp, to: o.to }), b = {}, n = 0, dt = 1 / 60;
+    o = o || {}; var q = r3New({ sim: 1, level: level, pair: o.pair || R3PAIRS[(o.n || 0) % R3PAIRS.length], rnd: o.rnd, lamp: o.lamp, to: o.to, mode: o.mode, plan: o.plan, weather: o.weather, events: o.events }), b = {}, n = 0, dt = 1 / 60;
     while (q.ph !== 'done' && n++ < 60 * 400) { r3Bot(q, style, b); r3Step(q, dt); }
-    return { win: q.win === true, hung: q.ph !== 'done', sec: q.T, sc: q.sc.slice(), how: q.how, st: q.st, heat: q.heat };
+    return { win: q.win === true, hung: q.ph !== 'done', sec: q.T, sc: q.sc.slice(), how: q.how, st: q.st, heat: q.heat, pts: q.pts, log: q.log.slice(), plan: q.plan.length };
   }
   // n матчей на одной ступени
   function r3Sim(n, style, level, o) {
-    var r = { n: n, wins: 0, hung: 0, sec: 0, minSec: 1e9, maxSec: 0, gf: 0, ga: 0, five: 0, lamp: 0, gold: 0, in90: 0, shots: 0, goals: 0, mate: 0, passes: 0, steals: 0, lost: 0, hot: 0, top: 0, noGoal: 0, posts: 0, blocks: 0, secs: [] }, i, m;
+    o = o || {}; var r = { n: n, wins: 0, hung: 0, sec: 0, minSec: 1e9, maxSec: 0, gf: 0, ga: 0, five: 0, lamp: 0, gold: 0, in90: 0, pts: 0, ev0: 0, ev3: 0, evs: 0, kinds: {}, secs: [] }, i, m, k;
+    var KS = ['shots', 'goals', 'mate', 'passes', 'steals', 'lost', 'hot', 'top', 'noGoal', 'posts', 'blocks', 'onet', 'oneGoals', 'wall', 'wallGoals', 'poke', 'pokeOk', 'tricks', 'yard', 'calm', 'fires', 'jeers', 'lies', 'mateOne']; KS.forEach(function (x) { r[x] = 0; });
     for (i = 0; i < n; i++) {
-      m = r3Match(style, level, { n: i, rnd: o && o.rnd }); if (m.hung) r.hung++; if (m.win) r.wins++; r.sec += m.sec; r.secs.push(Math.round(m.sec)); r.minSec = Math.min(r.minSec, m.sec); r.maxSec = Math.max(r.maxSec, m.sec); r.gf += m.sc[0]; r.ga += m.sc[1]; r[m.how]++;
-      if (m.sec >= 90 && m.sec <= 180) r.in90++; r.shots += m.st.shots; r.goals += m.st.goals; r.mate += m.st.mate; r.passes += m.st.passes; r.steals += m.st.steals; r.lost += m.st.lost; r.hot += m.st.hot; r.top += m.st.top; r.noGoal += m.st.noGoal; r.posts += m.st.posts; r.blocks += m.st.blocks;
+      m = r3Match(style, level, { n: i, rnd: o.rnd, mode: o.mode, weather: o.weather }); if (m.hung) r.hung++; if (m.win) r.wins++; r.sec += m.sec; r.secs.push(Math.round(m.sec)); r.minSec = Math.min(r.minSec, m.sec); r.maxSec = Math.max(r.maxSec, m.sec); r.gf += m.sc[0]; r.ga += m.sc[1]; r[m.how]++;
+      if (m.sec >= 90 && m.sec <= 180) r.in90++; r.pts += m.pts; for (k = 0; k < KS.length; k++) r[KS[k]] += m.st[KS[k]];
+      r.evs += m.log.length; if (m.log.length === 0) r.ev0++; if (m.log.length > 2) r.ev3++; m.log.forEach(function (x) { r.kinds[x] = (r.kinds[x] || 0) + 1; });
     }
     return r;
   }
   // n серий: играем, пока не проиграем
-  function r3Series(n, style, cap, rnd) {
-    var r = { n: n, sum: 0, max: 0, hist: [] }, i, lv; for (i = 0; i < n; i++) { lv = 0; while (lv < (cap || 12) && r3Match(style, lv, { n: lv + i, rnd: rnd }).win) lv++; r.sum += lv; r.max = Math.max(r.max, lv); r.hist[lv] = (r.hist[lv] || 0) + 1; }
+  function r3Series(n, style, cap, rnd, mode) {
+    var r = { n: n, sum: 0, max: 0, hist: [] }, i, lv; for (i = 0; i < n; i++) { lv = 0; while (lv < (cap || 12) && r3Match(style, lv, { n: lv + i, rnd: rnd, mode: mode }).win) lv++; r.sum += lv; r.max = Math.max(r.max, lv); r.hist[lv] = (r.hist[lv] || 0) + 1; }
     return r;
   }
 
@@ -403,7 +704,7 @@
     if (say || k.up) { var wv = Math.floor(t * 6) % 2; B(k.coat2, x0 + bw - 1 + wv, coatTop - 5, 3, 8); B(k.mit, x0 + bw - 1 + wv, coatTop - 8, 3, 3); }
     else { B(k.coat2, x0 + bw - 1, coatTop + 1, 3, coatH - 4); B(k.mit, x0 + bw - 1, coatTop + coatH - 3, 3, 3); }
     B(k.coat, x0, coatTop, bw, coatH); B(k.coat2, x0, coatTop + coatH - 2, bw, 2); B(k.coat2, Math.round(k.x), coatTop + 2, 1, coatH - 4);
-    if (k.vest) { B('#fee761', x0, coatTop + 4, bw, 2); B('#c0cbdc', x0, coatTop + 8, bw, 1); }
+    if (k.vest) { B('#ffffff', x0, coatTop + 4, bw, 2); B('#c0cbdc', x0, coatTop + 9, bw, 1); }
     B(k.scarf, x0 + 1, coatTop - 1, bw - 2, 3); B(k.scarf, x0 + 2, coatTop + 2, 3, 4);
     if (k.braids) { B(k.hair, hx - 2, headTop + 4, 2, 9); B(k.hair, hx + hw, headTop + 4, 2, 9); B('#fee761', hx - 2, headTop + 11, 2, 1); B('#fee761', hx + hw, headTop + 11, 2, 1); }
     B('#e8b796', hx, headTop, hw, hh); B('#e4a672', hx, headTop + hh - 1, hw, 1);
@@ -451,81 +752,157 @@
     var g = x.createRadialGradient(285, 40, 4, 230, 210, 300); g.addColorStop(0, 'rgba(254,231,97,.5)'); g.addColorStop(0.5, 'rgba(254,231,97,.14)'); g.addColorStop(1, 'rgba(254,231,97,0)');
     x.fillStyle = g; x.fillRect(0, 30, R3W, R3H - 30); return c;
   }
+  // собака двора на бегу: рисунок из minigames/dvor-next.js (dvDog)
+  function r3DogPic(c, P, g, T) {
+    var B = P.B, x = Math.round(g.x), y = Math.round(g.y), col = '#b86f50', dk = '#733e39', wag = Math.floor(T * 10) % 2, f = Math.floor(T * 9) % 2;
+    P.D('rgba(14,12,24,.35)', x, y, 9, 2);
+    c.save(); c.translate(x, 0); c.scale(g.f, 1);
+    B(col, -8, y - 10, 14, 5); B(dk, -5, y - 10, 5, 2); B('#ffffff', 3, y - 7, 3, 2);
+    B(col, -7 + (f ? 1 : -1), y - 5, 2, 5); B(col, 3 + (f ? -1 : 1), y - 5, 2, 5); B(dk, -4 + (f ? -1 : 1), y - 5, 2, 4); B(dk, 1 + (f ? 1 : -1), y - 5, 2, 4);
+    B(col, -10, y - 13 - wag, 2, 5); B(col, 4, y - 14, 7, 6); B('#e8b796', 9, y - 11, 4, 3); B('#181425', 12, y - 11, 1, 1); B('#181425', 8, y - 12, 1, 1); B(dk, 4, y - 16, 2, 4); B('#e43b44', 4, y - 9, 2, 2);
+    if (g.has) { B('#181425', 10, y - 10, 5, 2); B('#5a6988', 11, y - 10, 3, 1); }
+    c.restore();
+  }
+  // огонь над горячей головой
+  function r3Flame(B, x, y, T) {
+    var f = Math.floor(T * 9) % 3;
+    B('#e43b44', x - 5, y - 4, 10, 5); B('#e43b44', x - 4 + f, y - 8, 4, 4); B('#e43b44', x + 1 - f, y - 7, 3, 3); B('#f77622', x - 3, y - 3, 6, 4); B('#f77622', x - 2 + f, y - 6, 3, 3); B('#fee761', x - 1, y - 2, 3, 3); B('#fee761', x - 1 + (f ? 1 : 0), y - 4, 1, 2);
+  }
+  // звезда героя
+  function r3Star(B, x, y) { B(R3OUT, x - 1, y - 4, 3, 2); B(R3OUT, x - 4, y - 2, 9, 3); B(R3OUT, x - 3, y, 7, 3); B('#fee761', x, y - 3, 1, 1); B('#fee761', x - 1, y - 2, 3, 1); B('#fee761', x - 3, y - 1, 7, 1); B('#fee761', x - 2, y, 5, 1); B('#feae34', x - 2, y + 1, 2, 1); B('#feae34', x + 1, y + 1, 2, 1); B('#ffffff', x, y - 1, 1, 1); }
+  // наклейка за ступень: значок 24x24 в рамке, как вкладыш
+  function r3Sticker(P, id) {
+    var B = P.B, D = P.D, s = R3STK[id]; if (!s) return;
+    B('#ffffff', 0, 0, 30, 30); B(s.bg, 2, 2, 26, 26); B('rgba(255,255,255,.25)', 2, 2, 26, 3);
+    if (id === 'own') { [7, 18].forEach(function (x) { B(R3OUT, x - 1, 7, 7, 15); B(R3OUT, x - 1, 17, 10, 6); B('#8b9bb4', x, 8, 5, 13); B('#c0cbdc', x, 8, 2, 12); B('#8b9bb4', x, 18, 8, 4); }); B('#ffffff', 4, 23, 22, 2); }
+    else if (id === 'next') { B('#ffffff', 4, 18, 22, 6); B('#c0cbdc', 4, 22, 22, 2); B(R3OUT, 12, 6, 7, 5); B('#262b44', 13, 7, 5, 3); B('#5a6988', 14, 7, 3, 1); B('#b86f50', 8, 10, 1, 10); B('#b86f50', 21, 10, 1, 10); B('#fee761', 9, 10, 12, 2); B('#feae34', 9, 12, 12, 1); }
+    else if (id === 'big') { D('#e8b796', 15, 16, 6, 6); B('#181425', 12, 15, 2, 2); B('#181425', 17, 15, 2, 2); B('#ffffff', 12, 19, 7, 2); B('#fee761', 8, 7, 14, 5); B('#feae34', 8, 11, 14, 2); B('#feae34', 13, 4, 4, 3); }
+    else { for (var i = 0; i < 14; i++) B('#b86f50', 20 - Math.round(i * 0.7), 4 + i, 2, 1); B('#fee761', 6, 17, 10, 3); B('#feae34', 5, 20, 12, 5); B('#fee761', 7, 20, 1, 5); B('#fee761', 10, 20, 1, 5); B('#fee761', 13, 20, 1, 5); B('#ffffff', 22, 6, 2, 2); B('#ffffff', 8, 8, 1, 1); }
+  }
+  // место зрителя: малышня на сугробе за воротами ('fan0'...), ребята двора по бокам катка
+  function r3Spot(q, who) {
+    if (typeof who === 'number') return null; if (who.slice(0, 3) === 'fan') return [R3FANX[+who.slice(3)] || 44, 100];
+    var n = q.rest.indexOf(who); return [n === 1 ? 309 : 11, n === 0 ? 214 : n === 1 ? 250 : 322];
+  }
   function r3Paint(q, c, V) {
-    var x = c.getContext('2d'), tr = V.tr, i, T = q.T, sh = q.shake > 0 ? Math.round((Math.random() - 0.5) * 4) : 0, p = q.puck, h = q.s[0];
-    var lamp = q.ph === 'end' && q.how === 'lamp' ? (Math.sin(T * 38) > 0 ? 1 : 0.15) : q.ph === 'play' && !q.gold && q.left < 10 && Math.sin(T * (q.left < 4 ? 26 : 12)) > 0.6 ? 0.45 : 1;
+    var x = c.getContext('2d'), tr = V.tr, i, T = q.T, sh = q.shake > 0 ? Math.round((Math.random() - 0.5) * 4) : 0, p = q.puck, man = q.s[q.ctl], fast = r3Tempo(q) > 1;
+    var lamp = q.ph === 'end' && q.how === 'lamp' ? (Math.sin(T * 38) > 0 ? 1 : 0.15) : q.final && !q.gold && q.ph !== 'end' && Math.sin(T * (q.left < 10 ? 30 : 14)) > 0.45 ? 0.35 : 1;
     x.setTransform(2, 0, 0, 2, sh * 2, 0); x.imageSmoothingEnabled = false; x.globalAlpha = 1;
-    var P = r3Pen(x), B = P.B, D = P.D;
+    var P = r3Pen(x), B = P.B, D = P.D, rivC = q.tier === 'jan' ? R3COL.jan[0] : R3COL.riv[0];
     function tx(t, px, py, cl, sz, al) { x.font = (sz || 8) + 'px "Press Start 2P", monospace'; x.textAlign = al || 'center'; x.textBaseline = 'middle'; x.fillStyle = cl; x.fillText(t, px, py); }
     function tw(t, sz) { x.font = (sz || 8) + 'px "Press Start 2P", monospace'; return Math.ceil(x.measureText(t).width); }
     function plate(t, py, cl, sz, cxp) { var w = tw(t, sz) + 12, px = Math.round((cxp == null ? 160 : cxp) - w / 2); px = r3Cl(px, 2, R3W - w - 2); B('rgba(14,12,24,.86)', px, py - 8, w, 16); tx(t, px + w / 2, py + 1, cl, sz || 8); }
     function boot(bx, by) { B(R3OUT, bx - 4, by - 11, 8, 12); B(R3OUT, bx - 4, by - 4, 11, 5); B('#8b9bb4', bx - 3, by - 10, 6, 10); B('#c0cbdc', bx - 3, by - 10, 2, 9); B('#8b9bb4', bx - 3, by - 3, 9, 3); B('#262b44', bx - 3, by, 9, 1); B('#5a6988', bx - 3, by - 10, 6, 1); }
+    function talks(who) { return q.bub.some(function (b) { return b.who === who; }); }
     x.drawImage(V.back, 0, 0, R3W, R3H);
     B(['#2ce8f5', '#0099db', '#8be9fd', '#3a5a80'][Math.floor(T * 5) % 4], 169, 22, 6, 6);
+    // мама в окне зовёт домой
+    if (q.mom > 0) { B('#fffbe0', 157, 23, 6, 6); B('#e8b796', 159, 24, 3, 3); B('#e43b44', 158, 27, 5, 2); }
     // свет фонаря
     B(lamp > 0.5 ? '#fee761' : '#5a6988', 281, 34, 8, 3); if (lamp > 0.5) B('#ffffff', 283, 34, 4, 2);
     x.globalAlpha = lamp; x.drawImage(V.light, 0, 0); x.globalAlpha = 1;
-    // зрители на сугробе: те из ребят, кто сейчас не на льду
-    if (q.tier !== 'own') q.rest.forEach(function (id, n) { var kd = R3KIDS[id], o = {}, a; for (a in kd) o[a] = kd[a]; o.x = n === 1 ? 309 : 11; o.y = n === 0 ? 214 : n === 1 ? 250 : 322; o.ph = n * 2.1; o.stick = 0; o.up = q.ph === 'goal' && q.scorer >= 0 && q.scorer < 3 ? 1 : 0;
-      D('rgba(58,68,102,.3)', o.x, o.y, 9, 2); r3Kid(P, o, T, q.bub.some(function (b) { return b.who === id; })); });
-    // ворота: два валенка
-    B('rgba(228,59,68,.55)', 160 - q.gh, R3YT + 1, q.gh * 2, 1); B('rgba(44,232,245,.55)', 160 - q.gh, R3YB - 1, q.gh * 2, 1);
-    boot(160 - q.gh, R3YT + 3); boot(160 + q.gh, R3YT + 3);
-    // игроки по порядку сверху вниз
-    var ord = q.s.slice().sort(function (a, b) { return a.y + (a.man ? 16 : 0) - b.y - (b.man ? 16 : 0); }); // героя не закрывают те, кто стоит вплотную
-    var hx0 = Math.round(h.x), hy0 = Math.round(h.y);
-    // линия броска героя: как в игре, сужается на выдохе
-    if (p.own === 0 && q.ph === 'play') {
-      var A = q.aim, spr = r3Top(q) ? 0.004 : r3Spread(q), dy = h.y - 8 - R3YT, col = q.heat >= R3HOT ? '228,59,68' : q.heat >= 0.33 ? '254,174,52' : '99,199,77', al = q.PR ? 1 : 0.3;
-      var x1 = h.x + Math.tan(A.a - spr) * dy, x2 = h.x + Math.tan(A.a + spr) * dy, xc = h.x + Math.tan(A.a) * dy;
-      x.fillStyle = 'rgba(' + col + ',' + (0.16 * al) + ')'; x.beginPath(); x.moveTo(h.x, h.y - 8); x.lineTo(x1, R3YT); x.lineTo(x2, R3YT); x.closePath(); x.fill();
-      x.strokeStyle = 'rgba(' + col + ',' + (0.85 * al) + ')'; x.lineWidth = 1; x.beginPath(); x.moveTo(h.x, h.y - 8); x.lineTo(x1, R3YT); x.moveTo(h.x, h.y - 8); x.lineTo(x2, R3YT); x.stroke();
+    // снег идёт, если погода дня такая
+    if (q.wx === 'snow' || q.wx === 'blizzard') for (i = 0; i < (q.wx === 'blizzard' ? 46 : 22); i++) B('rgba(255,255,255,.75)', (i * 71 + T * (q.wx === 'blizzard' ? 90 : 14) * (1 + i % 3 * 0.3)) % R3W, (i * 53 + T * (30 + i % 5 * 9)) % R3H, 1 + i % 2, 1 + i % 2);
+    // берег: малышня на сугробе за воротами и те из ребят, кто сейчас не на льду. Наши забили: руки вверх
+    var party = q.ph === 'goal' && q.lastT === 0;
+    R3FANS.forEach(function (f, n) { var o = {}, a; for (a in f) o[a] = f[a]; o.x = R3FANX[n]; o.y = 100 - (party ? Math.abs(Math.round(Math.sin(T * 12 + n) * 3)) : 0); o.ph = n * 1.7; o.up = party ? 1 : 0; r3Kid(P, o, T, talks('fan' + n) || (q.hint && q.hint.who === n)); });
+    if (q.tier !== 'own') q.rest.forEach(function (id, n) { var kd = R3KIDS[id], o = {}, a, sp = r3Spot(q, id); for (a in kd) o[a] = kd[a]; o.x = sp[0]; o.y = sp[1] - (party ? Math.abs(Math.round(Math.sin(T * 12 + n) * 3)) : 0); o.ph = n * 2.1; o.stick = 0; o.up = party ? 1 : 0;
+      D('rgba(58,68,102,.3)', sp[0], sp[1], 9, 2); r3Kid(P, o, T, talks(id)); });
+    // скользко: лёд блестит. Сугроб на льду
+    if (q.slip > 0) { x.globalAlpha = 0.35 + 0.2 * Math.sin(T * 6); for (i = 0; i < 16; i++) B('#c0f4ff', 30 + (i * 67) % 250, 116 + (i * 131 + Math.floor(T * 20)) % 330, 14 + (i * 7) % 16, 1); x.globalAlpha = 1; }
+    if (q.drift) { var dr = q.drift, da = Math.min(1, dr.t, 28 - dr.t + 0.3); x.globalAlpha = r3Cl(da, 0, 1); D('#8b9bb4', dr.x, dr.y + 3, dr.r, Math.round(dr.r * 0.55)); D('#dfe9f5', dr.x, dr.y, dr.r - 1, Math.round(dr.r * 0.55)); D('#ffffff', dr.x - 4, dr.y - 3, dr.r - 9, Math.round(dr.r * 0.3)); x.globalAlpha = 1; }
+    // ворота: два валенка. После гола валенки подпрыгивают
+    function jump(top, n) { var j = q.bootJ; return j && !!j.top === top ? Math.round(Math.abs(Math.sin((1.4 - j.t) * 13 + n * 1.4)) * 9 * Math.min(1, j.t * 1.5)) : 0; }
+    B('rgba(228,59,68,.55)', 160 - q.gh, R3YT + 1, q.gh * 2, 1); B('rgba(254,231,97,.55)', 160 - q.gh, R3YB - 1, q.gh * 2, 1);
+    boot(160 - q.gh, R3YT + 3 - jump(true, 0)); boot(160 + q.gh, R3YT + 3 - jump(true, 1));
+    // игроки по порядку сверху вниз. Героя не закрывают те, кто стоит вплотную
+    var ord = q.s.slice().sort(function (a, b) { return a.y + (a.hero ? 16 : 0) - b.y - (b.hero ? 16 : 0); });
+    // линия броска: как в игре, сужается на выдохе
+    if (p.own === man.i && q.ph === 'play') {
+      var A = q.aim, spr = r3Top(q) ? 0.004 : r3Spread(q) * (q.onet > 0 ? 0.6 : 1), dy = man.y - 8 - R3YT, col = q.heat >= R3HOT ? '228,59,68' : q.heat >= 0.33 ? '254,174,52' : '99,199,77', al = q.PR ? 1 : 0.3;
+      var x1 = man.x + Math.tan(A.a - spr) * dy, x2 = man.x + Math.tan(A.a + spr) * dy, xc = man.x + Math.tan(A.a) * dy;
+      x.fillStyle = 'rgba(' + col + ',' + (0.16 * al) + ')'; x.beginPath(); x.moveTo(man.x, man.y - 8); x.lineTo(x1, R3YT); x.lineTo(x2, R3YT); x.closePath(); x.fill();
+      x.strokeStyle = 'rgba(' + col + ',' + (0.85 * al) + ')'; x.lineWidth = 1; x.beginPath(); x.moveTo(man.x, man.y - 8); x.lineTo(x1, R3YT); x.moveTo(man.x, man.y - 8); x.lineTo(x2, R3YT); x.stroke();
       if (q.PR) { B(R3OUT, xc - 3, R3YT - 6, 7, 7); B(r3Top(q) ? '#ffffff' : '#fee761', xc - 2, R3YT - 5, 5, 5); }
-      if (h.y >= R3MID && q.PR) plate(tr('СО СВОЕЙ ПОЛОВИНЫ ГОЛ НЕ СЧИТАЕТСЯ'), R3MID - 14, '#feae34', 6);
+      if (man.y >= R3MID && q.PR) plate(tr('СО СВОЕЙ ПОЛОВИНЫ ГОЛ НЕ СЧИТАЕТСЯ'), R3MID - 14, '#feae34', 6);
     }
     ord.forEach(function (s) {
-      var sx = Math.round(s.x), sy = Math.round(s.y), mine = s.t === 0, has = p.own === s.i;
-      D('rgba(14,12,24,.35)', sx, sy, 10, 3);
-      x.strokeStyle = s.man ? '#fee761' : mine ? '#2ce8f5' : '#e43b44'; x.lineWidth = s.man || has ? 2 : 1; x.beginPath(); x.ellipse(sx, sy, 10, 4, 0, 0, 6.3); x.stroke();
-      if (s.man) {
-        var im = s.up > 0 ? V.heroUp : V.hero, bob = s.spd > 30 ? Math.floor(s.st) % 2 : 0;
+      var sx = Math.round(s.x), sy = Math.round(s.y), mine = s.t === 0, has = p.own === s.i, tc = mine ? R3COL.me[0] : rivC, top;
+      // диск цвета команды под ногами: свой или чужой видно сразу
+      D('rgba(14,12,24,.35)', sx, sy + 1, 12, 4); x.globalAlpha = 0.5; D(tc, sx, sy, 11, 4); x.globalAlpha = 1;
+      x.strokeStyle = tc; x.lineWidth = has ? 2 : 1; x.beginPath(); x.ellipse(sx, sy, 11, 4.5, 0, 0, 6.3); x.stroke();
+      if (s.man) { x.strokeStyle = '#ffffff'; x.lineWidth = 1; x.beginPath(); x.ellipse(sx, sy, 14 + (Math.floor(T * 4) % 2), 6.5, 0, 0, 6.3); x.stroke(); }
+      if (s.hero) {
+        var im = s.up > 0 ? V.heroUp : V.hero, bob = s.spd > 30 ? Math.floor(s.st) % 2 : 0; top = sy - 44 - bob;
         // клюшка героя рисуется отдельно, спрайт художника не меняется
         B('#b86f50', sx + 9, sy - 22, 1, 20); B('#262b44', sx + 6, sy - 3, 6, 2);
         if (im && im.complete !== false && (im.naturalWidth || im.width)) x.drawImage(im, sx - 10, sy - 41 - bob, 20, 42);
-        if (q.PR && q.ph === 'play') { var br = Math.min(1, q.breath); x.strokeStyle = q.wasFull ? '#ffffff' : '#2ce8f5'; x.lineWidth = 2; x.beginPath(); x.arc(sx, sy - 20, 17, -1.57, -1.57 + 6.283 * br); x.stroke(); }
-        var by0 = sy - 48 - bob + (Math.floor(T * 3) % 2); B(R3OUT, sx - 4, by0 - 1, 9, 3); B(R3OUT, sx - 2, by0 + 2, 5, 2); B(R3OUT, sx, by0 + 4, 1, 1); B('#fee761', sx - 3, by0, 7, 1); B('#fee761', sx - 2, by0 + 1, 5, 1); B('#fee761', sx - 1, by0 + 2, 3, 1); B('#fee761', sx, by0 + 3, 1, 1);
+        if (q.fire && s.man) r3Flame(B, sx, top + 2, T); else r3Star(B, sx, top - 3);
+        top -= q.fire && s.man ? 10 : 9;
       } else {
         var sc = s.look.tall ? 1.45 : 1.3, o = {}, a; for (a in s.look) o[a] = s.look[a]; o.x = 0; o.y = 0; o.ph = s.i * 1.9; o.step = s.spd > 30 ? Math.floor(s.st) % 2 : null; o.up = s.up > 0 ? 1 : 0;
-        x.save(); x.translate(sx, sy); x.scale(sc, sc); r3Kid(P, o, T, q.bub.some(function (b) { return b.who === s.i; })); x.restore();
-        if (s.stun > 0) { B('#ffffff', sx - 6, sy - 44, 2, 2); B('#ffffff', sx + 5, sy - 46, 2, 2); }
+        x.save(); x.translate(sx, sy); x.scale(sc, sc); r3Kid(P, o, T, talks(s.i)); x.restore();
+        top = sy - Math.round((s.look.big ? 39 : s.look.small ? 30 : 35) * sc) - 2;
+        if (s.stun > 0) { B('#ffffff', sx - 6, top + 2, 2, 2); B('#ffffff', sx + 5, top, 2, 2); }
+        if (q.fire && s.man) { r3Flame(B, sx, top, T); top -= 9; }
+      }
+      if (s.man) {
+        // маркер над тем, кого ведёшь; кольцо выдоха, а пока голова горит: кольцо долгого выдоха
+        var by0 = top - 6 + (Math.floor(T * 3) % 2); B(R3OUT, sx - 4, by0 - 1, 9, 3); B(R3OUT, sx - 2, by0 + 2, 5, 2); B(R3OUT, sx, by0 + 4, 1, 1); B('#fee761', sx - 3, by0, 7, 1); B('#fee761', sx - 2, by0 + 1, 5, 1); B('#fee761', sx - 1, by0 + 2, 3, 1); B('#fee761', sx, by0 + 3, 1, 1);
+        if (q.PR && q.ph !== 'end') {
+          if (q.fire) { x.strokeStyle = 'rgba(228,59,68,.6)'; x.lineWidth = 2; x.beginPath(); x.arc(sx, sy - 20, 19, 0, 6.3); x.stroke(); x.strokeStyle = '#2ce8f5'; x.beginPath(); x.arc(sx, sy - 20, 19, -1.57, -1.57 + 6.283 * Math.min(1, q.calm / R3CALM)); x.stroke(); }
+          else { var br = Math.min(1, q.breath); x.strokeStyle = q.wasFull ? '#ffffff' : '#2ce8f5'; x.lineWidth = 2; x.beginPath(); x.arc(sx, sy - 20, 17, -1.57, -1.57 + 6.283 * br); x.stroke(); }
+        }
+        if (has && q.onet > 0 && q.ph === 'play' && s.y < R3MID && Math.floor(T * 10) % 2) plate(tr('БЕЙ С ЛЁТА!'), top - 16, '#ffffff', 6, sx);
       }
     });
-    boot(160 - q.gh, R3YB + 4); boot(160 + q.gh, R3YB + 4);
-    // шайба
-    if (!p.gone) { var px = Math.round(p.x), py = Math.round(p.y), pc = p.own >= 0 ? q.s[p.own] : null; if (pc) { px = Math.round(pc.x + (pc.man ? 9 : -(pc.look.tall ? 14 : 12))); py = Math.round(pc.y - 1); } /* у того, кто ведёт, шайба лежит на крюке клюшки */ B('#ffffff', px - 4, py - 3, 9, 6); B('#c0cbdc', px - 4, py + 2, 9, 1); B(R3OUT, px - 3, py - 2, 7, 4); B('#3a4466', px - 2, py - 2, 5, 1); if (p.own < 0 && p.shot) B('rgba(255,255,255,.5)', px - Math.sign(p.vx) * 4 - 1, py - Math.sign(p.vy) * 6, 2, 2); }
+    boot(160 - q.gh, R3YB + 4 - jump(false, 0)); boot(160 + q.gh, R3YB + 4 - jump(false, 1));
+    if (q.dog) r3DogPic(x, P, q.dog, T);
+    // шайба. У того, кто ведёт, она лежит на крюке клюшки
+    if (!p.gone && !p.dog) { var px = Math.round(p.x), py = Math.round(p.y), pc = p.own >= 0 ? q.s[p.own] : null; if (pc) { px = Math.round(pc.x + (pc.hero ? 9 : -(pc.look.tall ? 14 : 12))); py = Math.round(pc.y - 1); }
+      B('#ffffff', px - 4, py - 3, 9, 6); B('#c0cbdc', px - 4, py + 2, 9, 1); B(R3OUT, px - 3, py - 2, 7, 4); B('#3a4466', px - 2, py - 2, 5, 1);
+      if (p.own < 0 && (p.shot || p.wall)) B(p.one ? '#fee761' : 'rgba(255,255,255,.5)', px - Math.sign(p.vx) * 4 - 1, py - Math.sign(p.vy) * 6, 2, 2); }
+    // тычок клюшкой: вспышка у шайбы
+    if (q.pokeFx) { var pf = q.pokeFx, pr = Math.round((0.25 - pf.t) * 40); B(pf.ok ? '#fee761' : '#ffffff', pf.x - pr, pf.y - 1, 3, 2); B(pf.ok ? '#fee761' : '#ffffff', pf.x + pr, pf.y - 1, 3, 2); B(pf.ok ? '#fee761' : '#ffffff', pf.x, pf.y - 1 - pr, 2, 3); B(pf.ok ? '#fee761' : '#ffffff', pf.x, pf.y + pr, 2, 3); }
     q.parts.forEach(function (a) { B(a.c, a.x, a.y, 2, 2); });
     // реплики
     q.bub.forEach(function (b) {
-      var bx, by, s = null; if (typeof b.who === 'number') { s = q.s[b.who]; bx = s.x; by = s.y - (s.man ? 52 : 46); } else { var n = q.rest.indexOf(b.who); bx = n === 1 ? 309 : 11; by = (n === 0 ? 214 : n === 1 ? 250 : 322) - 36; }
+      var bx, by, s = null, sp = r3Spot(q, b.who); if (sp) { bx = sp[0]; by = sp[1] - 36; } else { s = q.s[b.who]; bx = s.x; by = s.y - (s.hero ? 56 : 50); }
       var t = tr(b.x), w = tw(t, 6) + 8, lx = r3Cl(Math.round(bx - w / 2), 2, R3W - w - 2); by = Math.max(46, by);
       B(R3OUT, lx - 1, by - 7, w + 2, 14); B('#ffffff', lx, by - 6, w, 12); B('#ffffff', r3Cl(bx, lx + 3, lx + w - 5), by + 6, 3, 2); tx(t, lx + w / 2, by + 1, R3OUT, 6);
     });
+    if (q.mom > 0) { var mt = tr('Домой!'), mw = tw(mt, 6) + 8; B(R3OUT, 165, 9, mw + 2, 14); B('#ffffff', 166, 10, mw, 12); B('#ffffff', 166, 22, 3, 2); tx(mt, 166 + mw / 2, 17, '#a22633', 6); }
+    // последние 30 секунд и «гол решает»: рамка катка мигает
+    if (fast && q.ph !== 'end' && Math.floor(T * 4) % 2) { x.strokeStyle = 'rgba(254,174,52,.8)'; x.lineWidth = 2; x.strokeRect(R3XL - 1, R3YT + 1, R3XR - R3XL + 2, R3YB - R3YT - 2); }
+    // вспышка гола
+    if (q.flash > 0) B('rgba(255,255,255,' + Math.min(0.75, q.flash * 2.2).toFixed(2) + ')', 0, 0, R3W, R3H);
     // табло: голова слева, счёт по центру, фонарь под счётом. Правый верхний угол свободен под кнопку «двор»
     var hc = q.heat >= R3HOT ? '#e43b44' : q.heat > 0.3 ? '#feae34' : '#2ce8f5';
     B('rgba(14,12,24,.86)', 3, 4, 82, 30); B(R3OUT, 7, 8, 74, 8); B('#262b44', 8, 9, 72, 6); B(hc, 8, 9, Math.round(72 * q.heat), 6); B('#e43b44', 8 + Math.round(72 * R3HOT), 8, 1, 8);
-    tx(tr(q.breathing ? 'ВЫДОХ' : q.wasFull ? 'ПОЛНЫЙ ВЫДОХ' : q.heat >= R3HOT ? 'ГОЛОВА ГОРИТ' : q.heat > 0.05 ? 'ГОЛОВА ГРЕЕТСЯ' : 'ГОЛОВА ХОЛОДНАЯ'), 7, 26, q.breathing || q.wasFull ? '#2ce8f5' : q.heat >= R3HOT ? '#e43b44' : '#c0cbdc', 5, 'left');
+    if (q.fire) { B(Math.floor(T * 6) % 2 ? '#e43b44' : '#f77622', 3, 4, 82, 2); B(Math.floor(T * 6) % 2 ? '#e43b44' : '#f77622', 3, 32, 82, 2); }
+    tx(tr(q.fire ? (q.PR ? 'ДЕРЖИ, ДЕРЖИ...' : 'ДЕРЖИ ПАЛЕЦ 2 С') : q.breathing ? 'ВЫДОХ' : q.wasFull ? 'ПОЛНЫЙ ВЫДОХ' : q.heat >= R3HOT ? 'ГОЛОВА ГОРИТ' : q.heat > 0.05 ? 'ГОЛОВА ГРЕЕТСЯ' : 'ГОЛОВА ХОЛОДНАЯ'), 7, 26, q.fire ? (q.PR ? '#2ce8f5' : '#fee761') : q.breathing || q.wasFull ? '#2ce8f5' : q.heat >= R3HOT ? '#e43b44' : '#c0cbdc', 5, 'left');
     B('rgba(14,12,24,.86)', 88, 4, 160, 30);
-    tx(tr('ТЫ'), 126, 14, '#2ce8f5', 6, 'right'); tx(q.sc[0] + ':' + q.sc[1], 156, 14, '#ffffff', 12); tx(tr(r3TierOf(q.level).short), 188, 14, '#e43b44', 6, 'left');
-    var lf = Math.max(0, Math.ceil(q.left)), lt = q.gold ? tr('ДО ГОЛА') : tr('ФОНАРЬ') + ' ' + Math.floor(lf / 60) + ':' + ('0' + lf % 60).slice(-2);
-    tx(lt, 168, 28, q.gold || q.left < 15 ? '#feae34' : '#8b9bb4', 5);
-    // подсказки в начале первого матча
-    if (q.tipT > 0 && q.ph !== 'goal' && !q.msg) { plate(tr(V.lefty ? 'ПРАВЫЙ ПАЛЕЦ ВЕДЁТ' : 'ЛЕВЫЙ ПАЛЕЦ ВЕДЁТ'), R3YB + 12, '#2ce8f5', 6, V.lefty ? 236 : 84); plate(tr('ДЕРЖИ: ВЫДОХ'), R3YB + 4, '#fee761', 6, V.lefty ? 84 : 236); plate(tr('ОТПУСТИ: БРОСОК'), R3YB + 20, '#fee761', 6, V.lefty ? 84 : 236); plate(tr('ТАП: ПАС'), R3YB + 36, '#fee761', 6, V.lefty ? 84 : 236); }
-    else if (p.own > 0 && p.own < 3 && q.ph === 'play') plate(tr('ТАП: ДАЙ ПАС!'), R3YB + 20, '#2ce8f5', 6, V.lefty ? 84 : 236);
+    B(R3COL.me[0], 91, 10, 3, 8); B(rivC, 243, 10, 3, 8);
+    tx(tr('МЫ'), 126, 14, R3COL.me[0], 6, 'right'); tx(q.sc[0] + ':' + q.sc[1], 156, 14, '#ffffff', 12); tx(tr(r3TierOf(q.level).short), 188, 14, rivC, 6, 'left');
+    var lf = Math.max(0, Math.ceil(q.left)), lt = q.gold ? tr('ДО ГОЛА') : q.decider ? tr('ГОЛ РЕШАЕТ') : tr('ФОНАРЬ') + ' ' + Math.floor(lf / 60) + ':' + ('0' + lf % 60).slice(-2);
+    tx(lt, 168, 28, fast ? (Math.floor(T * 4) % 2 ? '#e43b44' : '#feae34') : '#8b9bb4', 5);
+    // подсказки: в начале первого матча, потом по делу
+    var rx = V.lefty ? 84 : 236, c2 = p.own >= 3 ? q.s[p.own] : null;
+    if (q.hint && q.ph === 'play') plate(tr(q.hint.x), R3YB + 20, '#fee761', 6, 160);
+    else if (q.tipT > 0 && q.ph !== 'goal' && !q.msg) { plate(tr(V.lefty ? 'ПРАВЫЙ ПАЛЕЦ ВЕДЁТ' : 'ЛЕВЫЙ ПАЛЕЦ ВЕДЁТ'), R3YB + 12, '#2ce8f5', 6, V.lefty ? 236 : 84); plate(tr('ДЕРЖИ: ВЫДОХ'), R3YB + 4, '#fee761', 6, rx); plate(tr('ОТПУСТИ: БРОСОК'), R3YB + 20, '#fee761', 6, rx); plate(tr('ТАП: ПАС. ВБОК: СТЕНКА'), R3YB + 36, '#fee761', 6, rx); }
+    else if (q.ph === 'play' && q.fire && !q.PR) plate(tr('ДЕРЖИ ПАЛЕЦ: ДОЛГИЙ ВЫДОХ'), R3YB + 20, '#e43b44', 6, rx);
+    else if (q.ph === 'play' && p.own > 0 && p.own < 3 && !q.s[p.own].man) plate(tr('ТАП: ДАЙ ПАС!'), R3YB + 20, '#2ce8f5', 6, rx);
+    else if (q.ph === 'play' && c2 && r3Hyp(c2.x - man.x, c2.y - man.y) < R3POKE + 8) plate(tr('ТАП: ТЫЧОК КЛЮШКОЙ'), R3YB + 20, q.pokeT > 0 ? '#5a6988' : '#fee761', 6, rx);
     // левый палец: кольцо, как в игре
     if (V.PL) { x.strokeStyle = 'rgba(0,153,219,.8)'; x.lineWidth = 2; x.beginPath(); x.arc(V.PL.ox, V.PL.oy, 22, 0, 6.3); x.stroke(); var lx2 = V.PL.x - V.PL.ox, ly2 = V.PL.y - V.PL.oy, ll = r3Hyp(lx2, ly2) || 1, lk = Math.min(1, 22 / ll); x.fillStyle = 'rgba(0,153,219,.8)'; x.beginPath(); x.arc(V.PL.ox + lx2 * lk, V.PL.oy + ly2 * lk, 8, 0, 6.3); x.fill(); }
-    if (q.ph === 'ready') plate(tr(q.sc[0] + q.sc[1] ? 'ИГРАЕМ!' : 'ДО ПЯТИ ГОЛОВ'), R3MID - 40, '#ffffff', 8);
-    if (q.msg) { plate(tr(q.msg.a), R3MID - 40, q.msg.c, 12); if (q.msg.b) plate(tr(q.msg.b), R3MID - 20, '#ffffff', 6); }
+    if (q.ph === 'ready' && !q.msg) plate(tr(q.sc[0] + q.sc[1] || q.T > 3 ? 'ИГРАЕМ!' : 'ДО ПЯТИ ГОЛОВ'), R3MID - 40, '#ffffff', 8);
+    if (q.msg) {
+      var big = q.ph === 'goal' && q.lastT === 0, pop = big ? Math.max(0, q.phT - 3.3) * 14 : 0;
+      plate(tr(q.msg.a), R3MID - 40 - (big ? 4 : 0), q.msg.c, big ? 16 + Math.round(pop) : 12); if (q.msg.b) plate(tr(q.msg.b), R3MID - 20 + (big ? 4 : 0), '#ffffff', 6);
+      if (big && q.lastPts) plate('+' + q.lastPts, R3MID + (q.msg.b ? 2 : -16), '#fee761', 8);
+    }
   }
+
 
   /* ---------- английский словарь модуля ---------- */
   var R3EN = {
@@ -562,6 +939,35 @@
     'Шайбу часто отбирали. Не стой с ней: отдай пас быстрым тапом.': 'The puck was stolen a lot. Do not stand with it: pass with a quick tap.', 'Бросай с выдохом: линия уже, шайба точнее.': 'Shoot with a breath: the line is narrower, the puck is more accurate.',
     'Ребята забили больше тебя. Зови пас тапом и бросай сам.': 'The kids scored more than you. Call for a pass with a tap and shoot yourself.', 'Сторож закрывает середину. Веди палец вбок и бей в угол.': 'The guard covers the middle. Slide your finger sideways and hit the corner.', 'Голова была холодной. Так и держи.': 'Your head stayed cool. Keep it that way.',
     'Выйти сейчас: матч проигран, серия оборвётся.': 'Leave now: the match is lost and the streak ends.', 'УЙТИ С КАТКА': 'LEAVE THE RINK', 'ИГРАТЬ ДАЛЬШЕ': 'KEEP PLAYING'
+    ,
+    // второй круг
+    'надёжный: шайбу у него не отнять': 'reliable: you cannot rob him', 'бьёт сам, издалека и сильно': 'shoots himself, hard and from far away', 'хитрит: пас от сугроба, гол от валенка': 'tricky: bank passes, goals off the boot', 'самая быстрая, сразу отдаёт пас': 'the fastest, passes right away',
+    'ГОООЛ!': 'GOOOAL!', 'Ура-а-а!': 'Hooraaay!', 'Красота!': 'Beautiful!', 'Мазила!': 'Butterfingers!', 'Дырка!': 'Sieve!', 'Горячая голова!': 'Hothead!', 'Клюшку переверни!': 'Flip your stick over!',
+    'Бей со своей половины!': 'Shoot from your own half!', 'Не дыши, бей сразу!': 'No breathing, just shoot!', 'Отдай шайбу чужим!': 'Give them the puck!',
+    'ДВА ВАЛЕНКА': 'TWO FELT BOOTS', 'КАТОК НАШ': 'OUR RINK', 'МАЛЫШНЯ СИЛЬНЕЕ': 'LITTLE ONES WIN', 'ЗОЛОТАЯ МЕТЛА': 'GOLDEN BROOM',
+    'СТЕНКА!': 'BANK PASS!', 'ОТ ВАЛЕНКА И В ВОРОТА': 'OFF THE BOOT AND IN', 'С ЛЁТА!': 'ONE-TIMER!', 'ПОСЛЕ СТЕНКИ!': 'OFF THE BANK PASS!', 'ЗАБИЛ ГЕРОЙ': 'THE HERO SCORED',
+    'ГОЛОВА ГОРИТ. ДЕРЖИ ПАЛЕЦ: ДОЛГИЙ ВЫДОХ': 'HEAD ON FIRE. HOLD: A LONG BREATH', 'СОБАКА!': 'THE DOG!', 'УНЕСЁТ ШАЙБУ': 'AFTER THE PUCK', 'УНЕСЛА ШАЙБУ': 'RAN OFF WITH THE PUCK', 'Держи её!': 'Catch the dog!',
+    'СУГРОБ НА ЛЬДУ': 'SNOWDRIFT ON THE ICE', 'МЕТЕЛЬ НАМЕЛА': 'THE BLIZZARD BLEW IT IN', 'СНЕГУ НАМЕЛО': 'THE SNOW PILED UP', 'СКОЛЬЗКО!': 'SLIPPERY!', 'ОТТЕПЕЛЬ: ЛЁД В ЛУЖАХ': 'THAW: PUDDLES ON THE ICE', 'МОРОЗ: ЛЁД КАК СТЕКЛО': 'FROST: ICE LIKE GLASS', 'ЛЁД КАК СТЕКЛО': 'ICE LIKE GLASS',
+    'Ну мам!': 'Aw, Mom!', 'Ещё пять минут!': 'Five more minutes!', 'МАМА ЗОВЁТ ДОМОЙ': 'MOM IS CALLING', 'ФОНАРЬ СКОРО МИГНЁТ': 'THE LAMP WILL BLINK SOON', 'Домой!': 'Come home!',
+    'Обманул!': 'Fooled you!', 'ЛОЖНЫЙ ПАС': 'FAKE PASS', 'СОСЕДИ ХИТРЯТ': 'THE NEXT YARD PLAYS TRICKS', 'Сам упал!': 'You fell by yourself!', 'ПОДНОЖКА': 'TRIPPED', 'СУДЬИ ВО ДВОРЕ НЕТ': 'NO REFEREE IN THE YARD',
+    'Подвинься!': 'Move over!', 'ТОЛКНУЛИ': 'SHOVED', 'СТАРШИЕ ТОЛКАЮТСЯ': 'THE BIG KIDS SHOVE', 'Промажешь, малышня!': 'You will miss, little one!', 'ЗАДИРАЮТ': 'THEY TEASE YOU', 'НЕ СЛУШАЙ. ВЫДОХНИ': 'DO NOT LISTEN. BREATHE OUT',
+    'Мусор со льда!': 'Litter off the ice!', 'МЕТЛОЙ!': 'BROOMED!', 'ДВОРНИК ВЫМЕЛ ШАЙБУ': 'THE JANITOR SWEPT THE PUCK AWAY',
+    'ГОЛОВА ОСТЫЛА': 'HEAD IS COOL', 'ГОЛ РЕШАЕТ': 'NEXT GOAL DECIDES', 'КТО ЗАБЬЁТ, ТОТ ПОБЕДИЛ': 'WHOEVER SCORES WINS', '30 СЕКУНД': '30 SECONDS', 'БЕЙ С ЛЁТА!': 'ONE-TIME IT!',
+    'ДЕРЖИ, ДЕРЖИ...': 'HOLD, HOLD...', 'ДЕРЖИ ПАЛЕЦ 2 С': 'HOLD FOR 2 S', 'МЫ': 'US', 'ТАП: ПАС. ВБОК: СТЕНКА': 'TAP: PASS. FLICK: BANK', 'ДЕРЖИ ПАЛЕЦ: ДОЛГИЙ ВЫДОХ': 'HOLD: A LONG BREATH', 'ТАП: ТЫЧОК КЛЮШКОЙ': 'TAP: POKE CHECK',
+    'Правый палец ведёт того, над кем жёлтый маркер: у кого шайба, а в защите того, кто ближе к шайбе.': 'The right finger moves whoever has the yellow marker: the one with the puck, and on defense the one closest to the puck.',
+    'Левый палец ведёт того, над кем жёлтый маркер: у кого шайба, а в защите того, кто ближе к шайбе.': 'The left finger moves whoever has the yellow marker: the one with the puck, and on defense the one closest to the puck.',
+    'Быстрый тап: пас. Дальше ты ведёшь того, кто принял.': 'A quick tap is a pass. Then you move whoever received it.', 'Быстрый тап: пас. Шайба у партнёра: тап, и он сразу отдаст тебе.': 'A quick tap is a pass. If a teammate has the puck, tap and they pass to you at once.',
+    'КОМБИНАЦИИ': 'COMBOS', 'С лёта: принял пас и сразу бросил. Шайба летит точнее и сильнее.': 'One-timer: take a pass and shoot at once. The puck flies straighter and harder.',
+    'Стенка: быстро мазни пальцем вбок, шайба отскочит от сугроба партнёру или тебе на ход.': 'Bank pass: flick your finger sideways, and the puck bounces off the snowbank to a teammate or ahead of you.',
+    'Отбор: тап рядом с соперником с шайбой, это тычок клюшкой. Или просто въезжай в него.': 'Stealing: tap next to the rival with the puck for a poke check. Or just skate into them.', 'Гол героя стоит вдвое больше очков двора.': 'A goal by the hero is worth twice the yard points.',
+    'Пропустил: голова горит. Броски кривые, пасы улетают. Держи палец 2 секунды: долгий выдох её потушит. С берега будут кричать: не слушай.': 'Let one in: your head is on fire. Shots go wide, passes fly off. Hold your finger for 2 seconds: a long breath puts it out. The kids on the bank will shout: do not listen.',
+    'УПРАВЛЕНИЕ': 'CONTROLS', 'А: ВСЯ ТРОЙКА': 'A: ALL THREE', 'Б: ТОЛЬКО ГЕРОЙ': 'B: HERO ONLY', 'Ведёшь того, у кого шайба. В защите: того, кто ближе к шайбе.': 'You move whoever has the puck. On defense: whoever is closest to the puck.', 'Ведёшь только героя. Тап: партнёр сразу отдаёт пас.': 'You move only the hero. Tap: a teammate passes at once.',
+    'МАТЧ НА ПАУЗЕ': 'MATCH ON PAUSE', 'С тобой: ': 'With you: ', 'Сдался: матч проигран, серия оборвётся.': 'Give up: the match is lost and the streak ends.', 'ДОИГРАТЬ МАТЧ': 'FINISH THE MATCH', 'СДАТЬСЯ': 'GIVE UP', 'В ТРОЙКЕ': 'PICKED',
+    'ВЫБЕРИ ДВОИХ В ТРОЙКУ': 'PICK TWO FOR YOUR LINE', 'Трое остальных выйдут против тебя за свой двор.': 'The other three will play against you for the home yard.', 'Трое остальных болеют за тебя на сугробе.': 'The other three cheer for you from the snowbank.',
+    'ПАУЗА': 'PAUSE', 'Ты сдался. Это поражение.': 'You gave up. That is a loss.', 'Голова горела после пропущенных. Держи палец 2 секунды: долгий выдох её тушит.': 'Your head was on fire after their goals. Hold your finger for 2 seconds: a long breath puts it out.',
+    'Попробуй с лёта: пас, и сразу бросок тем, кто принял.': 'Try a one-timer: pass, and shoot at once with whoever received it.', 'Попробуй стенку: быстро мазни пальцем вбок, шайба отскочит от сугроба.': 'Try a bank pass: flick your finger sideways, and the puck bounces off the snowbank.',
+    'НОВАЯ НАКЛЕЙКА': 'NEW STICKER', 'Ищи её на шкафчике во дворе.': 'Look for it on the locker in the yard.', 'БЫЛО ПОБЕД ПОДРЯД': 'WINS IN A ROW BEFORE', 'ОЧКИ ДВОРА: РЕКОРД': 'YARD POINTS: RECORD', 'ОЧКИ ДВОРА': 'YARD POINTS',
+    'голов героя': 'hero goals', 'с лёта': 'one-timers', 'стенок': 'bank passes', 'Можно выйти: матч сохранится, доиграешь потом.': 'You can leave: the match is saved, finish it later.', 'ВЫЙТИ. МАТЧ СОХРАНИТСЯ': 'EXIT. THE MATCH IS SAVED'
   };
   var R3CSS = '.r3{position:relative;width:100%;height:100%;min-height:0;display:flex;flex-direction:column;background:#181425;color:#fff;font:19px/1.12 "Handjet","Arial Narrow",sans-serif;letter-spacing:.03em;-webkit-user-select:none;user-select:none}' +
     '.r3 *{box-sizing:border-box}.r3-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:8px}.r3-foot{flex:none;padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:7px;border-top:3px solid #3a4466;background:#262b44}' +
@@ -575,11 +981,17 @@
     '.r3-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;text-align:center}.r3-grid div{background:#262b44;box-shadow:inset 0 0 0 2px #3a4466;padding:8px 4px}.r3-grid b{display:block;font:14px "Press Start 2P",monospace;font-weight:400;color:#fee761;margin-bottom:6px}.r3-grid span{font-size:16px;color:#c0cbdc;line-height:1}' +
     '.r3-rink{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;background:#080b22}.r3-rink canvas{display:block;touch-action:none;background:#4b5270}' +
     '.r3-exit{flex:none;height:44px;border:0;border-top:3px solid #3a4466;background:#262b44;color:#c0cbdc;font:17px "Handjet","Arial Narrow",sans-serif;letter-spacing:.05em;cursor:pointer;padding-bottom:env(safe-area-inset-bottom,0px)}' +
-    '.r3-ask{position:absolute;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#262b44;border-top:3px solid #e43b44;display:flex;flex-direction:column;gap:7px}';
+    '.r3-ask{position:absolute;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#262b44;border-top:3px solid #fee761;display:flex;flex-direction:column;gap:7px}' +
+    '.r3-kids{display:flex;flex-direction:column;gap:4px}.r3-kid{display:flex;align-items:center;gap:9px;min-height:52px;padding:4px 9px 4px 5px;border:0;background:#262b44;box-shadow:inset 0 0 0 2px #3a4466;color:#c0cbdc;text-align:left;font:17px/1.05 "Handjet","Arial Narrow",sans-serif;letter-spacing:.03em;cursor:pointer}' +
+    '.r3-kid canvas{flex:none;width:28px;height:44px}.r3-kid span{flex:1 1 auto;min-width:0}.r3-kid b{display:block;font:8px "Press Start 2P",monospace;font-weight:400;color:#fff;margin-bottom:4px}.r3-kid em{flex:none;font:7px "Press Start 2P",monospace;font-style:normal;color:#fee761}.r3-kid.on{background:#3a4466;box-shadow:inset 0 0 0 2px #fee761}' +
+    '.r3-mode{display:flex;gap:6px;margin-bottom:6px}.r3-mode button{flex:1 1 0;min-height:42px;border:0;background:#181425;color:#c0cbdc;box-shadow:inset 0 0 0 2px #5a6988;font:7px/1.4 "Press Start 2P",monospace;cursor:pointer;padding:4px}.r3-mode button.on{background:#fee761;color:#181425;box-shadow:inset 0 -4px 0 #feae34}' +
+    '.r3-stk{display:flex;gap:12px;align-items:center}.r3-stk canvas{flex:none;width:60px;height:60px;transform:rotate(-4deg)}.r3-ask h2{color:#fee761;margin:0}';
 
   function run3na3(opts) {
-    var mount = opts.mount, en = opts.lang === 'en', Q = null, raf = 0, cv = null, dead = false, view = '', AC = null, last = 0, bot = opts.bot || '', botS = {}, V = null, lefty = !!opts.lefty, KEYS = {}, paused = false;
-    var S = opts.state || {}; S.streak = S.streak || 0; S.best = S.best || 0; S.n = S.n || 0;
+    var mount = opts.mount, en = opts.lang === 'en', Q = null, raf = 0, cv = null, dead = false, view = '', AC = null, last = 0, bot = opts.bot || '', botS = {}, V = null, lefty = !!opts.lefty, KEYS = {}, paused = false, mus = 0, beat = 0, autoT = 4;
+    var S = opts.state || {}; S.streak = S.streak || 0; S.best = S.best || 0; S.n = S.n || 0; S.pts = S.pts || 0; S.won = S.won || {};
+    S.mode = S.mode === 'A' || S.mode === 'B' ? S.mode : opts.mode === 'B' ? 'B' : 'A'; S.pair = r3Pair(S.pair);
+    if (S.saved && !r3Wake(S.saved)) delete S.saved;
     function save() { if (opts.save) opts.save(); }
     function tr(t) { var r = opts.tr ? opts.tr(t) : t; return en && r === t && R3EN[t] != null ? R3EN[t] : r; }
     if (typeof document !== 'undefined' && !document.getElementById('r3css')) { var st = document.createElement('style'); st.id = 'r3css'; st.textContent = R3CSS; document.head.appendChild(st); }
@@ -590,56 +1002,118 @@
     function noise(sec, freq, vol) { if (!sndOn()) return; try { var A = ac(), n = Math.floor(A.sampleRate * sec), buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0), i; for (i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n); var s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = vol; s.connect(f); f.connect(g); g.connect(A.destination); s.start(); } catch (e) {} }
     var X = opts.sfx || {}, SFX = {
       shot: X.shot || function () { beep([[520, 0.07, 'square', 140]], 0.05); noise(0.1, 2200, 0.05); },
+      one: X.one || function () { beep([[760, 0.05, 'square', 180], [1175, 0.06, 'square']], 0.06); noise(0.14, 2600, 0.08); },
       pass: X.pass || function () { beep([[660, 0.05, 'triangle', 440]], 0.05); },
-      goal: X.goal || function () { beep([[523, 0.08, 'square'], [659, 0.08, 'square'], [784, 0.08, 'square'], [1047, 0.22, 'square']], 0.06); noise(0.5, 1400, 0.05); },
+      wall: X.wall || function () { noise(0.09, 900, 0.14); beep([[300, 0.05, 'triangle', 180]], 0.05); },
+      wallok: X.wallok || function () { beep([[880, 0.05, 'triangle'], [1320, 0.08, 'triangle']], 0.05); },
+      goal: X.goal || function () { beep([[523, 0.08, 'square'], [659, 0.08, 'square'], [784, 0.08, 'square'], [1047, 0.22, 'square']], 0.06); noise(0.9, 1400, 0.07); noise(0.5, 700, 0.05); },
       rival: X.rival || function () { beep([[330, 0.12, 'sawtooth'], [247, 0.14, 'sawtooth'], [196, 0.24, 'sawtooth']], 0.05); },
       post: X.post || function () { beep([[240, 0.08, 'triangle', 120]], 0.07); noise(0.1, 600, 0.12); },
       block: X.block || function () { noise(0.1, 500, 0.16); },
       steal: X.steal || function () { beep([[880, 0.04, 'square'], [1175, 0.07, 'square']], 0.05); },
       lost: X.lost || function () { beep([[220, 0.12, 'sawtooth', 110]], 0.05); },
       full: X.full || function () { beep([[784, 0.07, 'sine'], [1175, 0.14, 'sine']], 0.06); },
+      calm: X.calm || function () { beep([[523, 0.1, 'sine'], [784, 0.1, 'sine'], [1047, 0.22, 'sine']], 0.06); },
       lamp: X.lamp || function () { beep([[1568, 0.05, 'triangle'], [0.01, 0.05, 'sine'], [1568, 0.05, 'triangle']], 0.05); },
+      final: X.final || function () { beep([[1568, 0.06, 'triangle'], [0.01, 0.06, 'sine'], [1568, 0.06, 'triangle'], [0.01, 0.06, 'sine'], [1976, 0.12, 'triangle']], 0.05); },
+      decider: X.decider || function () { beep([[392, 0.1, 'square'], [392, 0.1, 'square'], [784, 0.25, 'square']], 0.05); },
+      dog: X.dog || function () { beep([[420, 0.07, 'square', 300], [0.01, 0.06, 'sine'], [460, 0.08, 'square', 320]], 0.06); },
+      dogtake: X.dogtake || function () { beep([[500, 0.06, 'square', 340]], 0.06); },
+      trick: X.trick || function () { beep([[311, 0.08, 'sawtooth'], [233, 0.14, 'sawtooth']], 0.05); },
+      mom: X.mom || function () { beep([[988, 0.14, 'triangle'], [784, 0.22, 'triangle']], 0.06); },
+      slip: X.slip || function () { beep([[1200, 0.25, 'sine', 500]], 0.04); },
+      drift: X.drift || function () { noise(0.5, 400, 0.1); },
+      lie: X.lie || function () { beep([[700, 0.05, 'triangle'], [700, 0.05, 'triangle']], 0.03); },
       win: X.win || function () { beep([[523, 0.09, 'square'], [659, 0.09, 'square'], [784, 0.09, 'square'], [1047, 0.12, 'square'], [784, 0.08, 'square'], [1047, 0.3, 'square']], 0.06); },
       lose: X.lose || function () { beep([[392, 0.12, 'triangle'], [330, 0.12, 'triangle'], [262, 0.3, 'triangle']], 0.06); } };
     function buzz(ms) { if (opts.buzz) opts.buzz(ms); else if (sndOn()) try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
-    function ev(k) { if (SFX[k]) SFX[k](); if (k === 'goal' || k === 'rival') buzz(40); else if (k === 'full' || k === 'steal') buzz(15); else if (k === 'lost' || k === 'post') buzz(25); }
+    function ev(k) { if (SFX[k]) SFX[k](); if (k === 'goal' || k === 'rival') buzz(60); else if (k === 'full' || k === 'steal' || k === 'calm' || k === 'wallok') buzz(15); else if (k === 'lost' || k === 'post' || k === 'trick' || k === 'dogtake') buzz(25); }
+    // музыка матча: простой бас. В финале, при «гол решает» и в игре до гола темп в 1,6 раза быстрее и добавляется верхняя нота
+    var BASS = [110, 0, 165, 0, 147, 0, 165, 196];
+    function music(q, dt) {
+      if (opts.music === false || q.ph === 'end' || q.ph === 'done') return; var k = r3Tempo(q); if ((mus -= dt * k) > 0) return; mus += 0.42; if (mus < 0) mus = 0.42; beat++;
+      var f = BASS[beat % 8]; if (f) beep([[f, 0.11, 'triangle']], 0.035); if (k > 1 && beat % 2 === 0) beep([[880, 0.03, 'square']], 0.012);
+    }
     function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
     function T(t) { return esc(tr(t)); }
     function rivName(lv) { var n = tr(r3TierOf(lv).name), sh = r3Shift(lv); return sh > 1 ? n + '. ' + tr('СМЕНА ') + sh : n; }
-    function pairOf() { return R3PAIRS[S.n % R3PAIRS.length]; }
+    // погода дня: из параметра или из общего ключа двора ce_weather_today (только на сегодня)
+    function weather() {
+      if (opts.weather) return opts.weather;
+      try { var w = JSON.parse(localStorage.getItem('ce_weather_today') || 'null'), d = new Date(), day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); if (w && w.date === day && /^(blizzard|thaw|frost|clear|snow)$/.test(w.kind)) return w.kind; } catch (e) {}
+      return '';
+    }
+    /* наклейка за ступень, пройденную впервые. Общий ключ шкафчика ce_stickers: массив id. Модуль только дописывает свой id, чужие не трогает.
+       Если под ключом лежит не массив, модуль его не трогает и помнит наклейку у себя (state.won) */
+    function award(tier) {
+      var s = R3STK[tier], a = null, had = !!S.won[tier], raw; if (!s) return '';
+      try { raw = localStorage.getItem('ce_stickers'); a = raw == null ? [] : JSON.parse(raw); if (!Array.isArray(a)) a = null; } catch (e) { a = null; }
+      if (a && a.indexOf(s.id) >= 0) had = true;
+      S.won[tier] = 1; if (had) return '';
+      if (a) { a.push(s.id); try { localStorage.setItem('ce_stickers', JSON.stringify(a)); } catch (e) {} }
+      if (opts.onSticker) opts.onSticker(s.id, a ? a.slice() : [s.id]); return s.id;
+    }
     function scr(v, html, foot) { view = v; cancelAnimationFrame(raf); Q = null; cv = null; paused = false; mount.innerHTML = '<div class="r3" data-view="' + v + '"><div class="r3-body">' + html + '</div><div class="r3-foot">' + foot + '</div></div>'; }
+    function pics() {
+      Array.prototype.forEach.call(mount.querySelectorAll('canvas[data-r3-pic]'), function (c) { var x = c.getContext('2d'), id = c.getAttribute('data-r3-pic'), o = {}, a, kd = R3KIDS[id]; x.setTransform(2, 0, 0, 2, 0, 0); x.imageSmoothingEnabled = false; for (a in kd) o[a] = kd[a]; o.x = 14; o.y = 41; o.ph = 0; o.stick = 0; r3Kid(r3Pen(x), o, 1, false); });
+      Array.prototype.forEach.call(mount.querySelectorAll('canvas[data-r3-stk]'), function (c) { var x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); x.imageSmoothingEnabled = false; r3Sticker(r3Pen(x), c.getAttribute('data-r3-stk')); });
+    }
     function rulesHtml() { return '<section class="r3-panel r3-panel--gold" data-r3-rules="1"><h2>' + T('ПРАВИЛА ДВОРА') + '</h2><ol>' + R3RULES.map(function (r) { return '<li>' + T(r) + '</li>'; }).join('') + '</ol></section>'; }
     function howHtml() {
-      return '<section class="r3-panel"><h2>' + T('КАК ИГРАТЬ') + '</h2><p>' + T(lefty ? 'Правый палец ведёт героя.' : 'Левый палец ведёт героя.') + ' ' + T(lefty ? 'Левый палец: держи, идёт выдох, линия броска сужается. Веди вбок: прицел. Отпусти: бросок.' : 'Правый палец: держи, идёт выдох, линия броска сужается. Веди вбок: прицел. Отпусти: бросок.') + ' ' +
-        T('Быстрый тап: пас. Шайба у партнёра: тап, и он отдаст тебе.') + ' ' + T('Без шайбы въезжай в соперника: шайба твоя.') + '</p></section><section class="r3-panel r3-panel--hot"><p>' + T('Горячая голова мажет. Пропустил или потерял шайбу: выдохни.') + '</p></section>';
+      var A = S.mode === 'A';
+      return '<section class="r3-panel" data-r3-how="' + S.mode + '"><h2>' + T('КАК ИГРАТЬ') + '</h2><p>' +
+        T(A ? (lefty ? 'Правый палец ведёт того, над кем жёлтый маркер: у кого шайба, а в защите того, кто ближе к шайбе.' : 'Левый палец ведёт того, над кем жёлтый маркер: у кого шайба, а в защите того, кто ближе к шайбе.') : (lefty ? 'Правый палец ведёт героя.' : 'Левый палец ведёт героя.')) + ' ' +
+        T(lefty ? 'Левый палец: держи, идёт выдох, линия броска сужается. Веди вбок: прицел. Отпусти: бросок.' : 'Правый палец: держи, идёт выдох, линия броска сужается. Веди вбок: прицел. Отпусти: бросок.') + ' ' +
+        T(A ? 'Быстрый тап: пас. Дальше ты ведёшь того, кто принял.' : 'Быстрый тап: пас. Шайба у партнёра: тап, и он сразу отдаст тебе.') + '</p></section>' +
+        '<section class="r3-panel"><h2>' + T('КОМБИНАЦИИ') + '</h2><p>' + T('С лёта: принял пас и сразу бросил. Шайба летит точнее и сильнее.') + ' ' + T('Стенка: быстро мазни пальцем вбок, шайба отскочит от сугроба партнёру или тебе на ход.') + ' ' +
+        T('Отбор: тап рядом с соперником с шайбой, это тычок клюшкой. Или просто въезжай в него.') + ' ' + T('Гол героя стоит вдвое больше очков двора.') + '</p></section>' +
+        '<section class="r3-panel r3-panel--hot"><p>' + T('Пропустил: голова горит. Броски кривые, пасы улетают. Держи палец 2 секунды: долгий выдох её потушит. С берега будут кричать: не слушай.') + '</p></section>';
     }
-    // экран перед матчем: серия, кто выходит, кто с тобой, правила
+    function modeHtml() {
+      return '<section class="r3-panel"><h2>' + T('УПРАВЛЕНИЕ') + '</h2><div class="r3-mode"><button type="button" class="' + (S.mode === 'A' ? 'on' : '') + '" data-r3="modeA">' + T('А: ВСЯ ТРОЙКА') + '</button><button type="button" class="' + (S.mode === 'B' ? 'on' : '') + '" data-r3="modeB">' + T('Б: ТОЛЬКО ГЕРОЙ') + '</button></div><p class="r3-note" data-r3-modenote="1">' +
+        T(S.mode === 'A' ? 'Ведёшь того, у кого шайба. В защите: того, кто ближе к шайбе.' : 'Ведёшь только героя. Тап: партнёр сразу отдаёт пас.') + '</p></section>';
+    }
+    // экран перед матчем: серия, кто выходит, выбор двух партнёров, режим управления, правила. Если есть матч на паузе: сначала он
     function pre(full) {
-      var lv = S.streak, i, lad = '', pr = pairOf(), tier = r3TierOf(lv), cur = Math.min(lv, R3TIER.length - 1);
+      var lv = S.streak, i, lad = '', tier = r3TierOf(lv), cur = Math.min(lv, R3TIER.length - 1), sv = S.saved, head;
+      head = '<span class="r3-tag">' + T('КАТОК ЗА ГАРАЖАМИ') + '</span><h1>' + T('3 НА 3 ВО ДВОРЕ') + '</h1>' + (full ? '<p class="r3-lead">' + T('Ночь, фонарь, валенки вместо штанг. Победил: остаёшься на льду, а соперник выходит сильнее.') + '</p>' : '') +
+        '<div class="r3-two"><div><b data-r3-streak="1">' + S.streak + '</b>' + T('ПОБЕД ПОДРЯД') + '</div><div><b data-r3-best="1">' + S.best + '</b>' + T('РЕКОРД СЕРИИ') + '</div></div>';
+      if (sv) {
+        var lf = Math.max(0, Math.ceil(sv.left));
+        scr('pre', head + '<section class="r3-panel r3-panel--gold" data-r3-saved="1"><h2>' + T('МАТЧ НА ПАУЗЕ') + '</h2><div class="r3-final" style="font-size:30px">' + sv.sc[0] + ':' + sv.sc[1] + '<small>' + esc(rivName(sv.level)) + '</small></div><p style="text-align:center">' +
+          (sv.gold ? T('ДО ГОЛА') : T('ФОНАРЬ') + ' ' + Math.floor(lf / 60) + ':' + ('0' + lf % 60).slice(-2)) + '. ' + T('С тобой: ') + sv.pair.map(function (id) { return T(R3KIDS[id].name); }).join(', ') + '.</p></section>' +
+          '<p class="r3-note">' + T('Сдался: матч проигран, серия оборвётся.') + '</p>' + (full ? rulesHtml() + howHtml() : ''),
+          '<button class="r3-btn" type="button" data-r3="resume">' + T('ДОИГРАТЬ МАТЧ') + '</button><div style="display:flex;gap:7px"><button class="r3-opt" style="flex:1" type="button" data-r3="giveup">' + T('СДАТЬСЯ') + '</button><button class="r3-opt" style="flex:1" type="button" data-r3="exit">' + T('ВЫЙТИ') + '</button></div>');
+        return;
+      }
       for (i = 0; i < R3TIER.length; i++) lad += '<div class="r3-riv' + (i === cur ? ' on' : i < cur ? ' ok' : '') + '" data-r3-riv="' + i + '"><i>' + (i + 1) + '</i><span>' + (i === cur ? esc(rivName(lv)) : T(R3TIER[i].name)) + '</span><em>' + (i === cur ? T('СЕЙЧАС') : i < cur ? T('ПОБИТЫ') : '') + '</em></div>';
-      scr('pre', '<span class="r3-tag">' + T('КАТОК ЗА ГАРАЖАМИ') + '</span><h1>' + T('3 НА 3 ВО ДВОРЕ') + '</h1>' +
-        (full ? '<p class="r3-lead">' + T('Ночь, фонарь, валенки вместо штанг. Победил: остаёшься на льду, а соперник выходит сильнее.') + '</p>' : '') +
-        '<div class="r3-two"><div><b data-r3-streak="1">' + S.streak + '</b>' + T('ПОБЕД ПОДРЯД') + '</div><div><b data-r3-best="1">' + S.best + '</b>' + T('РЕКОРД СЕРИИ') + '</div></div>' +
-        '<h2 style="margin:4px 0 0">' + T('КТО ВЫХОДИТ') + '</h2><div class="r3-lad">' + lad + '</div><p class="r3-note">«' + T(tier.hi) + '»</p>' +
-        '<section class="r3-panel"><h2>' + T('С ТОБОЙ НА ЛЬДУ') + '</h2><p>' + pr.map(function (id) { return '<span style="color:#fff">' + T(R3KIDS[id].name) + '</span>: ' + T(R3KIDS[id].what); }).join('. ') + '.</p></section>' +
-        (full ? rulesHtml() + howHtml() : ''),
+      var kids = R3IDS.map(function (id) { var k = R3KIDS[id], on = S.pair.indexOf(id) >= 0; return '<button type="button" class="r3-kid' + (on ? ' on' : '') + '" data-r3="kid" data-r3-kid="' + id + '"><canvas data-r3-pic="' + id + '" width="56" height="88"></canvas><span><b>' + T(k.name) + '</b>' + T(k.what) + '</span><em>' + (on ? T('В ТРОЙКЕ') : '') + '</em></button>'; }).join('');
+      scr('pre', head + '<h2 style="margin:4px 0 0">' + T('КТО ВЫХОДИТ') + '</h2><div class="r3-lad">' + lad + '</div><p class="r3-note">«' + T(tier.hi) + '»</p>' +
+        '<h2 style="margin:4px 0 0">' + T('ВЫБЕРИ ДВОИХ В ТРОЙКУ') + '</h2><div class="r3-kids">' + kids + '</div><p class="r3-note" data-r3-restnote="1">' + T(tier.id === 'own' ? 'Трое остальных выйдут против тебя за свой двор.' : 'Трое остальных болеют за тебя на сугробе.') + '</p>' +
+        modeHtml() + (full ? rulesHtml() + howHtml() : ''),
         '<button class="r3-btn" type="button" data-r3="go">' + T('НА ЛЁД') + '</button><div style="display:flex;gap:7px">' + (full ? '' : '<button class="r3-opt" style="flex:1" type="button" data-r3="rules">' + T('ПРАВИЛА ДВОРА') + '</button>') + '<button class="r3-opt" style="flex:1" type="button" data-r3="exit">' + T('ВЫЙТИ') + '</button></div>');
+      pics();
     }
     function fit() { if (!cv) return; var box = cv.parentNode, w = box.clientWidth, h = box.clientHeight, k = Math.min(w / R3W, h / R3H); if (!(k > 0)) k = 1; cv.style.width = Math.floor(R3W * k) + 'px'; cv.style.height = Math.floor(R3H * k) + 'px'; }
-    function rink() {
-      cancelAnimationFrame(raf); view = 'rink'; paused = false; Q = r3New({ level: S.streak, pair: pairOf(), ev: ev, rnd: opts.rnd, lamp: opts.lamp, to: opts.to, tip: !S.tip }); last = performance.now(); botS = {}; KEYS = {};
-      if (!S.tip) { S.tip = 1; save(); }
+    function rink(resume) {
+      cancelAnimationFrame(raf); view = 'rink'; paused = false; Q = resume && S.saved ? r3Wake(S.saved, { ev: ev, rnd: opts.rnd }) : null;
+      if (!Q) Q = r3New({ level: S.streak, pair: S.pair, mode: S.mode, ev: ev, rnd: opts.rnd, lamp: opts.lamp, to: opts.to, tip: !S.tip, weather: weather(), plan: opts.plan, events: opts.events });
+      delete S.saved; last = performance.now(); botS = {}; KEYS = {}; mus = 0.5; beat = 0;
+      if (!S.tip) S.tip = 1; save();
       if (!V) V = { tr: tr, back: r3Back(), light: r3LampLight(), hero: img(opts.hero, 'ch_hero_stand.png'), heroUp: img(opts.heroUp, 'ch_hero_up.png'), PL: null, lefty: lefty };
       V.PL = null;
-      mount.innerHTML = '<div class="r3" data-view="rink"><div class="r3-rink"><canvas width="640" height="1000"></canvas></div><button class="r3-exit" type="button" data-r3="quit">' + T('ЗАКОНЧИТЬ МАТЧ') + '</button></div>';
+      mount.innerHTML = '<div class="r3" data-view="rink" data-mode="' + Q.mode + '"><div class="r3-rink"><canvas width="640" height="1000"></canvas></div><button class="r3-exit" type="button" data-r3="quit">' + T('ПАУЗА') + '</button></div>';
       cv = mount.querySelector('canvas'); fit(); var c = cv, rid = null;
       function pos(e) { var r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * R3W, (e.clientY - r.top) / r.height * R3H]; }
-      // левая половина льда: палец ведёт героя. Правая: выдох, прицел, бросок, быстрый тап пас
+      // левая половина льда: палец ведёт. Правая: выдох, прицел, бросок, быстрый тап, мазок вбок. Короткий тап левым прямо по игроку тоже считается
       c.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!Q || paused) return; var p = pos(e); try { c.setPointerCapture(e.pointerId); } catch (x) {}
-        if ((p[0] < R3W / 2) !== lefty) { if (!V.PL) V.PL = { id: e.pointerId, ox: p[0], oy: p[1], x: p[0], y: p[1] }; }
+        if ((p[0] < R3W / 2) !== lefty) { if (!V.PL) V.PL = { id: e.pointerId, ox: p[0], oy: p[1], x: p[0], y: p[1], t0: performance.now(), mv: 0 }; }
         else if (rid == null) { rid = e.pointerId; r3Down(Q, p[0], p[1]); } });
-      c.addEventListener('pointermove', function (e) { if (!Q) return; var p = pos(e); if (V.PL && V.PL.id === e.pointerId) { V.PL.x = p[0]; V.PL.y = p[1]; } else if (rid === e.pointerId) r3Move(Q, p[0], p[1]); });
-      function up(e, cancel) { if (V.PL && V.PL.id === e.pointerId) V.PL = null; else if (rid === e.pointerId) { rid = null; if (Q) r3Up(Q, cancel); } }
+      c.addEventListener('pointermove', function (e) { if (!Q) return; var p = pos(e); if (V.PL && V.PL.id === e.pointerId) { V.PL.mv += r3Hyp(p[0] - V.PL.x, p[1] - V.PL.y); V.PL.x = p[0]; V.PL.y = p[1]; } else if (rid === e.pointerId) r3Move(Q, p[0], p[1]); });
+      function up(e, cancel) {
+        if (V.PL && V.PL.id === e.pointerId) { var L = V.PL; V.PL = null; if (!cancel && Q && !paused && performance.now() - L.t0 < 220 && L.mv < 8) r3TapAt(Q, L.x, L.y); }
+        else if (rid === e.pointerId) { rid = null; if (Q) r3Up(Q, cancel || paused); }
+      }
       c.addEventListener('pointerup', function (e) { e.preventDefault(); up(e, false); }); c.addEventListener('pointercancel', function (e) { up(e, true); }); c.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       raf = requestAnimationFrame(loop);
     }
@@ -650,45 +1124,63 @@
     }
     function loop(now) {
       var q = Q; if (dead || !q || view !== 'rink' || !cv || !cv.isConnected) return; var dt = Math.min(0.033, (now - last) / 1000); last = now;
-      if (dt > 0 && !paused) { if (bot) r3Bot(q, bot, botS); else stick(); r3Step(q, dt); } r3Paint(q, cv, V); if (q.ph === 'done') return finish(); raf = requestAnimationFrame(loop);
+      if (dt > 0 && !paused) { if (bot) r3Bot(q, bot, botS); else stick(); r3Step(q, dt); music(q, dt); if ((autoT -= dt) <= 0 && q.ph === 'play') { autoT = 4; S.saved = r3Snap(q); save(); } } r3Paint(q, cv, V); if (q.ph === 'done') return finish(); raf = requestAnimationFrame(loop);
     }
-    function finish(quit) {
+    function finish(quit, quiet) {
       var q = Q; cancelAnimationFrame(raf); if (!q) return; Q = null; cv = null; paused = false;
-      var win = !quit && q.win === true, how = quit ? 'quit' : q.how, lv = q.level, old = S.streak, oldBest = S.best, s = q.st, tier = r3TierOf(lv);
-      S.n++; if (win) { S.streak = old + 1; if (S.streak > S.best) S.best = S.streak; } else S.streak = 0; save();
-      var isRec = S.best > oldBest, res = { win: win, sc: q.sc.slice(), how: how, level: lv, rival: tier.id, streak: S.streak, best: S.best, isRec: isRec, sec: Math.round(q.T), shots: s.shots, goals: s.goals, mateGoals: s.mate, passes: s.passes, steals: s.steals, lost: s.lost, hotShots: s.hot, topShots: s.top };
-      var why = how === 'quit' ? 'Ты ушёл с катка. Это поражение.' : how === 'five' ? 'По пяти голам.' : how === 'gold' ? 'Ничья, играли до гола.' : win ? 'Фонарь мигнул: впереди был ты.' : 'Фонарь мигнул: впереди были они.';
-      var tip = s.hot >= 2 ? T('Голова горела: бросков с горячей головы ') + s.hot + T('. Держи правый палец до полного выдоха.') : s.lost >= 5 ? T('Шайбу часто отбирали. Не стой с ней: отдай пас быстрым тапом.') : s.shots >= 4 && s.goals * 3 < s.shots ? T(s.top ? 'Сторож закрывает середину. Веди палец вбок и бей в угол.' : 'Бросай с выдохом: линия уже, шайба точнее.') : s.mate > s.goals + 1 ? T('Ребята забили больше тебя. Зови пас тапом и бросай сам.') : T('Голова была холодной. Так и держи.');
+      var win = !quit && q.win === true, how = quit ? 'quit' : q.how, lv = q.level, old = S.streak, oldBest = S.best, s = q.st, tier = r3TierOf(lv), oldPts = S.pts, stk = '';
+      S.n++; if (win) { S.streak = old + 1; if (S.streak > S.best) S.best = S.streak; stk = award(tier.id); } else S.streak = 0; if (q.pts > S.pts) S.pts = q.pts; delete S.saved; save();
+      var isRec = S.best > oldBest, res = { win: win, sc: q.sc.slice(), how: how, level: lv, rival: tier.id, streak: S.streak, best: S.best, isRec: isRec, sec: Math.round(q.T), shots: s.shots, goals: s.goals, mateGoals: s.mate, passes: s.passes, steals: s.steals, lost: s.lost, hotShots: s.hot, topShots: s.top,
+        pts: q.pts, oneTimers: s.onet, walls: s.wall, mode: q.mode, sticker: stk, events: q.log.slice() };
+      if (quiet) { if (opts.onDone) opts.onDone(res); return; }
+      var why = how === 'quit' ? 'Ты сдался. Это поражение.' : how === 'five' ? 'По пяти голам.' : how === 'gold' ? 'Ничья, играли до гола.' : win ? 'Фонарь мигнул: впереди был ты.' : 'Фонарь мигнул: впереди были они.';
+      var tip = s.fires > s.calm ? T('Голова горела после пропущенных. Держи палец 2 секунды: долгий выдох её тушит.') : s.hot >= 2 ? T('Голова горела: бросков с горячей головы ') + s.hot + T('. Держи правый палец до полного выдоха.') : s.lost >= 5 ? T('Шайбу часто отбирали. Не стой с ней: отдай пас быстрым тапом.') : s.onet + s.mateOne === 0 ? T('Попробуй с лёта: пас, и сразу бросок тем, кто принял.') : s.shots >= 4 && s.goals * 3 < s.shots ? T(s.top ? 'Сторож закрывает середину. Веди палец вбок и бей в угол.' : 'Бросай с выдохом: линия уже, шайба точнее.') : s.wall === 0 ? T('Попробуй стенку: быстро мазни пальцем вбок, шайба отскочит от сугроба.') : T('Голова была холодной. Так и держи.');
       scr('end', '<span class="r3-tag">' + T('3 НА 3 ВО ДВОРЕ') + '</span><h1>' + T(win ? (isRec ? 'НОВЫЙ РЕКОРД СЕРИИ' : 'ПОБЕДА') : 'СЕРИЯ ОБОРВАЛАСЬ') + '</h1><div class="r3-final" data-r3-win="' + (win ? 1 : 0) + '">' + q.sc[0] + ':' + q.sc[1] + '<small>' + esc(rivName(lv)) + '</small></div>' +
         '<p class="r3-lead" style="text-align:center">' + T(why) + '</p><p class="r3-note" style="text-align:center">«' + T(win ? tier.win : tier.lose) + '»</p>' +
-        '<div class="r3-two"><div><b>' + (win ? S.streak : old) + '</b>' + T(win ? 'ПОБЕД ПОДРЯД' : 'Было побед подряд: ').replace(': ', '') + '</div><div><b>' + S.best + '</b>' + T('РЕКОРД СЕРИИ') + '</div></div>' +
-        '<div class="r3-grid"><div><b>' + s.goals + '</b><span>' + T('твоих голов') + '</span></div><div><b>' + s.mate + '</b><span>' + T('голов ребят') + '</span></div><div><b>' + s.shots + '</b><span>' + T('бросков') + '</span></div><div><b>' + s.passes + '</b><span>' + T('пасов') + '</span></div><div><b>' + s.steals + '</b><span>' + T('отборов') + '</span></div><div><b>' + s.lost + '</b><span>' + T('потерь') + '</span></div></div>' +
+        (stk ? '<section class="r3-panel r3-panel--gold r3-stk" data-r3-sticker="' + stk + '"><canvas data-r3-stk="' + tier.id + '" width="60" height="60"></canvas><div><h2>' + T('НОВАЯ НАКЛЕЙКА') + '</h2><p><span style="color:#fff">' + T(R3STK[tier.id].name) + '</span>. ' + T('Ищи её на шкафчике во дворе.') + '</p></div></section>' : '') +
+        '<div class="r3-two"><div><b>' + (win ? S.streak : old) + '</b>' + T(win ? 'ПОБЕД ПОДРЯД' : 'БЫЛО ПОБЕД ПОДРЯД') + '</div><div><b data-r3-pts="1">' + q.pts + '</b>' + T(q.pts > oldPts && q.pts > 0 ? 'ОЧКИ ДВОРА: РЕКОРД' : 'ОЧКИ ДВОРА') + '</div></div>' +
+        '<div class="r3-grid"><div><b>' + s.heroG + '</b><span>' + T('голов героя') + '</span></div><div><b>' + s.kidG + '</b><span>' + T('голов ребят') + '</span></div><div><b>' + s.shots + '</b><span>' + T('бросков') + '</span></div><div><b>' + (s.onet + s.mateOne) + '</b><span>' + T('с лёта') + '</span></div><div><b>' + s.wall + '</b><span>' + T('стенок') + '</span></div><div><b>' + s.steals + '</b><span>' + T('отборов') + '</span></div></div>' +
         '<p class="r3-note">' + tip + '</p>',
         '<button class="r3-btn" type="button" data-r3="next">' + (win ? T('ДАЛЬШЕ: ') + esc(rivName(S.streak)) : T('ЕЩЁ РАЗ')) + '</button><button class="r3-opt" type="button" data-r3="exit">' + T('ВЫЙТИ') + '</button>');
+      pics();
       if (opts.onDone) opts.onDone(res);
     }
-    function ask() {
-      if (!Q || paused) return; paused = true; var el = document.createElement('div'); el.className = 'r3-ask'; el.setAttribute('data-r3-ask', '1');
-      el.innerHTML = '<p>' + T('Выйти сейчас: матч проигран, серия оборвётся.') + '</p><button class="r3-btn" type="button" data-r3="stay">' + T('ИГРАТЬ ДАЛЬШЕ') + '</button><button class="r3-opt" type="button" data-r3="leave">' + T('УЙТИ С КАТКА') + '</button>'; mount.firstChild.appendChild(el);
+    // пауза. Выход посреди матча матч не обрывает: он сохраняется, и его можно доиграть
+    function pause() {
+      if (!Q || paused || view !== 'rink') return; paused = true; if (Q.PR) r3Up(Q, true); if (V) V.PL = null; var el = document.createElement('div'); el.className = 'r3-ask'; el.setAttribute('data-r3-ask', '1');
+      el.innerHTML = '<h2>' + T('ПАУЗА') + '</h2><p>' + T('Можно выйти: матч сохранится, доиграешь потом.') + '</p><button class="r3-btn" type="button" data-r3="stay">' + T('ИГРАТЬ ДАЛЬШЕ') + '</button><button class="r3-opt" type="button" data-r3="leave">' + T('ВЫЙТИ. МАТЧ СОХРАНИТСЯ') + '</button>'; mount.firstChild.appendChild(el);
     }
+    // сохранить матч на паузу. Матч уже решён (идёт надпись «победа»): он просто засчитывается
+    function keep() {
+      if (!Q || view !== 'rink') return false; if (Q.ph === 'end' || Q.ph === 'done') { finish(false, true); return false; }
+      S.saved = r3Snap(Q); save(); return true;
+    }
+    function hide() { if (document.hidden) { keep(); pause(); } }
     function exit() { stop(); if (opts.onExit) opts.onExit(); }
-    function stop() { dead = true; cancelAnimationFrame(raf); Q = null; mount.removeEventListener('click', click); window.removeEventListener('resize', fit); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); mount.innerHTML = ''; }
+    function stop() { if (dead) return; keep(); dead = true; cancelAnimationFrame(raf); Q = null; mount.removeEventListener('click', click); window.removeEventListener('resize', fit); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('pagehide', keep); document.removeEventListener('visibilitychange', hide); mount.innerHTML = ''; }
     function click(e) {
       var el = e.target.closest ? e.target.closest('[data-r3]') : null; if (!el || dead) return; var k = el.getAttribute('data-r3');
-      if (k === 'go' || k === 'next') rink(); else if (k === 'rules') pre(true); else if (k === 'exit') exit();
-      else if (k === 'quit') { if (Q && (Q.sc[0] + Q.sc[1] > 0 || Q.T > 12) && Q.ph !== 'end') ask(); else if (Q && Q.ph === 'end') finish(); else exit(); }
+      if (k === 'go' || k === 'next') { if (k === 'next' && view === 'end') pre(false); else rink(false); }
+      else if (k === 'resume') rink(true);
+      else if (k === 'giveup') { Q = r3Wake(S.saved, { ev: null }); delete S.saved; if (Q) finish(true); else { save(); pre(false); } }
+      else if (k === 'rules') pre(true); else if (k === 'exit') exit();
+      else if (k === 'kid') { var id = el.getAttribute('data-r3-kid'), at = S.pair.indexOf(id), sc = mount.querySelector('.r3-body').scrollTop; if (at < 0) { S.pair = [S.pair[1], id]; save(); pre(!!mount.querySelector('[data-r3-rules]')); mount.querySelector('.r3-body').scrollTop = sc; } }
+      else if (k === 'modeA' || k === 'modeB') { var sc2 = mount.querySelector('.r3-body').scrollTop; S.mode = k === 'modeA' ? 'A' : 'B'; save(); pre(!!mount.querySelector('[data-r3-rules]')); mount.querySelector('.r3-body').scrollTop = sc2; }
+      else if (k === 'quit') { if (Q && Q.ph === 'end') finish(); else pause(); }
       else if (k === 'stay') { var a = mount.querySelector('[data-r3-ask]'); if (a) a.parentNode.removeChild(a); paused = false; last = performance.now(); }
-      else if (k === 'leave') finish(true);
+      else if (k === 'leave') exit();
     }
-    // клавиатура для компьютера: стрелки или WASD ведут, пробел как правый палец
+    // клавиатура для компьютера: стрелки или WASD ведут, пробел как правый палец, Q и E: стенка от левого и правого сугроба
     var KMAP = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd' };
-    function kd(e) { if (view !== 'rink' || !Q) return; if (KMAP[e.code]) { KEYS[KMAP[e.code]] = true; e.preventDefault(); } else if (e.code === 'Space') { e.preventDefault(); if (!e.repeat && !Q.PR) r3Down(Q, 240, 400); } }
-    function ku(e) { if (KMAP[e.code]) KEYS[KMAP[e.code]] = false; else if (e.code === 'Space' && Q && view === 'rink') r3Up(Q); }
-    mount.addEventListener('click', click); window.addEventListener('resize', fit); window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+    function kd(e) { if (view !== 'rink' || !Q || paused) return; if (KMAP[e.code]) { KEYS[KMAP[e.code]] = true; e.preventDefault(); } else if (e.code === 'Space') { e.preventDefault(); if (!e.repeat && !Q.PR) r3Down(Q, 300, 497); } else if ((e.code === 'KeyQ' || e.code === 'KeyE') && !e.repeat) r3Wall(Q, e.code === 'KeyQ' ? -1 : 1); }
+    function ku(e) { if (KMAP[e.code]) KEYS[KMAP[e.code]] = false; else if (e.code === 'Space' && Q && view === 'rink') r3Up(Q, paused); }
+    mount.addEventListener('click', click); window.addEventListener('resize', fit); window.addEventListener('keydown', kd); window.addEventListener('keyup', ku); window.addEventListener('pagehide', keep); document.addEventListener('visibilitychange', hide);
     if (opts.rule || !S.tip) pre(true); else pre(false);
-    return { stop: stop, state: function () { return Q; }, view: function () { return view; }, finish: finish, go: rink };
+    return { stop: stop, state: function () { return Q; }, view: function () { return view; }, finish: finish, go: rink, pause: pause, keep: keep, paused: function () { return paused; } };
   }
-  var R3NA3 = { run: run3na3, sim: r3Sim, series: r3Series, match: r3Match, make: r3New, step: r3Step, bot: r3Bot, stick: r3Stick, down: r3Down, move: r3Move, up: r3Up, place: r3Place, cfg: r3Cfg, tierOf: r3TierOf, shift: r3Shift, rest: r3Rest, spread: r3Spread, take: r3Take,
-    rng: r3Rng, en: R3EN, tiers: R3TIER, mate: R3MATE, kids: R3KIDS, pairs: R3PAIRS, rules: R3RULES, look: R3LOOK, W: R3W, H: R3H, yt: R3YT, yb: R3YB, mid: R3MID, gh: R3GH, ghw: R3GHW, to: R3TO, lamp: R3LAMP, hot: R3HOT };
+  var R3NA3 = { run: run3na3, sim: r3Sim, series: r3Series, match: r3Match, make: r3New, step: r3Step, bot: r3Bot, stick: r3Stick, down: r3Down, move: r3Move, up: r3Up, tapAt: r3TapAt, place: r3Place, cfg: r3Cfg, tierOf: r3TierOf, shift: r3Shift, rest: r3Rest, spread: r3Spread, take: r3Take,
+    wall: r3Wall, wallTo: r3WallTo, poke: r3Poke, doEv: r3Do, plan: r3Plan, snap: r3Snap, wake: r3Wake, wear: r3Wear, tempo: r3Tempo, pairOf: r3Pair, roles: r3Roles, ctlOf: r3Ctl,
+    rng: r3Rng, en: R3EN, tiers: R3TIER, mate: R3MATE, kids: R3KIDS, ids: R3IDS, pairs: R3PAIRS, rules: R3RULES, look: R3LOOK, fans: R3FANS, colors: R3COL, stickers: R3STK, points: R3PTS, ease: R3EASE,
+    W: R3W, H: R3H, yt: R3YT, yb: R3YB, mid: R3MID, xl: R3XL, xr: R3XR, gh: R3GH, ghw: R3GHW, to: R3TO, lamp: R3LAMP, fin: R3FIN, hot: R3HOT, calm: R3CALM, one: R3ONE, pokeR: R3POKE };
   if (typeof window !== 'undefined') { window.__r3na3 = R3NA3; window.run3na3 = run3na3; }
   if (typeof module !== 'undefined' && module.exports) module.exports = R3NA3;
