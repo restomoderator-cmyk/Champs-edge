@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Двор на рекорд с мишенями: песочница</title>
+<title>Двор на рекорд: песочница</title>
 <style>
 /*FONTS*/
 @font-face { font-family: "Press Start 2P"; src: url("../../fonts/press-start-2p-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
@@ -26,49 +26,62 @@ p { margin: 0; line-height: 1.1; color: var(--mist); }
 .row { display: flex; gap: 8px; }
 .row button, .wide { flex: 1 1 0; min-height: 44px; border: 0; background: none; color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 16px var(--body); letter-spacing: .03em; cursor: pointer; }
 #last:empty { display: none; }
-#game { position: fixed; inset: 0; display: none; background: var(--ink); }
-#mount { width: 100%; height: 100%; max-width: 430px; margin: 0 auto; }
-body.play #menu { display: none; } body.play #game { display: block; }
-.wide { flex: none; }
-</style>
-</head>
-<body>
+#back { position: fixed; right: 8px; top: 8px; z-index: 30; min-height: 32px; display: flex; align-items: center; padding: 0 9px; background: var(--navy); color: var(--yellow); box-shadow: inset 0 0 0 2px var(--steel); font: 8px var(--head); text-decoration: none; }
+.t<body>
+<a id="back" href="dvor.html">← ДВОР</a>
 <main id="menu">
-  <span class="tag">ПЕСОЧНИЦА · ДВОР</span>
-  <h1>ДВОР НА РЕКОРД</h1>
-  <p>Серия бросков по мишеням в углах старых ворот. Узкая линия, выдох, холодная голова. Мишени меняются каждые 5 бросков.</p>
-  <section class="panel"><div class="rec"><span>РЕКОРД СЕРИИ</span><b id="rec">0</b></div></section>
+  <span class="tag" id="t-tag"></span>
+  <h1 id="t-h1"></h1>
+  <p id="t-lead"></p>
+  <section class="panel"><div class="rec"><span id="t-rec"></span><b id="rec">0</b></div><div class="rec"><span id="t-sht"></span><b id="sht">12</b></div></section>
   <p id="last"></p>
-  <button class="btn" id="go" type="button">ВО ДВОР</button>
-  <div class="row"><button id="snd" type="button"></button><button id="rule" type="button">ПОКАЗАТЬ ПРАВИЛО</button></div>
-  <div class="row"><button id="lim" type="button"></button><button id="reset" type="button">СБРОСИТЬ РЕКОРД</button></div>
+  <button class="btn" id="go" type="button"></button>
+  <div class="row"><button id="snd" type="button"></button><button id="rule" type="button"></button></div>
+  <div class="row"><button id="lim" type="button"></button><button id="mode" type="button"></button></div>
+  <div class="row"><button id="lang" type="button"></button><button id="reset" type="button"></button></div>
 </main>
 <div id="game"><div id="mount"></div></div>
 <script src="rekord-next.js"></script>
 <script>
 (function () {
-  var KEY = 'ce-rekord-sandbox', RK = window.__rekord, S = { sound: true, rec: 0, rule: 0, limit: 60 }, run = null;
+  var KEY = 'ce-rekord2-sandbox', RK = window.__rekord, S = { sound: true, rec: 0, rule: 0, limit: 60, cut: 1, lang: 'ru' }, run = null, last = null;
   try { var q = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in q) S[k] = q[k]; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   var P = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
-  function menu() { $('rec').textContent = S.rec || 0; $('snd').textContent = S.sound ? 'ЗВУК: ДА' : 'ЗВУК: НЕТ'; $('lim').textContent = 'ФОНАРЬ: ' + S.limit + ' С'; }
+  if (P.has('lang')) S.lang = P.get('lang') === 'en' ? 'en' : 'ru';
+  var TX = {
+    ru: { back: '← ДВОР', tag: 'ПЕСОЧНИЦА · ДВОР', h1: 'ДВОР НА РЕКОРД', lead: 'Ночной каток за гаражами. Сбивай мишени подряд: они качаются и едут по перекладине, в ворота встают ребята, бегает собака. Две попытки, в зачёт лучшая.',
+      rec: 'РЕКОРД СЕРИИ', sht: 'РЕКОРД ШТАНГИ', go: 'ВО ДВОР', on: 'ЗВУК: ДА', off: 'ЗВУК: НЕТ', rule: 'ПОКАЗАТЬ ПРАВИЛО', lim: 'ФОНАРЬ: ', sec: ' С', cut: 'ПОПЫТКА: ДО ОБРЫВА', time: 'ПОПЫТКА: ДО ФОНАРЯ', lang: 'ЯЗЫК: РУССКИЙ', reset: 'СБРОСИТЬ РЕКОРД',
+      last: 'Последний заход: лучшая серия ', tries: ', попытки ', shots: ', бросков ', hits: ', сбито ', isrec: '. Новый рекорд!', beat: ' Рекорд Штанги побит.' },
+    en: { back: '← YARD', tag: 'SANDBOX · YARD', h1: 'YARD: FOR THE RECORD', lead: 'A night rink behind the garages. Knock targets down in a row: they swing and ride the crossbar, kids step in goal, the dog runs by. Two tries, the best one counts.',
+      rec: 'BEST STREAK', sht: 'POSTY\'S RECORD', go: 'TO THE YARD', on: 'SOUND: ON', off: 'SOUND: OFF', rule: 'SHOW THE RULES', lim: 'LAMP: ', sec: ' S', cut: 'TRY: UNTIL A MISS', time: 'TRY: UNTIL THE LAMP', lang: 'LANGUAGE: ENGLISH', reset: 'RESET RECORD',
+      last: 'Last run: best streak ', tries: ', tries ', shots: ', shots ', hits: ', hits ', isrec: '. New record!', beat: ' Posty\'s record is beaten.' }
+  };
+  function menu() {
+    var L = TX[S.lang]; document.documentElement.lang = S.lang;
+    $('back').textContent = L.back; $('t-tag').textContent = L.tag; $('t-h1').textContent = L.h1; $('t-lead').textContent = L.lead; $('t-rec').textContent = L.rec; $('t-sht').textContent = L.sht; $('go').textContent = L.go;
+    $('rec').textContent = S.rec || 0; $('sht').textContent = RK.sht; $('snd').textContent = S.sound ? L.on : L.off; $('rule').textContent = L.rule; $('lim').textContent = L.lim + S.limit + L.sec; $('mode').textContent = S.cut ? L.cut : L.time; $('lang').textContent = L.lang; $('reset').textContent = L.reset;
+    var r = last; $('last').textContent = r ? L.last + r.best + L.tries + r.tries.join(' / ') + L.shots + r.shots + L.hits + r.hits + (r.isRec ? L.isrec : '.') + (r.beatSht ? L.beat : '') : '';
+  }
   $('snd').addEventListener('click', function () { S.sound = !S.sound; save(); menu(); });
   $('lim').addEventListener('click', function () { S.limit = S.limit === 60 ? 90 : S.limit === 90 ? 30 : 60; save(); menu(); });
+  $('mode').addEventListener('click', function () { S.cut = S.cut ? 0 : 1; save(); menu(); });
+  $('lang').addEventListener('click', function () { S.lang = S.lang === 'en' ? 'ru' : 'en'; save(); menu(); });
   $('rule').addEventListener('click', function () { S.rule = 0; save(); start(); });
-  $('reset').addEventListener('click', function () { S.rec = 0; save(); $('last').textContent = ''; menu(); });
+  $('reset').addEventListener('click', function () { S.rec = 0; last = null; save(); menu(); });
   function back() { if (run) run.stop(); run = null; document.body.classList.remove('play'); menu(); }
   function start(extra) {
     document.body.classList.add('play');
     // так модуль подключается во двор: одна строка
-    var o = { mount: $('mount'), rec: S.rec || 0, rule: !S.rule, limit: S.limit, sound: function () { return S.sound; },
-      onDone: function (r) { window.__last = r; if (r.isRec) S.rec = r.rec; save(); $('last').textContent = 'Последний заход: серия ' + r.best + ', бросков ' + r.shots + ', сбито ' + r.hits + (r.isRec ? '. Новый рекорд!' : '.'); }, onExit: back };
+    var o = { mount: $('mount'), rec: S.rec || 0, rule: !S.rule, limit: S.limit, untilCut: !!S.cut, lang: S.lang, sound: function () { return S.sound; },
+      onDone: function (r) { window.__last = last = r; if (r.isRec) S.rec = r.rec; save(); }, onExit: back };
     for (var k in (extra || {})) o[k] = extra[k];
     S.rule = 1; save(); run = RK.run(o); window.__run = run;
   }
   $('go').addEventListener('click', function () { start(); });
-  window.__sandbox = { start: start, back: back, S: S, save: save };
+  window.__sandbox = { start: start, back: back, S: S, save: save, menu: menu };
   menu();
-  if (P.get('go')) { var ex = {}; if (P.get('bot')) ex.bot = P.get('bot'); if (P.has('limit')) ex.limit = +P.get('limit'); (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { start(ex); }); }
+  if (P.get('go')) { var ex = {}; if (P.get('bot')) ex.bot = P.get('bot'); if (P.has('limit')) ex.limit = +P.get('limit'); if (P.has('cut')) ex.untilCut = P.get('cut') !== '0'; if (P.has('sht')) ex.shtRec = +P.get('sht'); (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { start(ex); }); }
 })();
 </script>
 </body>
