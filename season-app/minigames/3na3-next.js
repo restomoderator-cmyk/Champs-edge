@@ -76,6 +76,7 @@
   // расстановка от своих ворот: с шайбой (первый с шайбой) и без шайбы (первый сторож у валенок). У героя в защите место третье: сторожит партнёр
   var R3ATT = [[160, 100], [92, 130], [226, 44]], R3DEF = [[160, 30], [122, 86], [204, 124]];
 
+  function r3Rng(s) { return function () { s = (s + 0x6D2B79F5) | 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function r3Hyp(x, y) { return Math.sqrt(x * x + y * y); }
   function r3Cl(v, a, b) { return v < a ? a : v > b ? b : v; }
   // ступень серии -> числа соперника. После дворников каждая новая смена чуть сильнее
@@ -376,8 +377,8 @@
     return r;
   }
   // n серий: играем, пока не проиграем
-  function r3Series(n, style, cap) {
-    var r = { n: n, sum: 0, max: 0, hist: [] }, i, lv; for (i = 0; i < n; i++) { lv = 0; while (lv < (cap || 12) && r3Match(style, lv, { n: lv + i }).win) lv++; r.sum += lv; r.max = Math.max(r.max, lv); r.hist[lv] = (r.hist[lv] || 0) + 1; }
+  function r3Series(n, style, cap, rnd) {
+    var r = { n: n, sum: 0, max: 0, hist: [] }, i, lv; for (i = 0; i < n; i++) { lv = 0; while (lv < (cap || 12) && r3Match(style, lv, { n: lv + i, rnd: rnd }).win) lv++; r.sum += lv; r.max = Math.max(r.max, lv); r.hist[lv] = (r.hist[lv] || 0) + 1; }
     return r;
   }
 
@@ -501,7 +502,7 @@
     });
     boot(160 - q.gh, R3YB + 4); boot(160 + q.gh, R3YB + 4);
     // шайба
-    if (!p.gone) { var px = Math.round(p.x), py = Math.round(p.y); B('#ffffff', px - 4, py - 3, 9, 6); B('#c0cbdc', px - 4, py + 2, 9, 1); B(R3OUT, px - 3, py - 2, 7, 4); B('#3a4466', px - 2, py - 2, 5, 1); if (p.own < 0 && p.shot) B('rgba(255,255,255,.5)', px - Math.sign(p.vx) * 4 - 1, py - Math.sign(p.vy) * 6, 2, 2); }
+    if (!p.gone) { var px = Math.round(p.x), py = Math.round(p.y), pc = p.own >= 0 ? q.s[p.own] : null; if (pc) { px = Math.round(pc.x + (pc.man ? 9 : -(pc.look.tall ? 14 : 12))); py = Math.round(pc.y - 1); } /* у того, кто ведёт, шайба лежит на крюке клюшки */ B('#ffffff', px - 4, py - 3, 9, 6); B('#c0cbdc', px - 4, py + 2, 9, 1); B(R3OUT, px - 3, py - 2, 7, 4); B('#3a4466', px - 2, py - 2, 5, 1); if (p.own < 0 && p.shot) B('rgba(255,255,255,.5)', px - Math.sign(p.vx) * 4 - 1, py - Math.sign(p.vy) * 6, 2, 2); }
     q.parts.forEach(function (a) { B(a.c, a.x, a.y, 2, 2); });
     // реплики
     q.bub.forEach(function (b) {
@@ -688,6 +689,6 @@
     return { stop: stop, state: function () { return Q; }, view: function () { return view; }, finish: finish, go: rink };
   }
   var R3NA3 = { run: run3na3, sim: r3Sim, series: r3Series, match: r3Match, make: r3New, step: r3Step, bot: r3Bot, stick: r3Stick, down: r3Down, move: r3Move, up: r3Up, place: r3Place, cfg: r3Cfg, tierOf: r3TierOf, shift: r3Shift, rest: r3Rest, spread: r3Spread, take: r3Take,
-    en: R3EN, tiers: R3TIER, mate: R3MATE, kids: R3KIDS, pairs: R3PAIRS, rules: R3RULES, look: R3LOOK, W: R3W, H: R3H, yt: R3YT, yb: R3YB, mid: R3MID, gh: R3GH, ghw: R3GHW, to: R3TO, lamp: R3LAMP, hot: R3HOT };
+    rng: r3Rng, en: R3EN, tiers: R3TIER, mate: R3MATE, kids: R3KIDS, pairs: R3PAIRS, rules: R3RULES, look: R3LOOK, W: R3W, H: R3H, yt: R3YT, yb: R3YB, mid: R3MID, gh: R3GH, ghw: R3GHW, to: R3TO, lamp: R3LAMP, hot: R3HOT };
   if (typeof window !== 'undefined') { window.__r3na3 = R3NA3; window.run3na3 = run3na3; }
   if (typeof module !== 'undefined' && module.exports) module.exports = R3NA3;

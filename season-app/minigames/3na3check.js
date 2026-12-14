@@ -20,9 +20,9 @@ const { chromium } = require('playwright'); const fs = require('fs'); const D = 
     while ((m = re.exec(code))) { const t = m[1].replace(/\\'/g, "'"); if (!/[А-Яа-яЁё]/.test(t)) continue; if (en[t] != null) continue; bad.push(t); } return bad; }, mod);
   ck('у каждой русской надписи есть английская (RU и EN через tr)', noEn.length === 0, noEn.slice(0, 5).join(' | '));
 
-  // 1. боты играют матчи на каждой ступени серии. Ступени: 0 свой двор, 1 соседний двор, 2 старшие ребята, 3 дворники, 4 и дальше новые смены дворников
+  // 1. боты играют матчи на каждой ступени серии (случай с затравкой: от запуска к запуску числа те же). Ступени: 0 свой двор, 1 соседний двор, 2 старшие ребята, 3 дворники, 4 и дальше новые смены дворников
   const LV = [0, 1, 2, 3, 4, 5], BOTS = ['ace', 'good', 'mid', 'idle', 'rush'], sim = {};
-  for (const s of BOTS) { sim[s] = []; for (const lv of LV) sim[s].push(await p.evaluate(a => window.__r3na3.sim(a[0], a[1], a[2]), [N, s, lv])); }
+  for (const s of BOTS) { sim[s] = []; for (const lv of LV) sim[s].push(await p.evaluate(a => window.__r3na3.sim(a[0], a[1], a[2], { rnd: window.__r3na3.rng(a[3]) }), [N, s, lv, 1000 + BOTS.indexOf(s) * 100 + lv])); }
   const pc = r => Math.round(r.wins / r.n * 100), avs = r => Math.round(r.sec / r.n), row = s => sim[s].map(pc).join(' / ') + ' %';
   const all = Object.values(sim).flat();
   ck('ни один матч не завис', all.every(r => r.hung === 0));
@@ -47,7 +47,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const D = 
   ck('в матчах есть всё: голы героя и ребят, пасы, отборы, валенки, идеальные броски', sum('good', 'goals') > 0 && sum('mid', 'mate') > 0 && sum('good', 'passes') > 0 && sum('good', 'steals') > 0 && sum('good', 'posts') > 0 && sum('good', 'top') > 0, 'голов героя ' + sum('good', 'goals') + ', ребят ' + sum('mid', 'mate') + ', пасов ' + sum('good', 'passes') + ', отборов ' + sum('good', 'steals') + ', валенков ' + sum('good', 'posts') + ', идеальных ' + sum('good', 'top'));
   ck('матчи кончаются по-разному: до пяти, по фонарю, до гола при ничьей', all.reduce((x, r) => x + r.five, 0) > 0 && all.reduce((x, r) => x + r.lamp, 0) > 0 && all.reduce((x, r) => x + r.gold, 0) > 0, 'до пяти ' + all.reduce((x, r) => x + r.five, 0) + ', фонарь ' + all.reduce((x, r) => x + r.lamp, 0) + ', до гола ' + all.reduce((x, r) => x + r.gold, 0));
   // серии: играем, пока не проиграем
-  const ser = {}; for (const s of ['ace', 'good', 'mid', 'idle']) ser[s] = await p.evaluate(a => window.__r3na3.series(a[0], a[1], 12), [Math.max(20, Math.round(N / 2)), s]);
+  const ser = {}; for (const s of ['ace', 'good', 'mid', 'idle']) ser[s] = await p.evaluate(a => window.__r3na3.series(a[0], a[1], 12, window.__r3na3.rng(a[2])), [Math.max(20, Math.round(N / 2)), s, 77 + s.length]);
   const sa = s => ser[s].sum / ser[s].n;
   console.log('--- серии побед подряд (в среднем / лучшая): ' + Object.keys(ser).map(s => s + ' ' + sa(s).toFixed(1) + ' / ' + ser[s].max).join(', '));
   ck('серия побед: хороший бот в среднем проходит 3–7 соперников, средний 1,5–4, стоящий меньше среднего', sa('good') >= 3 && sa('good') <= 7 && sa('mid') >= 1.5 && sa('mid') <= 4 && sa('idle') < sa('mid') && sa('mid') < sa('good'), Object.keys(ser).map(s => s + ' ' + sa(s).toFixed(1)).join(', '));
@@ -226,7 +226,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const D = 
   await p2.click('#back'); await p2.waitForTimeout(500); ck('360x640: кнопка «← ДВОР» работает', /dvor\.html$/.test(p2.url()), p2.url());
   // живой матч бота в настоящем времени: идёт сам от начала до итога
   if (!FAST) {
-    await load(p2, '?go=2&bot=mid'); const t0 = Date.now(); await p2.waitForTimeout(20000); await shot(p2, '3na3-24-zhivoj-match-360x640');
+    await load(p2); await p2.evaluate(() => { localStorage.clear(); }); await load(p2, '?go=2&bot=mid'); const t0 = Date.now(); await p2.waitForTimeout(20000); await shot(p2, '3na3-24-zhivoj-match-360x640');
     await p2.waitForFunction(() => window.__run.view() === 'end', null, { timeout: 200000 }); const sec = (Date.now() - t0) / 1000, lr = await p2.evaluate(() => window.__last);
     ck('живой матч бота на свой двор в настоящем времени: дошёл до итога, длина от 1 до 3 минут с небольшим', sec >= 60 && sec <= 190 && lr && lr.sec > 0, Math.round(sec) + ' с, счёт ' + lr.sc.join(':') + ', ' + (lr.win ? 'победа' : 'поражение')); await shot(p2, '3na3-25-zhivoj-itog-360x640');
   }

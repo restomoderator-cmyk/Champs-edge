@@ -30,10 +30,17 @@
        ghost   призрак: строка-код из прошлого result.ghost (свой лучший заезд или код друга), ghostName: подпись над ним.
                Включатель: ghost: false или ghostOn: false убирают призрака с трассы (код при этом можно передавать дальше). По умолчанию включён
        hints   true/false: показывать ли зелёные стрелки над помехами под прыжок. Не задано: только в первых трёх заездах (счётчик в localStorage)
+       puddle  0, 1 или 2: сколько луж обиженной собаки на льду. Не задано: читается ключ двора ce_dog_puddle (см. ниже)
+       wx      погода на весь заезд: 'blizzard' | 'thaw' | 'frost' | 'clear' | 'snow', false: своя случайная. Не задано: ключ двора ce_weather_today
        tr      функция перевода надписей
        onDone  function (result), onExit function ()
      result: { score, dist, coins, coinPts, hits, clean, cleanParts, bonus, tricks, trickPts, trickIds, tricksSeen, tricksAll, combo, extra, escapes, task: { id, done, badge },
                coldHead, ghost, sec, rec, finished }
+
+     Связь с живым двором через localStorage (чтение в try/catch, без ключей всё как обычно):
+       ce_dog_puddle = {"at": мс, "active": true}: в этом заезде на льду 1-2 жёлтые лужи, в начале подпись про собаку. Лужа жизнь не отнимает:
+                       секунду скользко, герой плохо слушается. Прыжком перелетается. После заезда слалом ставит active = false
+       ce_weather_today = {"date": "ГГГГ-ММ-ДД", "kind": "blizzard|thaw|frost|clear|snow"}: если дата сегодняшняя, эта погода стоит весь заезд
 
      Подключить во двор потом одной строкой, например:
        slalomRun({ mount: el, hero: img('ch_hero_stand.png'), colors: YOU, rec: S.slalomRec || 0, ghost: S.slalomGhost, badges: S.slalomBadges, rule: !(S.tips && S.tips.slalom),
@@ -85,6 +92,13 @@
   function slForget() { try { localStorage.removeItem(SLKSEEN); localStorage.removeItem(SLKRUNS); } catch (e) {} }
   // погода по ходу заезда: меняется каждые SLWXT секунд, порядок зависит от seed
   var SLWX = ['clear', 'snow', 'wind', 'sun'], SLWXT = 16;
+  /* погода дня из двора: одна на весь заезд. Что из чего складывается: [снегопад, позёмка, солнце]. Метель: и снег, и ветер; оттепель: солнце и блики; мороз и ясно: чистое небо */
+  var SLWXDAY = { blizzard: [1, 1, 0], thaw: [0, 0, 1], frost: [0, 0, 0], clear: [0, 0, 0], snow: [1, 0, 0] };
+  var SLKPUD = 'ce_dog_puddle', SLKWX = 'ce_weather_today', SLSLIP = 1.1;
+  function slToday() { var d = new Date(), m = d.getMonth() + 1, n = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (n < 10 ? '0' : '') + n; }
+  function slYardWx() { try { var q = JSON.parse(localStorage.getItem(SLKWX) || 'null'); return q && q.date === slToday() && SLWXDAY[q.kind] ? q.kind : ''; } catch (e) { return ''; } }
+  function slYardPuddle() { try { var q = JSON.parse(localStorage.getItem(SLKPUD) || 'null'); return !!(q && q.active === true); } catch (e) { return false; } }
+  function slYardPuddleOff() { try { var q = JSON.parse(localStorage.getItem(SLKPUD) || 'null'); if (q && q.active) { q.active = false; localStorage.setItem(SLKPUD, JSON.stringify(q)); } } catch (e) {} }
   function slRng(seed) { var s = seed >>> 0; return function () { s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function slClamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function slEase(u) { return u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u); }
@@ -131,9 +145,11 @@
     return { t: 0, dist: 0, v: SLV0, x: 0, tx: 0, vx: 0, jt: -1, lives: 3, coins: 0, hits: 0, fall: 0, inv: 0, ph: 'play', objs: [], next: 14, rnd: slRng(seed), rnd2: R2, rndT: slRng((seed + 7717) >>> 0), trId: '', lastTr: '', seed: seed, trk: slTrk(seed),
       limit: o.limit || 0, clean0: 0, parts: 0, pops: [], ev: [], sim: o.sim || 0, over: 0, endT: 0, fx: [],
       fly: 0, spin: 0, spinD: SLTR, mini: 0, jbuf: 0, calmD: 0, tapAge: 9, flTr: 0, trickPts: 0, boost: 0, mag: 0, shield: 0, combo: 0, comboT: 0, coinPts: 0, extra: 0, chase: null, chaseAt: 26 + R2() * 12, splat: 0, lastHitD: 0, miles: 0,
-      task: task, taskDone: 0, avg: o.avg || SLAVG, wx0: Math.floor(R2() * 4), gh: [], ghT: 0,
-      st: { jumped: 0, dodged: 0, jumps: 0, by: {}, jk: {}, coins: 0, tricks: 0, minis: 0, trs: {}, rare: 0, calm: 0, comboMax: 0, escapes: 0, caught: 0, cleanMax: 0, ramps: 0, flown: 0, smashed: 0, splats: 0, shielded: 0, chases: 0, pw: {}, narrow: 0, fork: { rich: 0, safe: 0 } } };
+      task: task, taskDone: 0, avg: o.avg || SLAVG, wx0: Math.floor(R2() * 4), gh: [], ghT: 0, slip: 0, pud: slPuddles(seed, o.puddle), wxDay: SLWXDAY[o.wx] ? o.wx : '',
+      st: { jumped: 0, dodged: 0, jumps: 0, by: {}, jk: {}, coins: 0, tricks: 0, minis: 0, trs: {}, rare: 0, puddles: 0, calm: 0, comboMax: 0, escapes: 0, caught: 0, cleanMax: 0, ramps: 0, flown: 0, smashed: 0, splats: 0, shielded: 0, chases: 0, pw: {}, narrow: 0, fork: { rich: 0, safe: 0 } } };
   }
+  // лужи обиженной собаки: n true значит одна или две (решает seed). Первая на 110-190 м, вторая ещё через 170-290 м: в спокойном начале заезда
+  function slPuddles(seed, n) { if (!n) return []; var R = slRng((seed + 4409) >>> 0), d = 110 + R() * 80, two = R() < 0.5, d2 = d + 170 + R() * 120, x1 = (R() * 2 - 1) * 0.5, x2 = (R() * 2 - 1) * 0.5; n = n === true ? (two ? 2 : 1) : Math.min(2, n); return n > 1 ? [[d, x1], [d2, x2]] : [[d, x1]]; }
   function slDur(a) { return a.fly ? SLRJ : SLJD; }
   function slAir(a) { return a.jt > 0.02 && a.jt < slDur(a) - 0.04; }
   function slPop(a, txt, c, add) { a.pops.push({ t: 0.9, txt: txt, c: c || '#fee761', add: add || '' }); if (a.pops.length > 3) a.pops.shift(); }
@@ -155,7 +171,7 @@
     return false;
   }
   // чистый лёд после трамплина: помехи от z0 до z1 впереди убираются (шайбы, усиления и трамплины остаются)
-  function slClear(a, z0, z1) { for (var i = 0; i < a.objs.length; i++) { var o = a.objs[i]; if (o.k !== 'coin' && o.k !== 'pw' && o.k !== 'ramp' && o.z >= z0 && o.z <= z1) o.gone = o.done = 1; } }
+  function slClear(a, z0, z1) { for (var i = 0; i < a.objs.length; i++) { var o = a.objs[i]; if (o.k !== 'coin' && o.k !== 'pw' && o.k !== 'ramp' && o.k !== 'puddle' && o.z >= z0 && o.z <= z1) o.gone = o.done = 1; } }
   function slTaskVal(a) { var k = a.task && a.task.stat, s = a.st; return k === 'coins' ? s.coins : k === 'clean' ? Math.floor(s.cleanMax) : k === 'tricks' ? s.tricks : k === 'combo' ? s.comboMax : k === 'jumped' ? s.jumped : k === 'escapes' ? s.escapes : k === 'dist' ? Math.floor(a.dist) : k ? (s.jk[k] || 0) : 0; }
   function slPower(a, p) {
     a.st.pw[p] = (a.st.pw[p] || 0) + 1; a.ev.push('pw');
@@ -267,7 +283,10 @@
     else if (c) { c.T += dt; c.t -= dt; if (c.t <= 0) { if (c.out) a.chase = null; else { c.out = 2; c.t = 1; a.st.escapes++; a.extra += 40; a.ev.push('escape'); slPop(a, 'УШЁЛ!', '#63c74d', ' +40'); } } }
     // герой плавно едет за пальцем, берега и остров его не пускают
     slGeo(a, a.dist, G); var lm = slLim(G, a.x); a.tx = slClamp(a.tx, lm[0], lm[1]);
-    if (a.fall <= 0) { var want = a.tx - a.x, mv = slClamp(want * 14 * dt, -SLLAT * dt, SLLAT * dt); if (Math.abs(mv) > Math.abs(want)) mv = want; a.x += mv; a.vx += (mv / dt - a.vx) * Math.min(1, dt * 10); } else a.vx *= 0.9;
+    // лужа: SLSLIP секунд скользко, герой слушается пальца втрое хуже и его водит из стороны в сторону
+    var sl = a.slip > 0 ? 1 : 0; if (sl) { a.slip -= dt; a.x += Math.sin(a.t * 13) * 0.5 * dt; }
+    while (a.pud.length && a.dist + SLZF >= a.pud[0][0]) { var pq = a.pud.shift(), pg = slGeo(a, a.dist + SLZF, a.pG || (a.pG = {})), pl = slLim(pg, pq[1] || 0.01); a.objs.push({ k: 'puddle', x: slClamp(pq[1], pl[0] + 0.2, pl[1] - 0.2), z: SLZF, hw: 0.26 }); }
+    if (a.fall <= 0) { var want = a.tx - a.x, mv = slClamp(want * (sl ? 3 : 14) * dt, -SLLAT * (sl ? 0.3 : 1) * dt, SLLAT * (sl ? 0.3 : 1) * dt); if (Math.abs(mv) > Math.abs(want)) mv = want; a.x += mv; a.vx += (mv / dt - a.vx) * Math.min(1, dt * 10); } else a.vx *= 0.9;
     a.x = slClamp(a.x, lm[0], lm[1]);
     if (G.seg !== a.seg0) { a.seg0 = G.seg; if (G.k === 'narrow') a.st.narrow++; a.armed = 0; }
     if (G.k === 'fork' && !a.armed && G.isl > 0.3) { a.armed = 1; a.st.fork[(a.x > 0 ? 1 : -1) === G.seg.rich ? 'rich' : 'safe']++; }
@@ -293,6 +312,7 @@
       }
       if (o.k === 'ramp') { if (dx < o.hw + SLHW * 0.6 && a.fall <= 0 && !a.fly) { o.done = 1; a.jt = 0.08; a.fly = 1; a.spin = 0; a.jbuf = 0; a.tapAge = 9; a.flTr = 0; a.st.ramps++; a.ev.push('ramp'); a.calmD = a.dist + a.v * (SLRJ + SLCALM); slClear(a, a.v * (SLRJ - 0.15), a.v * (SLRJ + SLCALM)); for (var j = 1; j <= 4; j++) a.objs.push({ k: 'coin', x: o.x, z: a.v * (0.14 + j * 0.25), hw: 0.1, air: 2 }); } continue; }
       if (o.k === 'pw') { if (dx < o.hw + SLHW + 0.05 && a.fall <= 0) { slPower(a, o.p); a.fx.push({ x: o.x, t: 0.35, air: 0, n: 0 }); a.objs.splice(i, 1); } continue; }
+      if (o.k === 'puddle') { if (dx < o.hw + SLHW * 0.5 && a.fall <= 0 && a.jt < 0) { o.done = 1; a.slip = SLSLIP; a.st.puddles++; a.ev.push('puddle'); slPop(a, 'СКОЛЬЗКО!', '#fee761'); } continue; }
       if (o.k === 'snow') { if (dx < o.hw + SLHW && a.fall <= 0 && !a.fly && a.boost <= 0) { o.done = 1; a.splat = 1.8; a.combo = 0; a.st.splats++; a.ev.push('splat'); slPop(a, 'ШЛЁП!', '#ffffff'); a.objs.splice(i, 1); } continue; }
       if (dx < o.hw + SLHW) {
         if (a.fly && slAir(a)) { o.done = 1; a.st.flown++; continue; }
@@ -346,7 +366,7 @@
     var v = a.v, i, o, near = [], g1 = [], g2 = [], coinX = null, coinZ = 1e9, k = Math.pow(slSpeed(a.t) / SLV0, 1.4), G0 = slGeo(a, a.dist, a.bG || (a.bG = {})), side0 = G0.isl > 0.05 ? (a.x >= 0 ? 1 : -1) : 0;
     for (i = 0; i < a.objs.length; i++) {
       o = a.objs[i]; if (o.z < -0.9 || o.done || o.k === 'snow') continue; var tta = o.z / v; if (tta > P.look) continue;
-      if (o.k === 'coin' || o.k === 'ramp' || o.k === 'pw') { if (o.air !== 1 && o.z > 2 && o.z < coinZ && !(side0 && o.x * side0 < 0)) { coinZ = o.z; coinX = o.x; } continue; }
+      if (o.k === 'puddle') continue; if (o.k === 'coin' || o.k === 'ramp' || o.k === 'pw') { if (o.air !== 1 && o.z > 2 && o.z < coinZ && !(side0 && o.x * side0 < 0)) { coinZ = o.z; coinX = o.x; } continue; }
       if (o.bs == null) { o.bs = a.t; o.bl = R() < P.lapse * k; o.be = (R() - 0.5) * 2 * P.noise; o.bj = (R() - 0.5) * 2 * P.jit; }
       if (o.bl || a.t - o.bs < P.react) continue; near.push(o);
     }
@@ -418,6 +438,7 @@
     escape: function () { slBeep([[523, 0.07, 'triangle'], [784, 0.07, 'triangle'], [1047, 0.18, 'triangle']], 0.07); },
     splat: function () { slBeep([[240, 0.09, 'triangle', 90]], 0.08); },
     throw: function () { slBeep([[700, 0.12, 'triangle', 350]], 0.03); },
+    puddle: function () { slBeep([[620, 0.14, 'triangle', 300], [300, 0.16, 'triangle', 520]], 0.07); },
     cheer: function () { slBeep([[660, 0.07, 'square', 880], [740, 0.07, 'square', 990], [880, 0.14, 'square', 1175]], 0.035); },
     task: function () { slBeep([[784, 0.08, 'triangle'], [988, 0.08, 'triangle'], [1175, 0.08, 'triangle'], [1568, 0.3, 'triangle']], 0.08); }
   };
@@ -664,7 +685,7 @@
     var B = function (cl, bx, by, w, h) { x.fillStyle = cl; x.fillRect(bx, by, w, h); }, shirt = (col && col.shirt) || '#e43b44', dk = '#9e2835', air = a.jt >= 0 ? Math.sin(Math.PI * a.jt / slDur(a)) : 0, hk = a.hitK, fall = a.fall > 0 ? 1 - a.fall / 0.95 : -1, i;
     // трюк: tk какой, u сколько его прошло (0..1), e плавная горка, hold: быстро встал в позу, подержал, вернулся
     var tk = a.spin > 0 && fall < 0 ? (a.trId || 'wheel') : '', u = tk ? slClamp(1 - a.spin / (a.spinD || SLTR), 0, 1) : 0, e = Math.sin(Math.PI * u), hold = slClamp(Math.min(u, 1 - u) * 5, 0, 1), has = img && img.complete && img.naturalWidth;
-    var ph = T * (5 + a.v / SLV0 * 2), st = Math.sin(ph), bob = air > 0 || fall >= 0 ? 0 : Math.round(Math.abs(st) * 1.5), lean = slClamp(a.vx * 0.09, -0.2, 0.2), jy = Math.round(air * (a.fly ? 78 : 40));
+    var ph = T * (5 + a.v / SLV0 * 2), st = Math.sin(ph), bob = air > 0 || fall >= 0 ? 0 : Math.round(Math.abs(st) * 1.5), lean = slClamp(a.vx * 0.09, -0.2, 0.2) + (a.slip > 0 ? Math.sin(T * 22) * 0.22 : 0), jy = Math.round(air * (a.fly ? 78 : 40));
     // тень
     x.globalAlpha = 0.25; slEll(B, '#181425', px, py + 1, Math.round(19 - air * 7), 3); x.globalAlpha = 1;
     if (fall >= 0 && hk === 'hole') { slEll(B, '#ffffff', px, py + 1, 27, 8); slEll(B, '#124e89', px, py + 2, 24, 6); slEll(B, '#181425', px, py + 3, 19, 4); }
@@ -749,7 +770,10 @@
     // погода: что сейчас и что было до этого, смена за три секунды
     var wi = Math.floor(a.t / SLWXT), wb = slEase((a.t / SLWXT - wi) * 5), w0 = SLWX[(wi + a.wx0 + 3) % 4], w1 = SLWX[(wi + a.wx0) % 4];
     function wk(n) { return (w0 === n ? 1 - wb : 0) + (w1 === n ? wb : 0); }
-    var snowK = wk('snow'), windK = wk('wind'), sunK = wk('sun'), fogK = slClamp((D - 700) / 1600, 0, 0.5) + snowK * 0.12; V.wx = w1; V.fog = fogK;
+    var snowK = wk('snow'), windK = wk('wind'), sunK = wk('sun'), fogK; V.wx = w1;
+    // погода дня из двора: одна на весь заезд, своя смена погоды выключена
+    if (a.wxDay) { var wd = SLWXDAY[a.wxDay]; snowK = wd[0]; windK = wd[1]; sunK = wd[2]; V.wx = a.wxDay; }
+    fogK = slClamp((D - 700) / 1600, 0, 0.5) + snowK * 0.12; V.fog = fogK;
     // камера: наклон в поворотах, тряска после приземления и удара
     var head = slHead(a, D), cen0 = slCen(a, D), sh = V.shake > 0 ? V.shake / V.shake0 * V.shakeA : 0;
     x.fillStyle = sc.top || '#181425'; x.fillRect(0, 0, SLW, H);
@@ -841,6 +865,7 @@
       else if (k === 'sled') { x.globalAlpha = al * 0.25; slEll(B, '#181425', px, py + s, 25 * s, 3 * s); x.globalAlpha = al; spr(SP.sled[Math.floor(T * 5) & 1], px, py + s, s * 1.1, o.vx < 0); mark(px, py - 21 * s, o.z, al); }
       else if (k === 'branch') { x.globalAlpha = al * 0.25; slEll(B, '#181425', px + 2 * s, py + 3 * s, 34 * s, 3 * s); x.globalAlpha = al; spr(SP.branch, px, py + 3 * s, s); mark(px, py - 15 * s, o.z, al); }
       else if (k === 'drift') { x.globalAlpha = al * 0.25; slEll(B, '#181425', px + 6 * s, py + 3 * s, 42 * s, 5 * s); x.globalAlpha = al; spr(SP.drift, px, py + 5 * s, s); }
+      else if (k === 'puddle') { var pw2 = Math.round(34 * s), ph3 = Math.max(2, Math.round(7 * s)); slEll(B, '#b58a1a', px, py, pw2 + Math.max(1, Math.round(2 * s)), ph3 + 1); slEll(B, '#f2d23c', px, py, pw2, ph3); slEll(B, '#fee761', px - 4 * s, py - 1, Math.round(pw2 * 0.6), Math.max(1, ph3 - 2)); B('#fff8c0', px - 16 * s, py - Math.round(2 * s), Math.max(2, 10 * s), Math.max(1, Math.round(1.5 * s))); if (o.z < 40 && s > 0.2) for (j = 0; j < 3; j++) { x.globalAlpha = al * (0.5 - ((T * 0.6 + j / 3) % 1) * 0.5); B('#ffffff', px + (j - 1) * 14 * s + Math.sin(T * 3 + j) * 2, py - (6 + ((T * 0.6 + j / 3) % 1) * 18) * s, Math.max(1, 2 * s), Math.max(1, 4 * s)); } x.globalAlpha = al; }
       else if (k === 'hole') { x.globalAlpha = al * 0.25; slEll(B, '#181425', px - 30 * s, py + 2 * s, 8 * s, 2 * s); slEll(B, '#181425', px + 36 * s, py + 2 * s, 8 * s, 2 * s); x.globalAlpha = al; spr(SP.hole, px, py + 14 * s, s); }
       else if (k === 'dog') { x.globalAlpha = al * 0.25; slEll(B, '#181425', px, py, 18 * s, 3 * s); x.globalAlpha = al; spr(SP.dog[o.run ? Math.floor(T * 12) & 1 : 0], px, py + (o.run ? 0 : 1), s, o.dir < 0); if (o.run && o.z > 0 && o.z < 60) tx('!', px + o.dir * -4 * s, py - 36 * s - 4, '#e43b44', 8, 'center', 1); }
       else if (k === 'fisher') { x.globalAlpha = al * 0.22; slEll(B, '#181425', px + 8 * s, py, 26 * s, 4 * s); x.globalAlpha = al; spr(SP.fisher, px, py + 2 * s, s, o.flip);
@@ -930,6 +955,7 @@
     if (ch && !ch.out && a.ph === 'play') { if (ch.T < 2 && Math.floor(T * 5) % 2) { tx(ch.k === 'dog' ? 'СЗАДИ СОБАКА!' : 'СЗАДИ ДВОРНИК!', CX, HZ + 40, '#e43b44', 10); tx('НЕ ОШИБИСЬ', CX, HZ + 56, '#ffffff', 7); } B('#181425', CX - 61, H - 13, 122, 7); B('#e43b44', CX - 60, H - 12, 120 * slClamp(ch.t / 7, 0, 1), 5); tx('ПОГОНЯ', CX, H - 20, '#ffffff', 5); }
     if (a.fly && a.flTr === 0 && a.spin <= 0 && a.jt < SLRJ - 0.4 && Math.floor(T * 6) % 2) tx('ТАП-ТАП: ТРЮК', CX, HY - 176, '#ffffff', 8);
     for (i = 0; i < a.pops.length; i++) { o = a.pops[i]; tx(tr(o.txt) + o.add, slClamp(hpx, 90, SLW - 90), HY - 104 - (a.fly ? 60 : 0) - (0.9 - o.t) * 20 - (a.pops.length - 1 - i) * 16, o.c, o.txt.length > 12 ? 8 : 12, 'center', 1); }
+    if (V.puddle && (V.ph === 'go' || a.ph === 'play' && a.t < 3.5)) { tx('СОБАКА ОБИДЕЛАСЬ', CX, HZ + 132, '#fee761', 8); tx('И ОСТАВИЛА ТЕБЕ СЮРПРИЗ', CX, HZ + 146, '#fee761', 8); }
     if (V.ph === 'go') { tx(V.goT > 0.5 ? 'НА СТАРТ' : 'ПОЕХАЛИ', CX, HZ + 60, '#ffffff', 14); if (a.task) { tx('ЗАДАНИЕ НА ЗАЕЗД', CX, HZ + 92, '#fee761', 7); tx(a.task.txt, CX, HZ + 106, '#ffffff', 7); } }
 
     function panel(py, ph) { x.fillStyle = 'rgba(24,20,37,.96)'; x.fillRect(14, py, SLW - 28, ph); B('#fee761', 14, py, SLW - 28, 3); B('#5a6988', 14, py + ph - 2, SLW - 28, 2); }
@@ -967,7 +993,7 @@
     'ПОЛЫНЬЯ': 'ICE HOLE', 'СОБАКА': 'DOG', 'РЫБАК': 'FISHER', 'БЕРИ': 'GRAB', 'ТРАМПЛИН': 'RAMP', 'ЧАЙ': 'TEA', 'РАЗГОН': 'BOOST', 'МАГНИТ': 'MAGNET', 'ЩИТ': 'SHIELD', 'ТАП-ТАП: ТРЮК. С ТРАМПЛИНА ДОРОЖЕ': 'TAP-TAP: TRICK. BIGGER OFF A RAMP',
     'ТРИ ЖИЗНИ. СОБИРАЙ ШАЙБЫ ПОДРЯД.': 'THREE LIVES. CHAIN THE PUCKS.', 'НАЖМИ, ЧТОБЫ ЕХАТЬ': 'TAP TO START', 'ФИНИШ': 'FINISH', 'ЗАЕЗД ОКОНЧЕН': 'RUN OVER', 'ДАЛЬНОСТЬ': 'DISTANCE', 'ШАЙБЫ': 'PUCKS', ', КОМБО ': ', COMBO ', 'БЕЗ УДАРОВ': 'NO HITS', 'ТРЮКИ': 'TRICKS',
     'ПОГОНЯ И ПРОЧЕЕ': 'CHASE AND MORE', 'ОЧКИ': 'SCORE', 'ЗНАЧОК: ': 'BADGE: ', 'НЕ ВЫПОЛНЕНО': 'NOT DONE', 'ХОЛОДНАЯ ГОЛОВА НА МАТЧ: ЕСТЬ': 'COOL HEAD FOR THE MATCH: YES', 'ХОЛОДНАЯ ГОЛОВА: ДАЛЬШЕ ': 'COOL HEAD: BEYOND ', 'НОВЫЙ РЕКОРД ДАЛЬНОСТИ!': 'NEW DISTANCE RECORD!',
-    'РЕКОРД ДАЛЬНОСТИ: ': 'BEST DISTANCE: ', 'ТРЮКОВ УВИДЕНО: ': 'TRICKS SEEN: ', ' ИЗ ': ' OF ', ', НОВЫХ: ': ', NEW: ', 'НОВЫЙ ТРЮК!': 'NEW TRICK!', 'ПРОПЕЛЛЕР': 'PROPELLER', 'ЛАСТОЧКА': 'SWALLOW', 'ГИТАРА': 'AIR GUITAR', 'ШПАГАТ': 'SPLITS', 'САЛЬТО НАЗАД': 'BACKFLIP', 'СУПЕРМЕН': 'SUPERMAN', 'РЫБКА': 'FISH FLOP', 'ШАПКА СЛЕТЕЛА': 'HAT TRICK',
+    'РЕКОРД ДАЛЬНОСТИ: ': 'BEST DISTANCE: ', 'СОБАКА ОБИДЕЛАСЬ': 'THE DOG GOT UPSET', 'И ОСТАВИЛА ТЕБЕ СЮРПРИЗ': 'AND LEFT YOU A SURPRISE', 'СКОЛЬЗКО!': 'SLIPPERY!', 'ТРЮКОВ УВИДЕНО: ': 'TRICKS SEEN: ', ' ИЗ ': ' OF ', ', НОВЫХ: ': ', NEW: ', 'НОВЫЙ ТРЮК!': 'NEW TRICK!', 'ПРОПЕЛЛЕР': 'PROPELLER', 'ЛАСТОЧКА': 'SWALLOW', 'ГИТАРА': 'AIR GUITAR', 'ШПАГАТ': 'SPLITS', 'САЛЬТО НАЗАД': 'BACKFLIP', 'СУПЕРМЕН': 'SUPERMAN', 'РЫБКА': 'FISH FLOP', 'ШАПКА СЛЕТЕЛА': 'HAT TRICK',
     'ВОЛЧОК': 'SPIN TOP', 'МЯЧИК': 'CANNONBALL', 'ПРИВЕТ ЗРИТЕЛЯМ': 'HELLO, FANS', 'КОЛЕСО': 'CARTWHEEL', 'ВОТ ЭТО РЫБКА!': 'WHAT A FISH FLOP!', 'ШАПКУ ПОЙМАЛ!': 'CAUGHT THE HAT!', 'ПОКАЖИ ЕЩЁ РАЗ!': 'DO IT AGAIN!', 'НАЖМИ, ЧТОБЫ ПРОДОЛЖИТЬ': 'TAP TO CONTINUE' };
   function slEn(t) { return SLEN[t] == null ? t : SLEN[t]; }
 
@@ -978,7 +1004,9 @@
       daily: !!opts.daily, ghost: opts.ghost === false || opts.ghostOn === false ? null : slGhostUnpack(opts.ghost), ghostName: opts.ghostName || '', trail: [], side: [], tilt: 0, shake: 0, shake0: 1, shakeA: 0, chx: 0, cheers: 0 }, raf = 0, last = 0, dead = false, sent = false;
     // зелёные стрелки: только в первых SLHINTS заездах; список увиденных трюков
     V.hints = opts.hints != null ? !!opts.hints : slRuns(0) < SLHINTS; V.seen = slSeen(); V.newTr = 0;
-    var a = V.a = slNew({ seed: opts.seed, limit: opts.limit, task: opts.task, badges: opts.badges, avg: opts.avg }); a.ph = 'wait';
+    // двор: лужа обиженной собаки и погода дня (opts важнее ключей двора)
+    var yardPud = opts.puddle == null && slYardPuddle(), pudN = opts.puddle == null ? yardPud : opts.puddle, wxDay = opts.wx == null ? slYardWx() : opts.wx || '';
+    var a = V.a = slNew({ seed: opts.seed, limit: opts.limit, task: opts.task, badges: opts.badges, avg: opts.avg, puddle: pudN, wx: wxDay }); V.puddle = a.pud.length; a.ph = 'wait';
     var music = opts.music === false ? null : opts.music && opts.music.tick ? opts.music : slMusic();
     function snd() { return typeof opts.sound === 'function' ? !!opts.sound() : opts.sound !== false; }
     function sfx(n, arg) { if (!snd()) return; var f = (opts.sfx && opts.sfx[n]) || SLSFX[n]; if (f) try { f(arg); } catch (e) {} }
@@ -1011,7 +1039,7 @@
     c.addEventListener('pointerdown', down); c.addEventListener('pointermove', move); c.addEventListener('click', function () { if (a.ph === 'end' && a.endT > 0.9) done(); }); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
     window.addEventListener('keydown', key); window.addEventListener('resize', fit);
     function done() { if (sent) return; sent = true; var r = slResult(a, V.rec); r.tricksSeen = V.seen.length; r.tricksAll = SLALLTR.length; r.tricksNew = V.newTr; stop(); if (opts.onDone) opts.onDone(r); }
-    function stop() { dead = true; cancelAnimationFrame(raf); window.removeEventListener('keydown', key); window.removeEventListener('resize', fit); if (music && music.stop) try { music.stop(); } catch (e) {} }
+    function stop() { if (yardPud && a.t > 0) { yardPud = false; slYardPuddleOff(); } dead = true; cancelAnimationFrame(raf); window.removeEventListener('keydown', key); window.removeEventListener('resize', fit); if (music && music.stop) try { music.stop(); } catch (e) {} }
     function shake(t, amp) { if (amp >= V.shakeA || V.shake <= 0) { V.shake = V.shake0 = t; V.shakeA = amp; } }
     // ребята на берегу: выбегают и кричат на рекорде, каждые 500 м, на трюке, после погони и за задание
     function cheer(txt) { V.cheers++; V.side.push({ k: 'kids', d: a.dist + 14 + a.v * 0.9, sd: V.cheers % 2 ? -1 : 1, txt: txt, n: V.cheers, side: 1, x: 0, z: 0 }); sfx('cheer'); }
@@ -1023,7 +1051,7 @@
         else if (e === 'hit') { sfx('hit'); buzz(40); shake(0.3, 4); } else if (e === 'minitrick') { sfx('minitrick'); saw(a.trQ); }
         else if (e === 'trick') { var q = a.trQ || {}; sfx('trick'); saw(q); if (q.rare) { sfx('rec'); buzz(30); cheer(q.id === 'fish' ? 'ВОТ ЭТО РЫБКА!' : 'ШАПКУ ПОЙМАЛ!'); cheer('ПОКАЖИ ЕЩЁ РАЗ!'); } else cheer(['ВОТ ЭТО ДА!', 'КРАСАВА!', 'ЕЩЁ!'][a.st.tricks % 3]); }
         else if (e === 'escape') { sfx('escape'); cheer('НЕ ДОГНАЛИ!'); } else if (e === 'task') { sfx('task'); cheer('МОЛОДЕЦ!'); } else if (e === 'mile') cheer(a.miles * 500 + V.tr(' М') + '!');
-        else if (e === 'end') { var r = slResult(a, V.rec); sfx(r.rec ? 'rec' : 'end'); } else sfx(e); }
+        else if (e === 'end') { if (yardPud) { yardPud = false; slYardPuddleOff(); } var r = slResult(a, V.rec); sfx(r.rec ? 'rec' : 'end'); } else sfx(e); }
       a.ev.length = 0; for (i = a.fx.length - 1; i >= 0; i--) { a.fx[i].t -= V.dt; if (a.fx[i].t <= 0) a.fx.splice(i, 1); }
       if (V.rec > 0 && !V.recSaid && a.dist > V.rec) { V.recSaid = 1; sfx('rec'); cheer('РЕКОРД!'); }
     }
@@ -1040,6 +1068,6 @@
     return { stop: stop, state: function () { return a; }, view: V, jump: jump, music: music, tick: function (dt, quiet) { tick(dt); if (!quiet) slPaint(V); }, paint: function () { slPaint(V); }, finish: done };
   }
   var SLALOM = { run: slalomRun, sim: slSim, step: slStep, make: slNew, jump: slJump, bot: slBot, bots: SLBOTS, result: slResult, speed: slSpeed, gap: slGap, tod: slTod, todFor: slTodFor, fixed: SLFIX, days: SLDAYS, tods: SLTODS, kinds: SLK, tasks: SLTASKS, taskVal: slTaskVal,
-    tricks: SLTRICKS, minis: SLMINIS, seen: slSeen, runs: slRuns, forget: slForget, hints: SLHINTS, geo: slGeo, head: slHead, sprites: slSprites, mult: slMult, power: slPower, ghostPack: slGhostPack, ghostUnpack: slGhostUnpack, ghostAt: slGhostAt, avg: SLAVG, t1: SLT1, wx: SLWX, wxT: SLWXT, en: slEn, enDict: SLEN };
+    tricks: SLTRICKS, minis: SLMINIS, seen: slSeen, runs: slRuns, forget: slForget, hints: SLHINTS, geo: slGeo, head: slHead, sprites: slSprites, mult: slMult, power: slPower, ghostPack: slGhostPack, ghostUnpack: slGhostUnpack, ghostAt: slGhostAt, avg: SLAVG, t1: SLT1, wx: SLWX, wxT: SLWXT, wxDay: SLWXDAY, today: slToday, puddles: slPuddles, en: slEn, enDict: SLEN };
   if (typeof window !== 'undefined') window.__slalom = SLALOM;
   if (typeof module !== 'undefined' && module.exports) module.exports = SLALOM;
