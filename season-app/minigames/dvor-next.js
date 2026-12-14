@@ -591,7 +591,7 @@
     });
     var smB = btn('dv-sm', 'data-snowman', '1'); box(smB, DVSNOW.x, DVSNOW.y - 22, 48, 48); smB.addEventListener('click', snowmanTap);
     var kidB = kids.map(function (k) { var b = btn('dv-kid', 'data-kid', k.id); b.addEventListener('click', function () { kidTap(k); }); return b; });
-    var homeB = kids.map(function (k) { var w = DVWINS[k.win], b = btn('dv-hw', 'data-home', k.id); box(b, w[0] + w[2] / 2, w[1] + w[3] / 2, 46, 46); b.addEventListener('click', function () { sayKid(k.id, 'home'); }); return b; });
+    var homeB = kids.map(function (k) { var w = DVWINS[k.win], b = btn('dv-hw', 'data-home', k.id); box(b, w[0] + w[2] / 2, w[1] + w[3] / 2, 48, 48); b.addEventListener('click', function () { sayKid(k.id, 'home'); }); return b; });
     var dogB = btn('dv-dog', 'data-dog', '1'); dogB.style.cssText = 'width:' + (48 / DVW * 100) + '%;height:' + (48 / DVH * 100) + '%'; dogB.addEventListener('click', dogTap);
     var petB = btn('dv-act', 'data-act', 'pet'), feedB = btn('dv-act', 'data-act', 'feed'), sbB = btn('dv-sb', 'data-snowball', '1');
     petB.appendChild(icon(16, 12, function (p) { p.B('#e43b44', 3, 1, 8, 8); p.B('#e43b44', 11, 4, 3, 4); p.B('#a22633', 3, 7, 8, 2); p.B('#ffffff', 3, 9, 8, 3); p.B('#f6757a', 5, 2, 2, 2); })); petB.appendChild(document.createElement('span'));
