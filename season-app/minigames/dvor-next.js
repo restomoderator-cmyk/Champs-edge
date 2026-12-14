@@ -1029,6 +1029,7 @@
         if (o.onDogName) o.onDogName(v);
       }
       bs = panel(tr(had ? 'НОВАЯ КЛИЧКА' : 'КАК ЗОВУТ СОБАКУ?'), '', [[tr('ГОТОВО'), done], [tr('ПОТОМ'), closePanel, 1]], inp, hint); ok = bs[0]; ok.disabled = true; note = dim.querySelector('small');
+      if (had) { inp.value = sv.dog.name; ok.disabled = false; }
       inp.addEventListener('input', function () { var v = cleanName(inp.value); if (v !== inp.value) inp.value = v; ok.disabled = v.trim().length < DVDOG.min; if (v && note.className) { note.className = ''; note.textContent = hint; } });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(); });
       if (!sv.dog.sulk) dogSit(4);

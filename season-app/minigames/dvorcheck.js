@@ -17,7 +17,8 @@ const plus = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOS
 (async () => {
   for (const f of ['dvor-next.js', 'dvor.html', 'dvorcheck.js']) { const s = fs.readFileSync(path.join(__dirname, f), 'utf8'); if (s.includes(String.fromCharCode(0x2014))) fail(f + ': длинное тире'); if (f !== 'dvorcheck.js' && /Белк|БЕЛК|КНОПКА|'bel'|'knp'/.test(s)) fail(f + ': остались Белка или Кнопка'); }
   const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 2, hasTouch: true });
-  const p = await c.newPage(); p.on('pageerror', e => fail('ошибка страницы: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && /dvor\.html/.test(p.url())) fail('консоль: ' + m.text()); });
+  const p = await c.newPage(); p.on('pageerror', e => fail('ошибка страницы: ' + e.message)); let netOff = false;   // пока проверка сама рвёт связь со службой погоды, браузер пишет в консоль про несостоявшийся запрос: это не ошибка двора
+  p.on('console', m => { if (m.type() === 'error' && /dvor\.html/.test(p.url()) && !(netOff && /Failed to load resource: net::ERR_FAILED/.test(m.text()))) fail('консоль: ' + m.text()); });
   let netOk = false; const net = [];   // в сеть можно только в проверке погоды и только в open-meteo.com
   p.on('request', r => { const u = r.url(); if (/^(file|data|about|blob):/.test(u)) return; net.push(u); if (!(netOk && /^https:\/\/api\.open-meteo\.com\//.test(u))) fail('запрос в сеть: ' + u); });
   // погода по умолчанию задана (wx=snow), чтобы вопрос про геолокацию не мешал остальным проверкам; wx=auto: погода дня
@@ -298,10 +299,10 @@ const plus = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOS
   const dump = await p.evaluate(() => JSON.stringify(Object.assign({}, localStorage)) + JSON.stringify(Object.assign({}, sessionStorage)) + document.cookie); ok(!/55\.7|55\.8|37\.6|latitude|longitude/.test(dump) && /"geo":"yes"/.test(dump.replace(/\\/g, '')), 'координаты нигде не хранятся, в сохранении только ответ «можно»');
   await open('tod=day&prog=3&ev=none&wx=auto&date=' + D0); await p.waitForTimeout(1200); ok(net.length === 1 && (await st()).weather.src === 'geo', 'в тот же день второй раз службу погоды не спрашивает: итог дня хранится');
   // нет сети на следующий день: случайная погода по дате
-  mode = 'off'; const D1 = plus(D0, 1); await open('tod=day&prog=3&ev=none&wx=auto&date=' + D1); await p.waitForFunction(() => !window.__sandbox.run.state().weather.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); S = await st(); wk = await ls('ce_weather_today');
+  mode = 'off'; netOff = true; const D1 = plus(D0, 1); await open('tod=day&prog=3&ev=none&wx=auto&date=' + D1); await p.waitForFunction(() => !window.__sandbox.run.state().weather.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); S = await st(); wk = await ls('ce_weather_today');
   ok(net.length === 2 && S.weather.src === 'date' && wk.date === D1 && wk.kind === await byDate(D1) && !S.panel, 'нет сети: погода дня по дате:', JSON.stringify(wk));
   // телефон отказал в геолокации: тоже по дате, больше не спрашиваем сами
-  await c.clearPermissions(); mode = 'ok'; await open('fresh=1&tod=day&prog=3&ev=none&wx=auto&date=' + D0); await p.waitForFunction(() => window.__sandbox.run.state().panel, null, { timeout: 5000 }); await p.click('.dv-row button:first-child');
+  netOff = false; await c.clearPermissions(); mode = 'ok'; await open('fresh=1&tod=day&prog=3&ev=none&wx=auto&date=' + D0); await p.waitForFunction(() => window.__sandbox.run.state().panel, null, { timeout: 5000 }); await p.click('.dv-row button:first-child');
   await p.waitForFunction(() => window.__sandbox.run.state().weather.geo === 'no', null, { timeout: 12000 }).catch(() => fail('отказ телефона не обработан')); await p.waitForTimeout(200); S = await st(); s = await say(); ok(net.length === 2 && S.weather.src === 'date' && S.weather.kind === await byDate(D0) && /по календарю/.test(s.text), 'телефон не дал геолокацию: погода по дате, запросов нет:', s.text);
   await p.unroute('https://api.open-meteo.com/**'); netOk = false;
   // сброс песочницы стирает лужу и погоду дня
