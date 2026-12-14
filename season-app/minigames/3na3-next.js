@@ -1179,7 +1179,7 @@
     return { stop: stop, state: function () { return Q; }, view: function () { return view; }, finish: finish, go: rink, pause: pause, keep: keep, paused: function () { return paused; } };
   }
   var R3NA3 = { run: run3na3, sim: r3Sim, series: r3Series, match: r3Match, make: r3New, step: r3Step, bot: r3Bot, stick: r3Stick, down: r3Down, move: r3Move, up: r3Up, tapAt: r3TapAt, place: r3Place, cfg: r3Cfg, tierOf: r3TierOf, shift: r3Shift, rest: r3Rest, spread: r3Spread, take: r3Take,
-    wall: r3Wall, wallTo: r3WallTo, poke: r3Poke, doEv: r3Do, plan: r3Plan, snap: r3Snap, wake: r3Wake, wear: r3Wear, tempo: r3Tempo, pairOf: r3Pair, roles: r3Roles, ctlOf: r3Ctl,
+    paint: r3Paint, back: r3Back, light: r3LampLight, kidPic: r3Kid, pen: r3Pen, wall: r3Wall, wallTo: r3WallTo, poke: r3Poke, doEv: r3Do, plan: r3Plan, snap: r3Snap, wake: r3Wake, wear: r3Wear, tempo: r3Tempo, pairOf: r3Pair, roles: r3Roles, ctlOf: r3Ctl,
     rng: r3Rng, en: R3EN, tiers: R3TIER, mate: R3MATE, kids: R3KIDS, ids: R3IDS, pairs: R3PAIRS, rules: R3RULES, look: R3LOOK, fans: R3FANS, colors: R3COL, stickers: R3STK, points: R3PTS, ease: R3EASE,
     W: R3W, H: R3H, yt: R3YT, yb: R3YB, mid: R3MID, xl: R3XL, xr: R3XR, gh: R3GH, ghw: R3GHW, to: R3TO, lamp: R3LAMP, fin: R3FIN, hot: R3HOT, calm: R3CALM, one: R3ONE, pokeR: R3POKE };
   if (typeof window !== 'undefined') { window.__r3na3 = R3NA3; window.run3na3 = run3na3; }
