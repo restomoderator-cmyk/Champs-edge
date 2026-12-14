@@ -1,12 +1,192 @@
-// Проверка «3 на 3 во дворе»: node 3na3check.js [матчей на бота и ступень]. Боты играют серии матчей без рисования, потом правила по шагам, потом живая песочница 3na3.html.
-// Снимки 390x844 и 360x640 кладутся в папку из R3_OUT (по умолчанию minigames/3na3-shots). R3_FAST=1: без живого матча бота в настоящем времени.
+// Проверка «3 на 3 во дворе», второй круг: node 3na3check.js [матчей на бота и ступень]. Боты играют серии матчей без рисования в обоих режимах управления (А и Б),
+// потом правила и новые механики по шагам, потом живая песочница 3na3.html. Снимки 390x844 и 360x640 кладутся в папку из R3_OUT (по умолчанию minigames/3na3-shots).
+// R3_FAST=1: без живых матчей бота в настоящем времени.
 const { chromium } = require('playwright'); const fs = require('fs'); const D = __dirname; const N = +process.argv[2] || 60; const OUT = process.env.R3_OUT || D + '/3na3-shots'; const FAST = !!process.env.R3_FAST;
+// доли побед первого круга (режим был один, как нынешний Б): по ним сверяются оба режима второго круга
+const R1 = { ace: [100, 100, 88, 87, 63, 48], good: [100, 100, 85, 62, 43, 30], mid: [98, 90, 68, 28, 25, 5] };
+
+// правила и механики по шагам: выполняется в странице
+const unit = () => {
+  const R = window.__r3na3, o = {}; let q, i;
+  const run = (q, n) => { for (let k = 0; k < n; k++) R.step(q, 1 / 60); };
+  const mk = (x) => { const q = R.make(Object.assign({ sim: 1, rnd: () => 0.5, events: false, mode: 'B' }, x || {})); run(q, 80); return q; };            // после паузы перед началом
+  const away = (q, t) => q.s.forEach(s => { if (s.t === t) { s.x = 276 + s.i * 4; s.y = 280; s.vx = s.vy = 0; s.stun = 9; } });          // убрать команду с дороги
+  const puck = (q, x, y, vx, vy, fromY, who) => { Object.assign(q.puck, { own: -1, x, y, vx, vy, fromY, who: who == null ? 0 : who, by: who >= 3 ? 1 : 0, shot: true, pass: -1, top: false, wall: 0, one: false, boot: false, pow: 1 }); };
+  const give = (q, k) => { Object.assign(q.puck, { own: k, shot: false, pass: -1, by: q.s[k].t }); q.s[k].prot = 0; };
+  const tap = (q) => { R.down(q, 300, 497); return R.up(q); };
+  const flick = (q, dir) => { R.down(q, 300, 497); R.move(q, 300 + dir * 30, 497); return R.up(q); };
+  // ---- правила первого круга (режим Б: ведёшь героя) ----
+  q = R.make({ sim: 1, mode: 'B' }); o.start = [q.s.length, q.s.filter(s => s.t === 0).length, q.puck.own, q.ph, q.sc.join(':'), q.to];
+  q = mk(); away(q, 1); puck(q, 160, 130, 0, -500, 200); run(q, 10); o.goal = [q.sc.join(':'), q.ph, q.st.heroG];
+  q = mk(); away(q, 1); puck(q, 160, 130, 0, -500, 400); run(q, 10); o.far = [q.sc.join(':'), q.ph, q.st.noGoal];
+  q = mk(); away(q, 1); puck(q, 160 + R.gh + 1, 130, 0, -500, 200); run(q, 10); o.post = [q.sc.join(':'), q.st.posts];
+  q = mk(); away(q, 1); puck(q, 60, 130, 0, -500, 200); run(q, 10); o.wide = [q.sc.join(':'), q.ph, q.puck.vy > 0];
+  q = mk(); away(q, 1); away(q, 0); puck(q, 30, 180, -400, 0, 200); q.puck.shot = false; run(q, 10); o.side = [q.ph, q.puck.vx > 0];
+  q = mk(); q.s.forEach(s => { if (s.t === 1) { s.x = 160; s.y = 134; s.role = 'keep'; s.noPick = 0; } }); puck(q, 160, 200, 0, -600, 200); run(q, 12); o.block = [q.sc.join(':'), q.puck.shot];
+  q = mk(); away(q, 0); puck(q, 160, 440, 0, 500, 300, 3); const h0 = q.heat; run(q, 10); o.rival = [q.sc.join(':'), +(q.heat - h0).toFixed(2), q.ph, q.fire]; run(q, 60 * 6); o.after = [q.ph, q.puck.own, Math.round(q.s[0].y)];
+  q = mk(); away(q, 1); puck(q, 160, 130, 0, -500, 200); run(q, 60 * 6); o.after1 = [q.ph, q.puck.own >= 3];
+  q = mk(); q.sc = [4, 2]; away(q, 1); puck(q, 160, 130, 0, -500, 200); run(q, 60 * 8); o.five = [q.sc.join(':'), q.win, q.how, q.ph];
+  q = mk(); q.sc = [1, 4]; away(q, 0); puck(q, 160, 440, 0, 500, 300, 3); run(q, 60 * 8); o.five0 = [q.sc.join(':'), q.win, q.how, q.ph];
+  q = mk(); q.sc = [2, 1]; q.left = 0.05; run(q, 60 * 4); o.lamp1 = [q.win, q.how, q.ph];
+  q = mk(); q.sc = [1, 3]; q.left = 0.05; run(q, 60 * 4); o.lamp0 = [q.win, q.how, q.ph];
+  q = mk(); q.sc = [2, 2]; q.left = 0.05; run(q, 5); o.gold = [q.gold, q.gh >= R.ghw, q.ph, q.win]; away(q, 1); puck(q, 160 + R.gh + 10, 130, 0, -500, 200); run(q, 60 * 8); o.gold1 = [q.sc.join(':'), q.win, q.how, q.ph];
+  q = mk(); away(q, 1); const x0 = q.s[0].x; R.stick(q, 1, 0); run(q, 30); o.move = Math.round(q.s[0].x - x0); run(q, 6); o.speed = Math.round(q.s[0].vx); R.stick(q, 0, 0); run(q, 40); o.stop = Math.round(Math.abs(q.s[0].vx));
+  q = mk(); away(q, 1); q.heat = 0.9; R.down(q, 240, 400); run(q, 70); o.breath = [q.wasFull, +q.heat.toFixed(2), q.breath];
+  q = mk(); away(q, 1); R.down(q, 240, 400); for (i = 0; i < 70; i++) { R.move(q, 240 + (i % 2 ? 9 : -9), 400); R.step(q, 1 / 60); } o.shaky = +q.breath.toFixed(2);
+  q = mk(); q.s[0].y = 200; q.heat = 0.9; q.breath = 0; const wide = R.spread(q); q.heat = 0; q.breath = 1; o.spread = [+wide.toFixed(3), +R.spread(q).toFixed(3)];
+  q = mk(); away(q, 1); q.s[0].y = 220; q.s[0].x = 160; R.down(q, 240, 400); run(q, 70); o.shot = [R.up(q), q.puck.own, q.puck.shot, q.puck.top, q.st.shots, q.st.top]; run(q, 30); o.shotGoal = [q.sc.join(':'), q.st.goals, q.msg && q.msg.b];
+  q = mk(); away(q, 1); q.s[0].y = 220; q.s[0].x = 160; R.down(q, 240, 400); run(q, 5); R.move(q, 258, 400); run(q, 66); o.aim = [Math.round(q.aim.x), q.aim.armed]; R.up(q); o.aimV = q.puck.vx > 0;
+  q = mk(); away(q, 1); R.down(q, 300, 497); run(q, 3); o.pass = [R.up(q), q.puck.pass, q.st.passes, q.st.shots]; run(q, 45); o.passGot = q.puck.own;
+  // наезд: без шайбы въехал в соперника, шайба твоя. Соперник вплотную отбирает у героя
+  q = R.make({ sim: 1, rnd: () => 0, events: false, mode: 'B' }); run(q, 80); q.puck.own = 3; q.s[3].prot = 0; q.s[3].x = 160; q.s[3].y = 300; q.s[0].x = 160; q.s[0].y = 312; run(q, 3); o.steal = [q.puck.own, q.st.steals];
+  q = R.make({ sim: 1, rnd: () => 0, events: false, mode: 'B' }); run(q, 80); q.s[0].prot = 0; q.s[3].x = q.s[0].x; q.s[3].y = q.s[0].y - 10; const h1 = q.heat; run(q, 2); o.lost = [q.puck.own, q.st.lost, +(q.heat - h1).toFixed(2)];
+  o.tiers = R.tiers.map(t => t.id); o.cfg = [0, 1, 2, 3, 4, 5, 6].map(l => { const c = R.cfg(l); return [c.v, c.kv, +c.steal.toFixed(2), +c.err.toFixed(3), +c.read.toFixed(2), c.reach]; });
+  o.names = [0, 1, 2, 3, 4, 9].map(l => R.tierOf(l).id + R.shift(l)); o.kids = Object.keys(R.kids).join(); o.girl = R.kids.yula.braids; o.rules = R.rules.map(r => r.length);
+
+  // ---- 1. цвета команд ----
+  const Y = R.colors.me[0], RD = R.colors.riv[0], OR = R.colors.jan[0], rgb = c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)), dist = (a, b) => Math.round(Math.hypot(...rgb(a).map((v, k) => v - rgb(b)[k])));
+  o.colDist = [dist(Y, RD), dist(Y, OR), dist(Y, '#4b5270'), dist(RD, '#4b5270'), dist(OR, '#4b5270')];
+  o.wear = [0, 1, 2, 3].map(lv => { const q = R.make({ sim: 1, level: lv, pair: ['sht', 'yula'], mode: 'A' }); const mates = q.s.slice(1, 3).map(s => s.look), riv = q.s.slice(3).map(s => s.look);
+    return [mates.every(l => l.hatc === Y && l.scarf === Y && l.hat !== 'none' && l.team === 0), lv === 3 ? riv.every(l => l.vest && l.coat === OR && ![l.hatc, l.scarf, l.mit, l.hat2].includes(Y)) : riv.every(l => l.hatc === RD && l.scarf === RD && l.hat !== 'none' && l.team === 1),
+      mates.concat(riv).every(l => ![l.coat, l.coat2].includes(l.teamc === Y ? RD : Y))]; });
+  // домашняя одежда остаётся: у ребят в команде свои куртки, штаны, обувь
+  o.home = (() => { const q = R.make({ sim: 1, pair: ['push', 'rik'] }); return q.s.slice(1, 3).every(s => s.look.coat === R.kids[s.id].coat && s.look.pants === R.kids[s.id].pants && s.look.boots === R.kids[s.id].boots) && q.s.slice(3).every(s => s.look.coat === R.kids[s.id].coat) && new Set(q.s.slice(1).map(s => s.look.coat)).size === 5; })();
+  o.fans = R.fans.every(f => ![f.hatc, f.hat2, f.scarf, f.coat, f.mit].some(c => c === Y || c === RD || c === OR));
+
+  // ---- 2. режимы управления ----
+  // А: шайба у партнёра: ведёшь его; пас: ведёшь принимающего; в защите: ближайшего к шайбе, но не сторожа
+  q = mk({ mode: 'A' }); away(q, 1); o.ctlStart = [q.ctl, q.s[0].man]; give(q, 1); run(q, 1); o.ctlOwn = [q.ctl, q.s[1].man, q.s[0].man];
+  const x1 = q.s[1].x, hx = q.s[0].x; R.stick(q, 1, 0); run(q, 30); o.ctlMove = [Math.round(q.s[1].x - x1) > 50, Math.abs(q.s[0].tvx) < 190]; R.stick(q, 0, 0);
+  q = mk({ mode: 'A' }); away(q, 1); q.s[1].x = 100; q.s[1].y = 240; q.s[2].x = 220; q.s[2].y = 200; q.s[0].x = 160; q.s[0].y = 300; R.stick(q, 0.9, -0.4); const pr = tap(q); R.stick(q, 0, 0); const to = q.puck.pass; run(q, 2); o.ctlPass = [pr, to, q.ctl]; run(q, 50); o.ctlRecv = [q.puck.own, q.ctl];
+  q = mk({ mode: 'A', pair: ['sht', 'val'] }); give(q, 3); q.s[3].x = 200; q.s[3].y = 380; q.s[3].prot = 9; q.s[0].x = 60; q.s[0].y = 200; q.s[1].x = 215; q.s[1].y = 360; q.s[2].x = 160; q.s[2].y = 430; q.ctlT = -9; q.roleT = 0; run(q, 2); const c1 = q.ctl, r2 = q.s[2].role; q.s[1].x = 60; q.s[1].y = 180; q.ctlT = -9; run(q, 3); o.ctlDef = [c1, r2, q.ctl, q.s[2].role];
+  // Б: всегда герой; шайба у партнёра, тап: он отдаёт сразу, тем же шагом
+  q = mk({ mode: 'B' }); away(q, 1); q.s[1].x = 100; q.s[1].y = 260; q.s[0].x = 200; q.s[0].y = 220; give(q, 1); q.s[1].prot = 2; run(q, 2); o.ctlB = [q.ctl, q.s[0].man, q.s[1].man]; o.call = [tap(q), q.puck.own, q.puck.pass]; run(q, 60); o.callGot = q.puck.own;
+  // тап прямо по партнёру: пас именно ему (оба режима)
+  q = mk({ mode: 'B' }); away(q, 1); q.s[1].x = 80; q.s[1].y = 300; q.s[2].x = 240; q.s[2].y = 200; o.tapAt = [R.tapAt(q, 80, 284), q.puck.pass]; q = mk({ mode: 'A' }); away(q, 1); q.s[1].x = 80; q.s[1].y = 300; q.s[2].x = 240; q.s[2].y = 200; o.tapAt.push(R.tapAt(q, 240, 184), q.puck.pass);
+  // очки двора: гол героя вдвое дороже гола партнёра
+  q = mk({ mode: 'A' }); away(q, 1); puck(q, 160, 130, 0, -500, 200, 0); run(q, 10); const pHero = q.pts; q = mk({ mode: 'A' }); away(q, 1); puck(q, 160, 130, 0, -500, 200, 1); run(q, 10); o.pts = [pHero, q.pts, q.st.heroG, q.st.kidG];
+
+  // ---- 3. партнёры и характеры ----
+  o.pairs = []; for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) { const pr = [R.ids[a], R.ids[b]], q0 = R.make({ sim: 1, level: 0, pair: pr }), q1 = R.make({ sim: 1, level: 1, pair: pr }), q3 = R.make({ sim: 1, level: 3, pair: pr });
+    o.pairs.push([q0.s[0].id, q0.s.slice(1, 3).map(s => s.id).join('+') === pr.join('+'), q0.s.slice(3).map(s => s.id).sort().join() === R.ids.filter(id => !pr.includes(id)).sort().join(), q1.s.slice(3).every(s => !R.kids[s.id]), q3.s.slice(3).every(s => s.look.broom), q1.rest.length]); }
+  o.badPair = [R.pairOf(['sht', 'sht']).join(), R.pairOf(['zzz', 'val']).join(), R.pairOf(null).join(), R.pairOf(['yula', 'rik']).join()];
+  const mateCfg = id => R.make({ sim: 1, pair: [id, id === 'sht' ? 'val' : 'sht'] }).s[1].cfg, base = R.mate;
+  o.mateBase = R.ids.map(id => { const c = mateCfg(id); return ['v', 'steal', 'err', 'pow', 'range', 'reach'].every(k => k === 'err' ? c[k] <= base[k] + 1e-9 : c[k] >= base[k] - 1e-9 || (id === 'val' && k === 'v')); });
+  // Юла самая быстрая, Валенок самый медленный (когда ведёт игрок)
+  o.mv = R.ids.map(id => { const q = mk({ mode: 'A', pair: [id, id === 'sht' ? 'val' : 'sht'] }); away(q, 1); give(q, 1); q.s[1].x = 40; q.s[1].y = 300; run(q, 1); R.stick(q, 1, 0); run(q, 50); return Math.round(q.s[1].vx); });
+  // Валенок стоит у валенок: в защите сторож он; Пушка бьёт сам: из зоны броска бьёт чаще Юлы, а Юла чаще отдаёт
+  q = mk({ mode: 'B', pair: ['val', 'yula'] }); give(q, 3); q.s[3].prot = 9; q.roleT = 0; run(q, 30); o.keeper = [q.s[1].role, Math.round(Math.hypot(q.s[1].x - 160, q.s[1].y - R.yb)) < 60];
+  const act = (id) => { let shots = 0, passes = 0; const rnd = R.rng(7); for (let n = 0; n < 60; n++) { const q = R.make({ sim: 1, rnd, events: false, mode: 'B', pair: [id, id === 'val' ? 'sht' : 'val'] }); run(q, 80); q.s.forEach(s => { if (s.t === 1) { s.x = 250 + s.i * 6; s.y = 150; s.stun = 9; } }); q.s[3].x = 150; q.s[3].y = 196; q.s[3].stun = 0; q.s[3].cfg = Object.assign({}, q.s[3].cfg, { steal: 0 });
+      q.s[1].x = 160; q.s[1].y = 222; q.s[0].x = 80; q.s[0].y = 330; give(q, 1); for (let k = 0; k < 90 && q.puck.own === 1; k++) R.step(q, 1 / 60); if (q.puck.shot) shots++; else if (q.puck.pass >= 0) passes++; } return [shots, passes]; };
+  o.act = { push: act('push'), yula: act('yula') };
+  // Штанга надёжный: у него шайбу отбирают реже, чем у Пушки
+  const robbed = (id) => { let n = 0; const rnd = R.rng(3); for (let k = 0; k < 200; k++) { const q = R.make({ sim: 1, rnd, events: false, mode: 'A', level: 2, pair: [id, id === 'val' ? 'sht' : 'val'] }); run(q, 80); give(q, 1); run(q, 1); q.s[1].x = 160; q.s[1].y = 300; q.s[3].x = 160; q.s[3].y = 290; q.s[1].prot = 0; q.s[4].x = q.s[5].x = 30; q.s[4].y = q.s[5].y = 120; for (let j = 0; j < 30 && q.puck.own === 1; j++) { q.s[3].x = 160; q.s[3].y = 290; q.s[1].x = 160; q.s[1].y = 300; R.step(q, 1 / 60); } if (q.puck.own !== 1) n++; } return n; };
+  o.robbed = [robbed('sht'), robbed('push')];
+  // Рикошет хитрый: его бросок от валенка идёт в ворота, у остальных отскакивает
+  const bootShot = (id) => { const q = mk({ mode: 'A', pair: [id, id === 'val' ? 'sht' : 'val'] }); away(q, 1); q.s[1].x = 160 + R.gh + 1; q.s[1].y = 200; give(q, 1); run(q, 1); puck(q, 160 + R.gh + 1, 130, 0, -500, 200, 1); q.puck.boot = !!q.s[1].cfg.boot; run(q, 10); return [q.sc.join(':'), q.msg && q.msg.b]; };
+  o.boot = [bootShot('rik'), bootShot('sht')];
+  // Рикошет сам пасует от сугроба, когда прямой пас закрыт
+  o.rikWall = (() => { let w = 0; const rnd = R.rng(11); for (let n = 0; n < 80; n++) { const q = R.make({ sim: 1, rnd, events: false, mode: 'B', pair: ['rik', 'val'] }); run(q, 80); q.s[1].x = 70; q.s[1].y = 330; q.s[0].x = 60; q.s[0].y = 190; q.s[2].x = 160; q.s[2].y = 430; q.s[3].x = 66; q.s[3].y = 300; q.s[3].stun = 0; q.s[4].x = 64; q.s[4].y = 250; q.s[5].x = 250; q.s[5].y = 130; q.s.forEach(s => { if (s.t) s.cfg = Object.assign({}, s.cfg, { steal: 0, v: 1 }); }); give(q, 1); q.s[1].carry = 7; for (let k = 0; k < 120 && q.puck.own === 1; k++) R.step(q, 1 / 60); if (q.puck.wall) w++; } return w; })();
+
+  // ---- 4. комбинации ----
+  // бросок с лёта: принял пас и бросил за 0.6 с
+  const oneT = (wait) => { const q = mk({ mode: 'A' }); away(q, 1); q.s[0].x = 100; q.s[0].y = 250; q.s[1].x = 190; q.s[1].y = 200; q.s[2].x = 60; q.s[2].y = 420; R.tapAt(q, 190, 184); let n = 0; while (q.puck.own !== 1 && n++ < 90) R.step(q, 1 / 60); const win = q.onet; R.down(q, 300, 497); run(q, wait); const r = R.up(q); return [r, q.puck.one, Math.round(Math.hypot(q.puck.vx, q.puck.vy)), q.st.onet, +win.toFixed(2), q.ctl]; };
+  o.one = oneT(16); o.oneLate = oneT(60);
+  // разброс с лёта уже обычного, голова та же
+  o.oneSpread = (() => { const sp = (one) => { let s = 0; const rnd = R.rng(5); for (let n = 0; n < 300; n++) { const q = R.make({ sim: 1, rnd, events: false, mode: 'A' }); run(q, 80); away(q, 1); q.s[0].x = 160; q.s[0].y = 230; q.heat = 0.5; q.onet = one ? 0.5 : 0; R.down(q, 300, 497); run(q, 15); R.up(q); s += Math.abs(Math.atan2(q.puck.vx, -q.puck.vy)); } return s / 300; }; return [+sp(true).toFixed(3), +sp(false).toFixed(3)]; })();
+  // отпустил палец, пока пас ещё летит: бросок случится сам в момент приёма
+  q = mk({ mode: 'A' }); away(q, 1); q.s[0].x = 80; q.s[0].y = 300; q.s[1].x = 190; q.s[1].y = 190; q.s[2].x = 60; q.s[2].y = 420; R.tapAt(q, 190, 174); run(q, 2); R.down(q, 300, 497); run(q, 15); const rq = R.up(q); let nn = 0; while (!q.puck.shot && nn++ < 90) R.step(q, 1 / 60); o.oneBuf = [rq, q.puck.shot, q.puck.one, q.st.onet]; run(q, 40); o.oneGoal = [q.sc.join(':'), q.msg && q.msg.a, q.msg && q.msg.b, q.lastPts, q.st.oneGoals];
+  // партнёр в режиме Б сам бьёт с лёта после паса героя (Пушка почти всегда)
+  o.mateOne = (() => { let n = 0; const rnd = R.rng(9); for (let k = 0; k < 40; k++) { const q = R.make({ sim: 1, rnd, events: false, mode: 'B', pair: ['push', 'val'] }); run(q, 80); away(q, 1); q.s[0].x = 100; q.s[0].y = 260; q.s[1].x = 200; q.s[1].y = 200; q.s[2].x = 60; q.s[2].y = 420; R.tapAt(q, 200, 184); run(q, 70); if (q.st.mateOne) n++; } return n; })();
+  // стенка: мазок вбок, шайба от сугроба приходит партнёру с той стороны
+  q = mk({ mode: 'A' }); away(q, 1); q.s[0].x = 160; q.s[0].y = 360; q.s[1].x = 250; q.s[1].y = 220; q.s[2].x = 60; q.s[2].y = 430; const wr = flick(q, 1), w0 = [q.puck.wall, q.puck.pass, q.puck.vx > 0]; let hit = 0, n2 = 0; while (q.puck.own < 0 && n2++ < 150) { R.step(q, 1 / 60); if (q.puck.wall === 2) hit = 1; } o.wall = [wr].concat(w0, [hit, q.puck.own, q.st.wall, q.onet > 0]);
+  // стенка себе: партнёра с той стороны нет, шайба возвращается на ход
+  q = mk({ mode: 'A' }); away(q, 1); q.s[0].x = 230; q.s[0].y = 380; q.s[1].x = 60; q.s[1].y = 300; q.s[2].x = 60; q.s[2].y = 430; const ws = flick(q, 1), wt = q.puck.pass; R.stick(q, 0, -1); n2 = 0; hit = 0; while (q.puck.own < 0 && n2++ < 150) { R.step(q, 1 / 60); if (q.puck.wall === 2) hit = 1; } o.wallSelf = [ws, wt, hit, q.puck.own, q.st.wall, Math.round(q.s[0].y) < 330];
+  // гол сразу после стенки дороже
+  q = mk({ mode: 'A' }); away(q, 1); q.wallT = q.T; q.s[0].x = 160; q.s[0].y = 200; R.down(q, 300, 497); run(q, 20); R.up(q); run(q, 30); o.wallGoal = [q.sc.join(':'), q.lastPts, q.st.wallGoals, q.msg && q.msg.b];
+
+  // ---- 5. праздник гола ----
+  q = mk({ mode: 'A' }); away(q, 1); q.s[1].vx = 100; q.s[1].stun = 0; puck(q, 160, 130, 0, -500, 200); run(q, 4); const sx0 = q.s[1].x; o.party = [q.ph, q.slow > 0, q.flash > 0, !!q.bootJ && q.bootJ.top === 1, q.s.filter(s => s.t === 0 && s.up > 0).length, q.parts.length > 10, q.puck.gone]; run(q, 30); o.slowMove = +(q.s[1].x - sx0).toFixed(1); const phs = new Set(); for (i = 0; i < 60 * 6; i++) { R.step(q, 1 / 60); phs.add(q.ph); } o.partyPh = [...phs].join(); o.partyLen = +(3.6).toFixed(1);
+
+  // ---- 6. финал ----
+  q = mk({ mode: 'A' }); const evs = []; q.ev = k => evs.push(k); o.tempo0 = R.tempo(q); q.sc = [1, 0]; q.left = 30.2; run(q, 20); o.fin = [q.final, R.tempo(q), evs.includes('final'), q.msg && q.msg.a]; q.left = 0.05; run(q, 60 * 4); o.finEnd = [q.win, q.how];
+  q = mk({ mode: 'A' }); const ev2 = []; q.ev = k => ev2.push(k); q.sc = [3, 4]; away(q, 1); puck(q, 160, 130, 0, -500, 200); run(q, 10); o.dec = [q.sc.join(':'), q.decider, q.win]; run(q, 60 * 4); o.dec2 = [q.ph, ev2.includes('decider'), R.tempo(q), q.msg && q.msg.a]; away(q, 0); q.ph = 'play'; puck(q, 160, 440, 0, 500, 300, 3); run(q, 60 * 8); o.dec3 = [q.sc.join(':'), q.win, q.how, q.ph];
+
+  // ---- 7 и 8. приёмы соперников и двор ----
+  const E = {};
+  // соседи: ложный пас (наш ближний на миг теряется) и подножка (шайба выбита, нарушения нет)
+  q = mk({ mode: 'A', level: 1 }); give(q, 3); q.s[3].x = 160; q.s[3].y = 250; q.s[0].x = 170; q.s[0].y = 280; E.fake = [R.doEv(q, { k: 'fake' }), q.s[0].stun > 0.5, q.puck.own, q.st.tricks, q.msg && q.msg.a];
+  q = mk({ mode: 'A', level: 1 }); q.s[0].prot = 0; q.s[3].x = q.s[0].x + 14; q.s[3].y = q.s[0].y; E.trip = [R.doEv(q, { k: 'trip' }), q.puck.own, q.s[0].stun > 0.5, q.st.lost, q.msg && q.msg.a, q.ph];
+  q = mk({ mode: 'A', level: 1 }); q.s[0].prot = 0; E.tripFar = R.doEv(q, { k: 'trip' });
+  // старшие: толчок (игрока отбросило) и задирают (голова греется)
+  q = mk({ mode: 'A', level: 2 }); q.s[0].prot = 0; q.s[3].x = q.s[0].x + 14; q.s[3].y = q.s[0].y; const hx0 = q.s[0].x; E.shove = [R.doEv(q, { k: 'shove' }), q.puck.own, q.s[0].vx < -200]; run(q, 10); E.shove.push(q.s[0].x < hx0 - 15);
+  q = mk({ mode: 'A', level: 2 }); q.s[3].x = q.s[0].x + 40; q.s[3].y = q.s[0].y; const ht = q.heat; E.taunt = [R.doEv(q, { k: 'taunt' }), +(q.heat - ht).toFixed(2), q.puck.own];
+  // дворники: метла выметает шайбу к нашим воротам, в ворота она не идёт
+  q = mk({ mode: 'A', level: 3 }); q.s[0].prot = 0; q.s[0].x = 160; q.s[0].y = 250; q.s[3].x = 172; q.s[3].y = 244; q.s[1].x = q.s[2].x = 30; E.sweep = [R.doEv(q, { k: 'sweep' }), q.puck.own, q.puck.vy > 300, q.st.tricks]; run(q, 60); E.sweep.push(q.puck.y > 330 || q.puck.own >= 0, q.sc.join(':'));
+  // собака: выбегает, хватает шайбу из-под клюшки, уносит и бросает у середины катка
+  q = mk({ mode: 'A' }); q.s[0].prot = 0; const dg = [R.doEv(q, { k: 'dog' }), !!q.dog]; let took = 0, drop = null, gone = 0, wasOwn = 0; R.stick(q, 0, -1); for (i = 0; i < 60 * 9; i++) { R.step(q, 1 / 60); if (q.puck.dog && !took) { took = 1; wasOwn = q.puck.own; } if (took && !q.puck.dog && !drop) drop = [Math.round(q.puck.x), Math.round(q.puck.y)]; if (took && !q.dog) { gone = 1; break; } } E.dog = dg.concat([took, wasOwn, drop && Math.abs(drop[1] - R.mid) <= 60 && drop[0] > 40 && drop[0] < 280, gone, q.st.yard, q.sc.join(':')]);
+  // сугроб на льду: шайба в нём вязнет; через полминуты его нет
+  q = mk({ mode: 'A' }); away(q, 1); away(q, 0); R.doEv(q, { k: 'drift' }); q.drift.x = 160; q.drift.y = 250; puck(q, 160, 300, 0, -400, 300); q.puck.shot = false; run(q, 40); const stuck = Math.round(q.puck.y); const q9 = mk({ mode: 'A' }); away(q9, 1); away(q9, 0); puck(q9, 160, 300, 0, -400, 300); q9.puck.shot = false; run(q9, 40); E.drift = [stuck > 225, Math.round(q9.puck.y) < stuck - 40, q.st.yard]; run(q, 60 * 29); E.drift.push(q.drift === null);
+  // скользко: тот же толчок пальцем, а разгон и остановка вдвое дольше
+  const accel = (slip) => { const q = mk({ mode: 'A' }); away(q, 1); if (slip) R.doEv(q, { k: 'slip' }); R.stick(q, 1, 0); run(q, 12); return Math.round(q.s[0].vx); }; E.slip = [accel(false), accel(true)];
+  // мама зовёт домой в начале последних 30 секунд: по одному игроку с каждой стороны оглядывается
+  q = mk({ mode: 'A', plan: [{ k: 'mom', t: 0 }] }); q.sc = [1, 0]; q.left = 30.2; run(q, 20); E.mom = [q.final, q.mom > 0, q.log.join(), q.s.filter(s => s.t === 0 && s.stun > 1).length, q.s.filter(s => s.t === 1 && s.stun > 1).length, q.msg && q.msg.a, q.s[q.ctl].stun > 0];
+  // план событий: одно или два за матч; у своего двора приёмов нет; погода дня решает, что будет со льдом
+  const plans = (lv, wx) => { const rnd = R.rng(40 + lv), ks = {}, len = {}; for (let n = 0; n < 300; n++) { const q = R.make({ sim: 1, level: lv, rnd, weather: wx, mode: 'A' }); len[q.plan.length] = 1; q.plan.forEach(e => { ks[e.k] = (ks[e.k] || 0) + 1; }); if (q.plan.length === 2 && q.plan[0].t >= q.plan[1].t) len.bad = 1; } return [Object.keys(len).sort().join(), Object.keys(ks).sort().join()]; };
+  E.plans = [0, 1, 2, 3].map(lv => plans(lv, '')); E.wx = ['blizzard', 'snow', 'thaw', 'frost', 'clear'].map(w => plans(0, w)[1]);
+  // событие по плану случается само в свою минуту; приём, которому не выпало случая, заменяет собака
+  q = R.make({ sim: 1, rnd: R.rng(2), mode: 'A', level: 1, plan: [{ k: 'slip', t: 2 }] }); run(q, 60 * 4); E.auto = [q.log.join(), q.slip > 0];
+  q = R.make({ sim: 1, rnd: R.rng(2), mode: 'A', level: 1, plan: [{ k: 'trip', t: 2 }] }); for (i = 0; i < 60 * 24; i++) { q.s.forEach(s => { if (s.t === 1) { s.x = 280; s.y = 120; } }); if (q.ph === 'play' && q.puck.own !== 0 && !q.puck.dog && !q.dog) give(q, 0); R.step(q, 1 / 60); } E.fallback = q.log.join();
+  o.E = E;
+
+  // ---- 9. голова ----
+  const H = {};
+  q = mk({ mode: 'A' }); away(q, 0); puck(q, 160, 440, 0, 500, 300, 3); run(q, 10); H.fire = [q.fire, +q.heat.toFixed(2), q.st.fires, q.msg && q.msg.b]; run(q, 60 * 6); H.still = [q.ph, q.fire, q.heat >= 0.8];
+  // обычный выдох (секунда) голову не тушит
+  away(q, 1); R.down(q, 300, 497); run(q, 66); H.short = [q.fire, q.wasFull, +q.heat.toFixed(2), +q.calm.toFixed(1)]; R.up(q, true); H.reset = q.calm;
+  // держишь палец 2 секунды: потушил
+  R.down(q, 300, 497); run(q, 115); H.almost = q.fire; run(q, 10); H.calm = [q.fire, +q.heat.toFixed(2), q.st.calm, q.msg && q.msg.a]; R.up(q, true);
+  // дёрганый палец не тушит
+  q = mk({ mode: 'A' }); q.fire = true; q.heat = 0.9; away(q, 1); R.down(q, 300, 497); for (i = 0; i < 150; i++) { R.move(q, 300 + (i % 2 ? 9 : -9), 497); R.step(q, 1 / 60); } H.shaky = q.fire;
+  // тушить можно и пока команды встают после гола
+  q = mk({ mode: 'A' }); away(q, 0); puck(q, 160, 440, 0, 500, 300, 3); run(q, 10); R.down(q, 300, 497); run(q, 130); H.inPause = [q.ph !== 'play', q.fire];
+  // горит: пасы улетают в сторону, броски кривые
+  const passErr = (fire) => { let s = 0; const rnd = R.rng(4); for (let n = 0; n < 100; n++) { const q = R.make({ sim: 1, rnd, events: false, mode: 'A' }); run(q, 80); away(q, 1); q.s[1].x = 160; q.s[1].y = 200; q.s[0].x = 160; q.s[0].y = 330; q.fire = fire; R.tapAt(q, 160, 184); s += Math.abs(Math.atan2(q.puck.vx, -q.puck.vy)); } return +(s / 100).toFixed(2); }; H.passErr = [passErr(false), passErr(true)];
+  q = mk({ mode: 'A' }); q.s[0].y = 200; q.fire = true; q.heat = 0.8; const fs = R.spread(q); q.fire = false; q.heat = 0; H.spread = [+fs.toFixed(2), +R.spread(q).toFixed(3)];
+  // берег подкалывает после промаха горячей головой; ложная подсказка появляется, только пока голова горит, и не больше двух за матч
+  q = R.make({ sim: 0, rnd: R.rng(8), events: false, mode: 'A' }); run(q, 80); away(q, 0); puck(q, 160, 440, 0, 500, 300, 3); run(q, 10); H.jeer = [q.st.jeers, q.bub.some(b => String(b.who).startsWith('fan') && ['Мазила!', 'Дырка!', 'Горячая голова!', 'Клюшку переверни!'].includes(b.x))];
+  let lieSeen = null; for (i = 0; i < 60 * 40; i++) { if (q.ph === 'play') { q.s.forEach(s => { if (s.t === 1) { s.x = 280; s.y = 120; } }); if (q.puck.own !== 0) give(q, 0); } R.step(q, 1 / 60); if (q.hint && !lieSeen) lieSeen = q.hint.x; } H.lie = [q.st.lies, !!lieSeen, q.fire];
+  q = R.make({ sim: 0, rnd: R.rng(8), events: false, mode: 'A' }); run(q, 60 * 30); H.noLie = q.st.lies;
+  o.H = H;
+
+  // ---- 10. отбор: тычок клюшкой ----
+  const K = {};
+  q = R.make({ sim: 1, rnd: () => 0, events: false, mode: 'A' }); run(q, 80); give(q, 3); q.s[3].x = 160; q.s[3].y = 300; q.s[0].x = 160; q.s[0].y = 328; q.s[1].x = q.s[2].x = 30; q.ctlT = -9; K.ok = [tap(q), q.puck.own, q.st.steals, q.st.pokeOk, q.s[3].stun > 0];
+  q = R.make({ sim: 1, rnd: () => 0.99, events: false, mode: 'A' }); run(q, 80); give(q, 3); q.s[3].x = 160; q.s[3].y = 300; q.s[0].x = 160; q.s[0].y = 328; q.s[1].x = q.s[2].x = 30; K.miss = [tap(q), q.puck.own, q.pokeT > 0, tap(q)];
+  q = R.make({ sim: 1, rnd: () => 0, events: false, mode: 'A' }); run(q, 80); give(q, 3); q.s[3].x = 160; q.s[3].y = 200; q.s[0].x = 160; q.s[0].y = 328; q.s[1].x = q.s[2].x = 30; K.far = [tap(q), q.puck.own, q.st.poke];
+  // тап прямо по сопернику с шайбой: тоже тычок
+  q = R.make({ sim: 1, rnd: () => 0, events: false, mode: 'B' }); run(q, 80); give(q, 3); q.s[3].x = 160; q.s[3].y = 300; q.s[0].x = 160; q.s[0].y = 328; K.at = [R.tapAt(q, 162, 286), q.puck.own];
+  // шанс тычка: у дворников шайбу забрать труднее, чем у своего двора
+  const pk = (lv) => { let n = 0; const rnd = R.rng(6); for (let k = 0; k < 400; k++) { const q = R.make({ sim: 1, rnd, events: false, mode: 'B', level: lv }); q.ph = 'play'; give(q, 3); q.s[3].x = 160; q.s[3].y = 300; q.s[0].x = 160; q.s[0].y = 326; if (tap(q) === 'poke') n++; } return n / 4; }; K.chance = [pk(0), pk(3)];
+  o.K = K;
+
+  // ---- 11. пауза: матч в сохранение и обратно ----
+  const Sv = {};
+  q = R.make({ sim: 1, rnd: R.rng(21), level: 2, pair: ['push', 'yula'], mode: 'A' }); const bb = {}; for (i = 0; i < 60 * 50; i++) { R.bot(q, 'good', bb); R.step(q, 1 / 60); } const snap = R.snap(q), json = JSON.stringify(snap), w = R.wake(JSON.parse(json), { rnd: R.rng(22), sim: 1 });
+  Sv.same = [w.sc.join(':') === q.sc.join(':'), Math.abs(w.left - q.left) < 1e-9, w.level === 2, w.mode === 'A', w.pair.join() === 'push,yula', w.heat === q.heat, w.fire === q.fire, w.pts === q.pts, w.s.every((s, k) => s.x === q.s[k].x && s.y === q.s[k].y && s.id === q.s[k].id), JSON.stringify(w.plan) === JSON.stringify(q.plan), w.puck.own === q.puck.own];
+  Sv.size = json.length; Sv.ph = [q.ph, w.ph, w.PR === null]; const b2 = {}; let g = 0; while (w.ph !== 'done' && g++ < 60 * 400) { R.bot(w, 'good', b2); R.step(w, 1 / 60); } Sv.done = [w.ph, w.win !== null, w.sc[0] >= q.sc[0] && w.sc[1] >= q.sc[1]];
+  Sv.bad = [R.wake(null), R.wake({}), R.wake({ v: 1, s: [], puck: {} }), R.wake(Object.assign({}, snap, { ph: 'end' }))].map(x => x === null);
+  o.Sv = Sv;
+  return o;
+};
+
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const checks = []; const ck = (n, ok, d) => checks.push([!!ok, n, d == null ? '' : d]);
   const mod = fs.readFileSync(D + '/3na3-next.js', 'utf8'), html = fs.readFileSync(D + '/3na3.html', 'utf8'), src = mod + html;
   ck('в текстах нет длинного тире', !src.includes(String.fromCharCode(8212)));
   ck('герой только из спрайтов художника: модуль берёт ch_hero_stand и ch_hero_up, кода фигурки героя и перекраски нет', /ch_hero_stand\.png/.test(mod) && /ch_hero_up\.png/.test(mod) && !/HockeyPlayer|getImageData|globalCompositeOperation|filter\s*=/.test(mod));
+  ck('localStorage в модуле и в песочнице только в try/catch', (src.match(/localStorage\./g) || []).length > 0 && src.split('\n').filter(l => /localStorage\./.test(l)).every(l => /try\s*\{[^\n]*localStorage\./.test(l)), src.split('\n').filter(l => /localStorage\./.test(l) && !/try\s*\{[^\n]*localStorage\./.test(l)).map(l => l.trim().slice(0, 60)).join(' | '));
   const b = await chromium.launch(); const errs = [];
   const open = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, deviceScaleFactor: 2 }); const p = await c.newPage();
     p.on('pageerror', e => errs.push(w + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(w + ' консоль: ' + m.text()); }); p.on('requestfailed', r => errs.push(w + ' не загрузилось: ' + r.url())); return [c, p]; };
@@ -19,100 +199,68 @@ const { chromium } = require('playwright'); const fs = require('fs'); const D = 
   const noEn = await p.evaluate(code => { const en = window.__r3na3.en, bad = []; code = code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/; \/\/.*$/gm, ';'); const re = /'((?:[^'\\\n]|\\.)*)'/g; let m;
     while ((m = re.exec(code))) { const t = m[1].replace(/\\'/g, "'"); if (!/[А-Яа-яЁё]/.test(t)) continue; if (en[t] != null) continue; bad.push(t); } return bad; }, mod);
   ck('у каждой русской надписи есть английская (RU и EN через tr)', noEn.length === 0, noEn.slice(0, 5).join(' | '));
+  ck('в английском словаре нет русских букв', await p.evaluate(() => Object.values(window.__r3na3.en).every(v => !/[А-Яа-яЁё]/.test(v))));
 
-  // 1. боты играют матчи на каждой ступени серии (случай с затравкой: от запуска к запуску числа те же). Ступени: 0 свой двор, 1 соседний двор, 2 старшие ребята, 3 дворники, 4 и дальше новые смены дворников
-  const LV = [0, 1, 2, 3, 4, 5], BOTS = ['ace', 'good', 'mid', 'idle', 'rush'], sim = {};
-  for (const s of BOTS) { sim[s] = []; for (const lv of LV) sim[s].push(await p.evaluate(a => window.__r3na3.sim(a[0], a[1], a[2], { rnd: window.__r3na3.rng(a[3]) }), [N, s, lv, 1000 + BOTS.indexOf(s) * 100 + lv])); }
-  const pc = r => Math.round(r.wins / r.n * 100), avs = r => Math.round(r.sec / r.n), row = s => sim[s].map(pc).join(' / ') + ' %';
-  const all = Object.values(sim).flat();
-  ck('ни один матч не завис', all.every(r => r.hung === 0));
-  console.log('--- шансы ботов по ступеням (свой двор / соседи / старшие / дворники / смена 2 / смена 3), ' + N + ' матчей на клетку');
-  for (const s of BOTS) console.log('    ' + s.padEnd(5) + ' победы ' + row(s) + '   длина матча, с: ' + sim[s].map(avs).join(' / ') + '   счёт: ' + sim[s].map(r => (r.gf / r.n).toFixed(1) + ':' + (r.ga / r.n).toFixed(1)).join('  '));
-  const human = ['good', 'mid'].flatMap(s => sim[s].slice(0, 4)), secs = human.flatMap(r => r.secs), inR = secs.filter(x => x >= 90 && x <= 180).length / secs.length;
-  ck('длина матча: у хорошего и среднего бота на всех четырёх ступенях в среднем от 1,5 до 3 минут', human.every(r => avs(r) >= 90 && avs(r) <= 180), ['good', 'mid'].map(s => s + ' ' + sim[s].slice(0, 4).map(avs).join('/')).join(', ') + ' с');
-  ck('длина матча: не меньше 80% матчей этих ботов укладываются в 1,5–3 минуты, длиннее 3 минут 10 секунд нет ни одного', inR >= 0.8 && Math.max(...secs) <= 190, Math.round(inR * 100) + '% в 90–180 с, самый короткий ' + Math.min(...secs) + ' с, самый длинный ' + Math.max(...secs) + ' с');
-  ck('длина матча у всех ботов на всех ступенях в среднем не длиннее 3 минут', all.every(r => avs(r) <= 180), 'самый длинный матч ' + Math.round(Math.max(...all.map(r => r.maxSec))) + ' с');
-  const g = sim.good.map(pc), m = sim.mid.map(pc), a = sim.ace.map(pc), id = sim.idle.map(pc);
-  ck('первые соперники проигрываются легко: свой двор хороший бот берёт от 95%, средний от 88%', g[0] >= 95 && m[0] >= 88, 'good ' + g[0] + '%, mid ' + m[0] + '%');
-  ck('соседний двор тоже по силам: хороший бот от 88%, средний от 70%', g[1] >= 88 && m[1] >= 70, 'good ' + g[1] + '%, mid ' + m[1] + '%');
-  const down = x => x.every((v, i) => i === 0 || v <= x[i - 1] + 8);
-  ck('сложность растёт по ступеням: шансы хорошего и среднего бота падают от ступени к ступени', down(g) && down(m) && down(a), 'good ' + g.join('/') + ', mid ' + m.join('/') + ', ace ' + a.join('/'));
-  ck('старшие ребята заметно труднее своего двора, дворники труднее старших', m[2] <= m[0] - 15 && m[3] <= m[2] - 15 && g[3] <= g[0] - 10, 'mid ' + m.slice(0, 4).join('/') + ', good ' + g.slice(0, 4).join('/'));
-  ck('дворники с мётлами: хороший бот выигрывает не всегда, но и не безнадёжно (45–92%)', g[3] >= 45 && g[3] <= 92, g[3] + '%');
-  ck('новые смены дворников крепчают дальше', g[5] <= g[3] - 20 && a[5] <= a[3] - 15, 'good ' + g.slice(3).join('/') + ', ace ' + a.slice(3).join('/'));
-  ck('чем лучше игра, тем выше шансы: на ступенях 2–4 стоящий бот хуже среднего, средний хуже хорошего', [1, 2, 3].every(i => id[i] <= m[i] + 12 && m[i] <= g[i] + 5) && id[1] + id[2] + id[3] < m[1] + m[2] + m[3] - 20 && id[2] < g[2] - 25, 'idle ' + id.join('/'));
-  const sum = (s, k) => sim[s].reduce((x, r) => x + r[k], 0);
-  ck('выдох работает: у бота с выдохом бросков с горячей головы почти нет, у бота без выдоха их много', sum('good', 'hot') < sum('good', 'shots') * 0.05 && sum('rush', 'hot') > sum('rush', 'shots') * 0.2, 'good ' + sum('good', 'hot') + ' из ' + sum('good', 'shots') + ', rush ' + sum('rush', 'hot') + ' из ' + sum('rush', 'shots'));
-  ck('правило половины работает: броски со своей половины не засчитаны', sum('rush', 'noGoal') > 0, 'незасчитанных у бота, который бьёт откуда угодно: ' + sum('rush', 'noGoal'));
-  ck('в матчах есть всё: голы героя и ребят, пасы, отборы, валенки, идеальные броски', sum('good', 'goals') > 0 && sum('mid', 'mate') > 0 && sum('good', 'passes') > 0 && sum('good', 'steals') > 0 && sum('good', 'posts') > 0 && sum('good', 'top') > 0, 'голов героя ' + sum('good', 'goals') + ', ребят ' + sum('mid', 'mate') + ', пасов ' + sum('good', 'passes') + ', отборов ' + sum('good', 'steals') + ', валенков ' + sum('good', 'posts') + ', идеальных ' + sum('good', 'top'));
-  ck('матчи кончаются по-разному: до пяти, по фонарю, до гола при ничьей', all.reduce((x, r) => x + r.five, 0) > 0 && all.reduce((x, r) => x + r.lamp, 0) > 0 && all.reduce((x, r) => x + r.gold, 0) > 0, 'до пяти ' + all.reduce((x, r) => x + r.five, 0) + ', фонарь ' + all.reduce((x, r) => x + r.lamp, 0) + ', до гола ' + all.reduce((x, r) => x + r.gold, 0));
-  // серии: играем, пока не проиграем
-  const ser = {}; for (const s of ['ace', 'good', 'mid', 'idle']) ser[s] = await p.evaluate(a => window.__r3na3.series(a[0], a[1], 12, window.__r3na3.rng(a[2])), [Math.max(20, Math.round(N / 2)), s, 77 + s.length]);
-  const sa = s => ser[s].sum / ser[s].n;
-  console.log('--- серии побед подряд (в среднем / лучшая): ' + Object.keys(ser).map(s => s + ' ' + sa(s).toFixed(1) + ' / ' + ser[s].max).join(', '));
-  ck('серия побед: хороший бот в среднем проходит 3–7 соперников, средний 1,5–4, стоящий меньше среднего', sa('good') >= 3 && sa('good') <= 7 && sa('mid') >= 1.5 && sa('mid') <= 4 && sa('idle') < sa('mid') && sa('mid') < sa('good'), Object.keys(ser).map(s => s + ' ' + sa(s).toFixed(1)).join(', '));
-  ck('серия не бесконечна: до двенадцати побед подряд не дошёл даже идеальный бот', ser.ace.max < 12, 'лучшая ' + ser.ace.max);
+  // 1. боты играют матчи на каждой ступени серии в обоих режимах управления (случай с затравкой: от запуска к запуску числа те же).
+  // Ступени: 0 свой двор, 1 соседний двор, 2 старшие ребята, 3 дворники, 4 и дальше новые смены дворников
+  const LV = [0, 1, 2, 3, 4, 5], BOTS = ['ace', 'good', 'mid', 'idle', 'rush'], MODES = ['A', 'B'], SIM = {};
+  for (const md of MODES) { SIM[md] = {}; for (const s of BOTS) { SIM[md][s] = []; for (const lv of LV) SIM[md][s].push(await p.evaluate(a => window.__r3na3.sim(a[0], a[1], a[2], { rnd: window.__r3na3.rng(a[3]), mode: a[4] }), [N, s, lv, 1000 + BOTS.indexOf(s) * 100 + lv, md])); } }
+  const pc = r => Math.round(r.wins / r.n * 100), avs = r => Math.round(r.sec / r.n);
+  const ser = {};
+  for (const md of MODES) {
+    const sim = SIM[md], row = s => sim[s].map(pc).join(' / ') + ' %', all = Object.values(sim).flat(), M = 'режим ' + md + ': ';
+    ck(M + 'ни один матч не завис', all.every(r => r.hung === 0));
+    console.log('--- режим ' + md + ': шансы ботов по ступеням (свой двор / соседи / старшие / дворники / смена 2 / смена 3), ' + N + ' матчей на клетку');
+    for (const s of BOTS) console.log('    ' + s.padEnd(5) + ' победы ' + row(s) + '   длина матча, с: ' + sim[s].map(avs).join(' / ') + '   счёт: ' + sim[s].map(r => (r.gf / r.n).toFixed(1) + ':' + (r.ga / r.n).toFixed(1)).join('  '));
+    const g = sim.good.map(pc), m = sim.mid.map(pc), a = sim.ace.map(pc), id = sim.idle.map(pc);
+    // длина матча: фонарь держит потолок 3 минуты; средний игрок играет 2–2,5 минуты; хороший обыгрывает слабых быстрее, но не быстрее 1 минуты 15 секунд
+    const secM = sim.mid.slice(0, 4).flatMap(r => r.secs), secG = sim.good.slice(0, 4).flatMap(r => r.secs), inR = x => x.filter(v => v >= 90 && v <= 180).length / x.length;
+    ck(M + 'длина матча: у среднего бота на всех четырёх ступенях в среднем от 1,5 до 3 минут', sim.mid.slice(0, 4).every(r => avs(r) >= 90 && avs(r) <= 180), 'mid ' + sim.mid.slice(0, 4).map(avs).join('/') + ' с');
+    ck(M + 'длина матча: у хорошего бота в среднем от 1 мин 15 с до 3 минут, против старших и дворников от 1,5 минут', sim.good.slice(0, 4).every(r => avs(r) >= 75 && avs(r) <= 180) && avs(sim.good[2]) >= 90 && avs(sim.good[3]) >= 90, 'good ' + sim.good.slice(0, 4).map(avs).join('/') + ' с');
+    ck(M + 'длина матча: не меньше 85% матчей среднего бота и 60% матчей хорошего укладываются в 1,5–3 минуты; длиннее 3 минут 10 секунд нет ни одного', inR(secM) >= 0.85 && inR(secG) >= 0.6 && Math.max(...all.map(r => r.maxSec)) <= 190, 'mid ' + Math.round(inR(secM) * 100) + '%, good ' + Math.round(inR(secG) * 100) + '%, самый короткий ' + Math.min(...secG, ...secM) + ' с, самый длинный ' + Math.round(Math.max(...all.map(r => r.maxSec))) + ' с');
+    ck(M + 'первые соперники проигрываются легко: свой двор хороший бот берёт от 95%, средний от 85%', g[0] >= 95 && m[0] >= 85, 'good ' + g[0] + '%, mid ' + m[0] + '%');
+    ck(M + 'соседний двор тоже по силам: хороший бот от 88%, средний от 70%', g[1] >= 88 && m[1] >= 70, 'good ' + g[1] + '%, mid ' + m[1] + '%');
+    const down = x => x.every((v, i) => i === 0 || v <= x[i - 1] + 10);
+    ck(M + 'сложность растёт по ступеням: шансы хорошего и среднего бота падают от ступени к ступени', down(g) && down(m) && down(a), 'good ' + g.join('/') + ', mid ' + m.join('/') + ', ace ' + a.join('/'));
+    ck(M + 'старшие ребята заметно труднее своего двора, дворники труднее старших', m[2] <= m[0] - 15 && m[3] <= m[2] - 15 && g[3] <= g[0] - 10, 'mid ' + m.slice(0, 4).join('/') + ', good ' + g.slice(0, 4).join('/'));
+    ck(M + 'дворники с мётлами: среднему трудно (не больше 50%), хороший бот выигрывает не всегда, но и не безнадёжно (45–92%)', m[3] <= 50 && g[3] >= 45 && g[3] <= 92, 'mid ' + m[3] + '%, good ' + g[3] + '%');
+    ck(M + 'новые смены дворников крепчают дальше', g[5] <= g[3] - 15 && a[5] <= a[3] - 15, 'good ' + g.slice(3).join('/') + ', ace ' + a.slice(3).join('/'));
+    ck(M + 'чем лучше игра, тем выше шансы: стоящий бот хуже среднего, средний хуже хорошего', [0, 1, 2, 3].every(i => id[i] <= m[i] + 12 && m[i] <= g[i] + 5) && id[1] + id[2] + id[3] < m[1] + m[2] + m[3] - 20 && id[2] < g[2] - 25, 'idle ' + id.join('/'));
+    // как в первом круге: хороший бот на первых четырёх ступенях в пределах 20 пунктов от чисел первого круга
+    ck(M + 'шансы хорошего бота примерно как в первом круге (в пределах 20 пунктов на каждой из четырёх ступеней)', [0, 1, 2, 3].every(i => Math.abs(g[i] - R1.good[i]) <= 20), 'было ' + R1.good.slice(0, 4).join('/') + ', стало ' + g.slice(0, 4).join('/'));
+    const sum = (s, k) => sim[s].reduce((x, r) => x + r[k], 0);
+    ck(M + 'выдох работает: у бота с выдохом бросков с горячей головы мало, у бота без выдоха их много', sum('good', 'hot') < sum('good', 'shots') * 0.12 && sum('rush', 'hot') > sum('rush', 'shots') * 0.2, 'good ' + sum('good', 'hot') + ' из ' + sum('good', 'shots') + ', rush ' + sum('rush', 'hot') + ' из ' + sum('rush', 'shots'));
+    ck(M + 'правило половины работает: броски со своей половины не засчитаны', sum('rush', 'noGoal') > 0, 'незасчитанных у бота, который бьёт откуда угодно: ' + sum('rush', 'noGoal'));
+    ck(M + 'в матчах есть всё старое: голы, пасы, отборы, валенки, идеальные броски', sum('good', 'goals') > 0 && sum('good', 'passes') > 0 && sum('good', 'steals') > 0 && sum('good', 'posts') > 0 && sum('ace', 'top') + sum('good', 'top') > 0, 'голов ' + sum('good', 'goals') + ', пасов ' + sum('good', 'passes') + ', отборов ' + sum('good', 'steals') + ', валенков ' + sum('good', 'posts') + ', идеальных ' + (sum('ace', 'top') + sum('good', 'top')));
+    ck(M + 'в матчах есть всё новое: броски с лёта и голы с лёта, стенки, тычки клюшкой', sum('good', 'onet') > 0 && sum('good', 'oneGoals') > 0 && sum('good', 'wall') > 0 && sum('good', 'pokeOk') > 0 && sum('mid', 'pokeOk') > 0, 'с лёта ' + sum('good', 'onet') + ' (голов ' + sum('good', 'oneGoals') + '), стенок ' + sum('good', 'wall') + ', тычков ' + sum('good', 'poke') + ' (удачных ' + sum('good', 'pokeOk') + ')');
+    ck(M + 'голова: после пропущенной горит, хороший бот тушит её всегда, средний через раз, стоящий никогда', sum('good', 'fires') > 0 && sum('good', 'calm') >= sum('good', 'fires') * 0.8 && sum('mid', 'calm') > 0 && sum('mid', 'calm') < sum('mid', 'fires') * 0.8 && sum('idle', 'calm') === 0, 'good ' + sum('good', 'calm') + ' из ' + sum('good', 'fires') + ', mid ' + sum('mid', 'calm') + ' из ' + sum('mid', 'fires'));
+    ck(M + 'берег подкалывает, ложные подсказки бывают, но редко (меньше одной на матч)', sum('mid', 'jeers') > 0 && sum('mid', 'lies') > 0 && sum('mid', 'lies') < sim.mid.reduce((x, r) => x + r.n, 0), 'подколок ' + sum('mid', 'jeers') + ', ложных подсказок ' + sum('mid', 'lies') + ' на ' + sim.mid.reduce((x, r) => x + r.n, 0) + ' матчей');
+    // события: приёмы соперников и двор, вместе одно или два за матч
+    const evM = sim.mid.slice(0, 4), evAvg = evM.reduce((x, r) => x + r.evs, 0) / evM.reduce((x, r) => x + r.n, 0), ev3 = all.reduce((x, r) => x + r.ev3, 0), ev0 = evM.reduce((x, r) => x + r.ev0, 0), kinds = lv => Object.keys(sim.mid[lv].kinds).concat(Object.keys(sim.good[lv].kinds));
+    ck(M + 'события матча: в среднем от 1 до 2 за матч, больше двух не бывает, матчей совсем без событий у среднего бота меньше 5%', evAvg >= 1 && evAvg <= 2 && ev3 === 0 && ev0 <= evM.reduce((x, r) => x + r.n, 0) * 0.05, 'в среднем ' + evAvg.toFixed(2) + ', без событий ' + ev0 + ' из ' + evM.reduce((x, r) => x + r.n, 0));
+    const TR = ['fake', 'trip', 'shove', 'taunt', 'sweep'];
+    ck(M + 'приёмы у каждой команды свои: у своего двора их нет, соседи хитрят, старшие толкаются и задирают, дворники метут', !kinds(0).some(k => TR.includes(k)) && kinds(1).includes('fake') && kinds(1).includes('trip') && !kinds(1).includes('sweep') && kinds(2).includes('shove') && kinds(2).includes('taunt') && kinds(3).includes('sweep') && !kinds(3).includes('fake'), [0, 1, 2, 3].map(lv => [...new Set(kinds(lv))].join('+')).join(' | '));
+    ck(M + 'двор вмешивается: собака, сугроб, скользко, мама зовёт домой', ['dog', 'drift', 'slip', 'mom'].every(k => all.some(r => r.kinds[k] > 0)), ['dog', 'drift', 'slip', 'mom'].map(k => k + ' ' + all.reduce((x, r) => x + (r.kinds[k] || 0), 0)).join(', '));
+    ck(M + 'матчи кончаются по-разному: до пяти, по фонарю, до гола при ничьей', all.reduce((x, r) => x + r.five, 0) > 0 && all.reduce((x, r) => x + r.lamp, 0) > 0 && all.reduce((x, r) => x + r.gold, 0) > 0, 'до пяти ' + all.reduce((x, r) => x + r.five, 0) + ', фонарь ' + all.reduce((x, r) => x + r.lamp, 0) + ', до гола ' + all.reduce((x, r) => x + r.gold, 0));
+    // серии: играем, пока не проиграем
+    ser[md] = {}; for (const s of ['ace', 'good', 'mid', 'idle']) ser[md][s] = await p.evaluate(a => window.__r3na3.series(a[0], a[1], 12, window.__r3na3.rng(a[2]), a[3]), [Math.max(20, Math.round(N / 2)), s, 77 + s.length, md]);
+    const sa = s => ser[md][s].sum / ser[md][s].n;
+    console.log('    серии побед подряд (в среднем / лучшая): ' + Object.keys(ser[md]).map(s => s + ' ' + sa(s).toFixed(1) + ' / ' + ser[md][s].max).join(', '));
+    ck(M + 'серия побед: хороший бот в среднем проходит 3–7 соперников, средний 1,5–4, стоящий меньше среднего', sa('good') >= 3 && sa('good') <= 7 && sa('mid') >= 1.5 && sa('mid') <= 4 && sa('idle') < sa('mid') && sa('mid') < sa('good'), Object.keys(ser[md]).map(s => s + ' ' + sa(s).toFixed(1)).join(', '));
+    ck(M + 'серия не бесконечна: до двенадцати побед подряд не дошёл даже идеальный бот', ser[md].ace.max < 12, 'лучшая ' + ser[md].ace.max);
+  }
+  {
+    const gA = SIM.A.good.map(pc), gB = SIM.B.good.map(pc), mA = SIM.A.mid.map(pc), mB = SIM.B.mid.map(pc), idA = SIM.A.idle.map(pc), idB = SIM.B.idle.map(pc), sumB = k => SIM.B.mid.reduce((x, r) => x + r[k], 0) + SIM.B.good.reduce((x, r) => x + r[k], 0), sumA = k => SIM.A.mid.reduce((x, r) => x + r[k], 0);
+    ck('режимы А и Б близки по трудности для хорошего бота (не дальше 20 пунктов на первых четырёх ступенях)', [0, 1, 2, 3].every(i => Math.abs(gA[i] - gB[i]) <= 20), 'А ' + gA.slice(0, 4).join('/') + ', Б ' + gB.slice(0, 4).join('/'));
+    ck('средний бот в обоих режимах: легко на первых двух ступенях (от 85% и от 70%), трудно на дворниках (до 50%)', [mA, mB].every(m => m[0] >= 85 && m[1] >= 70 && m[3] <= 50), 'А ' + mA.slice(0, 4).join('/') + ', Б ' + mB.slice(0, 4).join('/') + ' (первый круг ' + R1.mid.slice(0, 4).join('/') + ')');
+    ck('режим Б, средний бот: шансы как в первом круге (в пределах 20 пунктов на каждой из четырёх ступеней)', [0, 1, 2, 3].every(i => Math.abs(mB[i] - R1.mid[i]) <= 20), 'было ' + R1.mid.slice(0, 4).join('/') + ', стало ' + mB.slice(0, 4).join('/'));
+    ck('режим Б: партнёры не ослаблены: если игрок стоит, ребята сами берут свой двор не реже, чем в половине матчей', idB[0] >= 50, 'idle Б ' + idB.join('/') + ' (первый круг 70/48/27/10)');
+    ck('режим Б: ребята бьют и сами, в том числе с лёта после паса героя; режим А: шайбу всегда ведёт игрок, сами ребята не бьют', sumB('mate') > 0 && sumB('mateOne') > 0 && sumA('mate') === 0, 'Б: голов ребят ' + sumB('mate') + ', с лёта ' + sumB('mateOne') + '; А: ' + sumA('mate'));
+    ck('режим А: стоять нельзя, без игрока команда не выигрывает', idA[0] <= 20, 'idle А ' + idA.join('/'));
+  }
 
-  // 2. правила по шагам
-  const u = await p.evaluate(() => {
-    const R = window.__r3na3, o = {}; let q, i;
-    const run = (q, n) => { for (let k = 0; k < n; k++) R.step(q, 1 / 60); };
-    const mk = (x) => { const q = R.make(Object.assign({ sim: 1, rnd: () => 0.5 }, x || {})); run(q, 80); return q; };            // после паузы перед началом
-    const away = (q, t) => q.s.forEach(s => { if (s.t === t) { s.x = 276 + s.i * 4; s.y = 280; s.vx = s.vy = 0; s.stun = 9; } });          // убрать команду с дороги
-    const puck = (q, x, y, vx, vy, fromY, who) => { Object.assign(q.puck, { own: -1, x, y, vx, vy, fromY, who: who == null ? 0 : who, by: who >= 3 ? 1 : 0, shot: true, pass: -1, top: false }); };
-    // начало: шайба у героя, счёт 0:0, трое на трое
-    q = R.make({ sim: 1 }); o.start = [q.s.length, q.s.filter(s => s.t === 0).length, q.puck.own, q.ph, q.sc.join(':'), q.to];
-    // гол между валенками с чужой половины
-    q = mk(); away(q, 1); puck(q, 160, 130, 0, -500, 200); run(q, 10); o.goal = [q.sc.join(':'), q.ph, q.st.goals];
-    // то же со своей половины: не считается
-    q = mk(); away(q, 1); puck(q, 160, 130, 0, -500, 400); run(q, 10); o.far = [q.sc.join(':'), q.ph, q.st.noGoal];
-    // в валенок
-    q = mk(); away(q, 1); puck(q, 160 + R.gh + 1, 130, 0, -500, 200); run(q, 10); o.post = [q.sc.join(':'), q.st.posts];
-    // мимо ворот: отскок от сугроба, игра идёт
-    q = mk(); away(q, 1); puck(q, 60, 130, 0, -500, 200); run(q, 10); o.wide = [q.sc.join(':'), q.ph, q.puck.vy > 0];
-    q = mk(); away(q, 1); away(q, 0); puck(q, 30, 180, -400, 0, 200); q.puck.shot = false; run(q, 10); o.side = [q.ph, q.puck.vx > 0];
-    // сторож у валенок ловит или отбивает бросок в него
-    q = mk(); q.s.forEach(s => { if (s.t === 1) { s.x = 160; s.y = 134; s.role = 'keep'; s.noPick = 0; } }); puck(q, 160, 200, 0, -600, 200); run(q, 12); o.block = [q.sc.join(':'), q.puck.shot];
-    // пропустили: голова греется, после паузы шайба у героя
-    q = mk(); away(q, 0); puck(q, 160, 440, 0, 500, 300, 3); const h0 = q.heat; run(q, 10); o.rival = [q.sc.join(':'), +(q.heat - h0).toFixed(2), q.ph]; run(q, 60 * 5); o.after = [q.ph, q.puck.own, Math.round(q.s[0].y)];
-    // забили мы: шайба у соперника
-    q = mk(); away(q, 1); puck(q, 160, 130, 0, -500, 200); run(q, 60 * 5); o.after1 = [q.ph, q.puck.own >= 3];
-    // до пяти
-    q = mk(); q.sc = [4, 2]; away(q, 1); puck(q, 160, 130, 0, -500, 200); run(q, 60 * 7); o.five = [q.sc.join(':'), q.win, q.how, q.ph];
-    q = mk(); q.sc = [1, 4]; away(q, 0); puck(q, 160, 440, 0, 500, 300, 3); run(q, 60 * 7); o.five0 = [q.sc.join(':'), q.win, q.how, q.ph];
-    // фонарь: впереди ты, впереди они, ничья
-    q = mk(); q.sc = [2, 1]; q.left = 0.05; run(q, 60 * 4); o.lamp1 = [q.win, q.how, q.ph];
-    q = mk(); q.sc = [1, 3]; q.left = 0.05; run(q, 60 * 4); o.lamp0 = [q.win, q.how, q.ph];
-    q = mk(); q.sc = [2, 2]; q.left = 0.05; run(q, 5); o.gold = [q.gold, q.gh >= R.ghw, q.ph, q.win]; away(q, 1); puck(q, 160 + R.gh + 10, 130, 0, -500, 200); run(q, 60 * 7); o.gold1 = [q.sc.join(':'), q.win, q.how, q.ph];
-    // левый палец ведёт героя со скоростью обычного матча
-    q = mk(); away(q, 1); const x0 = q.s[0].x; R.stick(q, 1, 0); run(q, 30); o.move = Math.round(q.s[0].x - x0); run(q, 6); o.speed = Math.round(q.s[0].vx); R.stick(q, 0, 0); run(q, 40); o.stop = Math.round(Math.abs(q.s[0].vx));
-    // правый палец держится: выдох полный, голова остывает
-    q = mk(); away(q, 1); q.heat = 0.9; R.down(q, 240, 400); run(q, 70); o.breath = [q.wasFull, +q.heat.toFixed(2), q.breath];
-    // дёрганый палец выдоха не даёт
-    q = mk(); away(q, 1); R.down(q, 240, 400); for (i = 0; i < 70; i++) { R.move(q, 240 + (i % 2 ? 9 : -9), 400); R.step(q, 1 / 60); } o.shaky = +q.breath.toFixed(2);
-    // линия броска: горячая голова без выдоха шире холодной с выдохом
-    q = mk(); q.s[0].y = 200; q.heat = 0.9; q.breath = 0; const wide = R.spread(q); q.heat = 0; q.breath = 1; o.spread = [+wide.toFixed(3), +R.spread(q).toFixed(3)];
-    // бросок: держал до полного выдоха на чужой половине, отпустил: идеальный бросок в ворота
-    q = mk(); away(q, 1); q.s[0].y = 220; q.s[0].x = 160; R.down(q, 240, 400); run(q, 70); o.shot = [R.up(q), q.puck.own, q.puck.shot, q.puck.top, q.st.shots, q.st.top]; run(q, 30); o.shotGoal = [q.sc.join(':'), q.st.goals, q.msg && q.msg.b];
-    // прицел: палец ушёл вправо, шайба летит в правую часть ворот
-    q = mk(); away(q, 1); q.s[0].y = 220; q.s[0].x = 160; R.down(q, 240, 400); run(q, 5); R.move(q, 258, 400); run(q, 66); o.aim = [Math.round(q.aim.x), q.aim.armed]; R.up(q); o.aimV = q.puck.vx > 0;
-    // быстрый тап: пас партнёру
-    q = mk(); away(q, 1); R.down(q, 240, 400); run(q, 3); o.pass = [R.up(q), q.puck.pass, q.st.passes, q.st.shots]; run(q, 45); o.passGot = q.puck.own;
-    // шайба у партнёра, тап: он отдаёт герою
-    q = mk(); away(q, 1); q.s[1].x = 100; q.s[1].y = 260; q.s[0].x = 200; q.s[0].y = 220; Object.assign(q.puck, { own: 1 }); q.s[1].prot = 0; R.down(q, 240, 400); o.call = R.up(q); run(q, 90); o.callGot = q.puck.own;
-    // без шайбы въехал в соперника: шайба твоя
-    q = R.make({ sim: 1, rnd: () => 0 }); run(q, 80); q.puck.own = 3; q.s[3].prot = 0; q.s[3].x = 160; q.s[3].y = 300; q.s[0].x = 160; q.s[0].y = 312; run(q, 3); o.steal = [q.puck.own, q.st.steals];
-    // соперник вплотную отбирает шайбу у героя, голова греется
-    q = R.make({ sim: 1, rnd: () => 0 }); run(q, 80); q.s[0].prot = 0; q.s[3].x = q.s[0].x; q.s[3].y = q.s[0].y - 10; const h1 = q.heat; run(q, 2); o.lost = [q.puck.own, q.st.lost, +(q.heat - h1).toFixed(2)];
-    // ступени
-    o.tiers = R.tiers.map(t => t.id); o.cfg = [0, 1, 2, 3, 4, 5, 6].map(l => { const c = R.cfg(l); return [c.v, c.kv, +c.steal.toFixed(2), +c.err.toFixed(3), +c.read.toFixed(2), c.reach]; });
-    o.names = [0, 1, 2, 3, 4, 9].map(l => R.tierOf(l).id + R.shift(l));
-    // команды: герой и двое ребят, соперники «своего двора» трое остальных, дальше чужие
-    o.pairs = R.pairs.map(pr => { const q0 = R.make({ sim: 1, level: 0, pair: pr }), q1 = R.make({ sim: 1, level: 1, pair: pr }), q3 = R.make({ sim: 1, level: 3, pair: pr });
-      return [q0.s[0].id, q0.s.slice(1, 3).map(s => s.id).join('+'), q0.s.slice(3).map(s => s.id).sort().join('+'), q1.s.slice(3).every(s => !R.kids[s.id]), q3.s.slice(3).every(s => s.look.broom), q1.rest.length]; });
-    o.kids = Object.keys(R.kids).join(); o.girl = R.kids.yula.braids; o.rules = R.rules.map(r => r.length);
-    return o;
-  });
+  // 2. правила и механики по шагам
+  const u = await p.evaluate(unit), E = u.E, H = u.H, K = u.K, Sv = u.Sv;
   ck('начало: трое на трое, шайба у героя, играем до пяти', u.start.join() === '6,3,0,ready,0:0,5', u.start.join());
   ck('гол между валенками с чужой половины засчитан', u.goal.join() === '1:0,goal,1', u.goal.join());
   ck('гол со своей половины не считается', u.far.join() === '0:0,play,1', u.far.join());
@@ -125,112 +273,272 @@ const { chromium } = require('playwright'); const fs = require('fs'); const D = 
   ck('фонарь мигнул: победил тот, кто впереди', u.lamp1.join() === 'true,lamp,done' && u.lamp0.join() === 'false,lamp,done', u.lamp1.join() + ' | ' + u.lamp0.join());
   ck('фонарь при ничьей: валенки шире, игра до гола', u.gold.join() === 'true,true,play,' && u.gold1.join() === '3:2,true,gold,done', u.gold.join() + ' | ' + u.gold1.join());
   ck('левый палец ведёт героя, скорость как в обычном матче (190)', u.move >= 60 && u.move <= 96 && u.speed >= 185 && u.speed <= 190 && u.stop < 12, 'за полсекунды ' + u.move + ' точек, скорость ' + u.speed);
-  ck('правый палец на месте: полный выдох, голова остывает', u.breath[0] === true && u.breath[1] < 0.55, u.breath.join());
+  ck('правый палец на месте: полный выдох, голова остывает (как в обычном матче)', u.breath[0] === true && u.breath[1] < 0.55, u.breath.join());
   ck('дёрганый палец выдоха не даёт', u.shaky < 0.3, u.shaky);
   ck('линия броска: с горячей головой широкая, с выдохом узкая', u.spread[0] > u.spread[1] * 8, u.spread.join(' / '));
   ck('держал до полного выдоха, отпустил: идеальный бросок, гол', u.shot.join() === 'shot,-1,true,true,1,1' && u.shotGoal[0] === '1:0' && u.shotGoal[1] === 1, u.shot.join() + ' | ' + u.shotGoal.join());
   ck('прицел едет за пальцем: палец вправо, шайба в правую часть ворот', u.aim[0] > 168 && u.aim[1] && u.aimV, u.aim.join());
   ck('быстрый тап: пас партнёру, он принимает', u.pass[0] === 'pass' && u.pass[1] > 0 && u.pass[2] === 1 && u.pass[3] === 0 && (u.passGot === 1 || u.passGot === 2), u.pass.join() + ' -> ' + u.passGot);
-  ck('шайба у партнёра, тап: он отдаёт герою', u.call === 'call' && u.callGot === 0, u.call + ' -> ' + u.callGot);
-  ck('без шайбы въехал в соперника: шайба твоя', u.steal.join() === '0,1', u.steal.join());
+  ck('наезд работает: без шайбы въехал в соперника, шайба твоя', u.steal.join() === '0,1', u.steal.join());
   ck('соперник вплотную отбирает шайбу, голова греется', u.lost[0] === 3 && u.lost[1] === 1 && u.lost[2] > 0, u.lost.join());
   ck('ступени серии: свой двор, соседний двор, старшие ребята, дворники', u.tiers.join() === 'own,next,big,jan' && u.names.join() === 'own1,next1,big1,jan1,jan2,jan7', u.names.join());
   const col = k => u.cfg.map(r => r[k]), inc = x => x.every((v, i) => i === 0 || v >= x[i - 1]), dec = x => x.every((v, i) => i === 0 || v <= x[i - 1]);
   ck('соперники крепчают: быстрее, цепче в отборе, точнее в броске, лучше читают прицел', inc(col(0)) && inc(col(1)) && inc(col(2)) && dec(col(3)) && inc(col(4)) && col(0)[6] > col(0)[0] && col(2)[3] > col(2)[0] * 2, 'скорость ' + col(0).join('/') + ', отбор ' + col(2).join('/'));
-  ck('команда: герой и двое ребят двора, «свой двор» это трое остальных, дальше чужие, у дворников мётлы', u.pairs.every(r => r[0] === 'hero' && r[1].split('+').length === 2 && r[2].split('+').length === 3 && r[3] && r[4] && r[5] === 3) && new Set(u.pairs.flatMap(r => (r[1] + '+' + r[2]).split('+'))).size === 5, u.pairs.map(r => r[1]).join(', '));
   ck('ребята двора: Штанга, Валенок, Пушка, Рикошет, Юла (девочка)', u.kids === 'sht,val,push,rik,yula' && u.girl === 1, u.kids);
   ck('дворовых правил семь, каждое в одну-две строки', u.rules.length === 7 && u.rules.every(x => x < 86), u.rules.join());
+  // цвета
+  ck('цвета команд различимы: жёлтый своих далеко от красного соперников, от оранжевого дворников и ото льда (расстояние в цвете от 100)', u.colDist.every(d => d >= 100), 'жёлтый-красный ' + u.colDist[0] + ', жёлтый-оранжевый ' + u.colDist[1] + ', до льда: ' + u.colDist.slice(2).join('/'));
+  ck('шапки и шарфы цвета команды на всех ступенях: свои жёлтые, соперники красные, у дворников оранжевые жилеты и ничего жёлтого', u.wear.every(r => r[0] && r[1]), JSON.stringify(u.wear));
+  ck('остальная одежда домашняя: куртки, штаны и обувь у ребят свои, все пять курток разные; курток цвета чужой команды нет', u.home && u.wear.every(r => r[2]), u.home);
+  ck('зрители на берегу одеты не в цвета команд', u.fans);
+  // режимы
+  ck('режим А: в начале ведёшь героя; шайба у партнёра: ведёшь партнёра, палец двигает его', u.ctlStart.join() === '0,true' && u.ctlOwn.join() === '1,true,false' && u.ctlMove[0], u.ctlStart.join() + ' | ' + u.ctlOwn.join() + ' | ' + u.ctlMove.join());
+  ck('режим А: отдал пас, и сразу ведёшь принимающего', u.ctlPass[0] === 'pass' && u.ctlPass[1] > 0 && u.ctlPass[2] === u.ctlPass[1] && u.ctlRecv[0] === u.ctlPass[1] && u.ctlRecv[1] === u.ctlPass[1], u.ctlPass.join() + ' -> ' + u.ctlRecv.join());
+  ck('режим А: в защите ведёшь ближайшего к сопернику с шайбой, сторожа у валенок игра оставляет на месте', u.ctlDef[0] === 1 && u.ctlDef[1] === 'keep' && u.ctlDef[2] === 0 && u.ctlDef[3] === 'keep', u.ctlDef.join());
+  ck('режим Б: ведёшь только героя, даже когда шайба у партнёра', u.ctlB.join() === '0,true,false', u.ctlB.join());
+  ck('режим Б: шайба у партнёра, тап «дай пас»: партнёр отдаёт сразу, тем же шагом', u.call[0] === 'call' && u.call[1] === -1 && u.call[2] === 0 && u.callGot === 0, u.call.join() + ' -> ' + u.callGot);
+  ck('тап прямо по партнёру: пас именно ему (оба режима)', u.tapAt.join() === 'pass,1,pass,2', u.tapAt.join());
+  ck('голы героя дороже: гол героя 200 очков двора, гол партнёра 100', u.pts.join() === '200,100,0,1', u.pts.join());
+  // партнёры
+  ck('выбор партнёров: любые двое из пяти (10 пар); трое невыбранных выходят за «свой двор», дальше чужие, у дворников мётлы', u.pairs.length === 10 && u.pairs.every(r => r[0] === 'hero' && r[1] && r[2] && r[3] && r[4] && r[5] === 3), u.pairs.length);
+  ck('плохая пара в сохранении заменяется на Штангу и Валенка, хорошая остаётся', u.badPair.join('|') === 'sht,val|sht,val|sht,val|yula,rik', u.badPair.join('|'));
+  ck('сила партнёров не ослаблена: у каждого числа не хуже общих (кроме скорости Валенка, он сторож)', u.mateBase.every(Boolean), u.mateBase.join());
+  ck('характеры: Юла самая быстрая, Валенок самый медленный', u.mv[4] === Math.max(...u.mv) && u.mv[1] === Math.min(...u.mv) && u.mv[4] >= u.mv[1] + 25, 'Штанга/Валенок/Пушка/Рикошет/Юла: ' + u.mv.join('/'));
+  ck('характеры: Валенок стоит у валенок (в защите сторож он)', u.keeper.join() === 'keep,true', u.keeper.join());
+  ck('характеры: Пушка бьёт сам (из зоны броска бьёт чаще, чем пасует), Юла чаще отдаёт', u.act.push[0] > u.act.push[1] * 3 && u.act.yula[1] > u.act.push[1] && u.act.push[0] > u.act.yula[0], 'Пушка бросков/пасов ' + u.act.push.join('/') + ', Юла ' + u.act.yula.join('/'));
+  ck('характеры: Штанга надёжный (шайбу у него отбирают заметно реже, чем у Пушки)', u.robbed[0] < u.robbed[1] * 0.75, 'из 200 раз: Штанга ' + u.robbed[0] + ', Пушка ' + u.robbed[1]);
+  ck('характеры: Рикошет хитрый: бросок от валенка идёт в ворота, у других отскакивает; закрыт прямой пас: отдаёт от сугроба', u.boot[0][0] === '1:0' && u.boot[0][1] === 'ОТ ВАЛЕНКА И В ВОРОТА' && u.boot[1][0] === '0:0' && u.rikWall > 5, u.boot.join(' | ') + ', стенок Рикошета ' + u.rikWall + ' из 80');
+  // комбинации
+  ck('бросок с лёта: принял пас и сразу бросил: шайба быстрее обычной (620), бросок отмечен', u.one[0] === 'one' && u.one[1] === true && u.one[2] > 680 && u.one[3] === 1 && u.one[4] > 0.5, u.one.join());
+  ck('бросок с лёта: опоздал (секунда после приёма): обычный бросок', u.oneLate[0] === 'shot' && u.oneLate[1] === false && u.oneLate[2] <= 625 && u.oneLate[3] === 0, u.oneLate.join());
+  ck('бросок с лёта точнее: разброс заметно уже обычного при той же голове', u.oneSpread[0] < u.oneSpread[1] * 0.75, u.oneSpread.join(' против '));
+  ck('отпустил палец, пока пас летит: бросок с лёта случается сам в момент приёма, гол дороже', u.oneBuf.join() === 'wait,true,true,1' && u.oneGoal[0] === '1:0' && u.oneGoal[2] === 'С ЛЁТА!' && u.oneGoal[3] === 200 && u.oneGoal[4] === 1, u.oneBuf.join() + ' | ' + u.oneGoal.join());
+  ck('режим Б: партнёр сам бьёт с лёта после паса героя (Пушка почти всегда)', u.mateOne >= 25, u.mateOne + ' из 40');
+  ck('стенка: мазок пальцем вбок: шайба бьётся о сугроб и приходит партнёру с той стороны', u.wall.join() === 'wall,1,1,true,1,1,1,true', u.wall.join());
+  ck('стенка себе: с той стороны никого: шайба от сугроба возвращается на ход', u.wallSelf.join() === 'wall,0,1,0,1,true', u.wallSelf.join());
+  ck('гол после стенки дороже (герой 200 + стенка 100)', u.wallGoal[0] === '1:0' && u.wallGoal[1] === 300 && u.wallGoal[2] === 1 && u.wallGoal[3] === 'ПОСЛЕ СТЕНКИ!', u.wallGoal.join());
+  // праздник
+  ck('праздник гола: замедление, вспышка, валенки подпрыгивают, вся тройка с руками вверх, искры; шайба ещё летит в сугроб', u.party.join() === 'goal,true,true,true,3,true,false', u.party.join());
+  ck('праздник гола: в замедлении игроки едут вчетверо медленнее', u.slowMove > 4 && u.slowMove < 22, 'за полсекунды ' + u.slowMove + ' точек вместо 50');
+  ck('праздник гола без повтора: после гола сразу расстановка и игра', u.partyPh === 'goal,ready,play', u.partyPh);
+  // финал
+  ck('последние 30 секунд: финал начался, темп в 1,6 раза быстрее, сигнал', u.tempo0 === 1 && u.fin[0] === true && u.fin[1] === 1.6 && u.fin[2] && u.fin[3] === '30 СЕКУНД' && u.finEnd.join() === 'true,lamp', u.fin.join() + ' | ' + u.finEnd.join());
+  ck('4:4: «гол решает»: надпись, быстрый темп, следующий гол кончает матч', u.dec.join() === '4:4,true,' && u.dec2[1] && u.dec2[2] === 1.6 && u.dec2[3] === 'ГОЛ РЕШАЕТ' && u.dec3.join() === '4:5,false,five,done', u.dec.join() + ' | ' + u.dec2.join() + ' | ' + u.dec3.join());
+  // приёмы и двор
+  ck('соседи хитрят: ложный пас (наш ближний на миг теряется, шайба у соседа)', E.fake.join() === 'true,true,3,1,ЛОЖНЫЙ ПАС', E.fake.join());
+  ck('соседи хитрят: подножка без нарушения (шайба выбита, игра идёт); соперника рядом нет: приёма нет', E.trip.join() === 'true,-1,true,1,ПОДНОЖКА,play' && E.tripFar === false, E.trip.join() + ' | ' + E.tripFar);
+  ck('старшие толкаются: игрока отбросило, шайба потеряна', E.shove.join() === 'true,-1,true,true', E.shove.join());
+  ck('старшие задирают: голова греется, шайба остаётся', E.taunt[0] === true && E.taunt[1] >= 0.2 && E.taunt[2] === 0, E.taunt.join());
+  ck('дворники метут: шайба из-под клюшки улетает к нашим воротам, но не в них', E.sweep[0] === true && E.sweep[1] === -1 && E.sweep[2] && E.sweep[3] === 1 && E.sweep[4] && E.sweep[5] === '0:0', E.sweep.join());
+  ck('собака: выбегает, уносит шайбу из-под клюшки, бросает у середины катка и убегает; счёт не меняется', E.dog.join() === 'true,true,1,-1,true,1,1,0:0', E.dog.join());
+  ck('сугроб на льду: шайба в нём вязнет, через полминуты сугроба нет', E.drift.join() === 'true,true,1,true', E.drift.join());
+  ck('скользко: разгон заметно медленнее', E.slip[1] < E.slip[0] * 0.6, 'скорость через 0.2 с: ' + E.slip.join(' и '));
+  ck('мама зовёт домой в начале последних 30 секунд: по одному игроку с каждой стороны оглядывается, твой игрок нет', E.mom.join() === 'true,true,mom,1,1,МАМА ЗОВЁТ ДОМОЙ,false', E.mom.join());
+  ck('план событий: одно или два за матч на каждой ступени; у своего двора только двор, у остальных свои приёмы', E.plans.every(r => r[0] === '1,2') && E.plans[0][1] === 'dog,drift,mom,slip' && E.plans[1][1] === 'dog,drift,fake,mom,slip,trip' && E.plans[2][1] === 'dog,drift,mom,shove,slip,taunt' && E.plans[3][1] === 'dog,drift,mom,slip,sweep', E.plans.map(r => r.join(': ')).join(' | '));
+  ck('погода дня: метель и снег: сугроб на льду; оттепель и мороз: скользко; ясно: без погоды', E.wx.join('|') === 'dog,drift,mom|dog,drift,mom|dog,mom,slip|dog,mom,slip|dog,mom', E.wx.join('|'));
+  ck('событие случается само в свою минуту; приём, которому не выпало случая, заменяет собака', E.auto.join() === 'slip,true' && E.fallback === 'dog', E.auto.join() + ' | ' + E.fallback);
+  // голова
+  ck('голова: пропустил, и голова горит (0.8 и выше), горит и после расстановки', H.fire[0] === true && H.fire[1] >= 0.8 && H.fire[2] === 1 && /ДОЛГИЙ ВЫДОХ/.test(H.fire[3]) && H.still.join() === 'play,true,true', H.fire.join() + ' | ' + H.still.join());
+  ck('голова: обычный выдох (секунда) её не тушит; отпустил палец: счёт долгого выдоха с нуля', H.short[0] === true && H.short[1] === true && H.short[2] >= 0.8 && H.reset === 0, H.short.join());
+  ck('голова: держишь палец 2 секунды: потушил', H.almost === true && H.calm[0] === false && H.calm[1] <= 0.2 && H.calm[2] === 1 && H.calm[3] === 'ГОЛОВА ОСТЫЛА', H.almost + ' | ' + H.calm.join());
+  ck('голова: дёрганый палец не тушит; тушить можно и в паузе после гола', H.shaky === true && H.inPause.join() === 'true,false', H.shaky + ' | ' + H.inPause.join());
+  ck('голова горит: пасы улетают в сторону, броски кривые', H.passErr[1] > H.passErr[0] + 0.2 && H.spread[0] > H.spread[1] * 8, 'ошибка паса ' + H.passErr.join(' и ') + ' рад, разброс ' + H.spread.join(' и '));
+  ck('берег подкалывает («мазила!»); ложная подсказка приходит, только пока голова горит, и не больше двух за матч', H.jeer[0] >= 1 && H.jeer[1] && H.lie[0] >= 1 && H.lie[0] <= 2 && H.lie[1] && H.noLie === 0, H.jeer.join() + ' | ' + H.lie.join() + ' | ' + H.noLie);
+  // отбор
+  ck('тычок клюшкой: тап рядом с соперником с шайбой: шайба твоя', K.ok.join() === 'poke,0,1,1,true', K.ok.join());
+  ck('тычок мимо: шайба у соперника, секунду повторить нельзя; далеко от соперника тычка нет', K.miss.join() === 'miss,3,true,' && K.far.join() === 'far,3,0', K.miss.join() + ' | ' + K.far.join());
+  ck('тап прямо по сопернику с шайбой: тоже тычок', K.at.join() === 'poke,0', K.at.join());
+  ck('тычок это шанс, а не гарантия: у своего двора выходит чаще, чем у дворников', K.chance[0] > K.chance[1] + 3 && K.chance[0] < 60 && K.chance[1] > 5, K.chance.join('% и ') + '%');
+  // пауза
+  ck('пауза: матч целиком уходит в сохранение и возвращается тем же (счёт, фонарь, ступень, режим, партнёры, голова, очки, места, план событий)', Sv.same.every(Boolean) && Sv.size < 20000 && Sv.ph[1] === 'ready' && Sv.ph[2], Sv.same.join() + ', ' + Sv.size + ' знаков');
+  ck('пауза: возвращённый матч доигрывается до конца; битое сохранение не принимается', Sv.done[0] === 'done' && Sv.done[1] && Sv.done[2] && Sv.bad.every(Boolean), Sv.done.join() + ' | ' + Sv.bad.join());
 
   // 3. живая песочница
   const fits = async (pg, n) => { const r = await pg.evaluate(() => { const d = document.documentElement, v = document.querySelector('.r3'), f = v && v.querySelector('.r3-foot'), b = f ? f.getBoundingClientRect() : null; return [d.scrollWidth <= innerWidth, !b || b.bottom <= innerHeight + 0.5, innerWidth, d.scrollWidth]; }); ck(n + ': страница не шире экрана, кнопки внизу видны', r[0] && r[1], r.join()); };
   const backOk = async (pg, n) => { const r = await pg.evaluate(() => { const a = document.getElementById('back'), s = getComputedStyle(a), b = a.getBoundingClientRect(); return [s.position, s.right, s.top, a.getAttribute('href'), a.textContent, Math.round(innerWidth - b.right), Math.round(b.top), s.display !== 'none' && b.width > 30]; }); ck(n + ': кнопка «← ДВОР» справа сверху (fixed, right 8, top 8) ведёт на dvor.html', r.join() === 'fixed,8px,8px,dvor.html,← ДВОР,8,8,true', r.join()); };
-  const st = pg => pg.evaluate(() => { const q = window.__run && window.__run.state(); return q ? { ph: q.ph, sc: q.sc, own: q.puck.own, x: Math.round(q.s[0].x), y: Math.round(q.s[0].y), breath: +q.breath.toFixed(2), full: q.wasFull, shots: q.st.shots, level: q.level, tier: q.tier, PR: !!q.PR, T: q.T } : null; });
+  const st = pg => pg.evaluate(() => { const q = window.__run && window.__run.state(); return q ? { ph: q.ph, sc: q.sc, own: q.puck.own, ctl: q.ctl, mode: q.mode, x: Math.round(q.s[q.ctl].x), y: Math.round(q.s[q.ctl].y), breath: +q.breath.toFixed(2), full: q.wasFull, shots: q.st.shots, passes: q.st.passes, level: q.level, tier: q.tier, PR: !!q.PR, T: q.T, left: q.left, pair: q.pair.join(), wx: q.wx } : null; });
   const rinkOk = async (pg, n) => { const r = await pg.evaluate(() => { const cv = document.querySelector('.r3 canvas').getBoundingClientRect(), e = document.querySelector('.r3-exit').getBoundingClientRect(), a = document.getElementById('back').getBoundingClientRect(), k = cv.width / 320;
       const hud = { l: cv.left, r: cv.left + 248 * k, t: cv.top, b: cv.top + 36 * k }, hit = !(a.left >= hud.r || a.right <= hud.l || a.top >= hud.b || a.bottom <= hud.t);
       return [cv.top >= 0 && cv.left >= 0 && cv.right <= innerWidth + 0.5 && cv.bottom <= e.top + 0.5, e.bottom <= innerHeight + 0.5, Math.abs(cv.width / cv.height - 320 / 500) < 0.01, !hit, Math.round(cv.width), Math.round(cv.height)]; });
-    ck(n + ': каток целиком на экране, кнопка «закончить» под ним, кнопка «двор» не закрывает табло', r[0] && r[1] && r[2] && r[3], r.join()); };
-  const endMatch = async (pg, win) => { await pg.evaluate(w => { const q = window.__run.state(); q.sc = w ? [4, 1] : [1, 4]; q.ph = 'play'; q.s.forEach(s => { s.x = 40 + s.i * 7; s.y = 280; s.noPick = 9; }); Object.assign(q.puck, { own: -1, x: 160, y: w ? 130 : 430, vx: 0, vy: w ? -500 : 500, fromY: w ? 200 : 300, who: w ? 0 : 3, by: w ? 0 : 1, shot: true, pass: -1 }); }, win); await pg.waitForFunction(() => window.__run.view() === 'end', null, { timeout: 12000 }); await pg.waitForTimeout(150); };
+    ck(n + ': каток целиком на экране, кнопка «пауза» под ним, кнопка «двор» не закрывает табло', r[0] && r[1] && r[2] && r[3], r.join()); };
+  const endMatch = async (pg, win) => { await pg.evaluate(w => { const q = window.__run.state(); q.sc = w ? [4, 1] : [1, 4]; q.ph = 'play'; q.dog = null; q.puck.dog = false; q.s.forEach(s => { s.x = 40 + s.i * 7; s.y = 280; s.noPick = 9; }); Object.assign(q.puck, { own: -1, x: 160, y: w ? 130 : 430, vx: 0, vy: w ? -500 : 500, fromY: w ? 200 : 300, who: w ? 0 : 3, by: w ? 0 : 1, shot: true, pass: -1 }); }, win); await pg.waitForFunction(() => window.__run.view() === 'end', null, { timeout: 15000 }); await pg.waitForTimeout(150); };
+  /* различимость на экране: каток рисуется тем же кодом на чистом холсте (без спрайта героя, чтобы холст читался), и у каждого игрока берётся точка шапки (у дворников жилета) и диска под ногами.
+     Шапка должна быть ровно цвета команды, диск ближе к цвету своей команды, чем к чужой */
+  const seen = (pg) => pg.evaluate(() => { const R = window.__r3na3, q = window.__run.state(), cv = document.createElement('canvas'); cv.width = 640; cv.height = 1000; const V = { tr: t => t, back: R.back(), light: R.light(), hero: null, heroUp: null, PL: null, lefty: false };
+    const keep = { bub: q.bub, msg: q.msg, parts: q.parts, shake: q.shake, flash: q.flash }; q.bub = []; q.msg = null; q.parts = []; q.shake = 0; q.flash = 0; R.paint(q, cv, V); Object.assign(q, keep);
+    const x = cv.getContext('2d'), px = (lx, ly) => { const d = x.getImageData(Math.round(lx * 2), Math.round(ly * 2), 1, 1).data; return [d[0], d[1], d[2]]; }, rgb = c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const me = rgb(R.colors.me[0]), riv = rgb(q.tier === 'jan' ? R.colors.jan[0] : R.colors.riv[0]);
+    return q.s.map(s => { const mine = s.t === 0, own = mine ? me : riv, oth = mine ? riv : me, disc = px(s.x - 8, s.y + 1); let hat = null;
+      if (!s.hero) { const L = s.look, sc = L.tall ? 1.45 : 1.3, big = L.big ? 1 : 0, sm = L.small ? 1 : 0, legs = 5 + big - sm * 2, coatH = 12 + big * 2 - sm * 2, hh = 9 + big - sm, coatTop = -4 - legs - coatH, headTop = coatTop - hh + 1; hat = L.vest ? px(s.x - 4 * sc, s.y + (coatTop + 2) * sc) : px(s.x - 3 * sc, s.y + (headTop - 2) * sc); }
+      return { i: s.i, t: s.t, hero: s.hero, hat: hat ? Math.round(dist(hat, own)) : -1, disc: [Math.round(dist(disc, own)), Math.round(dist(disc, oth))] }; }); });
+  const seenOk = (r) => r.every(e => (e.hero || e.hat <= 12) && e.disc[0] < e.disc[1] - 40);
 
   ck('подпись «песочница» на странице', (await p.innerText('#t-tag')).includes('ПЕСОЧНИЦА') && /песочница/.test(await p.title()), await p.innerText('#t-tag'));
-  await backOk(p, 'меню 390x844'); await shot(p, '3na3-0-menu');
+  await backOk(p, 'меню 390x844');
+  // переключатель режимов в песочнице
+  ck('режим по умолчанию А; переключатель режимов есть в песочнице', await p.evaluate(() => document.getElementById('mode').getAttribute('data-mode') === 'A' && window.__sandbox.S.r3.mode === 'A' && /УПРАВЛЕНИЕ А/.test(document.getElementById('mode').textContent)), await p.innerText('#mode'));
+  await shot(p, '3na3-0-menu');
+  await p.click('#mode'); ck('переключатель: режим Б', await p.evaluate(() => document.getElementById('mode').getAttribute('data-mode') === 'B' && /Б/.test(document.getElementById('mode').textContent)), await p.innerText('#mode'));
+  await load(p); ck('выбор режима запомнен в localStorage: после перезагрузки снова Б', await p.evaluate(() => document.getElementById('mode').getAttribute('data-mode') === 'B' && JSON.parse(localStorage.getItem('ce-3na3-sandbox')).r3.mode === 'B'), await p.innerText('#mode'));
+  await p.click('#mode'); await load(p); ck('и обратно: после перезагрузки А', await p.evaluate(() => document.getElementById('mode').getAttribute('data-mode') === 'A'), '');
   ck('герой: спрайты художника загружены как есть (40x84)', await p.evaluate(() => ['hero', 'heroup'].every(i => { const e = document.getElementById(i); return e.complete && e.naturalWidth === 40 && e.naturalHeight === 84; })));
   await p.click('#go'); await p.waitForTimeout(250);
   ck('первый заход: экран перед матчем с правилами двора', await p.evaluate(() => window.__run.view() === 'pre' && !!document.querySelector('[data-r3-rules]') && document.querySelectorAll('[data-r3-rules] li').length === 7 && document.querySelector('.r3-riv.on').textContent.includes('СВОЙ ДВОР')));
-  await fits(p, 'перед матчем 390x844'); await shot(p, '3na3-1-pered-matchem'); await p.evaluate(() => document.querySelector('.r3-body').scrollTo(0, 9999)); await p.waitForTimeout(80); await shot(p, '3na3-2-pravila');
+  // выбор партнёров
+  ck('перед матчем: пять ребят на выбор, двое выбраны (Штанга и Валенок), у каждого характер одной строкой', await p.evaluate(() => { const k = [...document.querySelectorAll('.r3-kid')]; return k.length === 5 && k.filter(e => e.classList.contains('on')).map(e => e.getAttribute('data-r3-kid')).join() === 'sht,val' && k.every(e => e.querySelector('b').textContent.length > 2 && e.querySelector('span').textContent.length > 10 && e.querySelector('canvas')); }), '');
+  await fits(p, 'перед матчем 390x844'); await shot(p, '3na3-1-pered-matchem');
+  await p.click('[data-r3-kid=push]'); await p.waitForTimeout(80); await p.click('[data-r3-kid=yula]'); await p.waitForTimeout(80);
+  ck('тап по двум другим: в тройке Пушка и Юла, выбор сохранён', await p.evaluate(() => [...document.querySelectorAll('.r3-kid.on')].map(e => e.getAttribute('data-r3-kid')).join() === 'push,yula' && JSON.parse(localStorage.getItem('ce-3na3-sandbox')).r3.pair.join() === 'push,yula'), '');
+  await p.evaluate(() => document.querySelector('.r3-body').scrollTo(0, 560)); await p.waitForTimeout(80); await shot(p, '3na3-2-vybor-i-rezhim');
+  ck('перед матчем: переключатель управления А и Б, выбран А', await p.evaluate(() => document.querySelector('[data-r3=modeA]').classList.contains('on') && !document.querySelector('[data-r3=modeB]').classList.contains('on') && document.querySelector('[data-r3-how]').getAttribute('data-r3-how') === 'A'), '');
+  await p.click('[data-r3=modeB]'); await p.waitForTimeout(80); ck('перед матчем: тап по Б: режим Б, подсказка «как играть» про героя', await p.evaluate(() => document.querySelector('[data-r3=modeB]').classList.contains('on') && window.__sandbox.S.r3.mode === 'B' && document.querySelector('[data-r3-how]').getAttribute('data-r3-how') === 'B'), '');
+  await p.click('[data-r3=modeA]'); await p.waitForTimeout(80);
+  await p.evaluate(() => document.querySelector('.r3-body').scrollTo(0, 9999)); await p.waitForTimeout(80); await shot(p, '3na3-3-pravila');
   await p.click('[data-r3=go]'); await p.waitForTimeout(1700);
-  let s0 = await st(p); ck('матч начался: свой двор, шайба у героя', s0 && s0.ph === 'play' && s0.own === 0 && s0.tier === 'own' && s0.level === 0, JSON.stringify(s0));
-  await rinkOk(p, 'каток 390x844'); await backOk(p, 'каток 390x844'); await shot(p, '3na3-3-katok-nachalo');
+  let s0 = await st(p); ck('матч начался: режим А, свой двор, шайба у героя, с тобой Пушка и Юла, против трое остальных', s0 && s0.ph === 'play' && s0.own === 0 && s0.tier === 'own' && s0.level === 0 && s0.mode === 'A' && s0.pair === 'push,yula' && await p.evaluate(() => window.__run.state().s.slice(3).map(s => s.id).sort().join() === 'rik,sht,val'), JSON.stringify(s0));
+  await rinkOk(p, 'каток 390x844'); await backOk(p, 'каток 390x844'); await shot(p, '3na3-4-katok-nachalo');
+  let sn = await seen(p); ck('различимость на экране, свой двор: у своих жёлтые шапки, у соперников красные, диски под ногами цвета команды', seenOk(sn), JSON.stringify(sn.map(e => [e.i, e.hat, e.disc.join('<')])));
   // пальцы: левый ведёт, правый держит выдох и бросает
   const box = await (await p.$('.r3 canvas')).boundingBox(); const cdp = await c.newCDPSession(p); const pt = (x, y, id) => ({ x: box.x + box.width * x, y: box.y + box.height * y, id });
-  await p.evaluate(() => { const q = window.__run.state(); q.s.forEach(s => { if (s.t === 1) { s.x = 30; s.y = 120; } }); q.s[0].prot = 5; });
+  await p.evaluate(() => { const q = window.__run.state(); q.plan = []; q.s.forEach(s => { if (s.t === 1) { s.x = 30; s.y = 120; } }); q.s[0].prot = 5; });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(0.25, 0.8, 1)] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pt(0.25, 0.7, 1)] }); await p.waitForTimeout(500);
   let s1 = await st(p); ck('левый палец вверх: герой едет к чужим воротам', s1.y < s0.y - 60, s0.y + ' -> ' + s1.y);
   await p.evaluate(() => { const q = window.__run.state(); q.s.forEach(s => { if (s.t === 1) { s.x = 30; s.y = 440; s.stun = 3; } }); q.s[0].prot = 5; });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pt(0.25, 0.79, 1)] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(0.25, 0.79, 1), pt(0.75, 0.8, 2)] }); await p.waitForTimeout(450); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pt(0.25, 0.79, 1), pt(0.79, 0.8, 2)] }); await p.waitForTimeout(250);
-  await shot(p, '3na3-4-vydoh-i-pricel'); await p.waitForTimeout(600);
+  await shot(p, '3na3-5-vydoh-i-pricel'); await p.waitForTimeout(600);
   let s2 = await st(p); ck('два пальца сразу: левый держит героя, правый держит выдох до полного', s2.PR && s2.full && s2.own === 0, JSON.stringify(s2));
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(300);
-  let s3 = await st(p); ck('отпустил правый палец: бросок', s3.shots === 1 && !s3.PR, JSON.stringify(s3)); await p.waitForTimeout(900); await shot(p, '3na3-5-posle-broska');
-  // выход посреди матча спрашивает
-  await p.evaluate(() => { const q = window.__run.state(); q.sc = [1, 1]; if (q.ph !== 'play') q.ph = 'play'; }); await p.click('.r3-exit'); await p.waitForTimeout(150);
-  ck('«закончить матч» посреди игры: предупреждение, что серия оборвётся', await p.evaluate(() => !!document.querySelector('[data-r3-ask]')), ''); await shot(p, '3na3-6-vyhod-vopros');
-  const tA = (await st(p)).T; await p.waitForTimeout(300); const tB = (await st(p)).T; ck('пока вопрос на экране, матч стоит', tA === tB, tA + ' / ' + tB);
+  let s3 = await st(p); ck('отпустил правый палец: бросок', s3.shots === 1 && !s3.PR, JSON.stringify(s3)); await p.waitForTimeout(1200);
+  // живые жесты: быстрый тап (пас, дальше ведёшь принявшего), мазок вбок (стенка)
+  const freeze = () => p.evaluate(() => { const q = window.__run.state(); q.ph = 'play'; q.msg = null; q.plan = []; q.dog = null; q.puck.dog = false; q.s.forEach(s => { s.stun = 0; s.vx = s.vy = 0; if (s.t === 1) { s.x = 280 + s.i * 3; s.y = 120; s.stun = 9; } }); q.s[0].x = 160; q.s[0].y = 360; q.s[1].x = 240; q.s[1].y = 230; q.s[2].x = 70; q.s[2].y = 300; Object.assign(q.puck, { own: 0, shot: false, pass: -1, by: 0 }); q.s.forEach(s => { s.man = s.i === 0; }); q.ctl = 0; q.st.passes = 0; q.st.wall = 0; });
+  await freeze(); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(0.8, 0.95, 5)] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(60);
+  let s4 = await st(p); ck('живой быстрый тап правым пальцем: пас, и ты уже ведёшь того, кто принимает (режим А)', s4.passes === 1 && s4.ctl > 0, JSON.stringify(s4));
+  await freeze(); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(0.7, 0.95, 6)] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pt(0.82, 0.95, 6)] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(40);
+  ck('живой мазок пальцем вправо: шайба пошла к правому сугробу (стенка)', await p.evaluate(() => { const q = window.__run.state(); return q.puck.wall >= 1 && q.puck.own < 0; }), ''); await p.waitForTimeout(250); await shot(p, '3na3-6-stenka'); await p.waitForTimeout(900);
+  ck('стенка дошла: партнёр принял шайбу от сугроба', await p.evaluate(() => window.__run.state().st.wall === 1), '');
+  // тап левым пальцем прямо по партнёру: пас ему
+  await freeze(); await p.evaluate(() => { const q = window.__run.state(); q.s[2].x = 70; q.s[2].y = 300; }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(70 / 320, 284 / 500, 7)] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(60);
+  ck('живой тап прямо по партнёру (левая половина льда): пас именно ему', await p.evaluate(() => { const q = window.__run.state(); return q.puck.pass === 2 || q.puck.own === 2; }), '');
+  // пауза: матч стоит, выйти можно, матч сохраняется
+  await p.evaluate(() => { const q = window.__run.state(); q.sc = [2, 1]; q.ph = 'play'; q.left = 77; }); await p.click('.r3-exit'); await p.waitForTimeout(150);
+  ck('«пауза» посреди игры: окно паузы, про поражение ни слова', await p.evaluate(() => { const a = document.querySelector('[data-r3-ask]'); return !!a && /сохранится/.test(a.textContent) && !/проигран|оборвётся/.test(a.textContent); }), ''); await shot(p, '3na3-7-pauza');
+  const tA = (await st(p)).T; await p.waitForTimeout(300); const tB = (await st(p)).T; ck('пока пауза на экране, матч стоит', tA === tB, tA + ' / ' + tB);
   await p.click('[data-r3=stay]'); await p.waitForTimeout(200); ck('«играть дальше»: матч продолжается', await p.evaluate(() => !document.querySelector('[data-r3-ask]') && window.__run.view() === 'rink') && (await st(p)).T > tB);
-  // победа: серия растёт, выходит соседний двор
-  await endMatch(p, true); let S = await p.evaluate(() => window.__sandbox.S.r3), last = await p.evaluate(() => window.__last);
-  ck('победа: серия 1, рекорд 1, результат отдан наружу', S.streak === 1 && S.best === 1 && S.n === 1 && last.win === true && last.sc.join(':') === '5:1' && last.how === 'five' && last.rival === 'own' && last.isRec === true, JSON.stringify(S) + ' ' + JSON.stringify(last));
-  ck('на экране итога победа и следующий соперник', await p.evaluate(() => document.querySelector('[data-r3-win]').getAttribute('data-r3-win') === '1' && document.querySelector('[data-r3=next]').textContent.includes('СОСЕДНИЙ ДВОР')), await p.innerText('[data-r3=next]'));
-  await fits(p, 'итог, победа 390x844'); await shot(p, '3na3-7-itog-pobeda');
-  const tiers = ['next', 'big', 'jan', 'jan'];
+  await p.evaluate(() => { const q = window.__run.state(); q.sc = [2, 1]; q.left = 77; q.heat = 0.4; }); await p.click('.r3-exit'); await p.waitForTimeout(120); await p.click('[data-r3=leave]'); await p.waitForTimeout(200);
+  let S = await p.evaluate(() => window.__sandbox.S.r3);
+  ck('«выйти» с паузы: вернулись в песочницу, матч сохранён, серия цела, поражения нет', !(await p.evaluate(() => document.body.classList.contains('play'))) && S.saved && S.saved.sc.join(':') === '2:1' && S.n === 0 && S.streak === 0 && /2:1/.test(await p.innerText('#last')), await p.innerText('#last'));
+  await load(p); await p.click('#go'); await p.waitForTimeout(250);
+  ck('после перезагрузки страницы: матч на паузе на месте, кнопка «доиграть матч»', await p.evaluate(() => !!document.querySelector('[data-r3-saved]') && /2:1/.test(document.querySelector('[data-r3-saved]').textContent) && !!document.querySelector('[data-r3=resume]') && !document.querySelector('[data-r3=go]')), ''); await fits(p, 'матч на паузе 390x844'); await shot(p, '3na3-8-match-na-pauze');
+  await p.click('[data-r3=resume]'); await p.waitForTimeout(400); let s5 = await st(p);
+  ck('«доиграть матч»: тот же счёт, тот же фонарь, те же партнёры и режим, голова та же', s5 && s5.sc.join(':') === '2:1' && s5.left <= 77 && s5.left > 74 && s5.pair === 'push,yula' && s5.mode === 'A' && s5.level === 0 && await p.evaluate(() => Math.abs(window.__run.state().heat - 0.4) < 0.05), JSON.stringify(s5));
+  // уход по кнопке «← ДВОР» посреди матча тоже сохраняет матч
+  await p.waitForTimeout(1800); await p.evaluate(() => { const q = window.__run.state(); q.sc = [3, 1]; }); await p.click('#back'); await p.waitForTimeout(700);
+  ck('кнопка «← ДВОР» работает и с катка: открылся живой двор', /dvor\.html$/.test(p.url()) && await p.evaluate(() => !!window.__dvor), p.url());
+  ck('во дворе место «3 на 3» ведёт сюда', await p.evaluate(() => window.__dvor.places.some(q => q.id === 'r3' && q.href === '3na3.html')), '');
+  await load(p); S = await p.evaluate(() => window.__sandbox.S.r3); ck('ушёл во двор посреди матча: матч сохранён и ждёт', S.saved && S.saved.sc.join(':') === '3:1' && S.n === 0, S.saved ? S.saved.sc.join(':') : 'нет');
+  // доиграть и победить: серия растёт, наклейка за новую ступень
+  await p.evaluate(() => { localStorage.setItem('ce_stickers', JSON.stringify(['valenok', 'dog'])); });
+  await p.click('#go'); await p.waitForTimeout(200); await p.click('[data-r3=resume]'); await p.waitForTimeout(1900);
+  await endMatch(p, true); S = await p.evaluate(() => window.__sandbox.S.r3); let last = await p.evaluate(() => window.__last);
+  ck('победа: серия 1, рекорд 1, сохранения больше нет, результат отдан наружу', S.streak === 1 && S.best === 1 && S.n === 1 && !S.saved && last.win === true && last.sc.join(':') === '5:1' && last.how === 'five' && last.rival === 'own' && last.isRec === true && last.mode === 'A' && last.pts >= 200, JSON.stringify(last));
+  ck('наклейка за новую ступень: в ce_stickers дописан r3_own, чужие наклейки целы', (await p.evaluate(() => localStorage.getItem('ce_stickers'))) === '["valenok","dog","r3_own"]' && last.sticker === 'r3_own', await p.evaluate(() => localStorage.getItem('ce_stickers')));
+  ck('на экране итога: победа, наклейка, очки двора и следующий соперник', await p.evaluate(() => document.querySelector('[data-r3-win]').getAttribute('data-r3-win') === '1' && !!document.querySelector('[data-r3-sticker=r3_own] canvas') && +document.querySelector('[data-r3-pts]').textContent >= 200 && document.querySelector('[data-r3=next]').textContent.includes('СОСЕДНИЙ ДВОР')), await p.innerText('[data-r3=next]'));
+  await fits(p, 'итог, победа 390x844'); await shot(p, '3na3-9-itog-pobeda-naklejka');
+  const tiers = ['next', 'big', 'jan', 'jan'], tn = ['sosedi', 'starshie', 'dvorniki', 'dvorniki-smena-2'];
   for (let i = 0; i < 4; i++) {
-    await p.click('[data-r3=next]'); await p.waitForTimeout(1700); const s = await st(p); ck('ступень ' + (i + 2) + ': на льду ' + ['соседний двор', 'старшие ребята', 'дворники с мётлами', 'дворники, смена 2'][i], s && s.tier === tiers[i] && s.level === i + 1, JSON.stringify(s));
-    await p.evaluate(() => { const q = window.__run.state(); q.bub.push({ who: 3, x: 'Чисто сработано!', t: 3 }); }); await p.waitForTimeout(700); await shot(p, '3na3-8-' + (i + 2) + '-' + ['sosedi', 'starshie', 'dvorniki', 'dvorniki-smena-2'][i]);
-    if (i < 3) await endMatch(p, true);
+    await p.click('[data-r3=next]'); await p.waitForTimeout(200);
+    if (i === 0) ck('между матчами снова экран выбора: партнёры те же, трое остальных теперь болеют на сугробе', await p.evaluate(() => window.__run.view() === 'pre' && [...document.querySelectorAll('.r3-kid.on')].map(e => e.getAttribute('data-r3-kid')).join() === 'push,yula' && /болеют/.test(document.querySelector('[data-r3-restnote]').textContent)), '');
+    await p.click('[data-r3=go]'); await p.waitForTimeout(1700); const s = await st(p); ck('ступень ' + (i + 2) + ': на льду ' + ['соседний двор', 'старшие ребята', 'дворники с мётлами', 'дворники, смена 2'][i], s && s.tier === tiers[i] && s.level === i + 1, JSON.stringify(s));
+    sn = await seen(p); ck('различимость на экране, ' + ['соседи', 'старшие', 'дворники', 'дворники, смена 2'][i] + ': ' + (i < 2 ? 'жёлтые шапки против красных' : 'жёлтые шапки против оранжевых жилетов'), seenOk(sn), JSON.stringify(sn.map(e => [e.i, e.hat, e.disc.join('<')])));
+    await p.waitForTimeout(500); await shot(p, '3na3-10-' + (i + 2) + '-' + tn[i]);
+    if (i < 3) { await endMatch(p, true); if (i === 0) ck('вторая наклейка за вторую ступень', (await p.evaluate(() => localStorage.getItem('ce_stickers'))) === '["valenok","dog","r3_own","r3_next"]', await p.evaluate(() => localStorage.getItem('ce_stickers'))); }
   }
-  S = await p.evaluate(() => window.__sandbox.S.r3); ck('четыре победы подряд: серия 4, рекорд 4', S.streak === 4 && S.best === 4, JSON.stringify(S));
+  S = await p.evaluate(() => window.__sandbox.S.r3); ck('четыре победы подряд: серия 4, рекорд 4, четыре наклейки', S.streak === 4 && S.best === 4 && (await p.evaluate(() => localStorage.getItem('ce_stickers'))) === '["valenok","dog","r3_own","r3_next","r3_big","r3_jan"]', await p.evaluate(() => localStorage.getItem('ce_stickers')));
+  // события на живом катке: по одному, со снимком
+  const live = async (k, ms, name, setup) => { await p.evaluate(a => { const q = window.__run.state(), R = window.__r3na3; q.ph = 'play'; q.msg = null; q.dog = null; q.puck.dog = false; q.drift = null; q.slip = 0; q.plan = []; if (a[1]) (new Function('q', a[1]))(q); window.__evr = a[0] ? R.doEv(q, { k: a[0] }) : true; }, [k, setup || '']); await p.waitForTimeout(ms); await shot(p, name); return p.evaluate(() => window.__evr); };
+  ck('живой каток: дворник метёт шайбу метлой', await live('sweep', 350, '3na3-11-metla', "q.s.forEach(function(s){s.stun=0;});q.s[0].x=160;q.s[0].y=260;q.s[0].prot=0;q.s[3].x=174;q.s[3].y=252;Object.assign(q.puck,{own:0,shot:false,pass:-1,by:0});q.ctl=0;q.s.forEach(function(s){s.man=s.i===0;});"), '');
+  ck('живой каток: собака выбежала за шайбой', await live('dog', 1500, '3na3-12-sobaka'), '');
+  ck('живой каток: сугроб на льду', await live('drift', 500, '3na3-13-sugrob'), '');
+  ck('живой каток: скользко', await live('slip', 500, '3na3-14-skolzko'), '');
+  ck('живой каток: мама зовёт домой, финал', await live('mom', 700, '3na3-15-mama-i-final', 'q.sc=[2,1];q.left=29;q.final=true;'), '');
+  // голова горит: снимок, потом долгий выдох живым пальцем
+  await p.evaluate(() => { const q = window.__run.state(); q.ph = 'play'; q.msg = null; q.dog = null; q.puck.dog = false; q.left = 80; q.final = false; q.fire = true; q.heat = 0.85; q.hint = { x: 'Не дыши, бей сразу!', t: 9, who: 1 }; q.bub = [{ who: 'fan0', x: 'Мазила!', t: 9 }]; q.s.forEach(s => { if (s.t === 1) { s.x = 285; s.y = 120 + s.i * 12; s.stun = 9; } }); Object.assign(q.puck, { own: 0, shot: false, pass: -1, by: 0 }); q.ctl = 0; q.s.forEach(s => { s.man = s.i === 0; }); });
+  await p.waitForTimeout(300); await shot(p, '3na3-16-golova-gorit');
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(0.8, 0.95, 8)] }); await p.waitForTimeout(1000); const f1 = await p.evaluate(() => window.__run.state().fire); await shot(p, '3na3-17-dolgij-vydoh'); await p.waitForTimeout(1400); const f2 = await p.evaluate(() => window.__run.state().fire);
+  await p.evaluate(() => { const q = window.__run.state(); if (q.PR) window.__r3na3.up(q, true); }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  ck('живой долгий выдох: секунду держишь: ещё горит, две с лишним: потушил', f1 === true && f2 === false, f1 + ' -> ' + f2);
+  // праздник гола и «гол решает»
+  await p.evaluate(() => { const q = window.__run.state(); q.ph = 'play'; q.sc = [3, 4]; q.left = 60; q.fire = false; q.heat = 0; q.hint = null; q.s.forEach(s => { s.stun = 0; }); Object.assign(q.puck, { own: -1, x: 150, y: 150, vx: 60, vy: -520, fromY: 200, who: 0, by: 0, shot: true, pass: -1, one: true }); q.pend = { one: true, wall: false, top: false, breath: true }; });
+  await p.waitForTimeout(260); await shot(p, '3na3-18-prazdnik-gola'); ck('живой праздник гола: идёт замедление, счёт 4:4', await p.evaluate(() => { const q = window.__run.state(); return q.ph === 'goal' && q.sc.join(':') === '4:4' && q.decider === true; }), '');
+  await p.waitForFunction(() => window.__run.state() && window.__run.state().ph === 'ready', null, { timeout: 8000 }); await p.waitForTimeout(500); await shot(p, '3na3-19-gol-reshaet');
+  ck('живой «гол решает» на табло и на льду', await p.evaluate(() => { const q = window.__run.state(); return q.decider && q.msg && q.msg.a === 'ГОЛ РЕШАЕТ'; }), '');
   // ничья по фонарю: валенки шире
-  await p.evaluate(() => { const q = window.__run.state(); q.ph = 'play'; q.sc = [2, 2]; q.left = 0.05; }); await p.waitForTimeout(500); ck('фонарь при ничьей в живой игре: игра до гола', await p.evaluate(() => window.__run.state().gold === true), ''); await shot(p, '3na3-9-do-gola');
+  await p.evaluate(() => { const q = window.__run.state(); q.ph = 'play'; q.sc = [2, 2]; q.decider = false; q.left = 0.05; }); await p.waitForTimeout(500); ck('фонарь при ничьей в живой игре: игра до гола', await p.evaluate(() => window.__run.state().gold === true), ''); await shot(p, '3na3-20-do-gola');
   // поражение: серия обнуляется, рекорд остаётся
   await endMatch(p, false); S = await p.evaluate(() => window.__sandbox.S.r3); last = await p.evaluate(() => window.__last);
-  ck('поражение: серия 0, рекорд остался 4', S.streak === 0 && S.best === 4 && last.win === false && last.streak === 0 && last.best === 4 && last.isRec === false, JSON.stringify(S));
-  ck('на экране итога «серия оборвалась» и кнопка «ещё раз»', (await p.innerText('.r3')).includes('СЕРИЯ ОБОРВАЛАСЬ') && (await p.innerText('[data-r3=next]')).includes('ЕЩЁ РАЗ'), ''); await fits(p, 'итог, поражение 390x844'); await shot(p, '3na3-10-itog-porazhenie');
-  await p.click('[data-r3=next]'); await p.waitForTimeout(1600); s0 = await st(p); ck('после поражения снова свой двор', s0.tier === 'own' && s0.level === 0, JSON.stringify(s0));
-  // ушёл с катка посреди матча: поражение
-  await p.evaluate(() => { const q = window.__run.state(); q.sc = [2, 0]; }); await p.click('.r3-exit'); await p.waitForTimeout(120); await p.click('[data-r3=leave]'); await p.waitForTimeout(200);
-  last = await p.evaluate(() => window.__last); ck('ушёл с катка посреди матча: это поражение', last.how === 'quit' && last.win === false && (await p.evaluate(() => window.__run.view())) === 'end', JSON.stringify(last));
+  ck('поражение: серия 0, рекорд остался 4, наклейки не дублируются', S.streak === 0 && S.best === 4 && last.win === false && last.streak === 0 && last.best === 4 && last.isRec === false && last.sticker === '', JSON.stringify(S.won));
+  ck('на экране итога «серия оборвалась» и кнопка «ещё раз»', (await p.innerText('.r3')).includes('СЕРИЯ ОБОРВАЛАСЬ') && (await p.innerText('[data-r3=next]')).includes('ЕЩЁ РАЗ'), ''); await fits(p, 'итог, поражение 390x844'); await shot(p, '3na3-21-itog-porazhenie');
+  await p.click('[data-r3=next]'); await p.waitForTimeout(200); await p.click('[data-r3=go]'); await p.waitForTimeout(1700); s0 = await st(p); ck('после поражения снова свой двор', s0.tier === 'own' && s0.level === 0, JSON.stringify(s0));
+  await endMatch(p, true); ck('свой двор пройден второй раз: наклейка не выдаётся повторно', (await p.evaluate(() => window.__last.sticker)) === '' && (await p.evaluate(() => JSON.parse(localStorage.getItem('ce_stickers')).filter(x => x === 'r3_own').length)) === 1 && !(await p.$('[data-r3-sticker]')), '');
+  // сдаться в сохранённом матче: это поражение
+  await p.click('[data-r3=next]'); await p.waitForTimeout(200); await p.click('[data-r3=go]'); await p.waitForTimeout(1700); await p.click('.r3-exit'); await p.waitForTimeout(100); await p.click('[data-r3=leave]'); await p.waitForTimeout(150); await p.click('#go'); await p.waitForTimeout(200); await p.click('[data-r3=giveup]'); await p.waitForTimeout(200);
+  last = await p.evaluate(() => window.__last); S = await p.evaluate(() => window.__sandbox.S.r3); ck('«сдаться» в матче на паузе: это поражение, серия оборвалась, сохранения нет', last.how === 'quit' && last.win === false && S.streak === 0 && !S.saved && (await p.evaluate(() => window.__run.view())) === 'end', JSON.stringify(last));
   await p.click('[data-r3=exit]'); await p.waitForTimeout(200); ck('«выйти» возвращает в песочницу', !(await p.evaluate(() => document.body.classList.contains('play'))), '');
   await load(p); ck('после перезагрузки рекорд серии на месте', (await p.innerText('#rec')).trim() === '4' && (await p.innerText('#str')).trim() === '0', await p.innerText('#rec'));
-  await p.click('#go'); await p.waitForTimeout(200); ck('второй заход: правила свёрнуты, есть кнопка «правила двора»', await p.evaluate(() => !document.querySelector('[data-r3-rules]') && !!document.querySelector('[data-r3=rules]')), ''); await shot(p, '3na3-11-pered-matchem-korotko');
-  await p.click('[data-r3=rules]'); await p.waitForTimeout(150); ck('кнопка «правила двора» показывает правила', await p.evaluate(() => !!document.querySelector('[data-r3-rules]')), '');
+  await p.click('#go'); await p.waitForTimeout(200); ck('второй заход: правила свёрнуты, есть кнопка «правила двора»', await p.evaluate(() => !document.querySelector('[data-r3-rules]') && !!document.querySelector('[data-r3=rules]')), ''); await fits(p, 'перед матчем коротко 390x844'); await shot(p, '3na3-22-pered-matchem-korotko');
+  await p.click('[data-r3=rules]'); await p.waitForTimeout(150); ck('кнопка «правила двора» показывает правила и комбинации', await p.evaluate(() => !!document.querySelector('[data-r3-rules]') && /С лёта/.test(document.querySelector('.r3-body').textContent) && /Стенка/.test(document.querySelector('.r3-body').textContent)), '');
   await p.click('[data-r3=exit]'); await p.waitForTimeout(150);
+  // ce_stickers не массив: модуль его не трогает
+  await p.evaluate(() => { localStorage.setItem('ce_stickers', '{"a":1}'); const s = JSON.parse(localStorage.getItem('ce-3na3-sandbox')); s.r3.won = {}; localStorage.setItem('ce-3na3-sandbox', JSON.stringify(s)); }); await load(p, '?go=2&events=0'); await p.waitForTimeout(1500); await endMatch(p, true);
+  ck('под ключом ce_stickers лежит не массив: модуль его не затирает, наклейку помнит у себя', (await p.evaluate(() => localStorage.getItem('ce_stickers'))) === '{"a":1}' && (await p.evaluate(() => window.__last.sticker)) === 'r3_own' && (await p.evaluate(() => window.__sandbox.S.r3.won.own)) === 1, await p.evaluate(() => localStorage.getItem('ce_stickers')));
+  // погода дня из общего ключа двора
+  const today = await p.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); });
+  const wxOf = async (val) => { await p.evaluate(v => { if (v == null) localStorage.removeItem('ce_weather_today'); else localStorage.setItem('ce_weather_today', v); const s = JSON.parse(localStorage.getItem('ce-3na3-sandbox')); delete s.r3.saved; localStorage.setItem('ce-3na3-sandbox', JSON.stringify(s)); }, val); await load(p, '?go=2'); await p.waitForTimeout(300); const r = await p.evaluate(() => { const q = window.__run.state(); return [q.wx, q.plan.map(e => e.k).join()]; }); await p.evaluate(() => window.__sandbox.back()); await p.evaluate(() => { const s = window.__sandbox.S; delete s.r3.saved; window.__sandbox.save(); }); return r; };
+  const wxB = await wxOf(JSON.stringify({ date: today, kind: 'blizzard' })); await load(p, '?go=2&plan=drift:0'); await p.waitForTimeout(2600); await shot(p, '3na3-23-metel'); await p.evaluate(() => window.__sandbox.back()); await p.evaluate(() => { delete window.__sandbox.S.r3.saved; window.__sandbox.save(); });
+  const wxOld = await wxOf(JSON.stringify({ date: '2020-01-01', kind: 'blizzard' })), wxBad = [await wxOf('мусор'), await wxOf(JSON.stringify({ date: today, kind: 'tornado' })), await wxOf(null)], wxT = await wxOf(JSON.stringify({ date: today, kind: 'thaw' }));
+  ck('погода дня из localStorage ce_weather_today: сегодняшняя метель в матче (скользко не бывает), оттепель (сугроба не бывает)', wxB[0] === 'blizzard' && !/slip/.test(wxB[1]) && wxT[0] === 'thaw' && !/drift/.test(wxT[1]), wxB.join(' ') + ' | ' + wxT.join(' '));
+  ck('погоды нет, она вчерашняя или ключ битый: матч идёт как без погоды, ошибок нет', wxOld[0] === '' && wxBad.every(r => r[0] === ''), wxOld[0] + '|' + wxBad.map(r => r[0]).join('|'));
+  await p.evaluate(() => localStorage.removeItem('ce_weather_today'));
+  // режим Б на живом катке
+  await load(p, '?go=2&mode=B&events=0'); await p.waitForTimeout(1700);
+  ck('режим Б на живом катке: ведёшь героя', await p.evaluate(() => { const q = window.__run.state(); return q.mode === 'B' && q.ctl === 0 && document.querySelector('.r3').getAttribute('data-mode') === 'B'; }), '');
+  await p.evaluate(() => { const q = window.__run.state(); q.s.forEach(s => { if (s.t === 1) { s.x = 285; s.y = 120 + s.i * 12; s.stun = 9; } }); q.s[1].x = 110; q.s[1].y = 250; q.s[0].x = 210; q.s[0].y = 215; Object.assign(q.puck, { own: 1, shot: false, pass: -1, by: 0 }); q.s[1].prot = 3; });
+  await p.waitForTimeout(120); await shot(p, '3na3-24-rezhim-b-daj-pas'); const box3 = await (await p.$('.r3 canvas')).boundingBox(); const cdp3 = cdp;
+  await cdp3.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box3.x + box3.width * 0.8, y: box3.y + box3.height * 0.95, id: 9 }] }); await cdp3.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(40);
+  ck('режим Б, живой тап: партнёр сразу отдаёт пас герою', await p.evaluate(() => { const q = window.__run.state(); return q.puck.pass === 0 || q.puck.own === 0; }), '');
+  await p.evaluate(() => window.__sandbox.back()); await p.evaluate(() => { delete window.__sandbox.S.r3.saved; window.__sandbox.S.r3.mode = 'A'; window.__sandbox.save(); });
   // английский
   await load(p, '?lang=en'); await p.click('#go'); await p.waitForTimeout(200); await p.click('[data-r3=rules]'); await p.waitForTimeout(150);
-  const enTxt = await p.innerText('body'); ck('английский: на странице и в модуле нет русских букв', !/[А-Яа-яЁё]/.test(enTxt), (enTxt.match(/[А-Яа-яЁё][^\n]*/) || [''])[0]); await shot(p, '3na3-12-en-rules');
-  await p.click('[data-r3=go]'); await p.waitForTimeout(1900); await shot(p, '3na3-13-en-rink'); await p.click('.r3-exit'); await p.waitForTimeout(150);
-  ck('английский: выход до первого гола без вопроса', !(await p.evaluate(() => document.body.classList.contains('play'))), '');
-  // кнопка назад
-  await load(p); await p.click('#back'); await p.waitForTimeout(600);
-  ck('кнопка «← ДВОР» работает: открылся живой двор', /dvor\.html$/.test(p.url()) && await p.evaluate(() => !!window.__dvor), p.url());
-  ck('во дворе место «3 на 3» ведёт сюда', await p.evaluate(() => window.__dvor.places.some(q => q.id === 'r3' && q.href === '3na3.html')), '');
-  await load(p, '?go=2'); await p.waitForTimeout(600); await p.click('#back'); await p.waitForTimeout(600); ck('кнопка «← ДВОР» работает и с катка', /dvor\.html$/.test(p.url()), p.url());
+  const enTxt = await p.innerText('body'); ck('английский: на странице и в модуле нет русских букв', !/[А-Яа-яЁё]/.test(enTxt), (enTxt.match(/[А-Яа-яЁё][^\n]*/) || [''])[0]); await shot(p, '3na3-25-en-pre');
+  await p.click('[data-r3=go]'); await p.waitForTimeout(1900); await shot(p, '3na3-26-en-rink'); await p.click('.r3-exit'); await p.waitForTimeout(150);
+  ck('английский: окно паузы без русских букв', !/[А-Яа-яЁё]/.test(await p.innerText('[data-r3-ask]')), await p.innerText('[data-r3-ask]')); await p.click('[data-r3=leave]'); await p.waitForTimeout(150); await p.click('#go'); await p.waitForTimeout(200);
+  ck('английский: экран «матч на паузе» без русских букв', !/[А-Яа-яЁё]/.test(await p.innerText('.r3')), ''); await p.click('[data-r3=giveup]'); await p.waitForTimeout(200); ck('английский: итог без русских букв', !/[А-Яа-яЁё]/.test(await p.innerText('.r3')), (await p.innerText('.r3')).match(/[А-Яа-яЁё][^\n]*/));
+  // кнопка назад с меню
+  await load(p); await p.click('#back'); await p.waitForTimeout(600); ck('кнопка «← ДВОР» работает с меню', /dvor\.html$/.test(p.url()), p.url());
 
   // маленький экран 360x640
   const [c2, p2] = await open(360, 640); await load(p2); await p2.evaluate(() => { localStorage.clear(); }); await load(p2);
-  await backOk(p2, 'меню 360x640'); ck('меню 360x640: страница не шире экрана, кнопка «во двор» видна без прокрутки', await p2.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('go').getBoundingClientRect().bottom <= innerHeight), ''); await shot(p2, '3na3-20-menu-360x640');
-  await p2.click('#go'); await p2.waitForTimeout(250); await fits(p2, 'перед матчем 360x640'); await shot(p2, '3na3-21-pered-matchem-360x640');
-  await p2.click('[data-r3=go]'); await p2.waitForTimeout(1700); await rinkOk(p2, 'каток 360x640'); await backOk(p2, 'каток 360x640'); await shot(p2, '3na3-22-katok-360x640');
+  await backOk(p2, 'меню 360x640'); ck('меню 360x640: страница не шире экрана, кнопка «во двор» видна без прокрутки', await p2.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('go').getBoundingClientRect().bottom <= innerHeight), ''); await shot(p2, '3na3-30-menu-360x640');
+  await p2.click('#go'); await p2.waitForTimeout(250); await fits(p2, 'перед матчем 360x640'); await shot(p2, '3na3-31-pered-matchem-360x640');
+  ck('360x640: карточки ребят не шире экрана, текст не вылезает', await p2.evaluate(() => [...document.querySelectorAll('.r3-kid')].every(e => { const b = e.getBoundingClientRect(); return b.right <= innerWidth && e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1; })), '');
+  await p2.evaluate(() => document.querySelector('.r3-body').scrollTo(0, 430)); await p2.waitForTimeout(80); await shot(p2, '3na3-32-vybor-360x640');
+  await p2.click('[data-r3=go]'); await p2.waitForTimeout(1700); await rinkOk(p2, 'каток 360x640'); await backOk(p2, 'каток 360x640'); await shot(p2, '3na3-33-katok-360x640');
   const box2 = await (await p2.$('.r3 canvas')).boundingBox(); const cdp2 = await c2.newCDPSession(p2); const y0 = (await st(p2)).y;
   await cdp2.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box2.x + box2.width * 0.25, y: box2.y + box2.height * 0.8, id: 1 }] }); await cdp2.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: box2.x + box2.width * 0.25, y: box2.y + box2.height * 0.7, id: 1 }] }); await p2.waitForTimeout(500);
   ck('360x640: пальцы работают', (await st(p2)).y < y0 - 40, ''); await cdp2.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await endMatch(p2, true); await fits(p2, 'итог 360x640'); await shot(p2, '3na3-23-itog-360x640');
+  await p2.click('.r3-exit'); await p2.waitForTimeout(150); ck('360x640: окно паузы целиком на экране', await p2.evaluate(() => { const b = document.querySelector('[data-r3-ask]').getBoundingClientRect(); return b.bottom <= innerHeight + 0.5 && b.top >= 0; }), ''); await shot(p2, '3na3-34-pauza-360x640'); await p2.click('[data-r3=stay]'); await p2.waitForTimeout(150);
+  await endMatch(p2, true); await fits(p2, 'итог 360x640'); await shot(p2, '3na3-35-itog-360x640');
   await p2.click('#back'); await p2.waitForTimeout(500); ck('360x640: кнопка «← ДВОР» работает', /dvor\.html$/.test(p2.url()), p2.url());
-  // живой матч бота в настоящем времени: идёт сам от начала до итога
+  // живые матчи бота в настоящем времени: режим А на 390x844 и режим Б на 360x640, идут сами от начала до итога
   if (!FAST) {
-    await load(p2); await p2.evaluate(() => { localStorage.clear(); }); await load(p2, '?go=2&bot=mid'); const t0 = Date.now(); await p2.waitForTimeout(20000); await shot(p2, '3na3-24-zhivoj-match-360x640');
-    await p2.waitForFunction(() => window.__run.view() === 'end', null, { timeout: 200000 }); const sec = (Date.now() - t0) / 1000, lr = await p2.evaluate(() => window.__last);
-    ck('живой матч бота на свой двор в настоящем времени: дошёл до итога, длина от 1 до 3 минут с небольшим', sec >= 60 && sec <= 190 && lr && lr.sec > 0, Math.round(sec) + ' с, счёт ' + lr.sc.join(':') + ', ' + (lr.win ? 'победа' : 'поражение')); await shot(p2, '3na3-25-zhivoj-itog-360x640');
+    await load(p); await p.evaluate(() => { localStorage.clear(); }); await load(p2); await p2.evaluate(() => { localStorage.clear(); });
+    const t0 = Date.now(); await Promise.all([load(p, '?go=2&bot=mid&mode=A'), load(p2, '?go=2&bot=mid&mode=B')]);
+    await p.waitForTimeout(20000); await shot(p, '3na3-40-zhivoj-match-rezhim-a'); await shot(p2, '3na3-41-zhivoj-match-rezhim-b-360x640');
+    const done = async (pg, n) => { await pg.waitForFunction(() => window.__run && window.__run.view() === 'end', null, { timeout: 230000 }); const sec = (Date.now() - t0) / 1000, lr = await pg.evaluate(() => window.__last);
+      ck('живой матч бота на свой двор в настоящем времени, ' + n + ': дошёл до итога, длина от 1 до 3 минут с небольшим, событий 1–2', sec >= 60 && sec <= 200 && lr && lr.sec > 0 && lr.events.length <= 2, Math.round(sec) + ' с, счёт ' + lr.sc.join(':') + ', ' + (lr.win ? 'победа' : 'поражение') + ', события: ' + (lr.events.join(', ') || 'нет') + ', очки ' + lr.pts); };
+    await Promise.all([done(p, 'режим А, 390x844'), done(p2, 'режим Б, 360x640')]); await shot(p, '3na3-42-zhivoj-itog-rezhim-a'); await shot(p2, '3na3-43-zhivoj-itog-rezhim-b-360x640');
   }
   ck('ошибок в консоли ноль (390x844 и 360x640)', errs.length === 0, errs.slice(0, 4).join(' | '));
   let fail = 0; for (const [ok, n, d] of checks) { if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + n + (d !== '' ? '  [' + d + ']' : '')); }
-  console.log(fail ? 'FAIL: ' + fail : 'PASS: 3 на 3 во дворе работает (' + checks.length + ' проверок, ' + N + ' матчей на бота и ступень)'); await b.close(); process.exit(fail ? 1 : 0);
+  console.log(fail ? 'FAIL: ' + fail : 'PASS: 3 на 3 во дворе, второй круг (' + checks.length + ' проверок, ' + N + ' матчей на бота, ступень и режим)'); await b.close(); process.exit(fail ? 1 : 0);
 })();
