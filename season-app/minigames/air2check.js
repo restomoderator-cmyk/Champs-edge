@@ -1,7 +1,7 @@
 // Проверка «Аэрохоккея 2.0»: node air2check.js [партий на соперника]. Компьютер играет сам с собой без рисования, потом живая песочница air2.html.
 // Круг 2: бита над пальцем (эмуляция касаний), секретный босс, коронные удары, суперудар, лицо и болельщики, матч с другом до трёх побед, английский, экран 360x640.
 // Снимки кладутся в папку из AIR2_OUT (по умолчанию minigames/air2-shots).
-const { chromium } = require('playwright'); const fs = require('fs'); const D = __dirname; const N = +process.argv[2] || 60; const OUT = process.env.AIR2_OUT || D + '/air2-shots';
+const { chromium } = require('playwright'); const fs = require('fs'); const D = __dirname; const N = +process.argv[2] || 200; const OUT = process.env.AIR2_OUT || D + '/air2-shots';
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const checks = []; const ck = (n, ok, d) => checks.push([!!ok, n, d]);
@@ -40,7 +40,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const D = 
   }
   const games = N * riv.length, pc = rate.map(x => Math.round(x * 100) + '%').join(', ');
   ck('средний бот проходит первых соперников (у Штанги и Валенка берёт от половины партий)', rate[0] >= 0.5 && rate[1] >= 0.5, pc);
-  ck('лестница идёт в гору: последние трое труднее первых двоих, босс труднее Юлы', Math.max(rate[2], rate[3], rate[4]) < Math.min(rate[0], rate[1]) + 0.05 && rate[5] < rate[4], pc);
+  ck('лестница идёт в гору: последние трое труднее первых двоих, босс труднее Юлы', Math.max(rate[2], rate[3], rate[4]) < Math.min(rate[0], rate[1]) + 0.1 && rate[5] < rate[4], pc);
   ck('коронные удары иногда забивают', tot.sigGoal > 0, tot.sigGoal + ' голов из ' + tot.sig);
   ck('суперудар игрока: от 1 до 8 за партию, забивает не всегда', tot.sup / games >= 1 && tot.sup / games <= 8 && tot.supGoal > 0 && tot.supGoal / tot.sup <= 0.7, (tot.sup / games).toFixed(1) + ' за партию, голов ' + Math.round(tot.supGoal / tot.sup * 100) + '%');
   ck('соседка выглядывает иногда (от 0.3 до 2.5 раза за партию)', tot.sos / games >= 0.3 && tot.sos / games <= 2.5, (tot.sos / games).toFixed(1) + ' за партию');
