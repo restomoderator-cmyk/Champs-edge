@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Живой двор: песочница</title>
+<style>
+/*FONTS*/
+@font-face { font-family: "Press Start 2P"; src: url("../../fonts/press-start-2p-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Press Start 2P"; src: url("../../fonts/press-start-2p-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Handjet"; src: url("../../fonts/handjet-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Handjet"; src: url("../../fonts/handjet-latin-500-normal.woff2") format("woff2"); }
+/*/FONTS*/
+:root { --ink: #181425; --navy: #262b44; --slate: #3a4466; --steel: #5a6988; --mist: #c0cbdc; --yellow: #fee761; --gold: #feae34; --dim: #8b9bb4; --head: "Press Start 2P", "Courier New", monospace; --body: "Handjet", "Arial Narrow", sans-serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; background: var(--ink); color: #fff; font-family: var(--body); font-size: 19px; letter-spacing: .03em; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+#page { max-width: 430px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+header { align-self: stretch; display: flex; align-items: center; gap: 8px; padding: 8px 10px 7px; }
+.tag { background: var(--yellow); color: var(--ink); font: 8px var(--head); padding: 5px 7px; white-space: nowrap; }
+h1 { flex: 1; font: 11px/1 var(--head); margin: 0; color: var(--yellow); white-space: nowrap; }
+#lang { min-width: 56px; min-height: 44px; margin: -8px -4px -8px 0; border: 0; background: none; color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 9px var(--head); cursor: pointer; }
+#mount { width: min(100%, calc((100vh - 214px) * 0.6667)); width: min(100%, calc((100dvh - 214px) * 0.6667)); min-width: 280px; }
+.ctl { align-self: stretch; padding: 8px 10px 0; display: flex; flex-direction: column; gap: 5px; }
+h2 { font: 8px var(--head); margin: 2px 0 0; color: var(--mist); }
+.grid { display: grid; gap: 5px; }
+.grid button { min-height: 44px; border: 0; background: var(--navy); color: #fff; box-shadow: inset 0 0 0 2px var(--steel); font: 17px/1 var(--body); letter-spacing: .03em; padding: 3px 2px; cursor: pointer; }
+.grid button.on { background: var(--yellow); color: var(--ink); box-shadow: inset 0 -4px 0 var(--gold); }
+.grid button small { display: block; font-size: 13px; opacity: .75; line-height: 1; }
+#log { margin: 2px 0 0; min-height: 18px; line-height: 1; color: var(--dim); font-size: 16px; }
+</style>
+</head>
+<body>
+<main id="page">
+  <header><span class="tag" id="tag"></span><h1 id="ttl"></h1><button id="lang" type="button"></button></header>
+  <div id="mount"></div>
+  <section class="ctl">
+    <h2 id="h-tod"></h2><div class="grid" id="tods" style="grid-template-columns:repeat(5,1fr)"></div>
+    <h2 id="h-prog"></h2><div class="grid" id="prog" style="grid-template-columns:repeat(4,1fr)"></div>
+    <p id="log"></p>
+  </section>
+</main>
+<script src="dvor-next.js"></script>
+<script>
+(function () {
+  var KEY = 'ce-dvor-sandbox', DV = window.__dvor, S = { tod: '', prog: 0, lang: 'ru' }, $ = function (id) { return document.getElementById(id); };
+  try { var q = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in q) if (k in S) S[k] = q[k]; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  var P = new URLSearchParams(location.search);
+  if (P.has('tod')) S.tod = P.get('tod'); if (P.has('prog')) S.prog = +P.get('prog') || 0; if (P.has('lang')) S.lang = P.get('lang') === 'en' ? 'en' : 'ru';
+  /* Четыре состояния для проверки открытия: сколько матчей и сколько из них с холодной головой */
+  var PROG = [{ matches: 0, calm: 0 }, { matches: 1, calm: 0 }, { matches: 3, calm: 0 }, { matches: 3, calm: 3 }];
+  var T = {
+    ru: { tag: 'ПЕСОЧНИЦА', ttl: 'ЖИВОЙ ДВОР', tod: 'ВРЕМЯ СУТОК', prog: 'МАТЧЕЙ СЫГРАНО', clock: 'ПО ЧАСАМ', tods: { morning: 'УТРО', day: 'ДЕНЬ', evening: 'ВЕЧЕР', night: 'НОЧЬ' }, pr: [['0', 'всё закрыто'], ['1', ''], ['3', ''], ['3', 'холодная голова']],
+      hint: 'Нажми на место, на ребят или на собаку.', closed: 'Закрыто: ', go: 'Открываю: ' },
+    en: { tag: 'SANDBOX', ttl: 'LIVING YARD', tod: 'TIME OF DAY', prog: 'GAMES PLAYED', clock: 'BY CLOCK', tods: { morning: 'MORNING', day: 'DAY', evening: 'EVENING', night: 'NIGHT' }, pr: [['0', 'all locked'], ['1', ''], ['3', ''], ['3', 'cool head']],
+      hint: 'Tap a place, a kid or the dog.', closed: 'Locked: ', go: 'Opening: ' }
+  };
+  function low(t) { return t.charAt(0) + t.slice(1).toLowerCase(); }
+  var run = DV.run({ mount: $('mount'), tod: S.tod, matches: PROG[S.prog].matches, calm: PROG[S.prog].calm, lang: S.lang,
+    onPlace: function (p, open) {
+      var L = T[S.lang]; window.__last = { id: p.id, open: open, href: p.href };
+      $('log').textContent = open ? L.go + p.href : L.closed + p.name[S.lang] + ' (' + DV.needText(p.need, S.lang === 'en').toLowerCase() + ')';
+      if (open && !P.has('stay')) location.href = p.href;
+    } });
+  function menu() {
+    var L = T[S.lang], h;
+    document.documentElement.lang = S.lang; $('tag').textContent = L.tag; $('ttl').textContent = L.ttl; $('h-tod').textContent = L.tod; $('h-prog').textContent = L.prog; $('lang').textContent = S.lang === 'en' ? 'EN' : 'RU';
+    h = '<button type="button" data-t="" class="' + (S.tod ? '' : 'on') + '">' + L.clock + '<small>' + low(L.tods[DV.tod(new Date().getHours())]) + '</small></button>';
+    DV.tods.forEach(function (t) { h += '<button type="button" data-t="' + t + '" class="' + (S.tod === t ? 'on' : '') + '">' + L.tods[t] + '</button>'; });
+    $('tods').innerHTML = h; h = '';
+    L.pr.forEach(function (p, i) { h += '<button type="button" data-p="' + i + '" class="' + (S.prog === i ? 'on' : '') + '">' + p[0] + (p[1] ? '<small>' + p[1] + '</small>' : '') + '</button>'; });
+    $('prog').innerHTML = h; if (!$('log').textContent) $('log').textContent = L.hint;
+  }
+  function apply() { save(); run.set({ tod: S.tod, matches: PROG[S.prog].matches, calm: PROG[S.prog].calm, lang: S.lang }); $('log').textContent = ''; menu(); }
+  $('tods').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.tod = b.getAttribute('data-t'); apply(); } });
+  $('prog').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.prog = +b.getAttribute('data-p'); apply(); } });
+  $('lang').addEventListener('click', function () { S.lang = S.lang === 'en' ? 'ru' : 'en'; apply(); });
+  window.__sandbox = { S: S, run: run, apply: apply };
+  menu();
+})();
+</script>
+</body>
+</html>

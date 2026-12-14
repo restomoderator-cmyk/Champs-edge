@@ -61,7 +61,7 @@ const { chromium } = require('playwright'); const D = __dirname; const N = +proc
   // 5. все пейзажи и времена суток рисуются без ошибок, текст без длинного тире
   const all = await p.evaluate(() => { let n = 0; for (let d = 0; d < 7; d++) for (const t of __slalom.tods) { __sandbox.back(); __sandbox.start({ day: d, tod: t, bot: 'perfect', seed: d + 1 }); for (let i = 0; i < 240; i++) __run.tick(1 / 60); n++; } __sandbox.back(); return n; });
   ck('7 пейзажей x 4 времени суток рисуются', all === 28 && errs.length === 0, all + ' видов');
-  const fs = require('fs'); const src = fs.readFileSync(D + '/slalom-next.js', 'utf8') + fs.readFileSync(D + '/minigames/slalom.html', 'utf8'); ck('в текстах нет длинного тире', !src.includes('—'), '');
+  const fs = require('fs'); const src = fs.readFileSync(D + '/slalom-next.js', 'utf8') + fs.readFileSync(D + '/minigames/slalom.html', 'utf8'); ck('в текстах нет длинного тире', !src.includes(String.fromCharCode(8212)), '');
   if (OUT) for (const [d, t, sec] of [[1, 'morning', 52], [1, 'night', 52], [3, 'morning', 40], [3, 'night', 40], [5, 'night', 47], [4, 'night', 30], [6, 'day', 55], [0, 'evening', 20], [2, 'day', 33]]) {
     await p.evaluate(([d, t, sec]) => { __sandbox.back(); __sandbox.S.rec = 640; __sandbox.start({ day: d, tod: t, bot: 'perfect', seed: 7 + d }); for (let i = 0; i < sec * 60 + 80; i++) __run.tick(1 / 60); }, [d, t, sec]); await shot('sl_' + d + '_' + t); }
   ck('ошибок в игре нет', errs.length === 0, errs.join(' | '));
