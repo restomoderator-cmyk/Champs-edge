@@ -24,6 +24,7 @@ p { margin: 0; line-height: 1.1; color: var(--mist); }
 .rec b { font: 13px var(--head); color: var(--yellow); font-weight: 400; }
 .btn { min-height: 58px; border: 0; background: var(--yellow); color: var(--ink); font: 13px var(--head); box-shadow: inset 0 -5px 0 var(--gold); cursor: pointer; }
 .row { display: flex; gap: 8px; }
+.row button.on { background: var(--yellow); color: var(--ink); box-shadow: inset 0 -4px 0 var(--gold); }
 .row button { flex: 1 1 0; min-height: 44px; border: 0; background: none; color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 16px var(--body); letter-spacing: .03em; cursor: pointer; }
 #last:empty { display: none; }
 #back { position: fixed; right: 8px; top: 8px; z-index: 30; min-height: 32px; display: flex; align-items: center; padding: 0 9px; background: var(--navy); color: var(--yellow); box-shadow: inset 0 0 0 2px var(--steel); font: 8px var(--head); text-decoration: none; }
@@ -45,7 +46,9 @@ body.play #menu { display: none; } body.play #game { display: block; }
   <div class="row"><button id="hand" type="button"></button><button id="lang" type="button"></button></div>
   <div class="row"><button id="mode" type="button"></button></div>
   <p id="t-mode" style="font-size:17px"></p>
-  <div class="row"><button id="lvl" type="button"></button><button id="reset" type="button"></button></div>
+  <p id="t-lvl" style="font-size:17px"></p>
+  <div class="row" id="lvls"></div>
+  <div class="row"><button id="reset" type="button"></button></div>
 </main>
 <div id="game"><div id="mount"></div></div>
 <img id="hero" src="../assets/ch_hero_stand.png" alt="" hidden>
@@ -63,17 +66,17 @@ body.play #menu { display: none; } body.play #game { display: block; }
   var TX = {
     ru: { back: '← ДВОР', tag: 'ПЕСОЧНИЦА · ДВОР', h1: '3 НА 3 ВО ДВОРЕ', lead: 'Ночной каток за гаражами, фонарь, валенки вместо штанг. Выбери двоих в тройку и играй до пяти голов. Победил: остаёшься на льду, соперник выходит сильнее.',
       modeA: 'УПРАВЛЕНИЕ А: ВСЯ ТРОЙКА', modeB: 'УПРАВЛЕНИЕ Б: ТОЛЬКО ГЕРОЙ', noteA: 'Режим А: ведёшь того, у кого шайба, в защите ближайшего к шайбе. Над ним жёлтый маркер.', noteB: 'Режим Б: ведёшь только героя. Тап: партнёр сразу отдаёт пас.', paused: 'Матч на паузе: ', pts: ', очки двора ',
-      str: 'ПОБЕД ПОДРЯД', rec: 'РЕКОРД СЕРИИ', riv: 'КТО ВЫХОДИТ', go: 'ВО ДВОР', on: 'ЗВУК: ДА', off: 'ЗВУК: НЕТ', rule: 'ПРАВИЛА ДВОРА', right: 'РУКА: ПРАВАЯ', left: 'РУКА: ЛЕВАЯ', lang: 'ЯЗЫК: РУССКИЙ', lvl: 'СТУПЕНЬ: ', reset: 'СБРОСИТЬ СЕРИЮ',
+      str: 'ПОБЕД ПОДРЯД', rec: 'РЕКОРД СЕРИИ', riv: 'КТО ВЫХОДИТ', go: 'ВО ДВОР', on: 'ЗВУК: ДА', off: 'ЗВУК: НЕТ', rule: 'ПРАВИЛА ДВОРА', right: 'РУКА: ПРАВАЯ', left: 'РУКА: ЛЕВАЯ', lang: 'ЯЗЫК: РУССКИЙ', lvl: 'СТУПЕНЬ: ', lvlT: 'Ступень для проверки (без матча): 1 свой двор, дальше соседи, старшие, дворники.', reset: 'СБРОСИТЬ СЕРИЮ',
       last: 'Последний матч: ', win: 'победа ', lose: 'поражение ', sec: ' с', isrec: '. Новый рекорд серии!' },
     en: { back: '← YARD', tag: 'SANDBOX · YARD', h1: '3 ON 3 IN THE YARD', lead: 'A night rink behind the garages, a street lamp, felt boots for goalposts. Pick two for your line and play to five. Win and you stay on the ice, and a stronger team comes out.',
       modeA: 'CONTROLS A: ALL THREE', modeB: 'CONTROLS B: HERO ONLY', noteA: 'Mode A: you move whoever has the puck, and on defense whoever is closest to the puck. A yellow marker shows who.', noteB: 'Mode B: you move only the hero. Tap: a teammate passes at once.', paused: 'Match on pause: ', pts: ', yard points ',
-      str: 'WINS IN A ROW', rec: 'BEST STREAK', riv: 'WHO IS NEXT', go: 'TO THE YARD', on: 'SOUND: ON', off: 'SOUND: OFF', rule: 'YARD RULES', right: 'HAND: RIGHT', left: 'HAND: LEFT', lang: 'LANGUAGE: ENGLISH', lvl: 'STAGE: ', reset: 'RESET STREAK',
+      str: 'WINS IN A ROW', rec: 'BEST STREAK', riv: 'WHO IS NEXT', go: 'TO THE YARD', on: 'SOUND: ON', off: 'SOUND: OFF', rule: 'YARD RULES', right: 'HAND: RIGHT', left: 'HAND: LEFT', lang: 'LANGUAGE: ENGLISH', lvl: 'STAGE: ', lvlT: 'Stage for testing (no match needed): 1 own yard, then neighbours, older kids, janitors.', reset: 'RESET STREAK',
       last: 'Last match: ', win: 'win ', lose: 'loss ', sec: ' s', isrec: '. New best streak!' }
   };
   function menu() {
     var L = TX[S.lang], en = S.lang === 'en', t = R3.tierOf(S.r3.streak || 0), nm = en ? R3.en[t.name] : t.name; document.documentElement.lang = S.lang;
     $('back').textContent = L.back; $('t-tag').textContent = L.tag; $('t-h1').textContent = L.h1; $('t-lead').textContent = L.lead; $('t-str').textContent = L.str; $('t-rec').textContent = L.rec; $('t-riv').textContent = L.riv; $('go').textContent = L.go;
-    $('str').textContent = S.r3.streak || 0; $('rec').textContent = S.r3.best || 0; $('riv').textContent = nm; $('snd').textContent = S.sound ? L.on : L.off; $('rule').textContent = L.rule; $('hand').textContent = S.lefty ? L.left : L.right; $('lang').textContent = L.lang; $('lvl').textContent = L.lvl + ((S.r3.streak || 0) + 1); $('reset').textContent = L.reset;
+    $('str').textContent = S.r3.streak || 0; $('rec').textContent = S.r3.best || 0; $('riv').textContent = nm; $('snd').textContent = S.sound ? L.on : L.off; $('rule').textContent = L.rule; $('hand').textContent = S.lefty ? L.left : L.right; $('lang').textContent = L.lang; $('t-lvl').textContent = L.lvlT; var lh = ''; for (var i = 0; i < 6; i++) { var ti = R3.tierOf(i), tn = en ? R3.en[ti.name] : ti.name; lh += '<button type="button" data-lv="' + i + '" title="' + tn + '" class="' + ((S.r3.streak || 0) === i ? 'on' : '') + '">' + (i + 1) + '</button>'; } $('lvls').innerHTML = lh; $('reset').textContent = L.reset;
     var r = last, sv = S.r3.saved; $('last').textContent = sv ? L.paused + sv.sc[0] + ':' + sv.sc[1] + '.' : r ? L.last + (r.win ? L.win : L.lose) + r.sc[0] + ':' + r.sc[1] + ', ' + r.sec + L.sec + L.pts + r.pts + (r.isRec ? L.isrec : '.') : '';
     var B = S.r3.mode === 'B'; $('mode').textContent = B ? L.modeB : L.modeA; $('mode').setAttribute('data-mode', B ? 'B' : 'A'); $('t-mode').textContent = B ? L.noteB : L.noteA;
   }
@@ -82,7 +85,7 @@ body.play #menu { display: none; } body.play #game { display: block; }
   $('lang').addEventListener('click', function () { S.lang = S.lang === 'en' ? 'ru' : 'en'; save(); menu(); });
   $('rule').addEventListener('click', function () { start({ rule: true }); });
   // для проверки в песочнице: перейти на следующую ступень без матча (рекорд не трогает)
-  $('lvl').addEventListener('click', function () { S.r3.streak = ((S.r3.streak || 0) + 1) % 6; save(); menu(); });
+  $('lvls').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.r3.streak = +b.getAttribute('data-lv'); save(); menu(); });
   // переключатель режима управления: выбор запоминается (localStorage) и уходит в модуль через state.mode
   $('mode').addEventListener('click', function () { S.r3.mode = S.r3.mode === 'B' ? 'A' : 'B'; save(); menu(); });
   $('reset').addEventListener('click', function () { S.r3 = { streak: 0, best: 0, n: 0, tip: 0, mode: S.r3.mode, pair: S.r3.pair }; last = null; save(); menu(); });

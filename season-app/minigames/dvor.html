@@ -47,7 +47,7 @@ h1 { flex: 1; font: 11px/1 var(--head); margin: 0; color: var(--yellow); white-s
 <script src="dvor-next.js"></script>
 <script>
 (function () {
-  var KEY = 'ce-dvor-sandbox', DV = window.__dvor, S = { tod: '', prog: 0, lang: 'ru', shift: 0, win: 0, wx: '', tab: 'tods' }, $ = function (id) { return document.getElementById(id); };
+  var KEY = 'ce-dvor-sandbox-2', DV = window.__dvor, S = { tod: '', prog: 3, lang: 'ru', shift: 0, win: 0, wx: '', tab: 'days' }, $ = function (id) { return document.getElementById(id); };
   try { var q = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in q) if (k in S) S[k] = q[k]; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   /* Параметры адреса (для проверки): tod, prog, lang, date=ГГГГ-ММ-ДД, ev=cat,crow (или none), win=1, wx=clear|snow|blizzard|frost|thaw|auto (погода; auto: погода дня),
@@ -56,7 +56,7 @@ h1 { flex: 1; font: 11px/1 var(--head); margin: 0; color: var(--yellow); white-s
   if (P.has('tod')) S.tod = P.get('tod'); if (P.has('prog')) S.prog = +P.get('prog') || 0; if (P.has('lang')) S.lang = P.get('lang') === 'en' ? 'en' : 'ru'; if (P.has('win')) S.win = +P.get('win') ? 1 : 0;
   if (P.has('wx')) S.wx = DV.weathers.indexOf(P.get('wx')) >= 0 ? P.get('wx') : '';
   if (P.has('fresh')) { try { localStorage.removeItem('ce-dvor-save'); localStorage.removeItem(DV.puddleKey); localStorage.removeItem(DV.weatherKey); } catch (e) {} S.shift = 0; }
-  if (['tods', 'prog', 'days', 'wx', 'evs'].indexOf(S.tab) < 0) S.tab = 'tods';
+  if (['tods', 'prog', 'days', 'wx', 'evs'].indexOf(S.tab) < 0) S.tab = 'days';
   /* Четыре состояния для проверки открытия: сколько матчей и сколько из них с холодной головой */
   var PROG = [{ matches: 0, calm: 0 }, { matches: 1, calm: 0 }, { matches: 3, calm: 0 }, { matches: 3, calm: 3 }];
   var T = {
@@ -93,7 +93,7 @@ h1 { flex: 1; font: 11px/1 var(--head); margin: 0; color: var(--yellow); white-s
   function menu() {
     var L = T[S.lang], h = '', g;
     document.documentElement.lang = S.lang; $('tag').textContent = L.tag; $('ttl').textContent = L.ttl; $('lang').textContent = S.lang === 'en' ? 'EN' : 'RU';
-    ['tods', 'prog', 'days', 'wx', 'evs'].forEach(function (id) { h += '<button type="button" data-tab="' + id + '" class="' + (S.tab === id ? 'on' : '') + '">' + L.tabs[id] + '</button>'; $(id).hidden = S.tab !== id; });
+    ['days', 'prog', 'tods', 'wx', 'evs'].forEach(function (id) { h += '<button type="button" data-tab="' + id + '" class="' + (S.tab === id ? 'on' : '') + '">' + L.tabs[id] + '</button>'; $(id).hidden = S.tab !== id; });
     $('tabs').innerHTML = h;
     h = '<button type="button" data-t="" class="' + (S.tod ? '' : 'on') + '">' + L.clock + '<small>' + low(L.tods[DV.tod(new Date().getHours())]) + '</small></button>';
     DV.tods.forEach(function (t) { h += '<button type="button" data-t="' + t + '" class="' + (S.tod === t ? 'on' : '') + '">' + L.tods[t] + '</button>'; });
