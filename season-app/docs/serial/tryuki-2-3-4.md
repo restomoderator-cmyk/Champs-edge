@@ -68,10 +68,10 @@
 | # | Gramps says |
 |---|---|
 | 1 | [with a sly half-smile] "Scared to make a play? Listen up." |
-| 2 | [warmly] "That's normal. Confidence doesn't show up before the game. It comes from things you've already done." |
+| 2 | [warmly] "Confidence comes from what you've already done." |
 | 3 | [conspiratorially] "So here's a trick for one shift. Give yourself two simple steps: one clean pass to a teammate, and one race where you get to the puck first." |
 | 4 | "Done both? Tell yourself: two for two." |
-| 5 | [warmly] "You'll still feel scared, and that's okay. Now you've got two things that worked." |
+| 5 | [warmly] "Now you run your game, not the fear." |
 | 6 | "Try it tonight." |
 
 **Правки владельца после прослушивания (15 декабря):** в фразе 3 «два простых шага» / "two simple steps" вместо «дела» / "jobs"; на финальной карточке под «Попробуй сегодня» маленькая строка «Игра «Сезон» скоро» / "Season, the game: coming soon"; квадраты в EN: "PASS" и "FIRST TO THE PUCK"; плашки тёмные. Сетка кадра по скриншоту TikTok: всё важное в поле 12-72% по высоте и 6-86% по ширине (бирка от 12%, фраза и плашка до 30%, сцена 30-58%, реплика 58-72%), ниже и правее только фон.
@@ -98,12 +98,12 @@
 - EN: How to play with confidence in hockey. Gramps' Tricks #shorts
 
 **Подпись RU.**
-Боишься взять игру на себя? Шайба у тебя, и хочется скорее от неё избавиться? Это нормально: уверенность не приходит до игры, она приходит от сделанного. Дед показывает трюк на одну смену: возьми два простых шага. Один точный пас своему и один раз окажись на шайбе первым. Сделал оба и скажи себе: два из двух. Страх не уйдёт совсем, и не надо: у тебя уже есть то, что получилось.
+Боишься взять игру на себя? Шайба у тебя, и хочется скорее от неё избавиться? Уверенность приходит от сделанного. Дед показывает трюк на одну смену: возьми два простых шага. Один точный пас своему и один раз окажись на шайбе первым. Сделал оба и скажи себе: два из двух. Теперь ты управляешь своей игрой, а не страх.
 Что тебе мешает? Напиши в комментариях, Дед разберёт в следующем трюке.
 #хоккей #психология #спорт #трюкиотдеда 12+
 
 **Подпись EN.**
-Scared to make a play? Got the puck and just want it gone? Totally normal: confidence doesn't show up before the game, it comes from things you've already done. Gramps has a trick for one shift: give yourself two simple steps. One clean pass to a teammate, and one race where you get to the puck first. Done both? Tell yourself: two for two. You'll still feel scared, and that's okay: now you've got something that worked.
+Scared to make a play? Got the puck and just want it gone? Confidence comes from what you've already done. Gramps has a trick for one shift: give yourself two simple steps. One clean pass to a teammate, and one race where you get to the puck first. Done both? Tell yourself: two for two. Now you run your game, not the fear.
 What's holding you back? Tell us in the comments, and Gramps will tackle it in the next trick.
 #hockey #hockeymindset #sportspsychology #grampstricks 12+
 
