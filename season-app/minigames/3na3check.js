@@ -193,7 +193,9 @@ const unit = () => {
     p.on('pageerror', e => errs.push(w + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(w + ' консоль: ' + m.text()); }); p.on('requestfailed', r => errs.push(w + ' не загрузилось: ' + r.url())); return [c, p]; };
   const [c, p] = await open(390, 844);
   const load = async (pg, q) => { await pg.goto('file://' + D + '/3na3.html' + (q || '')); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(250); };
-  await load(p); await p.evaluate(() => { localStorage.clear(); }); await load(p);
+  // круг 3: старые проверки пальцев и жестов идут с уже показанными подсказками обучения (новая подсказка на миг замедляет игру, а эти проверки считают настоящее время). Само обучение проверяется отдельно, ниже
+  const TIPS0 = JSON.stringify({ r3: { streak: 0, best: 0, n: 0, tip: 0, mode: 'A', tips: { move: 1, shoot: 1, pass: 1, steal: 1, swap: 1, call: 1 } } });
+  await load(p); await p.evaluate(t => { localStorage.clear(); localStorage.setItem('ce-3na3-sandbox', t); }, TIPS0); await load(p);
   const shot = (pg, n) => pg.screenshot({ path: OUT + '/' + n + '.png' });
 
   // 0. у каждой русской надписи модуля есть английская
@@ -363,14 +365,15 @@ const unit = () => {
       return [cv.top >= 0 && cv.left >= 0 && cv.right <= innerWidth + 0.5 && cv.bottom <= e.top + 0.5, e.bottom <= innerHeight + 0.5, Math.abs(cv.width / cv.height - 320 / 500) < 0.01, !hit, Math.round(cv.width), Math.round(cv.height)]; });
     ck(n + ': каток целиком на экране, кнопка «пауза» под ним, кнопка «двор» не закрывает табло', r[0] && r[1] && r[2] && r[3], r.join()); };
   const endMatch = async (pg, win) => { await pg.evaluate(w => { const q = window.__run.state(); q.sc = w ? [4, 1] : [1, 4]; q.ph = 'play'; q.dog = null; q.puck.dog = false; q.s.forEach(s => { s.x = 40 + s.i * 7; s.y = 280; s.noPick = 9; }); Object.assign(q.puck, { own: -1, x: 160, y: w ? 130 : 430, vx: 0, vy: w ? -500 : 500, fromY: w ? 200 : 300, who: w ? 0 : 3, by: w ? 0 : 1, shot: true, pass: -1 }); }, win); await pg.waitForFunction(() => window.__run.view() === 'end', null, { timeout: 15000 }); await pg.waitForTimeout(150); };
-  /* различимость на экране: каток рисуется тем же кодом на чистом холсте (без спрайта героя, чтобы холст читался), и у каждого игрока берётся точка шапки (у дворников жилета) и диска под ногами.
+  /* круг 3: фигурки теперь двигаются (присед на шаге до 2 точек), поэтому у жилета дворника берутся точки в двух строках, а не в одной.
+     различимость на экране: каток рисуется тем же кодом на чистом холсте (без спрайта героя, чтобы холст читался), и у каждого игрока берётся точка шапки (у дворников жилета) и диска под ногами.
      Шапка должна быть ровно цвета команды, диск ближе к цвету своей команды, чем к чужой */
   const seen = (pg) => pg.evaluate(() => { const R = window.__r3na3, q = window.__run.state(), cv = document.createElement('canvas'); cv.width = 640; cv.height = 1000; const V = { tr: t => t, back: R.back(), light: R.light(), hero: null, heroUp: null, PL: null, lefty: false };
     const keep = { bub: q.bub, msg: q.msg, parts: q.parts, shake: q.shake, flash: q.flash }; q.bub = []; q.msg = null; q.parts = []; q.shake = 0; q.flash = 0; R.paint(q, cv, V); Object.assign(q, keep);
     const x = cv.getContext('2d'), px = (lx, ly) => { const d = x.getImageData(Math.round(lx * 2), Math.round(ly * 2), 1, 1).data; return [d[0], d[1], d[2]]; }, rgb = c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
     const near = (c, pts) => Math.min(...pts.map(a => dist(px(a[0], a[1]), c))), me = rgb(R.colors.me[0]), riv = rgb(q.tier === 'jan' ? R.colors.jan[0] : R.colors.riv[0]);
     return q.s.map(s => { const mine = s.t === 0, own = mine ? me : riv, oth = mine ? riv : me, sx = Math.round(s.x), sy = Math.round(s.y), ring = [[sx - 11, sy], [sx + 11, sy], [sx, sy + 4.5], [sx - 8, sy + 3], [sx + 8, sy + 3]]; let hat = null;
-      if (!s.hero) { const L = s.look, sc = L.tall ? 1.45 : 1.3, big = L.big ? 1 : 0, sm = L.small ? 1 : 0, legs = 5 + big - sm * 2, coatH = 12 + big * 2 - sm * 2, hh = 9 + big - sm, coatTop = -4 - legs - coatH, headTop = coatTop - hh + 1; hat = L.vest ? near(own, [[s.x + 2.5 * sc, s.y + (coatTop + 7) * sc], [s.x - 3 * sc, s.y + (coatTop + 7) * sc]]) : near(own, [[s.x - 3 * sc, s.y + (headTop - 2) * sc], [s.x, s.y + (headTop - 1) * sc], [s.x + 2 * sc, s.y + (headTop - 2) * sc], [s.x, s.y + (headTop - 3) * sc]]); }
+      if (!s.hero) { const L = s.look, sc = L.tall ? 1.45 : 1.3, big = L.big ? 1 : 0, sm = L.small ? 1 : 0, legs = 5 + big - sm * 2, coatH = 12 + big * 2 - sm * 2, hh = 9 + big - sm, coatTop = -4 - legs - coatH, headTop = coatTop - hh + 1; hat = L.vest ? near(own, [[s.x + 2.5 * sc, s.y + (coatTop + 7) * sc], [s.x - 3 * sc, s.y + (coatTop + 7) * sc], [s.x + 2.5 * sc, s.y + (coatTop + 9) * sc], [s.x - 3 * sc, s.y + (coatTop + 9) * sc]]) : near(own, [[s.x - 3 * sc, s.y + (headTop - 2) * sc], [s.x, s.y + (headTop - 1) * sc], [s.x + 2 * sc, s.y + (headTop - 2) * sc], [s.x, s.y + (headTop - 3) * sc]]); }
       return { i: s.i, t: s.t, hero: s.hero, hat: hat == null ? -1 : Math.round(hat), disc: [Math.round(near(own, ring)), Math.round(near(oth, ring))] }; }); });
   // кольцо под ногами может закрыть стоящий впереди игрок: допускается одно закрытое из шести
   const seenOk = (r) => r.every(e => e.hero || e.hat <= 12) && r.filter(e => e.disc[0] <= 40 && e.disc[0] < e.disc[1] - 60).length >= 5;
@@ -519,7 +522,7 @@ const unit = () => {
   await load(p); await p.click('#back'); await p.waitForTimeout(600); ck('кнопка «← ДВОР» работает с меню', /dvor\.html$/.test(p.url()), p.url());
 
   // маленький экран 360x640
-  const [c2, p2] = await open(360, 640); await load(p2); await p2.evaluate(() => { localStorage.clear(); }); await load(p2);
+  const [c2, p2] = await open(360, 640); await load(p2); await p2.evaluate(t => { localStorage.clear(); localStorage.setItem('ce-3na3-sandbox', t); }, TIPS0); await load(p2);
   await backOk(p2, 'меню 360x640'); ck('меню 360x640: страница не шире экрана, кнопка «во двор» видна без прокрутки', await p2.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('go').getBoundingClientRect().bottom <= innerHeight), ''); await shot(p2, '3na3-30-menu-360x640');
   await p2.click('#go'); await p2.waitForTimeout(250); await fits(p2, 'перед матчем 360x640'); await shot(p2, '3na3-31-pered-matchem-360x640');
   ck('360x640: карточки ребят не шире экрана, текст не вылезает', await p2.evaluate(() => [...document.querySelectorAll('.r3-kid')].every(e => { const b = e.getBoundingClientRect(); return b.right <= innerWidth && e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1; })), '');
