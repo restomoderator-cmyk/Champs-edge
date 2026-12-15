@@ -45,19 +45,19 @@
    },
    "options": {
     "ru": [
-     "921",
-     "850",
+     "894",
      "802",
-     "894"
+     "921",
+     "850"
     ],
     "en": [
-     "921",
-     "850",
+     "894",
      "802",
-     "894"
+     "921",
+     "850"
     ]
    },
-   "correct": 3,
+   "correct": 0,
    "fact": {
     "ru": "894. Тридцать лет все говорили: не побить. Побили.",
     "en": "894. For thirty years they said nobody would touch it. Somebody did."
@@ -137,19 +137,19 @@
    },
    "options": {
     "ru": [
-     "13",
-     "10",
+     "4",
      "7",
-     "4"
+     "10",
+     "13"
     ],
     "en": [
-     "13",
-     "10",
+     "4",
      "7",
-     "4"
+     "10",
+     "13"
     ]
    },
-   "correct": 1,
+   "correct": 2,
    "fact": {
     "ru": "Десять овертаймов, десять побед. Нервы у Руа были как канаты.",
     "en": "Ten overtimes, ten wins. Roy had nerves like steel cable."
@@ -169,19 +169,19 @@
    },
    "options": {
     "ru": [
+     "42",
      "51",
      "29",
-     "35",
-     "42"
+     "35"
     ],
     "en": [
+     "42",
      "51",
      "29",
-     "35",
-     "42"
+     "35"
     ]
    },
-   "correct": 3,
+   "correct": 0,
    "fact": {
     "ru": "Сорок два. Пропустил две, потом отбил восемь бросков и выиграл матч.",
     "en": "Forty-two. He let in two, then stopped eight shots and won the game."
@@ -336,19 +336,19 @@
    },
    "options": {
     "ru": [
-     "14",
+     "11",
      "8",
-     "5",
-     "11"
+     "14",
+     "5"
     ],
     "en": [
-     "14",
+     "11",
      "8",
-     "5",
-     "11"
+     "14",
+     "5"
     ]
    },
-   "correct": 0,
+   "correct": 2,
    "fact": {
     "ru": "Четырнадцать. Оттава обыграла Доусон-Сити 23:2.",
     "en": "Fourteen. Ottawa beat Dawson City 23-2."
@@ -424,19 +424,19 @@
    },
    "options": {
     "ru": [
-     "58",
+     "47",
      "34",
-     "21",
-     "47"
+     "58",
+     "21"
     ],
     "en": [
-     "58",
+     "47",
      "34",
-     "21",
-     "47"
+     "58",
+     "21"
     ]
    },
-   "correct": 2,
+   "correct": 3,
    "fact": {
     "ru": "Двадцать одна секунда. Рекорд НХЛ с 23 марта 1952 года.",
     "en": "Twenty-one seconds. An NHL record since March 23, 1952."
@@ -456,19 +456,19 @@
    },
    "options": {
     "ru": [
-     "10",
-     "8",
      "12",
-     "7"
+     "8",
+     "7",
+     "10"
     ],
     "en": [
-     "10",
-     "8",
      "12",
-     "7"
+     "8",
+     "7",
+     "10"
     ]
    },
-   "correct": 0,
+   "correct": 3,
    "fact": {
     "ru": "Шесть голов и четыре передачи. Десять очков, рекорд НХЛ.",
     "en": "Six goals and four assists. Ten points, an NHL record."
@@ -580,19 +580,19 @@
    },
    "options": {
     "ru": [
-     "4",
      "6",
-     "3",
-     "5"
+     "5",
+     "4",
+     "3"
     ],
     "en": [
-     "4",
      "6",
-     "3",
-     "5"
+     "5",
+     "4",
+     "3"
     ]
    },
-   "correct": 3,
+   "correct": 1,
    "fact": {
     "ru": "В равных, в большинстве, в меньшинстве, с буллита и в пустые. Все пять.",
     "en": "Even strength, power play, shorthanded, penalty shot, empty net. All five."
@@ -644,19 +644,19 @@
    },
    "options": {
     "ru": [
-     "8",
-     "6",
      "5",
+     "6",
+     "8",
      "10"
     ],
     "en": [
-     "8",
-     "6",
      "5",
+     "6",
+     "8",
      "10"
     ]
    },
-   "correct": 0,
+   "correct": 2,
    "fact": {
     "ru": "Восемь овертаймов, 217 минут игры. Больше трёх матчей подряд.",
     "en": "Eight overtimes, 217 minutes of hockey. More than three games back to back."
@@ -704,19 +704,19 @@
    },
    "options": {
     "ru": [
-     "92",
-     "99",
      "86",
-     "76"
+     "76",
+     "99",
+     "92"
     ],
     "en": [
-     "92",
-     "99",
      "86",
-     "76"
+     "76",
+     "99",
+     "92"
     ]
    },
-   "correct": 0,
+   "correct": 3,
    "fact": {
     "ru": "Девяносто две шайбы за сезон. Вратари той зимой плохо спали.",
     "en": "Ninety-two in one season. Goalies did not sleep well that winter."
@@ -737,17 +737,17 @@
     "ru": [
      "5",
      "7",
-     "11",
-     "9"
+     "9",
+     "11"
     ],
     "en": [
      "5",
      "7",
-     "11",
-     "9"
+     "9",
+     "11"
     ]
    },
-   "correct": 3,
+   "correct": 2,
    "fact": {
     "ru": "Девять Харт Трофи. Больше нет ни у кого.",
     "en": "Nine Hart Trophies. Nobody has more."
@@ -825,18 +825,18 @@
    "options": {
     "ru": [
      "84",
+     "125",
      "141",
-     "103",
-     "125"
+     "103"
     ],
     "en": [
      "84",
+     "125",
      "141",
-     "103",
-     "125"
+     "103"
     ]
    },
-   "correct": 3,
+   "correct": 1,
    "fact": {
     "ru": "125 сухих матчей. Рекорд лиги.",
     "en": "125 shutouts. The league record."
@@ -1097,16 +1097,16 @@
    },
    "options": {
     "ru": [
-     "6",
      "10",
+     "4",
      "8",
-     "4"
+     "6"
     ],
     "en": [
-     "6",
      "10",
+     "4",
      "8",
-     "4"
+     "6"
     ]
    },
    "correct": 2,
@@ -1128,19 +1128,19 @@
    },
    "options": {
     "ru": [
+     "136",
      "144",
      "128",
-     "136",
      "153"
     ],
     "en": [
+     "136",
      "144",
      "128",
-     "136",
      "153"
     ]
    },
-   "correct": 0,
+   "correct": 1,
    "fact": {
     "ru": "144 очка, из них ровно сто передач. Первый по очкам в лиге.",
     "en": "144 points, exactly 100 of them assists. Tops in the league."
@@ -1275,19 +1275,19 @@
    },
    "options": {
     "ru": [
+     "45",
      "52",
-     "41",
      "48",
-     "45"
+     "41"
     ],
     "en": [
+     "45",
      "52",
-     "41",
      "48",
-     "45"
+     "41"
     ]
    },
-   "correct": 0,
+   "correct": 1,
    "fact": {
     "ru": "В 52 года, весной 1980-го. Старше в НХЛ не играл никто.",
     "en": "He was 52, in the spring of 1980. Nobody older has played in the NHL."
@@ -1368,19 +1368,19 @@
    },
    "options": {
     "ru": [
-     "65",
-     "52",
      "71",
-     "58"
+     "65",
+     "58",
+     "52"
     ],
     "en": [
-     "65",
-     "52",
      "71",
-     "58"
+     "65",
+     "58",
+     "52"
     ]
    },
-   "correct": 0,
+   "correct": 1,
    "fact": {
     "ru": "65 шайб. В тот год ему дали и Харт Трофи.",
     "en": "65 goals. He took the Hart Trophy that year too."
@@ -1399,19 +1399,19 @@
    },
    "options": {
     "ru": [
+     "9",
      "11",
      "5",
-     "7",
-     "9"
+     "7"
     ],
     "en": [
+     "9",
      "11",
      "5",
-     "7",
-     "9"
+     "7"
     ]
    },
-   "correct": 3,
+   "correct": 0,
    "fact": {
     "ru": "Девять раз, первый в сезоне 2007/08. Больше нет ни у кого.",
     "en": "Nine times, the first in 2007-08. Nobody has more."
@@ -1837,19 +1837,19 @@
    },
    "options": {
     "ru": [
-     "7",
      "9",
      "5",
+     "7",
      "11"
     ],
     "en": [
-     "7",
      "9",
      "5",
+     "7",
      "11"
     ]
    },
-   "correct": 1,
+   "correct": 0,
    "fact": {
     "ru": "Девять, с тремя разными клубами: Монреаль, Питтсбург, Детройт.",
     "en": "Nine, with three different clubs: Montreal, Pittsburgh, Detroit."
@@ -1895,19 +1895,19 @@
    },
    "options": {
     "ru": [
-     "6",
      "4",
-     "10",
-     "8"
+     "6",
+     "8",
+     "10"
     ],
     "en": [
-     "6",
      "4",
-     "10",
-     "8"
+     "6",
+     "8",
+     "10"
     ]
    },
-   "correct": 1,
+   "correct": 0,
    "fact": {
     "ru": "Четыре, и все из Канады. Одна снялась, не доиграв сезон.",
     "en": "Four, all Canadian. One of them dropped out before the season ended."
@@ -2108,19 +2108,19 @@
    },
    "options": {
     "ru": [
+     "41 502",
      "71 217",
      "18 690",
-     "41 502",
      "104 173"
     ],
     "en": [
+     "41,502",
      "71,217",
      "18,690",
-     "41,502",
      "104,173"
     ]
    },
-   "correct": 0,
+   "correct": 1,
    "fact": {
     "ru": "71 217 человек на футбольном стадионе. Шёл снег, решили всё буллиты.",
     "en": "71,217 people in a football stadium. It snowed, and a shootout settled it."
@@ -2139,19 +2139,19 @@
    },
    "options": {
     "ru": [
-     "2",
      "4",
-     "1",
-     "3"
+     "3",
+     "2",
+     "1"
     ],
     "en": [
-     "2",
      "4",
-     "1",
-     "3"
+     "3",
+     "2",
+     "1"
     ]
    },
-   "correct": 3,
+   "correct": 1,
    "fact": {
     "ru": "Трижды: в 1986, 1993 и 2001 годах. Рекорд.",
     "en": "Three times: 1986, 1993 and 2001. The record."
@@ -2356,19 +2356,19 @@
    },
    "options": {
     "ru": [
+     "5",
      "10",
      "3",
-     "4",
-     "5"
+     "4"
     ],
     "en": [
+     "5",
      "10",
      "3",
-     "4",
-     "5"
+     "4"
     ]
    },
-   "correct": 3,
+   "correct": 0,
    "fact": {
     "ru": "Пять минут, и гол его не отменяет. Сидишь до конца.",
     "en": "Five minutes, and a goal does not end it. You sit the whole thing."
@@ -2472,19 +2472,19 @@
    },
    "options": {
     "ru": [
+     "5",
      "10",
      "3",
-     "5",
      "20"
     ],
     "en": [
+     "5",
      "10",
      "3",
-     "5",
      "20"
     ]
    },
-   "correct": 2,
+   "correct": 0,
    "fact": {
     "ru": "Пять минут, три на три. Не забили, идут буллиты.",
     "en": "Five minutes of three-on-three. No goal, and it goes to a shootout."
@@ -2530,19 +2530,19 @@
    },
    "options": {
     "ru": [
+     "5",
      "7",
      "3",
-     "5",
      "10"
     ],
     "en": [
+     "5",
      "7",
      "3",
-     "5",
      "10"
     ]
    },
-   "correct": 1,
+   "correct": 2,
    "fact": {
     "ru": "По три. Если поровну, бросают дальше до первого промаха.",
     "en": "Three each. Still even, and they keep going until one side misses."
@@ -2589,18 +2589,18 @@
    "options": {
     "ru": [
      "16",
-     "20",
      "18",
+     "20",
      "23"
     ],
     "en": [
      "16",
-     "20",
      "18",
+     "20",
      "23"
     ]
    },
-   "correct": 1,
+   "correct": 2,
    "fact": {
     "ru": "Восемнадцать полевых и два вратаря.",
     "en": "Eighteen skaters and two goalies."
@@ -2619,19 +2619,19 @@
    },
    "options": {
     "ru": [
-     "7",
-     "3",
      "9",
-     "5"
+     "7",
+     "5",
+     "3"
     ],
     "en": [
-     "7",
-     "3",
      "9",
-     "5"
+     "7",
+     "5",
+     "3"
     ]
    },
-   "correct": 3,
+   "correct": 2,
    "fact": {
     "ru": "Пять кругов. А точек вбрасывания девять.",
     "en": "Five circles. The faceoff spots number nine."
@@ -2650,19 +2650,19 @@
    },
    "options": {
     "ru": [
-     "56 метров",
      "70 метров",
-     "51 метр",
-     "61 метр"
+     "61 метр",
+     "56 метров",
+     "51 метр"
     ],
     "en": [
-     "185 feet",
      "230 feet",
-     "167 feet",
-     "200 feet"
+     "200 feet",
+     "185 feet",
+     "167 feet"
     ]
    },
-   "correct": 3,
+   "correct": 1,
    "fact": {
     "ru": "200 футов, это 61 метр. И так туда-обратно всю смену.",
     "en": "200 feet, or 61 meters. Up and back, all shift long."
@@ -2682,18 +2682,18 @@
    "options": {
     "ru": [
      "90 граммов",
-     "250 граммов",
      "170 граммов",
+     "250 граммов",
      "400 граммов"
     ],
     "en": [
      "3 ounces",
-     "9 ounces",
      "6 ounces",
+     "9 ounces",
      "14 ounces"
     ]
    },
-   "correct": 2,
+   "correct": 1,
    "fact": {
     "ru": "От 156 до 170 граммов. А летит так, что щитки не лишние.",
     "en": "Between 5.5 and 6 ounces. And it flies hard enough to make you glad of the pads."
@@ -2713,18 +2713,18 @@
    "options": {
     "ru": [
      "8",
-     "16",
      "20",
-     "12"
+     "12",
+     "16"
     ],
     "en": [
      "8",
-     "16",
      "20",
-     "12"
+     "12",
+     "16"
     ]
    },
-   "correct": 1,
+   "correct": 3,
    "fact": {
     "ru": "Шестнадцать, по восемь от конференции. Четыре раунда до Кубка.",
     "en": "Sixteen, eight from each conference. Four rounds to the Cup."
@@ -2743,16 +2743,16 @@
    },
    "options": {
     "ru": [
+     "3",
      "5",
-     "2",
      "4",
-     "3"
+     "2"
     ],
     "en": [
+     "3",
      "5",
-     "2",
      "4",
-     "3"
+     "2"
     ]
    },
    "correct": 2,
@@ -4231,7 +4231,7 @@
     "en": "At 21, already the captain. Then came the Cups of 2016 and 2017."
    },
    "source": "https://en.wikipedia.org/wiki/Sidney_Crosby",
-   "source2": "https://www.hockey-reference.com/players/c/crosbsi01.html"
+   "source2": "https://www.hockey-reference.com/teams/PIT/2009.html"
   },
   {
    "id": "b2_139",
@@ -4333,8 +4333,8 @@
    "diff": 2,
    "type": "text",
    "q": {
-    "ru": "Кто в 1950 году обыграл Бразилию в Рио в решающем матче чемпионата мира?",
-    "en": "Who beat Brazil in Rio in the deciding match of the 1950 World Cup?"
+    "ru": "Кто обыграл хозяев, бразильцев, в решающем матче чемпионата мира 1950 года?",
+    "en": "Who beat the hosts, Brazil, in the deciding match of the 1950 World Cup?"
    },
    "options": {
     "ru": [
@@ -4412,12 +4412,12 @@
    },
    "correct": 2,
    "fact": {
-    "ru": "Франция обыграла Хорватию 4:2.",
-    "en": "France beat Croatia 4-2."
+    "ru": "«Лужники». Франция обыграла Хорватию 4:2.",
+    "en": "Luzhniki Stadium. France beat Croatia 4-2."
    },
    "sport": "football",
    "source": "https://en.wikipedia.org/wiki/List_of_FIFA_World_Cup_finals",
-   "source2": "https://www.rsssf.org/tablesw/worldcup.html"
+   "source2": "https://inside.fifa.com/en/news/worldcupathome-france-croatia-russia-2018-3072767"
   },
   {
    "id": "b2_145",
@@ -4517,24 +4517,24 @@
    "diff": 3,
    "type": "text",
    "q": {
-    "ru": "Кто обыграл Венгрию 3:2 в финале чемпионата мира 1954 года в Берне?",
-    "en": "Who beat Hungary 3-2 in the 1954 World Cup final in Bern?"
+    "ru": "Кто обыграл Венгрию 3:2 в финале чемпионата мира 1954 года?",
+    "en": "Who beat Hungary 3-2 in the 1954 World Cup final?"
    },
    "options": {
     "ru": [
-     "Уругвай",
-     "Австрия",
+     "ФРГ",
      "Бразилия",
-     "ФРГ"
+     "Австрия",
+     "Уругвай"
     ],
     "en": [
-     "Uruguay",
-     "Austria",
+     "West Germany",
      "Brazil",
-     "West Germany"
+     "Austria",
+     "Uruguay"
     ]
    },
-   "correct": 3,
+   "correct": 0,
    "fact": {
     "ru": "Первый титул немцев. Тогда они выступали как ФРГ.",
     "en": "The Germans' first title, back when they played as West Germany."
