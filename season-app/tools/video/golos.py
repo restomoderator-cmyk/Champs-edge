@@ -179,7 +179,52 @@ def voice_phrase(ph, lang, cfg, work, allow_tts, allow_stt, log):
         ff('-i', wav, '-af', 'atrim=%.3f:%.3f,asetpts=PTS-STARTPTS' % (a, b), tight)
         words = [{'w': w['w'], 'start': round(w['start'] - a, 3), 'end': round(w['end'] - a, 3)} for w in words]
         wav, dur = tight, wav_len(tight)
+    mp = ph.get('max_pause', cfg.get('max_pause'))
+    if mp:
+        wav, dur, words = squeeze_pauses(wav, words, mp)
     return {'wav': wav, 'dur': dur, 'words': words, 'src': raw, 'diff': diff}
+
+
+def squeeze_pauses(wav, words, maxp):
+    """Паузы между словами длиннее maxp укоротить до maxp (вырезается середина тишины, края с затуханием 10 мс).
+    Текст и темп речи не меняются. Ключ "max_pause" у языка или фразы."""
+    import numpy as np
+    w = wave.open(wav)
+    sr = w.getframerate()
+    a = np.frombuffer(w.readframes(w.getnframes()), dtype='<i2').astype(np.float64)
+    w.close()
+    cuts = []                                  # (начало, конец) вырезаемых кусков в секундах
+    for i in range(len(words) - 1):
+        g0, g1 = words[i]['end'], words[i + 1]['start']
+        if g1 - g0 > maxp + 0.02:
+            mid = (g0 + g1) / 2
+            cuts.append((mid - (g1 - g0 - maxp) / 2, mid + (g1 - g0 - maxp) / 2))
+    if not cuts:
+        return wav, len(a) / sr, words
+    parts, pos = [], 0
+    fd = int(0.01 * sr)
+    for c0, c1 in cuts:
+        seg = a[pos:int(c0 * sr)].copy()
+        if len(seg) > 2 * fd:
+            seg[-fd:] *= np.linspace(1, 0, fd)
+            if pos:
+                seg[:fd] *= np.linspace(0, 1, fd)
+        parts.append(seg)
+        pos = int(c1 * sr)
+    seg = a[pos:].copy()
+    if len(seg) > fd:
+        seg[:fd] *= np.linspace(0, 1, fd)
+    parts.append(seg)
+    out_a = np.concatenate(parts)
+    out = wav[:-4] + '_p.wav'
+    o = wave.open(out, 'wb')
+    o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr)
+    o.writeframes(np.clip(out_a, -32768, 32767).astype('<i2').tobytes())
+    o.close()
+    def shift(t):
+        return t - sum(min(c1, t) - c0 for c0, c1 in cuts if t > c0)
+    nw = [{'w': x['w'], 'start': round(shift(x['start']), 3), 'end': round(shift(x['end']), 3)} for x in words]
+    return out, len(out_a) / sr, nw
 
 
 def assemble(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=print):

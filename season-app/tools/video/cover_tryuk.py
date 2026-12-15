@@ -33,12 +33,18 @@ def make(c):
     d.rectangle([x + 24, T + 18, x + 52, T + 46], fill=(247, 213, 29))
     K.text(d, 'ps', 32, x + 84, T + 17, c['tag'], K.CREAM)
     s1 = next((s for s in SIZES if K.twidth('ps', s, c['l1']) <= MAXW + 16), SIZES[-1])
-    s2 = next((s for s in SIZES if K.twidth('ps', s, c['l2']) <= MAXW + 16), SIZES[-1])
+    l2 = c['l2'].split(' / ')          # вторая строка может идти в две: «А / Б»
+    sizes = SIZES + (56, 48, 40)
+    s2 = next((s for s in sizes if all(K.twidth('ps', s, t) <= MAXW + 16 for t in l2)), sizes[-1])
     a = line(c['l1'], (247, 213, 29), s1, c.get('h1', 158))
-    b = line(c['l2'], K.CREAM, s2, c.get('h2', 190))
     top = c.get('top', 338)
     I.alpha_composite(a, (ZC - a.width // 2, top))
-    I.alpha_composite(b, (ZC - b.width // 2, top + a.height + c.get('gap', 52)))
+    y = top + a.height + c.get('gap', 52)
+    h2 = c.get('h2', 190 if len(l2) == 1 else 112)
+    for t in l2:
+        b = line(t, K.CREAM, s2, h2)
+        I.alpha_composite(b, (ZC - b.width // 2, y))
+        y += h2 + c.get('gap2', 14)
     return I.convert('RGB')
 
 

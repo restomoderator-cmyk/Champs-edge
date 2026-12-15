@@ -32,6 +32,17 @@ def _blush(fig, top, rows=34):
     return fig
 
 
+def _cheeks(img, fx, fy):
+    """Румянец эффектом поверх лица (спрайт не перекрашивается): полупрозрачные красные пятна на щеках
+    под глазами. Координаты в пикселях лица fc_* (40x28): щёки в строках 18-20, столбцы 9-13 и 26-30."""
+    lay = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    for cx0 in (9, 26):
+        d.rectangle([fx + cx0 * FACE_PX, fy + 18 * FACE_PX, fx + (cx0 + 5) * FACE_PX - 1, fy + 21 * FACE_PX - 1], fill=(232, 52, 64, 120))
+        d.rectangle([fx + (cx0 + 1) * FACE_PX, fy + 18 * FACE_PX, fx + (cx0 + 4) * FACE_PX - 1, fy + 20 * FACE_PX - 1], fill=(240, 70, 80, 70))
+    img.alpha_composite(lay)
+
+
 def _glow(img, cx, cy):
     lo = Image.new('RGBA', (W // FACE_PX + 1, H // FACE_PX + 1), (0, 0, 0, 0))
     d = ImageDraw.Draw(lo)
@@ -56,13 +67,15 @@ def cover(c):
     who, pose = c.get('who', 'hero'), c.get('pose', 'sit')
     fig = K.figure(who, pose, c.get('face', 'stern'))
     off = K.face_off(who, pose)
-    if c.get('blush'):
+    if c.get('blush') and c.get('blush') != 'cheeks':
         fig = _blush(fig, off)
     big = fig.resize((fig.width * FACE_PX, fig.height * FACE_PX), Image.NEAREST)
     x0 = (W - big.width) // 2
     y0 = face_top - off * FACE_PX
     _glow(img, W // 2, face_top + 300)
     img.alpha_composite(big, (x0, y0))
+    if c.get('blush') == 'cheeks':
+        _cheeks(img, x0, y0 + off * FACE_PX)
     d = ImageDraw.Draw(img)
     if c.get('sweat'):
         for x, y in ((72, 924), (936, 1020), (96, 1188)):
