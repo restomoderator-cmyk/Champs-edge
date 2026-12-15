@@ -58,7 +58,7 @@
 |---|---|
 | 1 | [с хитрой полуулыбкой] «Боишься взять игру на себя? Слушай.» |
 | 2 | [тепло] «Это нормально: уверенность приходит от сделанного, а не до игры.» |
-| 3 | [заговорщически] «Вот трюк на одну смену. Возьми два простых дела: один точный пас своему, и один раз окажись на шайбе первым.» |
+| 3 | [заговорщически] «Вот трюк на одну смену. Возьми два простых шага: один точный пас своему, и один раз окажись на шайбе первым.» |
 | 4 | «Сделал оба, и скажи себе: два из двух.» |
 | 5 | [тепло] «Страх никуда не денется, и не надо: у тебя уже есть то, что получилось.» |
 | 6 | «Попробуй сегодня.» |
@@ -69,10 +69,12 @@
 |---|---|
 | 1 | [with a sly half-smile] "Scared to make a play? Listen up." |
 | 2 | [warmly] "That's normal. Confidence doesn't show up before the game. It comes from things you've already done." |
-| 3 | [conspiratorially] "So here's a trick for one shift. Give yourself two easy jobs: one clean pass to a teammate, and one race where you get to the puck first." |
+| 3 | [conspiratorially] "So here's a trick for one shift. Give yourself two simple steps: one clean pass to a teammate, and one race where you get to the puck first." |
 | 4 | "Done both? Tell yourself: two for two." |
 | 5 | [warmly] "You'll still feel scared, and that's okay. Now you've got two things that worked." |
 | 6 | "Try it tonight." |
+
+**Правки владельца после прослушивания (15 декабря):** в фразе 3 «два простых шага» / "two simple steps" вместо «дела» / "jobs"; на финальной карточке под «Попробуй сегодня» маленькая строка «Игра «Сезон» скоро» / "Season, the game: coming soon"; квадраты в EN: "PASS" и "FIRST TO THE PUCK"; плашки тёмные. Сетка кадра по скриншоту TikTok: всё важное в поле 12-72% по высоте и 6-86% по ширине (бирка от 12%, фраза и плашка до 30%, сцена 30-58%, реплика 58-72%), ниже и правее только фон.
 
 **Первая фраза (выбор владельца 15 декабря):** «Боишься взять игру на себя?» / "Scared to make a play?". **Плашка (выбор владельца):** «2 ПРОСТЫХ ШАГА» / "2 SIMPLE STEPS".
 
