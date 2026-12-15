@@ -9,11 +9,12 @@ def line(t,col,s,h):
     w=int(twidth('ps',s,t))+24; L=Image.new('RGBA',(w,s+24),(0,0,0,0)); d=ImageDraw.Draw(L); d.fontmode='1'
     text(d,'ps',s,w//2,4,t,col,'c',((0,0,0),8))
     return L.resize((w,h),Image.NEAREST)
-TAGY=206
-def band(c,top=300,bot=704,gap=26):
+TAGY=256
+BANDB=760
+def band(c,top=340,bot=744,gap=26):
     I=C.cover(c).convert('RGBA'); d=ImageDraw.Draw(I); d.fontmode='1'
     tagw=twidth('ps',32,c['tag'])+56+48; x=C.SX0
-    d.rectangle([0,190,W,720],fill=hx('#e43b44')); d.rectangle([0,720,W,732],fill=hx('#7a1f27'))
+    d.rectangle([0,190,W,BANDB],fill=hx('#e43b44')); d.rectangle([0,BANDB,W,BANDB+12],fill=hx('#7a1f27'))
     T=TAGY; d.rectangle([x,T,x+tagw,T+64],fill=INK); d.rectangle([x+24,T+16,x+55,T+47],fill=hx('#f7d51d')); text(d,'ps',32,x+80,T+17,c['tag'],CREAM)
     s1=next(s for s in SIZES if twidth('ps',s,c['l1'])<=MAXW+16); s2=next(s for s in SIZES if twidth('ps',s,c['l2'])<=MAXW+16)
     avail=bot-top-gap; h1=int(avail*0.42); h2=avail-h1
