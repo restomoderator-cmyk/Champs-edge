@@ -854,6 +854,7 @@
   function r3FxSnow(F, x, y, vx, vy, n, col) { for (var i = 0; i < n && F.parts.length < 160; i++) F.parts.push({ x: x + (Math.random() - 0.5) * 6, y: y + (Math.random() - 0.5) * 2, vx: vx * (0.4 + Math.random() * 0.8) + (Math.random() - 0.5) * 50, vy: vy * (0.4 + Math.random() * 0.8) - Math.random() * 26, l: 0.25 + Math.random() * 0.3, c: col || (Math.random() < 0.6 ? '#ffffff' : '#c0cbdc'), g: 90 }); }
   function r3Fx(q, F, dt) {
     var i, s, a, sp, p = q.puck, play = q.ph === 'play';
+    function due(k, rate) { F.sp[k] += rate * dt; if (F.sp[k] >= 1) { F.sp[k] -= 1; return true; } return false; }
     if (F.shake > 0) F.shake -= dt; if (F.stop > 0) F.stop -= dt;
     for (i = F.parts.length - 1; i >= 0; i--) { a = F.parts[i]; a.l -= dt; a.x += a.vx * dt; a.y += a.vy * dt; a.vy += (a.g || 0) * dt; a.vx *= 1 - Math.min(1, dt * 3); if (a.l <= 0) F.parts.splice(i, 1); }
     for (i = F.rings.length - 1; i >= 0; i--) if ((F.rings[i].t -= dt) <= 0) F.rings.splice(i, 1);
@@ -863,13 +864,12 @@
       s = q.s[i]; sp = s.spd || 0; var ax = (s.tvx || 0) - s.vx, ay = (s.tvy || 0) - s.vy, along = sp > 1 ? (ax * s.vx + ay * s.vy) / sp : 0, want = r3Hyp(s.tvx || 0, s.tvy || 0);
       if (play) {
         // торможение: снег летит вперёд по ходу; рывок с места: снег назад
-        if (sp > 55 && along < -120 && Math.random() < dt * 40) r3FxSnow(F, s.x + s.vx / sp * 7, s.y, s.vx * 0.55, s.vy * 0.55, 2);
-        else if (want > 100 && sp < want * 0.55 && sp > 8 && Math.random() < dt * 26) r3FxSnow(F, s.x, s.y, -s.tvx * 0.3, -s.tvy * 0.3, 1);
+        if (sp > 55 && along < -120) { if (due(i, 45)) r3FxSnow(F, s.x + s.vx / sp * 7, s.y, s.vx * 0.55, s.vy * 0.55, 2); }
+        else if (want > 100 && sp < want * 0.55 && sp > 8) { if (due(i, 26)) r3FxSnow(F, s.x, s.y, -s.tvx * 0.3, -s.tvy * 0.3, 1); }
         // резкий разворот
-        else if (sp > 90 && Math.abs(ax * s.vy - ay * s.vx) / sp > 170 && Math.random() < dt * 22) r3FxSnow(F, s.x, s.y, s.vx * 0.3, s.vy * 0.3, 1);
+        else if (sp > 90 && Math.abs(ax * s.vy - ay * s.vx) / sp > 170) { if (due(i, 22)) r3FxSnow(F, s.x, s.y, s.vx * 0.3, s.vy * 0.3, 1); }
       }
       if (F.tT <= 0 && sp > 45 && F.trail.length < 220 && !(s.fall > 0)) { var c2 = ((s.st * 0.085) % 1) < 0.5 ? -3 : 3, nx = -s.vy / sp, ny = s.vx / sp; F.trail.push({ x: s.x + nx * c2, y: s.y + ny * c2 * 0.4 + 1, dx: s.vx / sp * 5, dy: s.vy / sp * 5, l: 4, m: 4 }); }
-      F.sp[i] = sp;
     }
     if (F.tT <= 0) F.tT = 0.07;
   }
@@ -913,7 +913,7 @@
     if (c) {
       d = r3Hyp(c.x - man.x, c.y - man.y);
       if (!tips.swap && q.mode === 'A' && d > 90) for (i = 0; i < 3; i++) if (i !== q.ctl && r3Hyp(q.s[i].x - c.x, q.s[i].y - c.y) < d - 30) return 'swap';
-      if (!tips.steal && d < 70) return 'steal';
+      if (!tips.steal && d < R3POKE + 6) return 'steal';
       if (!tips.swap && q.mode === 'A' && tips.steal && d > 50) return 'swap';
     }
     if (q.mode === 'B' && !tips.call && p.own > 0 && p.own < 3) return 'call';
@@ -927,13 +927,14 @@
       if (q.ph === 'play') { u.t += dt; u.used[k] = (u.used[k] || 0) + dt; u.mv += (man.spd || 0) * dt; }
       done = k === 'move' ? u.mv > 60 : k === 'shoot' ? st.shots > b.shots : k === 'pass' ? st.passes > b.passes : k === 'steal' ? st.poke > b.poke || st.steals > b.steals : k === 'swap' ? (st.swaps || 0) > b.swaps : (st.calls || 0) > b.calls;
       if (done || u.used[k] >= R3TIPSEC) { tips[k] = 1; u.k = ''; u.gap = done ? 1 : 2; u.slow = 0; return done ? 'done' : 'seen'; }
-      // минута прошла, а игрок не успел: подсказка прячется и вернётся в следующий раз
-      if (q.ph === 'play' && u.t > 1.6 && r3TutWant(q, tips) !== k) { u.k = ''; u.gap = 0.8; u.slow = 0; }
+      // минута прошла, а игрок не успел: подсказка прячется и вернётся в следующий раз. Шайба перешла к другой команде или игра встала (гол): прячется сразу
+      var att = k === 'move' || k === 'shoot' || k === 'pass', ours = q.puck.own >= 0 && q.puck.own < 3;
+      if (q.ph !== 'play' || (att ? q.puck.own >= 3 : ours && k !== 'call') || (u.t > 1.6 && r3TutWant(q, tips) !== k)) { u.k = ''; u.gap = 0.8; u.slow = 0; }
       return '';
     }
     if (q.ph !== 'play' || (u.gap -= dt) > 0) return '';
     k = r3TutWant(q, tips); if (!k) return '';
-    u.k = k; u.t = 0; u.mv = 0; u.base = { shots: st.shots, passes: st.passes, poke: st.poke, steals: st.steals, swaps: st.swaps || 0, calls: st.calls || 0 }; u.slow = u.used[k] ? 0 : 1.4; u.n++; return 'show';
+    u.k = k; u.t = 0; u.mv = 0; u.base = { shots: st.shots, passes: st.passes, poke: st.poke, steals: st.steals, swaps: st.swaps || 0, calls: st.calls || 0 }; u.slow = !u.used[k] && (k === 'steal' || k === 'swap' || k === 'call') ? 1.2 : 0; u.n++; return 'show';
   }
   function r3TutSkip(q, tips) { for (var i = 0; i < R3TIPKEYS.length; i++) tips[R3TIPKEYS[i]] = 1; if (q && q.tut) { q.tut.k = ''; q.tut.slow = 0; } }
   // крестик на подсказке: попал ли в него палец
@@ -1237,7 +1238,7 @@
     '.r3-final{font:40px "Press Start 2P",monospace;text-align:center;color:#fff;padding:8px 0 2px}.r3-final small{display:block;font:8px/1.5 "Press Start 2P",monospace;color:#8b9bb4;margin-top:10px}' +
     '.r3-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;text-align:center}.r3-grid div{background:#262b44;box-shadow:inset 0 0 0 2px #3a4466;padding:8px 4px}.r3-grid b{display:block;font:14px "Press Start 2P",monospace;font-weight:400;color:#fee761;margin-bottom:6px}.r3-grid span{font-size:16px;color:#c0cbdc;line-height:1}' +
     '.r3-rink{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;background:#080b22}.r3-rink canvas{display:block;touch-action:none;background:#4b5270}' +
-    '.r3-bar{flex:none;display:flex;gap:6px;height:calc(56px + env(safe-area-inset-bottom,0px));padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));border-top:3px solid #3a4466;background:#262b44}.r3-bar.lefty{flex-direction:row-reverse}' +
+    '.r3-bar{flex:none;display:flex;gap:6px;height:calc(61px + env(safe-area-inset-bottom,0px));padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));border-top:3px solid #3a4466;background:#262b44}.r3-bar.lefty{flex-direction:row-reverse}' +
     '.r3-exit{flex:1 1 0;min-width:0;border:0;background:#181425;box-shadow:inset 0 0 0 2px #3a4466;color:#c0cbdc;font:17px "Handjet","Arial Narrow",sans-serif;letter-spacing:.05em;cursor:pointer}' +
     '.r3-act{flex:1.7 1 0;min-width:0;border:0;background:#fee761;color:#181425;box-shadow:inset 0 -5px 0 #feae34;font:12px "Press Start 2P",monospace;cursor:pointer;touch-action:none}.r3-act.off{background:#181425;color:#5a6988;box-shadow:inset 0 0 0 2px #3a4466}.r3-act.none{visibility:hidden}.r3-act.hot{background:#fff}.r3-act.blink{box-shadow:inset 0 -5px 0 #feae34,0 0 0 3px #fff}' +
     '.r3-ask{position:absolute;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#262b44;border-top:3px solid #fee761;display:flex;flex-direction:column;gap:7px}' +
@@ -1408,8 +1409,8 @@
     function loop(now) {
       var q = Q; if (dead || !q || view !== 'rink' || !cv || !cv.isConnected) return; var dt = Math.min(0.033, (now - last) / 1000); last = now;
       if (dt > 0 && !paused) {
-        // отклик: короткая остановка кадра на сильном броске и голе; новая подсказка обучения на миг замедляет игру, чтобы её успели прочесть
-        var rdt = dt, F = V.fx, tk; F.on = shakeOn(); if (F.stop > 0) dt *= 0.15; if (q.tut && q.tut.slow > 0) { q.tut.slow -= rdt; dt *= 0.4; }
+        // отклик: короткая остановка кадра на сильном броске и голе. Обучение: подсказка в защите (отбирай, переключайся, проси пас) на секунду замедляет игру, чтобы её успели прочесть; подсказки с шайбой игру не тормозят
+        var rdt = dt, F = V.fx, tk; F.on = shakeOn(); if (F.stop > 0) dt *= 0.15; if (q.tut && q.tut.slow > 0) { q.tut.slow -= rdt; dt *= 0.45; }
         if (bot) r3Bot(q, bot, botS); else stick(); r3Step(q, dt); r3Fx(q, F, rdt); if (tutOn) { tk = r3Tut(q, S.tips, dt); if (tk === 'show') SFX.tip(); else if (tk) save(); } music(q, dt); if ((autoT -= dt) <= 0 && q.ph === 'play') { autoT = 4; S.saved = r3Snap(q); save(); } } actBtn(); r3Paint(q, cv, V); if (q.ph === 'done') return finish(); raf = requestAnimationFrame(loop);
     }
     function finish(quit, quiet) {
@@ -1462,7 +1463,7 @@
     function ku(e) { if (KMAP[e.code]) KEYS[KMAP[e.code]] = false; else if (e.code === 'Space' && Q && view === 'rink') r3Up(Q, paused); }
     mount.addEventListener('click', click); window.addEventListener('resize', fit); window.addEventListener('keydown', kd); window.addEventListener('keyup', ku); window.addEventListener('pagehide', keep); document.addEventListener('visibilitychange', hide);
     if (opts.rule || !S.tip) pre(true); else pre(false);
-    return { stop: stop, state: function () { return Q; }, view: function () { return view; }, finish: finish, go: rink, pause: pause, keep: keep, paused: function () { return paused; } };
+    return { stop: stop, state: function () { return Q; }, fx: function () { return V ? V.fx : null; }, view: function () { return view; }, finish: finish, go: rink, pause: pause, keep: keep, paused: function () { return paused; } };
   }
   var R3NA3 = { run: run3na3, sim: r3Sim, series: r3Series, match: r3Match, make: r3New, step: r3Step, bot: r3Bot, stick: r3Stick, down: r3Down, move: r3Move, up: r3Up, tapAt: r3TapAt, place: r3Place, cfg: r3Cfg, tierOf: r3TierOf, shift: r3Shift, rest: r3Rest, spread: r3Spread, take: r3Take,
     paint: r3Paint, pose: r3Pose, limbs: r3Limbs, fig: r3Fig, poses: R3POSES, fx: r3Fx, fxNew: r3FxNew, fxEv: r3FxEv, swap: r3Swap, canSwap: r3CanSwap, btn: r3Btn, btnDo: r3BtnDo, hit: r3Hit, tut: r3Tut, tutWant: r3TutWant, tutSkip: r3TutSkip, tips: R3TIPS, tipKeys: R3TIPKEYS, tipSec: R3TIPSEC, back: r3Back, light: r3LampLight, kidPic: r3Kid, pen: r3Pen, wall: r3Wall, wallTo: r3WallTo, poke: r3Poke, doEv: r3Do, plan: r3Plan, snap: r3Snap, wake: r3Wake, wear: r3Wear, tempo: r3Tempo, pairOf: r3Pair, roles: r3Roles, ctlOf: r3Ctl,
