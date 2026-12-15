@@ -78,6 +78,31 @@ def write(path, seconds, **kw):
     return path
 
 
+def crowd(path, seconds, seed=5):
+    """Гул трибун кодом (трюк 3, после гола): низкий шум, волнами, плавно входит и уходит. Чужих записей нет."""
+    n = int(seconds * SR)
+    rnd = np.random.default_rng(seed)
+    x = rnd.standard_normal(n)
+    y = np.zeros(n)
+    for a in (0.04, 0.04):                     # два прохода срезают верхи: остаётся гул
+        acc = 0.0
+        for i in range(n):
+            acc += a * (x[i] - acc)
+            y[i] = acc
+        x = y.copy()
+    t = np.arange(n) / SR
+    wave_ = 0.75 + 0.25 * np.sin(2 * np.pi * 0.7 * t) + 0.1 * np.sin(2 * np.pi * 1.9 * t)
+    e = np.ones(n)
+    fi, fo = int(0.05 * SR), int(min(0.8, seconds / 2) * SR)
+    e[:fi] = np.linspace(0, 1, fi); e[-fo:] = np.linspace(1, 0, fo)
+    x = x * wave_ * e
+    x = x / (np.max(np.abs(x)) + 1e-9) * 0.7
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((x * 32767).astype('<i2').tobytes())
+    return path
+
+
 if __name__ == '__main__':
     import sys
     write(sys.argv[1] if len(sys.argv) > 1 else 'bed.wav', float(sys.argv[2]) if len(sys.argv) > 2 else 24)

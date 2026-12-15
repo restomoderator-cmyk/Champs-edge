@@ -76,44 +76,67 @@ def talking(timing, t, phrase_ids=None):
     return False
 
 
+def _figure_of(c, t, lang, clock, timing, f):
+    """Фигура для одного героя в кадре: спрайт художницы (who/pose или путь sprite), условный игрок или цикл шагов."""
+    if 'extra' in c:
+        return K.EXTRAS[c['extra']]()
+    if 'cycle' in c:                     # шаги по льду: спрайты по очереди
+        per = c.get('period', 0.3)
+        return K.sprite(c['cycle'][int(t / per) % len(c['cycle'])])
+    if 'sprite' in c:
+        sp = c['sprite']
+        if 'sprite2' in c and t >= clock.at(c['sprite2'][0], lang):
+            sp = c['sprite2'][1]
+        return K.sprite(sp)
+    mo = False
+    if c.get('talk'):
+        ids = c.get('talk') if isinstance(c.get('talk'), list) else None
+        mo = talking(timing, t, ids) and (f // 4) % 2 == 0
+    pose = c['pose']
+    if 'pose2' in c and t >= clock.at(c['pose2'][0], lang):
+        pose = c['pose2'][1]
+    return K.figure(c['who'], pose, c.get('face'), mo)
+
+
 def draw_cast(img, shot, t, t0, lang, clock, timing, f, prev_scene):
     d = ImageDraw.Draw(img)
-    floor = shot.get('floor', 184) * K.PX
     for i, c in enumerate(shot.get('cast', [])):
         if 'show' in c and t < clock.at(c['show'], lang):
             continue
         if 'hide' in c and t >= clock.at(c['hide'], lang):
             continue
-        if 'extra' in c:
-            fig = K.EXTRAS[c['extra']]()
-        else:
-            mo = False
-            if c.get('talk'):
-                ids = c.get('talk') if isinstance(c.get('talk'), list) else None
-                mo = talking(timing, t, ids) and (f // 4) % 2 == 0
-            pose = c['pose']
-            if 'pose2' in c and t >= clock.at(c['pose2'][0], lang):
-                pose = c['pose2'][1]
-            fig = K.figure(c['who'], pose, c.get('face'), mo)
-        if c.get('flip'):
+        px = c.get('px', K.PX)
+        floor = c.get('floor', shot.get('floor', 184)) * K.PX
+        fig = _figure_of(c, t, lang, clock, timing, f)
+        flip = bool(c.get('flip'))
+        if 'flip_at' in c and t >= clock.at(c['flip_at'], lang):
+            flip = not flip
+        if c.get('anim') == 'shake_head' and int(t / 0.28) % 2:
+            flip = not flip
+        if flip:
             fig = fig.transpose(Image.FLIP_LEFT_RIGHT)
         bb = fig.getbbox()
         x = c['x'] * K.PX
-        y = floor - bb[3] * K.PX
+        y = floor - bb[3] * px
         # движение по льду
         mv = c.get('move')
         if mv:
             a, b = clock.at(mv['t0'], lang), clock.at(mv['t1'], lang)
             k = 0 if t <= a else 1 if t >= b else (t - a) / (b - a)
-            x = int((c['x'] + (mv['to'] - c['x']) * ease(k)) * K.PX)
-            if 0 < k < 1:
+            x = int((c['x'] + (mv['to'] - c['x']) * (k if mv.get('linear') else ease(k))) * K.PX)
+            if 0 < k < 1 and not c.get('no_lines'):
+                left = mv['to'] >= c['x']          # полосы позади: слева, если едет вправо
                 for j in range(3):
                     yy = floor - 30 - j * 26
-                    d.rectangle([x - 60 - j * 20, yy, x - 10 - j * 20, yy + 4], fill=(240, 244, 250))
+                    if left:
+                        d.rectangle([x - 60 - j * 20, yy, x - 10 - j * 20, yy + 4], fill=(240, 244, 250))
+                    else:
+                        xr = x + bb[2] * px
+                        d.rectangle([xr + 10 + j * 20, yy, xr + 60 + j * 20, yy + 4], fill=(240, 244, 250))
         an = c.get('anim', 'bob')
         if an == 'tremble':
             x += K.PX * (1 if (f // 3) % 2 else -1) // 2 * 2
-        elif an == 'bob':
+        elif an in ('bob', 'shake_head'):
             if ((f + i * 11) // 15) % 2:
                 y += K.PX // 2
         if c.get('enter') and t - t0 < 0.33:
@@ -121,35 +144,114 @@ def draw_cast(img, shot, t, t0, lang, clock, timing, f, prev_scene):
             x = int(x - (1 - k) * c.get('enter_dx', 60) * K.PX)
         if t - t0 < 0.1 and c.get('pop'):
             y -= K.PX
+        alpha = c.get('alpha', 1.0)
+        if 'fade' in c:                     # тает: прозрачность от alpha до 0
+            a, b = clock.at(c['fade'][0], lang), clock.at(c['fade'][1], lang)
+            k = 0 if t <= a else 1 if t >= b else (t - a) / (b - a)
+            alpha *= (1 - k)
+        if alpha <= 0.01:
+            continue
         # тень
-        d.rectangle([x + 3 * K.PX, floor - K.PX, x + (bb[2] - 3) * K.PX, floor + K.PX], fill=(0, 0, 0) if shot['scene'] == 'bench' else (150, 160, 180))
-        big = fig.resize((fig.width * K.PX, fig.height * K.PX), Image.NEAREST)
+        if not c.get('board') and not c.get('no_shadow'):
+            d.rectangle([x + 3 * px, floor - px, x + (bb[2] - 3) * px, floor + px],
+                        fill=(0, 0, 0) if shot['scene'] == 'bench' else (150, 160, 180))
+        big = fig.resize((fig.width * px, fig.height * px), Image.NEAREST)
+        if alpha < 1.0:                     # прозрачность меняется, цвета спрайта нет
+            al = big.getchannel('A').point(lambda v: int(v * alpha))
+            big.putalpha(al)
         st = c.get('stick')
         if st == 'up':
-            K.stick(d, x + (bb[0] - 4) * K.PX, floor - 342, 'up')
+            K.stick(d, x + (bb[0] - 4) * px, floor - 342, 'up')
         img.paste(big, (int(x), int(y)), big)
         if st == 'diag':
-            K.stick(d, x + (bb[2] - 6) * K.PX, floor - 170)
+            K.stick(d, x + (bb[2] - 6) * px, floor - 170)
+        bd = c.get('board')
+        if bd:                              # стоит за бортом: борт перед ним
+            top = bd.get('top', floor / K.PX - 40) * K.PX if isinstance(bd, dict) else floor - 40 * K.PX
+            x0 = bd.get('x0', 0) * K.PX if isinstance(bd, dict) else max(0, x - 8 * K.PX)
+            x1 = bd.get('x1', 0) * K.PX if isinstance(bd, dict) and 'x1' in bd else x + fig.width * px + 8 * K.PX
+            bot = bd.get('bottom', floor / K.PX + 6) * K.PX if isinstance(bd, dict) else floor + 6 * K.PX
+            K.board_front(d, int(x0), int(x1), int(top), int(bot))
+        if c.get('mark') and t >= clock.at(c['mark']['at'], lang):     # значок в блокноте Деда
+            mx, my = c['mark']['px']
+            K.note_mark(d, int(x + mx * px), int(y + my * px), max(3, px // 2))
+
+
+def _k(fx, t, lang, clock):
+    a, b = clock.at(fx['t0'], lang), clock.at(fx['t1'], lang)
+    return a, b, (0 if t <= a else 1 if t >= b else (t - a) / (b - a))
 
 
 def draw_fx(img, shot, t, t0, lang, clock, f):
     d = ImageDraw.Draw(img)
+    P = K.PX
     for fx in shot.get('fx', []):
-        if fx['type'] == 'puck':
-            a, b = clock.at(fx['t0'], lang), clock.at(fx['t1'], lang)
+        if 'show' in fx and t < clock.at(fx['show'], lang):
+            continue
+        if 'hide' in fx and t >= clock.at(fx['hide'], lang):
+            continue
+        ty = fx['type']
+        if ty == 'puck':
+            a, b, k = _k(fx, t, lang, clock)
             if t < a and not fx.get('before'):
                 continue
-            k = 0 if t <= a else 1 if t >= b else (t - a) / (b - a)
+            if t > b and fx.get('gone_after'):
+                continue
             (x0, y0), (x1, y1) = fx['from'], fx['to']
-            x = (x0 + (x1 - x0) * k) * K.PX
-            y = (y0 + (y1 - y0) * k) * K.PX
+            x = (x0 + (x1 - x0) * k) * P
+            y = (y0 + (y1 - y0) * k) * P
             K.puck(d, int(x), int(y), trail=18 if 0 < k < 1 else 0)
-        elif fx['type'] == 'sparkles':
+        elif ty == 'sparkles':
             pts = fx.get('at_px', [[130, 128], [75, 178], [150, 155]])
             for j, (sx, sy) in enumerate(pts):
                 ph = (f + j * 13) % 40
                 if ph < 22:
-                    K.sparkle(d, sx * K.PX, sy * K.PX, 6, K.YELLOW if ph % 8 < 5 else K.WHITE)
+                    K.sparkle(d, sx * P, sy * P, 6, K.YELLOW if ph % 8 < 5 else K.WHITE)
+        elif ty == 'glow':                  # красный отсвет фонаря, мигает
+            per = fx.get('period', 0.8)
+            k = 0.55 + 0.45 * math.cos(2 * math.pi * t / per)
+            K.red_glow(img, k * fx.get('power', 1.0), side=fx.get('side', 'left'))
+            d = ImageDraw.Draw(img)
+        elif ty == 'crack':
+            a, b, k = _k(fx, t, lang, clock)
+            if a <= t <= b:
+                K.crack(d, fx['at'][0] * P, fx['at'][1] * P, 2 * k, fx.get('len', 300))
+        elif ty == 'arrow':
+            a, b, k = _k(fx, t, lang, clock)
+            if t >= a:
+                (x0, y0), (x1, y1) = fx['from'], fx['to']
+                K.arrow(d, (x0 * P, y0 * P), ((x0 + (x1 - x0) * ease(k)) * P, (y0 + (y1 - y0) * ease(k)) * P),
+                        K.YELLOW if (f // 6) % 2 == 0 else K.WHITE)
+        elif ty == 'dash':
+            a, b, k = _k(fx, t, lang, clock)
+            if t >= a:
+                (x0, y0), (x1, y1) = fx['from'], fx['to']
+                K.dashed(d, (x0 * P, y0 * P), ((x0 + (x1 - x0) * k) * P, (y0 + (y1 - y0) * k) * P), K.YELLOW, 24, 18, 6)
+        elif ty == 'outline':
+            if t >= clock.at(fx['t0'], lang):
+                bx = [v * P for v in fx['box']]
+                K.outline_flash(d, bx, (f // 5) % 2 == 0)
+        elif ty == 'chips':
+            a, b, k = _k(fx, t, lang, clock)
+            if a <= t <= b:
+                K.chips(d, fx['at'][0] * P, fx['at'][1] * P, k)
+        elif ty == 'bubble':
+            if t >= clock.at(fx['t0'], lang):
+                lab = fx['text'][lang] if isinstance(fx['text'], dict) else fx['text']
+                pop = 1 if t - clock.at(fx['t0'], lang) < 0.08 else 0
+                K.bubble(d, fx['at'][0] * P, fx['at'][1] * P - pop * 12, lab, (fx['tail'][0] * P, fx['tail'][1] * P))
+                if (f // 4) % 2 == 0:
+                    K.shout_lines(d, fx['lines'][0] * P, fx['lines'][1] * P)
+
+
+def shake_of(shot, t, lang, clock):
+    sh = shot.get('shake')
+    if not sh:
+        return 0
+    a = clock.at(sh['t0'], lang)
+    if a <= t < a + sh.get('dur', 0.3):
+        return (12 if int(t * FPS) % 2 else -12)
+    return 0
 
 
 def header_state(spec, lang, clock, t):
@@ -226,11 +328,14 @@ def frame_at(spec, lang, L, clock, timing, f):
     shot = shots[idx]
     t0 = clock.at(shot['at'], lang)
     final = bool(shot.get('final'))
-    img = K.background(shot['scene'], shot.get('dim', 0.84 if final else 1.0)).copy()
+    img = K.background(shot['scene'], shot.get('dim', 0.84 if final else 1.0), shot.get('crowd', 'calm')).copy()
     draw_fx(img, {'fx': [x for x in shot.get('fx', []) if x.get('behind')], 'scene': shot['scene']}, t, t0, lang, clock, f)
     prev = shots[idx - 1]['scene'] if idx > 0 else None
     draw_cast(img, shot, t, t0, lang, clock, timing, f, prev)
     draw_fx(img, {'fx': [x for x in shot.get('fx', []) if not x.get('behind')], 'scene': shot['scene']}, t, t0, lang, clock, f)
+    dx = shake_of(shot, t, lang, clock)
+    if dx:                                  # кадр вздрагивает (крик)
+        img = img.transform(img.size, Image.AFFINE, (1, 0, -dx, 0, 1, 0), fillcolor=K.BG)
     # смена места: короткая вспышка
     if prev is not None and prev != shot['scene'] and t - t0 < 2.0 / FPS:
         k = 0.55 if t - t0 < 1.0 / FPS else 0.25
@@ -256,7 +361,7 @@ def loud(path):
     return json.loads(r[r.rindex('{'):r.rindex('}') + 1])
 
 
-def mix_audio(work, lang, timing, music):
+def mix_audio(work, lang, timing, music, spec=None, clock=None):
     total = timing['end']
     voice = timing['voice_wav']
     if music == 'none':
@@ -276,6 +381,16 @@ def mix_audio(work, lang, timing, music):
         fl += '[v][md][k]amix=inputs=3:normalize=0:duration=first[o]'
     else:
         fl += '[sc]anullsink;[v][k]amix=inputs=2:normalize=0:duration=first[o]'
+    # звуки сцены: гул трибун (ключ "sfx" в описании)
+    for sx in (spec or {}).get('sfx', []):
+        if sx['type'] == 'crowd':
+            a, b = clock.at(sx['t0'], lang), clock.at(sx['t1'], lang)
+            cw = M.crowd(os.path.join(work, 'crowd_%s.wav' % lang), b - a)
+            n = len(ins) // 2
+            ins += ['-i', cw]
+            fl = fl.replace('[o]', '[o0]', 1)
+            fl += ';[%d]adelay=%d:all=1,volume=%.3f,apad=whole_dur=%.3f[c%d];[o0][c%d]amix=inputs=2:normalize=0:duration=first[o]' % (
+                n, int(a * 1000), sx.get('vol', 0.2), total, n, n)
     G.ff(*(ins + ['-filter_complex', fl, '-map', '[o]', '-ar', '48000', '-ac', '1', '-t', '%.3f' % total, raw]))
     m = loud(raw)
     out = os.path.join(work, 'mix_%s.wav' % lang)
@@ -336,7 +451,7 @@ def build(spec, lang, out_dir, work, allow_tts, allow_stt, music, preview, log=p
     pr.stdin.close()
     pr.wait()
     log('[%s] звук' % lang)
-    aud = mix_audio(work, lang, timing, music)
+    aud = mix_audio(work, lang, timing, music, spec, clock)
     name = spec.get('name', 'tryuk')
     out = free_name(os.path.join(out_dir, '%s %s (%s).mp4' % (name, lang.upper(), stamp())))
     G.ff('-i', vid, '-i', aud, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',

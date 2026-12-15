@@ -223,11 +223,11 @@ def _boards(img, d, y=750, glass=True):
 
 
 @lru_cache(maxsize=16)
-def background(scene, dim=1.0):
+def background(scene, dim=1.0, crowd='calm'):
     img = Image.new('RGB', (W, H), BG)
     d = ImageDraw.Draw(img)
     if scene == 'bench':
-        _crowd(img)
+        _crowd(img, mood=crowd)
         d.rectangle([0, 750, W, 798], fill=(90, 106, 135))
         _boards(img, d)
         d.rectangle([0, 798, W, 894], fill=(180, 193, 212))          # лёд за бортом
@@ -254,7 +254,7 @@ def background(scene, dim=1.0):
         d.rectangle([462, 1700, 900, 1706], fill=(134, 91, 83)); d.rectangle([462, 1736, 900, 1742], fill=(134, 91, 83))
         d.rectangle([420, 1692, 940, 1696], fill=(52, 60, 90)); d.rectangle([900, 1720, 940, 1730], fill=(52, 60, 90))
     elif scene in ('ice', 'ice_blue'):
-        _crowd(img)
+        _crowd(img, mood=crowd)
         d.rectangle([0, 750, W, 798], fill=(90, 106, 135))
         _boards(img, d)
         d.rectangle([0, 798, W, 1830], fill=ICE)
@@ -310,6 +310,12 @@ def balanced(name, size, s, maxw):
 
 
 def fit_title(s, maxw=SX1 - SX0, maxlines=2):
+    if ' / ' in s:                      # строки заданы вручную: «А / Б / В»
+        ls = s.split(' / ')
+        for sz in TITLE_SIZES:
+            if all(twidth('ps', sz, l) <= maxw for l in ls):
+                return sz, ls
+        return TITLE_SIZES[-1], ls
     for sz in TITLE_SIZES:
         ls = balanced('ps', sz, s, maxw)
         if len(ls) <= maxlines and all(twidth('ps', sz, l) <= maxw for l in ls):
@@ -365,6 +371,8 @@ def draw_checks(d, labels, state, y):
     n = len(labels)
     gap = 23
     bw = (SX1 - SX0 - gap * (n - 1)) // n
+    if n >= 3:
+        return _checks_compact(d, labels, state, y, bw, gap)
     for i, lab in enumerate(labels):
         focus, done = state[i]
         x0 = SX0 + i * (bw + gap)
@@ -379,6 +387,30 @@ def draw_checks(d, labels, state, y):
         ty = y + 72 - len(ls) * 24 + 4
         for k, l in enumerate(ls):
             text(d, 'ps', 32, cx, ty + k * 48, l, CREAM if active else GRAY, 'c')
+    return y + 144 + 16
+
+
+def _checks_compact(d, labels, state, y, bw, gap):
+    """Три и больше квадратов в ряд (трюк 3): маленькая галочка сверху, подпись в две строки под ней."""
+    for i, lab in enumerate(labels):
+        focus, done = state[i]
+        x0 = SX0 + i * (bw + gap)
+        x1 = x0 + bw
+        active = focus or done
+        d.rectangle([x0, y, x1, y + 144], fill=PLATE if active else PLATE_DIM)
+        if focus:
+            d.rectangle([x0, y, x1, y + 144], outline=YELLOW, width=8)
+        cx = (x0 + x1) // 2
+        bx, by, s = cx - 24, y + 14, 48
+        if done:
+            d.rectangle([bx, by, bx + s, by + s], fill=GREEN)
+            d.line([(bx + 10, by + 24), (bx + 20, by + 34), (bx + 38, by + 14)], fill=WHITE, width=8)
+        else:
+            d.rectangle([bx, by, bx + s, by + s], outline=(200, 196, 190), width=5)
+        ls = wrap('ps', 24, lab, bw - 24)[:2]
+        ty = y + 76 if len(ls) == 2 else y + 92
+        for k, l in enumerate(ls):
+            text(d, 'ps', 24, cx, ty + k * 32, l, CREAM if active else GRAY, 'c')
     return y + 144 + 16
 
 
@@ -466,3 +498,118 @@ def crt_off(img, k):
         d = ImageDraw.Draw(out)
         d.rectangle([(W - w) // 2, H // 2 - 3, (W + w) // 2, H // 2 + 3], fill=(240, 240, 250))
     return out
+
+
+# ---------------------------------------------------------------- эффекты трюка 3 (рисуются кодом, не герои)
+def board_front(d, x0, x1, top, bottom=None):
+    """Борт перед фигурой (Дед за бортом): поручень, рекламные плашки, низ."""
+    bottom = bottom if bottom is not None else top + 220
+    d.rectangle([x0, top, x1, top + 18], fill=(196, 206, 222))
+    d.rectangle([x0, top + 18, x1, top + 24], fill=(82, 94, 127))
+    d.rectangle([x0, top + 24, x1, bottom], fill=(47, 53, 85))
+    cols = [(110, 71, 80), (54, 112, 118), (140, 120, 70)]
+    x, i = x0 + 24, 0
+    while x + 90 < x1:
+        d.rectangle([x, top + 54, x + 90, top + 78], fill=cols[i % 3])
+        x += 132; i += 1
+    d.rectangle([x0, top + 24, x0 + 5, bottom], fill=(62, 74, 96))
+    d.rectangle([x1 - 5, top + 24, x1, bottom], fill=(62, 74, 96))
+
+
+def red_glow(img, k, y0=798, y1=1172, side='left'):
+    """Красный отсвет фонаря на льду: полосы, сильнее у края, где ворота (ворот в кадре нет)."""
+    lay = Image.new('RGB', (W, y1 - y0), (228, 40, 52))
+    mask = Image.new('L', (W, y1 - y0), 0)
+    md = ImageDraw.Draw(mask)
+    for j in range(18):
+        x = j * 60
+        a = int(k * 150 * (1 - j / 18.0) ** 1.4) if side == 'left' else int(k * 150 * (j / 18.0) ** 1.4)
+        md.rectangle([x, 0, x + 59, y1 - y0], fill=a)
+    crop = img.crop((0, y0, W, y1))
+    crop.paste(lay, (0, 0), mask)
+    img.paste(crop, (0, y0))
+
+
+def dashed(d, a, b, col=YELLOW, dash=24, gapl=18, w=6):
+    (x0, y0), (x1, y1) = a, b
+    L = math.hypot(x1 - x0, y1 - y0)
+    if L < 1:
+        return
+    ux, uy = (x1 - x0) / L, (y1 - y0) / L
+    t = 0.0
+    while t < L:
+        e = min(L, t + dash)
+        d.line([(x0 + ux * t, y0 + uy * t), (x0 + ux * e, y0 + uy * e)], fill=col, width=w)
+        t += dash + gapl
+
+
+def arrow(d, a, b, col=YELLOW, w=8):
+    dashed(d, a, b, col, 30, 20, w)
+    (x0, y0), (x1, y1) = a, b
+    L = math.hypot(x1 - x0, y1 - y0) or 1
+    ux, uy = (x1 - x0) / L, (y1 - y0) / L
+    px, py = -uy, ux
+    h = 42
+    d.polygon([(x1 + ux * 12, y1 + uy * 12), (x1 - ux * h + px * h * 0.6, y1 - uy * h + py * h * 0.6),
+               (x1 - ux * h - px * h * 0.6, y1 - uy * h - py * h * 0.6)], fill=col)
+
+
+def crack(d, x, y, k, length=300):
+    """Трещинка по льду: k от 0 до 1 растёт, от 1 до 2 затягивается."""
+    rnd = random.Random(3)
+    pts = [(x, y)]
+    for j in range(12):
+        px, py = pts[-1]
+        pts.append((px + length / 12.0, py + rnd.choice((-12, -6, 0, 6, 12))))
+    if k <= 1:
+        n = int(12 * k)
+        seg = pts[:n + 1]
+    else:
+        n = int(12 * (2 - k))
+        seg = pts[12 - n:] if n > 0 else []
+    for j in range(len(seg) - 1):
+        d.line([seg[j], seg[j + 1]], fill=(80, 100, 130), width=6)
+        d.line([(seg[j][0], seg[j][1] + 6), (seg[j + 1][0], seg[j + 1][1] + 6)], fill=(240, 246, 252), width=3)
+
+
+def bubble(d, x, y, label, tail_to, size=48):
+    """Пузырь крика: белая подложка, чёрный контур, хвостик к голове, буквы Press Start."""
+    w = twidth('ps', size, label) + 60
+    h = size + 48
+    x0, y0 = int(x - w / 2), int(y)
+    d.rectangle([x0 + 8, y0 + 8, x0 + w + 8, y0 + h + 8], fill=BLACK)
+    d.rectangle([x0, y0, x0 + w, y0 + h], fill=INK)
+    d.rectangle([x0 + 6, y0 + 6, x0 + w - 6, y0 + h - 6], fill=WHITE)
+    tx, ty = tail_to
+    d.polygon([(x0 + w // 2 - 30, y0 + h - 6), (x0 + w // 2 + 6, y0 + h - 6), (tx, ty)], fill=WHITE, outline=INK)
+    d.rectangle([x0 + w // 2 - 28, y0 + h - 8, x0 + w // 2 + 4, y0 + h - 4], fill=WHITE)
+    text(d, 'ps', size, x0 + w / 2, y0 + 26, label, RED, 'c')
+
+
+def shout_lines(d, x, y, col=YELLOW):
+    """Звуковые чёрточки у рта (рот в профиль не меняется: открытого рта у художницы нет)."""
+    for dy, ln in ((-30, 36), (0, 48), (30, 36)):
+        d.rectangle([x, y + dy, x + ln, y + dy + 6], fill=col)
+
+
+def outline_flash(d, box, on=True, col=YELLOW, w=6):
+    if on:
+        x0, y0, x1, y1 = box
+        d.rectangle([x0 - w * 2, y0 - w * 2, x1 + w * 2, y1 + w * 2], outline=col, width=w)
+
+
+def chips(d, x, y, k, n=10):
+    """Ледяные крошки разлетаются от точки: k от 0 до 1."""
+    rnd = random.Random(11)
+    for j in range(n):
+        a = math.radians(rnd.uniform(200, 340))
+        r = 30 + 160 * k * rnd.uniform(0.6, 1.0)
+        px, py = x + r * math.cos(a), y + r * math.sin(a) + 120 * k * k
+        s = 12 if j % 3 else 6
+        d.rectangle([px, py, px + s, py + s], fill=(250, 252, 255) if j % 2 else (190, 210, 235))
+
+
+def note_mark(d, x, y, s=6):
+    """Значок в блокноте Деда: маленькая галочка тушью поверх страницы."""
+    for j, (dx, dy) in enumerate(((0, 2), (1, 3), (2, 4), (3, 3), (4, 2), (5, 1), (6, 0))):
+        d.rectangle([x + dx * s, y + dy * s, x + dx * s + s - 1, y + dy * s + s - 1], fill=INK)
