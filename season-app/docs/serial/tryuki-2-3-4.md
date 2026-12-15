@@ -98,12 +98,12 @@
 - EN: How to play with confidence in hockey. Gramps' Tricks #shorts
 
 **Подпись RU.**
-Боишься взять игру на себя? Шайба у тебя, и хочется скорее от неё избавиться? Это нормально: уверенность не приходит до игры, она приходит от сделанного. Дед показывает трюк на одну смену: возьми два простых дела. Один точный пас своему и один раз окажись на шайбе первым. Сделал оба и скажи себе: два из двух. Страх не уйдёт совсем, и не надо: у тебя уже есть то, что получилось.
+Боишься взять игру на себя? Шайба у тебя, и хочется скорее от неё избавиться? Это нормально: уверенность не приходит до игры, она приходит от сделанного. Дед показывает трюк на одну смену: возьми два простых шага. Один точный пас своему и один раз окажись на шайбе первым. Сделал оба и скажи себе: два из двух. Страх не уйдёт совсем, и не надо: у тебя уже есть то, что получилось.
 Что тебе мешает? Напиши в комментариях, Дед разберёт в следующем трюке.
 #хоккей #психология #спорт #трюкиотдеда 12+
 
 **Подпись EN.**
-Scared to make a play? Got the puck and just want it gone? Totally normal: confidence doesn't show up before the game, it comes from things you've already done. Gramps has a trick for one shift: give yourself two easy jobs. One clean pass to a teammate, and one race where you get to the puck first. Done both? Tell yourself: two for two. You'll still feel scared, and that's okay: now you've got something that worked.
+Scared to make a play? Got the puck and just want it gone? Totally normal: confidence doesn't show up before the game, it comes from things you've already done. Gramps has a trick for one shift: give yourself two simple steps. One clean pass to a teammate, and one race where you get to the puck first. Done both? Tell yourself: two for two. You'll still feel scared, and that's okay: now you've got something that worked.
 What's holding you back? Tell us in the comments, and Gramps will tackle it in the next trick.
 #hockey #hockeymindset #sportspsychology #grampstricks 12+
 
