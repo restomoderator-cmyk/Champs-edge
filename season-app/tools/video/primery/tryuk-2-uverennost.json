@@ -1,0 +1,82 @@
+{
+  "name": "Трюк 2 Уверенность",
+  "langs": {
+    "ru": {
+      "phrases": [
+        {"id": "p1", "say": "[с хитрой полуулыбкой] Боишься взять игру на себя? Слушай."},
+        {"id": "p2", "say": "[тепло] Уверенность приходит от сделанного."},
+        {"id": "p3", "say": "[заговорщически] Вот трюк на одну смену. / Возьми два простых шага: / один точный пас своему, / и один раз окажись на шайбе первым."},
+        {"id": "p4", "say": "Сделал оба, и скажи себе: два из двух."},
+        {"id": "p5", "say": "[тепло] Теперь ты управляешь своей игрой, а не страх."},
+        {"id": "p6", "say": "Попробуй сегодня.", "final": true, "note": "Игра «Сезон» скоро"}
+      ]
+    },
+    "en": {
+      "phrases": [
+        {"id": "p1", "say": "[with a sly half-smile] Scared to make a play? Listen up."},
+        {"id": "p2", "say": "[warmly] Confidence comes from what you've already done."},
+        {"id": "p3", "say": "[conspiratorially] So here's a trick for one shift. / Give yourself two simple steps: / one clean pass to a teammate, / and one race where you get to the puck first."},
+        {"id": "p4", "say": "Done both? Tell yourself: two for two."},
+        {"id": "p5", "say": "[warmly] Now you run your game, not the fear."},
+        {"id": "p6", "say": "Try it tonight.", "final": true, "note": "Season, the game: coming soon"}
+      ]
+    }
+  },
+  "cover": {
+    "ru": {"l1": "2 ШАГА", "l2": "УВЕРЕННОСТИ", "face": "stern", "blush": false, "sweat": true},
+    "en": {"l1": "2 STEPS TO", "l2": "CONFIDENCE", "face": "stern", "blush": false, "sweat": true}
+  },
+  "text": {
+    "ru": {"q": "БОИШЬСЯ ВЗЯТЬ ИГРУ НА СЕБЯ?", "conf": "УВЕРЕННОСТЬ ОТ СДЕЛАННОГО", "plate": "*2* ПРОСТЫХ ШАГА",
+           "c1": "ПАС", "c2": "ПЕРВЫМ НА ШАЙБЕ", "two": "ДВА ИЗ ДВУХ", "run": "ТЫ УПРАВЛЯЕШЬ ИГРОЙ"},
+    "en": {"q": "SCARED TO MAKE A PLAY?", "conf": "CONFIDENCE COMES FROM WHAT YOU'VE DONE", "plate": "*2* SIMPLE STEPS",
+           "c1": "PASS", "c2": "FIRST TO THE PUCK", "two": "TWO FOR TWO", "run": "YOU RUN YOUR GAME"}
+  },
+  "header": [
+    {"at": 0, "title": "q", "plate": true, "checks": false},
+    {"at": "p2", "title": "conf"},
+    {"at": "p3", "title": null},
+    {"at": {"ru": "p3.w6", "en": "p3.w8"}, "checks": true},
+    {"at": {"ru": "p4.w6", "en": "p4.w5"}, "title": "two", "plate": false},
+    {"at": "p5", "title": "run", "plate": true, "checks": false},
+    {"at": "final", "title": "two", "plate": false, "checks": true, "final": true}
+  ],
+  "checks": {
+    "labels": ["c1", "c2"],
+    "focus": [{"ru": "p3.w10", "en": "p3.w13"}, {"ru": "p3.w14", "en": "p3.w19"}],
+    "done": [{"ru": "p3.w12", "en": "p3.w15"}, {"ru": "p3.w20", "en": "p3.w28"}]
+  },
+  "shots": [
+    {"at": 0, "scene": "bench",
+     "cast": [{"who": "grandfather", "pose": "sit", "face": "norm", "x": 35, "talk": true},
+              {"who": "hero", "pose": "slump", "face": "sad", "x": 90, "anim": "tremble", "stick": "up"}],
+     "fx": [{"type": "puck", "from": [8, 140], "to": [60, 140], "t0": 0, "t1": "p1.end", "behind": true}]},
+    {"at": "p2", "scene": "bench",
+     "cast": [{"who": "grandfather", "pose": "point", "face": "norm", "x": 35, "talk": true},
+              {"who": "hero", "pose": "sit", "face": "norm", "x": 90, "stick": "up", "pop": true}],
+     "fx": [{"type": "sparkles", "at_px": [[78, 108], [128, 114], [150, 128]]}]},
+    {"at": "p3", "scene": "ice",
+     "cast": [{"who": "grandfather", "pose": "paper", "face": "norm", "x": 2, "talk": true},
+              {"who": "hero", "pose": "stand_kit", "face": "norm", "x": 58, "stick": "diag", "enter": true}]},
+    {"at": {"ru": "p3.w10", "en": "p3.w13"}, "scene": "ice_blue",
+     "cast": [{"who": "hero", "pose": "stand_kit", "face": "norm", "x": 40, "stick": "diag"},
+              {"extra": "partner", "x": 146}],
+     "fx": [{"type": "puck", "from": [70, 178], "to": [146, 180], "t0": {"ru": "p3.w12", "en": "p3.w15"}, "t1": {"ru": "p3.w13.end", "en": "p3.w18.end"}, "before": true}]},
+    {"at": {"ru": "p3.w14", "en": "p3.w19"}, "scene": "ice_blue",
+     "cast": [{"extra": "opponent", "x": 70, "move": {"to": 34, "t0": {"ru": "p3.w14", "en": "p3.w19"}, "t1": {"ru": "p3.w20", "en": "p3.w28"}}},
+              {"who": "hero", "pose": "stand_kit", "face": "stern", "x": 30, "stick": "diag", "move": {"to": 80, "t0": {"ru": "p3.w14", "en": "p3.w19"}, "t1": {"ru": "p3.w20", "en": "p3.w28"}}}],
+     "fx": [{"type": "puck", "from": [130, 180], "to": [112, 180], "t0": {"ru": "p3.w20", "en": "p3.w28"}, "t1": {"ru": "p3.w20.end", "en": "p3.w28.end"}, "before": true}]},
+    {"at": "p4", "scene": "bench",
+     "cast": [{"who": "grandfather", "pose": "cross", "face": "smirk", "x": 35, "talk": true},
+              {"who": "hero", "pose": "up", "face": "joy", "x": 90, "stick": "up", "pop": true}],
+     "fx": [{"type": "sparkles", "at_px": [[82, 104], [140, 112], [150, 140]]}]},
+    {"at": "p5", "scene": "ice",
+     "cast": [{"who": "hero", "pose": "stand_kit", "face": "smirk", "x": 52, "stick": "diag", "move": {"to": 66, "t0": "p5", "t1": "p5.end"}},
+              {"extra": "opponent", "x": 182, "move": {"to": 120, "t0": "p5.w3", "t1": "p5.w7"}}],
+     "fx": [{"type": "sparkles", "at_px": [[140, 108]]}]},
+    {"at": "final", "scene": "ice", "final": true,
+     "cast": [{"who": "grandfather", "pose": "note", "face": "joy", "x": 35, "talk": true},
+              {"who": "hero", "pose": "stand_kit", "face": "joy", "x": 88, "stick": "up"}],
+     "fx": [{"type": "sparkles", "at_px": [[132, 118], [74, 176]]}]}
+  ]
+}

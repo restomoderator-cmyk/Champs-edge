@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Обложка трюка по разделу 14 главного промпта (решение владельца 15.12, вечер): тёмный фон без полосы,
+красная бирка «ТРЮКИ ОТ ДЕДА» с жёлтым квадратиком, первая строка жёлтая, вторая белая, буквы вытянуты по высоте,
+ниже лицо Малого с эмоцией. Образец: season-app/docs/serial/oblozhki/obrazec-tryuk.jpg.
+
+    python3 cover_tryuk.py описание.json --out ПАПКА
+
+В описании ролика (тот же JSON, что для build_tryuk.py) ключ "cover":
+    "cover": {"ru": {"l1": "ТРЯСЁТ", "l2": "ПЕРЕД ИГРОЙ?", "face": "stern", "blush": true, "sweat": true},
+              "en": {"l1": "SHAKY", "l2": "BEFORE A GAME?"}}
+Пишет новые файлы с датой и временем и лист проверки обрезки сетки Instagram 3:4 (срез по 240 px сверху и снизу).
+"""
+import os, sys, json, argparse, datetime
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from PIL import Image, ImageDraw
+import cover as C
+import kadry as K
+from cover_band_tryuki import line, SIZES
+from build_tryuk import free_name
+
+ZC = (C.SX0 + C.SX1) // 2
+MAXW = C.SX1 - C.SX0
+
+
+def make(c):
+    I = C.cover(c).convert('RGBA')
+    d = ImageDraw.Draw(I)
+    d.fontmode = '1'
+    x, T = C.SX0, 256
+    tw = K.twidth('ps', 32, c['tag'])
+    d.rectangle([x, T, x + tw + 112, T + 64], fill=K.RED)
+    d.rectangle([x + 24, T + 18, x + 52, T + 46], fill=(247, 213, 29))
+    K.text(d, 'ps', 32, x + 84, T + 17, c['tag'], K.CREAM)
+    s1 = next((s for s in SIZES if K.twidth('ps', s, c['l1']) <= MAXW + 16), SIZES[-1])
+    s2 = next((s for s in SIZES if K.twidth('ps', s, c['l2']) <= MAXW + 16), SIZES[-1])
+    a = line(c['l1'], (247, 213, 29), s1, c.get('h1', 158))
+    b = line(c['l2'], K.CREAM, s2, c.get('h2', 190))
+    top = c.get('top', 338)
+    I.alpha_composite(a, (ZC - a.width // 2, top))
+    I.alpha_composite(b, (ZC - b.width // 2, top + a.height + c.get('gap', 52)))
+    return I.convert('RGB')
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('spec'); ap.add_argument('--out', required=True); ap.add_argument('--lang', default='ru,en')
+    a = ap.parse_args()
+    spec = json.load(open(a.spec, encoding='utf-8'))
+    os.makedirs(a.out, exist_ok=True)
+    st = datetime.datetime.now().strftime('%d.%m.%Y %H-%M')
+    name = spec.get('name', 'tryuk')
+    crops = []
+    for lang in a.lang.split(','):
+        c = dict(C.COVERS[lang]); c.update(spec['cover'][lang])
+        I = make(c)
+        p = free_name(os.path.join(a.out, 'Обложка %s %s (%s).jpg' % (name, lang.upper(), st)))
+        I.save(p, quality=92)
+        print(p)
+        crops.append(I.crop((0, 240, 1080, 1680)).resize((540, 720)))
+    S = Image.new('RGB', (560 * len(crops), 740), (40, 40, 48))
+    for i, cimg in enumerate(crops):
+        S.paste(cimg, (10 + i * 560, 10))
+    p = free_name(os.path.join(a.out, 'Обложка %s обрезка 3x4 (%s).jpg' % (name, st)))
+    S.save(p, quality=85)
+    print(p)
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,211 @@
+"""Озвучка роликов: ElevenLabs (голос Деда), распознавание слов (scribe_v2), сборка дорожки голоса и файла времени.
+
+Запросы идут на api.elevenlabs.io с заголовком xi-api-key: placeholder. Настоящий ключ подставляет сетевой прокси.
+Ключ не спрашивать, не искать и никуда не писать.
+"""
+import os, re, json, hashlib, subprocess, wave, struct, urllib.request, uuid
+
+API = 'https://api.elevenlabs.io/v1'
+DED_VOICE = '6qsoFrRpZ35qnJOdDpOD'
+KID_VOICE = 'g1G73EpCIdK4HUyDiLYF'
+MODEL = 'eleven_v3'
+SR = 48000
+
+
+def clean(s):
+    """Текст без пометок [в скобках] и без разделителей строк субтитров «/»."""
+    s = re.sub(r'\[[^\]]*\]', ' ', s).replace(' / ', ' ').replace('/', ' ')
+    return re.sub(r'\s+', ' ', s).strip()
+
+
+def for_tts(s):
+    return re.sub(r'\s+', ' ', s.replace(' / ', ' ').replace('/', ' ')).strip()
+
+
+def words_of(s):
+    return clean(s).split()
+
+
+def _req(url, data, headers):
+    headers = dict(headers)
+    headers['xi-api-key'] = 'placeholder'
+    r = urllib.request.Request(url, data=data, headers=headers, method='POST')
+    with urllib.request.urlopen(r, timeout=180) as resp:
+        return resp.read()
+
+
+def tts(text, lang, out, voice=DED_VOICE, model=MODEL):
+    body = json.dumps({'text': text, 'model_id': model, 'language_code': lang}).encode()
+    audio = _req('%s/text-to-speech/%s?output_format=mp3_44100_128' % (API, voice), body,
+                 {'Content-Type': 'application/json', 'Accept': 'audio/mpeg'})
+    with open(out, 'wb') as f:
+        f.write(audio)
+
+
+def stt(path, lang):
+    """Распознать запись (scribe_v2), вернуть слова с метками времени."""
+    b = uuid.uuid4().hex
+    parts = []
+    for k, v in (('model_id', 'scribe_v2'), ('language_code', lang), ('timestamps_granularity', 'word')):
+        parts.append(('--%s\r\nContent-Disposition: form-data; name="%s"\r\n\r\n%s\r\n' % (b, k, v)).encode())
+    with open(path, 'rb') as f:
+        data = f.read()
+    parts.append(('--%s\r\nContent-Disposition: form-data; name="file"; filename="a.wav"\r\n'
+                  'Content-Type: application/octet-stream\r\n\r\n' % b).encode() + data + b'\r\n')
+    parts.append(('--%s--\r\n' % b).encode())
+    res = _req(API + '/speech-to-text', b''.join(parts), {'Content-Type': 'multipart/form-data; boundary=' + b})
+    j = json.loads(res)
+    return [{'w': w['text'], 'start': w['start'], 'end': w['end']} for w in j.get('words', []) if w.get('type') == 'word']
+
+
+def norm(w):
+    return re.sub(r'[^\w]', '', w.lower().replace('ё', 'е'))
+
+
+def ff(*args):
+    subprocess.run(['ffmpeg', '-v', 'error', '-y'] + list(args), check=True)
+
+
+def read_wav(p):
+    w = wave.open(p)
+    n = w.getnframes()
+    a = struct.unpack('<%dh' % n, w.readframes(n))
+    return list(a)
+
+
+def to_wav(src, dst, tempo=1.0, trim=True, ss=None, to=None):
+    """mp3/wav -> wav 48 кГц моно, темп, срез тишины по краям (-45 дБ)."""
+    af = []
+    if tempo != 1.0:
+        af.append('atempo=%.4f' % tempo)
+    if trim:
+        af += ['silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02',
+               'areverse', 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05', 'areverse']
+    args = []
+    if ss is not None:
+        args += ['-ss', str(ss)]
+    if to is not None:
+        args += ['-to', str(to)]
+    args += ['-i', src, '-ac', '1', '-ar', str(SR)]
+    if af:
+        args += ['-af', ','.join(af)]
+    ff(*(args + [dst]))
+    return wav_len(dst)
+
+
+def wav_len(p):
+    w = wave.open(p)
+    return w.getnframes() / w.getframerate()
+
+
+def estimate_words(words, dur):
+    """Метки слов без распознавания: по длине слов (запасной путь, для черновика)."""
+    L = [len(norm(w)) + 2 for w in words]
+    tot = sum(L)
+    t, out = 0.0, []
+    for w, l in zip(words, L):
+        d = dur * l / tot
+        out.append({'w': w, 'start': round(t, 3), 'end': round(t + d * 0.85, 3)})
+        t += d
+    return out
+
+
+def match_words(script, rec, dur):
+    """Сопоставить слова сценария с распознанными. Возвращает метки для слов сценария и список расхождений."""
+    a = [norm(w) for w in script]
+    b = [norm(r['w']) for r in rec]
+    diff = []
+    if a == b:
+        return [{'w': w, 'start': r['start'], 'end': r['end']} for w, r in zip(script, rec)], diff
+    diff.append('сценарий: %s | запись: %s' % (' '.join(a), ' '.join(b)))
+    # грубое выравнивание: одинаковые слова по порядку, остальное по длине
+    out, j = [], 0
+    for i, w in enumerate(script):
+        k = next((k for k in range(j, min(j + 3, len(b))) if b[k] == a[i]), None)
+        if k is not None:
+            out.append({'w': w, 'start': rec[k]['start'], 'end': rec[k]['end']}); j = k + 1
+        else:
+            out.append(None)
+    est = estimate_words(script, dur)
+    out = [o if o else est[i] for i, o in enumerate(out)]
+    return out, diff
+
+
+def voice_phrase(ph, lang, cfg, work, allow_tts, allow_stt, log):
+    """Готовит одну фразу: wav, длительность, слова с метками (от начала фразы)."""
+    say = for_tts(ph['say'])
+    script = words_of(ph['say'])
+    voice = ph.get('voice', cfg.get('voice', DED_VOICE))
+    h = hashlib.sha1(('%s|%s|%s|%s' % (say, lang, voice, MODEL)).encode()).hexdigest()[:10]
+    vdir = os.path.join(work, 'voice')
+    os.makedirs(vdir, exist_ok=True)
+    raw = ph.get('file')
+    if raw:
+        raw = os.path.abspath(raw)
+    else:
+        raw = os.path.join(vdir, '%s_%s_%s.mp3' % (lang, ph['id'], h))
+        if not os.path.exists(raw):
+            if not allow_tts:
+                raw = None
+            else:
+                log('  озвучка %s %s: %s' % (lang, ph['id'], say))
+                tts(say, lang, raw, voice)
+    wav = os.path.join(vdir, '%s_%s.wav' % (lang, ph['id']))
+    if raw is None:
+        dur = max(0.8, len(script) / (2.7 if lang == 'ru' else 3.5))
+        ff('-f', 'lavfi', '-i', 'anullsrc=r=%d:cl=mono' % SR, '-t', '%.3f' % dur, wav)
+        return {'wav': wav, 'dur': dur, 'words': estimate_words(script, dur), 'src': 'тишина (нет записи)', 'diff': []}
+    tempo = ph.get('tempo', cfg.get('tempo', 1.0)) if not ph.get('file') else ph.get('tempo', 1.0)
+    dur = to_wav(raw, wav, tempo=tempo, ss=ph.get('ss'), to=ph.get('to'))
+    wj = wav + '.words.json'
+    key = hashlib.sha1(open(wav, 'rb').read()).hexdigest()[:12]
+    rec = None
+    if os.path.exists(wj):
+        j = json.load(open(wj))
+        if j.get('key') == key:
+            rec = j['words']
+    if rec is None and allow_stt:
+        log('  распознавание %s %s' % (lang, ph['id']))
+        rec = stt(wav, lang)
+        json.dump({'key': key, 'words': rec}, open(wj, 'w'), ensure_ascii=False, indent=1)
+    if rec is None:
+        return {'wav': wav, 'dur': dur, 'words': estimate_words(script, dur), 'src': raw, 'diff': ['не распознано']}
+    words, diff = match_words(script, rec, dur)
+    # поджать края по меткам слов: до первого слова 0,05 с, после последнего 0,15 с
+    a = max(0.0, words[0]['start'] - 0.05)
+    b = min(dur, words[-1]['end'] + 0.15)
+    if a > 0.02 or dur - b > 0.05:
+        tight = wav[:-4] + '_t.wav'
+        ff('-i', wav, '-af', 'atrim=%.3f:%.3f,asetpts=PTS-STARTPTS' % (a, b), tight)
+        words = [{'w': w['w'], 'start': round(w['start'] - a, 3), 'end': round(w['end'] - a, 3)} for w in words]
+        wav, dur = tight, wav_len(tight)
+    return {'wav': wav, 'dur': dur, 'words': words, 'src': raw, 'diff': diff}
+
+
+def assemble(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=print):
+    """Склеить фразы в дорожку голоса. Паузы между фразами: gap (по умолчанию 0,12 с; вместе с поджатыми краями около 0,3 с).
+    Возвращает файл времени: начало и конец каждой фразы и слова."""
+    cfg = spec_lang
+    t = cfg.get('lead', 0.05)          # первое слово не позже 0,15 с
+    pieces, timing = [], {'lang': lang, 'phrases': []}
+    for ph in cfg['phrases']:
+        v = voice_phrase(ph, lang, cfg, work, allow_tts, allow_stt, log)
+        start = t
+        timing['phrases'].append({
+            'id': ph['id'], 'start': round(start, 3), 'end': round(start + v['dur'], 3), 'src': v['src'],
+            'diff': v['diff'],
+            'words': [{'w': w['w'], 'start': round(start + w['start'], 3), 'end': round(start + w['end'], 3)} for w in v['words']]})
+        pieces.append((start, v['wav']))
+        t = start + v['dur'] + ph.get('gap', cfg.get('gap', 0.12))
+    timing['voice_end'] = timing['phrases'][-1]['end']
+    # дорожка голоса: каждая фраза со своей задержкой
+    out = os.path.join(work, 'voice_%s.wav' % lang)
+    args = []
+    for st, w in pieces:
+        args += ['-i', w]
+    fl = ';'.join('[%d]adelay=%d:all=1[a%d]' % (i, int(st * 1000), i) for i, (st, _) in enumerate(pieces))
+    fl += ';' + ''.join('[a%d]' % i for i in range(len(pieces))) + 'amix=inputs=%d:normalize=0:duration=longest[o]' % len(pieces)
+    ff(*(args + ['-filter_complex', fl, '-map', '[o]', '-ar', str(SR), '-ac', '1', out]))
+    timing['voice_wav'] = out
+    json.dump(timing, open(os.path.join(work, 'timing_%s.json' % lang), 'w'), ensure_ascii=False, indent=1)
+    return timing
