@@ -613,3 +613,323 @@ def note_mark(d, x, y, s=6):
     """Значок в блокноте Деда: маленькая галочка тушью поверх страницы."""
     for j, (dx, dy) in enumerate(((0, 2), (1, 3), (2, 4), (3, 3), (4, 2), (5, 1), (6, 0))):
         d.rectangle([x + dx * s, y + dy * s, x + dx * s + s - 1, y + dy * s + s - 1], fill=INK)
+
+
+# ---------------------------------------------------------------- анимация трюка 3, версия 3 (16.12.2026)
+# Владелец: «видеоряд не статичная картинка с перечислениями, всё в динамике». Ниже пружины, облачко мысли,
+# частицы, живые трибуны, наезд камеры, карточка-шпаргалка. Всё рисуется кодом поверх спрайтов художницы,
+# сами спрайты не перекрашиваются и не дорисовываются.
+
+def spring(x, damp=10.0, freq=18.0):
+    """Пружина: 0 при x<=0, к 1 с перелётом около 18 %. x в секундах от начала."""
+    if x <= 0:
+        return 0.0
+    return 1 - math.exp(-damp * x) * math.cos(freq * x)
+
+
+def bump(x, dur=0.3, amp=0.18):
+    """Короткий подскок масштаба (квадрат загорелся): 1 -> 1+amp -> 1 за dur."""
+    if x < 0 or x > dur:
+        return 1.0
+    return 1 + amp * math.sin(math.pi * x / dur)
+
+
+def paste_scaled(img, layer, cx, cy, s=1.0, angle=0.0, alpha=1.0, resample=Image.NEAREST):
+    """Положить слой RGBA центром в (cx, cy) с масштабом s, поворотом angle (градусы) и прозрачностью."""
+    if s <= 0.02 or alpha <= 0.01:
+        return
+    L = layer
+    if abs(s - 1.0) > 1e-3:
+        L = L.resize((max(1, int(L.width * s)), max(1, int(L.height * s))), resample)
+    if angle:
+        L = L.rotate(angle, resample=Image.NEAREST, expand=True)
+    if alpha < 1.0:
+        L = L.copy()
+        L.putalpha(L.getchannel('A').point(lambda v: int(v * alpha)))
+    img.paste(L, (int(cx - L.width / 2), int(cy - L.height / 2)), L)
+
+
+def title_parts(s):
+    """Заголовок с *жёлтыми* кусками: [(текст, цвет)]."""
+    out = []
+    for i, p in enumerate(s.split('*')):
+        if p:
+            out.append((p, YELLOW if i % 2 else CREAM))
+    return out
+
+
+def title_layer(spec_t, t=0.0):
+    """Слой заголовка шапки (ширина W). spec_t: строка (с *жёлтым*, « / » ручные строки) или словарь
+    {"num": "3", "lines": ["ДЕЙСТВИЯ", "ПОСЛЕ ОШИБКИ"]} (крупная жёлтая цифра слева, две строки справа)."""
+    if isinstance(spec_t, dict) and 'num' in spec_t:
+        ls = spec_t['lines']
+        sz = 48
+        while sz > 24 and max(twidth('ps', sz, l) for l in ls) > (SX1 - SX0) - 200:
+            sz -= 8
+        nsz = spec_t.get('num_size', 176)
+        # цифра бьётся, как пульс: раз в 1,2 с на 0,12 с крупнее на шаг шрифта
+        beat = (t % 1.2) < 0.12 and t > 0.3
+        nsz2 = nsz + 16 if beat else nsz
+        nw = twidth('ps', nsz, spec_t['num'])
+        lw = max(twidth('ps', sz, l) for l in ls)
+        gap = 40
+        tot = nw + gap + lw
+        hh = max(nsz + 24, len(ls) * (sz + 20) + 16)
+        L = Image.new('RGBA', (W, hh + 24), (0, 0, 0, 0))
+        d = ImageDraw.Draw(L)
+        x0 = ZC - tot / 2
+        nx = x0 + nw / 2
+        text(d, 'ps', nsz2, nx, (hh - nsz2) // 2 + 4, spec_t['num'], YELLOW, 'c', (BLACK, 10))
+        ty = (hh - len(ls) * (sz + 20) + 20) // 2
+        for i, l in enumerate(ls):
+            text(d, 'ps', sz, x0 + nw + gap, ty + i * (sz + 20), l, CREAM, 'l', (BLACK, 6))
+        return L
+    s = spec_t['text'] if isinstance(spec_t, dict) else spec_t
+    plain = s.replace('*', '')
+    sz, ls = fit_title(plain)
+    lh = sz + 16
+    L = Image.new('RGBA', (W, len(ls) * lh + 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(L)
+    # строки с цветом: идём по исходной строке и раскладываем куски по строкам
+    src = title_parts(s.replace(' / ', ' '))
+    flat = []
+    for p, c in src:
+        for ch in p:
+            flat.append((ch, c))
+    pos = 0
+    for i, l in enumerate(ls):
+        while pos < len(flat) and flat[pos][0] == ' ':
+            pos += 1
+        seg = flat[pos:pos + len(l)]
+        pos += len(l)
+        w = twidth('ps', sz, l)
+        x = ZC - w / 2
+        runs = []
+        for ch, c in seg:
+            if runs and runs[-1][1] == c:
+                runs[-1][0] += ch
+            else:
+                runs.append([ch, c])
+        for r, c in runs:
+            text(d, 'ps', sz, x, i * lh, r, c, 'l', (BLACK, 8 if sz >= 48 else 6))
+            x += twidth('ps', sz, r)
+    return L
+
+
+def title_height(spec_t):
+    return title_layer(spec_t).height - 8
+
+
+def plate_layer(s, maxw=SX1 - SX0):
+    size = 40
+    while size > 24 and twidth('ps', size, s.replace('*', '')) + 64 > maxw:
+        size -= 4
+    L = Image.new('RGBA', (W, 96), (0, 0, 0, 0))
+    draw_plate(ImageDraw.Draw(L), s, 0, size)
+    return L
+
+
+def box_layer(num, label, lit, bw, flash=0.0):
+    """Квадрат действия: номер в квадратике, подпись в две строки. Горит: жёлтая рамка, жёлтый номер."""
+    L = Image.new('RGBA', (bw + 16, 160), (0, 0, 0, 0))
+    d = ImageDraw.Draw(L)
+    d.rectangle([8, 8, bw + 8, 152], fill=BLACK)
+    d.rectangle([0, 0, bw, 144], fill=PLATE if lit else PLATE_DIM)
+    if lit:
+        d.rectangle([0, 0, bw, 144], outline=YELLOW, width=8)
+    cx = bw // 2
+    s = 56
+    bx, by = cx - s // 2, 12
+    if lit:
+        d.rectangle([bx, by, bx + s, by + s], fill=YELLOW)
+        text(d, 'ps', 32, cx + 2, by + 13, num, INK, 'c')
+    else:
+        d.rectangle([bx, by, bx + s, by + s], outline=(120, 116, 130), width=5)
+        text(d, 'ps', 32, cx + 2, by + 13, num, GRAY, 'c')
+    ls = wrap('ps', 24, label, bw - 24)[:2]
+    ty = y0 = 78 if len(ls) == 2 else 94
+    for k, l in enumerate(ls):
+        text(d, 'ps', 24, cx, ty + k * 32, l, CREAM if lit else GRAY, 'c')
+    if flash > 0:
+        fl = Image.new('RGBA', L.size, (255, 255, 255, 0))
+        m = L.getchannel('A').point(lambda v: int(v * min(1.0, flash)))
+        fl.putalpha(m)
+        L.alpha_composite(fl)
+    return L
+
+
+@lru_cache(maxsize=32)
+def _cloud_base(label, style, size=30):
+    from PIL import ImageFilter
+    lines = label.split(' / ')
+    tw = max(twidth('ps', size, l) for l in lines)
+    lh = size + 14
+    w, h = int(tw + 96), size + 96 + lh * (len(lines) - 1)
+    g = 6
+    gw, gh = w // g + 4, h // g + 4
+    m = Image.new('L', (gw, gh), 0)
+    md = ImageDraw.Draw(m)
+    cx0, cy0, cx1, cy1 = 2, 4, gw - 3, gh - 5
+    md.rounded_rectangle([cx0 + 2, cy0 + 3, cx1 - 2, cy1 - 3], radius=5, fill=255)
+    n = max(3, (cx1 - cx0) // 9)
+    for k in range(n):                                   # кудряшки сверху и снизу
+        x = cx0 + 4 + k * (cx1 - cx0 - 8) / max(1, n - 1)
+        r = 5 if k % 2 else 6
+        md.ellipse([x - r, cy0, x + r, cy0 + 2 * r], fill=255)
+        md.ellipse([x - r + 2, cy1 - 2 * r + 2, x + r - 2, cy1], fill=255)
+    md.ellipse([cx0, (cy0 + cy1) / 2 - 6, cx0 + 12, (cy0 + cy1) / 2 + 6], fill=255)
+    md.ellipse([cx1 - 12, (cy0 + cy1) / 2 - 6, cx1, (cy0 + cy1) / 2 + 6], fill=255)
+    outer = m.filter(ImageFilter.MaxFilter(3))
+    if style == 'dark':
+        fill, line, tc = (62, 56, 86), (16, 14, 26), (238, 206, 210)
+    else:
+        fill, line, tc = (255, 250, 236), (16, 19, 34), (30, 96, 52)
+    big_o = outer.resize((gw * g, gh * g), Image.NEAREST)
+    big_m = m.resize((gw * g, gh * g), Image.NEAREST)
+    L = Image.new('RGBA', big_o.size, line + (0,))
+    L.putalpha(big_o)
+    inner = Image.new('RGBA', big_o.size, fill + (255,))
+    L.paste(inner, (0, 0), big_m)
+    if style != 'dark':                                  # блик
+        d = ImageDraw.Draw(L)
+        d.rectangle([5 * g, 6 * g, 9 * g, 7 * g - 1], fill=(255, 255, 255))
+    d = ImageDraw.Draw(L)
+    y = L.height / 2 - (size + lh * (len(lines) - 1)) / 2 + 2
+    for i, l in enumerate(lines):
+        text(d, 'ps', size, L.width / 2, int(y + i * lh), l, tc, 'c')
+    return L
+
+
+def cloud(img, label, style, cx, cy, tail, s=1.0, alpha=1.0, jitter=0, size=30):
+    """Облачко мысли центром в (cx, cy) и хвост из двух кружков к голове tail=(x, y). s масштаб."""
+    base = _cloud_base(label, style, size)
+    cy = max(cy, SCENE_TOP + 10 + base.height * s / 2)    # верх облачка не уходит под шапку
+    tgt = img if alpha >= 1.0 else Image.new('RGBA', img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(tgt)
+    fill = (62, 56, 86) if style == 'dark' else (255, 250, 236)
+    line = (16, 14, 26) if style == 'dark' else (16, 19, 34)
+    if tail and s > 0.3:
+        tx, ty = tail
+        bx, by = cx + (tx - cx) * 0.25, cy + base.height * s * 0.42
+        for k, r in ((0.45, 15), (0.78, 9)):
+            px = bx + (tx - bx) * k
+            py = by + (ty - by) * k
+            rr = r * min(1.0, s)
+            q = lambda v: int(v) // 6 * 6
+            d.rectangle([q(px - rr - 6), q(py - rr - 6), q(px + rr + 6), q(py + rr + 6)], fill=line)
+            d.rectangle([q(px - rr), q(py - rr), q(px + rr), q(py + rr)], fill=fill)
+    if tgt is not img:
+        tgt.putalpha(tgt.getchannel('A').point(lambda v: int(v * alpha)))
+        img.paste(tgt, (0, 0), tgt)
+    paste_scaled(img, base, cx + jitter, cy, s, 0, alpha)
+
+
+def burst(d, x, y, k, col=(255, 250, 236), col2=YELLOW, n=14, r0=30, r1=260, seed=5):
+    """Облачко лопнуло / удар шайбы: квадратики разлетаются кольцом, k от 0 до 1."""
+    rnd = random.Random(seed)
+    e = 1 - (1 - k) ** 2
+    if k < 0.25:                                          # белая вспышка в центре
+        rr = int(40 + 160 * k)
+        d.ellipse([x - rr, y - rr * 0.7, x + rr, y + rr * 0.7], outline=WHITE, width=10)
+    for j in range(n):
+        a = 2 * math.pi * j / n + rnd.uniform(-0.2, 0.2)
+        r = r0 + (r1 - r0) * e * rnd.uniform(0.7, 1.0)
+        s = int(18 * (1 - k)) // 6 * 6 + 6
+        px, py = x + r * math.cos(a), y + r * math.sin(a) * 0.75
+        d.rectangle([px - s / 2, py - s / 2, px + s / 2, py + s / 2], fill=col if j % 2 else col2)
+
+
+def streak(d, x0, y0, x1, y1, k, col=WHITE):
+    """Хвост летящей шайбы: три полосы, тают к концу полёта."""
+    if k <= 0 or k >= 1:
+        return
+    L = math.hypot(x1 - x0, y1 - y0) or 1
+    ux, uy = (x1 - x0) / L, (y1 - y0) / L
+    for j in range(3):
+        ln = 120 - j * 30
+        off = (j - 1) * 10
+        px, py = -uy * off, ux * off
+        d.line([(x0 - ux * (ln + 30) + px, y0 - uy * (ln + 30) + py), (x0 - ux * 30 + px, y0 - uy * 30 + py)], fill=col, width=6)
+
+
+@lru_cache(maxsize=16)
+def crowd_tile(mood, dim):
+    c = crowd_strip(mood)
+    if dim != 1.0:
+        c = Image.eval(c, lambda v: int(v * dim))
+    return c
+
+
+def crowd_live(img, mood, t, dim=1.0, y0=SCENE_TOP, y1=750):
+    """Трибуны оживают: столбики зрителей подпрыгивают (cheer), качаются (calm) или топчутся (boo)."""
+    c = crowd_tile(mood, dim)
+    hh = y1 - y0
+    sw = 48
+    for x in range(0, W, sw):
+        j = x // sw
+        if mood == 'cheer':
+            off = 12 if (int(t * 7) + j * 3) % 3 == 0 else (6 if (int(t * 7) + j) % 2 else 0)
+        elif mood == 'boo':
+            off = 6 if (int(t * 4) + j * 2) % 4 == 0 else 0
+        else:
+            off = 6 if math.sin(t * 2.4 + j * 0.9) > 0.55 else 0
+        tx = x % c.width
+        piece = c.crop((tx, off, min(c.width, tx + sw), off + hh))
+        img.paste(piece, (x, y0))
+        if tx + sw > c.width:                            # шов плитки
+            rest = c.crop((0, off, tx + sw - c.width, off + hh))
+            img.paste(rest, (x + piece.width, y0))
+
+
+def zoom(img, z, cx, cy):
+    """Наезд камеры: точка (cx, cy) остаётся на месте, всё вокруг увеличивается в z раз."""
+    if abs(z - 1.0) < 1e-3:
+        return img
+    x0, y0 = cx - cx / z, cy - cy / z
+    x1, y1 = cx + (W - cx) / z, cy + (H - cy) / z
+    return img.transform((W, H), Image.EXTENT, (x0, y0, x1, y1), Image.BILINEAR)
+
+
+def cheat_card(img, title_rows, save, t, t0, y0=612, y1=1104):
+    """Шпаргалка: карточка въезжает снизу пружиной, строки появляются по очереди, «Сохрани» мигает рамкой."""
+    x0, x1 = SX0, SX1
+    k = spring(t - t0, 9, 14)
+    dy = int((1 - k) * 260)
+    card = Image.new('RGBA', (x1 - x0 + 12, y1 - y0 + 12), (0, 0, 0, 0))
+    d = ImageDraw.Draw(card)
+    w, h = x1 - x0, y1 - y0
+    d.rectangle([10, 10, w + 10, h + 10], fill=(0, 0, 0, 200))
+    d.rectangle([0, 0, w, h], fill=FRAME + (255,))
+    d.rectangle([7, 7, w - 7, h - 7], fill=BG + (238,))
+    ry = 30
+    for i, row in enumerate(title_rows):
+        a = t - t0 - 0.18 - i * 0.16
+        if a < 0:
+            ry += 118
+            continue
+        sx = int((1 - min(1.0, spring(a, 12, 16))) * -120)
+        s = 64
+        bx = 28 + sx
+        d.rectangle([bx, ry + 6, bx + s, ry + 6 + s], fill=YELLOW)
+        text(d, 'ps', 32, bx + s // 2 + 2, ry + 22, str(i + 1), INK, 'c')
+        ls = wrap('ps', 30, row, w - 28 - s - 28 - 28)[:2]
+        ty = ry + (6 + s // 2) - (len(ls) * 44 - 14) // 2
+        for j, l in enumerate(ls):
+            text(d, 'ps', 30, bx + s + 28, ty + j * 44, l, CREAM)
+        ry += 118
+    a = t - t0 - 0.18 - len(title_rows) * 0.16
+    if a >= 0:
+        size = 32
+        while size > 20 and twidth('ps', size, save) > w - 100:
+            size -= 4
+        sw = twidth('ps', size, save) + 64
+        sy = h - 30 - 84
+        sc = bump(a, 0.3, 0.12)
+        lay = Image.new('RGBA', (int(sw) + 16, 100), (0, 0, 0, 0))
+        ld = ImageDraw.Draw(lay)
+        on = int((t - t0) / 0.4) % 2 == 0
+        ld.rectangle([0, 0, sw, 84], fill=RED)
+        ld.rectangle([0, 0, sw, 84], outline=YELLOW if on else WHITE, width=6)
+        text(ld, 'ps', size, sw / 2, 42 - size / 2 + 2, save, WHITE, 'c')
+        paste_scaled(card, lay, w / 2 + 8, sy + 50, sc)
+    img.paste(card, (x0, y0 + dy), card)

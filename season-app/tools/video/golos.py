@@ -110,9 +110,38 @@ def estimate_words(words, dur):
     return out
 
 
+def _devoice(w):
+    """Оглушение на конце слова (как слышит распознавание): «на лёд» = «налёт», «под пас» = «подпас»."""
+    return w.translate(str.maketrans('бвгдзж', 'пфктсш'))
+
+
+def _merge_rec(a, rec):
+    """Склеить и разрезать то, что распознавание пишет иначе, чем сценарий, при том же звуке:
+    два слова сценария одним словом («налет» = «на лёд»), "you are" = "you're". Пустые знаки выкинуть."""
+    rec = [r for r in rec if norm(r['w'])]
+    out, i, k = [], 0, 0
+    while k < len(rec):
+        b = norm(rec[k]['w'])
+        if i + 1 < len(a) and b != a[i] and _devoice(b) == _devoice(a[i] + a[i + 1]):
+            r = rec[k]
+            cut = r['start'] + (r['end'] - r['start']) * len(a[i]) / max(1, len(a[i] + a[i + 1]))
+            out.append({'w': a[i], 'start': r['start'], 'end': round(cut, 3)})
+            out.append({'w': a[i + 1], 'start': round(cut, 3), 'end': r['end']})
+            i += 2; k += 1
+            continue
+        if i < len(a) and k + 1 < len(rec) and b != a[i] and a[i].endswith('re') and \
+                b + norm(rec[k + 1]['w']) == a[i][:-2] + 'are':
+            out.append({'w': a[i], 'start': rec[k]['start'], 'end': rec[k + 1]['end']})
+            i += 1; k += 2
+            continue
+        out.append(rec[k]); i += 1; k += 1
+    return out
+
+
 def match_words(script, rec, dur):
     """Сопоставить слова сценария с распознанными. Возвращает метки для слов сценария и список расхождений."""
     a = [norm(w) for w in script]
+    rec = _merge_rec(a, rec)
     b = [norm(r['w']) for r in rec]
     diff = []
     if a == b:
