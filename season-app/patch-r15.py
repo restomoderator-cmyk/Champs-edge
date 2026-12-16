@@ -27,6 +27,15 @@ fin('<input id="dcode" maxlength="6"', '<input id="dcode" maxlength="9"')
 fin('aria-label="Код друга, шесть знаков"', 'aria-label="Код друга"')
 fin('style="width:100%;font:16px monospace;letter-spacing:6px;', 'style="width:100%;font:16px monospace;letter-spacing:4px;')
 fin("<p class=\"note\">Подходит любой код: буллиты или вызов на матч.</p>", "<p class=\"note\">Подходит любой код: буллиты, вызов на матч или код дня из восьми знаков.</p>")
+# решение владельца 16 декабря: слалом и квиз Матча дня открыты с первого дня игры (сам матч подключается после четвёртого матча сезона).
+# Поэтому шторка «С другом» и кнопка «Матч дня» больше не под замком; остальные кнопки шторки закрыты своими замками, как были
+for _a, _b in (("S.done[2] ? '' : 'после матча 2', nw.daily || nw.friendNew", "'', nw.daily || nw.friendNew"), ("lock: S.done[4] ? '' : 'после матча 4', chip: dd ?", "lock: '', chip: dd ?"), ("q.daily = !!S.done[4] && !(S.daily || {})[day];", "q.daily = !(S.daily || {})[day];")):
+    if _a in s: fin(_a, _b)
+    else: print('patch-r15: не найдено место в раздевалке:', _a[:50])
+# пауза в матче дня: выход ставит матч на паузу до полуночи, поэтому слова про «счёт не сохранится» там другие
+_q = "Если выйдешь, счёт этого матча не сохранится.</p>'"
+if s.count(_q) == 1: fin(_q, "' + (G && G.daily && G.daily.dn && G.daily.score ? 'Если выйдешь, матч дня встанет на паузу: доиграть его можно до полуночи. Не доиграешь: засчитается счёт на момент выхода.' : 'Если выйдешь, счёт этого матча не сохранится.') + '</p>'")
+else: print('patch-r15: не найден текст паузы')
 # подпись кнопки в шторке «С другом»
 if "'один матч в сутки, общая таблица'" in s: fin("'один матч в сутки, общая таблица'", "'слалом, квиз и матч: день один на всех'")
 fin("</style>", r"""
@@ -40,6 +49,12 @@ fin("</style>", r"""
 .dnnm b { font-weight: 400; font-size: 19px; letter-spacing: .03em; color: #fff; }
 .dnnm small { font-size: 16px; line-height: 1.05; color: #c0cbdc; }
 .dnpt { flex: none; font-family: "Press Start 2P", monospace; font-size: 11px; white-space: nowrap; }
+.dnrow--lock b { color: #8b9bb4; } .dnrow--lock small { color: #8b9bb4; }
+.dnask { position: absolute; inset: 0; z-index: 5; background: rgba(24,20,37,.86); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.dnask__in { width: 100%; max-width: 320px; background: #262b44; border: 3px solid #fee761; padding: 14px; display: flex; flex-direction: column; gap: 10px; font-family: var(--body, sans-serif); }
+.dnask__in p { margin: 0 0 4px; font-size: 21px; line-height: 1.1; color: #fff; text-align: center; }
+.dnask__in button { min-height: 48px; border: 0; background: #feae34; color: #181425; font-family: "Press Start 2P", monospace; font-size: 12px; box-shadow: inset 0 -4px 0 #b86f50; }
+.dnask__in .dnask__go { background: none; box-shadow: none; border: 2px solid #3a4466; color: #c0cbdc; }
 .dnfun { display: flex; gap: 6px; } .dnfun .opt { flex: 1 1 0; min-width: 0; }
 .dntext { margin: 6px 0; padding: 8px; background: #181425; color: #fff; font: 15px/1.35 monospace; white-space: pre-wrap; word-break: break-word; -webkit-user-select: text; user-select: text; }
 .dnov { position: fixed; inset: 0; z-index: 400; background: #181425; display: flex; align-items: center; justify-content: center; }

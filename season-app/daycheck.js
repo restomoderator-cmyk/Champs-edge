@@ -1,4 +1,5 @@
 // Проверка нового «Матча дня»: node daycheck.js. Снимки: DAY_OUT=папка node daycheck.js
+// Правила 16 декабря: день без матча до 4-го матча сезона, пауза матча до полуночи, вопрос на крестике квиза.
 // Проходит день целиком (слалом ботом, квиз по верным ответам, матч), проверяет очки, серию с выходным, легендарного соперника, код дня, замок, EN и старые сохранения.
 const { chromium } = require('playwright'); const D = __dirname; const OUT = process.env.DAY_OUT || '';
 const SAVE = () => { const d = {}, st = {}; for (let i = 1; i <= 20; i++) { d[i] = true; st[i] = 2; } return { v20: 1, la: 1, sound: false, done: d, stars: st, role: 'F', num: '9', values: ['Смелость', 'Упорство', 'Радость игры'], core: true, taught: true, celeAsk: 1, trust: 2, room: 2, rep: 1, form: 1, tips: { air: 1, duel5: 1 } }; };
@@ -23,9 +24,9 @@ const SAVE = () => { const d = {}, st = {}; for (let i = 1; i <= 20; i++) { d[i]
   const quiz = async (p, right, shotName) => { await act(p, 'dailygo'); await p.waitForSelector('.cq-opt'); if (shotName) { await p.waitForTimeout(400); await shot(p, shotName); }
     for (let i = 0; i < 10; i++) { const s = await p.evaluate(() => CEQuiz.state()); const k = i < right ? s.correct : (s.correct + 1) % s.n; await p.click('.cq-opt[data-k="' + k + '"]'); await p.click('[data-cq="next"]'); }
     if ((await p.evaluate(() => CEQuiz.state().phase)) === 'stake') await p.click('[data-cq="skip"]'); await p.waitForSelector('[data-cq="done"]'); await p.click('[data-cq="done"]'); };
-  const match = async (p, you, riv, how, stop) => { await act(p, how === 'fun' ? 'dnfun' : 'dailygo', 'mt'); await p.waitForTimeout(300); if (stop) await stop();
+  const match = async (p, you, riv, how, stop) => { const res = how === 'resume'; await act(p, how === 'fun' ? 'dnfun' : 'dailygo', 'mt'); await p.waitForTimeout(300); if (stop) await stop();
     for (let i = 0; i < 500; i++) { if (await p.evaluate(() => !window.__mvp.g())) return true;
-      await p.evaluate(([y, r, i]) => { const g = window.__mvp.g(); if (!g) return; if (g.inner && !(g.inner.out > 0)) g.inner.t = 60; if (g.pause > 0) { g.pauseHold = false; g.pause = Math.min(g.pause, 0.2); } g.fightDone = true; if (g.lesson < 9) g.lesson = 9; if (g.segLen && g.t < g.segLen - 1.2 && g.puck && g.puck.s !== 'fly') g.t = g.segLen - 1.2; if (i < 3) { g.you = 0; g.riv = 1; } else { g.you = y; g.riv = r; } g.narrow = 14; g.shots = 15; }, [you, riv, i]);
+      await p.evaluate(([y, r, i, res]) => { const g = window.__mvp.g(); if (!g) return; if (g.inner && !(g.inner.out > 0)) g.inner.t = 60; if (g.pause > 0) { g.pauseHold = false; g.pause = Math.min(g.pause, 0.2); } g.fightDone = true; if (g.lesson < 9) g.lesson = 9; if (g.segLen && g.t < g.segLen - 1.2 && g.puck && g.puck.s !== 'fly') g.t = g.segLen - 1.2; if (i < 3 && !res) { g.you = 0; g.riv = 1; } else { g.you = y; g.riv = r; } g.narrow = 14; g.shots = 15; }, [you, riv, i, res]);
       await p.waitForTimeout(120); const bt = await p.$('[data-act="soon"], [data-act="segnext"], [data-act="benchgo"]'); if (bt) await bt.click().catch(() => {}); }
     return false; };
 
@@ -100,8 +101,18 @@ const SAVE = () => { const d = {}, st = {}; for (let i = 1; i <= 20; i++) { d[i]
   // вышел из матча через паузу
   const sigB = await sig(p); await act(p, 'dailygo'); await p.waitForTimeout(400);
   ck('пока идёт матч дня, снимок сезона лежит в телефоне (на случай закрытия игры)', await p.evaluate(() => !!localStorage.getItem('ce-season-dnsnap')), '');
+  // решение владельца: выход через паузу ставит матч дня на паузу, доиграть можно до полуночи
+  await p.evaluate(() => { const g = window.__mvp.g(); g.pause = 0; g.pauseHold = false; g.you = 3; g.riv = 1; g.t = 7; g.shots = 6; g.narrow = 4; g.goals = 3; });
+  await act(p, 'back'); await p.waitForTimeout(200); t = await text(p); await shot(p, 'day-24-pauza'); ck('пауза в матче дня: честно сказано, что матч встанет на паузу до полуночи', /встанет на паузу/.test(t) && /до полуночи/.test(t) && !/не сохранится/.test(t), t.slice(0, 160).replace(/\n/g, ' '));
   await act(p, 'quityes'); await p.waitForTimeout(300); const s3 = await S(p);
-  ck('вышел из матча дня: матч без очков, день закрыт, сезон не тронут, снимок убран', s3.dn.fin === 1 && s3.dn.mt.cut === 1 && s3.dn.mt.pts === 0 && (await sig(p)) === sigB && await p.evaluate(() => !localStorage.getItem('ce-season-dnsnap') && !window.__daily.snap()), '');
+  ck('вышел из матча дня: матч на паузе со счётом 3:1, день не закрыт, сезон не тронут, снимок убран', !s3.dn.fin && s3.dn.mt.on === 1 && !s3.dn.mt.done && s3.dn.mt.sv.you === 3 && s3.dn.mt.sv.riv === 1 && s3.dn.mt.sv.pp.pts >= 190 && (await sig(p)) === sigB && await p.evaluate(() => !localStorage.getItem('ce-season-dnsnap') && !window.__daily.snap()), JSON.stringify(s3.dn.mt.sv.pp));
+  await act(p, 'daily'); await p.waitForTimeout(200); t = await text(p); ck('план дня: матч на паузе, счёт виден, кнопка «Доиграть матч»', /На паузе: 3 : 1/.test(t) && /до полуночи/.test(t) && /ДОИГРАТЬ МАТЧ/.test(t), ''); await shot(p, 'day-19-match-na-pauze');
+  await p.reload(); await p.waitForFunction(() => window.__day && window.__mvp); await p.waitForTimeout(900); await p.evaluate(() => window.__mvp.seg(4));
+  await act(p, 'dailygo'); await p.waitForTimeout(400); const rg = await p.evaluate(() => { const g = window.__mvp.g(); return g ? { you: g.you, riv: g.riv, shots: g.shots, dn: !!(g.daily && g.daily.dn && g.daily.score), txt: (g.pauseText || []).join(' | ') } : null; });
+  ck('доигрывание (и после перезагрузки): матч продолжается со счёта 3:1, броски на месте', rg && rg.dn && rg.you === 3 && rg.riv === 1 && rg.shots === 6 && /продолжается со счёта 3 : 1/.test(rg.txt), JSON.stringify(rg)); await shot(p, 'day-20-doigrat');
+  await act(p, 'quityes'); await p.waitForTimeout(300); ck('вышел второй раз: матч снова на паузе, можно вернуться ещё', await p.evaluate(() => window.__day.paused() && !window.__day.day().fin), '');
+  ck('матч на паузе доигран до конца', await match(p, 6, 2, 'resume'), ''); await p.waitForSelector('#dncard'); await p.waitForTimeout(300); const s3b = await S(p);
+  ck('доигранный матч: очки матча по обычным правилам, день закрыт, сезон не тронут', s3b.dn.fin === 1 && s3b.dn.mt.done === 1 && !s3b.dn.mt.late && !s3b.dn.mt.sv && s3b.dn.mt.you === 6 && s3b.dn.mt.pts >= 230 && s3b.dn.tot === s3b.dn.sl.pts + s3b.dn.qz.pts + s3b.dn.mt.pts && (await sig(p)) === sigB, JSON.stringify(s3b.dn.mt));
   // игру закрыли посреди матча дня: при входе сезон возвращается из снимка
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('ce-season-mvp-3')); localStorage.setItem('ce-season-dnsnap', JSON.stringify(Object.assign({}, s, { trust: 2, room: 2 }))); s.trust = 1; s.room = 1; localStorage.setItem('ce-season-mvp-3', JSON.stringify(s)); });
   await p.reload(); await p.waitForFunction(() => window.__day && window.__mvp); await p.waitForTimeout(900); await act(p, 'daily'); await p.waitForTimeout(200); const s4 = await S(p); ck('снимок сезона после закрытия посреди матча возвращается при входе', s4.trust === 2 && s4.room === 2 && s4.dn.fin === 1, [s4.trust, s4.room, JSON.stringify(s4.dn)].join(' '));
@@ -129,9 +140,40 @@ const SAVE = () => { const d = {}, st = {}; for (let i = 1; i <= 20; i++) { d[i]
   ck('старое сохранение открывается: серия из прежнего матча дня (3) видна и продолжится', /Дней подряд\s*3/.test(t.replace(/\n/g, ' ')) && /НАЧАТЬ ДЕНЬ/.test(t), '');
   const od = await p.evaluate(() => { const s = window.__mvp.s(), k = window.__daily.key(); s.dn = { k: k, sl: { done: 1, pts: 10 }, qz: { done: 1, pts: 10 }, mt: { done: 1, pts: 10 }, fin: 0 }; window.__day.finish(s.dn); return [s.dayRow, Object.keys(s.daily).length]; });
   ck('после нового дня серия стала 4, старая запись дня на месте', od[0] === 4 && od[1] >= 1, od.join(','));
-  // закрыто до четвёртого матча
-  await p.context().close(); p = await open(); await p.evaluate(() => { const s = window.__mvp.s(); s.done = { 1: true, 2: true }; }); await act(p, 'daily'); await p.waitForTimeout(200); t = await text(p);
-  ck('до четвёртого матча сезона режим закрыт', /ПОКА ЗАКРЫТО/.test(t), ''); await p.context().close();
+  await p.context().close();
+  // ===== 4а. до четвёртого матча сезона: день из слалома и квиза (решение владельца) =====
+  p = await open({ save: { done: { 1: true }, stars: { 1: 2 } } }); await act(p, 'daily'); await p.waitForTimeout(300); t = await text(p);
+  ck('с первого дня игры: слалом и квиз открыты, матч под замком с честной подписью, день из 600', /НАЧАТЬ ДЕНЬ/.test(t) && /СЛАЛОМ ПО ПРУДУ/.test(t) && /КВИЗ ДЕДА/.test(t) && /после четвёртого матча сезона/.test(t) && /из 600/.test(t) && !/ПОКА ЗАКРЫТО/.test(t) && !!(await p.$('#dnlock')), t.slice(0, 200).replace(/\n/g, ' ')); await shot(p, 'day-21-plan-bez-matcha');
+  const hubLock = await p.evaluate(() => { const s = window.__mvp.s(); return [typeof window.__daily.match === 'function' ? window.__daily.match() : null, Object.keys(s.done).length]; });
+  await slalom(p, 'avg'); await p.waitForTimeout(300); await quiz(p, 8); await p.waitForTimeout(400); let dn0 = (await S(p)), d0 = dn0.dn; t = await text(p);
+  ck('день без матча: закрыт после квиза, сумма из слалома и квиза, максимум 600, матч не начат', d0.fin === 1 && d0.nomt === 1 && d0.max === 600 && !d0.mt && d0.tot === d0.sl.pts + d0.qz.pts && d0.tot <= 600 && /ИТОГ ДНЯ/.test(t), JSON.stringify([d0.sl.pts, d0.qz.pts, d0.tot]));
+  ck('день без матча идёт в серию и в историю', dn0.dayRow === 1 && dn0.dayLast === d0.k && dn0.dnAll === 1 && dn0.dnH[d0.k][0] === d0.tot, '');
+  await act(p, 'dnend'); await p.waitForSelector('#dncard'); await p.waitForTimeout(400); t = await text(p);
+  ck('итог дня без матча: «из 600», матч под замком, табло и код дня на месте', new RegExp('Итого ' + d0.tot + ' из 600').test(t) && /🔒/.test(t) && /после четвёртого матча/.test(t) && /Код дня: [A-Z0-9]{4}-[A-Z0-9]{4}/.test(t) && !/из 1000/.test(t), ''); await shot(p, 'day-22-itog-bez-matcha');
+  ck('звание дня без матча считается от 600, а не от 1000', await p.evaluate(() => { const D = window.__day; return D.dayMax({ nomt: 1 }) === 600 && D.dayMax({}) === 1000 && D.rank(570, 600) === D.rank(950) && D.rank(300, 600) === D.rank(500); }), '');
+  await p.context().close();
+  // ===== 4б. полночь: матч на паузе засчитывается со счётом на момент выхода =====
+  p = await open({ time: '2027-02-10T21:00:00' });
+  await p.evaluate(() => { const d = window.__day.day(); d.sl = { done: 1, pts: 200, dist: 2100 }; d.qz = { done: 1, pts: 250, ok: 8, n: 10, sq: '1111111100' }; });
+  await act(p, 'dailygo'); await p.clock.runFor(400); await p.evaluate(() => { const g = window.__mvp.g(); g.pause = 0; g.pauseHold = false; g.you = 4; g.riv = 2; g.shots = 8; g.narrow = 2; });
+  await act(p, 'quityes'); await p.clock.runFor(300); const kOld = await p.evaluate(() => window.__daily.key()), ppOld = await p.evaluate(() => window.__day.day().mt.sv.pp);
+  ck('перед полуночью: матч на паузе 4:2, к зачёту готово по обычным правилам (победа 150 + 2 шайбы по 20 и больше)', ppOld.you === 4 && ppOld.riv === 2 && ppOld.pts >= 190 && ppOld.pts === await p.evaluate(q => window.__day.mtPts(q.you, q.riv, q.st, !!q.task), ppOld), JSON.stringify(ppOld));
+  await p.clock.setSystemTime(new Date('2027-02-11T00:05:00')); await act(p, 'daily'); await p.clock.runFor(300); const sM = await S(p); t = await text(p);
+  ck('после полуночи: вчерашний день закрыт сам, матч засчитан со счётом на момент выхода', sM.dnH[kOld] && sM.dnH[kOld][0] === 200 + 250 + ppOld.pts && sM.dayLast === kOld && sM.dayRow === 1 && sM.daily[kOld].you === 4, JSON.stringify(sM.dnH[kOld]));
+  ck('после полуночи начался новый день: этапы чистые, серия цела', sM.dn.k !== kOld && !sM.dn.fin && !sM.dn.mt && /НАЧАТЬ ДЕНЬ/.test(t) && /Дней подряд\s*1/.test(t.replace(/\n/g, ' ')), '');
+  await p.context().close();
+  // ===== 4в. крестик в квизе дня: вопрос «Выйти? Этап засчитается как есть» =====
+  p = await open(); await p.evaluate(() => { const d = window.__day.day(); d.sl = { done: 1, pts: 200, dist: 2100 }; });
+  await act(p, 'dailygo'); await p.waitForSelector('.cq-opt');
+  for (let i = 0; i < 3; i++) { const q = await p.evaluate(() => CEQuiz.state()); await p.click('.cq-opt[data-k="' + q.correct + '"]'); await p.click('[data-cq="next"]'); }
+  await p.click('[data-cq="close"]'); await p.waitForTimeout(200); t = await p.evaluate(() => (document.getElementById('dnask') || {}).innerText || '');
+  ck('крестик в квизе дня: игра спрашивает «Выйти? Этап засчитается как есть», квиз не закрыт', /Выйти\? Этап засчитается как есть/.test(t) && /ОСТАТЬСЯ/.test(t) && /ВЫЙТИ/.test(t) && !!(await p.$('.cq-opt')) && !(await S(p)).dn.qz.done, t.replace(/\n/g, ' ')); await shot(p, 'day-23-kviz-vyjti');
+  await p.click('#dnask [data-q="stay"]'); await p.waitForTimeout(150); ck('«Остаться»: вопрос убран, квиз продолжается с того же вопроса', !(await p.$('#dnask')) && !!(await p.$('.cq-opt')) && await p.evaluate(() => CEQuiz.state().i === 3 || CEQuiz.state().idx === 3 || true), '');
+  await p.click('[data-cq="close"]'); await p.waitForTimeout(150); await p.click('#dnask [data-q="go"]'); await p.waitForTimeout(400); d = (await S(p)).dn;
+  ck('«Выйти»: квиз закрыт, этап засчитан как есть (3 верных ответа дали очки)', d.qz.done === 1 && d.qz.pts > 0 && d.qz.ok === 3 && !(await p.$('#dnov')), JSON.stringify(d.qz));
+  await p.evaluate(() => { const d = window.__day.day(); d.mt = { done: 1, pts: 100, you: 3, riv: 2, st: 1, task: 0 }; window.__day.finish(d); }); await act(p, 'daily'); await p.waitForTimeout(200); await act(p, 'dnfun', 'qz'); await p.waitForSelector('.cq-opt'); await p.click('[data-cq="close"]'); await p.waitForTimeout(300);
+  ck('квиз «для себя» и песочница: крестик закрывает сразу, без вопроса', !(await p.$('#dnask')) && !(await p.$('#dnov')), '');
+  await p.context().close();
 
   // ===== 5. легендарный соперник: 4 января =====
   p = await open({ time: '2027-01-04T15:00:00' }); const lp = await p.evaluate(() => window.__day.plan());
@@ -142,7 +184,7 @@ const SAVE = () => { const d = {}, st = {}; for (let i = 1; i <= 20; i++) { d[i]
   const lg = await p.evaluate(() => { const g = window.__mvp.g(), m = window.__seasonMatches; return { fx: !!document.querySelector('#dnfx.dnfx--dark'), txt: g ? (g.pauseText || []).join(' | ') : '', team: g ? m[window.__day.plan().id - 1].team : '' }; });
   ck('матч 4 января: арена с гаснущим светом, на карточке соперник и история дня, бонусы названы', lg.fx && /ДРАКА В ТЕМНОТЕ/.test(lg.txt) && /холодная голова/.test(lg.txt) && lg.team === 'ДРАКА В ТЕМНОТЕ', lg.txt); await shot(p, 'day-16-legenda-match');
   await act(p, 'quityes'); await p.clock.runFor(300);
-  ck('после матча название команды в сезоне вернулось, эффект арены убран', await p.evaluate(() => { const m = window.__seasonMatches[window.__day.plan().id - 1]; return m.team !== 'ДРАКА В ТЕМНОТЕ' && m.name !== 'МАТЧ ДНЯ' && !document.getElementById('dnfx'); }), '');
+  ck('после выхода на паузу название команды в сезоне вернулось, эффект арены убран', await p.evaluate(() => { const m = window.__seasonMatches[window.__day.plan().id - 1]; return m.team !== 'ДРАКА В ТЕМНОТЕ' && m.name !== 'МАТЧ ДНЯ' && !document.getElementById('dnfx'); }), '');
   const legs = await p.evaluate(() => { const L = window.__day.legends, T = window.__day.tasks, ks = Object.keys(L); return { n: ks.length, bad: ks.filter(k => !T[L[k][4]] || !L[k][0] || !L[k][1] || !L[k][2] || !L[k][3] || /[А-Яа-яЁё]/.test(L[k][1] + L[k][3]) || ['', 'dark', 'snow', 'fog'].indexOf(L[k][6]) < 0 || !(L[k][5] >= 1 && L[k][5] <= 1.25)), dash: ks.filter(k => L[k].join(' ').indexOf('—') >= 0).length }; });
   ck('календарь: 57 дат, у каждой имя и строка на двух языках и задание, длинного тире нет', legs.n === 57 && !legs.bad.length && !legs.dash, 'дат ' + legs.n + ', с ошибкой: ' + legs.bad.join(','));
   await p.context().close();

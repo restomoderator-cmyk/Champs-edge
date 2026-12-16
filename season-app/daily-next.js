@@ -4,6 +4,8 @@
      Слалом и квиз это готовые модули slalom-next.js и quiz-next.js (их подключает patch-r15.py), здесь только встройка.
      Матч: соперник дня один на всех (команда сезона), в годовщины легендарных событий выдуманный соперник из календаря DNLEG.
      Сила героя в матче дня равная у всех: сезонные улучшения не действуют. Бонусы дают только этапы дня и серия дней.
+     Слалом и квиз открыты с первого дня игры, матч подключается после четвёртого матча сезона: до этого день считается из 600.
+     Вышел из матча дня через паузу: матч встаёт на паузу, доиграть можно до полуночи. Не доиграл: засчитан счёт на момент выхода.
      На сезон матч дня не влияет: состояние игрока запоминается перед стартом и возвращается после финала.
      Серия дней: один пропуск раз в неделю прощается («Дед дал выходной»). За 3, 7, 14 и 30 дней подряд наклейки в общий альбом (ce_stickers).
      Всё хранится в телефоне. Сервера нет: единственное место, куда он подключится, это DN_SERVER ниже.
@@ -139,22 +141,29 @@
   }
 
   /* ===== состояние дня и очки ===== */
-  function dnDay() { var k = dayKey(); if (!S.dn || S.dn.k !== k) S.dn = { k: k, sl: null, qz: null, mt: null, fin: 0 }; return S.dn; }
+  function dnDay() { var k = dayKey(); if (!S.dn || S.dn.k !== k) { if (S.dn && !SIM) dnSettle(S.dn); S.dn = { k: k, sl: null, qz: null, mt: null, fin: 0 }; } return S.dn; }
+  function dnMax(d) { return d && d.nomt ? DN_MAX.sl + DN_MAX.qz : 1000; }
+  // наступила полночь, а матч дня остался на паузе: день закрывается со счётом на момент выхода, правила очков те же
+  function dnSettle(d) {
+    if (d.fin || !d.sl || !d.sl.done || !d.qz || !d.qz.done || !d.mt || !d.mt.on || d.mt.done) return; var p = (d.mt.sv && d.mt.sv.pp) || { you: 0, riv: 0, st: 0, task: 0, pts: 0 };
+    d.mt = { done: 1, late: 1, pts: p.pts || 0, you: p.you || 0, riv: p.riv || 0, st: p.st || 0, task: p.task ? 1 : 0 }; dnFinish(d);
+  }
   // этап, начатый в зачёт и оборванный (игру закрыли): засчитано то, что успел набрать
-  function dnHeal(d) { var ch = false; ['sl', 'qz', 'mt'].forEach(function (q) { if (d[q] && d[q].on && !d[q].done) { d[q].done = 1; d[q].cut = 1; d[q].pts = d[q].pts || 0; ch = true; } }); if (ch) { if (d.sl && d.qz && d.mt && d.sl.done && d.qz.done && d.mt.done && !d.fin) dnFinish(d); else save(); } }
-  function dnStage(d) { return !d.sl || !d.sl.done ? 'sl' : !d.qz || !d.qz.done ? 'qz' : !d.mt || !d.mt.done ? 'mt' : ''; }
+  function dnHeal(d) { var ch = false; ['sl', 'qz'].forEach(function (q) { if (d[q] && d[q].on && !d[q].done) { d[q].done = 1; d[q].cut = 1; d[q].pts = d[q].pts || 0; ch = true; } }); if (ch) { if (d.sl && d.qz && d.sl.done && d.qz.done && !d.fin && !dayMatch(d.k)) dnFinish(d); else save(); } }
+  function dnStage(d) { return d.fin ? '' : !d.sl || !d.sl.done ? 'sl' : !d.qz || !d.qz.done ? 'qz' : (!d.mt || !d.mt.done) && dayMatch(d.k) ? 'mt' : ''; }
+  function dnPaused(d) { return !!(d.mt && d.mt.on && !d.mt.done && d.mt.sv); }
   function dnSlPts(score) { return Math.round(DN_MAX.sl * Math.pow(Math.min(1, Math.max(0, score) / DN_SLFULL), 0.6)); }
   function dnQzPts(score) { return Math.max(0, Math.min(DN_MAX.qz, Math.round(score / DN_QZK))); }
   function dnMtPts(you, riv, st, task) { var win = you > riv; return (win ? 150 + Math.min(5, you - riv) * 20 : 0) + Math.max(0, Math.min(3, st)) * 30 + (task ? 60 : 0); }
   function dnTotal(d) { return (d.sl ? d.sl.pts || 0 : 0) + (d.qz ? d.qz.pts || 0 : 0) + (d.mt ? d.mt.pts || 0 : 0); }
-  function dnRank(t) { return t >= 950 ? dnL('ИДЕАЛЬНЫЙ ДЕНЬ', 'PERFECT DAY') : t >= 800 ? dnL('ДЕНЬ ЗВЕЗДЫ', 'STAR DAY') : t >= 600 ? dnL('СИЛЬНЫЙ ДЕНЬ', 'STRONG DAY') : t >= 400 ? dnL('ИГРОВОЙ ДЕНЬ', 'GAME DAY') : dnL('РАЗМИНКА', 'WARM-UP'); }
-  function dnDed(t) {
-    return t >= 950 ? dnL('Такие дни помнят. Запомни, как ты его сделал.', 'Days like this get remembered. Remember how you made it.') : t >= 800 ? dnL('Вот это день. Голова работала.', 'Now that was a day. Your head was in it.') :
+  function dnRank(t, mx) { if (mx && mx !== 1000) t = Math.round(t * 1000 / mx); return t >= 950 ? dnL('ИДЕАЛЬНЫЙ ДЕНЬ', 'PERFECT DAY') : t >= 800 ? dnL('ДЕНЬ ЗВЕЗДЫ', 'STAR DAY') : t >= 600 ? dnL('СИЛЬНЫЙ ДЕНЬ', 'STRONG DAY') : t >= 400 ? dnL('ИГРОВОЙ ДЕНЬ', 'GAME DAY') : dnL('РАЗМИНКА', 'WARM-UP'); }
+  function dnDed(t, mx) {
+    if (mx && mx !== 1000) t = Math.round(t * 1000 / mx); return t >= 950 ? dnL('Такие дни помнят. Запомни, как ты его сделал.', 'Days like this get remembered. Remember how you made it.') : t >= 800 ? dnL('Вот это день. Голова работала.', 'Now that was a day. Your head was in it.') :
       t >= 600 ? dnL('Крепко. Завтра добавим.', 'Solid. We add a bit tomorrow.') : t >= 400 ? dnL('Рабочий день. Так и растут.', 'An honest day\'s work. That is how you grow.') : dnL('Размялся. Завтра выйдешь снова.', 'Good warm-up. You are back out tomorrow.');
   }
   // серия дней: вчера играл: растёт. Пропустил один день и на этой неделе выходного ещё не было: Дед дал выходной, серия жива
-  function dnRowNow() {
-    var k = dayKey(), n = dayIdx(k), last = S.dayLast ? dayIdx(S.dayLast) : -99, gap = n - last, rest = gap === 2 && (!S.dnSkip || n - 1 - S.dnSkip >= 7);
+  function dnRowNow(k) {
+    k = k || dayKey(); var n = dayIdx(k), last = S.dayLast ? dayIdx(S.dayLast) : -99, gap = n - last, rest = gap === 2 && (!S.dnSkip || n - 1 - S.dnSkip >= 7);
     return { row: gap <= 1 || rest ? S.dayRow || 0 : 0, rest: rest, played: gap === 0 };
   }
   function dnStickers(row, leg, total) {
@@ -167,14 +176,14 @@
   // названия наклеек Матча дня для общего альбома (сам альбом рисует двор: он берёт подписи отсюда)
   var DNSTK = { day_first: ['Первый день', 'First Day'], day_row3: ['3 дня подряд', '3-Day Streak'], day_row7: ['Неделя подряд', '7-Day Streak'], day_row14: ['Две недели подряд', '14-Day Streak'], day_row30: ['Месяц подряд', '30-Day Streak'], day_legend: ['Легендарный соперник', 'Legend Day'], day_star: ['День звезды', 'Star Day'] };
   function dnFinish(d) {
-    if (d.fin) return; var k = d.k, n = dayIdx(k), tot = dnTotal(d), rn = dnRowNow(), pl = dnPlan(k);
+    if (d.fin) return; var k = d.k, n = dayIdx(k), tot = dnTotal(d), rn = dnRowNow(k), pl = dnPlan(k); if (!d.mt) { d.nomt = 1; d.mt = null; } var mx = dnMax(d), sl = d.sl || {}, qz = d.qz || {}, mt = d.mt || {};
     if (rn.rest) { S.dnSkip = n - 1; S.dnRest = k; }
-    S.dayRow = S.dayLast === k ? S.dayRow || 1 : (rn.row || 0) + 1; S.dayLast = k; S.dnAll = (S.dnAll || 0) + 1; d.fin = 1; d.tot = tot; d.rec = tot > (S.dnBest || 0) ? 1 : 0; S.dnBest = Math.max(S.dnBest || 0, tot); d.row = S.dayRow; d.rested = rn.rest ? 1 : 0;
-    S.daily = S.daily || {}; if (!S.daily[k]) S.daily[k] = { id: pl.id || 0, you: 0, riv: 0, st: 0, hot: 0, pts: tot }; /* метка «сегодня сыгран» в раздевалке читает это поле */
-    S.dnH = S.dnH || {}; S.dnH[k] = [tot, d.sl.pts || 0, d.qz.pts || 0, d.mt.pts || 0]; var ks = Object.keys(S.dnH).sort(); while (ks.length > 60) delete S.dnH[ks.shift()];
-    d.stk = dnStickers(S.dayRow, pl.leg, tot); d.code = dnCodeMake(k, d.sl.pts || 0, d.qz.pts || 0, d.mt.pts || 0);
-    save(); logDay0(0, 'day_end', { tot: tot, sl: d.sl.pts || 0, qz: d.qz.pts || 0, mt: d.mt.pts || 0, row: S.dayRow });
-    try { DN_SERVER.send({ day: k, sl: d.sl.pts || 0, qz: d.qz.pts || 0, mt: d.mt.pts || 0, total: tot, code: d.code }); } catch (e) {}
+    S.dayRow = S.dayLast === k ? S.dayRow || 1 : (rn.row || 0) + 1; S.dayLast = k; S.dnAll = (S.dnAll || 0) + 1; d.fin = 1; d.tot = tot; d.max = mx; d.rec = tot > (S.dnBest || 0) ? 1 : 0; S.dnBest = Math.max(S.dnBest || 0, tot); d.row = S.dayRow; d.rested = rn.rest ? 1 : 0;
+    S.daily = S.daily || {}; if (!S.daily[k]) S.daily[k] = { id: pl.id || 0, you: mt.you || 0, riv: mt.riv || 0, st: mt.st || 0, hot: 0, pts: tot }; /* метка «сегодня сыгран» в раздевалке читает это поле */
+    S.dnH = S.dnH || {}; S.dnH[k] = [tot, sl.pts || 0, qz.pts || 0, mt.pts || 0]; var ks = Object.keys(S.dnH).sort(); while (ks.length > 60) delete S.dnH[ks.shift()];
+    d.stk = dnStickers(S.dayRow, pl.leg && !d.nomt, Math.round(tot * 1000 / mx)); d.code = dnCodeMake(k, sl.pts || 0, qz.pts || 0, mt.pts || 0);
+    save(); logDay0(0, 'day_end', { tot: tot, sl: sl.pts || 0, qz: qz.pts || 0, mt: mt.pts || 0, row: S.dayRow, nomt: d.nomt ? 1 : 0, late: mt.late ? 1 : 0 });
+    try { DN_SERVER.send({ day: k, sl: sl.pts || 0, qz: qz.pts || 0, mt: mt.pts || 0, total: tot, max: mx, code: d.code }); } catch (e) {}
     try { if (typeof netMe === 'function') netMe(); } catch (e2) {}
   }
   /* код дня: 8 знаков. Внутри день (6 бит), очки слалома, квиза и матча шагом 5 и проверочное число. Друг вводит его в поле «Код друга» */
@@ -196,22 +205,23 @@
   }
   function dailyScreen() {
     dnBoot(); var k = dayKey(), id = dayMatch(k); view = 'daily'; ft('daily'); if (!SIM && S.ft && S.ft.dailyDay !== k) { S.ft.dailyDay = k; save(); }
-    if (!id) return screen(dnL('МАТЧ ДНЯ', 'DAILY GAME'), '<span class="tag">' + dnL('МАТЧ ДНЯ', 'DAILY GAME') + '</span><h1 class="h1">' + dnL('ПОКА ЗАКРЫТО', 'LOCKED FOR NOW') + '</h1><p class="lead">' + dnL('Матч дня откроется после четвёртого матча сезона.', 'The Daily Game opens after your fourth game of the season.') + '</p>', '<button class="btn" type="button" data-act="home">' + dnL('В РАЗДЕВАЛКУ', 'LOCKER ROOM') + '</button>');
-    var d = dnDay(); dnHeal(d); var pl = dnPlan(k), st = dnStage(d), rn = dnRowNow(), tot = dnTotal(d), h;
-    h = '<span class="tag">' + dnL('МАТЧ ДНЯ · ', 'DAILY GAME · ') + dnDate(k).toUpperCase() + '</span><h1 class="h1">' + (d.fin ? tot + dnL(' ИЗ 1000', ' OF 1000') : dnL('ОДИН ДЕНЬ НА ВСЕХ', 'ONE DAY FOR EVERYONE')) + '</h1>' +
-      '<p class="lead">' + (d.fin ? dnRank(tot) + '. ' + dnL('В зачёт записана первая попытка. Этапы можно играть для себя.', 'Your first try is on the record. You can replay the stages for fun.') : dnL('Сегодня у всех игроков одна трасса, одни вопросы и один соперник. Попытка в зачёт одна.', 'Today every player gets the same track, the same questions and the same rival. One try counts.')) + '</p>' +
+    var d = dnDay(); dnHeal(d); var pl = dnPlan(k), st = dnStage(d), rn = dnRowNow(), tot = dnTotal(d), h, nomt = d.fin ? !!d.nomt : !id, mx = nomt ? DN_MAX.sl + DN_MAX.qz : 1000, pz = dnPaused(d), sv = pz ? d.mt.sv : null;
+    h = '<span class="tag">' + dnL('МАТЧ ДНЯ · ', 'DAILY GAME · ') + dnDate(k).toUpperCase() + '</span><h1 class="h1">' + (d.fin ? tot + dnL(' ИЗ ', ' OF ') + mx : dnL('ОДИН ДЕНЬ НА ВСЕХ', 'ONE DAY FOR EVERYONE')) + '</h1>' +
+      '<p class="lead">' + (d.fin ? dnRank(tot, mx) + '. ' + dnL('В зачёт записана первая попытка. Этапы можно играть для себя.', 'Your first try is on the record. You can replay the stages for fun.') : dnL('Сегодня у всех игроков одна трасса, одни вопросы и один соперник. Попытка в зачёт одна.', 'Today every player gets the same track, the same questions and the same rival. One try counts.')) + '</p>' +
       '<section class="panel dnplan">' +
       dnRowHtml('1', dnL('СЛАЛОМ ПО ПРУДУ', 'POND SLALOM'), d.sl, DN_MAX.sl, d.sl && d.sl.done ? (d.sl.dist || 0) + dnL(' м', ' m') + (d.sl.cold ? dnL(' · холодная голова на матч', ' · cool head for the game') : '') + (d.sl.cut ? dnL(' · заезд прерван', ' · run cut short') : '') : dnL('Три жизни. Едешь, пока не потеряешь все.', 'Three lives. Skate until they are gone.'), st === 'sl') +
       dnRowHtml('2', dnL('КВИЗ ДЕДА', 'GRAMPS\' QUIZ'), d.qz, DN_MAX.qz, d.qz && d.qz.done ? dnL('верных ', 'correct ') + (d.qz.ok || 0) + dnL(' из ', ' of ') + (d.qz.n || 10) + (d.qz.core ? dnL(' · стержень заряжен', ' · core charged') : '') + (d.qz.cut ? dnL(' · блок прерван', ' · block cut short') : '') : dnL('10 вопросов, 10 секунд на ответ.', '10 questions, 10 seconds each.'), st === 'qz') +
-      dnRowHtml('3', dnL('МАТЧ: ', 'GAME: ') + esc(pl.team), d.mt, DN_MAX.mt, d.mt && d.mt.done ? (d.mt.cut ? dnL('матч не доигран', 'game not finished') : d.mt.you + ' : ' + d.mt.riv + ' · ' + dnL('звёзд ', 'stars ') + d.mt.st + ' · ' + (d.mt.task ? dnL('задание выполнено', 'task done') : dnL('задание не выполнено', 'task missed'))) : dnL('Задание дня: ', 'Task of the day: ') + pl.taskText + '.', st === 'mt') +
+      (nomt ? '<div class="dnrow dnrow--lock" id="dnlock"><span class="dnic" style="color:#5a6988">3</span><span class="dnnm"><b>' + dnL('МАТЧ ДНЯ', 'GAME OF THE DAY') + '</b><small>' + dnL('Откроется после четвёртого матча сезона. Пока день считается из 600: слалом и квиз. Серия дней идёт.', 'Opens after your fourth game of the season. Until then the day is out of 600: slalom and quiz. Your streak still counts.') + '</small></span><span class="dnpt" style="color:#5a6988">' + dnL('ЗАКРЫТ', 'LOCKED') + '</span></div>' :
+      pz ? dnRowHtml('3', dnL('МАТЧ: ', 'GAME: ') + esc(pl.team), null, DN_MAX.mt, dnL('На паузе: ', 'Paused: ') + sv.you + ' : ' + sv.riv + dnL(', период ', ', period ') + Math.min(3, (sv.seg || 0) + 1) + '. ' + dnL('Доиграй до полуночи, иначе засчитается этот счёт.', 'Finish it before midnight, or this score is what counts.'), true) :
+      dnRowHtml('3', dnL('МАТЧ: ', 'GAME: ') + esc(pl.team), d.mt, DN_MAX.mt, d.mt && d.mt.done ? (d.mt.cut ? dnL('матч не доигран', 'game not finished') : (d.mt.late ? dnL('не доигран до полуночи · ', 'not finished by midnight · ') : '') + d.mt.you + ' : ' + d.mt.riv + ' · ' + dnL('звёзд ', 'stars ') + d.mt.st + ' · ' + (d.mt.task ? dnL('задание выполнено', 'task done') : dnL('задание не выполнено', 'task missed'))) : dnL('Задание дня: ', 'Task of the day: ') + pl.taskText + '.', st === 'mt')) +
       '</section>' +
-      (pl.leg ? '<section class="panel panel--hot" id="dnleg"><span class="tag tag--red">' + dnL('ЛЕГЕНДАРНЫЙ СОПЕРНИК', 'LEGEND RIVAL') + '</span><p><b>' + esc(pl.team) + '.</b> ' + esc(pl.line) + '</p><p class="note">' + dnL('Соперник выдуман по мотивам этого дня в истории хоккея.', 'The rival is made up, inspired by this day in hockey history.') + '</p></section>' : '') +
+      (pl.leg && !nomt ? '<section class="panel panel--hot" id="dnleg"><span class="tag tag--red">' + dnL('ЛЕГЕНДАРНЫЙ СОПЕРНИК', 'LEGEND RIVAL') + '</span><p><b>' + esc(pl.team) + '.</b> ' + esc(pl.line) + '</p><p class="note">' + dnL('Соперник выдуман по мотивам этого дня в истории хоккея.', 'The rival is made up, inspired by this day in hockey history.') + '</p></section>' : '') +
       '<section class="panel"><div class="stats" style="grid-template-columns:1fr auto"><span>' + dnL('Дней подряд', 'Day streak') + '</span><b>' + rn.row + '</b><span>' + dnL('Всего дней', 'Days played') + '</span><b>' + (S.dnAll || 0) + '</b><span>' + dnL('Лучший день', 'Best day') + '</span><b>' + (S.dnBest || 0) + '</b></div>' +
       '<p class="note">' + (rn.rest && !rn.played ? dnL('Вчера Дед дал выходной: серия не сгорела. Выходной один в неделю.', 'Gramps gave you yesterday off: your streak is safe. One day off a week.') : dnL('Один пропуск в неделю Дед прощает: серия не сгорит.', 'Gramps forgives one missed day a week: your streak survives.')) + ' ' + dnRowNext(rn.row) + '</p></section>' +
       dnTableHtml(k, d.fin) +
       '<button class="opt" type="button" data-act="dnghost"><b>' + (S.dnGhostOff ? dnL('ПРИЗРАК В СЛАЛОМЕ: НЕТ', 'SLALOM GHOST: OFF') : dnL('ПРИЗРАК В СЛАЛОМЕ: ЕСТЬ', 'SLALOM GHOST: ON')) + '</b><span>' + dnL('Призрак это твой лучший заезд: он едет рядом.', 'The ghost is your best run, skating beside you.') + '</span></button>';
-    var foot = d.fin ? '<button class="btn" type="button" data-act="dnend">' + dnL('ИТОГ ДНЯ ▶', 'DAY RESULT ▶') + '</button><div class="dnfun"><button class="opt" type="button" data-act="dnfun" data-k="sl"><b>' + dnL('СЛАЛОМ', 'SLALOM') + '</b></button><button class="opt" type="button" data-act="dnfun" data-k="qz"><b>' + dnL('КВИЗ', 'QUIZ') + '</b></button><button class="opt" type="button" data-act="dnfun" data-k="mt"><b>' + dnL('МАТЧ', 'GAME') + '</b></button></div>' :
-      '<button class="btn" type="button" data-act="dailygo">' + (st === 'sl' && !d.sl ? dnL('НАЧАТЬ ДЕНЬ ▶', 'START THE DAY ▶') : st === 'sl' ? dnL('СЛАЛОМ ▶', 'SLALOM ▶') : st === 'qz' ? dnL('ДАЛЬШЕ: КВИЗ ▶', 'NEXT: QUIZ ▶') : dnL('ДАЛЬШЕ: МАТЧ ▶', 'NEXT: GAME ▶')) + '</button>';
+    var foot = d.fin ? '<button class="btn" type="button" data-act="dnend">' + dnL('ИТОГ ДНЯ ▶', 'DAY RESULT ▶') + '</button><div class="dnfun"><button class="opt" type="button" data-act="dnfun" data-k="sl"><b>' + dnL('СЛАЛОМ', 'SLALOM') + '</b></button><button class="opt" type="button" data-act="dnfun" data-k="qz"><b>' + dnL('КВИЗ', 'QUIZ') + '</b></button>' + (id ? '<button class="opt" type="button" data-act="dnfun" data-k="mt"><b>' + dnL('МАТЧ', 'GAME') + '</b></button>' : '') + '</div>' :
+      '<button class="btn" type="button" data-act="dailygo">' + (st === 'sl' && !d.sl ? dnL('НАЧАТЬ ДЕНЬ ▶', 'START THE DAY ▶') : st === 'sl' ? dnL('СЛАЛОМ ▶', 'SLALOM ▶') : st === 'qz' ? dnL('ДАЛЬШЕ: КВИЗ ▶', 'NEXT: QUIZ ▶') : pz ? dnL('ДОИГРАТЬ МАТЧ ▶', 'FINISH THE GAME ▶') : dnL('ДАЛЬШЕ: МАТЧ ▶', 'NEXT: GAME ▶')) + '</button>';
     screen(dnL('МАТЧ ДНЯ', 'DAILY GAME'), h, foot + '<button class="opt" type="button" data-act="home"><b>' + dnL('В РАЗДЕВАЛКУ', 'LOCKER ROOM') + '</b></button>');
   }
   function dnRowNext(row) { for (var i = 0; i < DN_STK.length; i++) if (row < DN_STK[i]) return dnL('До наклейки за серию: ', 'Days to the next streak sticker: ') + (DN_STK[i] - row) + dnL(' дн.', '.'); return dnL('Все наклейки за серию твои.', 'Every streak sticker is yours.'); }
@@ -245,7 +255,14 @@
   function dnQzGo(score) {
     var Q = window.CEQuiz, d = dnDay(); if (!Q || !window.__quizQuestions) return dnStageDone('qz', score, { pts: 0, miss: 1 });
     if (score) { d.qz = { on: 1, pts: 0 }; save(); logDay0(0, 'day_stage', { st: 'qz' }); }
-    var mount = dnOpen('qz');
+    var mount = dnOpen('qz'), ov = DNOV;
+    // кнопка закрытия в зачётной попытке сначала спрашивает. Сам модуль квиза не меняется: нажатие перехватывается на нашем слое
+    if (score) ov.el.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-cq="close"]') : null; if (!t || DNOV !== ov) return; e.stopPropagation(); e.preventDefault();
+      var fin = mount.querySelector('[data-cq="done"]'); if (fin) { fin.click(); return; } if (document.getElementById('dnask')) return;
+      var a = document.createElement('div'); a.id = 'dnask'; a.className = 'dnask'; a.innerHTML = '<div class="dnask__in"><p>' + dnL('Выйти? Этап засчитается как есть.', 'Leave? This stage counts as is.') + '</p><button type="button" data-q="stay">' + dnL('ОСТАТЬСЯ', 'STAY') + '</button><button type="button" data-q="go" class="dnask__go">' + dnL('ВЫЙТИ', 'LEAVE') + '</button></div>'; ov.el.appendChild(a);
+      a.addEventListener('click', function (e2) { var b = e2.target && e2.target.closest ? e2.target.closest('button') : null; e2.stopPropagation(); if (!b) return; var go = b.getAttribute('data-q') === 'go'; if (a.parentNode) a.parentNode.removeChild(a); if (go) try { Q.stop(); } catch (e3) {} });
+    }, true);
     if (score) DNOV.t = setInterval(function () { try { var s = Q.state(); if (s && !s['super']) { d.qz.pts = dnQzPts(s.score); save(); } } catch (e) {} }, 4000);
     Q.start({ mode: score ? 'day' : 'yard', questions: window.__quizQuestions, mount: mount, lang: S.lang === 'en' ? 'en' : 'ru', sound: !!S.sound }).then(function (r) {
       var o = { pts: dnQzPts(r.score), score: r.score, ok: r.correct, n: r.total, core: r.correct >= DN_QZBONUS ? 1 : 0, sq: (r.answers || []).map(function (a) { return a.ok ? 1 : 0; }).join('') };
@@ -255,48 +272,62 @@
   // итог этапа: очки, что этап даёт матчу, кнопка «дальше»
   function dnStageDone(kind, score, o) {
     var d = dnDay(), pl = dnPlan(d.k), h, t, sub = '', rows = '';
-    if (score) { o.done = 1; d[kind] = o; save(); logDay0(0, 'day_stage_end', { st: kind, pts: o.pts }); }
+    var last = false; if (score) { o.done = 1; d[kind] = o; save(); logDay0(0, 'day_stage_end', { st: kind, pts: o.pts }); if (kind === 'qz' && !dayMatch(d.k)) { dnFinish(d); last = true; } }
     view = 'dailyend';
     if (kind === 'sl') {
       t = dnL('СЛАЛОМ', 'SLALOM'); rows = '<span>' + dnL('Дальность', 'Distance') + '</span><b>' + (o.dist || 0) + dnL(' м', ' m') + '</b><span>' + dnL('Шайб собрано', 'Pucks collected') + '</span><b>' + (o.coins || 0) + '</b><span>' + dnL('Трюков', 'Tricks') + '</span><b>' + (o.tricks || 0) + '</b><span>' + dnL('Время', 'Time') + '</span><b>' + (o.sec || 0) + dnL(' с', ' s') + '</b>';
       sub = o.miss ? dnL('Слалом сейчас недоступен.', 'The slalom is unavailable right now.') : o.cold ? dnL('Проехал дальше среднего. Голова холодная: в матче дня дышится легче.', 'You went farther than average. Cool head: breathing comes easier in today\'s game.') : dnL('До «холодной головы» не доехал. Завтра новая трасса.', 'Not far enough for a cool head today. New track tomorrow.');
     } else {
       t = dnL('КВИЗ', 'QUIZ'); rows = '<span>' + dnL('Верных ответов', 'Correct answers') + '</span><b>' + (o.ok || 0) + dnL(' из ', ' of ') + (o.n || 10) + '</b><span>' + dnL('Очки квиза', 'Quiz points') + '</span><b>' + (o.score || 0) + '</b>';
-      sub = o.miss ? dnL('Квиз сейчас недоступен.', 'The quiz is unavailable right now.') : o.core ? dnL('Дед доволен. Стержень заряжен: в матче дня он готов с первой секунды.', 'Gramps is pleased. Core charged: it is ready from the first second of today\'s game.') : dnL('Для заряженного стержня нужно ' + DN_QZBONUS + ' верных из 10.', 'You need ' + DN_QZBONUS + ' correct out of 10 to charge your core.');
+      sub = o.miss ? dnL('Квиз сейчас недоступен.', 'The quiz is unavailable right now.') : last ? dnL('На сегодня всё: слалом и квиз сыграны, день засчитан. Матч дня откроется после четвёртого матча сезона.', 'That is it for today: slalom and quiz are done and the day counts. The game of the day opens after your fourth season game.') : o.core ? dnL('Дед доволен. Стержень заряжен: в матче дня он готов с первой секунды.', 'Gramps is pleased. Core charged: it is ready from the first second of today\'s game.') : dnL('Для заряженного стержня нужно ' + DN_QZBONUS + ' верных из 10.', 'You need ' + DN_QZBONUS + ' correct out of 10 to charge your core.');
     }
     h = '<span class="tag">' + dnL('МАТЧ ДНЯ · ', 'DAILY GAME · ') + t + (score ? dnL(' · В ЗАЧЁТ', ' · COUNTS') : dnL(' · ДЛЯ СЕБЯ', ' · FOR FUN')) + '</span>' +
       '<section class="panel"><div class="final">' + (o.pts || 0) + '<small>' + dnL('ОЧКОВ ДНЯ ИЗ ', 'DAY POINTS OF ') + DN_MAX[kind] + '</small></div><div class="stats" style="grid-template-columns:1fr auto">' + rows + '</div></section>' +
       (score ? '<section class="panel panel--hot"><p>' + sub + '</p></section>' : '<p class="note" style="text-align:center">' + dnL('В зачёт дня записана первая попытка.', 'Your first try is the one on record.') + '</p>');
-    screen(dnL('ИТОГ ЭТАПА', 'STAGE RESULT'), h, score ? '<button class="btn" type="button" data-act="dailygo">' + (kind === 'sl' ? dnL('ДАЛЬШЕ: КВИЗ ▶', 'NEXT: QUIZ ▶') : dnL('ДАЛЬШЕ: МАТЧ ▶', 'NEXT: GAME ▶')) + '</button><button class="opt" type="button" data-act="daily"><b>' + dnL('ПЛАН ДНЯ', 'DAY PLAN') + '</b><span>' + dnL('День можно продолжить до полуночи', 'You can pick the day up again until midnight') + '</span></button>' : '<button class="btn" type="button" data-act="daily">' + dnL('К МАТЧУ ДНЯ', 'BACK TO DAILY GAME') + '</button>');
+    screen(dnL('ИТОГ ЭТАПА', 'STAGE RESULT'), h, last ? '<button class="btn" type="button" data-act="dnend">' + dnL('ИТОГ ДНЯ ▶', 'DAY RESULT ▶') + '</button>' : score ? '<button class="btn" type="button" data-act="dailygo">' + (kind === 'sl' ? dnL('ДАЛЬШЕ: КВИЗ ▶', 'NEXT: QUIZ ▶') : dnL('ДАЛЬШЕ: МАТЧ ▶', 'NEXT: GAME ▶')) + '</button><button class="opt" type="button" data-act="daily"><b>' + dnL('ПЛАН ДНЯ', 'DAY PLAN') + '</b><span>' + dnL('День можно продолжить до полуночи', 'You can pick the day up again until midnight') + '</span></button>' : '<button class="btn" type="button" data-act="daily">' + dnL('К МАТЧУ ДНЯ', 'BACK TO DAILY GAME') + '</button>');
   }
 
   /* ===== матч дня ===== */
   var DNFIX = null;
   function dnUnfix() { var f = DNFIX; if (!f) return; var m = MATCHES[f.id - 1]; m.team = f.team; m.name = f.name; if (f.soft === undefined) delete T.soft[f.id]; else T.soft[f.id] = f.soft; DNFIX = null; dnFx(''); if (f.t) clearInterval(f.t); }
   function dnFx(kind) { var e = document.getElementById('dnfx'); if (e && e.parentNode) e.parentNode.removeChild(e); if (!kind || SIM) return; e = document.createElement('div'); e.id = 'dnfx'; e.className = 'dnfx dnfx--' + kind; document.body.appendChild(e); }
+  /* матч дня на паузе: что запоминается о матче, чтобы его можно было доиграть до полуночи. Раз в три секунды и при выходе через паузу.
+     pp: что будет засчитано, если матч так и не доиграют (счёт на момент выхода, звёзды и задание по тем же правилам; третья звезда даётся только за доигранный матч) */
+  var DNSV = ['seg', 't', 'T', 'you', 'riv', 'press', 'heat', 'hot', 'shots', 'goals', 'narrow', 'tops', 'breathShots', 'breathGoals', 'flows', 'oneGoals', 'losses', 'trig', 'hotShots', 'coreUsed', 'coreHot', 'core', 'mateHot', 'goalsEnd', 'lossesEnd', 'asst', 'finalSeg', 'streak', 'topRow'];
+  function dnSnapG(g, x, task) {
+    var o = {}, rg = (g.rivGoals || []).map(function (q) { return { at: q.at, cooled: !!q.cooled }; }), st, r, xx, ok = false;
+    DNSV.forEach(function (q) { var v = g[q]; if (typeof v === 'number' ? isFinite(v) : typeof v === 'boolean') o[q] = v; }); o.rg = rg; o.sf = (g.segFirst || []).slice(0, 4); o.x = { behind: x.behind || (g.riv > g.you ? 1 : 0), first: x.first, late: x.late, y: x.y };
+    st = (rg.every(function (q) { return q.cooled; }) ? 1 : 0) + (g.shots > 0 && g.narrow / g.shots >= 0.5 ? 1 : 0);
+    r = { you: g.you, riv: g.riv, shots: g.shots, goals: g.goals, narrow: g.narrow, hot: Math.round(g.hot || 0), rivGoals: rg.length, breathGoals: g.breathGoals }; xx = { behind: o.x.behind, first: x.first, late: x.late, st: st };
+    try { ok = !!DNTASK[task][2](r, xx); } catch (e) {}
+    o.pp = { you: g.you, riv: g.riv, st: st, task: ok ? 1 : 0, pts: dnMtPts(g.you, g.riv, st, ok) }; return o;
+  }
   function dnMatchGo(score) {
-    var d = dnDay(), k = d.k, pl = dnPlan(k), id = pl.id; if (!id) return; var m = MATCHES[id - 1], rn = dnRowNow(), cold = !!(d.sl && d.sl.cold), core = !!(d.qz && d.qz.core), head = rn.row >= DN_ROWHEAD;
+    var d = dnDay(), k = d.k, pl = dnPlan(k), id = pl.id; if (!id) return; var m = MATCHES[id - 1], rn = dnRowNow(), cold = !!(d.sl && d.sl.cold), core = !!(d.qz && d.qz.core), head = rn.row >= DN_ROWHEAD, sv = score && dnPaused(d) ? d.mt.sv : null, b1 = m.bench1;
     DSNAP = JSON.stringify(S); try { localStorage.setItem(DNSNAPKEY, DSNAP); } catch (e) {}
-    if (score) { d.mt = { on: 1, pts: 0 }; save(); try { localStorage.setItem(DNSNAPKEY, DSNAP); } catch (e) {} logDay0(0, 'day_stage', { st: 'mt' }); }
+    if (score) { if (!sv) d.mt = { on: 1, pts: 0 }; save(); try { localStorage.setItem(DNSNAPKEY, DSNAP); } catch (e) {} logDay0(0, 'day_stage', { st: 'mt' }); }
     // равная сила у всех: сезонные улучшения на матч дня не действуют (после матча состояние вернётся из снимка)
     S.core = core; S.pre = {}; S.pre[id] = { dn: 1 }; /* сцена перед матчем из сезона в матче дня не идёт */ S.ritual = false; S.form = 1; S.room = 1; S.trust = 1; S.rep = 0; S.mode = null; S.offer = null;
     DNFIX = { id: id, team: m.team, name: m.name, soft: T.soft[id], t: 0 }; m.team = pl.teamRu; m.name = 'МАТЧ ДНЯ'; if (pl.soft !== 1) T.soft[id] = (T.soft[id] || 1) * pl.soft;
-    startMatch(id); if (!G) { dnUnfix(); dSnapBack(); return; }
+    if (sv && b1) m.bench1 = false; /* доигрываем с сохранённого места: вступление со скамейки уже было */
+    try { startMatch(id); } finally { if (sv && b1) m.bench1 = b1; } if (!G) { dnUnfix(); dSnapBack(); return; }
     for (var li = LOG.length - 1; li >= 0 && li > LOG.length - 6; li--) if (LOG[li].m === id && (LOG[li].e === 'start' || LOG[li].e === 'open')) { LOG[li].m = 0; LOG[li].daily = 1; }
-    var x = { behind: 0, first: 0, late: 0, y: 0 }; G.daily = { dn: 1, k: k, score: !!score, task: pl.task, x: x }; G.tipQ = []; G.tip = null;
+    var x = sv && sv.x ? { behind: sv.x.behind || 0, first: sv.x.first || 0, late: sv.x.late || 0, y: sv.x.y || 0 } : { behind: 0, first: 0, late: 0, y: 0 }; G.daily = { dn: 1, k: k, score: !!score, task: pl.task, x: x }; G.tipQ = []; G.tip = null;
     if (cold) G.breathK *= 0.94; if (head) G.breathK *= 0.97; G.heat = 0;
+    if (sv) { try { setSeg(Math.max(0, Math.min(3, sv.seg || 0))); DNSV.forEach(function (q) { if (q !== 'seg' && sv[q] !== undefined) G[q] = sv[q]; }); G.rivGoals = (sv.rg || []).map(function (q) { return { at: q.at, cooled: !!q.cooled }; }); G.segFirst = (sv.sf || []).slice(); if (G.segLen && G.t > G.segLen - 1) G.t = Math.max(0, G.segLen - 1); marks(); } catch (e) {} }
     var bon = []; if (cold) bon.push(dnL('холодная голова', 'cool head')); if (core) bon.push(dnL('стержень заряжен', 'core charged')); if (head) bon.push(dnL('серия ' + rn.row + ' дн.: голова спокойнее', rn.row + '-day streak: calmer head'));
-    G.pause = 4.2; G.pauseHold = false; G.pauseText = [dnL('МАТЧ ДНЯ · ', 'DAILY GAME · ') + pl.team, (pl.leg ? pl.line + ' ' : '') + dnL('Задание дня: ', 'Task of the day: ') + pl.taskText + '. ' + (bon.length ? dnL('Бонусы: ', 'Bonuses: ') + bon.join(', ') + '. ' : '') + (score ? dnL('Попытка в зачёт одна.', 'This try counts. There is only one.') : dnL('Играешь для себя.', 'Playing for fun.'))];
+    G.pause = 4.2; G.pauseHold = false; G.pauseText = [dnL('МАТЧ ДНЯ · ', 'DAILY GAME · ') + pl.team, (pl.leg ? pl.line + ' ' : '') + dnL('Задание дня: ', 'Task of the day: ') + pl.taskText + '. ' + (bon.length ? dnL('Бонусы: ', 'Bonuses: ') + bon.join(', ') + '. ' : '') + (sv ? dnL('Матч продолжается со счёта ' + sv.you + ' : ' + sv.riv + '.', 'The game picks up at ' + sv.you + ' : ' + sv.riv + '.') : score ? dnL('Попытка в зачёт одна. Выйдешь через паузу: доиграть можно до полуночи.', 'This try counts. Leave through pause and you can finish it before midnight.') : dnL('Играешь для себя.', 'Playing for fun.'))];
     if (typeof uiCardHold === 'function') { G.pauseHold = true; G.pauseAge = 0; }
     dnFx(pl.fx);
     // досчитываем то, чего нет в итоге движка: отставал ли по ходу, кто забил первым, был ли гол в третьем периоде
-    var g0 = G; DNFIX.t = setInterval(function () { var g = G; if (!g || g !== g0) return; if (g.riv > g.you) x.behind = 1; if (!x.first && (g.you || g.riv)) x.first = g.you > 0 && !g.riv ? 1 : g.riv > 0 && !g.you ? -1 : 2; if (g.you > x.y) { if (g.seg >= 2) x.late = 1; x.y = g.you; } }, 250);
-    logDay0(0, 'daily_start', { id: id, dn: 1, score: score ? 1 : 0 });
+    var g0 = G, tick = 0; if (score && !sv) { try { d.mt.sv = dnSnapG(G, x, pl.task); } catch (e) {} } DNFIX.t = setInterval(function () { var g = G; if (!g || g !== g0) return; if (g.riv > g.you) x.behind = 1; if (!x.first && (g.you || g.riv)) x.first = g.you > 0 && !g.riv ? 1 : g.riv > 0 && !g.you ? -1 : 2; if (g.you > x.y) { if (g.seg >= 2) x.late = 1; x.y = g.you; }
+      if (score && ++tick % 12 === 0 && !g.so && !g.done && d.mt && d.mt.on && !d.mt.done) { try { d.mt.sv = dnSnapG(g, x, pl.task); save(); } catch (e) {} } }, 250);
+    logDay0(0, 'daily_start', { id: id, dn: 1, score: score ? 1 : 0, resume: sv ? 1 : 0 });
   }
   function dnMatchEnd(g, m, r, n) {
     var dd = g.daily, x = dd.x || {}, d, pl, ok, pts, was; G = null; PL = PR = null; if (typeof micClose === 'function') micClose();
     if (g.riv > g.you) x.behind = 1; if (r.you > x.y && g.seg >= 2) x.late = 1; x.st = n;
-    dnUnfix(); dSnapBack(); d = dnDay(); pl = dnPlan(dd.k); ok = false; try { ok = !!DNTASK[dd.task][2](r, x); } catch (e) {}
+    dnUnfix(); dSnapBack(); d = S.dn && S.dn.k === dd.k ? S.dn : dnDay(); /* доиграл после полуночи: результат идёт в тот день, в который матч начат */ pl = dnPlan(dd.k); ok = false; try { ok = !!DNTASK[dd.task][2](r, x); } catch (e) {}
     pts = dnMtPts(r.you, r.riv, n, ok); was = d.fin;
     if (dd.score && d.k === dd.k) { d.mt = { done: 1, pts: pts, you: r.you, riv: r.riv, st: n, task: ok ? 1 : 0, hot: r.hot };
       S.daily = S.daily || {}; S.daily[d.k] = { id: m.id, you: r.you, riv: r.riv, st: n, hot: r.hot, pts: 0 }; var ks = Object.keys(S.daily).sort(); while (ks.length > 30) delete S.daily[ks.shift()];
@@ -306,20 +337,21 @@
     view = 'dailyend';
     screen(dnL('ИТОГ', 'RESULT'), '<span class="tag">' + dnL('МАТЧ ДНЯ · ДЛЯ СЕБЯ', 'DAILY GAME · FOR FUN') + '</span><section class="panel"><div class="final">' + r.you + ' : ' + r.riv + '<small>' + dnL('ЗВЁЗД ЗА ГОЛОВУ: ', 'STARS FOR A COOL HEAD: ') + n + dnL(' ИЗ 3', ' OF 3') + '</small></div><p>' + dnL('Задание дня: ', 'Task of the day: ') + pl.taskText + '. ' + (ok ? dnL('Выполнено.', 'Done.') : dnL('Не выполнено.', 'Missed.')) + '</p><p class="note">' + dnL('Так было бы очков матча: ', 'This would have been game points: ') + pts + dnL('. В зачёт дня записана первая попытка.', '. Your first try is the one on record.') + '</p></section>', '<button class="btn" type="button" data-act="daily">' + dnL('К МАТЧУ ДНЯ', 'BACK TO DAILY GAME') + '</button>');
   }
-  // вышел из матча дня через паузу: матч в зачёт не доигран, очков за него нет, день закрыт
+  // вышел из матча дня через паузу: матч встаёт на паузу и ждёт до полуночи. Не доиграл: засчитается счёт на момент выхода (см. dnSettle)
   function dnMatchQuit() {
-    var dd = G && G.daily; dnUnfix(); dSnapBack(); if (!dd || !dd.score) { save(); return; } var d = dnDay(); if (d.k === dd.k && !d.fin) { d.mt = { done: 1, cut: 1, pts: 0, you: 0, riv: 0, st: 0, task: 0 }; dnFinish(d); } save();
+    var g = G, dd = g && g.daily, d = S.dn; if (dd && dd.score && d && d.k === dd.k && d.mt && d.mt.on && !d.mt.done && !g.so && !g.done) { try { d.mt.sv = dnSnapG(g, dd.x || {}, dd.task); } catch (e) {} }
+    dnUnfix(); dSnapBack(); save(); if (dd && dd.score) logDay0(0, 'day_pause', { you: g.you, riv: g.riv, seg: g.seg });
   }
 
   /* ===== итог дня: табло картинкой, текст в стиле Wordle, код дня, таблица ===== */
   function dnSq(pts, max, n) { var on = Math.round(pts / max * n), s = '', i; for (i = 0; i < n; i++) s += i < on ? '🟩' : '⬜'; return s; }
   function dnText(d) {
-    var tot = d.tot != null ? d.tot : dnTotal(d), qz = d.qz || {}, mt = d.mt || {}, sq = qz.sq && qz.sq.length ? qz.sq.split('').map(function (c) { return c === '1' ? '🟩' : '🟥'; }).join('') : dnSq(qz.pts || 0, DN_MAX.qz, 5), st = '', i; for (i = 0; i < 3; i++) st += i < (mt.st || 0) ? '★' : '☆';
+    var tot = d.tot != null ? d.tot : dnTotal(d), qz = d.qz || {}, mt = d.mt || {}, mx = dnMax(d), sq = qz.sq && qz.sq.length ? qz.sq.split('').map(function (c) { return c === '1' ? '🟩' : '🟥'; }).join('') : dnSq(qz.pts || 0, DN_MAX.qz, 5), st = '', i; for (i = 0; i < 3; i++) st += i < (mt.st || 0) ? '★' : '☆';
     return dnL('СЕЗОН · Матч дня ', 'EDGE SEASON · Daily Game ') + dnDate(d.k) + '\n' +
       '⛸ ' + dnSq((d.sl || {}).pts || 0, DN_MAX.sl, 5) + ' ' + ((d.sl || {}).pts || 0) + '\n' +
       '❓ ' + sq + ' ' + (qz.pts || 0) + '\n' +
-      '🏒 ' + dnSq(mt.pts || 0, DN_MAX.mt, 5) + ' ' + (mt.cut ? '' : (mt.you || 0) + ':' + (mt.riv || 0) + ' ' + st + ' ') + (mt.pts || 0) + '\n' +
-      dnL('Итого ', 'Total ') + tot + dnL(' из 1000 · ', ' of 1000 · ') + dnRank(tot) + '\n' + dnL('Дней подряд: ', 'Day streak: ') + (d.row || 1) + '\n' + (d.code ? dnL('Код дня: ', 'Day code: ') + d.code + '\n' : '') + DN_LINK;
+      (d.nomt ? '🏒 🔒 ' + dnL('после 4-го матча сезона', 'after season game 4') : '🏒 ' + dnSq(mt.pts || 0, DN_MAX.mt, 5) + ' ' + (mt.cut ? '' : (mt.you || 0) + ':' + (mt.riv || 0) + ' ' + st + ' ') + (mt.pts || 0)) + '\n' +
+      dnL('Итого ', 'Total ') + tot + dnL(' из ', ' of ') + mx + ' · ' + dnRank(tot, mx) + '\n' + dnL('Дней подряд: ', 'Day streak: ') + (d.row || 1) + '\n' + (d.code ? dnL('Код дня: ', 'Day code: ') + d.code + '\n' : '') + DN_LINK;
   }
   function dnEndScreen(fresh) {
     var d = dnDay(); if (!d.fin) return dailyScreen(); var tot = d.tot, pl = dnPlan(d.k), vs = '', stk = '';
@@ -328,7 +360,7 @@
     if (fresh && d.stk && d.stk.length) stk = '<section class="panel panel--hot" id="dnstk"><span class="tag">' + dnL('НОВЫЕ НАКЛЕЙКИ В АЛЬБОМ', 'NEW STICKERS FOR YOUR ALBUM') + '</span><p>' + d.stk.map(function (id) { return '★ ' + (DNSTK[id] ? dnL(DNSTK[id][0], DNSTK[id][1]) : id); }).join('<br>') + '</p></section>';
     screen(dnL('ИТОГ ДНЯ', 'DAY RESULT'), '<span class="tag">' + dnL('МАТЧ ДНЯ · ', 'DAILY GAME · ') + dnDate(d.k).toUpperCase() + '</span>' + vs +
       '<canvas id="dncard" width="1080" height="1920" style="display:block;width:100%;max-width:270px;margin:8px auto;image-rendering:pixelated" role="img" aria-label="' + dnL('Табло дня', 'Day scoreboard') + '"></canvas>' +
-      (d.rested ? '<p class="note" style="text-align:center">' + dnL('Вчера Дед дал выходной. Серия продолжается.', 'Gramps gave you yesterday off. The streak goes on.') + '</p>' : '') + stk +
+      (d.mt && d.mt.late ? '<p class="note" style="text-align:center">' + dnL('Матч не был доигран до полуночи: засчитан счёт на момент выхода.', 'The game was not finished by midnight: the score at the moment you left is what counted.') + '</p>' : '') + (d.nomt ? '<p class="note" style="text-align:center">' + dnL('Матч дня откроется после четвёртого матча сезона. Пока день считается из 600.', 'The game of the day opens after your fourth season game. Until then the day is out of 600.') + '</p>' : '') + (d.rested ? '<p class="note" style="text-align:center">' + dnL('Вчера Дед дал выходной. Серия продолжается.', 'Gramps gave you yesterday off. The streak goes on.') + '</p>' : '') + stk +
       '<section class="panel"><span class="tag">' + dnL('ИТОГ ТЕКСТОМ', 'RESULT AS TEXT') + '</span><pre id="dntext" class="dntext">' + esc(dnText(d)) + '</pre>' +
       '<p class="note">' + dnL('Код дня: ', 'Day code: ') + '<b>' + d.code + '</b>. ' + dnL('Друг вводит его в поле «Код друга» и видит, кто кого.', 'A friend types it into the Friend Code box to see who won the day.') + '</p></section>' + dnTableHtml(d.k, 1) + '<p class="note" id="dnmsg" style="text-align:center"></p>',
       '<button class="btn" type="button" data-act="dnshare">' + dnL('ПОДЕЛИТЬСЯ ТАБЛО', 'SHARE SCOREBOARD') + '</button><button class="opt" type="button" data-act="dntext"><b>' + dnL('ПОДЕЛИТЬСЯ ТЕКСТОМ', 'SHARE AS TEXT') + '</b></button><button class="opt" type="button" data-act="home"><b>' + dnL('В РАЗДЕВАЛКУ', 'LOCKER ROOM') + '</b></button>');
@@ -336,7 +368,7 @@
   }
   // табло для сторис: 1080 на 1920, рисуется точками 3 на 3 (сетка 360 на 640)
   function dnCard(d, pl) {
-    var c = document.getElementById('dncard'); if (!c) return; var x = c.getContext('2d'), tot = d.tot, i; x.setTransform(3, 0, 0, 3, 0, 0); x.imageSmoothingEnabled = false;
+    var c = document.getElementById('dncard'); if (!c) return; var x = c.getContext('2d'), tot = d.tot, i, mx = dnMax(d), t1 = Math.round(tot * 1000 / mx); x.setTransform(3, 0, 0, 3, 0, 0); x.imageSmoothingEnabled = false;
     function B(cl, bx, by, w, h) { x.fillStyle = cl; x.fillRect(bx, by, w, h); }
     function T(t, px, py, cl, sz, al) { x.font = sz + 'px "Press Start 2P", monospace'; x.textAlign = al || 'center'; x.textBaseline = 'top'; x.fillStyle = cl; x.fillText(t, px, py); }
     function fit(t, w, sz) { x.font = sz + 'px "Press Start 2P", monospace'; while (sz > 6 && x.measureText(t).width > w) { sz--; x.font = sz + 'px "Press Start 2P", monospace'; } return sz; }
@@ -346,14 +378,14 @@
     // табло: три строки этапов
     var rows = [[dnL('СЛАЛОМ', 'SLALOM'), (d.sl || {}).pts || 0, DN_MAX.sl], [dnL('КВИЗ', 'QUIZ'), (d.qz || {}).pts || 0, DN_MAX.qz], [dnL('МАТЧ', 'GAME'), (d.mt || {}).pts || 0, DN_MAX.mt]];
     B('#181425', 28, 140, 304, 190);
-    rows.forEach(function (r, n) { var y = 156 + n * 58, w = Math.round(280 * r[1] / r[2]); T(r[0], 40, y, '#c0cbdc', 12, 'left'); T(String(r[1]), 320, y - 2, '#fee761', 16, 'right'); B('#3a4466', 40, y + 24, 280, 10); B(n === 2 ? '#e43b44' : n === 1 ? '#feae34' : '#2ce8f5', 40, y + 24, w, 10); });
+    rows.forEach(function (r, n) { var y = 156 + n * 58, w = Math.round(280 * r[1] / r[2]), lock = n === 2 && d.nomt; T(r[0], 40, y, lock ? '#5a6988' : '#c0cbdc', 12, 'left'); if (lock) T(dnL('ПОСЛЕ МАТЧА 4', 'AFTER GAME 4'), 320, y + 2, '#5a6988', 8, 'right'); else T(String(r[1]), 320, y - 2, '#fee761', 16, 'right'); B('#3a4466', 40, y + 24, 280, 10); B(n === 2 ? '#e43b44' : n === 1 ? '#feae34' : '#2ce8f5', 40, y + 24, w, 10); });
     if (d.mt && !d.mt.cut && d.mt.you != null) { var sc = pl.team + ' ' + d.mt.you + ':' + d.mt.riv; T(sc, 180, 340, '#8b9bb4', fit(sc, 300, 8)); }
     // сумма
-    B('#181425', 28, 360, 304, 96); T(String(tot), 180, 372, tot >= 800 ? '#fee761' : tot >= 600 ? '#63c74d' : '#ffffff', 44); T(dnL('ИЗ 1000', 'OF 1000'), 180, 430, '#8b9bb4', 10);
-    var rk = dnRank(tot); T(rk, 180, 470, '#2ce8f5', fit(rk, 300, 14));
+    B('#181425', 28, 360, 304, 96); T(String(tot), 180, 372, t1 >= 800 ? '#fee761' : t1 >= 600 ? '#63c74d' : '#ffffff', 44); T(dnL('ИЗ ', 'OF ') + mx, 180, 430, '#8b9bb4', 10);
+    var rk = dnRank(tot, mx); T(rk, 180, 470, '#2ce8f5', fit(rk, 300, 14));
     T(dnL('РЕКОРД ', 'BEST ') + (S.dnBest || tot), 100, 502, d.rec ? '#fee761' : '#c0cbdc', 9); T(dnL('СЕРИЯ ', 'STREAK ') + (d.row || 1), 260, 502, '#feae34', 9);
     // фраза Деда
-    B('#3a4466', 28, 524, 304, 2); T(dnL('ДЕД:', 'GRAMPS:'), 180, 536, '#8b9bb4', 8); var ls = wrap('«' + dnDed(tot) + '»', 296, 9); for (i = 0; i < ls.length && i < 3; i++) T(ls[i], 180, 552 + i * 15, '#ffffff', 9);
+    B('#3a4466', 28, 524, 304, 2); T(dnL('ДЕД:', 'GRAMPS:'), 180, 536, '#8b9bb4', 8); var ls = wrap('«' + dnDed(tot, mx) + '»', 296, 9); for (i = 0; i < ls.length && i < 3; i++) T(ls[i], 180, 552 + i * 15, '#ffffff', 9);
     T(DN_LINK.toUpperCase(), 180, 606, '#fee761', 9);
   }
   /* ===== родительский замок: пример на умножение перед тем, как игра отдаст что-то наружу (поделиться, ссылка). Игра детская ===== */
@@ -384,7 +416,7 @@
     var me = d.tot, he = v.tot, res = me > he ? 1 : me < he ? -1 : 0;
     function row(nm, a, b) { return '<span>' + nm + '</span><b style="color:' + (a > b ? '#63c74d' : a < b ? '#e43b44' : '#fee761') + '">' + a + '</b><b style="color:#8b9bb4">' + b + '</b>'; }
     return '<section class="panel panel--hot" id="dnvs"><span class="tag">' + dnL('ВЫЗОВ ДРУГА', 'FRIEND CHALLENGE') + '</span><h2 class="h2">' + dnL('ТЫ ', 'YOU ') + me + ' : ' + he + dnL(' ДРУГ', ' FRIEND') + '</h2><p>' + (res > 0 ? dnL('День за тобой.', 'The day is yours.') : res < 0 ? dnL('Сегодня друг сильнее.', 'Your friend took the day.') : dnL('Ничья.', 'A tie.')) + '</p>' +
-      '<div class="stats" style="grid-template-columns:1fr auto auto"><span></span><b>' + dnL('ТЫ', 'YOU') + '</b><b style="color:#8b9bb4">' + dnL('ДРУГ', 'FRIEND') + '</b>' + row(dnL('Слалом', 'Slalom'), d.sl.pts || 0, v.sl) + row(dnL('Квиз', 'Quiz'), d.qz.pts || 0, v.qz) + row(dnL('Матч', 'Game'), d.mt.pts || 0, v.mt) + '</div></section>';
+      '<div class="stats" style="grid-template-columns:1fr auto auto"><span></span><b>' + dnL('ТЫ', 'YOU') + '</b><b style="color:#8b9bb4">' + dnL('ДРУГ', 'FRIEND') + '</b>' + row(dnL('Слалом', 'Slalom'), d.sl.pts || 0, v.sl) + row(dnL('Квиз', 'Quiz'), d.qz.pts || 0, v.qz) + row(dnL('Матч', 'Game'), (d.mt || {}).pts || 0, v.mt) + '</div></section>';
   }
   function dnVsScreen(v) {
     var d = dnDay(); view = 'chal';
@@ -450,8 +482,8 @@
     if (a === 'quityes' && G && G.daily && G.daily.dn) { dnMatchQuit(); return false; }
     if ((a === 'home' || a === 'quityes' || a === 'friend') && DSNAP && !(G && G.daily && a !== 'quityes')) { dnUnfix(); dSnapBack(); save(); return false; }
     if (a === 'daily') { dailyScreen(); return true; }
-    if (a === 'dailygo') { var d = dnDay(), st; if (!dayMatch(d.k)) { dailyScreen(); return true; } dnHeal(d); st = dnStage(d); if (st === 'sl') dnSlGo(true); else if (st === 'qz') dnQzGo(true); else if (st === 'mt') dnMatchGo(true); else dnEndScreen(false); return true; }
-    if (a === 'dnfun') { var q = el && el.getAttribute ? el.getAttribute('data-k') : ''; if (!dnDay().fin) { dailyScreen(); return true; } if (q === 'sl') dnSlGo(false); else if (q === 'qz') dnQzGo(false); else if (q === 'mt') dnMatchGo(false); return true; }
+    if (a === 'dailygo') { var d = dnDay(), st; dnHeal(d); st = dnStage(d); if (st === 'sl') dnSlGo(true); else if (st === 'qz') dnQzGo(true); else if (st === 'mt') dnMatchGo(true); else dnEndScreen(false); return true; }
+    if (a === 'dnfun') { var q = el && el.getAttribute ? el.getAttribute('data-k') : ''; if (!dnDay().fin) { dailyScreen(); return true; } if (q === 'sl') dnSlGo(false); else if (q === 'qz') dnQzGo(false); else if (q === 'mt' && dayMatch(dnDay().k)) dnMatchGo(false); return true; }
     if (a === 'dnend') { dnEndScreen(false); return true; }
     if (a === 'dnghost') { S.dnGhostOff = S.dnGhostOff ? 0 : 1; save(); dailyScreen(); return true; }
     if (a === 'dnshare') { dnGate(dnShareImg); return true; }
@@ -462,5 +494,5 @@
     return false;
   }
   if (typeof window !== 'undefined') { window.__daily = { pool: dPool, make: dCodeMake, read: dCodeRead, match: dayMatch, key: dayKey, snap: function () { return !!DSNAP; } };
-    window.__day = { plan: dnPlan, day: dnDay, stage: function () { return dnStage(dnDay()); }, slPts: dnSlPts, qzPts: dnQzPts, mtPts: dnMtPts, total: dnTotal, rank: dnRank, text: function () { return dnText(dnDay()); }, codeMake: dnCodeMake, codeRead: dnCodeRead, rowNow: dnRowNow, finish: dnFinish, tasks: DNTASK, week: DNWEEK, legends: DNLEG, leg: dnLeg, server: DN_SERVER, stickers: DNSTK, ov: function () { return DNOV; }, max: DN_MAX, idx: dayIdx, end: dnEndScreen, go: dnMatchGo };
+    window.__day = { plan: dnPlan, day: dnDay, stage: function () { return dnStage(dnDay()); }, slPts: dnSlPts, qzPts: dnQzPts, mtPts: dnMtPts, total: dnTotal, rank: dnRank, text: function () { return dnText(dnDay()); }, codeMake: dnCodeMake, codeRead: dnCodeRead, rowNow: dnRowNow, finish: dnFinish, tasks: DNTASK, week: DNWEEK, legends: DNLEG, leg: dnLeg, server: DN_SERVER, stickers: DNSTK, ov: function () { return DNOV; }, max: DN_MAX, dayMax: dnMax, paused: function () { return dnPaused(dnDay()); }, settle: dnSettle, idx: dayIdx, end: dnEndScreen, go: dnMatchGo };
     window.__dayStickers = DNSTK; }
