@@ -1,0 +1,6106 @@
+{
+ "version": 1,
+ "note": "Вопросы квиза Деда, пачка 3 (200 новых). correct: номер верного ответа с нуля. Каждый факт проверен по двум источникам: source и source2. Виды: text, truefalse, order, number, silhouette. region: en = только для английской версии. story = id нашей байки. Лимиты: вопрос до 90 знаков, ответ до 22 (order до 30), факт до 100.",
+ "questions": [
+  {
+   "id": "b3_001",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Кто подарил хоккею его главный кубок в 1892 году?",
+    "en": "Who donated hockey's most famous trophy back in 1892?"
+   },
+   "options": {
+    "ru": [
+     "Принц Уэльский",
+     "Король Георг",
+     "Лорд Байрон",
+     "Лорд Стэнли"
+    ],
+    "en": [
+     "The Prince of Wales",
+     "King George",
+     "Lord Byron",
+     "Lord Stanley"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Лорд Стэнли был генерал-губернатором Канады. Чаша обошлась ему в десять гиней.",
+    "en": "Lord Stanley was Governor General of Canada. The bowl cost him ten guineas."
+   },
+   "source": "https://en.wikipedia.org/wiki/Stanley_Cup",
+   "source2": "https://www.nhl.com/news/how-stanley-cup-came-to-be-287700534"
+  },
+  {
+   "id": "b3_002",
+   "topic": "history",
+   "diff": 3,
+   "type": "truefalse",
+   "q": {
+    "ru": "Лорд Стэнли ни разу не увидел матча за свой кубок.",
+    "en": "Lord Stanley never saw a single game played for his own Cup."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "В 1893 году он вернулся в Англию раньше, чем кубок получил первого чемпиона.",
+    "en": "He went home to England in 1893, before the Cup had its first champion."
+   },
+   "source": "https://en.wikipedia.org/wiki/Stanley_Cup",
+   "source2": "https://hhof.com/StanleyCupJournal/exSCJ_08.shtml"
+  },
+  {
+   "id": "b3_003",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько Кубков Стэнли у «Монреаль Канадиенс», рекордсмена НХЛ?",
+    "en": "How many Stanley Cups have the Montreal Canadiens won, the most of any team?"
+   },
+   "options": {
+    "ru": [
+     "13",
+     "18",
+     "24",
+     "31"
+    ],
+    "en": [
+     "13",
+     "18",
+     "24",
+     "31"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Последний, 24-й, взяли в 1993 году. У «Торонто», второго в списке, их 13.",
+    "en": "The 24th and latest came in 1993. Toronto is next on the list with 13."
+   },
+   "source": "https://en.wikipedia.org/wiki/Montreal_Canadiens",
+   "source2": "https://www.guinnessworldrecords.com/world-records/64005-most-stanley-cup-wins-by-a-team"
+  },
+  {
+   "id": "b3_004",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько голов забил Теему Селянне в своём первом сезоне в НХЛ, 1992/93?",
+    "en": "How many goals did Teemu Selanne score as an NHL rookie in 1992-93?"
+   },
+   "options": {
+    "ru": [
+     "53",
+     "61",
+     "76",
+     "84"
+    ],
+    "en": [
+     "53",
+     "61",
+     "76",
+     "84"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Рекорд новичков. Прежний, 53 гола Майка Босси, он побил с большим запасом.",
+    "en": "A rookie record. He blew past the old mark, Mike Bossy's 53."
+   },
+   "source": "https://en.wikipedia.org/wiki/Teemu_Selänne",
+   "source2": "https://www.guinnessworldrecords.com/world-records/most-goals-scored-by-a-rookie-in-an-nhl-season"
+  },
+  {
+   "id": "b3_005",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько матчей подряд без замен отыграл вратарь Гленн Холл?",
+    "en": "How many complete games in a row did goalie Glenn Hall play?"
+   },
+   "options": {
+    "ru": [
+     "152",
+     "302",
+     "502",
+     "702"
+    ],
+    "en": [
+     "152",
+     "302",
+     "502",
+     "702"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "С 1955 по 1962 год, и всё это без маски. Его прозвали Мистер Вратарь.",
+    "en": "From 1955 to 1962, all without a mask. They called him Mr. Goalie."
+   },
+   "source": "https://en.wikipedia.org/wiki/Glenn_Hall",
+   "source2": "https://thehockeywriters.com/nhl-ten-most-impressive-streaks/"
+  },
+  {
+   "id": "b3_006",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Кто сыграл в НХЛ 1064 матча подряд, не пропустив ни одного?",
+    "en": "Who played 1,064 NHL games in a row without missing one?"
+   },
+   "options": {
+    "ru": [
+     "Кит Яндл",
+     "Даг Джарвис",
+     "Патрик Марло",
+     "Фил Кессел"
+    ],
+    "en": [
+     "Keith Yandle",
+     "Doug Jarvis",
+     "Patrick Marleau",
+     "Phil Kessel"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Серия шла с 2009 по 2023 год. За это время Кессел выиграл три Кубка Стэнли.",
+    "en": "The streak ran from 2009 to 2023. Along the way Kessel won three Stanley Cups."
+   },
+   "source": "https://en.wikipedia.org/wiki/Phil_Kessel",
+   "source2": "https://www.cbc.ca/sports/the-buzzer-newsletter-phil-kessel-nhl-ironman-1.6630724"
+  },
+  {
+   "id": "b3_007",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько шайб забил Джо Мэлоун в одном матче НХЛ в 1920 году?",
+    "en": "How many goals did Joe Malone score in a single NHL game in 1920?"
+   },
+   "options": {
+    "ru": [
+     "5",
+     "6",
+     "7",
+     "9"
+    ],
+    "en": [
+     "5",
+     "6",
+     "7",
+     "9"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "31 января 1920 года. Рекорду больше ста лет.",
+    "en": "January 31, 1920. The record is more than a hundred years old."
+   },
+   "source": "https://en.wikipedia.org/wiki/Joe_Malone",
+   "source2": "https://www.nhl.com/news/joe-malone-7-goal-game-remains-nhl-record-106-years-later"
+  },
+  {
+   "id": "b3_008",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "За сколько матчей Гретцки забил 50 голов в сезоне 1981/82?",
+    "en": "How many games did Gretzky need to score 50 goals in 1981-82?"
+   },
+   "options": {
+    "ru": [
+     "39",
+     "45",
+     "50",
+     "56"
+    ],
+    "en": [
+     "39",
+     "45",
+     "50",
+     "56"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "До него пределом считали 50 голов за 50 матчей. Он справился за 39.",
+    "en": "Before him, 50 goals in 50 games was the gold standard. He did it in 39."
+   },
+   "source": "https://en.wikipedia.org/wiki/50_goals_in_50_games",
+   "source2": "https://oilersnation.com/news/nhl-history-wayne-gretzky-hits-50-goals-in-39-games"
+  },
+  {
+   "id": "b3_009",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто 18 января 1958 года стал первым темнокожим игроком в истории НХЛ?",
+    "en": "Who became the NHL's first Black player on January 18, 1958?"
+   },
+   "options": {
+    "ru": [
+     "Грант Фюр",
+     "Херб Карнеги",
+     "Джером Игинла",
+     "Вилли О'Ри"
+    ],
+    "en": [
+     "Grant Fuhr",
+     "Herb Carnegie",
+     "Jarome Iginla",
+     "Willie O'Ree"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Он играл за «Бостон». В 2018 году его приняли в Зал хоккейной славы.",
+    "en": "He played for the Boston Bruins. In 2018 he entered the Hockey Hall of Fame."
+   },
+   "source": "https://en.wikipedia.org/wiki/Willie_O'Ree",
+   "source2": "https://www.nhl.com/community/willie-oree"
+  },
+  {
+   "id": "b3_010",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто в 1992 году стал первой женщиной, сыгравшей в матче команды НХЛ?",
+    "en": "Who in 1992 became the first woman to play in a game for an NHL team?"
+   },
+   "options": {
+    "ru": [
+     "Анджела Джеймс",
+     "Камми Гранато",
+     "Манон Рео",
+     "Хилари Найт"
+    ],
+    "en": [
+     "Angela James",
+     "Cammi Granato",
+     "Manon Rheaume",
+     "Hilary Knight"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Вратарь, 20 лет. Отыграла период за «Тампу» в предсезонном матче.",
+    "en": "A goalie, age 20. She played one period for Tampa Bay in a preseason game."
+   },
+   "source": "https://en.wikipedia.org/wiki/Manon_Rhéaume",
+   "source2": "https://www.upi.com/Archives/1992/09/24/Female-goalie-makes-NHL-debut/8507717307200/"
+  },
+  {
+   "id": "b3_011",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "В какой клуб «Эдмонтон» обменял Уэйна Гретцки 9 августа 1988 года?",
+    "en": "Which team did Edmonton trade Wayne Gretzky to on August 9, 1988?"
+   },
+   "options": {
+    "ru": [
+     "Детройт",
+     "Лос-Анджелес",
+     "Сент-Луис",
+     "Рейнджерс"
+    ],
+    "en": [
+     "Red Wings",
+     "Kings",
+     "Blues",
+     "Rangers"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "В Канаде его до сих пор зовут просто «Тот самый обмен».",
+    "en": "In Canada people still call it simply \"The Trade.\""
+   },
+   "source": "https://en.wikipedia.org/wiki/Wayne_Gretzky",
+   "source2": "https://www.nhl.com/news/wayne-gretzky-100-greatest-nhl-hockey-players-285574558"
+  },
+  {
+   "id": "b3_012",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Почему Яромир Ягр всю карьеру играл под номером 68?",
+    "en": "Why did Jaromir Jagr wear number 68 his whole career?"
+   },
+   "options": {
+    "ru": [
+     "В память о 1968 годе",
+     "Год рождения отца",
+     "Номер его кумира",
+     "Выпал по жребию"
+    ],
+    "en": [
+     "To remember 1968",
+     "His dad's birth year",
+     "His idol's number",
+     "It was a random pick"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Так он чтит память деда и события 1968 года в родной Чехословакии.",
+    "en": "It honors his grandfather and the events of 1968 in his home country, Czechoslovakia."
+   },
+   "source": "https://en.wikipedia.org/wiki/Jaromír_Jágr",
+   "source2": "https://www.thescore.com/nhl/news/859512"
+  },
+  {
+   "id": "b3_013",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Почему Сидни Кросби играет под номером 87?",
+    "en": "Why does Sidney Crosby wear number 87?"
+   },
+   "options": {
+    "ru": [
+     "Выпал по жребию",
+     "Номер отца",
+     "Столько голов за сезон",
+     "Его дата рождения"
+    ],
+    "en": [
+     "It was a random pick",
+     "His dad's number",
+     "Goals in one season",
+     "His birthday"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Он родился 7 августа 1987 года. По-американски дата пишется 8/7/87.",
+    "en": "He was born August 7, 1987. That's 8/7/87."
+   },
+   "source": "https://en.wikipedia.org/wiki/Sidney_Crosby",
+   "source2": "https://thecanadianencyclopedia.ca/en/article/sidney-crosby"
+  },
+  {
+   "id": "b3_014",
+   "topic": "history",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "Номер 99 в НХЛ не может взять ни один игрок ни в одной команде.",
+    "en": "No player on any NHL team is allowed to wear number 99."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "В 2000 году лига вывела 99-й номер из обращения сразу во всех клубах.",
+    "en": "In 2000 the league retired 99 for every team at once."
+   },
+   "source": "https://en.wikipedia.org/wiki/Wayne_Gretzky",
+   "source2": "https://www.cbsnews.com/news/no-99-is-gretzkys-forever"
+  },
+  {
+   "id": "b3_015",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "«Монреаль Канадиенс» старше самой НХЛ.",
+    "en": "The Montreal Canadiens are older than the NHL itself."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Клуб основан в 1909 году, а лига появилась только в 1917-м.",
+    "en": "The club was founded in 1909. The league didn't start until 1917."
+   },
+   "source": "https://en.wikipedia.org/wiki/Montreal_Canadiens",
+   "source2": "https://www.biographi.ca/en/bio/kendall_george_washington_15E.html"
+  },
+  {
+   "id": "b3_016",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Какая команда из США первой выиграла Кубок Стэнли, ещё в 1917 году?",
+    "en": "Which was the first U.S. team to win the Stanley Cup, back in 1917?"
+   },
+   "options": {
+    "ru": [
+     "Чикаго Блэкхокс",
+     "Бостон Брюинз",
+     "Сиэтл Метрополитанс",
+     "Нью-Йорк Рейнджерс"
+    ],
+    "en": [
+     "Chicago Black Hawks",
+     "Boston Bruins",
+     "Seattle Metropolitans",
+     "New York Rangers"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "В финале они обыграли «Монреаль». В НХЛ эта команда никогда не играла.",
+    "en": "They beat Montreal in the final. The team never played in the NHL."
+   },
+   "source": "https://en.wikipedia.org/wiki/Seattle_Metropolitans",
+   "source2": "https://www.historylink.org/file/20877"
+  },
+  {
+   "id": "b3_017",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "В сезоне 2004/05 в НХЛ не сыграли ни одного матча.",
+    "en": "Not a single NHL game was played in the 2004-05 season."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Локаут: лига и игроки не договорились. Кубок Стэнли в тот год не вручали.",
+    "en": "A lockout: the league and players could not agree. No Stanley Cup was awarded that year."
+   },
+   "source": "https://en.wikipedia.org/wiki/2004%E2%80%9305_NHL_lockout",
+   "source2": "https://hhof.com/thecollection/stanleycup_factsfirstsfauxpaus.html"
+  },
+  {
+   "id": "b3_018",
+   "topic": "history",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "Каждый игрок команды-чемпиона получает Кубок Стэнли на целый день.",
+    "en": "Every player on the winning team gets to spend a day with the Stanley Cup."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Кубок возили на рыбалку, в горы и в родные деревни. С ним всегда едет хранитель.",
+    "en": "The Cup has gone fishing, up mountains and to tiny hometowns. A keeper always travels with it."
+   },
+   "source": "https://en.wikipedia.org/wiki/Stanley_Cup",
+   "source2": "https://thehockeywriters.com/little-known-facts-about-the-stanley-cup/"
+  },
+  {
+   "id": "b3_019",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Какой приз НХЛ получает лучший бомбардир сезона?",
+    "en": "Which NHL trophy goes to the player with the most points in a season?"
+   },
+   "options": {
+    "ru": [
+     "Харт Трофи",
+     "Арт Росс Трофи",
+     "Колдер Трофи",
+     "Везина Трофи"
+    ],
+    "en": [
+     "Hart Trophy",
+     "Art Ross Trophy",
+     "Calder Trophy",
+     "Vezina Trophy"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Очки: это голы плюс передачи. Гретцки брал этот приз десять раз.",
+    "en": "Points are goals plus assists. Gretzky won this one ten times."
+   },
+   "source": "https://en.wikipedia.org/wiki/Art_Ross_Trophy",
+   "source2": "https://hhof.com/thecollection/nhltrophies.html"
+  },
+  {
+   "id": "b3_020",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Кому в НХЛ вручают Везина Трофи?",
+    "en": "Who gets the NHL's Vezina Trophy?"
+   },
+   "options": {
+    "ru": [
+     "Лучшему тренеру",
+     "Лучшему защитнику",
+     "Лучшему вратарю",
+     "Лучшему новичку"
+    ],
+    "en": [
+     "The best coach",
+     "The best defenseman",
+     "The best goalie",
+     "The best rookie"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Приз назван в честь Жоржа Везина, вратаря «Монреаля» 1910-1920-х годов.",
+    "en": "It is named for Georges Vezina, Montreal's goalie in the 1910s and 1920s."
+   },
+   "source": "https://en.wikipedia.org/wiki/Vezina_Trophy",
+   "source2": "https://hhof.com/thecollection/nhltrophies.html"
+  },
+  {
+   "id": "b3_021",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кому в НХЛ вручают Джек Адамс Эворд?",
+    "en": "Who gets the NHL's Jack Adams Award?"
+   },
+   "options": {
+    "ru": [
+     "Лучшему вратарю",
+     "Лучшему тренеру",
+     "Лучшему капитану",
+     "Лучшему судье"
+    ],
+    "en": [
+     "The best goalie",
+     "The best coach",
+     "The best captain",
+     "The best referee"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Его дают тренеру, который больше всех сделал для успеха своей команды.",
+    "en": "It goes to the coach who did the most for his team's success."
+   },
+   "source": "https://en.wikipedia.org/wiki/Jack_Adams_Award",
+   "source2": "https://hhof.com/thecollection/nhltrophies.html"
+  },
+  {
+   "id": "b3_022",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Кому в НХЛ вручают Фрэнк Селки Трофи?",
+    "en": "Who gets the NHL's Frank J. Selke Trophy?"
+   },
+   "options": {
+    "ru": [
+     "Лучшему новичку",
+     "Форварду за оборону",
+     "Самому быстрому",
+     "Лучшему капитану"
+    ],
+    "en": [
+     "The best rookie",
+     "Best defensive forward",
+     "The fastest skater",
+     "The best captain"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Нападающему, который лучше всех помогает в защите. Патрис Бержерон брал его 6 раз.",
+    "en": "It goes to the forward who is best at defense. Patrice Bergeron won it six times."
+   },
+   "source": "https://en.wikipedia.org/wiki/Frank_J._Selke_Trophy",
+   "source2": "https://hhof.com/thecollection/nhltrophies.html"
+  },
+  {
+   "id": "b3_023",
+   "topic": "history",
+   "diff": 3,
+   "type": "truefalse",
+   "q": {
+    "ru": "Вратаря Жоржа Везина прозвали Огурцом из Шикутими.",
+    "en": "Goalie Georges Vezina was nicknamed the Chicoutimi Cucumber."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "За хладнокровие. У англичан есть поговорка: спокоен, как огурец.",
+    "en": "Because he stayed \"cool as a cucumber\" in the net."
+   },
+   "source": "https://en.wikipedia.org/wiki/Georges_Vézina",
+   "source2": "https://www.nhl.com/news/georges-vezina-100-greatest-nhl-hockey-players-284228760?tid=283865022"
+  },
+  {
+   "id": "b3_024",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Чей бросок на Матче звёзд 2012 года разогнал шайбу до 175 км/ч, рекорд НХЛ?",
+    "en": "Whose 108.8 mph slap shot at the 2012 All-Star weekend set the NHL record?"
+   },
+   "options": {
+    "ru": [
+     "Эл Макиннис",
+     "Александр Овечкин",
+     "Здено Хара",
+     "Ши Уэбер"
+    ],
+    "en": [
+     "Al MacInnis",
+     "Alexander Ovechkin",
+     "Zdeno Chara",
+     "Shea Weber"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "175,1 км/ч. Хара выигрывал конкурс на силу броска пять раз подряд.",
+    "en": "108.8 miles per hour. Chara won the hardest shot contest five times in a row."
+   },
+   "source": "https://en.wikipedia.org/wiki/Zdeno_Chára",
+   "source2": "https://www.guinnessworldrecords.com/world-records/fastest-ice-hockey-shot-in-nhl"
+  },
+  {
+   "id": "b3_025",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Какого роста Здено Хара, самый высокий игрок в истории НХЛ?",
+    "en": "How tall is Zdeno Chara, the tallest player in NHL history?"
+   },
+   "options": {
+    "ru": [
+     "196 см",
+     "201 см",
+     "206 см",
+     "211 см"
+    ],
+    "en": [
+     "6 ft 5 in",
+     "6 ft 7 in",
+     "6 ft 9 in",
+     "6 ft 11 in"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "На коньках больше двух метров десяти. Клюшку ему разрешили длиннее, чем всем.",
+    "en": "On skates he stood about seven feet. The league let him use an extra-long stick."
+   },
+   "source": "https://en.wikipedia.org/wiki/Zdeno_Chára",
+   "source2": "http://www.guinnessworldrecords.com/world-records/tallest-player-in-nhl-ice-hockey/"
+  },
+  {
+   "id": "b3_026",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "«Сент-Луис» в январе 2019 года был последним в НХЛ, а в июне взял Кубок Стэнли.",
+    "en": "St. Louis sat last in the NHL in January 2019 and won the Stanley Cup that June."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Это был первый Кубок клуба за 52 года в лиге. Никогда не поздно.",
+    "en": "It was the team's first Cup in 52 years in the league. It's never too late."
+   },
+   "source": "https://en.wikipedia.org/wiki/2018%E2%80%9319_St._Louis_Blues_season",
+   "source2": "https://www.nhl.com/blues/news/blues-year-in-review-2019-313279546"
+  },
+  {
+   "id": "b3_027",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько братьев Саттеров играло в НХЛ?",
+    "en": "How many Sutter brothers played in the NHL?"
+   },
+   "options": {
+    "ru": [
+     "3",
+     "4",
+     "6",
+     "8"
+    ],
+    "en": [
+     "3",
+     "4",
+     "6",
+     "8"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Шестеро из семи братьев с фермы в Альберте. Потом в лигу пришли и их сыновья.",
+    "en": "Six of seven brothers from a farm in Alberta. Later their sons made the league too."
+   },
+   "source": "https://en.wikipedia.org/wiki/Sutter_family",
+   "source2": "https://www.cbc.ca/sports/hockey/hundreds-attend-funeral-for-louis-sutter-1.523250"
+  },
+  {
+   "id": "b3_028",
+   "topic": "history",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "Горди Хоу играл в одной команде с двумя своими сыновьями.",
+    "en": "Gordie Howe played on the same team as two of his sons."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Марк и Марти Хоу. Втроём они играли за «Хьюстон», а потом за «Хартфорд».",
+    "en": "Mark and Marty Howe. The three played together in Houston and later in Hartford."
+   },
+   "source": "https://en.wikipedia.org/wiki/Gordie_Howe",
+   "source2": "https://www.nhl.com/news/gordie-howe-skates-on-same-line-as-sons-287467494"
+  },
+  {
+   "id": "b3_029",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "В каком году «Вашингтон» с капитаном Овечкиным впервые выиграл Кубок Стэнли?",
+    "en": "In what year did Ovechkin's Washington Capitals win their first Stanley Cup?"
+   },
+   "options": {
+    "ru": [
+     "2009",
+     "2014",
+     "2018",
+     "2021"
+    ],
+    "en": [
+     "2009",
+     "2014",
+     "2018",
+     "2021"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "В финале обыграли «Вегас». Овечкин ждал этого Кубка тринадцать сезонов.",
+    "en": "They beat Vegas in the final. Ovechkin had waited 13 seasons for that Cup."
+   },
+   "source": "https://en.wikipedia.org/wiki/2018_Stanley_Cup_Final",
+   "source2": "https://www.hockey-reference.com/teams/WSH/2018.html"
+  },
+  {
+   "id": "b3_030",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "В каком году имена россиян впервые появились на Кубке Стэнли?",
+    "en": "In what year were Russian players' names first engraved on the Stanley Cup?"
+   },
+   "options": {
+    "ru": [
+     "1989",
+     "1994",
+     "1997",
+     "2004"
+    ],
+    "en": [
+     "1989",
+     "1994",
+     "1997",
+     "2004"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "«Рейнджерс»: Ковалёв, Зубов, Немчинов и Карповцев.",
+    "en": "The Rangers' Kovalev, Zubov, Nemchinov and Karpovtsev."
+   },
+   "source": "https://en.wikipedia.org/wiki/1994_Stanley_Cup_Final",
+   "source2": "https://thehockeywriters.com/rangers-russian-talent-gamble-stanley-cup-1994/"
+  },
+  {
+   "id": "b3_031",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Как называли пятёрку «Детройта»: Фёдоров, Ларионов, Козлов, Фетисов, Константинов?",
+    "en": "What was Detroit's unit of Fedorov, Larionov, Kozlov, Fetisov and Konstantinov called?"
+   },
+   "options": {
+    "ru": [
+     "Красная армия",
+     "Русская пятёрка",
+     "Московский экспресс",
+     "Русские ракеты"
+    ],
+    "en": [
+     "The Red Army",
+     "The Russian Five",
+     "The Moscow Express",
+     "The Russian Rockets"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Тренер Скотти Боумен собрал их вместе в октябре 1995 года.",
+    "en": "Coach Scotty Bowman first put them together in October 1995."
+   },
+   "story": "fedorov",
+   "source": "https://en.wikipedia.org/wiki/Russian_Five",
+   "source2": "https://www.cbssports.com/nhl/news/flashback-the-first-goal-detroits-russian-five-scored-as-a-line"
+  },
+  {
+   "id": "b3_032",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Кто стал первым российским капитаном клуба НХЛ?",
+    "en": "Who was the first Russian captain of an NHL team?"
+   },
+   "options": {
+    "ru": [
+     "Алексей Яшин",
+     "Сергей Фёдоров",
+     "Александр Могильный",
+     "Павел Буре"
+    ],
+    "en": [
+     "Alexei Yashin",
+     "Sergei Fedorov",
+     "Alexander Mogilny",
+     "Pavel Bure"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Он стал капитаном «Баффало Сейбрз» в 1990-х.",
+    "en": "He captained the Buffalo Sabres in the 1990s."
+   },
+   "source": "https://en.wikipedia.org/wiki/Alexander_Mogilny",
+   "source2": "https://www.nhl.com/news/alexander-mogilny-hockey-hall-of-fame-election-caps-remarkable-journey"
+  },
+  {
+   "id": "b3_033",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто первым из российских вратарей выиграл Кубок Стэнли?",
+    "en": "Who was the first Russian goalie to win the Stanley Cup?"
+   },
+   "options": {
+    "ru": [
+     "Илья Брызгалов",
+     "Евгений Набоков",
+     "Андрей Василевский",
+     "Николай Хабибулин"
+    ],
+    "en": [
+     "Ilya Bryzgalov",
+     "Evgeni Nabokov",
+     "Andrei Vasilevskiy",
+     "Nikolai Khabibulin"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "2004 год, «Тампа-Бэй». Болельщики прозвали его Булинской стеной.",
+    "en": "It was 2004 with Tampa Bay. Fans called him the Bulin Wall."
+   },
+   "source": "https://en.wikipedia.org/wiki/Nikolai_Khabibulin",
+   "source2": "https://thehockeywriters.com/russian-born-goalies-whove-won-stanley-cup/"
+  },
+  {
+   "id": "b3_034",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто стал первым россиянином с Везина Трофи, призом лучшему вратарю НХЛ?",
+    "en": "Who was the first Russian to win the Vezina Trophy as the NHL's best goalie?"
+   },
+   "options": {
+    "ru": [
+     "Сергей Бобровский",
+     "Семён Варламов",
+     "Игорь Шестёркин",
+     "Николай Хабибулин"
+    ],
+    "en": [
+     "Sergei Bobrovsky",
+     "Semyon Varlamov",
+     "Igor Shesterkin",
+     "Nikolai Khabibulin"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "2013 год, «Коламбус». В 2017-м он получил этот приз второй раз.",
+    "en": "It was 2013 with Columbus. He won it again in 2017."
+   },
+   "source": "https://en.wikipedia.org/wiki/Sergei_Bobrovsky",
+   "source2": "https://www.nbcsports.com/nhl/news/bobrovsky-wins-the-vezina"
+  },
+  {
+   "id": "b3_035",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Что нужно выиграть, чтобы попасть в «Тройной золотой клуб»?",
+    "en": "What do you have to win to join hockey's \"Triple Gold Club\"?"
+   },
+   "options": {
+    "ru": [
+     "Три Кубка Стэнли",
+     "Три Олимпиады",
+     "Игры, ЧМ, Кубок Стэнли",
+     "Три чемпионата мира"
+    ],
+    "en": [
+     "Three Stanley Cups",
+     "Three Olympic golds",
+     "Olympics, Worlds, Cup",
+     "Three World titles"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Олимпиада, чемпионат мира и Кубок Стэнли. Первыми в 1994 году это собрали три шведа.",
+    "en": "Olympic gold, World Championship gold and the Stanley Cup. Three Swedes did it first, in 1994."
+   },
+   "source": "https://en.wikipedia.org/wiki/Triple_Gold_Club",
+   "source2": "https://www.iihf.com/en/news/72446/triple_gold_club_primer_rules_and_guide_to_unique"
+  },
+  {
+   "id": "b3_036",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Во Флориде болельщики бросают на лёд игрушечных крыс.",
+    "en": "In Florida, fans throw toy rats onto the ice."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Традиции с сезона 1995/96: тогда в раздевалку «Пантерз» забежала крыса.",
+    "en": "The tradition dates to 1995-96, when a rat ran into the Panthers' locker room."
+   },
+   "source": "https://en.wikipedia.org/wiki/Florida_Panthers",
+   "source2": "https://www.nhl.com/panthers/news/florida-panthers-rats-tradition-follows-team-to-stanley-cup-final-x4844"
+  },
+  {
+   "id": "b3_037",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько мягких игрушек бросили на лёд на матче «Херши Беарс» в январе 2025 года?",
+    "en": "How many stuffed toys were thrown on the ice at a Hershey Bears game in January 2025?"
+   },
+   "options": {
+    "ru": [
+     "34 798",
+     "67 309",
+     "102 343",
+     "151 012"
+    ],
+    "en": [
+     "34,798",
+     "67,309",
+     "102,343",
+     "151,012"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Мировой рекорд. Игрушки бросают после первого гола, а потом дарят детям.",
+    "en": "A world record. Fans throw them after the first goal, and then they go to kids."
+   },
+   "source": "https://en.wikipedia.org/wiki/Teddy_bear_toss",
+   "source2": "https://www.hersheybears.com/news/hersheys-2025-teddy-bear-toss-collects-hockey-world-record-102-343-stuffed-animals"
+  },
+  {
+   "id": "b3_038",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "У какой команды НХЛ талисман Гритти, лохматый оранжевый великан?",
+    "en": "Which NHL team's mascot is Gritty, the big, fuzzy orange creature?"
+   },
+   "options": {
+    "ru": [
+     "Филадельфия",
+     "Эдмонтон",
+     "Питтсбург",
+     "Анахайм"
+    ],
+    "en": [
+     "Philadelphia Flyers",
+     "Edmonton Oilers",
+     "Pittsburgh Penguins",
+     "Anaheim Ducks"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Гритти появился в 2018 году и за пару дней стал звездой интернета.",
+    "en": "Gritty showed up in 2018 and became an internet star within days."
+   },
+   "source": "https://en.wikipedia.org/wiki/Gritty_(mascot)",
+   "source2": "https://www.nhl.com/news/gritty-becomes-viral-mascot-for-philadelphia-300527338"
+  },
+  {
+   "id": "b3_039",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Какой вратарь первым в НХЛ надел маску, кожаную, ещё в 1930 году?",
+    "en": "Which goalie was the first in the NHL to wear a mask, a leather one, back in 1930?"
+   },
+   "options": {
+    "ru": [
+     "Клинт Бенедикт",
+     "Жорж Везина",
+     "Терри Савчук",
+     "Жак Плант"
+    ],
+    "en": [
+     "Clint Benedict",
+     "Georges Vezina",
+     "Terry Sawchuk",
+     "Jacques Plante"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Маска мешала смотреть, и он её вскоре снял. Плант надел свою только в 1959-м.",
+    "en": "It blocked his view, so he soon dropped it. Plante put his on in 1959."
+   },
+   "source": "https://en.wikipedia.org/wiki/Clint_Benedict",
+   "source2": "https://www.nhl.com/news/clint-benedict-was-one-of-nhl-s-first-great-goalies-286889904"
+  },
+  {
+   "id": "b3_040",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Вратарь Джерри Чиверс рисовал на маске шов за каждую шайбу, попавшую в неё.",
+    "en": "Goalie Gerry Cheevers drew stitches on his mask for every puck that hit it."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "К концу карьеры маска была вся в нарисованных швах. Её знает весь хоккей.",
+    "en": "By the end of his career the mask was covered in drawn stitches. Every hockey fan knows it."
+   },
+   "source": "https://en.wikipedia.org/wiki/Gerry_Cheevers",
+   "source2": "https://hockeygods.com/images/21112-Why_The_Stitches_on_Gerry_Cheevers_Mask_____give_credit_to__Frosty__Forristall"
+  },
+  {
+   "id": "b3_041",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Кто последним в НХЛ играл без шлема, до 1997 года?",
+    "en": "Who was the last NHL player to play without a helmet, until 1997?"
+   },
+   "options": {
+    "ru": [
+     "Крэйг Мактавиш",
+     "Уэйн Гретцки",
+     "Марк Мессье",
+     "Ги Лефлёр"
+    ],
+    "en": [
+     "Craig MacTavish",
+     "Wayne Gretzky",
+     "Mark Messier",
+     "Guy Lafleur"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "С 1979 года шлем обязателен для новичков. Старым игрокам разрешили доиграть так.",
+    "en": "Helmets became mandatory for new players in 1979. Veterans were allowed to finish without one."
+   },
+   "source": "https://en.wikipedia.org/wiki/Craig_MacTavish",
+   "source2": "https://www.thestar.com/sports/hockey/place-in-trivia-history-awaits-nhl-s-last-visor-less-player/article_be3c4b87-9b28-5cf5-ab37-b1e48a2f526f.html"
+  },
+  {
+   "id": "b3_042",
+   "topic": "history",
+   "diff": 1,
+   "type": "number",
+   "q": {
+    "ru": "Какой высоты хоккейные ворота?",
+    "en": "How tall is a hockey net?"
+   },
+   "options": {
+    "ru": [
+     "100 см",
+     "122 см",
+     "150 см",
+     "183 см"
+    ],
+    "en": [
+     "3 feet",
+     "4 feet",
+     "5 feet",
+     "6 feet"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "А ширина 183 сантиметра. Вратарь в щитках закрывает почти всё.",
+    "en": "And it is 6 feet wide. A goalie in full pads covers most of it."
+   },
+   "source": "https://en.wikipedia.org/wiki/Goal_(ice_hockey)",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_043",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Какой ширины площадка по классическим европейским правилам?",
+    "en": "How wide is a classic international (Olympic-size) rink?"
+   },
+   "options": {
+    "ru": [
+     "26 метров",
+     "28 метров",
+     "30 метров",
+     "34 метра"
+    ],
+    "en": [
+     "85 feet",
+     "92 feet",
+     "98 feet",
+     "110 feet"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "30 метров против 26 в НХЛ. На большой площадке больше места для паса.",
+    "en": "About 98 feet against 85 in the NHL. A bigger sheet leaves more room to pass."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey_rink",
+   "source2": "https://www.nbcnewyork.com/olympics/2026-milan-cortina/hockey-winter-olympics-played-shorter-ice-nhl-dimensions/6428103/"
+  },
+  {
+   "id": "b3_044",
+   "topic": "rules",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "На льду оказалось шесть полевых игроков вместо пяти. Что свистнет судья?",
+    "en": "A team has six skaters on the ice instead of five. What's the call?"
+   },
+   "options": {
+    "ru": [
+     "Вне игры",
+     "Ничего",
+     "Нарушение численности",
+     "Проброс"
+    ],
+    "en": [
+     "Offside",
+     "Nothing",
+     "Too many men",
+     "Icing"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Малый скамеечный штраф: две минуты отбывает любой игрок команды.",
+    "en": "A bench minor: any player on the team serves the two minutes."
+   },
+   "source": "https://en.wikipedia.org/wiki/Penalty_(ice_hockey)",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_045",
+   "topic": "rules",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "В НХЛ за шайбу, выброшенную через стекло из своей зоны, дают две минуты.",
+    "en": "In the NHL, shooting the puck over the glass from your own zone costs two minutes."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Штраф за задержку игры: шайба должна уйти за стекло напрямую, без рикошета.",
+    "en": "It's delay of game: the puck has to go straight over the glass, with no deflection."
+   },
+   "source": "https://en.wikipedia.org/wiki/Delay_of_game",
+   "source2": "https://www.deseret.com/sports/2025/03/26/hockey-delay-of-game-penalty-explanation/"
+  },
+  {
+   "id": "b3_046",
+   "topic": "rules",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Как называется зона за воротами, где вратарю НХЛ можно играть шайбой?",
+    "en": "What is the area behind the net where an NHL goalie may play the puck called?"
+   },
+   "options": {
+    "ru": [
+     "Полукруг",
+     "Трапеция",
+     "Квадрат",
+     "Треугольник"
+    ],
+    "en": [
+     "The half-circle",
+     "The trapezoid",
+     "The box",
+     "The triangle"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Её ввели в 2005 году. В углах за линией ворот вратарю трогать шайбу нельзя.",
+    "en": "It came in 2005. In the corners behind the goal line, the goalie can't touch the puck."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey_rink",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_047",
+   "topic": "rules",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "Если вратарю дали малый штраф, на скамейку штрафников вместо него идёт полевой игрок.",
+    "en": "When a goalie gets a minor penalty, a skater sits in the penalty box for him."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Вратарь остаётся в воротах. Отбывать идёт тот, кто был на льду в момент нарушения.",
+    "en": "The goalie stays in net. A teammate who was on the ice at the time serves it."
+   },
+   "source": "https://en.wikipedia.org/wiki/Penalty_(ice_hockey)",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_048",
+   "topic": "rules",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "В НХЛ вратарь не может быть капитаном команды.",
+    "en": "In the NHL a goalie is not allowed to be team captain."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Так записано в правилах. В 2008 году «Ванкувер» назвал капитаном вратаря Луонго, но без нашивки.",
+    "en": "It's in the rules. In 2008 Vancouver named goalie Roberto Luongo captain, but without the C."
+   },
+   "source": "https://en.wikipedia.org/wiki/Captain_(ice_hockey)",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_049",
+   "topic": "rules",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Что значит буква «А» на свитере хоккеиста?",
+    "en": "What does the letter \"A\" on a hockey jersey mean?"
+   },
+   "options": {
+    "ru": [
+     "Атакующий игрок",
+     "Новичок",
+     "Ассистент капитана",
+     "Лучший снайпер"
+    ],
+    "en": [
+     "Attacker",
+     "Rookie",
+     "Alternate captain",
+     "Top scorer"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Помощник капитана. Он говорит с судьёй, когда капитана нет на льду.",
+    "en": "An alternate captain talks to the referee when the captain isn't on the ice."
+   },
+   "source": "https://en.wikipedia.org/wiki/Captain_(ice_hockey)",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_050",
+   "topic": "rules",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько очков в таблице НХЛ команда получает за поражение в овертайме?",
+    "en": "How many points in the NHL standings does a team get for an overtime loss?"
+   },
+   "options": {
+    "ru": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ],
+    "en": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Одно. За победу дают два, за поражение в основное время ничего.",
+    "en": "One. A win is worth two, and a regulation loss gets nothing."
+   },
+   "source": "https://en.wikipedia.org/wiki/Overtime_(ice_hockey)",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_051",
+   "topic": "rules",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Как называют смену игроков прямо во время игры, без свистка?",
+    "en": "What is it called when players change while play is still going on?"
+   },
+   "options": {
+    "ru": [
+     "Перекат",
+     "Скамейка",
+     "Быстрый старт",
+     "Смена на ходу"
+    ],
+    "en": [
+     "A rollover",
+     "Benching",
+     "A quick start",
+     "Changing on the fly"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Хоккей один из немногих видов спорта, где замены идут без остановки игры.",
+    "en": "Hockey is one of the few sports where substitutions happen without stopping play."
+   },
+   "source": "https://en.wikipedia.org/wiki/Line_change",
+   "source2": "https://blogs.cornell.edu/cornellhockeyassociation/for-fans/hockey-101/3"
+  },
+  {
+   "id": "b3_052",
+   "topic": "rules",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько минут длится двойной малый штраф?",
+    "en": "How long is a double minor penalty?"
+   },
+   "options": {
+    "ru": [
+     "3",
+     "4",
+     "5",
+     "10"
+    ],
+    "en": [
+     "3",
+     "4",
+     "5",
+     "10"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Два малых подряд: четыре минуты. Забьёт соперник, снимется только первая половина.",
+    "en": "Two minors back to back: four minutes. A goal against wipes out only the first half."
+   },
+   "source": "https://en.wikipedia.org/wiki/Penalty_(ice_hockey)",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_053",
+   "topic": "rules",
+   "diff": 1,
+   "type": "number",
+   "q": {
+    "ru": "Сколько защитников обычно в хоккейной пятёрке?",
+    "en": "How many defensemen does a team usually have on the ice?"
+   },
+   "options": {
+    "ru": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "en": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Два защитника и три нападающих: центр и два крайних.",
+    "en": "Two defensemen and three forwards: a center and two wingers."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey",
+   "source2": "https://blogs.cornell.edu/cornellhockeyassociation/for-fans/hockey-101/3"
+  },
+  {
+   "id": "b3_054",
+   "topic": "rules",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Игрок какого амплуа обычно выходит на вбрасывание?",
+    "en": "Which position usually takes the faceoff?"
+   },
+   "options": {
+    "ru": [
+     "Вратарь",
+     "Правый крайний",
+     "Левый защитник",
+     "Центральный"
+    ],
+    "en": [
+     "Goalie",
+     "Right winger",
+     "Left defenseman",
+     "Center"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Центральный нападающий. Выиграл вбрасывание: шайба у твоей команды.",
+    "en": "The center. Win the draw and your team starts with the puck."
+   },
+   "source": "https://en.wikipedia.org/wiki/Centre_(ice_hockey)",
+   "source2": "https://www.dictionary.com/e/hockey-terms/"
+  },
+  {
+   "id": "b3_055",
+   "topic": "rules",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько тайм-аутов есть у команды в матче НХЛ?",
+    "en": "How many timeouts does a team get in an NHL game?"
+   },
+   "options": {
+    "ru": [
+     "1",
+     "2",
+     "3",
+     "5"
+    ],
+    "en": [
+     "1",
+     "2",
+     "3",
+     "5"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Один, на 30 секунд. Тренеры берегут его на самый конец матча.",
+    "en": "One, and it lasts 30 seconds. Coaches usually save it for the end of the game."
+   },
+   "source": "https://en.wikipedia.org/wiki/Time-out_(sport)",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_056",
+   "topic": "rules",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Какой свет загорается за воротами, когда забит гол?",
+    "en": "What color light goes on behind the net when a goal is scored?"
+   },
+   "options": {
+    "ru": [
+     "Зелёный",
+     "Синий",
+     "Белый",
+     "Красный"
+    ],
+    "en": [
+     "Green",
+     "Blue",
+     "White",
+     "Red"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "А зелёный загорается, когда время периода вышло.",
+    "en": "A green light comes on when time in the period has run out."
+   },
+   "source": "https://en.wikipedia.org/wiki/Goal_judge",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_057",
+   "topic": "rules",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Каким цветом на льду закрашена площадь ворот?",
+    "en": "What color is the goal crease painted on the ice?"
+   },
+   "options": {
+    "ru": [
+     "Зелёным",
+     "Жёлтым",
+     "Голубым",
+     "Красным"
+    ],
+    "en": [
+     "Green",
+     "Yellow",
+     "Blue",
+     "Red"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Это территория вратаря. Мешать ему там нельзя.",
+    "en": "That is the goalie's territory. You are not allowed to get in his way there."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey_rink",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_058",
+   "topic": "rules",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "После проброса провинившаяся команда не имеет права менять игроков.",
+    "en": "After icing the puck, the guilty team is not allowed to change players."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "В НХЛ правило ввели в 2005 году, чтобы уставшие не спасались пробросом.",
+    "en": "The NHL added the rule in 2005 so tired players couldn't just ice the puck for a rest."
+   },
+   "source": "https://en.wikipedia.org/wiki/Icing_(ice_hockey)",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_059",
+   "topic": "rules",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "Вратарю разрешено выходить с шайбой за центральную красную линию.",
+    "en": "A goalie is allowed to carry the puck past the center red line."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Нельзя: за игру за красной линией вратарю дадут две минуты.",
+    "en": "Nope: a goalie who takes part in play past center gets a two-minute penalty."
+   },
+   "source": "https://en.wikipedia.org/wiki/Goaltender",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_060",
+   "topic": "rules",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Гол засчитают, даже если шайба пересекла линию ворот только наполовину.",
+    "en": "A goal counts even if only half the puck has crossed the goal line."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Шайба должна пересечь линию ворот целиком.",
+    "en": "The whole puck has to cross the goal line."
+   },
+   "source": "https://en.wikipedia.org/wiki/Goal_(ice_hockey)",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_061",
+   "topic": "rules",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Овертайм в плей-офф НХЛ играют три на три.",
+    "en": "Overtime in the NHL playoffs is played three-on-three."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "В плей-офф играют пять на пять, периодами по 20 минут, до первой шайбы.",
+    "en": "Playoff overtime is five-on-five, in 20-minute periods, until somebody scores."
+   },
+   "source": "https://en.wikipedia.org/wiki/Overtime_(ice_hockey)",
+   "source2": "https://www.si.com/nhl/nhl-playoff-overtime-rules-explained"
+  },
+  {
+   "id": "b3_062",
+   "topic": "rules",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Как называют гол, когда шайбу кладут на крюк и заносят в угол из-за ворот?",
+    "en": "What do you call the lacrosse-style goal scooped up and tucked in from behind the net?"
+   },
+   "options": {
+    "ru": [
+     "Гол-фантом",
+     "Лакросс-гол",
+     "Спин-о-рама",
+     "Гол в раздевалку"
+    ],
+    "en": [
+     "The Texas",
+     "The Michigan",
+     "The Zamboni",
+     "The Minnesota"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Первым так забил Майк Легг из Мичиганского университета в 1996 году.",
+    "en": "Mike Legg of the University of Michigan made it famous in 1996."
+   },
+   "source": "https://en.wikipedia.org/wiki/Michigan_goal",
+   "source2": "https://www.sportsnet.ca/hockey/nhl/qa-mike-legg-michigan-goal-inspiring-offensive-phenomenon/"
+  },
+  {
+   "id": "b3_063",
+   "topic": "rules",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Куда попала шайба, если говорят: забил в «девятку»?",
+    "en": "If a goal goes \"top shelf,\" where did the puck go?"
+   },
+   "options": {
+    "ru": [
+     "В верхний угол",
+     "От штанги в поле",
+     "Между щитками",
+     "В пустые ворота"
+    ],
+    "en": [
+     "The top of the net",
+     "Off the post and out",
+     "Between the pads",
+     "Into an empty net"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Под перекладину, в самый угол. Вратарю туда труднее всего дотянуться.",
+    "en": "Right under the crossbar. That's the hardest spot for a goalie to reach."
+   },
+   "source": "https://en.wikipedia.org/wiki/Glossary_of_ice_hockey_terms",
+   "source2": "https://www.dictionary.com/e/hockey-terms/"
+  },
+  {
+   "id": "b3_064",
+   "topic": "rules",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Как называют место прямо перед воротами, самое опасное для вратаря?",
+    "en": "What is the area right in front of the net, the most dangerous spot for a goalie, called?"
+   },
+   "options": {
+    "ru": [
+     "Пятак",
+     "Карман",
+     "Подвал",
+     "Чердак"
+    ],
+    "en": [
+     "The slot",
+     "The pocket",
+     "The basement",
+     "The attic"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Оттуда забивают чаще всего. Защитники выталкивают с пятака всех чужих.",
+    "en": "More goals are scored from there than anywhere else. Defensemen work hard to clear it out."
+   },
+   "source": "https://en.wikipedia.org/wiki/Slot_(ice_hockey)",
+   "source2": "https://www.dictionary.com/e/hockey-terms/"
+  },
+  {
+   "id": "b3_065",
+   "topic": "rules",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Как называют самый сильный бросок с большим замахом?",
+    "en": "What is the hardest shot in hockey, the one with a big wind-up, called?"
+   },
+   "options": {
+    "ru": [
+     "Наброс",
+     "Щелчок",
+     "Подкидка",
+     "Кистевой"
+    ],
+    "en": [
+     "Dump-in",
+     "Slap shot",
+     "Flip shot",
+     "Wrist shot"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Клюшка сначала бьёт в лёд, гнётся и выстреливает шайбой, как пружина.",
+    "en": "The stick hits the ice first, bends and then whips the puck like a spring."
+   },
+   "source": "https://en.wikipedia.org/wiki/Slapshot",
+   "source2": "https://www.dictionary.com/e/hockey-terms/"
+  },
+  {
+   "id": "b3_066",
+   "topic": "rules",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Как называют три гола одного игрока подряд, без чужих шайб между ними?",
+    "en": "What do you call three goals in a row by one player, with no one else scoring in between?"
+   },
+   "options": {
+    "ru": [
+     "Двойной хет-трик",
+     "Чистый лист",
+     "Натуральный хет-трик",
+     "Золотой хет-трик"
+    ],
+    "en": [
+     "A double hat trick",
+     "A clean sheet",
+     "A natural hat trick",
+     "A golden hat trick"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Три шайбы подряд, и никто между ними не забил: ни свои, ни чужие.",
+    "en": "Three straight goals, with no goals by anyone else in between."
+   },
+   "source": "https://en.wikipedia.org/wiki/Hat-trick",
+   "source2": "https://blogs.cornell.edu/cornellhockeyassociation/for-fans/hockey-101/3"
+  },
+  {
+   "id": "b3_067",
+   "topic": "rules",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "После каждой серии плей-офф НХЛ соперники жмут друг другу руки.",
+    "en": "After every NHL playoff series the two teams shake hands."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Две недели бились, а потом встали в ряд и пожали руки. Так принято.",
+    "en": "They battle for two weeks, then line up and shake hands. That's the custom."
+   },
+   "source": "https://en.wikipedia.org/wiki/Stanley_Cup_playoffs",
+   "source2": "https://bleacherreport.com/articles/178083-nhl-playoff-tradtions-why-the-nhl-is-the-most-celebrated-league"
+  },
+  {
+   "id": "b3_068",
+   "topic": "rules",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Как называют перчатку, которой вратарь ловит шайбу?",
+    "en": "What do goalies call the big glove they catch pucks with?"
+   },
+   "options": {
+    "ru": [
+     "Блин",
+     "Сачок",
+     "Крага",
+     "Ловушка"
+    ],
+    "en": [
+     "The blocker",
+     "The scoop",
+     "The gauntlet",
+     "The trapper"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Она похожа на бейсбольную. Шайбу в ловушке можно прижать и остановить игру.",
+    "en": "It looks like a baseball mitt. A goalie can hold the puck in it to stop play."
+   },
+   "source": "https://en.wikipedia.org/wiki/Goaltender",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_069",
+   "topic": "rules",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Как вратари называют плоскую перчатку на руке с клюшкой?",
+    "en": "What is the flat, rectangular glove on a goalie's stick hand called?"
+   },
+   "options": {
+    "ru": [
+     "Блин",
+     "Ловушка",
+     "Лопата",
+     "Щит"
+    ],
+    "en": [
+     "The blocker",
+     "The trapper",
+     "The shovel",
+     "The shield"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Блином шайбу не ловят, а отбивают в сторону.",
+    "en": "A goalie doesn't catch with it. He steers the puck away."
+   },
+   "source": "https://en.wikipedia.org/wiki/Blocker_(ice_hockey)",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_070",
+   "topic": "rules",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Какой наибольшей ширины могут быть щитки вратаря в НХЛ?",
+    "en": "How wide can an NHL goalie's leg pads be, at most?"
+   },
+   "options": {
+    "ru": [
+     "20 см",
+     "28 см",
+     "36 см",
+     "44 см"
+    ],
+    "en": [
+     "8 inches",
+     "11 inches",
+     "14 inches",
+     "17 inches"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "11 дюймов, это около 28 сантиметров. Правила следят, чтобы вратарь не закрыл все ворота.",
+    "en": "Eleven inches. The rules make sure a goalie can't just block the whole net."
+   },
+   "source": "https://en.wikipedia.org/wiki/Goaltender",
+   "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
+  },
+  {
+   "id": "b3_071",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "В каком городе в 1876 году открыли первый каток с искусственным льдом?",
+    "en": "In which city did the first rink with artificial ice open in 1876?"
+   },
+   "options": {
+    "ru": [
+     "Лондон",
+     "Нью-Йорк",
+     "Стокгольм",
+     "Монреаль"
+    ],
+    "en": [
+     "London",
+     "New York",
+     "Stockholm",
+     "Montreal"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Каток назывался «Глациариум». Лёд морозили по медным трубам под полом.",
+    "en": "It was called the Glaciarium. Copper pipes under the floor kept the ice frozen."
+   },
+   "source": "https://en.wikipedia.org/wiki/Glaciarium",
+   "source2": "https://www.guinnessworldrecords.com/world-records/553492-first-ice-rink"
+  },
+  {
+   "id": "b3_072",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "В каком городе в 1908 году основали Международную федерацию хоккея?",
+    "en": "In which city was the International Ice Hockey Federation founded in 1908?"
+   },
+   "options": {
+    "ru": [
+     "Монреаль",
+     "Прага",
+     "Париж",
+     "Цюрих"
+    ],
+    "en": [
+     "Montreal",
+     "Prague",
+     "Paris",
+     "Zurich"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Канады среди основателей не было: начинали Бельгия, Франция, Британия и Швейцария.",
+    "en": "Canada wasn't a founder: it started with Belgium, France, Great Britain and Switzerland."
+   },
+   "source": "https://en.wikipedia.org/wiki/International_Ice_Hockey_Federation",
+   "source2": "https://webarchive.iihf.com/iihf-home/history/the-iihf.html"
+  },
+  {
+   "id": "b3_073",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какая команда из США первой вошла в НХЛ, в 1924 году?",
+    "en": "Which was the first U.S. team to join the NHL, in 1924?"
+   },
+   "options": {
+    "ru": [
+     "Бостон Брюинз",
+     "Нью-Йорк Рейнджерс",
+     "Детройт Ред Уингз",
+     "Чикаго Блэкхокс"
+    ],
+    "en": [
+     "Boston Bruins",
+     "New York Rangers",
+     "Detroit Red Wings",
+     "Chicago Black Hawks"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Свой первый матч в лиге «Бостон» сыграл 1 декабря 1924 года.",
+    "en": "Boston played its first NHL game on December 1, 1924."
+   },
+   "source": "https://en.wikipedia.org/wiki/Boston_Bruins",
+   "source2": "https://www.nhl.com/bruins/news/the-evolution-of-the-boston-bruins-sweater-290032176"
+  },
+  {
+   "id": "b3_074",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "На Кубке Стэнли есть опечатки: «Бостон» там однажды выбили как BQSTQN.",
+    "en": "The Stanley Cup has typos: Boston was once engraved on it as BQSTQN."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Это чемпионы 1972 года. А «Айлендерс» 1981 года записаны как Ilanders.",
+    "en": "That was the 1972 champions. And the 1981 Islanders are spelled \"Ilanders.\""
+   },
+   "source": "https://en.wikipedia.org/wiki/Stanley_Cup",
+   "source2": "https://www.wcvb.com/article/why-is-boston-spelled-wrong-on-the-nhl-stanley-cup/27327858"
+  },
+  {
+   "id": "b3_075",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "В каком городе находится Зал хоккейной славы?",
+    "en": "Which city is home to the Hockey Hall of Fame?"
+   },
+   "options": {
+    "ru": [
+     "Монреаль",
+     "Торонто",
+     "Нью-Йорк",
+     "Оттава"
+    ],
+    "en": [
+     "Montreal",
+     "Toronto",
+     "New York",
+     "Ottawa"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Там же хранится и первая чаша Кубка Стэнли, 1892 года.",
+    "en": "Lord Stanley's original 1892 bowl is kept there too."
+   },
+   "source": "https://en.wikipedia.org/wiki/Hockey_Hall_of_Fame",
+   "source2": "https://www.hhof.com/general/corporateinfo.html"
+  },
+  {
+   "id": "b3_076",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кого сборная США обыграла в последнем матче Олимпиады 1980 года и взяла золото?",
+    "en": "Who did Team USA beat in its last game of the 1980 Olympics to win the gold?"
+   },
+   "options": {
+    "ru": [
+     "Чехословакию",
+     "СССР",
+     "Финляндию",
+     "Швецию"
+    ],
+    "en": [
+     "Czechoslovakia",
+     "The Soviet Union",
+     "Finland",
+     "Sweden"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "«Чудо на льду» не было финалом. Через два дня надо было ещё обыграть финнов: 4:2.",
+    "en": "The Miracle on Ice wasn't the final. Two days later they still had to beat Finland, 4-2."
+   },
+   "source": "https://en.wikipedia.org/wiki/Miracle_on_Ice",
+   "source2": "https://www.olympedia.org/results/20476"
+  },
+  {
+   "id": "b3_077",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "С каким счётом студенты США обыграли сборную СССР на Олимпиаде 1980 года?",
+    "en": "What was the score when the U.S. college kids beat the Soviets at the 1980 Olympics?"
+   },
+   "options": {
+    "ru": [
+     "4:3",
+     "3:0",
+     "5:4",
+     "2:1"
+    ],
+    "en": [
+     "4-3",
+     "3-0",
+     "5-4",
+     "2-1"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "После двух периодов СССР вёл 3:2. В третьем американцы забили дважды.",
+    "en": "The Soviets led 3-2 after two periods. The Americans scored twice in the third."
+   },
+   "source": "https://en.wikipedia.org/wiki/Miracle_on_Ice",
+   "source2": "https://www.olympedia.org/results/20476"
+  },
+  {
+   "id": "b3_078",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто забил победную шайбу в матче «Чудо на льду»?",
+    "en": "Who scored the winning goal in the Miracle on Ice game?"
+   },
+   "options": {
+    "ru": [
+     "Джим Крейг",
+     "Марк Джонсон",
+     "Нил Бротен",
+     "Майк Эрузионе"
+    ],
+    "en": [
+     "Jim Craig",
+     "Mark Johnson",
+     "Neal Broten",
+     "Mike Eruzione"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Капитан команды забил в третьем периоде. Больше в том матче не забил никто.",
+    "en": "The team captain scored in the third period, and nobody scored after that."
+   },
+   "source": "https://en.wikipedia.org/wiki/Miracle_on_Ice",
+   "source2": "https://www.olympedia.org/results/20476"
+  },
+  {
+   "id": "b3_079",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "В каком году сборная США впервые выиграла олимпийский хоккейный турнир?",
+    "en": "In what year did Team USA win its first Olympic hockey gold?"
+   },
+   "options": {
+    "ru": [
+     "1932",
+     "1948",
+     "1960",
+     "1980"
+    ],
+    "en": [
+     "1932",
+     "1948",
+     "1960",
+     "1980"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Скво-Вэлли, Калифорния. Эту победу называют «забытым чудом».",
+    "en": "Squaw Valley, California. People call that one the \"Forgotten Miracle.\""
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey_at_the_1960_Winter_Olympics",
+   "source2": "https://olympics.com/en/news/usa-strike-first-ever-ice-hockey-gold"
+  },
+  {
+   "id": "b3_080",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "На Олимпиаде 2002 года под центром площадки спрятали канадскую монету на удачу.",
+    "en": "At the 2002 Olympics a Canadian coin was hidden under center ice for luck."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Монету в один доллар вморозил в лёд мастер по льду. Канада взяла оба золота.",
+    "en": "An icemaker froze a one-dollar \"loonie\" into the ice. Canada won both gold medals."
+   },
+   "source": "https://en.wikipedia.org/wiki/Loonie",
+   "source2": "https://amp.cbc.ca/sports/lucky-loonie-olympics-1.3714417"
+  },
+  {
+   "id": "b3_081",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько буллитов из пяти отбил Доминик Гашек в полуфинале Олимпиады 1998 года?",
+    "en": "How many of Canada's five shootout shots did Hasek stop in the 1998 Olympic semifinal?"
+   },
+   "options": {
+    "ru": [
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "en": [
+     "2",
+     "3",
+     "4",
+     "5"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Все пять. Чехия прошла Канаду, а потом выиграла золото.",
+    "en": "All five. The Czechs got past Canada and went on to win gold."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey_at_the_1998_Winter_Olympics_%E2%80%93_Men's_tournament",
+   "source2": "http://www.olympedia.org/results/20713"
+  },
+  {
+   "id": "b3_082",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какая сборная выиграла первое олимпийское золото в женском хоккее в 1998 году?",
+    "en": "Which team won the first Olympic gold medal in women's hockey in 1998?"
+   },
+   "options": {
+    "ru": [
+     "Канада",
+     "Швеция",
+     "Финляндия",
+     "США"
+    ],
+    "en": [
+     "Canada",
+     "Sweden",
+     "Finland",
+     "United States"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Нагано. В финале американки обыграли Канаду 3:1.",
+    "en": "It was in Nagano. The Americans beat Canada 3-1 in the final."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey_at_the_1998_Winter_Olympics_%E2%80%93_Women's_tournament",
+   "source2": "https://www.olympedia.org/results/20757"
+  },
+  {
+   "id": "b3_083",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какая сборная в 2022 году впервые в истории выиграла олимпийский турнир?",
+    "en": "Which country won its first-ever Olympic men's hockey gold in 2022?"
+   },
+   "options": {
+    "ru": [
+     "Германия",
+     "Швейцария",
+     "Финляндия",
+     "Словакия"
+    ],
+    "en": [
+     "Germany",
+     "Switzerland",
+     "Finland",
+     "Slovakia"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Пекин. В финале финны обыграли команду россиян 2:1.",
+    "en": "It was in Beijing. Finland beat the Russian team 2-1 in the final."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey_at_the_2022_Winter_Olympics_%E2%80%93_Men's_tournament",
+   "source2": "https://www.olympedia.org/results/19020200"
+  },
+  {
+   "id": "b3_084",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Кто в 17 лет стал лучшим игроком олимпийского турнира 2022 года?",
+    "en": "Who was named MVP of the 2022 Olympic tournament at age 17?"
+   },
+   "options": {
+    "ru": [
+     "Юрай Слафковский",
+     "Шимон Немец",
+     "Мориц Зайдер",
+     "Тим Штюцле"
+    ],
+    "en": [
+     "Juraj Slafkovsky",
+     "Simon Nemec",
+     "Moritz Seider",
+     "Tim Stutzle"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Семь голов в семи матчах и бронза Словакии. Летом его выбрали первым на драфте НХЛ.",
+    "en": "Seven goals in seven games and a bronze for Slovakia. That summer he went first in the NHL draft."
+   },
+   "source": "https://en.wikipedia.org/wiki/Juraj_Slafkovský",
+   "source2": "https://www.sportsnet.ca/nhl/longform/inside-juraj-slafkovskys-dark-horse-run-up-the-nhl-draft-board/"
+  },
+  {
+   "id": "b3_085",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Какая сборная выиграла мужской олимпийский хоккейный турнир 2026 года в Милане?",
+    "en": "Which team won the men's Olympic hockey tournament in Milan in 2026?"
+   },
+   "options": {
+    "ru": [
+     "Швеция",
+     "США",
+     "Канада",
+     "Финляндия"
+    ],
+    "en": [
+     "Sweden",
+     "United States",
+     "Canada",
+     "Finland"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "2:1 в овертайме с Канадой. Первое золото США с 1980 года.",
+    "en": "They beat Canada 2-1 in overtime. It was the first U.S. gold since 1980."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men's_tournament",
+   "source2": "https://www.latimes.com/sports/olympics/story/2026-02-22/us-mens-hockey-wins-gold-milan-cortina-olympics"
+  },
+  {
+   "id": "b3_086",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто забил золотой гол США в овертайме финала Олимпиады 2026 года?",
+    "en": "Who scored the golden goal for Team USA in overtime of the 2026 Olympic final?"
+   },
+   "options": {
+    "ru": [
+     "Мэттью Ткачук",
+     "Остон Мэттьюс",
+     "Куинн Хьюз",
+     "Джек Хьюз"
+    ],
+    "en": [
+     "Matthew Tkachuk",
+     "Auston Matthews",
+     "Quinn Hughes",
+     "Jack Hughes"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "На второй минуте овертайма. Ворота США защищал Коннор Хеллебайк.",
+    "en": "Less than two minutes into overtime. Connor Hellebuyck was in goal for the U.S."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men's_tournament",
+   "source2": "https://www.nbcolympics.com/news/team-usa-defeats-canada-overtime-first-gold-mens-hockey-miracle-ice-olympics"
+  },
+  {
+   "id": "b3_087",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто забил победный гол Канады в овертайме финала Турнира четырёх наций в 2025 году?",
+    "en": "Who scored Canada's overtime winner in the final of the 2025 4 Nations Face-Off?"
+   },
+   "options": {
+    "ru": [
+     "Нэтан Маккиннон",
+     "Коннор Макдэвид",
+     "Кейл Макар",
+     "Сидни Кросби"
+    ],
+    "en": [
+     "Nathan MacKinnon",
+     "Connor McDavid",
+     "Cale Makar",
+     "Sidney Crosby"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "20 февраля 2025 года, Бостон. Канада обыграла США 3:2.",
+    "en": "February 20, 2025, in Boston. Canada beat the United States 3-2."
+   },
+   "source": "https://en.wikipedia.org/wiki/4_Nations_Face-Off",
+   "source2": "https://www.si.com/nhl/hockey-fans-celebrate-4-nations-face-off-incredible-success-epic-final"
+  },
+  {
+   "id": "b3_088",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Какой клуб представлял Канаду и выиграл первый олимпийский турнир в 1920 году?",
+    "en": "Which club represented Canada and won the first Olympic hockey tournament in 1920?"
+   },
+   "options": {
+    "ru": [
+     "Монреаль Уондерерс",
+     "Торонто Гранитс",
+     "Виннипег Фальконс",
+     "Оттава Сенаторз"
+    ],
+    "en": [
+     "Montreal Wanderers",
+     "Toronto Granites",
+     "Winnipeg Falcons",
+     "Ottawa Senators"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Почти вся команда состояла из сыновей исландских переселенцев.",
+    "en": "Almost the whole team was made up of sons of Icelandic immigrants."
+   },
+   "source": "https://en.wikipedia.org/wiki/Winnipeg_Falcons",
+   "source2": "http://www.winnipegfalcons.com"
+  },
+  {
+   "id": "b3_089",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Под каким названием выступала команда, выигравшая хоккей на Олимпиаде 1992 года?",
+    "en": "Under what name did the team that won Olympic hockey gold in 1992 play?"
+   },
+   "options": {
+    "ru": [
+     "Сборная России",
+     "Сборная СССР",
+     "Олимпийцы из России",
+     "Объединённая команда"
+    ],
+    "en": [
+     "Russia",
+     "The Soviet Union",
+     "Olympic Athletes (OAR)",
+     "The Unified Team"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "СССР уже не было. Играли под олимпийским флагом, тренировал Виктор Тихонов.",
+    "en": "The Soviet Union no longer existed. They played under the Olympic flag, coached by Viktor Tikhonov."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey_at_the_1992_Winter_Olympics",
+   "source2": "https://www.deseret.com/2002/2/16/19637932/russian-gets-his-gold-back"
+  },
+  {
+   "id": "b3_090",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто забил золотой гол за команду россиян в финале Олимпиады 2018 года?",
+    "en": "Who scored the golden goal for the Russian team in the 2018 Olympic final?"
+   },
+   "options": {
+    "ru": [
+     "Никита Гусев",
+     "Кирилл Капризов",
+     "Павел Дацюк",
+     "Илья Ковальчук"
+    ],
+    "en": [
+     "Nikita Gusev",
+     "Kirill Kaprizov",
+     "Pavel Datsyuk",
+     "Ilya Kovalchuk"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Овертайм, счёт 4:3. Капризову было 20 лет.",
+    "en": "Overtime, 4-3. Kaprizov was 20 years old."
+   },
+   "source": "https://en.wikipedia.org/wiki/Kirill_Kaprizov",
+   "source2": "https://www.olympedia.org/results/9000660"
+  },
+  {
+   "id": "b3_091",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто забил в овертайме победный гол России в финале чемпионата мира 2008 года?",
+    "en": "Who scored Russia's overtime winner in the final of the 2008 World Championship?"
+   },
+   "options": {
+    "ru": [
+     "Александр Овечкин",
+     "Сергей Фёдоров",
+     "Илья Ковальчук",
+     "Александр Сёмин"
+    ],
+    "en": [
+     "Alexander Ovechkin",
+     "Sergei Fedorov",
+     "Ilya Kovalchuk",
+     "Alexander Semin"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Квебек, 5:4. Канада вела 4:2, но Россия отыгралась и взяла золото.",
+    "en": "Quebec City, 5-4. Canada led 4-2, but Russia came back to take the gold."
+   },
+   "source": "https://en.wikipedia.org/wiki/2008_IIHF_World_Championship",
+   "source2": "https://thehockeynews.com/news/news/russia-gets-revenge-as-kovalchuk-scores-in-ot-for-5-4-win-over-canada"
+  },
+  {
+   "id": "b3_092",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько шайб забросила Россия в третьем периоде финала МЧМ 2011 года, проигрывая 0:3?",
+    "en": "Down 3-0 in the 2011 World Junior final, how many third-period goals did Russia score?"
+   },
+   "options": {
+    "ru": [
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "en": [
+     "3",
+     "4",
+     "5",
+     "6"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Пять шайб за период. Канада вела 3:0, а проиграла 3:5.",
+    "en": "Five in one period. Canada led 3-0 and lost 5-3."
+   },
+   "source": "https://en.wikipedia.org/wiki/2011_World_Junior_Ice_Hockey_Championships",
+   "source2": "https://www.nbcsports.com/nhl/news/russia-puts-together-stunning-third-period-comeback-to-win-gold-vs-canada-5-3"
+  },
+  {
+   "id": "b3_093",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто из сборной США забил России четыре буллита в одном матче Олимпиады 2014 года?",
+    "en": "Which American scored four shootout goals against Russia in one game at the 2014 Olympics?"
+   },
+   "options": {
+    "ru": [
+     "Патрик Кейн",
+     "Ти Джей Оши",
+     "Зак Паризе",
+     "Джо Павелски"
+    ],
+    "en": [
+     "Patrick Kane",
+     "T.J. Oshie",
+     "Zach Parise",
+     "Joe Pavelski"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "По олимпийским правилам после трёх бросков бить может один и тот же. Оши бил шесть раз.",
+    "en": "Under Olympic rules the same shooter can go again after three rounds. Oshie shot six times."
+   },
+   "source": "https://en.wikipedia.org/wiki/T._J._Oshie",
+   "source2": "https://www.olympedia.org/results/350334"
+  },
+  {
+   "id": "b3_094",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какая сборная выиграла чемпионат мира 2025 года, обыграв Швейцарию 1:0 в овертайме?",
+    "en": "Which team won the 2025 World Championship by beating Switzerland 1-0 in overtime?"
+   },
+   "options": {
+    "ru": [
+     "США",
+     "Канада",
+     "Чехия",
+     "Швеция"
+    ],
+    "en": [
+     "United States",
+     "Canada",
+     "Czechia",
+     "Sweden"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Единственную шайбу финала забил Тейдж Томпсон.",
+    "en": "Tage Thompson scored the only goal of the final."
+   },
+   "source": "https://en.wikipedia.org/wiki/2025_IIHF_World_Championship",
+   "source2": "https://www.nbcsports.com/olympics/news/iihf-world-championship-hockey-2025-final"
+  },
+  {
+   "id": "b3_095",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какая сборная в 2023 году взяла первую в своей истории медаль чемпионата мира?",
+    "en": "Which team won its first-ever World Championship medal in 2023?"
+   },
+   "options": {
+    "ru": [
+     "Норвегия",
+     "Казахстан",
+     "Дания",
+     "Латвия"
+    ],
+    "en": [
+     "Norway",
+     "Kazakhstan",
+     "Denmark",
+     "Latvia"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Бронза. Матч за третье место выиграли у США в овертайме. В стране объявили выходной.",
+    "en": "Bronze. They beat the United States in overtime for third place. The country declared a holiday."
+   },
+   "source": "https://en.wikipedia.org/wiki/2023_IIHF_World_Championship",
+   "source2": "https://www.tsn.ca/hockey-canada/latvia-shocks-usa-in-ot-to-win-bronze-at-ice-hockey-worlds-1.1966062"
+  },
+  {
+   "id": "b3_096",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько раундов длилась самая долгая серия буллитов в НХЛ, 16 декабря 2014 года?",
+    "en": "How many rounds did the longest shootout in NHL history last, on December 16, 2014?"
+   },
+   "options": {
+    "ru": [
+     "11",
+     "15",
+     "20",
+     "27"
+    ],
+    "en": [
+     "11",
+     "15",
+     "20",
+     "27"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "«Флорида» обыграла «Вашингтон». Победный буллит забил Ник Бьюгстад.",
+    "en": "Florida beat Washington. Nick Bjugstad scored the winner."
+   },
+   "source": "https://en.wikipedia.org/wiki/Shootout_(ice_hockey)",
+   "source2": "https://www.hockey-reference.com/boxscores/201412160FLA.html"
+  },
+  {
+   "id": "b3_097",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько матчей выиграл «Бостон» в сезоне 2022/23, рекорд НХЛ?",
+    "en": "How many games did Boston win in 2022-23, an NHL record?"
+   },
+   "options": {
+    "ru": [
+     "54",
+     "60",
+     "65",
+     "71"
+    ],
+    "en": [
+     "54",
+     "60",
+     "65",
+     "71"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "65 побед и 135 очков. А в плей-офф вылетели в первом же раунде.",
+    "en": "65 wins and 135 points. Then they lost in the first round of the playoffs."
+   },
+   "source": "https://en.wikipedia.org/wiki/2022%E2%80%9323_Boston_Bruins_season",
+   "source2": "https://www.nhl.com/bruins/news/bruins-close-out-historic-regular-season-with-win-in-montreal-343527354"
+  },
+  {
+   "id": "b3_098",
+   "topic": "history",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "Овечкин всю карьеру в НХЛ играет под номером 99.",
+    "en": "Ovechkin has worn number 99 for his whole NHL career."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Его номер 8. В НХЛ у него даже прозвище такое: Великая Восьмёрка.",
+    "en": "He wears 8. His NHL nickname is even The Great Eight."
+   },
+   "story": "ovechkin",
+   "source": "https://en.wikipedia.org/wiki/Alexander_Ovechkin",
+   "source2": "https://www.hockey-reference.com/players/o/ovechal01.html"
+  },
+  {
+   "id": "b3_099",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "В каком виде спорта мама Овечкина дважды стала олимпийской чемпионкой?",
+    "en": "In which sport was Ovechkin's mother a two-time Olympic champion?"
+   },
+   "options": {
+    "ru": [
+     "Волейбол",
+     "Гандбол",
+     "Хоккей на траве",
+     "Баскетбол"
+    ],
+    "en": [
+     "Volleyball",
+     "Handball",
+     "Field hockey",
+     "Basketball"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Татьяна Овечкина выиграла Олимпиады 1976 и 1980 годов.",
+    "en": "Tatyana Ovechkina won gold at the 1976 and 1980 Olympics."
+   },
+   "story": "ovechkin",
+   "source": "https://en.wikipedia.org/wiki/Tatyana_Ovechkina",
+   "source2": "https://www.biography.com/people/alex-ovechkin-21366863"
+  },
+  {
+   "id": "b3_100",
+   "topic": "history",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "Отец Гретцки каждую зиму заливал для сына каток прямо во дворе дома.",
+    "en": "Gretzky's dad flooded a rink in the family's backyard for him every winter."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Каток прозвали «Колизей Уолли», по имени отца. Уэйн катался там до темноты.",
+    "en": "They called it the \"Wally Coliseum,\" after his dad. Wayne skated there until dark."
+   },
+   "source": "https://en.wikipedia.org/wiki/Walter_Gretzky",
+   "source2": "https://www.nhl.com/news/walter-gretzky-father-of-wayne-gretzky-dies-at-82-322127384"
+  },
+  {
+   "id": "b3_101",
+   "topic": "history",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "В детстве Кросби бросал шайбы в подвале и то и дело попадал в сушильную машину.",
+    "en": "As a kid, Crosby shot pucks in the basement and kept hitting the family's clothes dryer."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Измятая шайбами сушилка теперь стоит в музее спорта в Новой Шотландии.",
+    "en": "The dented dryer now sits in a sports museum in Nova Scotia."
+   },
+   "source": "https://en.wikipedia.org/wiki/Sidney_Crosby",
+   "source2": "https://www.nhl.com/news/sidney-crosby-100-greatest-nhl-hockey-players-285858064"
+  },
+  {
+   "id": "b3_102",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько голов забил десятилетний Уэйн Гретцки за один сезон в детской лиге?",
+    "en": "How many goals did 10-year-old Wayne Gretzky score in one season of kids' hockey?"
+   },
+   "options": {
+    "ru": [
+     "78",
+     "178",
+     "378",
+     "578"
+    ],
+    "en": [
+     "78",
+     "178",
+     "378",
+     "578"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "378 голов и 139 передач за 85 матчей. О мальчике написали газеты всей Канады.",
+    "en": "378 goals and 139 assists in 85 games. Newspapers across Canada wrote about the boy."
+   },
+   "source": "https://en.wikipedia.org/wiki/Wayne_Gretzky",
+   "source2": "https://www.nhl.com/news/wayne-gretzky-100-greatest-nhl-hockey-players-285574558"
+  },
+  {
+   "id": "b3_103",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Яромир Ягр ни разу не выигрывал Кубок Стэнли.",
+    "en": "Jaromir Jagr never won the Stanley Cup."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Выигрывал дважды: с «Питтсбургом» в 1991 и 1992 годах, в первых своих сезонах.",
+    "en": "He won it twice, with Pittsburgh in 1991 and 1992, his first two seasons."
+   },
+   "source": "https://en.wikipedia.org/wiki/Jaromír_Jágr",
+   "source2": "https://www.nhl.com/news/jaromir-jagr-number-68-retired-by-pittsburgh-penguins"
+  },
+  {
+   "id": "b3_104",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Патрик Руа выигрывал Кубок Стэнли только с «Монреалем».",
+    "en": "Patrick Roy won the Stanley Cup only with Montreal."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Два Кубка с «Монреалем» и ещё два с «Колорадо»: в 1996 и 2001 годах.",
+    "en": "Two Cups with Montreal and two more with Colorado, in 1996 and 2001."
+   },
+   "story": "roy",
+   "source": "https://en.wikipedia.org/wiki/Patrick_Roy",
+   "source2": "http://www.cbc.ca/sports/hockey/roy-tops-2006-hall-of-fame-class-1.611842"
+  },
+  {
+   "id": "b3_105",
+   "topic": "history",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "Кубок Стэнли каждый год делают заново, а старый остаётся у чемпиона навсегда.",
+    "en": "A new Stanley Cup is made every year, and the champions keep the old one forever."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Новый не делают. На тот же Кубок каждый год выбивают имена новых чемпионов.",
+    "en": "No new Cup is made. Each year the new champions' names are engraved on the same one."
+   },
+   "source": "https://en.wikipedia.org/wiki/Stanley_Cup",
+   "source2": "https://www.nhl.com/news/how-the-2019-20-tampa-bay-lightning-were-engraved-on-the-stanley-cup-319762548"
+  },
+  {
+   "id": "b3_106",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Хоккей впервые попал на Олимпиаду на зимних Играх.",
+    "en": "Hockey made its Olympic debut at a Winter Games."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "В 1920 году в Антверпене хоккей был в программе летней Олимпиады.",
+    "en": "In 1920 in Antwerp, hockey was part of the Summer Olympics."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ice_hockey_at_the_1920_Summer_Olympics",
+   "source2": "https://www.canadiangeographic.ca/article/remembering-canadas-first-olympic-hockey-gold"
+  },
+  {
+   "id": "b3_107",
+   "topic": "history",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "В НХЛ играют только команды из Канады.",
+    "en": "Only teams from Canada play in the NHL."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "В 2025 году канадских клубов было семь, остальные 25 из США.",
+    "en": "In 2025 there were seven Canadian teams. The other 25 were in the United States."
+   },
+   "source": "https://en.wikipedia.org/wiki/National_Hockey_League",
+   "source2": "https://www.thecanadianencyclopedia.ca/en/article/national-hockey-league"
+  },
+  {
+   "id": "b3_108",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "У Овечкина есть олимпийское золото.",
+    "en": "Ovechkin has an Olympic gold medal."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Три золота чемпионатов мира: 2008, 2012 и 2014 годов. Олимпийской медали у него нет.",
+    "en": "He has three World Championship golds, from 2008, 2012 and 2014, but no Olympic medal."
+   },
+   "story": "ovechkin",
+   "source": "https://en.wikipedia.org/wiki/Alexander_Ovechkin",
+   "source2": "https://global.espn.com/nhl/story/_/id/43259893/alex-ovechkin-nhl-awards-hockey-accomplishments"
+  },
+  {
+   "id": "b3_109",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "В каком году появилась Континентальная хоккейная лига (КХЛ)?",
+    "en": "In what year was the KHL, the top league in Russia, founded?"
+   },
+   "options": {
+    "ru": [
+     "1996",
+     "2004",
+     "2008",
+     "2012"
+    ],
+    "en": [
+     "1996",
+     "2004",
+     "2008",
+     "2012"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Первый матч лиги сыграли 2 сентября 2008 года.",
+    "en": "The league's first games were played on September 2, 2008."
+   },
+   "source": "https://en.wikipedia.org/wiki/Kontinental_Hockey_League",
+   "source2": "https://www.vedomosti.ru/media/articles/2023/08/16/990332-yandeks-zaklyuchil-s-khl-partnerstvo"
+  },
+  {
+   "id": "b3_110",
+   "topic": "history",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "Кубок Гагарина, главный приз КХЛ, назван в честь знаменитого вратаря.",
+    "en": "The Gagarin Cup, the KHL's top prize, is named after a famous goalie."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Юрий Гагарин: первый человек в космосе. Он полетел 12 апреля 1961 года.",
+    "en": "Yuri Gagarin was the first human in space. He flew on April 12, 1961."
+   },
+   "source": "https://en.wikipedia.org/wiki/Gagarin_Cup",
+   "source2": "https://tass.com/sports/728618"
+  },
+  {
+   "id": "b3_111",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Первым обладателем Кубка Гагарина стал московский ЦСКА.",
+    "en": "The first team to win the Gagarin Cup was CSKA Moscow."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Первым в 2009 году был казанский «Ак Барс».",
+    "en": "Ak Bars Kazan won it first, in 2009."
+   },
+   "source": "https://en.wikipedia.org/wiki/Gagarin_Cup",
+   "source2": "https://tass.com/sports/728618"
+  },
+  {
+   "id": "b3_112",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Кто в сезоне 2024/25 забил 49 голов и побил снайперский рекорд КХЛ?",
+    "en": "Who scored 49 goals in 2024-25 to break the KHL's single-season record?"
+   },
+   "options": {
+    "ru": [
+     "Вадим Шипачёв",
+     "Никита Гусев",
+     "Джош Ливо",
+     "Сергей Мозякин"
+    ],
+    "en": [
+     "Vadim Shipachyov",
+     "Nikita Gusev",
+     "Josh Leivo",
+     "Sergei Mozyakin"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Канадец из «Салавата Юлаева» побил рекорд Мозякина: 48 голов.",
+    "en": "The Canadian, playing for Salavat Yulaev Ufa, broke Mozyakin's record of 48."
+   },
+   "source": "https://en.wikipedia.org/wiki/Josh_Leivo",
+   "source2": "https://www.khl.ru/news/2025/03/22/544047.html"
+  },
+  {
+   "id": "b3_113",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какой клуб в 2025 году впервые выиграл Кубок Гагарина?",
+    "en": "Which club won its first Gagarin Cup, the KHL title, in 2025?"
+   },
+   "options": {
+    "ru": [
+     "Локомотив",
+     "Спартак",
+     "Динамо Москва",
+     "Трактор"
+    ],
+    "en": [
+     "Lokomotiv Yaroslavl",
+     "Spartak Moscow",
+     "Dynamo Moscow",
+     "Traktor Chelyabinsk"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Ярославль. В финале «Локомотив» обыграл челябинский «Трактор».",
+    "en": "Lokomotiv, from the city of Yaroslavl, beat Traktor Chelyabinsk in the final."
+   },
+   "source": "https://en.wikipedia.org/wiki/Lokomotiv_Yaroslavl",
+   "source2": "https://en.khl.ru/news/2025/05/21/546484.html"
+  },
+  {
+   "id": "b3_114",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько раз сборная СССР выигрывала олимпийский хоккейный турнир?",
+    "en": "How many times did the Soviet Union win Olympic hockey gold?"
+   },
+   "options": {
+    "ru": [
+     "4",
+     "5",
+     "7",
+     "9"
+    ],
+    "en": [
+     "4",
+     "5",
+     "7",
+     "9"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "1956, 1964, 1968, 1972, 1976, 1984 и 1988 годы.",
+    "en": "1956, 1964, 1968, 1972, 1976, 1984 and 1988."
+   },
+   "source": "https://en.wikipedia.org/wiki/Soviet_Union_national_ice_hockey_team",
+   "source2": "https://www.olympedia.org/event_names/339/countries/URS"
+  },
+  {
+   "id": "b3_115",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько олимпийских золотых медалей у вратаря Владислава Третьяка?",
+    "en": "How many Olympic gold medals did goalie Vladislav Tretiak win?"
+   },
+   "options": {
+    "ru": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "en": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "1972, 1976 и 1984 годы. А в 1980-м было серебро.",
+    "en": "1972, 1976 and 1984. In 1980 he got silver."
+   },
+   "source": "https://en.wikipedia.org/wiki/Vladislav_Tretiak",
+   "source2": "https://www.olympedia.org/athletes/98374"
+  },
+  {
+   "id": "b3_116",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто вместе с Ириной Родниной зажёг огонь Олимпиады в Сочи в 2014 году?",
+    "en": "Which hockey legend lit the 2014 Sochi Olympic cauldron with skater Irina Rodnina?"
+   },
+   "options": {
+    "ru": [
+     "Владислав Третьяк",
+     "Вячеслав Фетисов",
+     "Александр Овечкин",
+     "Павел Буре"
+    ],
+    "en": [
+     "Vladislav Tretiak",
+     "Viacheslav Fetisov",
+     "Alexander Ovechkin",
+     "Pavel Bure"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Трёхкратный олимпийский чемпион и трёхкратная чемпионка зажгли чашу вдвоём.",
+    "en": "Two three-time Olympic champions lit the cauldron side by side."
+   },
+   "source": "https://en.wikipedia.org/wiki/2014_Winter_Olympics_opening_ceremony",
+   "source2": "http://www.space.com/24613-winter-olympics-2014-space-cosmonauts-ceremony.html"
+  },
+  {
+   "id": "b3_117",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "В каком году начался первый чемпионат СССР по хоккею с шайбой?",
+    "en": "In what year did the first Soviet hockey championship begin?"
+   },
+   "options": {
+    "ru": [
+     "1932",
+     "1946",
+     "1954",
+     "1960"
+    ],
+    "en": [
+     "1932",
+     "1946",
+     "1954",
+     "1960"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Стартовали 22 декабря 1946 года. Первым чемпионом стало московское «Динамо».",
+    "en": "It started on December 22, 1946. Dynamo Moscow became the first champion."
+   },
+   "source": "https://en.wikipedia.org/wiki/Soviet_Championship_League",
+   "source2": "https://www.iihf.com/en/news/31268/russian_hockey_started_75_years_ago"
+  },
+  {
+   "id": "b3_118",
+   "topic": "history",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "Детский турнир «Золотая шайба» придумали в Канаде.",
+    "en": "The famous kids' tournament \"Golden Puck\" was invented in Canada."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Турнир дворовых команд появился в СССР в 1964 году. Сейчас он носит имя Анатолия Тарасова.",
+    "en": "It began in the Soviet Union in 1964. Today it carries coach Anatoli Tarasov's name."
+   },
+   "source": "https://en.wikipedia.org/wiki/ru:Золотая_шайба",
+   "source2": "https://artsandculture.google.com/partner/the-golden-puck-club-of-a-v-tarasov"
+  },
+  {
+   "id": "b3_119",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Мама Валерия Харламова была испанкой.",
+    "en": "Valeri Kharlamov's mother was from Spain."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Её звали Бегония. В детстве Валерий несколько месяцев жил в Испании.",
+    "en": "Her name was Begonia. As a boy Valeri lived in Spain for several months."
+   },
+   "source": "https://en.wikipedia.org/wiki/Valeri_Kharlamov",
+   "source2": "https://argia.eus/en/argia-astekaria/2624/valeri-kharlamov"
+  },
+  {
+   "id": "b3_120",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какой тренер привёл сборную СССР к золоту Олимпиад 1984 и 1988 годов?",
+    "en": "Which coach led the Soviet Union to Olympic gold in 1984 and 1988?"
+   },
+   "options": {
+    "ru": [
+     "Анатолий Тарасов",
+     "Всеволод Бобров",
+     "Виктор Тихонов",
+     "Аркадий Чернышёв"
+    ],
+    "en": [
+     "Anatoli Tarasov",
+     "Vsevolod Bobrov",
+     "Viktor Tikhonov",
+     "Arkady Chernyshev"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "В 1992 году он взял третье золото, уже с Объединённой командой.",
+    "en": "In 1992 he won a third gold, this time with the Unified Team."
+   },
+   "source": "https://en.wikipedia.org/wiki/Viktor_Tikhonov_(ice_hockey,_born_1930)",
+   "source2": "https://thehockeynews.com/news/news/iconic-russian-coach-viktor-tikhonov-dies-at-age-84"
+  },
+  {
+   "id": "b3_121",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "С каким счётом СССР выиграл первый матч Суперсерии 1972 года в Монреале?",
+    "en": "What was the score when the Soviets won Game 1 of the 1972 Summit Series in Montreal?"
+   },
+   "options": {
+    "ru": [
+     "3:1",
+     "4:3",
+     "5:2",
+     "7:3"
+    ],
+    "en": [
+     "3-1",
+     "4-3",
+     "5-2",
+     "7-3"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Канада забила дважды за первые семь минут. А потом началось.",
+    "en": "Canada scored twice in the first seven minutes. Then everything changed."
+   },
+   "source": "https://en.wikipedia.org/wiki/Summit_Series",
+   "source2": "https://www.theglobeandmail.com/news/british-columbia/hockey-the-kgb-and-ill-fitting-suits/article4555468/"
+  },
+  {
+   "id": "b3_122",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Как закончился матч ЦСКА и «Монреаля» в новогоднюю ночь 1975 года?",
+    "en": "How did the New Year's Eve 1975 game between Red Army (CSKA) and Montreal end?"
+   },
+   "options": {
+    "ru": [
+     "Ничья 3:3",
+     "Победа Монреаля 5:1",
+     "Победа ЦСКА 4:2",
+     "Ничья 1:1"
+    ],
+    "en": [
+     "A 3-3 tie",
+     "Montreal won 5-1",
+     "Red Army won 4-2",
+     "A 1-1 tie"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Броски 38:13 в пользу «Монреаля», но Третьяк выстоял. Матч зовут одним из лучших в истории.",
+    "en": "Montreal outshot them 38-13, but Tretiak held on. Many call it one of the greatest games ever."
+   },
+   "source": "https://en.wikipedia.org/wiki/Super_Series_'76",
+   "source2": "https://webarchive.iihf.com/iihf-home/the-iihf/100-year-anniversary/100-top-stories/story-23/index.html"
+  },
+  {
+   "id": "b3_123",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько очков набрал Евгений Малкин за десять матчей чемпионата мира 2012 года?",
+    "en": "How many points did Evgeni Malkin score in ten games at the 2012 World Championship?"
+   },
+   "options": {
+    "ru": [
+     "9",
+     "13",
+     "19",
+     "25"
+    ],
+    "en": [
+     "9",
+     "13",
+     "19",
+     "25"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "11 голов и 8 передач. Россия взяла золото, а Малкина признали лучшим игроком турнира.",
+    "en": "Eleven goals and eight assists. Russia won gold and Malkin was named tournament MVP."
+   },
+   "source": "https://en.wikipedia.org/wiki/2012_IIHF_World_Championship",
+   "source2": "https://www.cbsnews.com/pittsburgh/news/malkin-named-mvp-at-iihf-world-championship"
+  },
+  {
+   "id": "b3_124",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кого первым из россиян выбрали под первым номером на драфте НХЛ?",
+    "en": "Who was the first Russian picked first overall in the NHL draft?"
+   },
+   "options": {
+    "ru": [
+     "Наиль Якупов",
+     "Павел Буре",
+     "Александр Овечкин",
+     "Илья Ковальчук"
+    ],
+    "en": [
+     "Nail Yakupov",
+     "Pavel Bure",
+     "Alexander Ovechkin",
+     "Ilya Kovalchuk"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "2001 год, «Атланта Трэшерз». Овечкина выбрали первым через три года.",
+    "en": "It was 2001, by the Atlanta Thrashers. Ovechkin went first three years later."
+   },
+   "source": "https://en.wikipedia.org/wiki/Ilya_Kovalchuk",
+   "source2": "https://www.espn.com/nhl/draft2001/s/2001/0623/1217821.html"
+  },
+  {
+   "id": "b3_125",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Как называется главный трофей Молодёжной хоккейной лиги (МХЛ)?",
+    "en": "Russia's top junior league, the MHL, plays for a cup named after which legend?"
+   },
+   "options": {
+    "ru": [
+     "Кубок Третьяка",
+     "Кубок Харламова",
+     "Кубок Гагарина",
+     "Кубок Тарасова"
+    ],
+    "en": [
+     "Vladislav Tretiak",
+     "Valeri Kharlamov",
+     "Yuri Gagarin",
+     "Anatoli Tarasov"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Лига играет с 2009 года. Кубок назван в честь Валерия Харламова.",
+    "en": "The league started in 2009. Its cup honors Soviet star Valeri Kharlamov."
+   },
+   "source": "https://en.wikipedia.org/wiki/Junior_Hockey_League_(Russia)",
+   "source2": "https://www.gazeta.ru/sport/2013/07/30/a_5531977.shtml"
+  },
+  {
+   "id": "b3_126",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "На первом женском чемпионате мира 1990 года сборная Канады играла в розовой форме.",
+    "en": "At the first Women's World Championship in 1990, Team Canada played in pink jerseys."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Турнир прошёл в Оттаве. Канада в розовом выиграла золото.",
+    "en": "The tournament was in Ottawa. Canada, in pink, won the gold."
+   },
+   "source": "https://en.wikipedia.org/wiki/1990_IIHF_Women's_World_Championship",
+   "source2": "https://www.theglobeandmail.com/sports/hockey/womens-world-hockey-championship-returns-to-ottawa-with-new-identity/article10646951/"
+  },
+  {
+   "id": "b3_127",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Хейли Уикенхайзер играла на Олимпиадах и в хоккей, и в софтбол.",
+    "en": "Hayley Wickenheiser played both hockey and softball at the Olympics."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "В 2000 году в Сиднее она выступала за Канаду в софтболе.",
+    "en": "In 2000 in Sydney she played softball for Canada."
+   },
+   "source": "https://en.wikipedia.org/wiki/Hayley_Wickenheiser",
+   "source2": "https://www.cbc.ca/sports/hockey/hayley-wickenheiser-calls-it-a-career-1.3935762"
+  },
+  {
+   "id": "b3_128",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто забивал за Канаду в четырёх олимпийских финалах: в 2010, 2014, 2018 и 2022 годах?",
+    "en": "Who scored for Canada in four Olympic finals: 2010, 2014, 2018 and 2022?"
+   },
+   "options": {
+    "ru": [
+     "Сара Нерс",
+     "Мари-Филип Пулен",
+     "Хейли Уикенхайзер",
+     "Натали Спунер"
+    ],
+    "en": [
+     "Sarah Nurse",
+     "Marie-Philip Poulin",
+     "Hayley Wickenheiser",
+     "Natalie Spooner"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Её зовут Капитан Клатч: она забивает именно тогда, когда это нужнее всего.",
+    "en": "They call her Captain Clutch: she scores exactly when it matters most."
+   },
+   "source": "https://en.wikipedia.org/wiki/Marie-Philip_Poulin",
+   "source2": "https://www.cbc.ca/sports/olympics/winter/hockey/olympics-womens-hockey-gold-medal-game-1.6353378"
+  },
+  {
+   "id": "b3_129",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто в 2019 году первой из женщин выступил в конкурсе мастерства Матча звёзд НХЛ?",
+    "en": "Who in 2019 became the first woman to compete in the NHL All-Star Skills Competition?"
+   },
+   "options": {
+    "ru": [
+     "Аманда Кессел",
+     "Манон Рео",
+     "Кендалл Койн",
+     "Хилари Найт"
+    ],
+    "en": [
+     "Amanda Kessel",
+     "Manon Rheaume",
+     "Kendall Coyne",
+     "Hilary Knight"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Она бежала круг на скорость вместе с лучшими игроками НХЛ.",
+    "en": "She raced in the fastest skater event alongside the NHL's best."
+   },
+   "source": "https://en.wikipedia.org/wiki/Kendall_Coyne_Schofield",
+   "source2": "https://www.teamusa.com/profiles/kendall-coyne-schofield-841883"
+  },
+  {
+   "id": "b3_130",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какая женская профессиональная лига Северной Америки начала играть 1 января 2024 года?",
+    "en": "Which women's pro league in North America played its first game on January 1, 2024?"
+   },
+   "options": {
+    "ru": [
+     "CWHL",
+     "WHA",
+     "NWHL",
+     "PWHL"
+    ],
+    "en": [
+     "CWHL",
+     "WHA",
+     "NWHL",
+     "PWHL"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Профессиональная женская хоккейная лига. В первом сезоне было шесть команд.",
+    "en": "The Professional Women's Hockey League. It had six teams in its first season."
+   },
+   "source": "https://en.wikipedia.org/wiki/Professional_Women's_Hockey_League",
+   "source2": "https://www.tsn.ca/womens-hockey/new-york-beats-toronto-in-scrimmage-in-preview-of-pwhl-season-opener-1.2045989"
+  },
+  {
+   "id": "b3_131",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Как называется кубок чемпиона женской лиги PWHL?",
+    "en": "What is the PWHL's championship trophy called?"
+   },
+   "options": {
+    "ru": [
+     "Кубок Изобель",
+     "Кубок Кларксон",
+     "Кубок Стэнли",
+     "Кубок Уолтера"
+    ],
+    "en": [
+     "The Isobel Cup",
+     "The Clarkson Cup",
+     "The Stanley Cup",
+     "The Walter Cup"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Первой в 2024 году его выиграла команда из Миннесоты.",
+    "en": "Minnesota won it first, in 2024."
+   },
+   "source": "https://en.wikipedia.org/wiki/Walter_Cup",
+   "source2": "https://thehockeynews.com/womens/pwhl/walter-cup-and-other-pwhl-items-make-permanent-home-in-hockey-hall-of-fame"
+  },
+  {
+   "id": "b3_132",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько зрителей собрал матч женской лиги PWHL в Монреале 20 апреля 2024 года?",
+    "en": "How many fans came to a PWHL game in Montreal on April 20, 2024?"
+   },
+   "options": {
+    "ru": [
+     "8 318",
+     "13 316",
+     "21 105",
+     "30 406"
+    ],
+    "en": [
+     "8,318",
+     "13,316",
+     "21,105",
+     "30,406"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Мировой рекорд женского хоккея. Монреаль играл с Торонто.",
+    "en": "A world record for women's hockey. Montreal was playing Toronto."
+   },
+   "source": "https://en.wikipedia.org/wiki/Professional_Women's_Hockey_League",
+   "source2": "https://globalnews.ca/news/10439604/toronto-beats-montreal-pwhl/"
+  },
+  {
+   "id": "b3_133",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Когда каждый год проходит молодёжный чемпионат мира по хоккею?",
+    "en": "When is the World Junior Championship played every year?"
+   },
+   "options": {
+    "ru": [
+     "В мае",
+     "Под Новый год",
+     "В марте",
+     "В сентябре"
+    ],
+    "en": [
+     "In May",
+     "Over the New Year",
+     "In March",
+     "In September"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Начинают в конце декабря, финал играют в первые дни января.",
+    "en": "It starts in late December, and the final is played in early January."
+   },
+   "source": "https://en.wikipedia.org/wiki/IIHF_World_Junior_Championship",
+   "source2": "https://www.cp24.com/news/sports/2026/11/07/what-to-know-about-the-world-juniors-a-christmastime-tradition-in-canada/"
+  },
+  {
+   "id": "b3_134",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Какая страна выиграла больше всех молодёжных чемпионатов мира?",
+    "en": "Which country has won the most World Junior Championship titles?"
+   },
+   "options": {
+    "ru": [
+     "Финляндия",
+     "Швеция",
+     "Россия",
+     "Канада"
+    ],
+    "en": [
+     "Finland",
+     "Sweden",
+     "Russia",
+     "Canada"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "К 2025 году у Канады было 20 побед.",
+    "en": "Through 2025, Canada had 20 golds."
+   },
+   "source": "https://en.wikipedia.org/wiki/IIHF_World_Junior_Championship",
+   "source2": "https://video.hockeycanada.ca/en-ca/news/team-canada-by-the-numbers-2026-wjc"
+  },
+  {
+   "id": "b3_135",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какой кубок разыгрывают чемпионы трёх главных юниорских лиг Канады?",
+    "en": "Which trophy do the champions of Canada's three major junior leagues play for?"
+   },
+   "options": {
+    "ru": [
+     "Кубок Грея",
+     "Мемориальный кубок",
+     "Кубок Шпенглера",
+     "Кубок Колдера"
+    ],
+    "en": [
+     "The Grey Cup",
+     "The Memorial Cup",
+     "The Spengler Cup",
+     "The Calder Cup"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Его разыгрывают с 1919 года.",
+    "en": "It has been awarded since 1919."
+   },
+   "source": "https://en.wikipedia.org/wiki/Memorial_Cup",
+   "source2": "http://www.veterans.gc.ca/eng/remembrance/those-who-served/hockey-canadian-military/history"
+  },
+  {
+   "id": "b3_136",
+   "topic": "history",
+   "diff": 1,
+   "type": "number",
+   "q": {
+    "ru": "С какого возраста игрока можно выбрать на драфте НХЛ?",
+    "en": "How old do you have to be to get picked in the NHL draft?"
+   },
+   "options": {
+    "ru": [
+     "16",
+     "17",
+     "18",
+     "21"
+    ],
+    "en": [
+     "16",
+     "17",
+     "18",
+     "21"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "18 лет должно исполниться не позже 15 сентября в год драфта.",
+    "en": "You must turn 18 by September 15 of the draft year."
+   },
+   "source": "https://en.wikipedia.org/wiki/NHL_entry_draft",
+   "source2": "https://www.nhl.com/info/hockey-operations-guidelines"
+  },
+  {
+   "id": "b3_137",
+   "topic": "history",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Кого выбрали первым номером на драфте НХЛ 2023 года?",
+    "en": "Who was the first overall pick in the 2023 NHL draft?"
+   },
+   "options": {
+    "ru": [
+     "Адам Фантилли",
+     "Матвей Мичков",
+     "Коннор Бедард",
+     "Маклин Селебрини"
+    ],
+    "en": [
+     "Adam Fantilli",
+     "Matvei Michkov",
+     "Connor Bedard",
+     "Macklin Celebrini"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Его выбрал «Чикаго». В первом же сезоне он стал лучшим новичком НХЛ.",
+    "en": "Chicago took him. In his first season he was named NHL rookie of the year."
+   },
+   "source": "https://en.wikipedia.org/wiki/Connor_Bedard",
+   "source2": "https://www.hockey-reference.com/draft/NHL_2023_entry.html"
+  },
+  {
+   "id": "b3_138",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Кто в 16 лет стал самым юным игроком в истории НХЛ, в 1942 году?",
+    "en": "Who became the youngest player in NHL history at age 16, in 1942?"
+   },
+   "options": {
+    "ru": [
+     "Горди Хоу",
+     "Уэйн Гретцки",
+     "Беп Гвидолин",
+     "Бобби Орр"
+    ],
+    "en": [
+     "Gordie Howe",
+     "Wayne Gretzky",
+     "Bep Guidolin",
+     "Bobby Orr"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Ему было 16 лет и 11 месяцев. Он вышел за «Бостон», когда многие игроки ушли на фронт.",
+    "en": "He was 16 years and 11 months old. He joined Boston while many players were away at war."
+   },
+   "source": "https://en.wikipedia.org/wiki/Bep_Guidolin",
+   "source2": "https://guinnessworldrecords.com/world-records/youngest-player-to-play-in-nhl"
+  },
+  {
+   "id": "b3_139",
+   "topic": "mind",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Велогонщики какой страны прославили идею «становись лучше на 1% во всём»?",
+    "en": "Which country's cycling team made the idea of \"get 1% better at everything\" famous?"
+   },
+   "options": {
+    "ru": [
+     "Бельгии",
+     "Италии",
+     "Великобритании",
+     "Франции"
+    ],
+    "en": [
+     "Belgium",
+     "Italy",
+     "Great Britain",
+     "France"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Тренер Дэйв Брейлсфорд звал это «малыми улучшениями». Мелочи сложились в золото.",
+    "en": "Coach Dave Brailsford called it \"marginal gains.\" The small things added up to gold medals."
+   },
+   "story": "ovechkin",
+   "source": "https://en.wikipedia.org/wiki/Dave_Brailsford",
+   "source2": "https://www.bbc.co.uk/sport/olympics/19174302"
+  },
+  {
+   "id": "b3_140",
+   "topic": "mind",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Какой психолог изучал «осознанную практику» у скрипачей и спортсменов?",
+    "en": "Which psychologist studied \"deliberate practice\" in violinists and athletes?"
+   },
+   "options": {
+    "ru": [
+     "Альберт Бандура",
+     "Андерс Эрикссон",
+     "Кэрол Дуэк",
+     "Даниэль Канеман"
+    ],
+    "en": [
+     "Albert Bandura",
+     "Anders Ericsson",
+     "Carol Dweck",
+     "Daniel Kahneman"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Он показал: важны не просто часы, а работа над тем, что пока не получается.",
+    "en": "He showed it isn't just hours that count, but working on what you can't do yet."
+   },
+   "source": "https://en.wikipedia.org/wiki/K._Anders_Ericsson",
+   "source2": "https://kantor.comminfo.rutgers.edu/t/MLIS/551/public_dump/morris_a_11.html"
+  },
+  {
+   "id": "b3_141",
+   "topic": "mind",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какое лакомство предлагали детям в знаменитом опыте Стэнфорда на умение ждать?",
+    "en": "What treat were kids offered in the famous Stanford experiment about waiting?"
+   },
+   "options": {
+    "ru": [
+     "Яблоко",
+     "Шоколад",
+     "Зефир",
+     "Мороженое"
+    ],
+    "en": [
+     "An apple",
+     "Chocolate",
+     "A marshmallow",
+     "Ice cream"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Не съешь сразу, подождёшь 15 минут: получишь два. Опыт придумал Уолтер Мишел.",
+    "en": "Wait about 15 minutes without eating it and you get two. Walter Mischel designed the test."
+   },
+   "source": "https://en.wikipedia.org/wiki/Stanford_marshmallow_experiment",
+   "source2": "https://jasoncollins.blog/2018/05/31/the-marshmallow-test-held-up-ok/"
+  },
+  {
+   "id": "b3_142",
+   "topic": "mind",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Как учёные называют долгий спокойный взгляд в цель перед броском?",
+    "en": "What do scientists call a long, steady look at the target just before a shot?"
+   },
+   "options": {
+    "ru": [
+     "Орлиный взор",
+     "Туннель",
+     "Тихий глаз",
+     "Стоп-кадр"
+    ],
+    "en": [
+     "Eagle vision",
+     "The tunnel",
+     "The quiet eye",
+     "Freeze frame"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Термин ввела канадка Джоан Викерс. У мастеров такой взгляд длится дольше.",
+    "en": "Canadian researcher Joan Vickers coined the term. Experts hold that gaze longer."
+   },
+   "source": "https://en.wikipedia.org/wiki/Quiet_eye",
+   "source2": "http://edition.cnn.com/2005/TECH/03/21/spark.quiet.eye/index.html"
+  },
+  {
+   "id": "b3_143",
+   "topic": "mind",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Как называют привычку подбадривать и направлять себя словами во время игры?",
+    "en": "What do you call the habit of coaching and encouraging yourself with words during a game?"
+   },
+   "options": {
+    "ru": [
+     "Жеребьёвка",
+     "Разминка",
+     "Заминка",
+     "Разговор с собой"
+    ],
+    "en": [
+     "A coin toss",
+     "A warm-up",
+     "A cool-down",
+     "Self-talk"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Короткие слова вроде «спокойно» или «дальше» помогают вернуть внимание.",
+    "en": "Short cues like \"calm\" or \"next one\" help bring your focus back."
+   },
+   "source": "https://en.wikipedia.org/wiki/Sport_psychology",
+   "source2": "https://www.sportsperformancebulletin.com/psychology/coping-with-emotions/motivation-in-sports-psychology"
+  },
+  {
+   "id": "b3_144",
+   "topic": "mind",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "По примете капитаны не трогают кубок за победу в конференции: ждут Кубок Стэнли.",
+    "en": "By superstition, captains won't touch the conference trophy: they want the Stanley Cup."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Примета не закон: Кросби в 2009 году кубок конференции поднял и Кубок Стэнли выиграл.",
+    "en": "It's only a superstition: in 2009 Crosby lifted the conference trophy and still won the Stanley Cup."
+   },
+   "source": "https://en.wikipedia.org/wiki/Prince_of_Wales_Trophy",
+   "source2": "https://www.tampabay.com/sports/lightning/2020/09/18/lightning-win-conference-final-and-touch-the-trophy-no-superstition-here"
+  },
+  {
+   "id": "b3_145",
+   "topic": "mind",
+   "diff": 1,
+   "type": "text",
+   "q": {
+    "ru": "Какой баскетболист сказал: «Я промахнулся больше 9000 раз. Поэтому и побеждаю»?",
+    "en": "Which basketball star said, \"I've missed more than 9,000 shots... that is why I succeed\"?"
+   },
+   "options": {
+    "ru": [
+     "Коби Брайант",
+     "Майкл Джордан",
+     "Леброн Джеймс",
+     "Шакил О'Нил"
+    ],
+    "en": [
+     "Kobe Bryant",
+     "Michael Jordan",
+     "LeBron James",
+     "Shaquille O'Neal"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "И ещё проиграл почти 300 матчей. Ошибки есть у всех, даже у лучших.",
+    "en": "He also lost almost 300 games. Everybody makes mistakes, even the best."
+   },
+   "story": "roy",
+   "source": "https://www.irishtimes.com/sport/great-sporting-quotes-of-our-time-1.912215",
+   "source2": "https://csmonitor.com/USA/Sports/2013/0219/Michael-Jordan-10-quotes-from-His-Airness-the-King/On-success"
+  },
+  {
+   "id": "b3_146",
+   "topic": "sports",
+   "diff": 1,
+   "type": "number",
+   "q": {
+    "ru": "Сколько раз Пеле выигрывал чемпионат мира по футболу?",
+    "en": "How many World Cups did Pele win?"
+   },
+   "options": {
+    "ru": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "en": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "1958, 1962 и 1970 годы. Больше трёх раз не побеждал никто.",
+    "en": "1958, 1962 and 1970. Nobody has won more than three."
+   },
+   "sport": "football",
+   "source": "https://en.wikipedia.org/wiki/Pelé",
+   "source2": "https://www.latimes.com/obituaries/story/2022-12-29/pele-soccer-brazil-dies-obit"
+  },
+  {
+   "id": "b3_147",
+   "topic": "sports",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какой клуб неожиданно для всех стал чемпионом Англии по футболу в 2016 году?",
+    "en": "Which club shocked everyone by winning England's Premier League in 2016?"
+   },
+   "options": {
+    "ru": [
+     "Вест Хэм",
+     "Лестер Сити",
+     "Эвертон",
+     "Тоттенхэм"
+    ],
+    "en": [
+     "West Ham",
+     "Leicester City",
+     "Everton",
+     "Tottenham"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Годом раньше «Лестер» едва не вылетел из лиги.",
+    "en": "A year earlier Leicester had barely avoided dropping out of the league."
+   },
+   "sport": "football",
+   "source": "https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season",
+   "source2": "https://www.bbc.co.uk/sport/football/35988673"
+  },
+  {
+   "id": "b3_148",
+   "topic": "sports",
+   "diff": 1,
+   "type": "number",
+   "q": {
+    "ru": "Сколько секунд даётся команде на атаку в НБА?",
+    "en": "How many seconds does an NBA team have to shoot?"
+   },
+   "options": {
+    "ru": [
+     "14",
+     "24",
+     "30",
+     "45"
+    ],
+    "en": [
+     "14",
+     "24",
+     "30",
+     "45"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Правило ввели в 1954 году, чтобы команды не тянули время.",
+    "en": "The shot clock arrived in 1954 to stop teams from stalling."
+   },
+   "sport": "basketball",
+   "source": "https://en.wikipedia.org/wiki/Shot_clock",
+   "source2": "https://www.sportsbusinessjournal.com/Articles/2025/01/23/nba-shot-clock-tissot/"
+  },
+  {
+   "id": "b3_149",
+   "topic": "sports",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "Майкла Джордана в 15 лет не взяли в главную команду школы.",
+    "en": "At 15, Michael Jordan didn't make his high school's varsity team."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Он отыграл год за младшую команду, много тренировался и вернулся сильнее.",
+    "en": "He spent a year on the junior varsity, worked hard and came back stronger."
+   },
+   "sport": "basketball",
+   "source": "https://en.wikipedia.org/wiki/Michael_Jordan",
+   "source2": "https://www.newsweek.com/missing-cut-382954"
+  },
+  {
+   "id": "b3_150",
+   "topic": "sports",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "На Уимблдоне теннисисты обязаны играть в белой одежде.",
+    "en": "At Wimbledon, players have to wear white."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Правилу больше ста лет. Белыми должны быть даже кепки и напульсники.",
+    "en": "The rule is more than a hundred years old. Even caps and wristbands must be white."
+   },
+   "sport": "tennis",
+   "source": "https://en.wikipedia.org/wiki/The_Championships,_Wimbledon",
+   "source2": "https://edition.cnn.com/2012/06/25/sport/tennis/tennis-wimbledon-preview-york-olympics-identity/index.html"
+  },
+  {
+   "id": "b3_151",
+   "topic": "sports",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько золотых медалей выиграл пловец Леон Маршан на Олимпиаде 2024 года в Париже?",
+    "en": "How many gold medals did swimmer Leon Marchand win at the 2024 Paris Olympics?"
+   },
+   "options": {
+    "ru": [
+     "2",
+     "3",
+     "4",
+     "6"
+    ],
+    "en": [
+     "2",
+     "3",
+     "4",
+     "6"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Четыре золота в личных видах, и все с олимпийскими рекордами.",
+    "en": "Four individual golds, every one of them in Olympic record time."
+   },
+   "sport": "swimming",
+   "source": "https://en.wikipedia.org/wiki/Léon_Marchand",
+   "source2": "https://olympics.com/en/news/paris-2024-swimming-france-leon-marchand-gold-medal-machine"
+  },
+  {
+   "id": "b3_152",
+   "topic": "sports",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Каким стилем плывут первый этап в комплексном плавании?",
+    "en": "Which stroke comes first in the individual medley?"
+   },
+   "options": {
+    "ru": [
+     "Баттерфляй",
+     "На спине",
+     "Брасс",
+     "Кроль"
+    ],
+    "en": [
+     "Butterfly",
+     "Backstroke",
+     "Breaststroke",
+     "Freestyle"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Порядок такой: баттерфляй, на спине, брасс, вольный стиль.",
+    "en": "The order is butterfly, backstroke, breaststroke, freestyle."
+   },
+   "sport": "swimming",
+   "source": "https://en.wikipedia.org/wiki/Medley_swimming",
+   "source2": "https://www.swimming.org/sport/history-of-individual-medley/"
+  },
+  {
+   "id": "b3_153",
+   "topic": "sports",
+   "diff": 1,
+   "type": "number",
+   "q": {
+    "ru": "Сколько очков получает победитель Гран-при Формулы-1?",
+    "en": "How many points does the winner of a Formula 1 Grand Prix get?"
+   },
+   "options": {
+    "ru": [
+     "10",
+     "15",
+     "25",
+     "50"
+    ],
+    "en": [
+     "10",
+     "15",
+     "25",
+     "50"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Очки получают первые десять гонщиков: от 25 до одного.",
+    "en": "The top ten finishers score, from 25 points down to one."
+   },
+   "sport": "f1",
+   "source": "https://en.wikipedia.org/wiki/List_of_Formula_One_World_Championship_points_scoring_systems",
+   "source2": "https://the-race.com/formula-1/the-rule-anomaly-behind-verstappens-confusing-f1-coronation/"
+  },
+  {
+   "id": "b3_154",
+   "topic": "sports",
+   "diff": 1,
+   "type": "number",
+   "q": {
+    "ru": "Сколько иннингов в обычном матче бейсбола?",
+    "en": "How many innings are in a regular baseball game?"
+   },
+   "options": {
+    "ru": [
+     "7",
+     "9",
+     "10",
+     "12"
+    ],
+    "en": [
+     "7",
+     "9",
+     "10",
+     "12"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Если после девяти ничья, играют дополнительные иннинги.",
+    "en": "If it's tied after nine, the teams play extra innings."
+   },
+   "sport": "baseball",
+   "region": "en",
+   "source": "https://en.wikipedia.org/wiki/Inning",
+   "source2": "http://www.baseballexplained.com"
+  },
+  {
+   "id": "b3_155",
+   "topic": "sports",
+   "diff": 1,
+   "type": "number",
+   "q": {
+    "ru": "Какой длины поле в американском футболе между зачётными зонами?",
+    "en": "How long is a football field between the end zones?"
+   },
+   "options": {
+    "ru": [
+     "80 ярдов",
+     "100 ярдов",
+     "110 ярдов",
+     "120 ярдов"
+    ],
+    "en": [
+     "80 yards",
+     "100 yards",
+     "110 yards",
+     "120 yards"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "А вместе с двумя зачётными зонами получается 120 ярдов.",
+    "en": "With the two end zones it comes to 120 yards."
+   },
+   "sport": "amfootball",
+   "region": "en",
+   "source": "https://en.wikipedia.org/wiki/American_football_field",
+   "source2": "https://www.houstontexans.com/news/football-basics-the-field-2674471"
+  },
+  {
+   "id": "b3_156",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "В какой стране проходил МЧМ 1987 года, на котором в арене погасили свет?",
+    "en": "Which country hosted the 1987 World Juniors, where the arena lights were turned off?"
+   },
+   "options": {
+    "ru": [
+     "Финляндия",
+     "Польша",
+     "Чехословакия",
+     "Швейцария"
+    ],
+    "en": [
+     "Finland",
+     "Poland",
+     "Czechoslovakia",
+     "Switzerland"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Город Пьештяны. Сегодня это Словакия.",
+    "en": "The town of Piestany. Today it's in Slovakia."
+   },
+   "story": "piestany",
+   "source": "https://en.wikipedia.org/wiki/Punch-up_in_Piestany",
+   "source2": "https://www.cbc.ca/sports/hockey/world-juniors/punch-up-in-piestany-1.3921820"
+  },
+  {
+   "id": "b3_157",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "За какой клуб играл Эдди Шор, ехавший на матч сквозь метель в 1929 году?",
+    "en": "Which team did Eddie Shore play for when he drove through a blizzard to a game in 1929?"
+   },
+   "options": {
+    "ru": [
+     "Детройт",
+     "Торонто",
+     "Монреаль",
+     "Бостон"
+    ],
+    "en": [
+     "Detroit",
+     "Toronto",
+     "Montreal",
+     "Boston"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Защитник «Брюинз» четыре раза получал Харт Трофи, приз самому ценному игроку.",
+    "en": "The Bruins defenseman won the Hart Trophy as league MVP four times."
+   },
+   "story": "shore",
+   "source": "https://en.wikipedia.org/wiki/Eddie_Shore",
+   "source2": "https://www.nhl.com/news/hall-of-famer-eddie-shore-had-famous-midnight-ride-to-game-285736284"
+  },
+  {
+   "id": "b3_158",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "С каким счётом Доусон-Сити проиграл второй матч за Кубок Стэнли в 1905 году?",
+    "en": "By what score did Dawson City lose its second Stanley Cup game in 1905?"
+   },
+   "options": {
+    "ru": [
+     "0:9",
+     "2:23",
+     "5:12",
+     "1:47"
+    ],
+    "en": [
+     "9-0",
+     "23-2",
+     "12-5",
+     "47-1"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Самый крупный счёт в истории матчей за Кубок. Первый матч был 2:9.",
+    "en": "The most lopsided Stanley Cup game ever. The first game had ended 9-2."
+   },
+   "story": "dawson",
+   "source": "https://en.wikipedia.org/wiki/Dawson_City_Nuggets",
+   "source2": "https://www.nhl.com/news/dawson-city-nuggets-improbable-stanley-cup-challenge-317636904"
+  },
+  {
+   "id": "b3_159",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Какому клубу золотоискатели из Доусон-Сити бросили вызов за Кубок Стэнли?",
+    "en": "Which club did the gold miners of Dawson City challenge for the Stanley Cup?"
+   },
+   "options": {
+    "ru": [
+     "Монреаль",
+     "Оттава",
+     "Торонто",
+     "Виннипег"
+    ],
+    "en": [
+     "Montreal",
+     "Ottawa",
+     "Toronto",
+     "Winnipeg"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Оттавскую команду тогда звали «Серебряной семёркой». Лучшая в мире.",
+    "en": "The Ottawa team was known as the Silver Seven, the best in the world at the time."
+   },
+   "story": "dawson",
+   "source": "https://en.wikipedia.org/wiki/Dawson_City_Nuggets",
+   "source2": "https://www.thecanadianencyclopedia.ca/en/article/klondikers-challenge-for-the-stanley-cup-feature"
+  },
+  {
+   "id": "b3_160",
+   "topic": "history",
+   "diff": 3,
+   "type": "text",
+   "q": {
+    "ru": "Кто отдал все три передачи на хет-трик Мосиенко за 21 секунду?",
+    "en": "Who assisted on all three goals of Mosienko's 21-second hat trick?"
+   },
+   "options": {
+    "ru": [
+     "Гас Боднар",
+     "Даг Бентли",
+     "Макс Бентли",
+     "Тед Линдсей"
+    ],
+    "en": [
+     "Gus Bodnar",
+     "Doug Bentley",
+     "Max Bentley",
+     "Ted Lindsay"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Три вбрасывания, три паса, три гола. И всё за 21 секунду.",
+    "en": "Three faceoffs, three passes, three goals. All in 21 seconds."
+   },
+   "story": "mosienko",
+   "source": "https://en.wikipedia.org/wiki/Bill_Mosienko",
+   "source2": "https://www.hockey-reference.com/boxscores/195203230NYR.html"
+  },
+  {
+   "id": "b3_161",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько из десяти очков Ситтлера в рекордном матче были голами?",
+    "en": "How many of Sittler's ten points in his record game were goals?"
+   },
+   "options": {
+    "ru": [
+     "3",
+     "4",
+     "6",
+     "8"
+    ],
+    "en": [
+     "3",
+     "4",
+     "6",
+     "8"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Шесть голов и четыре передачи.",
+    "en": "Six goals and four assists."
+   },
+   "story": "sittler",
+   "source": "https://en.wikipedia.org/wiki/Darryl_Sittler",
+   "source2": "https://www.hockey-reference.com/boxscores/197602070TOR.html"
+  },
+  {
+   "id": "b3_162",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Эбби Хоффман, игравшая в лиге мальчиков, позже бегала на четырёх Олимпиадах.",
+    "en": "Abby Hoffman, who played in a boys' league, later ran at four Olympic Games."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "С 1964 по 1976 год. В Монреале в 1976-м она несла флаг Канады.",
+    "en": "From 1964 to 1976. In Montreal in 1976 she carried Canada's flag."
+   },
+   "story": "hoffman",
+   "source": "https://en.wikipedia.org/wiki/Abby_Hoffman",
+   "source2": "https://www.olympedia.org/athletes/65863"
+  },
+  {
+   "id": "b3_163",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Победная шайба Белоруссии в ворота Швеции в 2002 году отскочила от шлема вратаря.",
+    "en": "Belarus's winning goal against Sweden in 2002 bounced in off the goalie's helmet."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Владимир Копать бросил почти от центра. Шайба попала Томми Сало в маску и упала в ворота.",
+    "en": "Vladimir Kopat shot from near center ice. The puck hit Tommy Salo in the mask and dropped in."
+   },
+   "story": "kopat",
+   "source": "https://rg.ru/2022/02/24/kak-20-let-nazad-belorusy-oderzhali-hokkejnuiu-pobedu.html",
+   "source2": "https://www.deseret.com/2002/2/21/20630568/belarus-stuns-sweden-advances-to-semis/"
+  },
+  {
+   "id": "b3_164",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Каким способом Лемьё НЕ забивал в матче «пять голов пятью способами»?",
+    "en": "Which way did Lemieux NOT score in his \"five goals, five ways\" game?"
+   },
+   "options": {
+    "ru": [
+     "В овертайме",
+     "В меньшинстве",
+     "С буллита",
+     "В пустые ворота"
+    ],
+    "en": [
+     "In overtime",
+     "Shorthanded",
+     "On a penalty shot",
+     "Into an empty net"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "В равных составах, в большинстве, в меньшинстве, с буллита и в пустые ворота.",
+    "en": "Even strength, power play, shorthanded, penalty shot and empty net."
+   },
+   "story": "lemieux",
+   "source": "https://en.wikipedia.org/wiki/Mario_Lemieux",
+   "source2": "https://www.nhl.com/news/ken-daneyko-remembers-mario-lemieux-scoring-five-ways-292265468"
+  },
+  {
+   "id": "b3_165",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько голов за всю карьеру в НХЛ забил Джон Скотт, MVP Матча звёзд?",
+    "en": "How many goals did All-Star MVP John Scott score in his whole NHL career?"
+   },
+   "options": {
+    "ru": [
+     "5",
+     "25",
+     "55",
+     "105"
+    ],
+    "en": [
+     "5",
+     "25",
+     "55",
+     "105"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Всего пять голов за карьеру. Зато болельщики сами выбрали его капитаном.",
+    "en": "Just five career goals. But the fans voted him in as a captain."
+   },
+   "story": "scott",
+   "source": "https://en.wikipedia.org/wiki/John_Scott_(ice_hockey,_born_1982)",
+   "source2": "https://www.cbssports.com/nhl/news/john-scott-wins-all-star-game-mvp-award-takes-home-new-car"
+  },
+  {
+   "id": "b3_166",
+   "topic": "history",
+   "diff": 1,
+   "type": "truefalse",
+   "q": {
+    "ru": "Когда Овечкин побил рекорд Гретцки, сам Гретцки был на трибуне.",
+    "en": "When Ovechkin broke Gretzky's record, Gretzky himself was in the building."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Гретцки ездил за ним по матчам, чтобы поздравить лично. И поздравил прямо на льду.",
+    "en": "Gretzky followed him from game to game to congratulate him in person. He did, right on the ice."
+   },
+   "story": "ovechkin",
+   "source": "https://en.wikipedia.org/wiki/Alexander_Ovechkin",
+   "source2": "https://www.nhl.com/news/alex-ovechkin-wayne-gretzky-nhl-goals-record-chase"
+  },
+  {
+   "id": "b3_167",
+   "topic": "history",
+   "diff": 1,
+   "type": "number",
+   "q": {
+    "ru": "Под каким номером играл вратарь Патрик Руа?",
+    "en": "What number did goalie Patrick Roy wear?"
+   },
+   "options": {
+    "ru": [
+     "1",
+     "30",
+     "33",
+     "35"
+    ],
+    "en": [
+     "1",
+     "30",
+     "33",
+     "35"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Номер 33 вывели из обращения и «Монреаль», и «Колорадо».",
+    "en": "Both Montreal and Colorado retired number 33 in his honor."
+   },
+   "story": "roy",
+   "source": "https://en.wikipedia.org/wiki/Patrick_Roy",
+   "source2": "https://www.cbc.ca/sports/hockey/king-of-goaltenders-retires-1.393816"
+  },
+  {
+   "id": "b3_168",
+   "topic": "history",
+   "diff": 2,
+   "type": "number",
+   "q": {
+    "ru": "Сколько лет было Патрику Руа, когда он стал лучшим игроком плей-офф 1986 года?",
+    "en": "How old was Patrick Roy when he was named playoff MVP in 1986?"
+   },
+   "options": {
+    "ru": [
+     "20",
+     "24",
+     "28",
+     "32"
+    ],
+    "en": [
+     "20",
+     "24",
+     "28",
+     "32"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Новичок, 20 лет. Моложе обладателя Конн Смайт Трофи в истории нет.",
+    "en": "A 20-year-old rookie. He is still the youngest Conn Smythe winner ever."
+   },
+   "story": "roy",
+   "source": "https://en.wikipedia.org/wiki/Patrick_Roy",
+   "source2": "https://www.hockey-reference.com/players/r/roypa01.html"
+  },
+  {
+   "id": "b3_169",
+   "topic": "history",
+   "diff": 3,
+   "type": "number",
+   "q": {
+    "ru": "Сколько шайб забил Сергей Фёдоров «Вашингтону» 26 декабря 1996 года?",
+    "en": "How many goals did Sergei Fedorov score against Washington on December 26, 1996?"
+   },
+   "options": {
+    "ru": [
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "en": [
+     "3",
+     "4",
+     "5",
+     "6"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Все пять голов «Детройта», включая победный в овертайме. Счёт 5:4.",
+    "en": "All five Detroit goals, including the overtime winner. Final score: 5-4."
+   },
+   "story": "fedorov",
+   "source": "https://en.wikipedia.org/wiki/Sergei_Fedorov",
+   "source2": "https://www.hockey-reference.com/boxscores/199612260DET.html"
+  },
+  {
+   "id": "b3_170",
+   "topic": "history",
+   "diff": 2,
+   "type": "truefalse",
+   "q": {
+    "ru": "Клюшку Дэвида Эйрса после его победы забрали в Зал хоккейной славы.",
+    "en": "After his win, David Ayres's stick was taken to the Hockey Hall of Fame."
+   },
+   "options": {
+    "ru": [
+     "Правда",
+     "Байка"
+    ],
+    "en": [
+     "True",
+     "Tall tale"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Ему 42 года, он водитель ледового комбайна, а его клюшка лежит рядом с клюшками легенд.",
+    "en": "He was a 42-year-old Zamboni driver, and his stick sits next to the sticks of legends."
+   },
+   "story": "ayres",
+   "source": "https://en.wikipedia.org/wiki/David_Ayres",
+   "source2": "https://www.thestar.com/sports/hockey/a-day-in-his-honour-stick-in-the-hall-of-fame-booked-on-the-today/article_5067495b-7800-507c-ab3a-c377697925d7.html"
+  },
+  {
+   "id": "b3_171",
+   "topic": "history",
+   "diff": 2,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Борис Михайлов",
+     "Александр Якушев",
+     "Владимир Петров",
+     "Александр Мальцев"
+    ],
+    "en": [
+     "Boris Mikhailov",
+     "Alexander Yakushev",
+     "Vladimir Petrov",
+     "Alexander Maltsev"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Лучший снайпер в истории чемпионатов СССР: 428 голов.",
+    "en": "The top goal scorer in Soviet league history, with 428 goals."
+   },
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Правый крайний, номер 13",
+     "Капитан сборной СССР, 1970-е"
+    ],
+    "en": [
+     "Right wing, number 13",
+     "Captain of the USSR, 1970s"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Boris_Mikhailov_(ice_hockey)",
+   "source2": "http://www.chidlovski.net/1954/54_player_info.asp?p_id=m018"
+  },
+  {
+   "id": "b3_172",
+   "topic": "history",
+   "diff": 3,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Вячеслав Быков",
+     "Андрей Хомутов",
+     "Сергей Макаров",
+     "Владимир Крутов"
+    ],
+    "en": [
+     "Vyacheslav Bykov",
+     "Andrei Khomutov",
+     "Sergei Makarov",
+     "Vladimir Krutov"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "Девять раз становился лучшим бомбардиром чемпионата СССР.",
+    "en": "He led the Soviet league in scoring nine times."
+   },
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Правый крайний, номер 24",
+     "Тройка с Крутовым и Ларионовым"
+    ],
+    "en": [
+     "Right wing, number 24",
+     "Linemate of Krutov and Larionov"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Sergei_Makarov_(ice_hockey,_born_1958)",
+   "source2": "https://hhof.com/induction_archives/ind16Makarov.shtml"
+  },
+  {
+   "id": "b3_173",
+   "topic": "history",
+   "diff": 2,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Стив Айзерман",
+     "Джо Сакик",
+     "Брендан Шэнахэн",
+     "Майк Модано"
+    ],
+    "en": [
+     "Steve Yzerman",
+     "Joe Sakic",
+     "Brendan Shanahan",
+     "Mike Modano"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Был капитаном «Детройта» с 1986 по 2006 год. Дольше в НХЛ не был никто.",
+    "en": "He captained Detroit from 1986 to 2006, the longest run in NHL history."
+   },
+   "story": "fedorov",
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Центр, номер 19",
+     "Капитан Детройта, три Кубка"
+    ],
+    "en": [
+     "Center, number 19",
+     "Detroit captain, three Cups"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Steve_Yzerman",
+   "source2": "https://www.cbc.ca/sports/hockey/nhl/nhl-100-iconic-captains-1.4013287"
+  },
+  {
+   "id": "b3_174",
+   "topic": "history",
+   "diff": 2,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Илья Ковальчук",
+     "Павел Дацюк",
+     "Сергей Гончар",
+     "Алексей Ковалёв"
+    ],
+    "en": [
+     "Ilya Kovalchuk",
+     "Pavel Datsyuk",
+     "Sergei Gonchar",
+     "Alexei Kovalev"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "За волшебные руки его прозвали Волшебником. Три раза подряд брал Селки Трофи.",
+    "en": "His magic hands earned him the nickname Magic Man. He won the Selke Trophy three years in a row."
+   },
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Центр, номер 13",
+     "Детройт, два Кубка Стэнли"
+    ],
+    "en": [
+     "Center, number 13",
+     "Detroit, two Stanley Cups"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Pavel_Datsyuk",
+   "source2": "https://www.nhl.com/history/nhl-centennial/nhl-100-greatest-players"
+  },
+  {
+   "id": "b3_175",
+   "topic": "history",
+   "diff": 1,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Евгений Малкин",
+     "Владимир Тарасенко",
+     "Артемий Панарин",
+     "Никита Кучеров"
+    ],
+    "en": [
+     "Evgeni Malkin",
+     "Vladimir Tarasenko",
+     "Artemi Panarin",
+     "Nikita Kucherov"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Три Кубка Стэнли с «Питтсбургом». Прозвище: Джино.",
+    "en": "Three Stanley Cups with Pittsburgh. Nickname: Geno."
+   },
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Центр, номер 71",
+     "Питтсбург, партнёр Кросби"
+    ],
+    "en": [
+     "Center, number 71",
+     "Pittsburgh, Crosby's teammate"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Evgeni_Malkin",
+   "source2": "https://www.nhl.com/penguins/news/sidney-crosby-and-evgeni-malkin-named-to-nhl-s-quarter-century-team"
+  },
+  {
+   "id": "b3_176",
+   "topic": "history",
+   "diff": 1,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Леон Драйзайтль",
+     "Остон Мэттьюс",
+     "Коннор Макдэвид",
+     "Нэтан Маккиннон"
+    ],
+    "en": [
+     "Leon Draisaitl",
+     "Auston Matthews",
+     "Connor McDavid",
+     "Nathan MacKinnon"
+    ]
+   },
+   "correct": 2,
+   "fact": {
+    "ru": "В сезоне 2023/24 отдал 100 голевых передач. До него так умели только трое.",
+    "en": "He had 100 assists in 2023-24. Only three players had ever done that before him."
+   },
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Центр, номер 97",
+     "Капитан Эдмонтона"
+    ],
+    "en": [
+     "Center, number 97",
+     "Captain of Edmonton"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Connor_McDavid",
+   "source2": "https://www.nhl.com/news/connor-mcdavid-gets-100-assists-in-season-for-edmonton-oilers"
+  },
+  {
+   "id": "b3_177",
+   "topic": "history",
+   "diff": 3,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Хейли Уикенхайзер",
+     "Камми Гранато",
+     "Хилари Найт",
+     "Мари-Филип Пулен"
+    ],
+    "en": [
+     "Hayley Wickenheiser",
+     "Cammi Granato",
+     "Hilary Knight",
+     "Marie-Philip Poulin"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Четыре олимпийских золота: 2002, 2006, 2010 и 2014 годов.",
+    "en": "Four Olympic golds: 2002, 2006, 2010 and 2014."
+   },
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Нападающий, номер 22",
+     "Сборная Канады, пять Олимпиад"
+    ],
+    "en": [
+     "Forward, number 22",
+     "Team Canada, five Olympics"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Hayley_Wickenheiser",
+   "source2": "http://www.cbc.ca/sports/hockey/hayley-wickenheiser-calls-it-a-career-1.3935762"
+  },
+  {
+   "id": "b3_178",
+   "topic": "history",
+   "diff": 3,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Берни Парент",
+     "Кен Драйден",
+     "Тони Эспозито",
+     "Джерри Чиверс"
+    ],
+    "en": [
+     "Bernie Parent",
+     "Ken Dryden",
+     "Tony Esposito",
+     "Gerry Cheevers"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Шесть Кубков Стэнли за восемь сезонов. В паузах стоял, опершись на клюшку.",
+    "en": "Six Stanley Cups in eight seasons. During stoppages he stood leaning on his stick."
+   },
+   "story": "roy",
+   "sil": "goalie",
+   "hints": {
+    "ru": [
+     "Вратарь, номер 29",
+     "Монреаль, 1970-е"
+    ],
+    "en": [
+     "Goalie, number 29",
+     "Montreal, 1970s"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Ken_Dryden",
+   "source2": "https://www.thestar.com/sports/leafs/ken-dryden-was-more-than-a-great-canadien-he-was-a-great-canadian-who-helped/article_569d7ab4-6aa0-4694-8c6b-29ecc8fac838.html"
+  },
+  {
+   "id": "b3_179",
+   "topic": "history",
+   "diff": 2,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Игорь Шестёркин",
+     "Илья Сорокин",
+     "Сергей Бобровский",
+     "Андрей Василевский"
+    ],
+    "en": [
+     "Igor Shesterkin",
+     "Ilya Sorokin",
+     "Sergei Bobrovsky",
+     "Andrei Vasilevskiy"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "В 2021 году стал лучшим игроком плей-офф: Конн Смайт Трофи.",
+    "en": "In 2021 he won the Conn Smythe Trophy as playoff MVP."
+   },
+   "sil": "goalie",
+   "hints": {
+    "ru": [
+     "Вратарь, номер 88",
+     "Тампа-Бэй, два Кубка подряд"
+    ],
+    "en": [
+     "Goalie, number 88",
+     "Tampa Bay, back-to-back Cups"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Andrei_Vasilevskiy",
+   "source2": "https://www.hockey-reference.com/awards/smythe.html"
+  },
+  {
+   "id": "b3_180",
+   "topic": "history",
+   "diff": 3,
+   "type": "silhouette",
+   "q": {
+    "ru": "Угадай легенду по силуэту",
+    "en": "Guess the legend by the silhouette"
+   },
+   "options": {
+    "ru": [
+     "Жан Беливо",
+     "Анри Ришар",
+     "Бобби Халл",
+     "Ги Лефлёр"
+    ],
+    "en": [
+     "Jean Beliveau",
+     "Henri Richard",
+     "Bobby Hull",
+     "Guy Lafleur"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Десять Кубков Стэнли как игрок и ещё семь как руководитель клуба.",
+    "en": "Ten Stanley Cups as a player, plus seven more as a team executive."
+   },
+   "sil": "skater",
+   "hints": {
+    "ru": [
+     "Центр, номер 4",
+     "Капитан Монреаля, 1960-е"
+    ],
+    "en": [
+     "Center, number 4",
+     "Captain of Montreal, 1960s"
+    ]
+   },
+   "source": "https://en.wikipedia.org/wiki/Jean_Béliveau",
+   "source2": "https://www.thecanadianencyclopedia.ca/en/article/jean-beliveau"
+  },
+  {
+   "id": "b3_181",
+   "topic": "history",
+   "diff": 1,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Основание КХЛ",
+     "Олимпиада в Сочи"
+    ],
+    "en": [
+     "KHL is founded",
+     "The Sochi Olympics"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "КХЛ появилась в 2008 году, Игры в Сочи прошли в 2014-м.",
+    "en": "The KHL started in 2008. The Sochi Games were in 2014."
+   },
+   "source": "https://en.wikipedia.org/wiki/Kontinental_Hockey_League",
+   "source2": "https://tass.com/sports/728618"
+  },
+  {
+   "id": "b3_182",
+   "topic": "history",
+   "diff": 2,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Первый женский ЧМ",
+     "Женский хоккей на Олимпиаде"
+    ],
+    "en": [
+     "First Women's Worlds",
+     "Women's hockey at Olympics"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Чемпионат мира сыграли в 1990 году, а на Олимпиаду женский хоккей попал в 1998-м.",
+    "en": "The first Women's Worlds were in 1990. Olympic women's hockey began in 1998."
+   },
+   "source": "https://en.wikipedia.org/wiki/IIHF_Women's_World_Championship",
+   "source2": "https://www.olympedia.org/results/20757"
+  },
+  {
+   "id": "b3_183",
+   "topic": "history",
+   "diff": 2,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Основание ИИХФ",
+     "Основание НХЛ"
+    ],
+    "en": [
+     "The IIHF is founded",
+     "The NHL is founded"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Международная федерация появилась в 1908 году, НХЛ в 1917-м.",
+    "en": "The international federation was founded in 1908, the NHL in 1917."
+   },
+   "source": "https://en.wikipedia.org/wiki/International_Ice_Hockey_Federation",
+   "source2": "https://www.thecanadianencyclopedia.ca/en/article/ice-hockey"
+  },
+  {
+   "id": "b3_184",
+   "topic": "history",
+   "diff": 2,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Первая машина Замбони",
+     "Маска Жака Планта"
+    ],
+    "en": [
+     "The first Zamboni",
+     "Jacques Plante's mask"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Машину собрали в 1949 году. Плант надел маску в матче 1 ноября 1959 года.",
+    "en": "The machine was built in 1949. Plante put on his mask in a game on November 1, 1959."
+   },
+   "source": "https://en.wikipedia.org/wiki/Jacques_Plante",
+   "source2": "https://www.thecanadianencyclopedia.ca/en/article/goaltender-masks"
+  },
+  {
+   "id": "b3_185",
+   "topic": "history",
+   "diff": 1,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "«Чудо на льду»",
+     "Обмен Гретцки в Лос-Анджелес"
+    ],
+    "en": [
+     "The Miracle on Ice",
+     "Gretzky traded to L.A."
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "«Чудо на льду» случилось в 1980 году, Гретцки обменяли в 1988-м.",
+    "en": "The Miracle on Ice was in 1980. Gretzky was traded in 1988."
+   },
+   "source": "https://en.wikipedia.org/wiki/Miracle_on_Ice",
+   "source2": "https://www.nhl.com/news/wayne-gretzky-100-greatest-nhl-hockey-players-285574558"
+  },
+  {
+   "id": "b3_186",
+   "topic": "history",
+   "diff": 3,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Первое золото СССР на ЧМ",
+     "Дебют Вилли О'Ри в НХЛ"
+    ],
+    "en": [
+     "First Soviet world title",
+     "Willie O'Ree's NHL debut"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "СССР выиграл чемпионат мира в 1954 году. О'Ри дебютировал в 1958-м.",
+    "en": "The Soviets won the Worlds in 1954. O'Ree debuted in 1958."
+   },
+   "source": "https://en.wikipedia.org/wiki/1954_Ice_Hockey_World_Championships",
+   "source2": "https://www.nhl.com/community/willie-oree"
+  },
+  {
+   "id": "b3_187",
+   "topic": "history",
+   "diff": 2,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Первая «Золотая шайба»",
+     "Суперсерия СССР и Канады"
+    ],
+    "en": [
+     "First Golden Puck tourney",
+     "The Summit Series"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "«Золотая шайба» стартовала в 1964 году, Суперсерия прошла в 1972-м.",
+    "en": "The Golden Puck kids' tournament began in 1964. The Summit Series was in 1972."
+   },
+   "source": "https://en.wikipedia.org/wiki/Summit_Series",
+   "source2": "https://artsandculture.google.com/partner/the-golden-puck-club-of-a-v-tarasov"
+  },
+  {
+   "id": "b3_188",
+   "topic": "history",
+   "diff": 3,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Третьяк в Зале славы",
+     "Первые россияне на Кубке"
+    ],
+    "en": [
+     "Tretiak in the Hall of Fame",
+     "First Russians on the Cup"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Третьяка приняли в 1989 году. Россияне выиграли Кубок Стэнли в 1994-м.",
+    "en": "Tretiak was inducted in 1989. Russians first won the Stanley Cup in 1994."
+   },
+   "source": "https://en.wikipedia.org/wiki/Vladislav_Tretiak",
+   "source2": "https://thehockeywriters.com/rangers-russian-talent-gamble-stanley-cup-1994/"
+  },
+  {
+   "id": "b3_189",
+   "topic": "history",
+   "diff": 1,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Первый Кубок Овечкина",
+     "Золотой гол Кросби"
+    ],
+    "en": [
+     "Ovechkin's first Cup",
+     "Crosby's golden goal"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Кросби забил в финале Олимпиады 2010 года. Овечкин взял Кубок в 2018-м.",
+    "en": "Crosby scored in the 2010 Olympic final. Ovechkin won the Cup in 2018."
+   },
+   "source": "https://en.wikipedia.org/wiki/Sidney_Crosby",
+   "source2": "https://www.hockey-reference.com/teams/WSH/2018.html"
+  },
+  {
+   "id": "b3_190",
+   "topic": "history",
+   "diff": 1,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Манон Рео в матче НХЛ",
+     "Первый матч лиги PWHL"
+    ],
+    "en": [
+     "Manon Rheaume in NHL game",
+     "The first PWHL game"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Рео вышла за «Тампу» в 1992 году. Лига PWHL стартовала в 2024-м.",
+    "en": "Rheaume played for Tampa Bay in 1992. The PWHL started in 2024."
+   },
+   "source": "https://en.wikipedia.org/wiki/Professional_Women's_Hockey_League",
+   "source2": "https://www.upi.com/Archives/1992/09/24/Female-goalie-makes-NHL-debut/8507717307200/"
+  },
+  {
+   "id": "b3_191",
+   "topic": "history",
+   "diff": 2,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Буллиты после ничьих в НХЛ",
+     "Шлемы для новичков НХЛ"
+    ],
+    "en": [
+     "NHL adds the shootout",
+     "NHL helmets for rookies"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Шлемы стали обязательны для новичков в 1979 году. Буллиты ввели в 2005-м.",
+    "en": "Helmets became mandatory for new players in 1979. The shootout arrived in 2005."
+   },
+   "source": "https://en.wikipedia.org/wiki/Hockey_helmet",
+   "source2": "https://www.theuhl.com/hockey-helmet-history/"
+  },
+  {
+   "id": "b3_192",
+   "topic": "history",
+   "diff": 3,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Лорд Стэнли дарит кубок",
+     "Первый искусственный лёд"
+    ],
+    "en": [
+     "Lord Stanley donates Cup",
+     "The first artificial ice"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Каток с искусственным льдом открыли в Лондоне в 1876 году. Кубок появился в 1892-м.",
+    "en": "The first artificial ice rink opened in London in 1876. The Cup came along in 1892."
+   },
+   "source": "https://en.wikipedia.org/wiki/Glaciarium",
+   "source2": "https://www.thecanadianencyclopedia.ca/en/article/stanley-cup"
+  },
+  {
+   "id": "b3_193",
+   "topic": "history",
+   "diff": 3,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "«Бостон» вступает в НХЛ",
+     "Кубок Стэнли у Сиэтла"
+    ],
+    "en": [
+     "Boston joins the NHL",
+     "Seattle wins the Cup"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "«Сиэтл» взял Кубок в 1917 году. «Бостон» вошёл в НХЛ в 1924-м.",
+    "en": "Seattle won the Cup in 1917. Boston joined the NHL in 1924."
+   },
+   "source": "https://en.wikipedia.org/wiki/Seattle_Metropolitans",
+   "source2": "https://www.thecanadianencyclopedia.ca/en/article/stanley-cup"
+  },
+  {
+   "id": "b3_194",
+   "topic": "history",
+   "diff": 1,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Золотой гол Капризова",
+     "Золотой гол Ковальчука"
+    ],
+    "en": [
+     "Kaprizov's golden goal",
+     "Kovalchuk's golden goal"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Ковальчук забил в финале чемпионата мира 2008 года, Капризов на Олимпиаде 2018-го.",
+    "en": "Kovalchuk scored at the 2008 Worlds. Kaprizov scored at the 2018 Olympics."
+   },
+   "source": "https://en.wikipedia.org/wiki/2008_IIHF_World_Championship_final",
+   "source2": "https://www.olympedia.org/results/9000660"
+  },
+  {
+   "id": "b3_195",
+   "topic": "history",
+   "diff": 2,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Первое золото финнов на ЧМ",
+     "Олимпийское золото финнов"
+    ],
+    "en": [
+     "Finland's first world title",
+     "Finland's Olympic gold"
+    ]
+   },
+   "correct": 0,
+   "fact": {
+    "ru": "Чемпионат мира Финляндия впервые выиграла в 1995 году, Олимпиаду в 2022-м.",
+    "en": "Finland won its first world title in 1995 and its first Olympic gold in 2022."
+   },
+   "source": "https://en.wikipedia.org/wiki/Finland_men's_national_ice_hockey_team",
+   "source2": "https://www.olympedia.org/results/19020200"
+  },
+  {
+   "id": "b3_196",
+   "topic": "history",
+   "diff": 3,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Сезон НХЛ отменён целиком",
+     "Первый матч НХЛ на улице"
+    ],
+    "en": [
+     "NHL cancels a whole season",
+     "NHL's first outdoor game"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "На улице сыграли в ноябре 2003 года. Сезон 2004/05 отменили.",
+    "en": "The outdoor game was in November 2003. The 2004-05 season was cancelled."
+   },
+   "source": "https://en.wikipedia.org/wiki/2003_Heritage_Classic",
+   "source2": "https://hhof.com/thecollection/stanleycup_factsfirstsfauxpaus.html"
+  },
+  {
+   "id": "b3_197",
+   "topic": "history",
+   "diff": 2,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "76 голов новичка Селянне",
+     "92 гола Гретцки за сезон"
+    ],
+    "en": [
+     "Selanne's 76-goal rookie year",
+     "Gretzky's 92-goal season"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Гретцки забил 92 в сезоне 1981/82. Селянне пришёл в лигу в 1992 году.",
+    "en": "Gretzky scored 92 in 1981-82. Selanne arrived in the league in 1992."
+   },
+   "source": "https://en.wikipedia.org/wiki/Wayne_Gretzky",
+   "source2": "https://www.guinnessworldrecords.com/world-records/most-goals-scored-by-a-rookie-in-an-nhl-season"
+  },
+  {
+   "id": "b3_198",
+   "topic": "history",
+   "diff": 2,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Первый Кубок «Вегаса»",
+     "Первый сезон «Сиэтл Кракен»"
+    ],
+    "en": [
+     "Vegas wins its first Cup",
+     "Seattle Kraken's first season"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "«Кракен» начал играть в 2021 году. «Вегас» взял Кубок в 2023-м.",
+    "en": "The Kraken started play in 2021. Vegas won the Cup in 2023."
+   },
+   "source": "https://en.wikipedia.org/wiki/Seattle_Kraken",
+   "source2": "https://www.hockey-reference.com/teams/VEG/history.html"
+  },
+  {
+   "id": "b3_199",
+   "topic": "sports",
+   "diff": 2,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "Первый сезон НБА",
+     "Первый ЧМ по футболу"
+    ],
+    "en": [
+     "The first NBA season",
+     "The first soccer World Cup"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Чемпионат мира по футболу сыграли в 1930 году. Лига, ставшая НБА, началась в 1946-м.",
+    "en": "The first World Cup was in 1930. The league that became the NBA started in 1946."
+   },
+   "sport": "football",
+   "source": "https://en.wikipedia.org/wiki/National_Basketball_Association",
+   "source2": "https://www.basketball-reference.com/leagues/BAA_1947.html"
+  },
+  {
+   "id": "b3_200",
+   "topic": "sports",
+   "diff": 2,
+   "type": "order",
+   "q": {
+    "ru": "Что было раньше?",
+    "en": "Which came first?"
+   },
+   "options": {
+    "ru": [
+     "100 м Болта за 9,58",
+     "Восемь золотых Фелпса"
+    ],
+    "en": [
+     "Bolt's 9.58 in the 100 m",
+     "Phelps's eight golds"
+    ]
+   },
+   "correct": 1,
+   "fact": {
+    "ru": "Фелпс выиграл восемь золотых в Пекине в 2008 году. Болт пробежал за 9,58 в 2009-м.",
+    "en": "Phelps won eight golds in Beijing in 2008. Bolt ran 9.58 in 2009."
+   },
+   "sport": "athletics",
+   "source": "https://en.wikipedia.org/wiki/Usain_Bolt",
+   "source2": "https://www.olympedia.org/athletes/105512"
+  }
+ ]
+}
