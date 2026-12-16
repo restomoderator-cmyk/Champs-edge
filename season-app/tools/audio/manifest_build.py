@@ -230,6 +230,15 @@ for t, sy in INNER:
     assert t in CODE, t
     add('ded', 'inner', '', t, 'Внутренний лёд: слова Деда', 'innerDraw(), innerEnd(): строки после «ДЕД:»', 4, 'негромко, с теплом', say=sy)
 
+# ---------- 8. Крики со скамейки, второй вариант подачи для сравнения (вопрос владельцу: какой оставить) ----------
+for k, wh, ls in BARKS:
+    for t in ls:
+        n = seen.get(('ded', 'ledalt', k), 0) + 1; seen[('ded', 'ledalt', k)] = n
+        lid = 'ded_ledalt_%s_%02d' % (k, n)
+        LINES.append({'id': lid, 'who': 'ded', 'text': t, 'say': say_of(t), 'tag': 'говорит громко и бодро, не кричит', 'where': 'На льду: те же крики, вариант спокойнее (для сравнения)',
+                      'place': 'bark(«ДЕД»): ' + wh + '. Запасной вариант: в игру идёт один из двух', 'priority': 5, 'shout': True,
+                      'grp': 'ded_ledalt_' + ('a' if k in ('late', 'steal', 'far') else 'b'), 'file': 'voice/ru/ded/%s.mp3' % lid, 'status': 'нет', 'variant': True})
+
 # ---------- группы запросов: подряд идущие реплики одной сцены, не длиннее 330 знаков и 6 реплик ----------
 cur, size, cnt, gi = None, 0, 0, 0
 for l in LINES:

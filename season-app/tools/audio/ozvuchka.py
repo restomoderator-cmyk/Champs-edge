@@ -115,7 +115,8 @@ def _loose(a, b):
         return True                                         # безударное окончание на слух одно: «новое» и «новая"
     if any(c.isdigit() for c in a + b):
         return True
-    return difflib.SequenceMatcher(None, a, b).ratio() >= 0.84 and abs(len(a) - len(b)) <= 1 and len(a) >= 5
+    # распознавание иногда пишет окончание иначе; начало слова должно совпасть
+    return a[:4] == b[:4] and difflib.SequenceMatcher(None, a, b).ratio() >= 0.84 and abs(len(a) - len(b)) <= 1 and len(a) >= 6
 
 
 def align(expect, rec):
