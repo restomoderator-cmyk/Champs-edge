@@ -79,7 +79,7 @@
     { id: 'big', name: 'СТАРШИЕ РЕБЯТА', short: 'СТАРШИЕ', hi: 'Малышня, на пять минут. Потом лёд наш.', win: 'Старшие молча ушли. Такого двор не видел.', lose: 'Старшие забрали лёд. Вернём.', g: 'Учись, малышня.', tricks: ['shove', 'taunt', 'boots'],
       bot: { v: 138, kv: 98, kd: 32, sd: 66, slop: 9, read: 0.45, steal: 0.66, guard: 0.76, anti: 0.8, reach: 10, err: 0.15, range: 145, tick: 0.3, pass: 0.55, pow: 0.94, iq: 0.4 } },
     { id: 'jan', name: 'ДВОРНИКИ С МЁТЛАМИ', short: 'ДВОРНИКИ', hi: 'Нам лёд чистить. Проиграете: берёте лопаты!', win: 'Дворники сняли шапки. Лёд ваш до утра.', lose: 'Дворники победили. Лопаты в руки.', g: 'Чисто сработано!', tricks: ['sweep'],
-      bot: { v: 150, kv: 116, kd: 34, sd: 68, slop: 5, read: 0.6, steal: 0.95, guard: 0.8, anti: 0.9, reach: 10.5, err: 0.1, range: 160, tick: 0.3, pass: 0.7, pow: 1, iq: 0.5 } }
+      bot: { v: 150, kv: 116, kd: 34, sd: 68, slop: 5, read: 0.6, steal: 0.95, guard: 0.8, anti: 0.9, reach: 10.5, err: 0.1, range: 160, tick: 0.3, pass: 0.7, pow: 1, iq: 0.5, lateK: 0.5 } }
   ];
   /* Ребята двора, одна компания на всё (решение владельца). Фигурки один в один из minigames/dvor-next.js (DVKIDS) и rekord-next.js (RKKIDS).
      trait: характер на льду (к общим числам R3MATE). mv скорость, когда ведёт игрок; fly сила броска игрока; acc точность броска игрока; hold как трудно отнять шайбу;
@@ -311,7 +311,7 @@
     d = r3Hyp(lx, ly) || 1; dx = lx / d; dy = ly / d;
     if ((s.man && q.fire) || s.blind > 0) { var a = (q.rnd() < 0.5 ? -1 : 1) * (0.25 + 0.3 * q.rnd()), ca = Math.cos(a), sa = Math.sin(a), nx = dx * ca - dy * sa; dy = dx * sa + dy * ca; dx = nx; }
     r3Release(q, s.i, dx, dy, R3PASSV, { pass: m.i, auto: auto }); r3Ev(q, 'pass');
-    if (s.t === 0) for (var i = 3; i < 6; i++) { var g = q.s[i]; if (g.role === 'keep' && !(g.lateCd > 0)) { g.late = R3LATE; g.lateCd = 1.5; } }
+    if (s.t === 0) for (var i = 3; i < 6; i++) { var g = q.s[i]; if (g.role === 'keep' && !(g.lateCd > 0)) { g.late = R3LATE * (g.cfg.lateK == null ? 1 : g.cfg.lateK); g.lateCd = 1.5; } }
   }
   function r3Lead(q, s, m, auto) {
     var vx = m.vx, vy = m.vy, x = m.x, y = m.y, k, t, im, mv;
