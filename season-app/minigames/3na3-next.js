@@ -552,7 +552,7 @@
         q.bankCd[team] = R3BANKCD; if (o.tow > 0) r3TowEnd(q, o); r3Drop(q, o, -edge * 50, uy * 40); o.fly = edge; o.stun = 2.2; o.stm = 0.4; o.safe = 2.6; o.wind = 0; o.shield = 0; if (o.man) o.frz = 2.2;
         r3HatOff(q, o, o.x, o.y - 2); r = 'bank'; w = 2; a = 'В СУГРОБ!'; if (s.man) q.st.bank++; q.shake = 0.3; r3Bub(q, o.i, 'Ну погоди!');
       }
-      else if (o.shield > 0) { o.shield = 0; o.shCd = 1.2; o.stm = 0.25; o.open = 1; s.dash = 0.22; s.dvx = s.dvy = 0; s.noPick = 0.22; r = 'shield'; a = 'ЩИТ СБИТ'; b = mine ? 'ТЕПЕРЬ ТЫЧОК' : ''; if (s.man) q.st.shield++; }
+      else if (o.shield > 0) { o.shield = 0; o.shCd = 1.2; o.stm = 0.25; o.open = 1; if (!o.man) o.think = Math.min(o.think, 0.12); s.dash = 0.22; s.dvx = s.dvy = 0; s.noPick = 0.22; r = 'shield'; a = 'ЩИТ СБИТ'; b = mine ? 'ТЕПЕРЬ ТЫЧОК' : ''; if (s.man) q.st.shield++; }
       else if (bh > 0.55 && (o.spd || 0) > 60) { o.tow = 1.5; o.towBy = k; s.towing = o.i; s.dash = 0; s.act = ''; s.actT = 0; r = 'tow'; w = 1; a = 'ПРИЦЕП'; b = mine ? 'ЕДЕТ МЕДЛЕННЕЕ' : 'ТЕБЯ ДЕРЖАТ ЗА КУРТКУ'; if (s.man) q.st.tow++; }
       else if (bh > 0.55) { s.stm = 0.4; s.vx = -ux * 120; s.vy = -uy * 120; s.dash = 0.3; s.dvx = s.dvy = 0; r = 'back'; w = 2; a = 'В СПИНУ НЕ ТОЛКАЕМ'; col = '#feae34'; r3Shore(q, 'В спину не толкаем!'); }
       else if (o.prot > 0.2) { s.stm = 0.3; r = 'prot'; w = 1; if (s.man) { a = 'ПРИКРЫТ'; b = 'ТОЛЬКО ЧТО ПРИНЯЛ ПАС'; col = '#c0cbdc'; } }
@@ -562,7 +562,8 @@
         var lone = o.man ? (q.lone || 0) : o.carry > 2.5 ? 1 : 0;
         if (o.rg.stout) { o.stm = 0.25; s.stm = 0.3; s.vx = -ux * 100; s.vy = -uy * 100; s.dash = 0.3; s.dvx = s.dvy = 0; r = 'wall'; w = 1; a = 'КАК В СТЕНУ'; col = mine ? '#e43b44' : '#2ce8f5'; }
         else {
-          r3Drop(q, o, ux * (60 + 40 * lone), uy * (60 + 40 * lone)); o.stun = Math.max(o.stun, 0.5 + 0.2 * lone); o.stm = 0.5; o.vx += ux * 140; o.vy += uy * 140; o.wind = 0; if (o.man) o.frz = 0.3;
+          // шайба отлетает по ходу толчка; у тех, кого ведёт игра, ещё и в сторону чужих ворот, к своим
+          var fwd = s.man ? 0 : (team ? 1 : -1) * 70; r3Drop(q, o, ux * (s.man ? 60 + 40 * lone : 40), uy * (s.man ? 60 + 40 * lone : 40) + fwd); o.stun = Math.max(o.stun, 0.5 + 0.2 * lone); o.stm = 0.5; o.vx += ux * 140; o.vy += uy * 140; o.wind = 0; if (o.man) o.frz = 0.3;
           r = 'shove'; w = 1; a = mine ? 'ТОЛЧОК ПЛЕЧОМ' : 'ТОЛКНУЛИ'; if (s.man) q.st.shove++;
         }
       }
