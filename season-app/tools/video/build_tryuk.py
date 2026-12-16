@@ -634,7 +634,7 @@ def build(spec, lang, out_dir, work, allow_tts, allow_stt, music, preview, log=p
     L.update(spec['langs'][lang])
     os.makedirs(work, exist_ok=True)
     log('[%s] голос' % lang)
-    timing = G.assemble(L, work, lang, allow_tts, allow_stt, log)
+    timing = (G.assemble_one if L.get('one_take') else G.assemble)(L, work, lang, allow_tts, allow_stt, log)
     fin = [p for p in L['phrases'] if p.get('final')]
     timing['final_id'] = (fin[-1] if fin else L['phrases'][-1])['id']
     timing['cart_at'] = round(timing['voice_end'] + L.get('cart_after', 0.45), 3)

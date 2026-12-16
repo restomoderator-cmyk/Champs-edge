@@ -283,3 +283,63 @@ def assemble(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=print):
     timing['voice_wav'] = out
     json.dump(timing, open(os.path.join(work, 'timing_%s.json' % lang), 'w'), ensure_ascii=False, indent=1)
     return timing
+
+
+def assemble_one(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=print):
+    """Голос ОДНОЙ записью на весь текст (ключ языка "one_take": true; решение владельца 16.12.2026).
+    Фразы не режутся и не склеиваются, паузы не сжимаются: срезается только тишина до первого слова и после
+    последнего. Вторая попытка записи: "take": 2 (первая остаётся в папке voice). Готовая запись: "file".
+    Файл времени того же вида, что у assemble: фразы и слова по распознаванию всей записи."""
+    cfg = spec_lang
+    phs = cfg['phrases']
+    say = ' '.join(for_tts(p['say']) for p in phs)
+    script = [w for p in phs for w in words_of(p['say'])]
+    take = cfg.get('take', 1)
+    h = hashlib.sha1(('%s|%s|%s|%s|%s' % (say, lang, DED_VOICE, MODEL, take)).encode()).hexdigest()[:10]
+    vdir = os.path.join(work, 'voice')
+    os.makedirs(vdir, exist_ok=True)
+    raw = cfg.get('file') and os.path.abspath(cfg['file'])
+    if not raw:
+        raw = os.path.join(vdir, '%s_one_take%d_%s.mp3' % (lang, take, h))
+        if not os.path.exists(raw):
+            if not allow_tts:
+                raise SystemExit('нет записи голоса %s, а озвучка выключена' % raw)
+            log('  озвучка %s одной записью (попытка %d): %s' % (lang, take, say))
+            tts(say, lang, raw)
+    full = os.path.join(vdir, '%s_one_take%d_full.wav' % (lang, take))
+    tempo = cfg.get('tempo', 1.0)
+    af = (['-af', 'atempo=%.4f' % tempo] if tempo != 1.0 else [])
+    ff(*(['-i', raw] + af + ['-ar', str(SR), '-ac', '1', full]))
+    dur = wav_len(full)
+    wj = full + '.words.json'
+    key = hashlib.sha1(open(full, 'rb').read()).hexdigest()[:12]
+    rec = None
+    if os.path.exists(wj):
+        j = json.load(open(wj))
+        if j.get('key') == key:
+            rec = j['words']
+    if rec is None:
+        if not allow_stt:
+            raise SystemExit('запись не распознана, а распознавание выключено')
+        log('  распознавание %s' % lang)
+        rec = stt(full, lang)
+        json.dump({'key': key, 'words': rec}, open(wj, 'w'), ensure_ascii=False, indent=1)
+    words, diff = match_words(script, rec, dur)
+    lead = cfg.get('lead', 0.08)                       # первое слово ролика не позже 0,15 с
+    a = max(0.0, words[0]['start'] - lead)
+    b = min(dur, words[-1]['end'] + cfg.get('tail', 0.35))
+    out = os.path.join(work, 'voice_%s.wav' % lang)
+    ff('-i', full, '-af', 'atrim=%.3f:%.3f,asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st=%.3f:d=0.08' % (
+        a, b, b - a - 0.08), out)
+    timing = {'lang': lang, 'phrases': [], 'one_take': True, 'src': raw, 'cut': [round(a, 3), round(b, 3)]}
+    i = 0
+    for p in phs:
+        n = len(words_of(p['say']))
+        ws = [{'w': w['w'], 'start': round(w['start'] - a, 3), 'end': round(w['end'] - a, 3)} for w in words[i:i + n]]
+        timing['phrases'].append({'id': p['id'], 'start': ws[0]['start'], 'end': ws[-1]['end'], 'src': raw,
+                                  'diff': diff if i == 0 else [], 'words': ws})
+        i += n
+    timing['voice_end'] = timing['phrases'][-1]['end']
+    timing['voice_wav'] = out
+    json.dump(timing, open(os.path.join(work, 'timing_%s.json' % lang), 'w'), ensure_ascii=False, indent=1)
+    return timing
