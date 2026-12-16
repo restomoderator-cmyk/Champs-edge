@@ -1,4 +1,4 @@
-/* edgeseason.com: переключатель языка, обратный отсчёт и иконка на экран. Внешних запросов нет, о посетителе ничего не собирается.
+/* edgeseason.com: переключатель языка, форма почты и иконка на экран. Сам скрипт внешних запросов не делает; почта из формы уходит только в сервис рассылки, когда его адрес задан в js/signup-config.js.
    Язык при первом заходе выбирает маленький скрипт в <head> каждой страницы (по ?lang=, по прошлому выбору, по языку браузера). */
 (function () {
   var root = document.documentElement;
@@ -11,7 +11,7 @@
     var mf = document.getElementById('mf'), awt = document.getElementById('awt');
     if (mf) mf.href = 'manifest-' + l + '.webmanifest';
     if (awt) awt.content = l === 'en' ? 'Season' : 'Сезон';
-    showLocal(l);
+    if (msgKey) say(msgKey, /--err/.test(msg.className));
     var btns = document.querySelectorAll('.lang button');
     for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-set') === l ? 'true' : 'false');
     if (!remember) return;
@@ -23,45 +23,83 @@
     } catch (e) {}
   }
 
-  /* Обратный отсчёт. Момент выхода (UTC) стоит в <html data-launch>. Считается по часам устройства. */
-  var launch = Date.parse(root.getAttribute('data-launch') || '');
-  var cd = document.getElementById('cd'), go = document.getElementById('cdgo'), timer = null;
-
-  function two(n) { return (n < 10 ? '0' : '') + n; }
-  function put(k, v) { var el = cd.querySelector('[data-cd="' + k + '"]'); if (el && el.textContent !== v) el.textContent = v; }
-
-  function tick() {
-    var left = Math.floor((launch - Date.now()) / 1000);
-    if (left <= 0) {
-      cd.hidden = true; go.hidden = false;
-      var cta = document.getElementById('cta'); if (cta) cta.hidden = true;
-      var soon = document.querySelector('.hero .tag'); if (soon) soon.hidden = true;
-      if (timer) clearInterval(timer);
-      return;
+  /* Форма «Узнай о выходе первым». Адрес и имена полей в js/signup-config.js (window.ES_SIGNUP), блок по языку страницы.
+     Пока адреса нет, ничего не отправляется. Почта уходит только в сервис рассылки, на этой странице не хранится. */
+  var form = document.getElementById('signup'), msg = document.getElementById('suMsg'), msgKey = '';
+  var TXT = {
+    ru: {
+      soon: 'Скоро здесь можно будет оставить почту. А пока подпишись на каналы ниже.',
+      email: 'Впиши почту.',
+      bad: 'Похоже, в почте опечатка. Проверь, пожалуйста.',
+      age: 'Отметь, чья это почта.',
+      consent: 'Поставь галочку согласия, иначе письмо не придёт.',
+      sent: 'Проверь почту и подтверди подписку. Письмо может попасть в «Спам».'
+    },
+    en: {
+      soon: "Soon you'll be able to leave your email here. Meanwhile, follow our channels below.",
+      email: 'Please enter an email.',
+      bad: 'Looks like there is a typo in the email. Please check it.',
+      age: 'Please choose whose email this is.',
+      consent: "Please tick the consent box, otherwise we can't send the email.",
+      sent: 'Check your inbox and confirm your subscription. The email may land in Spam.'
     }
-    put('d', String(Math.floor(left / 86400)));
-    put('h', two(Math.floor(left % 86400 / 3600)));
-    put('m', two(Math.floor(left % 3600 / 60)));
-    put('s', two(left % 60));
+  };
+  function lang() { return root.getAttribute('data-l') === 'en' ? 'en' : 'ru'; }
+  function say(key, isErr) {
+    msgKey = key;
+    if (!msg) return;
+    msg.textContent = key ? TXT[lang()][key] : '';
+    msg.className = 'signup__msg' + (!key ? '' : isErr ? ' signup__msg--err' : key === 'soon' ? ' signup__msg--info' : ' signup__msg--ok');
+  }
+  function mark(el, bad) { if (el) { if (bad) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); } }
+
+  function sendTo(cfg, email, age) {
+    var f = cfg.fields || {}, v = cfg.values || {}, out = document.createElement('form');
+    out.method = 'post';
+    out.action = cfg.action;
+    out.acceptCharset = 'UTF-8';
+    out.target = cfg.target === 'page' ? '_self' : 'signupFrame';
+    out.hidden = true;
+    function add(name, value) {
+      if (!name) return;
+      var i = document.createElement('input');
+      i.type = 'hidden'; i.name = name; i.value = value;
+      out.appendChild(i);
+    }
+    add(f.email, email);
+    add(f.consent, v.consent || 'yes');
+    add(f.age_group, age === 'under13' ? (v.age_parent || 'under13') : (v.age_self || '13plus'));
+    add(f.honeypot, '');
+    var ex = cfg.extra || {};
+    for (var k in ex) if (Object.prototype.hasOwnProperty.call(ex, k)) add(k, String(ex[k]));
+    document.body.appendChild(out);
+    out.submit();
+    setTimeout(function () { if (out.parentNode) out.parentNode.removeChild(out); }, 1000);
   }
 
-  /* Подпись «у тебя это будет...»: то же мгновение по часам устройства. Не показывается, если часы и так московские. */
-  function showLocal(l) {
-    var el = document.getElementById('whenMy');
-    if (!el || isNaN(launch)) return;
-    try {
-      var d = new Date(launch), loc = l === 'en' ? 'en-US' : 'ru-RU';
-      var msk = d.toLocaleString(loc, { timeZone: 'Europe/Moscow', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-      var mine = d.toLocaleString(loc, { day: 'numeric', hour: '2-digit', minute: '2-digit' });
-      if (msk === mine) { el.hidden = true; return; }
-      var day = d.toLocaleDateString(loc, { day: 'numeric', month: 'long' });
-      var time = d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' });
-      el.textContent = l === 'en' ? 'Your time: ' + day + ', ' + time + '.' : 'По твоим часам: ' + day + ', ' + time + '.';
-      el.hidden = false;
-    } catch (e) { el.hidden = true; }
-  }
+  if (form) {
+    var em = form.querySelector('#suEmail'), ok = form.querySelector('input[name="consent"]'),
+        hp = form.querySelector('#suHp'), ageBox = form.querySelector('.signup__age');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var all = window.ES_SIGNUP || {}, cfg = all[lang()] || {};
+      if (!cfg.action) { say('soon', false); return; }
 
-  if (cd && go && !isNaN(launch)) { tick(); timer = setInterval(tick, 1000); }
+      var email = (em.value || '').trim(), picked = form.querySelector('input[name="age_group"]:checked');
+      mark(em, false); mark(ageBox, false); mark(ok, false);
+      if (!email) { mark(em, true); say('email', true); em.focus(); return; }
+      if (email.length > 254 || !/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/.test(email)) { mark(em, true); say('bad', true); em.focus(); return; }
+      if (!picked) { mark(ageBox, true); say('age', true); form.querySelector('input[name="age_group"]').focus(); return; }
+      if (!ok.checked) { mark(ok, true); say('consent', true); ok.focus(); return; }
+
+      /* Бот заполнил невидимое поле: ничего не отправляем. */
+      if (hp && hp.value) { form.reset(); say('sent', false); return; }
+
+      sendTo(cfg, email, picked.value);
+      form.reset();
+      say('sent', false);
+    });
+  }
 
   var askInstall = null;
   window.addEventListener('beforeinstallprompt', function (e) {
