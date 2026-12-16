@@ -164,9 +164,7 @@
       sheet('yard', 'ДВОР', 'Играешь для себя. В сюжет и в таблицу не идёт.', 2,
         (typeof ydHubBtn === 'function' ? ydHubBtn(big) : '') +
         big('solo', 'ЗА ГАРАЖАМИ: ОДИН', 'ты, ворота, вратарь', 'data-act="night1" data-hub="night1"', { lock: nl, hl: nw.night, chip: nw.night ? 'НОВОЕ' : '' }) +
-        big('team', 'ЗА ГАРАЖАМИ: С РЕБЯТАМИ', 'Штанга пасует, выходы 2 в 1', 'data-act="night2" data-hub="night2"', { lock: nl }) +
-        big('star', 'ДВОР НА РЕКОРД', 'серия идеальных бросков', 'data-act="night3" data-hub="night3"', { lock: nl, chip: S.yardRec ? 'РЕКОРД ' + S.yardRec : '' }) +
-        big('air', 'АЭРОХОККЕЙ', 'против Штанги, до пяти голов', 'data-act="air" data-m="ai" data-hub="airai"', { lock: d2 })) +
+        big('team', 'ЗА ГАРАЖАМИ: С РЕБЯТАМИ', 'Штанга пасует, выходы 2 в 1', 'data-act="night2" data-hub="night2"', { lock: nl })) +
       sheet('friend', 'С ДРУГОМ', 'Без чата и без регистрации. Видно только амплуа и номер.', 2,
         big('daily', 'МАТЧ ДНЯ', 'один матч в сутки, общая таблица', 'data-act="daily" data-hub="daily"', { wide: 1, hl: !dd, lock: S.done[4] ? '' : 'после матча 4', chip: dd ? 'СЕГОДНЯ СЫГРАН' : 'СЕГОДНЯ НЕ СЫГРАН !' }) +
         big('phones', 'АЭРОХОККЕЙ ПО СЕТИ', 'два телефона, код из 4 цифр', 'data-act="nethub" data-hub="airnet"', { lock: d2 }) +

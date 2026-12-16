@@ -65,11 +65,11 @@ h1 { flex: 1; font: 11px/1 var(--head); margin: 0; color: var(--yellow); white-s
       wx: { '': 'АВТО', clear: 'ЯСНО', snow: 'СНЕГ', blizzard: 'МЕТЕЛЬ', frost: 'МОРОЗ', thaw: 'ТЕПЛО' }, wxLog: 'Погода дня: ', src: { geo: 'как за окном', date: 'по дате', test: 'задана кнопкой' },
       byDate: 'ПО ДАТЕ', grp: { day: 'ДНЁМ', night: 'НОЧЬЮ', guest: 'ГОСТЬ' }, next: 'дальше', evLog: 'Событие: ',
       hint: 'Жми на места, ребят, собаку и снег.', closed: 'Закрыто: ', go: 'Открываю: ', wiped: 'Сохранение двора стёрто.' },
-    en: { tag: 'SANDBOX', ttl: 'LIVING YARD', tabs: { tods: 'TIME', prog: 'GAMES', days: 'DAY', wx: 'WEATHER', evs: 'EVENTS' }, clock: 'BY CLOCK', tods: { morning: 'MORNING', day: 'DAY', evening: 'EVENING', night: 'NIGHT' }, pr: [['0', 'all locked'], ['1', ''], ['3', ''], ['3', 'cool head']],
+    en: { tag: 'SANDBOX', ttl: 'LIVING BACKYARD', tabs: { tods: 'TIME', prog: 'GAMES', days: 'DAY', wx: 'WEATHER', evs: 'EVENTS' }, clock: 'BY CLOCK', tods: { morning: 'MORNING', day: 'DAY', evening: 'EVENING', night: 'NIGHT' }, pr: [['0', 'all locked'], ['1', ''], ['3', ''], ['3', 'cool head']],
       today: 'TODAY', d1: '+1 DAY', d7: '+7 DAYS', won: 'CHALLENGE', wonS: ['not won', 'won'], reset: 'RESET', resetS: 'the save', mon: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
       wx: { '': 'AUTO', clear: 'CLEAR', snow: 'SNOW', blizzard: 'BLIZZ.', frost: 'FROST', thaw: 'THAW' }, wxLog: 'Weather today: ', src: { geo: 'like outside', date: 'by date', test: 'set by button' },
       byDate: 'BY DATE', grp: { day: 'DAYTIME', night: 'NIGHT', guest: 'GUEST' }, next: 'next', evLog: 'Event: ',
-      hint: 'Tap places, kids, the dog and the snow.', closed: 'Locked: ', go: 'Opening: ', wiped: 'Yard save wiped.' }
+      hint: 'Tap places, kids, the dog and the snow.', closed: 'Locked: ', go: 'Opening: ', wiped: 'Backyard save wiped.' }
   };
   function low(t) { return t.charAt(0) + t.slice(1).toLowerCase(); }
   function evName(e) { return S.lang === 'en' ? DV.en[e.name] || e.name : e.name; }

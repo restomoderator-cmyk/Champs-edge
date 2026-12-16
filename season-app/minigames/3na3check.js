@@ -15,7 +15,7 @@ const unit = () => {
   const puck = (q, x, y, vx, vy, fromY, who) => { Object.assign(q.puck, { own: -1, x, y, vx, vy, fromY, who: who == null ? 0 : who, by: who >= 3 ? 1 : 0, shot: true, pass: -1, top: false, wall: 0, one: false, boot: false, pow: 1 }); };
   const give = (q, k) => { Object.assign(q.puck, { own: k, shot: false, pass: -1, by: q.s[k].t }); q.s[k].prot = 0; };
   const tap = (q) => { R.down(q, 300, 497); return R.up(q); };
-  const flick = (q, dir) => { R.down(q, 300, 497); R.move(q, 300 + dir * 30, 497); return R.up(q); };   // круг 4: мазок вбок больше не стенка, это обычный быстрый тап
+  const flick = (q, dir) => { R.down(q, 300, 497); R.move(q, 300 + dir * 30, 497); return R.up(q); };   // круг 5: быстрый мазок это рывок
   // ---- правила первого круга (режим Б: ведёшь героя) ----
   q = R.make({ sim: 1, mode: 'B' }); o.start = [q.s.length, q.s.filter(s => s.t === 0).length, q.puck.own, q.ph, q.sc.join(':'), q.to];
   q = mk(); away(q, 1); puck(q, 160, 130, 0, -500, 200); run(q, 10); o.goal = [q.sc.join(':'), q.ph, q.st.heroG];
@@ -198,6 +198,91 @@ const unit = () => {
 };
 
 // ---- круг 3: смена игрока, обучение, позы и отклик по шагам: выполняется в странице ----
+// круг 5, дворовое хулиганство: приёмы по шагам. Выполняется в странице
+const unit5 = () => {
+  const R = window.__r3na3, o = {}; let q, r, r2, w;
+  const run = (q, n) => { for (let k = 0; k < n; k++) R.step(q, 1 / 60); };
+  // матч идёт, приёмы включены. Герой в центре, соперник 3 прямо перед ним лицом к нему, остальные стоят по углам
+  const mk = (x) => { const q = R.make(Object.assign({ sim: 1, rnd: () => 0.5, events: false, mode: 'A', pair: ['push', 'yula'], level: 3 }, x || {})); run(q, 150);
+    q.s.forEach(s => { s.vx = s.vy = s.tvx = s.tvy = 0; s.spd = 0; s.stun = 0; s.prot = 0; s.safe = 0; s.dashCd = 0; s.noPick = 0; if (s.i === 1 || s.i === 2) { s.x = 30 + s.i * 12; s.y = 440; s.stun = 99; } if (s.i > 3) { s.x = 250 + s.i * 6; s.y = 130; s.stun = 99; } });
+    q.s[0].x = 160; q.s[0].y = 300; q.s[0].fx = 0; q.s[0].fy = -1; q.s[3].x = 160; q.s[3].y = 276; q.s[3].shield = 0; q.s[3].shCd = 99; q.s[3].think = 99; q.s[3].fx = 0; q.s[3].fy = 1; q.ctl = 0; q.s.forEach(s => { s.man = s.i === 0; }); q.lock = q.T + 99; q.noTrick = 0; q.pileCd = 99; q.ph = 'play'; q.sc = [0, 0]; q.msg = null; return q; };
+  const give = (q, k) => { Object.assign(q.puck, { own: k, shot: false, pass: -1, by: q.s[k].t, lump: 0, x: q.s[k].x, y: q.s[k].y, vx: 0, vy: 0 }); q.s[k].prot = 0; };
+  const sw = (q, dx, dy) => { R.down(q, 300, 497); R.move(q, 300 + dx, 497 + dy); return R.up(q); };   // быстрый мазок правым пальцем
+  const st = (q) => q.st;
+  // жест и толчок плечом
+  q = mk(); give(q, 3); r = sw(q, 0, -30); o.shove = [r, q.puck.own, q.s[3].stm > 0, st(q).shove, st(q).dash, q.s[0].dashCd > 2.9, st(q).rough0, q.s[3].fall > 0]; r2 = sw(q, 0, -30); o.shove.push(r2, st(q).dash);
+  q = mk(); give(q, 3); R.down(q, 300, 497); R.move(q, 310, 497); o.small = [R.up(q), st(q).dash];                       // короткое движение пальца: это тап, не рывок
+  q = mk(); give(q, 3); R.down(q, 300, 497); run(q, 30); R.move(q, 330, 497); r = R.up(q); o.slow = [st(q).dash, r];     // медленное движение: это прицел, не рывок
+  q = mk(); give(q, 3); q.noTrick = 0.5; o.off = [sw(q, 0, -30), st(q).dash, q.puck.own];
+  q = R.make({ sim: 1, rnd: () => 0.5, events: false, mode: 'A' }); run(q, 73); o.off.push(q.ph, q.noTrick > 0.9);
+  // в сугроб: у края, шапка на льду, раз в 8 секунд на команду
+  const edge = (q) => { q.s[3].x = R.xl + 40; q.s[3].y = 276; q.s[3].fx = 1; q.s[3].fy = 0; q.s[0].x = R.xl + 64; q.s[0].y = 276; q.s[3].stun = 0; q.s[3].safe = 0; q.s[3].bank = 0; q.s[3].fly = 0; q.s[0].dashCd = 0; q.s[0].dash = 0; q.s[0].stun = 0; give(q, 3); };
+  q = mk(); edge(q); r = sw(q, -30, 0); o.bank = [r, q.puck.own, q.hats.length, q.s[3].noHat > 0, q.bankCd[0] > 7, st(q).bank, st(q).rough0]; run(q, 20); o.bank.push(q.s[3].bank > 0, Math.round(q.s[3].x) <= R.xl + 8, R.pose(q, q.s[3]).n);
+  edge(q); o.bank.push(sw(q, -30, 0)); o.bank.push(q.bankCd[0] > 7); q.bankCd[0] = 0.05; run(q, 5); edge(q); o.bank.push(q.bankCd[0] <= 0, sw(q, -30, 0));
+  q = mk(); edge(q); q.s[3].shield = 5; o.bankSh = sw(q, -30, 0);                                                         // прикрыл шайбу у края: всё равно в сугроб
+  q = mk({ pair: ['push', 'yula'], level: 0 }); edge(q); o.stout = [q.s[3].id, q.s[3].rg.stout ? sw(q, -30, 0) : 'нет'];   // Штанга стоит как стена
+  // щит: рывок сбивает, потом тычок
+  q = mk(); give(q, 3); q.s[3].shield = 5; r = sw(q, 0, -30); o.shield = [r, q.s[3].shield, R.covered(q, q.s[3], q.s[0]), st(q).rough0]; q.s[3].think = 99; run(q, 15); o.shield.push(q.puck.own, q.ph); q.s[0].x = q.s[3].x; q.s[0].y = q.s[3].y + 24; o.shield.push(R.poke(q), q.puck.own);
+  // прицеп: вдогонку за едущим. Стоячего в спину не толкают
+  q = mk({ level: 2 }); give(q, 3); q.s[3].fy = -1; q.s[3].vy = -100; q.s[3].spd = 100; r = sw(q, 0, -30); o.tow = [r, q.s[3].tow > 0, q.s[0].towing, st(q).rough0, R.pose(q, q.s[0]).n]; run(q, 96); o.tow.push(q.s[3].tow > 0, q.s[0].towing, q.s[0].fall > 0, q.s[0].fallK, q.hats.length);
+  q = mk(); give(q, 3); q.s[3].fy = -1; r = sw(q, 0, -30); o.back = [r, q.puck.own, st(q).rough0, st(q).shove, q.s[3].stun > 0];
+  // шапка на глаза: соперник без шайбы
+  q = mk(); give(q, 4); r = sw(q, 0, -30); o.hat = [r, q.s[3].blind > 0, q.s[3].blindK, st(q).rough0, st(q).hat];
+  // подкат на пузе: издалека. Достал: шайба выбита, соперник на ногах. Мимо: лежишь секунду
+  q = mk(); q.s[3].y = 240; give(q, 3); r = sw(q, 0, -30); o.belly = [r, q.s[0].belly > 0, R.pose(q, q.s[0]).n, st(q).slide]; run(q, 14); o.belly.push(q.puck.own, q.s[3].fall > 0, q.msg && q.msg.a, q.s[0].stun > 0); run(q, 50); o.belly.push(q.s[0].stun > 0);
+  q = mk(); q.s[3].y = 240; give(q, 3); q.s[3].prot = 9; sw(q, 0, -30); run(q, 30); o.bellyMiss = [q.puck.own, q.s[0].stun > 0]; run(q, 25); o.bellyMiss.push(q.s[0].stun > 0); run(q, 20); o.bellyMiss.push(q.s[0].stun > 0);
+  q = mk(); q.s[3].y = 240; give(q, 4); o.air = [sw(q, 0, -30), q.s[0].dash > 0, q.s[0].dashCd > 2.9];                // издалека в соперника без шайбы: рывок в пустоту
+  // подножка: сбоку, одна за матч. Лежачего не трогают
+  q = mk(); give(q, 3); q.s[3].fx = 1; q.s[3].fy = 0; r = sw(q, 0, -30); o.trip = [r, q.s[3].fall > 0, q.s[3].safe > 1.4, q.hats.length, q.trip[0], q.puck.own, st(q).trip];
+  q.s[0].dashCd = 0; q.s[0].dash = 0; give(q, 3); o.trip.push(sw(q, 0, -30), q.puck.own); q.s[0].dashCd = 0; q.s[0].dash = 0; q.s[3].safe = 0; q.s[3].fall = 0; q.s[3].stun = 0; q.s[3].fx = 1; q.s[3].fy = 0; give(q, 3); o.trip.push(sw(q, 0, -30));
+  // сторожа у валенок не толкают
+  q = mk(); q.s[3].x = 160; q.s[3].y = R.yt + 20; q.s[3].role = 'keep'; q.s[0].x = 160; q.s[0].y = R.yt + 44; give(q, 4); o.keep = [sw(q, 0, -30), q.s[3].blind > 0, st(q).rough0];
+  // вертушка: рывок с шайбой, когда на тебя летят
+  q = mk(); give(q, 0); q.s[3].wind = 0.3; q.s[3].windTo = 0; r = sw(q, 30, 0); o.spin = [r, q.puck.own, q.s[3].fall > 0, q.s[3].fallK, st(q).spin, q.s[0].prot > 0.5, R.pose(q, q.s[0]).n, st(q).rough1, st(q).passes];
+  q = mk(); give(q, 0); r = sw(q, 30, 0); o.spin0 = [r, q.puck.own, st(q).passes, st(q).shots, q.s[0].dashCd > 2.9];
+  // соперники умеют то же: сначала замах («!»), потом рывок
+  q = mk({ level: 2 }); give(q, 0); q.s[3].role = 'chase'; q.rnd = () => 0; R.roughAI(q, q.s[3], 1 / 60); q.rnd = () => 0.5; o.riv = [q.s[3].wind > 0.3, q.s[3].windTo, q.puck.own]; run(q, 24); o.riv.push(q.puck.own !== 0, st(q).rivRough, st(q).rough1, st(q).lost, q.msg && q.msg.a);
+  q = mk({ level: 2 }); give(q, 0); q.s[3].role = 'keep'; q.rnd = () => 0; R.roughAI(q, q.s[3], 1 / 60); o.riv.push(q.s[3].wind > 0);        // сторож в рубилово не лезет
+  q = mk({ level: 2 }); give(q, 0); q.s[0].safe = 1; q.s[3].role = 'chase'; q.rnd = () => 0; R.roughAI(q, q.s[3], 1 / 60); o.riv.push(q.s[3].wind > 0);   // лежачего не трогают
+  o.wind = [R.rough.own.wind, R.rough.next.wind, R.rough.big.wind, R.rough.jan.wind];
+  // дворовая справедливость
+  q = mk(); give(q, 0); o.just = [R.rude(q, 0, 1), R.rude(q, 0, 1), R.rude(q, 0, 1), q.msg && q.msg.a, q.puck.own, st(q).warn0]; r = R.rude(q, 0, 1); o.just.push(r, q.msg && q.msg.a, q.puck.own >= 3, q.s[q.puck.own].y < R.mid, st(q).foul0, q.rough[0].a.length, R.rude(q, 0, 1));
+  q = mk(); give(q, 3); o.just1 = [R.rude(q, 1, 1), R.rude(q, 1, 1), R.rude(q, 1, 1), R.rude(q, 1, 1), q.puck.own, q.ctl, st(q).foul1, q.msg && q.msg.b];
+  q = mk(); give(q, 0); R.rude(q, 0, 1); R.rude(q, 0, 1); R.rude(q, 0, 1); q.T += 11; o.justOld = [R.rude(q, 0, 1), q.puck.own]; q = mk(); give(q, 0); R.rude(q, 0, 1); q.T += 21; o.justOld.push(R.rude(q, 0, 1), R.rude(q, 0, 1));
+  // куча-мала
+  const heap = (q) => { [[0, 150, 290], [3, 170, 290], [4, 160, 302]].forEach(a => { const s = q.s[a[0]]; s.x = a[1]; s.y = a[2]; s.stun = 0; s.vx = s.vy = 0; }); Object.assign(q.puck, { own: -1, x: 160, y: 290, vx: 0, vy: 0, shot: false, pass: -1 }); };
+  q = mk(); q.pileCd = 0; heap(q); run(q, 1); o.pile = [!!q.pile, q.puck.pile, R.pose(q, q.s[0]).n, R.tapAt(q, 10, 10), R.tapAt(q, 10, 10), R.tapAt(q, 10, 10), R.tapAt(q, 10, 10), q.pile && q.pile.n]; run(q, 61);
+  o.pile.push(!q.pile, Math.round(Math.hypot(q.puck.vx, q.puck.vy)) > 100 || q.puck.own >= 0, q.s[0].stun < q.s[3].stun, q.pileCd > 25, st(q).pile); heap(q); run(q, 1); o.pile.push(!!q.pile);
+  q = mk(); q.pileCd = 0; heap(q); q.s.forEach(s => { s.y -= 290 - (R.yt + 40); }); q.puck.y = R.yt + 40; run(q, 1); o.pileGoal = !!q.pile;
+  q = mk(); q.pileCd = 0; heap(q); q.s[4].x = 260; run(q, 1); o.pileTwo = !!q.pile;
+  // сдвинутый валенок
+  const fire = (q, x) => { q.s[3].x = 30; q.s[3].y = 300; q.s[3].stun = 99; Object.assign(q.puck, { own: -1, x: x, y: 130, vx: 0, vy: -500, fromY: 200, who: 0, by: 0, shot: true, pass: -1, top: false, one: false, boot: false, pow: 1 }); run(q, 10); return q.sc.join(':'); };
+  q = mk({ level: 1 }); r = R.doEv(q, { k: 'boots' }); w = R.mouth(q, true); const bs = q.boots.side, bx = 160 + bs * (R.gh - 5);
+  o.boots = [r, q.boots.top, w[1] - w[0], R.gh * 2, q.msg && q.msg.a, fire(q, bx)]; q.ph = 'play'; r = R.tapAt(q, bs < 0 ? w[0] : w[1], R.yt - 2); o.boots.push(r, q.boots, q.pts, st(q).boots, fire(q, bx));
+  q = mk({ level: 0, pair: ['val', 'yula'] }); q.sc = [1, 0]; r = R.doEv(q, { k: 'boots' }); w = R.mouth(q, false); o.bootsOur = [r, q.boots && q.boots.top, w[1] - w[0]]; q.boots.t = 0.1; run(q, 10); o.bootsOur.push(q.boots);
+  q = mk({ level: 3, pair: ['push', 'yula'] }); o.bootsNo = [R.doEv(q, { k: 'boots' }), q.boots];                         // дворники валенки не двигают, Валенка с нами нет: события нет
+  // снежок с сугроба
+  q = mk({ level: 1 }); give(q, 3); q.s[3].shield = 5; r = R.tapAt(q, 44, 84); o.ball = [r, q.balls.length, q.ball[0]]; run(q, 32); o.ball.push(q.s[3].shield, q.s[3].noHat > 0, q.hats.length, q.balls.length, st(q).ball); R.tapAt(q, 44, 84); o.ball.push(q.balls.length);
+  q = mk({ level: 1 }); give(q, 0); q.sc = [2, 0]; q.rnd = () => 0; R.step(q, 1 / 60); o.ballRiv = [q.ball[1], q.balls.length];
+  // снег в лицо: резко встал перед соперником
+  q = mk(); give(q, 4); q.s[0].y = 330; q.s[3].y = 311; q.s[3].stun = 5; q.s[3].role = 'chase'; q.s[0].vy = -185; R.stick(q, 0, -1); run(q, 2); const b0 = q.s[3].blind > 0; R.stick(q, 0, 0); run(q, 1); o.snow = [b0, q.s[3].blind > 0, st(q).snowf, q.snowCd > 7];
+  q = mk(); give(q, 4); q.s[0].y = 330; q.s[3].y = 311; q.s[3].stun = 0; q.s[3].role = 'chase'; q.s[0].vy = -185; R.stick(q, 0, -1); run(q, 2); R.stick(q, 0, 0); run(q, 1); o.snow.push(q.s[3].blind > 0, q.s[3].blindK, st(q).snowf);
+  // снежный ком
+  q = mk(); q.s[3].x = 250; Object.assign(q.puck, { own: -1, x: R.xl + 10, y: 200, vx: -300, vy: 0, shot: false, pass: -1 }); r = R.doEv(q, { k: 'lump' }); run(q, 3); o.lump = [r, R.doEv(q, { k: 'lump' }), q.puck.lump]; q.puck.vx = 500; run(q, 2); o.lump.push(Math.round(Math.hypot(q.puck.vx, q.puck.vy)) <= 200);
+  // «Тебя мама зовёт!» и «Смотри, собака!»
+  q = mk({ level: 1 }); give(q, 0); r = R.doEv(q, { k: 'look' }); o.look = [r, q.s[0].frz > 0.5, q.puck.own, q.msg && q.msg.a];
+  q = mk({ level: 1, pair: ['rik', 'yula'] }); give(q, 3); q.s[1].stun = 0; q.s[1].x = 160; q.s[1].y = 320; q.T = 10; q.s[3].shield = 5; run(q, 1); o.cry = [q.cry, q.s[3].stun > 0.3, q.s[3].shield, st(q).cry]; q.s[3].stun = 0; run(q, 30); o.cry.push(st(q).cry);
+  // старое сохранение без полей рубилова
+  q = mk(); const snap = R.snap(q); ['rough', 'bankCd', 'pileCd', 'trip', 'ball', 'hats', 'balls', 'boots', 'pile', 'noTrick'].forEach(k => delete snap[k]); snap.s.forEach(s => { delete s.rg; delete s.towing; delete s.towBy; }); ['dash', 'shove', 'foul0', 'rivRough'].forEach(k => delete snap.st[k]);
+  w = R.wake(snap, { sim: 1, rnd: R.rng(3) }); let thrown = ''; try { const bb = {}; for (let k = 0; k < 60 * 40 && w.ph !== 'done'; k++) { R.bot(w, 'good', bb); R.step(w, 1 / 60); } } catch (e) { thrown = String(e); }
+  o.wake = [!!w.rough, w.s.every(s => s.rg && typeof s.rg.r === 'number'), w.st.dash >= 0, thrown];
+  // тексты
+  o.txt = [R.moves.length, R.moves.every(m => R.en[m] && !/[А-Яа-яЁё]/.test(R.en[m])), R.tips.dash.length, R.tips.spin.length];
+  // один шаг не падает ни в каком состоянии: бот-хулиган играет два матча на каждой ступени
+  let bad = ''; try { for (let lv = 0; lv < 4; lv++) for (const md of ['A', 'B']) { const m = R.match('thug', lv, { rnd: R.rng(900 + lv), mode: md }); if (m.hung) bad += 'завис ' + lv + md + ' '; } } catch (e) { bad += String(e); } o.thug = bad;
+  return o;
+};
+
 const unit3 = () => {
   const R = window.__r3na3, o = {}; let q, i, r;
   const run = (q, n) => { for (let k = 0; k < n; k++) R.step(q, 1 / 60); };
@@ -216,7 +301,7 @@ const unit3 = () => {
   q = def('B'); o.btnB = [R.btn(q), R.tapAt(q, 70, 284), R.swap(q, 1), q.ctl]; give(q, 1); o.btnB.push(R.btn(q), R.btnDo(q), q.puck.pass); q = mk({ mode: 'B' }); o.btnB.push(R.btn(q));
   // жесты не спорят: долгое касание по партнёру это выдох, а не смена; быстрый тап: смена; тап в углу далеко от всех: тычок («далеко»); мазок вбок с шайбой рядом с партнёром: стенка
   q = def('A'); R.down(q, 70, 284); run(q, 20); r = R.up(q); o.gest = [r, q.ctl]; q.ctlT = q.T; o.gest.push(tap(q, q.s[1].x, q.s[1].y - 16), q.ctl); q = def('A'); o.gest.push(tap(q), q.ctl, q.st.swaps || 0);
-  q = mk({ mode: 'A' }); q.s.forEach(s => { if (s.t) { s.x = 30 + s.i * 4; s.y = 120; s.stun = 9; } }); q.s[1].x = 250; q.s[1].y = 300; R.down(q, 250, 284); R.move(q, 280, 284); o.gest.push(R.up(q), q.st.swaps || 0);
+  q = mk({ mode: 'A' }); q.s.forEach(s => { if (s.t) { s.x = 30 + s.i * 4; s.y = 120; s.stun = 9; } }); q.s[1].x = 250; q.s[1].y = 300; q.noTrick = 0; R.down(q, 250, 284); R.move(q, 280, 284); o.gest.push(R.up(q), q.st.swaps || 0, q.st.passes, q.st.dash);
   // --- обучение ---
   const T = {}; const go = (q, tips, n, each) => { const ev = []; for (let k = 0; k < n; k++) { if (each) each(k); R.step(q, 1 / 60); const e = R.tut(q, tips, 1 / 60); if (e) ev.push(e + ':' + (e === 'show' ? q.tut.k : '')); } return ev; };
   const fresh = (md) => { const q = R.make({ sim: 1, rnd: () => 0.5, events: false, mode: md || 'A', pair: ['sht', 'yula'] }); q.s.forEach(s => { if (s.t) { s.x = 30 + s.i * 4; s.y = 120; s.stun = 99; } }); return q; };
@@ -229,6 +314,9 @@ const unit3 = () => {
   give(q, 3); q.s[3].prot = 9; q.lock = q.T + 9; T.swap = go(q, tips, 120, () => { q.s[0].x = 160; q.s[0].y = 420; q.s[1].x = 150; q.s[1].y = 290; q.s[3].x = 160; q.s[3].y = 250; }).join(); q.lock = 0; r = R.swap(q); T.swapDone = [r, go(q, tips, 3).join()];
   // круг 4: «ПЕРЕХВАТ»: шайба у соперника далеко, отбор и смена уже пройдены
   give(q, 3); q.s[3].prot = 9; q.lock = q.T + 9; T.cut = go(q, tips, 120, () => { q.s[0].x = 160; q.s[0].y = 420; q.s[1].x = 60; q.s[1].y = 440; q.s[2].x = 260; q.s[2].y = 440; q.s[3].x = 160; q.s[3].y = 250; if (q.puck.own !== 3 && !tips.cut) give(q, 3); }).join(); q.st.icept = (q.st.icept || 0) + 1; T.cutDone = go(q, tips, 3).join();
+  // круг 5: «РЫВОК» (соперник с шайбой рядом, отбор уже пройден) и «ВЕРТУШКА» (на тебя замахнулись, шайба у тебя)
+  q.noTrick = 0; q.pileCd = 99; give(q, 3); q.s[3].prot = 9; q.lock = q.T + 9; T.dash = go(q, tips, 120, () => { q.s[0].x = 160; q.s[0].y = 280; q.s[0].dashCd = 0; q.s[1].x = 60; q.s[1].y = 440; q.s[2].x = 260; q.s[2].y = 440; q.s[3].x = 160; q.s[3].y = 250; q.s[3].safe = 0; if (q.puck.own !== 3 && !tips.dash) give(q, 3); }).join(); R.down(q, 300, 497); R.move(q, 300, 467); r = R.up(q); T.dashDone = [r, go(q, tips, 3).join()];
+  q.s[0].dash = 0; q.s[0].stun = 0; give(q, 0); T.spin = go(q, tips, 120, () => { q.s[0].dashCd = 0; q.s[0].x = 160; q.s[0].y = 300; q.s[3].x = 160; q.s[3].y = 250; q.s[3].wind = 0.3; q.s[3].windTo = 0; q.s[3].stun = 99; if (q.puck.own !== 0 && !tips.spin) give(q, 0); }).join(); q.s[3].wind = 0.3; R.down(q, 300, 497); R.move(q, 330, 497); r = R.up(q); T.spinDone = [r, go(q, tips, 3).join()];
   T.all = Object.keys(tips).sort().join();
   // всё показано: в новом матче с теми же tips подсказок нет (бот играет 25 секунд)
   q = R.make({ sim: 1, rnd: R.rng(5), mode: 'A' }); const bs = {}; let shows = 0; for (i = 0; i < 60 * 25; i++) { R.bot(q, 'mid', bs); R.step(q, 1 / 60); if (R.tut(q, tips, 1 / 60) === 'show') shows++; } T.again = [shows, q.tut.n];
@@ -256,12 +344,13 @@ const unit3 = () => {
   q = R.make({ sim: 1, rnd: () => 0, events: false, mode: 'A' }); run(q, 80); q.s[3].x = 160; q.s[3].y = 300; q.s[0].x = 160; q.s[0].y = 326; Object.assign(q.puck, { own: 3, by: 1 }); q.s[3].prot = 0; q.ctl = 0; r = R.poke(q); A.poke = [r, pn(q, q.s[0]), pn(q, q.s[3])];
   q = mk(); q.s[0].prot = 0; q.s[3].x = q.s[0].x + 14; q.s[3].y = q.s[0].y; q.s[3].stun = 0; r = R.doEv(q, { k: 'trip' }); A.fall = [r, pn(q, q.s[0]), q.s[0].fall > 0]; run(q, 70); A.fallEnd = pn(q, q.s[0]) !== 'fall';
   // каждая поза рисуется и отличается от стойки: у героя (спрайт художника), у ребёнка и у дворника с метлой
-  const prep = (q, s, n) => { s.fall = 0; s.stm = 0; s.bmp = 0; s.actT = 0; s.act = ''; s.spd = 0; s.vx = 0; s.vy = 0; s.tvx = 0; s.tvy = 0; s.one = 0; s.st = 0; s.up = 0; s.fx = 0.7; s.fy = -0.7; q.ph = 'play'; q.puck.own = -1; q.PR = null; q.scorer = -1;
+  const prep = (q, s, n) => { s.fall = 0; s.stm = 0; s.bmp = 0; s.actT = 0; s.act = ''; s.spd = 0; s.vx = 0; s.vy = 0; s.tvx = 0; s.tvy = 0; s.one = 0; s.st = 0; s.up = 0; s.fx = 0.7; s.fy = -0.7; q.ph = 'play'; q.puck.own = -1; q.PR = null; q.scorer = -1; s.bank = 0; s.belly = 0; s.spinT = 0; s.towing = -1; s.pile = 0; s.fallK = ''; s.blind = 0; s.noHat = 0;
     if (n === 'fall') { s.fall = 0.4; s.fallD = 0.8; } else if (n === 'stumble') s.stm = 0.3; else if (n === 'shot' || n === 'pass' || n === 'recv' || n === 'poke') { s.act = n; s.actD = 0.3; s.actT = 0.12; }
     else if (n === 'windup') { s.one = 1; q.puck.own = s.i; } else if (n === 'brake') { s.spd = 150; s.vx = 150; s.tvx = -100; } else if (n === 'skate_a' || n === 'glide' || n === 'skate_b') { s.spd = 150; s.vx = 150; s.tvx = 150; s.st = n === 'skate_a' ? 1 : n === 'glide' ? 4.5 : 7; }
+    else if (n === 'shove') { s.act = 'shove'; s.actD = 0.3; s.actT = 0.15; } else if (n === 'spin') s.spinT = 0.25; else if (n === 'belly') { s.belly = 0.3; s.bellyD = 0.5; } else if (n === 'sit') { s.fall = 0.4; s.fallD = 0.8; s.fallK = 'sit'; } else if (n === 'tow') s.towing = 3; else if (n === 'bank') { s.bank = 1.2; s.bankD = 1.5; s.bankE = -1; }
     else if (n === 'cheer') { q.ph = 'goal'; q.lastT = s.t; } else if (n === 'sad') { q.ph = 'goal'; q.lastT = 1 - s.t; } };
   const cvp = document.createElement('canvas'); cvp.width = 240; cvp.height = 240; const xp = cvp.getContext('2d'), Pp = R.pen(xp), Vp = { hero: null, heroUp: null };   // спрайт героя со страницы file:// холст читать не даёт, поэтому у героя сравниваются числа позы (сдвиги полос спрайта и клюшка), у ребят и дворника сам рисунок
-  q = R.make({ sim: 1, level: 3, pair: ['sht', 'yula'], mode: 'A' }); A.draw = [0, 2, 4].map(k => { const s = q.s[k], pics = {}, got = {}; s.x = 40; s.y = 70; R.poses.forEach(n => { prep(q, s, n); xp.setTransform(1, 0, 0, 1, 0, 0); xp.clearRect(0, 0, 240, 240); xp.setTransform(3, 0, 0, 3, 0, 0); const f = R.fig(xp, Pp, Vp, q, s, 1.3, false); got[n] = f.n === n; pics[n] = s.hero ? n.replace(/^(?!fall|cheer).*$/, '') + JSON.stringify(R.limbs(R.pose(q, s), s, 1, 1.15, 1.3)) : cvp.toDataURL(); });
+  q = R.make({ sim: 1, level: 3, pair: ['sht', 'yula'], mode: 'A' }); A.draw = [0, 2, 4].map(k => { const s = q.s[k], pics = {}, got = {}; s.x = 40; s.y = 70; R.poses.forEach(n => { prep(q, s, n); xp.setTransform(1, 0, 0, 1, 0, 0); xp.clearRect(0, 0, 240, 240); xp.setTransform(3, 0, 0, 3, 0, 0); const f = R.fig(xp, Pp, Vp, q, s, 1.3, false); got[n] = f.n === n; pics[n] = s.hero ? n.replace(/^(?!fall|cheer|belly|sit|bank|spin).*$/, '') + JSON.stringify(R.limbs(R.pose(q, s), s, 1, 1.15, 1.3)) : cvp.toDataURL(); });
     return [R.poses.every(n => got[n]), new Set(Object.values(pics)).size, R.poses.length]; });
   // место под кадры художницы: есть картинка позы в V.art, рисуется она, а не код
   const fr = document.createElement('canvas'); fr.width = 24; fr.height = 48; fr.getContext('2d').fillStyle = '#ff00ff'; fr.getContext('2d').fillRect(0, 0, 24, 48); const sk = q.s[1]; prep(q, sk, 'stand'); sk.x = 40; sk.y = 70;
@@ -294,7 +383,7 @@ const unit3 = () => {
   const [c, p] = await open(390, 844);
   const load = async (pg, q) => { await pg.goto('file://' + D + '/3na3.html' + (q || '')); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(250); };
   // круг 3: старые проверки пальцев и жестов идут с уже показанными подсказками обучения (новая подсказка на миг замедляет игру, а эти проверки считают настоящее время). Само обучение проверяется отдельно, ниже
-  const TIPS0 = JSON.stringify({ r3: { streak: 0, best: 0, n: 0, tip: 0, mode: 'A', tips: { move: 1, shoot: 1, pass: 1, steal: 1, swap: 1, call: 1 } } });
+  const TIPS0 = JSON.stringify({ r3: { streak: 0, best: 0, n: 0, tip: 0, mode: 'A', tips: { move: 1, shoot: 1, pass: 1, steal: 1, swap: 1, call: 1, dash: 1, spin: 1 } } });
   await load(p); await p.evaluate(t => { localStorage.clear(); localStorage.setItem('ce-3na3-sandbox', t); }, TIPS0); await load(p);
   const shot = (pg, n) => pg.screenshot({ path: OUT + '/' + n + '.png' });
 
@@ -448,8 +537,8 @@ const unit3 = () => {
   ck('сугроб на льду: шайба в нём вязнет, через полминуты сугроба нет', E.drift.join() === 'true,true,1,true', E.drift.join());
   ck('скользко: разгон заметно медленнее', E.slip[1] < E.slip[0] * 0.6, 'скорость через 0.2 с: ' + E.slip.join(' и '));
   ck('мама зовёт домой в начале последних 30 секунд: по одному игроку с каждой стороны оглядывается, твой игрок нет', E.mom.join() === 'true,true,mom,1,1,МАМА ЗОВЁТ ДОМОЙ,false', E.mom.join());
-  ck('план событий: одно или два за матч на каждой ступени; у своего двора только двор, у остальных свои приёмы', E.plans.every(r => r[0] === '1,2') && E.plans[0][1] === 'dog,drift,mom,slip' && E.plans[1][1] === 'dog,drift,fake,mom,slip,trip' && E.plans[2][1] === 'dog,drift,mom,shove,slip,taunt' && E.plans[3][1] === 'dog,drift,mom,slip,sweep', E.plans.map(r => r.join(': ')).join(' | '));
-  ck('погода дня: метель и снег: сугроб на льду; оттепель и мороз: скользко; ясно: без погоды', E.wx.join('|') === 'dog,drift,mom|dog,drift,mom|dog,mom,slip|dog,mom,slip|dog,mom', E.wx.join('|'));
+  ck('план событий: одно или два за матч на каждой ступени; у своего двора только двор, у остальных свои приёмы', E.plans.every(r => r[0] === '1,2') && E.plans[0][1] === 'boots,dog,drift,lump,mom,slip' && E.plans[1][1] === 'boots,dog,drift,fake,look,lump,mom,slip,trip' && E.plans[2][1] === 'boots,dog,drift,lump,mom,shove,slip,taunt' && E.plans[3][1] === 'boots,dog,drift,lump,mom,slip,sweep', E.plans.map(r => r.join(': ')).join(' | '));
+  ck('погода дня: метель и снег: сугроб на льду; оттепель и мороз: скользко; ясно: без погоды (сдвинутый валенок и снежный ком бывают в любую погоду)', E.wx.join('|') === 'boots,dog,drift,lump,mom|boots,dog,drift,lump,mom|boots,dog,lump,mom,slip|boots,dog,lump,mom,slip|boots,dog,lump,mom', E.wx.join('|'));
   ck('событие случается само в свою минуту; приём, которому не выпало случая, заменяет собака', E.auto.join() === 'slip,true' && E.fallback === 'dog', E.auto.join() + ' | ' + E.fallback);
   // голова
   ck('голова: пропустил, и голова горит (0.8 и выше), горит и после расстановки', H.fire[0] === true && H.fire[1] >= 0.8 && H.fire[2] === 1 && /ДОЛГИЙ ВЫДОХ/.test(H.fire[3]) && H.still.join() === 'play,true,true', H.fire.join() + ' | ' + H.still.join());
@@ -526,11 +615,12 @@ const unit3 = () => {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(300);
   let s3 = await st(p); ck('отпустил правый палец: бросок', s3.shots === 1 && !s3.PR, JSON.stringify(s3)); await p.waitForTimeout(1200);
   // живые жесты: быстрый тап (пас, дальше ведёшь принявшего), мазок вбок (стенка)
-  const freeze = () => p.evaluate(() => { const q = window.__run.state(); q.ph = 'play'; q.msg = null; q.plan = []; q.dog = null; q.puck.dog = false; q.s.forEach(s => { s.stun = 0; s.vx = s.vy = 0; if (s.t === 1) { s.x = 30 + s.i * 3; s.y = 120; s.stun = 9; } }); q.s[0].x = 160; q.s[0].y = 360; q.s[1].x = 240; q.s[1].y = 230; q.s[2].x = 70; q.s[2].y = 300; q.s.forEach(s => { s.vx = s.vy = s.tvx = s.tvy = 0; }); Object.assign(q.puck, { own: 0, shot: false, pass: -1, by: 0 }); q.s.forEach(s => { s.man = s.i === 0; }); q.ctl = 0; q.st.passes = 0; q.st.wall = 0; });
+  const freeze = () => p.evaluate(() => { const q = window.__run.state(); q.ph = 'play'; q.msg = null; q.plan = []; q.dog = null; q.puck.dog = false; q.s.forEach(s => { s.stun = 0; s.vx = s.vy = 0; if (s.t === 1) { s.x = 30 + s.i * 3; s.y = 120; s.stun = 9; } }); q.s[0].x = 160; q.s[0].y = 360; q.s[1].x = 240; q.s[1].y = 230; q.s[2].x = 70; q.s[2].y = 300; q.s.forEach(s => { s.vx = s.vy = s.tvx = s.tvy = 0; }); Object.assign(q.puck, { own: 0, shot: false, pass: -1, by: 0 }); q.s.forEach(s => { s.man = s.i === 0; }); q.ctl = 0; q.st.passes = 0; q.st.wall = 0; q.st.dash = 0; q.noTrick = 0; q.s[0].dashCd = 0; q.s[0].dash = 0; q.s[0].spinT = 0; });
   await freeze(); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(0.8, 0.95, 5)] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(60);
   let s4 = await st(p); ck('живой быстрый тап правым пальцем: пас открытому партнёру, управление остаётся на пасующем (круг 4)', s4.passes === 1 && s4.ctl === 0, JSON.stringify(s4)); await p.waitForTimeout(700); ck('живой пас открытому: партнёр ударил с лёта сам', await p.evaluate(() => window.__run.state().st.mateOne === 1), '');
   await freeze(); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(0.7, 0.95, 6)] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pt(0.82, 0.95, 6)] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(40);
-  ck('живой мазок пальцем вправо: стенки больше нет, это обычный пас', await p.evaluate(() => { const q = window.__run.state(); return q.st.passes === 1 && !q.puck.wall; }), ''); await p.waitForTimeout(250); await shot(p, '3na3-6-pas-otkrytomu'); await p.waitForTimeout(900);
+  ck('живой быстрый мазок пальцем вправо с шайбой: это рывок-вертушка, паса нет (круг 5)', await p.evaluate(() => { const q = window.__run.state(); return q.st.passes === 0 && q.st.dash === 1 && q.puck.own === 0; }), ''); await p.waitForTimeout(500);
+  await freeze(); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(0.8, 0.95, 7)] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(250); await shot(p, '3na3-6-pas-otkrytomu'); await p.waitForTimeout(900);
   // тап левым пальцем прямо по партнёру: пас ему
   await freeze(); await p.evaluate(() => { const q = window.__run.state(); q.s[2].x = 70; q.s[2].y = 300; }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(70 / 320, 284 / 500, 7)] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(60);
   ck('живой тап прямо по партнёру (левая половина льда): пас именно ему', await p.evaluate(() => { const q = window.__run.state(); return q.puck.pass === 2 || q.puck.own === 2; }), '');
@@ -583,8 +673,8 @@ const unit3 = () => {
   await p.evaluate(() => { const q = window.__run.state(); if (q.PR) window.__r3na3.up(q, true); }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   ck('живой долгий выдох: секунду держишь: ещё горит, две с лишним: потушил', f1 === true && f2 === false, f1 + ' -> ' + f2);
   // праздник гола и «гол решает»
-  await p.evaluate(() => { const q = window.__run.state(); q.ph = 'play'; q.sc = [3, 4]; q.left = 60; q.fire = false; q.heat = 0; q.hint = null; q.s.forEach(s => { s.stun = 0; }); Object.assign(q.puck, { own: -1, x: 150, y: 150, vx: 60, vy: -520, fromY: 200, who: 0, by: 0, shot: true, pass: -1, one: true }); q.pend = { one: true, wall: false, top: false, breath: true }; });
-  await p.waitForTimeout(260); await shot(p, '3na3-18-prazdnik-gola'); ck('живой праздник гола: идёт замедление, счёт 4:4', await p.evaluate(() => { const q = window.__run.state(); return q.ph === 'goal' && q.sc.join(':') === '4:4' && q.decider === true; }), '');
+  await p.evaluate(() => { const q = window.__run.state(); q.ph = 'play'; q.sc = [3, 4]; q.left = 60; q.fire = false; q.heat = 0; q.hint = null; q.s.forEach(s => { s.stun = 0; }); q.boots = null; q.pile = null; q.noTrick = 0; Object.assign(q.puck, { own: -1, x: 150, y: 150, vx: 60, vy: -520, fromY: 200, who: 0, by: 0, shot: true, pass: -1, one: true, lump: 0 }); q.pend = { one: true, wall: false, top: false, breath: true }; window.__dbg0 = JSON.stringify([q.s.map(s => [Math.round(s.x), Math.round(s.y)]), q.T]); });
+  await p.waitForTimeout(260); await shot(p, '3na3-18-prazdnik-gola'); ck('живой праздник гола: идёт замедление, счёт 4:4', await p.evaluate(() => { const q = window.__run.state(); return q.ph === 'goal' && q.sc.join(':') === '4:4' && q.decider === true; }), await p.evaluate(() => { const q = window.__run.state(); return window.__dbg0 + ' ' + JSON.stringify([q.ph, q.sc, Math.round(q.puck.x), Math.round(q.puck.y), q.puck.own, q.puck.shot, q.T]); }));
   await p.waitForFunction(() => window.__run.state() && window.__run.state().ph === 'ready', null, { timeout: 8000 }); await p.waitForTimeout(500); await shot(p, '3na3-19-gol-reshaet');
   ck('живой «гол решает» на табло и на льду', await p.evaluate(() => { const q = window.__run.state(); return q.decider && q.msg && q.msg.a === 'ГОЛ РЕШАЕТ'; }), '');
   // ничья по фонарю: валенки шире
@@ -643,24 +733,25 @@ const unit3 = () => {
     ck('круг 3: с шайбой смены нет: тап по партнёру это пас, а пока пас летит своему, сменить нельзя', J(u.swOwn) === J([false, '', '', 0, 'ПАС', 'pass', false, '', 0, 1]), J(u.swOwn));
     ck('круг 3: кнопка под катком в режиме А: без шайбы «СМЕНА» (берёт ближнего к шайбе), с шайбой «ПАС»', J(u.btnA) === J(['СМЕНА', 'swap', 1, 1, 'ПАС', 'pass', 1]), J(u.btnA));
     ck('круг 3: режим Б не тронут: тап по партнёру управление не забирает, шайба у партнёра: кнопка «ДАЙ ПАС» и он отдаёт, шайба у героя: «ПАС»', J(u.btnB) === J(['', '', '', 0, 'ДАЙ ПАС', 'call', 0, 'ПАС']), J(u.btnB));
-    ck('круг 3: жесты не спорят: долгое касание по партнёру не меняет игрока (это выдох), быстрый тап меняет, тап в стороне от всех остаётся тычком, мазок вбок с шайбой это обычный пас (стенки больше нет)', u.gest[0] !== 'swap' && u.gest[1] === 0 && u.gest[2] === 'swap' && u.gest[3] === 1 && u.gest[4] === 'far' && u.gest[5] === 0 && u.gest[6] === 0 && u.gest[7] === 'pass' && u.gest[8] === 0, J(u.gest));
+    ck('круг 3: жесты не спорят: долгое касание по партнёру не меняет игрока (это выдох), быстрый тап меняет, тап в стороне от всех остаётся тычком, быстрый мазок с шайбой это рывок-вертушка, а не пас (круг 5)', u.gest[0] !== 'swap' && u.gest[1] === 0 && u.gest[2] === 'swap' && u.gest[3] === 1 && u.gest[4] === 'far' && u.gest[5] === 0 && u.gest[6] === 0 && u.gest[7] === 'spin0' && u.gest[8] === 0 && u.gest[9] === 0 && u.gest[10] === 1, J(u.gest));
     ck('обучение: до начала игры подсказок нет, первая «ВЕДИ»; поехал: подсказка ушла и запомнена', T.ready === 0 && T.move === 'show:move' && T.moveK === 'move' && T.moveDone === 'done:' && T.tipsMove === 1, J([T.ready, T.move, T.moveDone]));
     ck('обучение: на чужой половине «БРОСАЙ», после броска ушла', T.shoot === 'show:shoot' && T.shootDone === 'done:', J([T.shoot, T.shootDone]));
     ck('обучение: «ПАСУЙ», после паса ушла', T.pass === 'show:pass' && T.passDone[0] === 'pass' && T.passDone[1] === 'done:', J([T.pass, T.passDone]));
     ck('обучение: соперник с шайбой рядом: «ОТБИРАЙ», после тычка ушла', T.steal === 'show:steal' && T.stealDone === 'done:', J([T.steal, T.stealDone]));
     ck('обучение, режим А: соперник с шайбой далеко, партнёр ближе: «ПЕРЕКЛЮЧАЙСЯ», после смены ушла', T.swap === 'show:swap' && T.swapDone[0] === 'swap' && T.swapDone[1] === 'done:', J([T.swap, T.swapDone]));
     ck('обучение, круг 4: шайба у соперника далеко: «ПЕРЕХВАТ: встань на линию паса», после перехвата ушла', T.cut === 'show:cut' && T.cutDone === 'done:', J([T.cut, T.cutDone]));
-    ck('обучение: каждая подсказка показывается один раз: в следующем матче с тем же сохранением их нет', T.all === 'cut,move,pass,shoot,steal,swap' && T.again[0] === 0 && T.again[1] === 0, J([T.all, T.again]));
+    ck('обучение: каждая подсказка показывается один раз: в следующем матче с тем же сохранением их нет', T.all === 'cut,dash,move,pass,shoot,spin,steal,swap' && T.again[0] === 0 && T.again[1] === 0, J([T.all, T.again]));
     ck('обучение, режим Б: вместо «переключайся» идёт «ПРОСИ ПАС»; попросил: ушла', T.modeB[1] && T.modeB[2] && T.call === 'show:call' && T.callDone[0] === 'call' && T.callDone[1] === 'done:' && T.callDone[2] === 1, J([T.modeB, T.call, T.callDone]));
     ck('обучение: игрок ничего не делает: подсказка висит 6 секунд, уходит и больше не приходит', T.timeout[0].indexOf('show:move,seen:') === 0 && T.timeout[1] === 1 && T.timeout[2] === 1, J(T.timeout));
     ck('обучение: минута прошла раньше, чем игрок успел: подсказка прячется незапомненной и возвращается в следующий раз', T.back[0] === 'show:shoot' && T.back[1][1] === '' && T.back[1][2] === undefined && T.back[2] === 'show:shoot', J(T.back));
     ck('обучение: крестик убирает все подсказки сразу и насовсем; без объекта подсказок обучение молчит', T.skip[0] === 'move' && T.skip[1] === '' && T.skip[2] && T.skip[3] === 0 && T.skip[4] === 'skip' && T.skip[5] === '' && T.skip[6] === '' && T.none === '', J([T.skip, T.none]));
-    ck('обучение: семь коротких подсказок (веди, бросай, пасуй, отбирай, переключайся, проси пас, перехват), тексты на русском и английском помещаются в рамку', T.keys === 'move,shoot,pass,steal,swap,call,cut' && T.fit, T.keys);
-    ck('позы по именам: ' + A.names, A.names === 'stand,skate_a,glide,skate_b,brake,windup,shot,pass,recv,poke,stumble,fall,cheer,sad', A.names);
+    ck('обучение: девять коротких подсказок (веди, бросай, пасуй, отбирай, переключайся, проси пас, перехват, рывок, вертушка), тексты на русском и английском помещаются в рамку', T.keys === 'move,shoot,pass,steal,swap,call,cut,dash,spin' && T.fit, T.keys);
+    ck('круг 5, обучение: «РЫВОК» приходит, когда соперник с шайбой рядом, и уходит после мазка; «ВЕРТУШКА» приходит, когда на тебя замахнулись, и уходит после мазка с шайбой', /show:dash/.test(T.dash) && T.dashDone[0] && /done/.test(T.dashDone[1]) && /show:spin/.test(T.spin) && /^spin/.test(T.spinDone[0]) && /done/.test(T.spinDone[1]), J([T.dash, T.dashDone, T.spin, T.spinDone]));
+    ck('позы по именам: ' + A.names, A.names === 'stand,skate_a,glide,skate_b,brake,windup,shot,pass,recv,poke,stumble,fall,cheer,sad,shove,spin,belly,sit,tow,bank', A.names);
     ck('анимация: стоит: stand; едет: толчок левой, прокат, толчок правой, корпус наклонён по ходу; резко назад: торможение; встал: снова стойка', A.stand === 'stand' && A.skate.every(Boolean) && A.lean && A.brake && A.stop === 'stand', J([A.stand, A.skate, A.lean, A.brake, A.stop]));
     ck('анимация: держишь палец с шайбой: замах растёт вместе с выдохом; отпустил: бросок; гол: забившие празднуют, пропустившие опустили головы', A.windup[0] === 'windup' && A.windup[1] === 'windup' && A.windup[2] && A.shot === 'shot' && A.cheer[0] === 'goal' && A.cheer[1] === 'cheer' && A.cheer[2] === 'cheer' && A.cheer[3] === 'sad', J([A.windup, A.shot, A.goalShot, A.cheer]));
     ck('анимация: пас и приём, тычок клюшкой и качнувшийся соперник, падение от подножки (и подъём)', A.pass === 'pass' && A.recv[0] === 1 && A.recv[1] === 'recv' && A.poke[0] === 'poke' && A.poke[1] === 'poke' && A.poke[2] === 'stumble' && A.fall[0] === true && A.fall[1] === 'fall' && A.fallEnd, J([A.pass, A.recv, A.poke, A.fall, A.fallEnd]));
-    ck('анимация: все 14 поз рисуются одной функцией у героя (спрайт художника), ребёнка и дворника, и каждая выглядит по-своему', A.draw.every(d => d[0] && d[1] === d[2]), J(A.draw));
+    ck('анимация: все 20 поз (14 прежних и 6 дворовых: толчок, вертушка, на пузе, сел, прицеп, в сугробе) рисуются одной функцией у героя (спрайт художника), ребёнка и дворника, и каждая выглядит по-своему', A.draw.every(d => d[0] && d[1] === d[2]), J(A.draw));
     ck('анимация: место под кадры художницы: есть картинка позы, рисуется она вместо кода', A.art === '255,0,255', A.art);
     ck('отклик: след коньков на ходу, снег из-под коньков на торможении, всё тает само', X.trail && X.snow[0] && X.snow[1] && X.fade[0] === 0 && X.fade[1] === 0, J([X.trail, X.snow, X.fade]));
     ck('отклик: валенок: искры и кольцо; гол: тряска не сильнее 3 точек и не дольше полсекунды, остановка кадра до 0,12 с; обычный бросок без остановки, сильный с ней', X.post[0] && X.post[1] === 1 && X.post[2] && X.goal.every(Boolean) && X.strong[0] === '0,0' && X.strong[1] && X.strong[2], J([X.post, X.goal, X.strong]));
@@ -742,6 +833,60 @@ const unit3 = () => {
   await p2.click('.r3-exit'); await p2.waitForTimeout(150); ck('360x640: окно паузы целиком на экране', await p2.evaluate(() => { const b = document.querySelector('[data-r3-ask]').getBoundingClientRect(); return b.bottom <= innerHeight + 0.5 && b.top >= 0; }), ''); await shot(p2, '3na3-34-pauza-360x640'); await p2.click('[data-r3=stay]'); await p2.waitForTimeout(150);
   await endMatch(p2, true); await fits(p2, 'итог 360x640'); await shot(p2, '3na3-35-itog-360x640');
   await p2.click('#back'); await p2.waitForTimeout(500); ck('360x640: кнопка «← ДВОР» работает', /dvor\.html$/.test(p2.url()), p2.url());
+  // ---- круг 5: дворовое хулиганство ----
+  {
+    const [c5, p5] = await open(390, 844); await load(p5); await p5.evaluate(() => { localStorage.clear(); localStorage.setItem('ce-3na3-sandbox', JSON.stringify({ r3: { streak: 0, best: 0, n: 0, tip: 0, mode: 'A', tips: { move: 1, shoot: 1, pass: 1, steal: 1, swap: 1, call: 1, cut: 1, dash: 1, spin: 1 } } })); }); await load(p5);
+    const v = await p5.evaluate(unit5), J = JSON.stringify, K = 'круг 5: ';
+    ck(K + 'рывок: быстрый мазок в сторону соперника с шайбой рядом: толчок плечом, шайба выбита, соперник пошатнулся, но на ногах; сразу второй рывок нельзя (3 с на игрока)', v.shove[0] === 'shove' && v.shove[1] === -1 && v.shove[2] && v.shove[3] === 1 && v.shove[4] === 1 && v.shove[5] && v.shove[6] === 1 && !v.shove[7] && v.shove[8] === 'wait' && v.shove[9] === 1, J(v.shove));
+    ck(K + 'короткое движение пальца остаётся тапом (тычок), медленное движение остаётся прицелом: рывка нет', v.small[0] === 'poke' && v.small[1] === 0 && v.slow[0] === 0, J([v.small, v.slow]));
+    ck(K + 'секунду после вбрасывания и гола приёмы выключены', v.off[0] === 'wait' && v.off[1] === 0 && v.off[2] === 3 && v.off[3] === 'play' && v.off[4], J(v.off));
+    ck(K + '«В сугроб!»: соперник у края улетает в сугроб, шапка остаётся на льду; раз в 8 секунд на команду, раньше это обычный толчок', v.bank[0] === 'bank' && v.bank[1] === -1 && v.bank[2] === 1 && v.bank[3] && v.bank[4] && v.bank[5] === 1 && v.bank[7] && v.bank[8] && v.bank[9] === 'bank' && v.bank[10] === 'shove' && v.bank[11] && v.bank[12] && v.bank[13] === 'bank' && v.bankSh === 'bank', J([v.bank, v.bankSh]));
+    ck(K + 'Штангу не свалить: рывок в него как в стену', v.stout[0] === 'sht' && v.stout[1] === 'wall', J(v.stout));
+    ck(K + 'соперник прикрыл шайбу корпусом: рывок сбивает щит, шайба пока у него, следом тычок её забирает', v.shield[0] === 'shield' && v.shield[1] === 0 && v.shield[2] === false && v.shield[4] === 3 && v.shield[6] === 'poke' && v.shield[7] === 0, J(v.shield));
+    ck(K + 'прицеп: рывок вдогонку за старшим: едешь за курткой, он тормозит, потом стряхивает (сел на лёд)', v.tow[0] === 'tow' && v.tow[1] && v.tow[2] === 3 && v.tow[4] === 'tow' && !v.tow[5] && v.tow[6] === -1 && v.tow[7] && v.tow[8] === 'sit', J(v.tow));
+    ck(K + 'в спину стоячего не толкают: приём не проходит и считается грубостью вдвойне', v.back[0] === 'back' && v.back[1] === 3 && v.back[2] === 2 && v.back[3] === 0 && !v.back[4], J(v.back));
+    ck(K + 'шапка на глаза: рывок в соперника без шайбы: он секунду ничего не видит', v.hat[0] === 'hat' && v.hat[1] && v.hat[2] === 'hat' && v.hat[4] === 1, J(v.hat));
+    ck(K + 'подкат на пузе: рывок издалека: достал, шайба выбита, соперник на ногах; не достал, лежишь около секунды', v.belly[0] === 'belly' && v.belly[1] && v.belly[2] === 'belly' && v.belly[3] === 1 && v.belly[4] === -1 && !v.belly[5] && v.belly[6] === 'ПОДКАТ!' && !v.belly[8] && v.bellyMiss[0] === 3 && v.bellyMiss[1] && !v.bellyMiss[3] && v.air[0] === 'air' && v.air[2], J([v.belly, v.bellyMiss, v.air]));
+    ck(K + 'подножка: рывок сбоку: соперник падает, шапка слетает, полторы секунды его не трогают; одна на команду за матч, дальше это толчок', v.trip[0] === 'trip' && v.trip[1] && v.trip[2] && v.trip[3] === 1 && v.trip[4] === 1 && v.trip[5] === -1 && v.trip[6] === 1 && v.trip[7] === 'safe' && v.trip[8] === 3 && v.trip[9] === 'shove', J(v.trip));
+    ck(K + 'сторожа у валенок не толкают', v.keep[0] === 'keep' && !v.keep[1] && v.keep[2] === 0, J(v.keep));
+    ck(K + 'вертушка: мазок с шайбой, когда на тебя замахнулись: соперник пролетает мимо и садится на лёд, шайба у тебя; без замаха это пустой рывок, не пас и не бросок', v.spin[0] === 'spin' && v.spin[1] === 0 && v.spin[2] && v.spin[3] === 'sit' && v.spin[4] === 1 && v.spin[5] && v.spin[6] === 'spin' && v.spin[8] === 0 && v.spin0[0] === 'spin0' && v.spin0[1] === 0 && v.spin0[2] === 0 && v.spin0[3] === 0 && v.spin0[4], J([v.spin, v.spin0]));
+    ck(K + 'соперники умеют то же: сначала замах (знак «!»), потом рывок, шайба выбита; сторож не лезет, лежачего не трогают; замах у слабых команд дольше (0,45 с), у сильных 0,33 с', v.riv[0] && v.riv[1] === 0 && v.riv[2] === 0 && v.riv[3] && v.riv[4] === 1 && v.riv[5] === 1 && v.riv[6] === 1 && v.riv[7] === 'ТОЛКНУЛИ' && !v.riv[8] && !v.riv[9] && J(v.wind) === '[0.45,0.45,0.33,0.33]', J([v.riv, v.wind]));
+    ck(K + 'дворовая справедливость: три грубости за 20 секунд: «Эй, полегче!»; ещё одна за 10 секунд: «Э, без грубостей!», шайба у соперника на его половине, счёт грубостей с нуля', v.just[0] === 0 && v.just[1] === 0 && v.just[2] === 1 && v.just[3] === 'ЭЙ, ПОЛЕГЧЕ!' && v.just[4] === 0 && v.just[5] === 1 && v.just[6] === 2 && v.just[7] === 'Э, БЕЗ ГРУБОСТЕЙ!' && v.just[8] && v.just[9] && v.just[10] === 1 && v.just[11] === 0 && v.just[12] === 0, J(v.just));
+    ck(K + 'справедливость в обе стороны: соперники нагрубили, шайба наша; грубости забываются (20 секунд), предупреждение тоже (10 секунд)', v.just1[2] === 1 && v.just1[3] === 2 && v.just1[4] === 0 && v.just1[6] === 1 && v.just1[7] === 'ДВОР ОТДАЛ ШАЙБУ НАМ' && J(v.justOld) === '[0,0,0,0]', J([v.just1, v.justOld]));
+    ck(K + 'куча-мала: трое у ничьей шайбы: свалка, тапы поднимают первым, через секунду шайба вылетает; не чаще раза в 30 секунд, не у ворот и не вдвоём', v.pile[0] && v.pile[1] && v.pile[2] === 'pile' && v.pile[3] === 'pile' && v.pile[7] === 4 && v.pile[8] && v.pile[9] && v.pile[10] && v.pile[11] && v.pile[12] === 1 && !v.pile[13] && !v.pileGoal && !v.pileTwo, J([v.pile, v.pileGoal, v.pileTwo]));
+    ck(K + 'сдвинутый валенок: ворота соперника стали уже, бросок в край не засчитан; тап по валенку: «ЗАМЕТИЛ!», 50 очков, ворота как были', v.boots[0] && v.boots[1] === 1 && v.boots[2] < v.boots[3] && v.boots[4] === 'ВАЛЕНОК СДВИНУЛИ' && v.boots[5] === '0:0' && v.boots[6] === 'boots' && v.boots[7] === null && v.boots[8] === 50 && v.boots[9] === 1 && v.boots[10] === '1:0', J(v.boots));
+    ck(K + 'Валенок с нами и мы ведём: он двигает наш валенок, потом возвращает; у дворников без Валенка события нет', v.bootsOur[0] && v.bootsOur[1] === 0 && v.bootsOur[2] < v.boots[3] && v.bootsOur[3] === null && v.bootsNo[1] === null, J([v.bootsOur, v.bootsNo]));
+    ck(K + 'снежок с сугроба: тап по берегу, пока шайба у соперника: снежок сбивает щит и шапку; один на команду за матч; соперники кидают тоже', v.ball[0] === 'ball' && v.ball[1] === 1 && v.ball[3] === 0 && v.ball[4] && v.ball[5] === 1 && v.ball[6] === 0 && v.ball[7] === 1 && v.ball[8] === 0 && v.ballRiv[1] === 1, J([v.ball, v.ballRiv]));
+    ck(K + 'снег в лицо: резко затормозил перед соперником: он на миг слепнет; лежачему снег не летит', !v.snow[1] && v.snow[2] === 0 && v.snow[4] && v.snow[5] === 'snow' && v.snow[6] === 1, J(v.snow));
+    ck(K + 'снежный ком: только после отскока от сугроба; три секунды шайба большая и медленная', v.lump[0] === false && v.lump[1] === true && v.lump[2] > 2.5 && v.lump[3], J(v.lump));
+    ck(K + '«Смотри, собака!»: соседи обманули, герой на миг замер; Рикошет с нами хитрит сам, раз за матч', v.look[0] && v.look[1] && v.look[3] === 'ОБМАНУЛИ' && v.cry[0] === 1 && v.cry[1] && v.cry[2] === 0 && v.cry[3] === 1 && v.cry[4] === 1, J([v.look, v.cry]));
+    ck(K + 'старое сохранение матча без полей рубилова поднимается и доигрывается без ошибок', v.wake[0] && v.wake[1] && v.wake[2] && v.wake[3] === '', J(v.wake));
+    ck(K + 'приёмы объяснены: 16 строк в правилах, каждая с английским текстом; подсказки «РЫВОК» и «ВЕРТУШКА» по две строки', v.txt[0] === 16 && v.txt[1] && v.txt[2] === 2 && v.txt[3] === 2, J(v.txt));
+    ck(K + 'бот-хулиган (толкается при любой возможности) доигрывает матчи на всех ступенях в обоих режимах без ошибок и зависаний', v.thug === '', v.thug);
+    await p5.click('#go'); await p5.waitForTimeout(250);
+    ck(K + 'перед матчем в правилах есть панель «ДВОРОВЫЕ ПРИЁМЫ», 16 строк, не шире экрана', await p5.evaluate(() => { const e = document.querySelector('[data-r3-moves]'); return !!e && e.children.length >= 16 && e.getBoundingClientRect().right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; }), '');
+    await p5.evaluate(() => { const e = document.querySelector('[data-r3-moves]'); if (e) e.scrollIntoView({ block: 'center' }); }); await p5.waitForTimeout(120); await shot(p5, '3na3-k5-0-pravila-priyomy');
+    await load(p5, '?go=2&mode=A&events=0'); await p5.waitForTimeout(1900);
+    // один кадр на приём: расставили, сделали приём живым движком, сняли
+    const C0 = "var R=window.__r3na3;q.ph='play';q.msg=null;q.plan=[];q.dog=null;q.puck.dog=false;q.noTrick=0;q.pile=null;q.pileCd=99;q.hats=[];q.balls=[];q.boots=null;q.left=120;q.sc=[1,1];q.rough=[{a:[],warn:-99},{a:[],warn:-99}];R.fix(q);q.s.forEach(function(s){s.stun=0;s.safe=0;s.dashCd=0;s.dash=0;s.fall=0;s.bank=0;s.fly=0;s.belly=0;s.blind=0;s.noHat=0;s.spinT=0;s.tow=0;s.towing=-1;s.vx=s.vy=s.tvx=s.tvy=0;s.spd=0;s.man=s.i===0;s.wind=0;s.think=9;s.shield=0;s.prot=0;if(s.i>3){s.x=236+(s.i-4)*26;s.y=150;s.stun=9;}if(s.i===1||s.i===2){s.x=s.i===1?70:250;s.y=400;s.stun=9;}});q.ctl=0;q.s[0].x=160;q.s[0].y=300;q.s[0].fx=0;q.s[0].fy=-1;q.s[3].x=160;q.s[3].y=276;q.s[3].fx=0;q.s[3].fy=1;q.s[3].rg=Object.assign({},q.s[3].rg,{stout:0});Object.assign(q.puck,{own:3,x:160,y:276,shot:false,pass:-1,by:1,vx:0,vy:0,lump:0});";
+    const k5 = async (name, ms, code) => { await p5.evaluate(a => { const q = window.__run.state(); window.__k5 = (new Function('q', a))(q); }, C0 + code); await p5.waitForTimeout(ms); await shot(p5, name); return p5.evaluate(() => { const q = window.__run.state(), R = window.__r3na3; return [window.__k5, R.pose(q, q.s[0]).n, R.pose(q, q.s[3]).n, q.hats.length, q.msg && q.msg.a]; }); };
+    let g;
+    g = await k5('3na3-k5-1-tolchok-plechom', 110, "return R.dash(q,0,0,-1);"); ck(K + 'живой каток: толчок плечом', g[0] === 'shove', J(g));
+    g = await k5('3na3-k5-2-v-sugrob-shapka-na-ldu', 650, "q.s[3].x=R.xl+40;q.s[3].fx=1;q.s[3].fy=0;q.s[0].x=R.xl+64;q.s[0].y=276;q.puck.x=q.s[3].x;return R.dash(q,0,-1,0);"); ck(K + 'живой каток: соперник в сугробе, шапка лежит на льду', g[0] === 'bank' && g[2] === 'bank' && g[3] === 1, J(g));
+    g = await k5('3na3-k5-3-vertushka', 160, "q.puck.own=0;q.puck.by=0;q.s[3].wind=0.3;q.s[3].windTo=0;return R.dash(q,0,1,0);"); ck(K + 'живой каток: вертушка, соперник сел на лёд', g[0] === 'spin' && g[2] === 'sit', J(g));
+    g = await k5('3na3-k5-4-zamah-sopernika', 120, "q.puck.own=0;q.puck.by=0;q.s[3].wind=0.3;q.s[3].windTo=0;q.s[3].stun=0;return 'wind';"); ck(K + 'живой каток: соперник замахнулся: над ним знак «!»', g[0] === 'wind', J(g));
+    g = await k5('3na3-k5-5-kucha-mala', 350, "q.pileCd=0;q.s[0].x=150;q.s[0].y=290;q.s[3].x=170;q.s[3].y=290;q.s[4].x=160;q.s[4].y=302;q.s[4].stun=0;Object.assign(q.puck,{own:-1,x:160,y:290});return 'pile';"); ck(K + 'живой каток: куча-мала', g[1] === 'pile' && g[2] === 'pile', J(g));
+    g = await k5('3na3-k5-6-valenok-sdvinuli', 300, "q.boots={top:1,side:1,sh:10,t:15};q.puck.own=0;q.puck.by=0;q.s[0].y=210;q.s[3].x=110;q.s[3].y=170;q.msg={a:'ВАЛЕНОК СДВИНУЛИ',b:'ТАПНИ ПО НЕМУ',c:'#fee761',t:1.5,d:1.5};return 'boots';"); ck(K + 'живой каток: валенок соперника сдвинут', g[0] === 'boots', J(g));
+    g = await k5('3na3-k5-7-podkat-na-puze', 130, "q.s[3].y=236;q.puck.y=236;return R.dash(q,0,0,-1);"); ck(K + 'живой каток: подкат на пузе', g[0] === 'belly' && g[1] === 'belly', J(g));
+    g = await k5('3na3-k5-8-pricep', 260, "q.s[3].fy=-1;q.s[3].vy=-90;q.s[3].tvy=-90;q.s[3].spd=90;q.s[3].rg=Object.assign({},q.s[3].rg,{tow:1,stout:0});return R.dash(q,0,0,-1);"); ck(K + 'живой каток: прицеп', g[0] === 'tow' && g[1] === 'tow', J(g));
+    g = await k5('3na3-k5-9-shapka-na-glaza', 300, "q.puck.own=4;q.puck.x=q.s[4].x;q.puck.y=q.s[4].y;return R.dash(q,0,0,-1);"); ck(K + 'живой каток: шапка на глаза', g[0] === 'hat', J(g));
+    g = await k5('3na3-k5-10-podnozhka', 260, "q.trip=[0,0];q.s[3].fx=1;q.s[3].fy=0;return R.dash(q,0,0,-1);"); ck(K + 'живой каток: подножка, шапка слетела', g[0] === 'trip' && g[3] === 1, J(g));
+    g = await k5('3na3-k5-11-ej-polegche', 300, "q.puck.own=0;q.puck.by=0;R.rude(q,0,1);R.rude(q,0,1);return R.rude(q,0,1);"); ck(K + 'живой каток: «Эй, полегче!»', g[0] === 1 && g[4] === 'ЭЙ, ПОЛЕГЧЕ!', J(g));
+    g = await k5('3na3-k5-12-bez-grubostej', 300, "q.puck.own=0;q.puck.by=0;R.rude(q,0,1);R.rude(q,0,1);R.rude(q,0,1);return R.rude(q,0,1);"); ck(K + 'живой каток: «Э, без грубостей!», шайба у соперника', g[0] === 2 && g[4] === 'Э, БЕЗ ГРУБОСТЕЙ!', J(g));
+    g = await k5('3na3-k5-13-snezhok', 250, "q.ball=[1,1];q.s[3].shield=5;return R.tapAt(q,44,84);"); ck(K + 'живой каток: снежок с сугроба', g[0] === 'ball', J(g));
+    g = await k5('3na3-k5-14-snezhnyj-kom', 200, "Object.assign(q.puck,{own:-1,x:120,y:300,vx:20,vy:0,lump:3});return 'lump';"); ck(K + 'живой каток: снежный ком', g[0] === 'lump', J(g));
+    await c5.close();
+  }
   // живые матчи бота в настоящем времени: режим А на 390x844 и режим Б на 360x640, идут сами от начала до итога
   if (!FAST) {
     await load(p); await p.evaluate(() => { localStorage.clear(); }); await load(p2); await p2.evaluate(() => { localStorage.clear(); });
