@@ -1,7 +1,7 @@
 {
   "name": "Season",
   "short_name": "Season",
-  "description": "Gramps and Kiddo are taking on hockey. You're up next. Ready?",
+  "description": "Gramps and Kiddo take on hockey. You're up next. Ready?",
   "lang": "en",
   "start_url": "./?lang=en",
   "scope": "./",
