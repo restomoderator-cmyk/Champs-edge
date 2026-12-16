@@ -82,6 +82,16 @@ const SAVE = (n, extra) => { const d = {}, st = {}; for (let i = 1; i <= n; i++)
   await shot(p, 'yard-10-rekord'); const gork = await p.$('#ydov [data-rk="go"]'); if (gork) { await gork.click(); await p.waitForTimeout(1500); await shot(p, 'yard-11-rekord-katok'); }
   s = await S(p); ck('«Двор на рекорд»: правила показаны один раз, отметка в общем сохранении', s.yard.rk.rule === 1, J(s.yard.rk));
   await p.evaluate(() => window.__yard.go()); await p.waitForTimeout(700); await closePanel(p);
+  // собака: кличка вводится в слое игры, фильтр плохих слов работает, кличка лежит в общем сохранении
+  await p.waitForFunction(() => { const d = window.__yard.run().state().dog; return d.x > 40 && d.x < 280; }, null, { timeout: 20000 }); await closePanel(p); await p.click('.dv [data-dog]', { force: true }); await p.waitForTimeout(300);
+  const nmB = await p.$('.dv [data-act="name"]:not([hidden])');
+  if (nmB) { await nmB.click({ force: true }); await p.waitForTimeout(200); }
+  if (await p.$('.dv-pan input')) { await p.fill('.dv-pan input', 'Жопа'); await p.click('.dv-row button:first-child'); await p.waitForTimeout(150); const bad = ((await S(p)).yard.dv.dog || {}).name || '';
+    await p.fill('.dv-pan input', 'Бублик'); await p.click('.dv-row button:first-child'); await p.waitForTimeout(200); s = await S(p);
+    ck('кличка собаки: плохое слово не принято, хорошая кличка записана в сохранение игры', bad === '' && s.yard.dv.dog.name === 'Бублик', J([bad, s.yard.dv.dog.name])); await shot(p, 'yard-11b-sobaka'); }
+  else ck('кличка собаки: окно с вводом клички найдено', false, await p.evaluate(() => (document.querySelector('.dv-pan') || document.querySelector('.dv')).textContent.slice(0, 120)));
+  ck('один фильтр плохих слов: аэрохоккей берёт фильтр двора', await p.evaluate(() => /badName: window\.__dvor/.test(String(window.__yard.play))));
+  await closePanel(p);
   // слалом: зачётная попытка дня не сделана, двор ведёт в «Матч дня»
   await p.evaluate(() => window.__yard.play('slalom')); await p.waitForTimeout(700);
   ck('слалом со двора, пока зачётный заезд дня не сделан: открыт экран «Матча дня»', await p.evaluate(() => !document.getElementById('ydov') && /МАТЧ ДНЯ/.test(document.getElementById('app').textContent)));
