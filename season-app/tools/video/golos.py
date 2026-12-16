@@ -306,13 +306,17 @@ def assemble_one(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=prin
                 raise SystemExit('нет записи голоса %s, а озвучка выключена' % raw)
             log('  озвучка %s одной записью (попытка %d): %s' % (lang, take, say))
             tts(say, lang, raw)
-    full = os.path.join(vdir, '%s_one_take%d_full.wav' % (lang, take))
-    tempo = cfg.get('tempo', 1.0)
+    tempo = cfg.get('tempo', 1.0)                      # темп без смены высоты голоса (atempo), паузы короче в ту же меру
+    full = os.path.join(vdir, '%s_one_take%d_full%s.wav' % (lang, take, '' if tempo == 1.0 else '_x%d' % round(tempo * 100)))
     af = (['-af', 'atempo=%.4f' % tempo] if tempo != 1.0 else [])
     ff(*(['-i', raw] + af + ['-ar', str(SR), '-ac', '1', full]))
     dur = wav_len(full)
-    wj = full + '.words.json'
-    key = hashlib.sha1(open(full, 'rb').read()).hexdigest()[:12]
+    # слова распознаются по записи в родном темпе (так точнее), а метки делятся на темп
+    base = os.path.join(vdir, '%s_one_take%d_full.wav' % (lang, take))
+    if tempo != 1.0 and not os.path.exists(base):
+        ff('-i', raw, '-ar', str(SR), '-ac', '1', base)
+    wj = base + '.words.json'
+    key = hashlib.sha1(open(base, 'rb').read()).hexdigest()[:12]
     rec = None
     if os.path.exists(wj):
         j = json.load(open(wj))
@@ -322,8 +326,10 @@ def assemble_one(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=prin
         if not allow_stt:
             raise SystemExit('запись не распознана, а распознавание выключено')
         log('  распознавание %s' % lang)
-        rec = stt(full, lang)
+        rec = stt(base, lang)
         json.dump({'key': key, 'words': rec}, open(wj, 'w'), ensure_ascii=False, indent=1)
+    if tempo != 1.0:
+        rec = [dict(w, start=w['start'] / tempo, end=w['end'] / tempo) for w in rec]
     words, diff = match_words(script, rec, dur)
     lead = cfg.get('lead', 0.08)                       # первое слово ролика не позже 0,15 с
     a = max(0.0, words[0]['start'] - lead)
@@ -331,7 +337,7 @@ def assemble_one(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=prin
     out = os.path.join(work, 'voice_%s.wav' % lang)
     ff('-i', full, '-af', 'atrim=%.3f:%.3f,asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st=%.3f:d=0.08' % (
         a, b, b - a - 0.08), out)
-    timing = {'lang': lang, 'phrases': [], 'one_take': True, 'src': raw, 'cut': [round(a, 3), round(b, 3)]}
+    timing = {'lang': lang, 'phrases': [], 'one_take': True, 'tempo': tempo, 'src': raw, 'cut': [round(a, 3), round(b, 3)]}
     i = 0
     for p in phs:
         n = len(words_of(p['say']))

@@ -6,7 +6,7 @@
  "langs": {
   "ru": {
    "one_take": true,
-   "tempo": 1.0,
+   "tempo": 1.1,
    "cart_after": 0.6,
    "phrases": [
     {
@@ -42,7 +42,7 @@
   },
   "en": {
    "one_take": true,
-   "tempo": 1.0,
+   "tempo": 1.1,
    "cart_after": 0.6,
    "phrases": [
     {
@@ -136,7 +136,7 @@
  "marks": {
   "think": {
    "ru": "p1.w5-0.12",
-   "en": "p1.w6-0.12"
+   "en": "p1.w5.end+0.25"
   },
   "cloud": {
    "ru": "p1.w5",
@@ -228,7 +228,7 @@
   }
  },
  "outro": {
-  "card_min": 2.1,
+  "card_min": 2.5,
   "after_voice": 0.3,
   "hold": 0.9
  }

@@ -227,12 +227,12 @@ def _steps(img, S, t, f):
     _v4head(img, V4._head_steps, tx, t, T)
     if T['s1'] <= t < T['s2']:                    # на шаге 1 рядом с квадратами мысль Малого
         if t < T['lesson']:
-            head_cloud(img, S, t, f, TX['bad'], 'dark', T['s1'] + 0.2, cx=700, tail_to=(560, 640), size=40)
+            head_cloud(img, S, t, f, TX['bad'], 'dark', T['s1'] + 0.2, cx=712, tail_to=(560, 640), size=52, maxw=420)
         else:
             dl = t - T['lesson']
             if dl < 0.3:
-                K.burst(ImageDraw.Draw(img), 700, 428, dl / 0.3, col=(62, 56, 86), col2=(140, 130, 170), n=12, r0=30, r1=150)
-            head_cloud(img, S, t, f, TX['good'], 'light', T['lesson'] + 0.06, cx=700, tail_to=(560, 640), size=40)
+                K.burst(ImageDraw.Draw(img), 712, 428, dl / 0.3, col=(62, 56, 86), col2=(140, 130, 170), n=12, r0=30, r1=150)
+            head_cloud(img, S, t, f, TX['good'], 'light', T['lesson'] + 0.06, cx=712, tail_to=(560, 640), size=52, maxw=420)
 
 
 def header(img, S, t, f):
@@ -273,7 +273,7 @@ def outro(img, S, t, f):
     d.rectangle([0, 0, W, HEAD_B], fill=K.BG)
     d.rectangle([0, HEAD_B, W, TOP], fill=K.SEP)
     dark = Image.new('RGB', img.size, (10, 9, 20))
-    img.paste(Image.blend(img, dark, 0.62 * clamp(dt / 0.12)))
+    img.paste(Image.blend(img, dark, 0.62 * clamp(0.6 + dt / 0.2)))
     d = ImageDraw.Draw(img)
     K.draw_tag(d, S['L']['tag_final'], blink_on=(f // 15) % 2 == 0)
     cx = W // 2
@@ -334,14 +334,14 @@ def sc_goal(img, S, t, f):
         sweat(ImageDraw.Draw(img), MAL_X + 150, 760, t)
 
 
-def head_cloud(img, S, t, f, label, style, t0, cx=None, tail_to=(360, 640), size=48):
+def head_cloud(img, S, t, f, label, style, t0, cx=None, tail_to=(360, 640), size=64, maxw=None):
     """Мысль Малого стоит в шапке вместо заголовка: одна надпись за раз. Хвостик спускается к его голове."""
     dc = t - t0
     if dc < 0:
         return
     cx = K.ZC if cx is None else cx
     base = K._cloud_base(label, style, size)
-    lim = min((K.SX1 - K.SX0 - 10) / base.width, 250.0 / base.height, 1.0)
+    lim = min((maxw or K.SX1 - K.SX0 - 10) / base.width, 250.0 / base.height, 1.0)
     s = min(1.1, K.spring(dc, 9, 15)) * lim
     cy = 428 + int(5 * math.sin(t * 4))
     d = ImageDraw.Draw(img)
@@ -571,7 +571,7 @@ def card(img, S, t, f):
     rows = [TX['s1'], TX['s2'], TX['s3']]
     ry, rh, sq = 14, (112 if len(TX['save'].split(' / ')) > 1 else 118), 78
     for i, row in enumerate(rows):
-        a = dt - 0.2 - i * 0.18
+        a = dt - 0.12 - i * 0.12
         if a >= 0:
             sx = int((1 - min(1.0, K.spring(a, 12, 16))) * 140)
             bx = 26 + sx
@@ -586,7 +586,7 @@ def card(img, S, t, f):
                 K.text(d, 'ps', sz, bx + sq + 22, ty + j * (sz + 12), l, K.CREAM)
         ry += rh
     img.paste(C, (x0 + dx, y0), C)
-    a = dt - 0.2 - 3 * 0.18
+    a = dt - 0.12 - 3 * 0.12
     if a >= 0:
         ls = TX['save'].split(' / ')
         sz = 30

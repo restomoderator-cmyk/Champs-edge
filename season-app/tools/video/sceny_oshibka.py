@@ -507,7 +507,7 @@ def _head_steps(img, TX, t, T):
         K.paste_scaled(img, L, cx + 6, 372, s)
         if lit:
             sparks(d, cx, 366, t - lit_at[i], 110, 6, 0.4)
-    if show_label and k > 0.6:
+    if show_label and k > 0.6 and labels[cur].strip():
         lab = labels[cur]
         maxw = K.SX1 - (x_l + roww + 30)
         sz = 44
