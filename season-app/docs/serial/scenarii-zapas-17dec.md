@@ -63,7 +63,7 @@
 
 **Одной записью:** [energetic][encouraging] Не хочешь на тренировку? Договорись с собой на десять бросков. Лень хитрая: показывает всю тренировку разом, и ты уже устал. А ты её обмани: сумку собери с вечера, а себе пообещай только выйти и бросить десять раз. Бросил, и ноги сами едут дальше. Десять бросков сегодня лучше ста «с понедельника». Сохрани на ленивый день.
 
-### Gramps' text, EN (64 words)
+### Gramps' text, EN (63 words)
 
 Не перевод. "Don't feel like practice", "pack your bag", "starting Monday" это обычная речь подростков и родителей в Канаде и США.
 
@@ -73,10 +73,10 @@
 | 2 | 3.3-9.0 s | 17 | [chuckling] "Your lazy side is sneaky. It shows you the whole practice at once, and you're tired already." |
 | 3 | 9.0-14.0 s | 15 | [conspiratorially, lively] "So trick it. Pack your bag the night before, then promise yourself just ten shots." |
 | 4 | 14.0-16.7 s | 8 | [fired up] "Ten shots in, your legs just keep going." |
-| 5 | 16.7-19.3 s | 8 | [warm, smiling] "Ten today beats a hundred 'starting Monday.'" |
-| 6 | 19.3-21.3 s | 6 | [encouraging] "Save this for a lazy day." |
+| 5 | 16.7-19.0 s | 7 | [warm, smiling] "Ten today beats a hundred 'starting Monday.'" |
+| 6 | 19.0-21.0 s | 6 | [encouraging] "Save this for a lazy day." |
 
-Count: 10 + 17 + 15 + 8 + 8 + 6 = 64.
+Count: 10 + 17 + 15 + 8 + 7 + 6 = 63.
 
 **One take:** [energetic][encouraging] Don't feel like practice? Make a deal: just ten shots. Your lazy side is sneaky. It shows you the whole practice at once, and you're tired already. So trick it. Pack your bag the night before, then promise yourself just ten shots. Ten shots in, your legs just keep going. Ten today beats a hundred "starting Monday." Save this for a lazy day.
 
@@ -202,7 +202,7 @@ What gets in the way of your practice? Tell us in the comments, and Gramps will 
 
 **Одной записью:** [energetic][encouraging] Сидишь на скамейке? Запомни пять слов для тренера. Проще всего надуться: тренер меня не видит! Только на обиженных воду возят. Лучше спроси: «Что вам нужно от меня?» Он назовёт одно дело. А пока сидишь, смотри игру, будто следующая смена твоя. Позовут, и выйдешь не с обидой, а с делом. Сохрани и спроси завтра.
 
-### Gramps' text, EN (64 words)
+### Gramps' text, EN (63 words)
 
 "Stuck on the bench", "sulk", "ice time", "a grudge" это живая речь североамериканской раздевалки. Вопрос тренеру звучит так, как его правда задают: "What do you need from me?"
 
@@ -210,12 +210,12 @@ What gets in the way of your practice? Tell us in the comments, and Gramps will 
 |---|---|---|---|
 | 1 | 0-3.0 s | 9 | [lively, eyes narrowed] "Stuck on the bench? Six words for your coach." |
 | 2 | 3.0-7.0 s | 12 | [with a grin] "You could sulk. But nobody ever sulked their way off the bench." |
-| 3 | 7.0-10.3 s | 10 | [firm, warm] "So go ask: 'What do you need from me?'" |
-| 4 | 10.3-15.3 s | 15 | [all business, keen] "You'll get one clear job. While you sit, watch like the next shift is yours." |
-| 5 | 15.3-20.0 s | 14 | [sure, encouraging] "When coach calls your name, you go out with a job, not a grudge." |
-| 6 | 20.0-21.3 s | 4 | [warmly] "Save it. Ask tomorrow." |
+| 3 | 7.0-10.0 s | 9 | [firm, warm] "So go ask: 'What do you need from me?'" |
+| 4 | 10.0-15.0 s | 15 | [all business, keen] "You'll get one clear job. While you sit, watch like the next shift is yours." |
+| 5 | 15.0-19.7 s | 14 | [sure, encouraging] "When coach calls your name, you go out with a job, not a grudge." |
+| 6 | 19.7-21.0 s | 4 | [warmly] "Save it. Ask tomorrow." |
 
-Count: 9 + 12 + 10 + 15 + 14 + 4 = 64.
+Count: 9 + 12 + 9 + 15 + 14 + 4 = 63.
 
 **One take:** [energetic][encouraging] Stuck on the bench? Six words for your coach. You could sulk. But nobody ever sulked their way off the bench. So go ask: "What do you need from me?" You'll get one clear job. While you sit, watch like the next shift is yours. When coach calls your name, you go out with a job, not a grudge. Save it. Ask tomorrow.
 
@@ -341,7 +341,7 @@ What's keeping you from more ice time? Tell us in the comments, and Gramps will 
 
 **Одной записью:** [energetic][encouraging] Первая смена, а ты ещё спишь? Проверь градус: от одного до десяти. На единице ты зеваешь, на десятке кипишь, как чайник на плите. А играть надо на семёрке. Зашкаливает? Выдохни подлиннее и смотри только на шайбу. Клонит в сон? Скажи себе «ноги!» и рвани. Градус ставишь ты, а не трибуны. Сохрани и проверь перед игрой.
 
-### Gramps' text, EN (64 words)
+### Gramps' text, EN (63 words)
 
 "Lock in" это слово, которым подростки сами называют настрой, и точная поисковая фраза. «Градус» по-английски не градусник, а ручка громкости: "your dial". "Running hot", "half asleep", "eyes on the puck" говорят тренеры.
 
@@ -350,11 +350,11 @@ What's keeping you from more ice time? Tell us in the comments, and Gramps will 
 | 1 | 0-4.0 s | 12 | [upbeat, waking him up] "Can't lock in before a game? Check your dial: one to ten." |
 | 2 | 4.0-7.7 s | 11 | [playful] "At one, you're yawning. At ten, you're boiling like a kettle." |
 | 3 | 7.7-9.7 s | 6 | [sure] "Your best hockey is around seven." |
-| 4 | 9.7-16.7 s | 21 | [lively, like at the boards] "Running too hot? One long breath out, eyes on the puck. Half asleep? Say one word, like 'legs,' and go." |
-| 5 | 16.7-19.0 s | 7 | [firm, warm] "You set the dial. Not the crowd." |
-| 6 | 19.0-21.3 s | 7 | [encouraging] "Save it. Check before your next game." |
+| 4 | 9.7-16.4 s | 20 | [lively, like at the boards] "Running too hot? One long breath out, eyes on the puck. Half asleep? Say one word, like 'legs,' and go." |
+| 5 | 16.4-18.7 s | 7 | [firm, warm] "You set the dial. Not the crowd." |
+| 6 | 18.7-21.0 s | 7 | [encouraging] "Save it. Check before your next game." |
 
-Count: 12 + 11 + 6 + 21 + 7 + 7 = 64.
+Count: 12 + 11 + 6 + 20 + 7 + 7 = 63.
 
 **One take:** [energetic][encouraging] Can't lock in before a game? Check your dial: one to ten. At one, you're yawning. At ten, you're boiling like a kettle. Your best hockey is around seven. Running too hot? One long breath out, eyes on the puck. Half asleep? Say one word, like "legs," and go. You set the dial. Not the crowd. Save it. Check before your next game.
 
@@ -480,20 +480,20 @@ What stops you from locking in? Tell us in the comments, and Gramps will tackle 
 
 **Одной записью:** [energetic][encouraging] Не забиваешь третью игру? Добавь одно слово: «пока». Даже у снайперов шайба иногда уходит в отпуск. Но «я не забиваю» это точка, а «я пока не забиваю» это запятая. Дальше дело: задача на игру не «забить», а четыре броска в створ. Броски твои, а голы приходят к тому, кто бросает. Сохрани до первой шайбы.
 
-### Gramps' text, EN (64 words)
+### Gramps' text, EN (63 words)
 
 "Yet" это слово, которое в школах Канады и США знают по плакатам на стене («the power of yet»), ребёнку и родителю оно знакомо. "Snipers", "shots on net", "scoring slump" говорят в каждой раздевалке. Точка по-американски "period", не "full stop".
 
 | # | Time | Words | Gramps says |
 |---|---|---|---|
-| 1 | 0-2.7 s | 8 | [lively, friendly] "Can't score lately? Add one word: 'yet.'" |
-| 2 | 2.7-6.3 s | 11 | [chuckling] "Even top snipers have weeks when the puck goes on vacation." |
-| 3 | 6.3-10.7 s | 13 | [measured, keen] "'I can't score' is a period. 'I can't score yet' is a comma." |
-| 4 | 10.7-15.3 s | 14 | [all business] "Then the work: next game, your job isn't 'score.' It's four shots on net." |
-| 5 | 15.3-19.3 s | 12 | [warm, encouraging] "Shots are up to you. Goals show up for players who shoot." |
-| 6 | 19.3-21.3 s | 6 | [smiling] "Save it till your next goal." |
+| 1 | 0-2.3 s | 7 | [lively, friendly] "Can't score lately? Add one word: 'yet.'" |
+| 2 | 2.3-6.0 s | 11 | [chuckling] "Even top snipers have weeks when the puck goes on vacation." |
+| 3 | 6.0-10.3 s | 13 | [measured, keen] "'I can't score' is a period. 'I can't score yet' is a comma." |
+| 4 | 10.3-15.0 s | 14 | [all business] "Then the work: next game, your job isn't 'score.' It's four shots on net." |
+| 5 | 15.0-19.0 s | 12 | [warm, encouraging] "Shots are up to you. Goals show up for players who shoot." |
+| 6 | 19.0-21.0 s | 6 | [smiling] "Save it till your next goal." |
 
-Count: 8 + 11 + 13 + 14 + 12 + 6 = 64.
+Count: 7 + 11 + 13 + 14 + 12 + 6 = 63.
 
 **One take:** [energetic][encouraging] Can't score lately? Add one word: "yet." Even top snipers have weeks when the puck goes on vacation. "I can't score" is a period. "I can't score yet" is a comma. Then the work: next game, your job isn't "score." It's four shots on net. Shots are up to you. Goals show up for players who shoot. Save it till your next goal.
 
@@ -780,8 +780,8 @@ EN: Try it: start a timer and count to 21. That's three goals for Mosienko. Will
 | Правило | А | Б | В | Г | Д | Е |
 |---|---|---|---|---|---|---|
 | Цифра на экране с кадра 0, голос сразу | 10 | 5 (EN 6) | 7 из 10 | 1 | 2:23 | 21 |
-| Слов RU / EN | 54 / 64 | 53 / 64 | 55 / 64 | 54 / 64 | 120 / 147 | 116 / 128 |
-| Голос RU / EN, расчёт | 23,5 / 21,3 с | 23,0 / 21,3 с | 23,9 / 21,3 с | 23,5 / 21,3 с | 52 / 49 с | 50 / 43 с |
+| Слов RU / EN | 54 / 63 | 53 / 63 | 55 / 63 | 54 / 63 | 120 / 147 | 116 / 128 |
+| Голос RU / EN, расчёт | 23,5 / 21,0 с | 23,0 / 21,0 с | 23,9 / 21,0 с | 23,5 / 21,0 с | 52 / 49 с | 50 / 43 с |
 | Ролик с заставкой, расчёт | 26,6 с | 26,1 с | 26,6 с | 26,5 с | около 56 с | около 54 с |
 | Приём по шагам, шпаргалка, «Сохрани» | да | да | да | да | байка | байка |
 | «СЕЗОН СКОРО», щелчок, кинескоп в конце | да | да | да | да | да | да |
