@@ -285,6 +285,72 @@ def assemble(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=print):
     return timing
 
 
+def cut_pauses(src, dst, words, limit, after=None, quiet_db=-46.0, guard=0.045, fade=0.03):
+    """Укоротить паузы между словами до limit секунд (после слов из after до своего значения). Режется только
+    чистая тишина внутри паузы: самый длинный тихий участок (ниже quiet_db от пика записи), с отступом guard от его
+    краёв, так что слова и вдохи у краёв слов не задеты. Стык с плавным переходом fade. Запись остаётся одной.
+    Возвращает слова с новыми метками и список вырезов [(начало, сколько вырезано, уровень на стыке в дБ)]."""
+    import numpy as np
+    w = wave.open(src)
+    sr = w.getframerate()
+    x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64)
+    w.close()
+    peak = np.abs(x).max() or 1.0
+    hop = int(sr * 0.005)
+    env = np.array([np.sqrt((x[i:i + hop] ** 2).mean()) for i in range(0, len(x) - hop, hop)]) / peak
+    thr = 10 ** (quiet_db / 20.0)
+    after = after or {}
+    plan = []
+    for i in range(len(words) - 1):
+        g0, g1 = words[i]['end'], words[i + 1]['start']
+        lim = after.get(i, limit)
+        if g1 - g0 <= lim + 0.02:
+            continue
+        f0, f1 = int(g0 * sr / hop), min(len(env), int(g1 * sr / hop))
+        best, run = None, None
+        for f in range(f0, f1 + 1):                    # самый длинный тихий участок паузы
+            q = f < f1 and env[f] < thr
+            if q and run is None:
+                run = f
+            if not q and run is not None:
+                if best is None or f - run > best[1] - best[0]:
+                    best = (run, f)
+                run = None
+        if best is None:
+            continue
+        s0, s1 = best[0] * hop / sr + guard, best[1] * hop / sr - guard
+        take_out = min((g1 - g0) - lim, (s1 - s0) - fade - 0.02)
+        if take_out < 0.03:
+            continue
+        mid = (s0 + s1) / 2
+        plan.append((i, mid - take_out / 2, take_out))
+    out, pos, cuts = [], 0, []
+    nf = int(fade * sr)
+    for i, c0, ln in plan:
+        a, b = int(c0 * sr), int((c0 + ln) * sr)
+        head = x[pos:a].copy()
+        tail = x[b - nf:b]
+        k = np.linspace(0.0, 1.0, nf)
+        head[-nf:] = head[-nf:] * (1 - k) + tail * k   # плавный переход в тишине; вырезано ровно ln секунд
+        out.append(head)
+        pos = b
+        lvl = 20 * np.log10(max(1e-6, np.abs(head[-nf:]).max() / peak))
+        cuts.append([round(c0, 3), round(ln, 3), round(float(lvl), 1)])
+    out.append(x[pos:])
+    y = np.concatenate(out).astype(np.int16)
+    o = wave.open(dst, 'wb')
+    o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr)
+    o.writeframes(y.tobytes())
+    o.close()
+    res, shift, pi = [], 0.0, 0
+    for i, wd in enumerate(words):
+        res.append(dict(wd, start=wd['start'] - shift, end=wd['end'] - shift))
+        while pi < len(plan) and plan[pi][0] == i:
+            shift += plan[pi][2]
+            pi += 1
+    return res, cuts
+
+
 def assemble_one(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=print):
     """Голос ОДНОЙ записью на весь текст (ключ языка "one_take": true; решение владельца 16.12.2026).
     Фразы не режутся и не склеиваются, паузы не сжимаются: срезается только тишина до первого слова и после
@@ -292,7 +358,7 @@ def assemble_one(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=prin
     Файл времени того же вида, что у assemble: фразы и слова по распознаванию всей записи."""
     cfg = spec_lang
     phs = cfg['phrases']
-    say = ' '.join(for_tts(p['say']) for p in phs)
+    say = ' '.join(for_tts(p.get('tts', p['say'])) for p in phs)       # 'tts': текст для голоса (пометки, знаки), слова те же
     script = [w for p in phs for w in words_of(p['say'])]
     take = cfg.get('take', 1)
     h = hashlib.sha1(('%s|%s|%s|%s|%s' % (say, lang, DED_VOICE, MODEL, take)).encode()).hexdigest()[:10]
@@ -307,14 +373,9 @@ def assemble_one(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=prin
             log('  озвучка %s одной записью (попытка %d): %s' % (lang, take, say))
             tts(say, lang, raw)
     tempo = cfg.get('tempo', 1.0)                      # темп без смены высоты голоса (atempo), паузы короче в ту же меру
-    full = os.path.join(vdir, '%s_one_take%d_full%s.wav' % (lang, take, '' if tempo == 1.0 else '_x%d' % round(tempo * 100)))
-    af = (['-af', 'atempo=%.4f' % tempo] if tempo != 1.0 else [])
-    ff(*(['-i', raw] + af + ['-ar', str(SR), '-ac', '1', full]))
-    dur = wav_len(full)
-    # слова распознаются по записи в родном темпе (так точнее), а метки делятся на темп
+    # слова распознаются по записи в родном темпе (так точнее), потом метки сдвигаются и делятся на темп
     base = os.path.join(vdir, '%s_one_take%d_full.wav' % (lang, take))
-    if tempo != 1.0 and not os.path.exists(base):
-        ff('-i', raw, '-ar', str(SR), '-ac', '1', base)
+    ff('-i', raw, '-ar', str(SR), '-ac', '1', base)
     wj = base + '.words.json'
     key = hashlib.sha1(open(base, 'rb').read()).hexdigest()[:12]
     rec = None
@@ -328,16 +389,31 @@ def assemble_one(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=prin
         log('  распознавание %s' % lang)
         rec = stt(base, lang)
         json.dump({'key': key, 'words': rec}, open(wj, 'w'), ensure_ascii=False, indent=1)
+    words, diff = match_words(script, rec, wav_len(base))
+    src, cuts = base, []
+    if cfg.get('pauses'):                              # длинные паузы укорачиваются только в чистой тишине
+        src = os.path.join(vdir, '%s_one_take%d_full_p.wav' % (lang, take))
+        ends = []                                      # после каких слов пауза может быть длиннее (конец фразы)
+        n = 0
+        for p in phs:
+            n += len(words_of(p['say']))
+            ends.append((n - 1, p.get('pause_after')))
+        words, cuts = cut_pauses(base, src, words, cfg['pauses'], dict(e for e in ends if e[1]),
+                                   quiet_db=cfg.get('pause_db', -46.0))
+    full = os.path.join(vdir, '%s_one_take%d_full%s%s.wav' % (lang, take, '_p' if cfg.get('pauses') else '',
+                                                             '' if tempo == 1.0 else '_x%d' % round(tempo * 100)))
+    af = (['-af', 'atempo=%.4f' % tempo] if tempo != 1.0 else [])
+    ff(*(['-i', src] + af + ['-ar', str(SR), '-ac', '1', full]))
+    dur = wav_len(full)
     if tempo != 1.0:
-        rec = [dict(w, start=w['start'] / tempo, end=w['end'] / tempo) for w in rec]
-    words, diff = match_words(script, rec, dur)
+        words = [dict(w, start=w['start'] / tempo, end=w['end'] / tempo) for w in words]
     lead = cfg.get('lead', 0.08)                       # первое слово ролика не позже 0,15 с
     a = max(0.0, words[0]['start'] - lead)
     b = min(dur, words[-1]['end'] + cfg.get('tail', 0.35))
     out = os.path.join(work, 'voice_%s.wav' % lang)
     ff('-i', full, '-af', 'atrim=%.3f:%.3f,asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st=%.3f:d=0.08' % (
         a, b, b - a - 0.08), out)
-    timing = {'lang': lang, 'phrases': [], 'one_take': True, 'tempo': tempo, 'src': raw, 'cut': [round(a, 3), round(b, 3)]}
+    timing = {'lang': lang, 'phrases': [], 'one_take': True, 'tempo': tempo, 'pause_cuts': cuts, 'src': raw, 'cut': [round(a, 3), round(b, 3)]}
     i = 0
     for p in phs:
         n = len(words_of(p['say']))
