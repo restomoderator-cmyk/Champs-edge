@@ -53,26 +53,63 @@ def hero(name, emo=None, view=None):
     return out, dict(golova=(an['golova'][0] - 44, 100 - an['golova'][1]), kryuk=(kr[0] - 44, 100 - kr[1]))
 
 
-@lru_cache(maxsize=64)
-def _mass(kind, i):
-    im, _ = KL.kadr('mass_%s_%d' % (kind, i))
+KITS = {}
+
+
+def kit(kind):
+    """Форма массовки: партнёр (красная полоса на шлеме) и соперник (красная форма)."""
+    if not KITS:
+        KITS['partner'] = dict(head=KL.helmet_stripe(KL.face(KL.head_profile(), 'profil', 'norm'), KL.R_))
+        KITS['sopernik'] = dict(jersey=KL.R_, shade=KL.n_, sock=KL.R_, head=KL.helmet_stripe(KL.face(KL.head_profile(), 'profil', 'reshimost'), KL.N_))
+        KITS['sopernik_rad'] = dict(KITS['sopernik'], head=KL.helmet_stripe(KL.face(KL.head_profile(), 'profil', 'smeh'), KL.N_))
+    return KITS[kind]
+
+
+@lru_cache(maxsize=200)
+def other(kind, name):
+    """Кадр другого игрока (та же кукла, другая форма), непрозрачный."""
+    kw = dict(POSES[name][2]); kw.pop('emo', None)
+    im, an = KL.maloy(kit=kit(kind), **kw)
     out = Image.new('RGBA', (104, 100)); out.alpha_composite(im.crop((0, 0, 96, 100)), (8, 0))
-    arr = np.asarray(out).astype(np.float32); arr[..., :3] = arr[..., :3] * 0.36 + np.array([176, 196, 226]) * 0.64
-    return Image.fromarray(arr.astype(np.uint8), 'RGBA')
+    kr = an.get('kryuk', [70, 98])
+    return out, kr[0] - 44
 
 
-MASS = [('partner', 0.0, 196, 26, 1), ('sopernik', 1.9, 56, 75, 1), ('partner', 3.4, 236, -70, -1), ('sopernik', 7.0, 36, 62, 1)]
+VX = 206                                         # где соперник принимает шайбу
 
 
-def extras(act, t):
-    """Игроки на заднем плане: всё время кто-то едет."""
-    for kind, t0, x0, v, d in MASS:
-        u = t - t0
-        x = x0 + v * u
-        if u < 0 or not -30 < x < A.SW + 30:
-            continue
-        A.put(act, _mass(kind, int(u / 0.15) % 4 + 1), x, GY - 14, flip=(d < 0))
+def vrag(t, T):
+    """Соперник в первой сцене: принял подарок, бросил, радуется, уехал. (вид формы, кадр, x, flip, прыжок)"""
+    g = T['gol']
+    if t < 0.45:
+        return 'sopernik', 'maloy_beg_%d' % (int(t / 0.1) % 4 + 1), lerp(VX + 26, VX, out_cubic(t / 0.45)), True, 0
+    if t < 0.66:
+        return 'sopernik', 'maloy_brosok_1', VX + 1, True, 0
+    if t < 0.80:
+        return 'sopernik', 'maloy_brosok_3', VX - 2, True, 0
+    if t < g + 0.05:
+        return 'sopernik', 'maloy_brosok_4', VX - 3, True, 0
+    if t < T['a3']:
+        u = t - g - 0.05
+        return 'sopernik_rad', 'maloy_radost_1', VX - 3, True, round(5 * abs(math.sin(u * 9)))
+    u = t - T['a3']
+    return 'sopernik_rad', 'maloy_beg_%d' % (int(u / 0.1) % 8 + 1), VX - 3 + 70 * u, False, 0
 
+
+def extras(act, t, T):
+    """Другие игроки: непрозрачные, в стороне от героя или на дальней дорожке за ним."""
+    if t < T['a3'] + 1.2:                        # соперник
+        kind, name, x, flip, air = vrag(t, T)
+        if x < A.SW + 30:
+            A.put(act, other(kind, name)[0], x, GY - air, flip=flip)
+    if 3.0 <= t < 6.0:                           # партнёр справа: подъехал, отдал Малому шайбу, укатил
+        if t < T['a4'] - 0.1:
+            name, x = 'maloy_beg_%d' % (int(t / 0.1) % 4 + 1), lerp(262, 236, out_cubic(seg(t, 3.0, T['a4'] - 0.1)))
+        elif t < T['a4'] + 0.5:
+            name, x = ('maloy_pas_2' if t < T['a4'] + 0.1 else 'maloy_pas_3'), 236
+        else:
+            u = t - T['a4'] - 0.5; name, x = 'maloy_beg_%d' % (int(u / 0.1) % 8 + 1), 236 + 50 * u
+        A.put(act, other('partner', name)[0], x, GY - 3, flip=t < T['a4'] + 0.5)
 
 def vapor(fx, head, flip, t, phase=0.0):
     """Пар изо рта: три кадра, потом пауза."""
@@ -94,26 +131,31 @@ def acting(t, T):
     """Игра Малого в боковом мире: (кадр, эмоция, вид, x, flip, сжатие, шайба, брызги)."""
     emo = view = None; k = 0.0; spray = None; flip = True; hx = HX
     PN = NETX - 9
-    if t < T['gol']:                             # въехал и отдал пас назад, в сторону своих ворот
+    MX = HX - 1
+    if t < T['a2']:                              # ошибка: отдал шайбу прямо на клюшку соперника, тот забил
+        g = T['gol']; flip = False; hx = MX
+        kr = lambda n: hero(n)[1]['kryuk'][0]
         if t < 0.18:
-            name = 'maloy_beg_%d' % (int(t / 0.09) % 2 + 3); hx = HX + 22 - 60 * t
+            name, k = 'maloy_pas_1', 0.06
         elif t < 0.30:
-            name, hx, k = 'maloy_pas_1', HX + 12, 0.06
-        elif t < 0.42:
-            name, hx, k = 'maloy_pas_2', HX + 11, -0.05
+            name, k = 'maloy_pas_2', -0.05
+        elif t < 0.52:
+            name = 'maloy_pas_3'
+        elif t < 0.74:
+            name, emo, k = 'maloy_tormoz_1', 'udivlenie', -0.12 * spring((t - 0.52) / 0.3, 4, 12)
+        elif t < g:
+            name, emo, flip = 'maloy_vybil_1', 'strah', True
         else:
-            name, hx = 'maloy_pas_3', HX + 10
-        if t < 0.33:
-            pk = (hx - hero(name)[1]['kryuk'][0] + 4, GY - 1, 0)
+            name, emo, flip, k = 'maloy_tormoz_2', 'strah', True, 0.07 * spring((t - g) / 0.3, 5, 12)
+        vb = VX - other('sopernik', 'maloy_brosok_1')[1] + 6
+        if t < 0.22:
+            pk = (hx + kr(name) - 4, GY - 1, 0)
+        elif t < 0.45:
+            pk = (lerp(hx + 28, vb, seg(t, 0.22, 0.45)), GY - 1, 1)
+        elif t < 0.70:
+            pk = (vb + (5 if t < 0.66 else 0), GY - 1, 0)
         else:
-            p = seg(t, 0.33, T['gol']); pk = (lerp(HX - 16, PN, p), GY - 1, 2 if p < 1 else 0)
-    elif t < T['a2']:                            # шайба в своих воротах: тормозит, испуг
-        u = t - T['gol']; pk = (PN, GY - 1, 0)
-        if u < 0.16:
-            name, emo, k = 'maloy_tormoz_1', 'udivlenie', -0.12 * spring(u / 0.3, 4, 12)
-        else:
-            name, emo, k = 'maloy_tormoz_2', 'strah', 0.06 * spring((u - 0.16) / 0.3, 5, 12)
-        hx = HX + 10 - 5 * out_cubic(seg(u, 0, 0.4)); spray = (hx - 12, seg(u, 0.05, 0.45), -1)
+            p = seg(t, 0.70, g); pk = (lerp(vb, PN, p), GY - 1, 2 if p < 1 else 0)
     elif t < T['a3']:                            # «и думаешь»: оглядывается на трибуны и никнет
         u = t - T['a2']; hx = HX + 5; pk = (PN, GY - 1, 0)
         if u < 0.22:
@@ -213,11 +255,13 @@ def stage(t, T, talk, sq=True, pixel=False, cloud=True):
     name, emo, view, hx, flip, k, pk, spray = acting(t, T)
     g = T['gol']
     lamp = 0 if t < g else 2 if t < g + 0.12 or (int((t - g) / 0.45) % 2 == 0 and t < 3.0) else 1
-    world = A.side_bg(lamp, int(t / 0.5) % 2, 'calm').copy()
-    dim, ddy = ded_act(t, T, talk)
-    A.ded_board(world, dim, DEDX, ddy)
+    cheer = g <= t < T['a3']
+    world = A.side_bg(lamp, int(t / (0.2 if cheer else 0.5)) % 2, 'cheer' if cheer else 'calm').copy()
+    if t >= T['a3']:                             # в первой сцене борт пустой: всё внимание на ошибку
+        dim, ddy = ded_act(t, T, talk)
+        A.ded_board(world, dim, DEDX, ddy)
     act = Image.new('RGBA', world.size); fx = Image.new('RGBA', world.size)
-    extras(act, t)
+    extras(act, t, T)
     bulge = spring((t - g) / 0.5, 4, 18) if t >= g else 0
     A.net(act, bulge, front=False)
     im, an = hero(name, emo, view)
@@ -225,6 +269,11 @@ def stage(t, T, talk, sq=True, pixel=False, cloud=True):
     A.put(act, im, hx, GY, sx=sx, sy=sy, flip=flip)
     if pk:
         A.puck(act, *pk)
+        if pk[2] and t < T['a2']:                  # след за шайбой, чтобы её полёт читался
+            dd = ImageDraw.Draw(act); sgn = 1 if t > 0.5 else -1
+            for i in range(4):
+                x0 = pk[0] + sgn * (6 + i * 6)
+                dd.rectangle([x0, GY - 2, x0 + 3, GY - 2], fill=(24, 20, 37, 255 - i * 50))
     w = A.finish_side(world, act, shadows=[(round(hx), 15)])
     A.net(w, bulge, back=False)
     d = -1 if flip else 1
@@ -255,8 +304,8 @@ def frame_a(t, WS, T):
     talk = A.talking(WS, t)
     w, S = stage(t, T, talk)
     hx, head = S['hx'], S['head']
-    if t < T['a2']:                              # А1. Общий: пас назад, шайба в своих воротах, тормозит
-        cam = (lerp(144, 136, smooth(seg(t, 0.05, 0.7))), GY - 33, 9)
+    if t < T['a3'] - 0.55:                       # А1. Общий: пас назад, шайба в своих воротах, тормозит
+        cam = (lerp(163, 160, smooth(seg(t, 0.1, 0.9))), GY - 36, 8)
     elif t < T['a3']:                            # А2. Крупно: оглянулся в три четверти, поник, пар изо рта
         cam = (round(head[0]) - 2, round(head[1]) + 8, 18)
     elif t < T['a4']:                            # А3. Мысль: туча с глазами растёт и давит; мимо катят соперники
@@ -265,7 +314,7 @@ def frame_a(t, WS, T):
     elif t < T['a4b']:                           # А4. Шайба едет к нему: заметил, отвернулся, уехал
         cam = (lerp(158, 146, smooth(seg(t, T['a4'] + 0.2, T['a4b']))), GY - 30, 10)
     elif t < T['a4c']:                           # А4б. У самого льда: шайба стучит в конёк (гэг)
-        cam = (HX + 6, GY - 7, 20)
+        cam = (HX + 2, GY - 25, 12)
     elif t < T['a5']:                            # А4в. Крупно: перчатка на шлеме, туча сверху
         cam = (round(head[0]) + 2, round(head[1]) + 4, 18)
     elif t < T['a6']:                            # А5. Дед отмахивается, Малой выглядывает
@@ -283,7 +332,7 @@ def frame_a(t, WS, T):
 
 def times_a(WS):
     w = {i: WS[i][1] for i in range(len(WS))}
-    return dict(gol=w[1], a2=w[2] - 0.02, a3=w[4] - 0.04, ya=w[4], vseh=w[5], podvel=w[6], a4=w[7] - 0.06, pryach=w[8],
+    return dict(gol=WS[1][2], a2=w[2] - 0.02, a3=w[4] - 0.04, ya=w[4], vseh=w[5], podvel=w[6], a4=w[7] - 0.06, pryach=w[8],
                 a4b=WS[10][2] - 0.42, a4c=WS[10][2] + 0.33, a5=w[11] - 0.05, luch=w[13], a6=w[14] - 0.05)
 
 
@@ -378,8 +427,6 @@ def side_scene(t, lamp, hero_args, ded_im=None, ded_dy=0, pk=None, bulge=0.0, fx
     if ded_im is not None:
         A.ded_board(world, ded_im, DEDX, ded_dy)
     act = Image.new('RGBA', world.size)
-    if mass:
-        extras(act, t)
     if not net_over:
         A.net(act, bulge, front=False)
     pose, hx, flip, k_sq = hero_args[:4]
@@ -392,6 +439,11 @@ def side_scene(t, lamp, hero_args, ded_im=None, ded_dy=0, pk=None, bulge=0.0, fx
         A.net(act, bulge, front=False)
     if pk:
         A.puck(act, *pk)
+        if pk[2] and t < T['a2']:                  # след за шайбой, чтобы её полёт читался
+            dd = ImageDraw.Draw(act); sgn = 1 if t > 0.5 else -1
+            for i in range(4):
+                x0 = pk[0] + sgn * (6 + i * 6)
+                dd.rectangle([x0, GY - 2, x0 + 3, GY - 2], fill=(24, 20, 37, 255 - i * 50))
     w = A.finish_side(world, act, shadows=[(round(hx), 15)])
     A.net(w, bulge, back=False)
     d = -1 if flip else 1
@@ -801,7 +853,7 @@ def build_audio(kind, voice_wav, WS, T, total, out):
             x = x[:n - s]; mix[s:s + len(x)] += x * g
 
     if kind == 'a':
-        add(s_tone(900, 500, 0.04), 0.33, 0.08); add(s_thud(80), T['gol'], 0.22); add(s_horn(0.5), T['gol'] + 0.03, 0.035)
+        add(s_tone(900, 500, 0.04), 0.22, 0.08); add(s_tone(700, 400, 0.05), 0.68, 0.10); add(s_thud(80), T['gol'], 0.22); add(s_horn(0.5), T['gol'] + 0.03, 0.035); add(s_noise(0.9, 0.5, 31), T['gol'] + 0.05, 0.05)
         for k in ('ya', 'vseh', 'podvel'):
             add(s_tone(300, 220, 0.09), T[k], 0.05)
         add(s_thud(55, 0.3), T['podvel'] + 0.4, 0.2)
