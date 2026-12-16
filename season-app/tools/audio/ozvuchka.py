@@ -32,7 +32,7 @@ LUFS = -16.0
 PEAK_DB = -2.0            # до кодирования; после mp3 выходит не выше -1,5 dBTP
 BUDGET = 250000           # потолок кредитов на ночь (решение владельца)
 # эталон высоты (медиана, Гц, счёт vysota.f0_simple). Дед: утверждённые «Трюк Ошибка RU v5 одна запись» 116,8 и проба стиля 115,9
-REF = {'ded': 116.5, 'maloy': 108.0}   # Малой: медиана трёх эталонных записей (103, 107, 120), см. audio-draft/etalon
+REF = {'ded': 116.5, 'maloy': 105.0}   # Малой: три эталонные записи дали 103, 107 и 120 Гц, см. audio-draft/etalon
 BAND = {'ded': (0.88, 1.14), 'maloy': (0.87, 1.20)}       # допуск медианы реплики к эталону
 BAND_SHOUT = (0.95, 1.70)                                  # крики со скамейки выше по тону, это нормально
 LOCK = threading.Lock()
@@ -339,7 +339,7 @@ def record_group(man, lines, attempt, work):
     cuts.append(dur)
     failed = []
     for i, l in enumerate(lines):
-        l['attempts'] = attempt
+        l['attempts'] = l.get('attempts_before', 0) + attempt
         l.setdefault('takes', []).append(os.path.relpath(raw_mp3, ROOT))
         if spans[i] is None or cuts[i] is None or cuts[i + 1] is None:
             l['note'] = 'попытка %d: реплика не найдена в записи' % attempt
@@ -364,7 +364,7 @@ def record_group(man, lines, attempt, work):
                 l['f0_dev'] = round((v['f0'] / REF[l['who']] - 1) * 100, 1) if v['f0'] else None
             l['note'] = '; '.join(notes)
         if ok:
-            l['status'] = 'ok' if attempt == 1 else 'перезаписано'
+            l['status'] = 'ok' if attempt == 1 and len(l['takes']) == 1 else 'перезаписано'
         else:
             l['status'] = 'не вышло'
             failed.append(l)
@@ -402,7 +402,8 @@ def groups_of(lines):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['run', 'stat'])
+    ap.add_argument('cmd', choices=['run', 'stat', 'recheck'])
+    ap.add_argument('--retry', action='store_true', help='ещё круг попыток для не вышедших: лучшая прежняя запись остаётся, если новые не лучше')
     ap.add_argument('--who'); ap.add_argument('--prio'); ap.add_argument('--limit', type=int); ap.add_argument('--threads', type=int, default=3)
     ap.add_argument('--ids'); ap.add_argument('--work', default=os.path.join(__import__('tempfile').gettempdir(), 'ozvuchka-work')); ap.add_argument('--redo', action='store_true')
     a = ap.parse_args()
@@ -415,8 +416,32 @@ def main():
             print(k, c[k])
         print('кредитов:', spent(man), 'запросов:', man['meta'].get('requests', 0))
         return
+    if a.cmd == 'recheck':                                 # пересчитать статусы по сохранённым меркам (без запросов)
+        n = 0
+        for l in L:
+            if l.get('status', 'нет') == 'нет' or 'heard' not in l:
+                continue
+            notes = []
+            mm, diffs = align(words_of(l['say']), [{'w': w} for w in l['heard'].split()])
+            if diffs or any(v is None for v in mm):
+                notes.append('слова: ' + ('; '.join(d[2] for d in diffs) or 'не все слова распознаны'))
+            b = band_of(l)
+            if b and l.get('f0_n', 9) >= 6 and l.get('f0') and not (b[0] <= l['f0'] <= b[1]):
+                notes.append('высота %.0f Гц вне допуска %.0f-%.0f' % (l['f0'], b[0], b[1]))
+            cut = [q for q in l.get('note', '').split('; ') if q.startswith('нет чистой тишины')]
+            notes = cut + notes
+            st = 'не вышло' if notes else ('ok' if l.get('attempts', 1) == 1 else 'перезаписано')
+            if REF[l['who']] and l.get('f0'):
+                l['f0_dev'] = round((l['f0'] / REF[l['who']] - 1) * 100, 1)
+            if st != l['status'] or '; '.join(notes) != l.get('note', ''):
+                n += 1
+            l['status'] = st; l['note'] = '; '.join(notes)
+            wbad = sum(1 for q in notes if not q.startswith('высота'))
+            l['best'] = [0 if not notes else 1, wbad, round(abs(l.get('f0_dev') or 0) / 100, 3)]
+        save_man(man); print('пересчитано, изменилось:', n)
+        return
     os.makedirs(a.work, exist_ok=True)
-    todo = [l for l in L if l.get('record', True) and (a.redo or l.get('status', 'нет') == 'нет')]
+    todo = [l for l in L if l.get('record', True) and (a.redo or l.get('status', 'нет') == 'нет' or (a.retry and l.get('status') == 'не вышло'))]
     if a.who: todo = [l for l in todo if l['who'] == a.who]
     if a.prio: todo = [l for l in todo if str(l['priority']) in a.prio.split(',')]
     if a.ids: todo = [l for l in todo if l['id'] in a.ids.split(',')]
@@ -424,6 +449,9 @@ def main():
         for l in todo:
             for k in ('best', 'status', 'note', 'log', 'takes'): l.pop(k, None)
             l['status'] = 'нет'
+    if a.retry:
+        for l in todo:
+            l['attempts_before'] = l.get('attempts', 0)
     gs = groups_of(todo)
     if a.limit: gs = gs[:a.limit]
     print('групп:', len(gs), 'реплик:', sum(len(g) for g in gs), flush=True)
