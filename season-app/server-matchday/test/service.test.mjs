@@ -212,3 +212,20 @@ for (const kind of Object.keys(STORES)) {
     const no = await w.call('GET', 'health', null, null, { headers: { origin: 'https://evil.example' } }); assert.equal(no.headers['access-control-allow-origin'], undefined);
   });
 }
+
+test('готовая таблица: при потоке запросов база читается раз в 20 секунд, свой результат виден сразу', async () => {
+  const w = await world({ config: { boardTtlMs: 20000, checkSpeed: false } }), a = await w.player('Малой'), b = await w.player('Штанга'), sb = (await w.call('POST', 'day/start', { day: D17 }, b.token)).body.start;
+  let reads = 0; const top = w.store.topResults; w.store.topResults = (...x) => { reads++; return top(...x); };
+  await play(w, a, D17, 100, 100, 0); reads = 0;
+  for (let i = 0; i < 50; i++) await w.call('GET', 'day/table?day=' + D17, null, a.token);
+  assert.ok(reads <= 1, 'за 50 запросов таблица собрана из базы не больше одного раза: ' + reads);
+  // Штанга сыграл, пока готовая таблица ещё старая: в строках его пока нет, но своё место и число игроков он видит верно
+  w.now.add(1000); const r = await w.call('POST', 'day/result', result(D17, 300, 300, 400, { start: sb }), b.token); assert.deepEqual(r.body.world, { rank: 1, count: 2 });
+  const stale = (await w.call('GET', 'day/table?day=' + D17, null, b.token)).body; assert.equal(stale.me.rank, 1); assert.equal(stale.count, 2);
+  w.now.add(21000); const fresh = (await w.call('GET', 'day/table?day=' + D17, null, a.token)).body; assert.deepEqual(fresh.rows.map((x) => x.n), ['Штанга', 'Малой']); assert.equal(fresh.me.rank, 2);
+  // второй экземпляр сервера (другая функция в облаке) берёт готовую таблицу из базы, а не собирает заново
+  const { createService } = await import('../core/service.mjs'); reads = 0;
+  const twin = createService({ store: w.store, region: 'ru', now: w.now, secrets: { auth: 'test-auth-secret-0123456789' }, config: { boardTtlMs: 20000 } });
+  const t = await twin.handle({ method: 'GET', path: '/v1/day/table', query: { day: String(D17) }, headers: { authorization: 'Bearer ' + a.token }, body: '' }); assert.equal(t.body.rows.length, 2); assert.equal(reads, 0);
+  w.now.add(4 * 864e5); await w.svc.cleanup(); assert.equal(await w.store.getState('board:' + D17 + ':W'), null, 'старые готовые таблицы убираются');
+});

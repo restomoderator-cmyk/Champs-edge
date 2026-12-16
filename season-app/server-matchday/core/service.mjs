@@ -18,7 +18,7 @@ export const DEFAULTS = {
   tombstoneDays: 30,        // сколько храним отметку «игрок удалён», чтобы второй регион успел её получить
   tableLimit: 50, tableMax: 100,
   friendsMax: 100, teamMax: 60, teamsPerPlayer: 5,
-  histTtlMs: 30000,         // на сколько запоминаем счётчики мест в памяти
+  boardTtlMs: 60000,        // мировая таблица и таблица страны собираются не чаще раза в минуту, между сборками отдаётся готовая
   origins: ['*'],           // с каких адресов игре можно обращаться к серверу
   publicUrl: 'https://edgeseason.com/',
   syncBatch: 400, syncRounds: 25, changeKeepMs: 35 * D,
@@ -41,7 +41,7 @@ export function createService(o) {
   const store = o.store, region = o.region || 'local', secrets = o.secrets || {}, now = o.now || (() => Date.now());
   const cfg = { ...DEFAULTS, ...(o.config || {}), limits: { ...DEFAULTS.limits, ...((o.config || {}).limits || {}) } };
   if (!secrets.auth || String(secrets.auth).length < 16) throw new Error('нужен секрет AUTH_SECRET длиной от 16 знаков');
-  const histCache = new Map(), readHits = new Map();
+  const boards = new Map(), readHits = new Map();
 
   // ---------- частота ----------
   async function limit(name, who) {
@@ -98,16 +98,26 @@ export function createService(o) {
   // ---------- результаты и счётчики мест ----------
   const scopes = (r) => (r.country ? ['W', 'C:' + r.country] : ['W']);
   async function saveResult(old, neu) {
-    if (old && old.flags === 0) for (const s of scopes(old)) { await store.histAdd(old.day, s, old.total, -1); histCache.delete(old.day + '|' + s); }
+    if (old && old.flags === 0) for (const s of scopes(old)) { await store.histAdd(old.day, s, old.total, -1); }
     if (neu) await store.putResult(neu); else if (old) await store.deleteResult(old.day, old.pid);
-    if (neu && neu.flags === 0) for (const s of scopes(neu)) { await store.histAdd(neu.day, s, neu.total, 1); histCache.delete(neu.day + '|' + s); }
+    if (neu && neu.flags === 0) for (const s of scopes(neu)) { await store.histAdd(neu.day, s, neu.total, 1); }
   }
-  async function hist(day, scope) {
-    const k = day + '|' + scope, c = histCache.get(k); if (c && now() - c.at < cfg.histTtlMs) return c.rows;
-    const rows = await store.histGet(day, scope); histCache.set(k, { at: now(), rows }); if (histCache.size > 500) histCache.clear(); return rows;
+  /* Готовая таблица дня («доска»): лучшие строки с никами и счётчики «сколько игроков набрали столько-то очков».
+     Собирается из базы не чаще раза в boardTtlMs и кладётся в базу одной записью: все остальные запросы читают её одну,
+     а не сотни строк. Так чтение таблицы стоит одинаково мало при тысяче игроков и при ста тысячах. scope: 'W' мир, 'C:RU' страна */
+  async function board(day, scope) {
+    const k = 'board:' + day + ':' + scope, t = now(), fresh = (b) => b && t - b.at < cfg.boardTtlMs && t >= b.at;
+    let b = boards.get(k); if (fresh(b)) return b;
+    if (cfg.boardTtlMs > 0) { try { b = JSON.parse((await store.getState(k)) || 'null'); } catch (e) { b = null; } if (fresh(b)) { boards.set(k, b); return b; } }
+    const list = await store.topResults(day, scope === 'W' ? null : scope.slice(2), cfg.tableMax), ps = new Map((await store.getPlayers([...new Set(list.map((r) => r.pid))])).map((x) => [x.id, x]));
+    b = { at: t, hist: await store.histGet(day, scope), rows: list.map((r) => { const pl = ps.get(r.pid); return { pid: r.pid, n: pl && !pl.del ? pl.nick : defaultNick(r.pid, 'ru'), total: r.total, sl: r.sl, qz: r.qz, mt: r.mt, c: r.country || '' }; }) };
+    if (cfg.boardTtlMs > 0) await store.setState(k, JSON.stringify(b));
+    boards.set(k, b); if (boards.size > 300) boards.clear(); return b;
   }
   // место как в спорте: у равных очков одно место (1, 2, 2, 4)
-  async function place(day, scope, total) { let better = 0, count = 0; for (const [t, n] of await hist(day, scope)) { count += n; if (t > total) better += n; } return { rank: better + 1, count }; }
+  function placeIn(b, total) { let better = 0, count = 0; for (const [t, n] of b.hist) { count += n; if (t > total) better += n; } return { rank: better + 1, count }; }
+  // доска могла собраться до того, как игрок отправил свой результат: тогда его самого в счётчике ещё нет, добавляем
+  function placeMine(b, r) { const p = placeIn(b, r.total); if (r.flags === 0 && b.at < r.at) p.count++; return p; }
 
   async function dayStart(p, body) {
     const day = Number(body && body.day), st = dayState(day, now(), 0, body && body.tz);
@@ -123,7 +133,7 @@ export function createService(o) {
     const old = await store.getResult(r.day, p.id);
     if (old) {
       // тот же результат прислали ещё раз (сеть моргнула): отвечаем как в первый раз. Другой результат за тот же день: отказ, в зачёт идёт одна попытка
-      if (old.sl === r.sl && old.qz === r.qz && old.mt === r.mt) return { ok: true, dup: true, total: old.total, counted: old.flags === 0, world: await place(r.day, 'W', old.total) };
+      if (old.sl === r.sl && old.qz === r.qz && old.mt === r.mt) return { ok: true, dup: true, total: old.total, counted: old.flags === 0, world: placeMine(await board(r.day, 'W'), old) };
       throw err(409, 'already', { total: old.total });
     }
     await limit('submit', p.id);
@@ -140,25 +150,27 @@ export function createService(o) {
     const row = { day: r.day, pid: p.id, sl: r.sl, qz: r.qz, mt: r.mt, total: r.total, max: r.max, at: now(), upd: now(), flags, country, origin: region };
     await saveResult(null, row); await change('result', row);
     const today = dayKeyAt(now()); if ((p.seen || 0) < today) { p.seen = today; if (!p.country && country) p.country = country; await store.putPlayer(p); }
-    return { ok: true, total: row.total, counted: flags === 0, world: await place(r.day, 'W', row.total) };
+    return { ok: true, total: row.total, counted: flags === 0, world: placeMine(await board(r.day, 'W'), row) };
   }
 
   async function table(p, q) {
     const day = Number(q.day); if (!parseDay(day)) throw err(422, 'bad_day');
     const scope = q.scope || 'world', lim = Math.max(1, Math.min(cfg.tableMax, Number(q.limit) || cfg.tableLimit));
-    const mine = await store.getResult(day, p.id); let list, count, me = null, open = false, title = '';
+    const mine = await store.getResult(day, p.id); let list, count, me = null, title = '';
     if (scope === 'world' || scope === 'country') {
       const country = scope === 'country' ? (p.country || '') : ''; if (scope === 'country' && !country) throw err(409, 'no_country');
-      const hs = country ? 'C:' + country : 'W'; list = await store.topResults(day, country || null, lim);
-      count = (await place(day, hs, 0)).count; title = country;
-      if (mine) me = { total: mine.total, sl: mine.sl, qz: mine.qz, mt: mine.mt, counted: mine.flags === 0, rank: mine.flags === 0 ? (await place(day, hs, mine.total)).rank : null };
+      const hs = country ? 'C:' + country : 'W', b = await board(day, hs); count = mine ? placeMine(b, mine).count : placeIn(b, 0).count; title = country;
+      if (mine) me = { total: mine.total, sl: mine.sl, qz: mine.qz, mt: mine.mt, counted: mine.flags === 0, rank: mine.flags === 0 ? placeIn(b, mine.total).rank : null };
+      let rank = 0, prev = null;
+      const rows = b.rows.slice(0, lim).map((r, i) => { if (prev === null || r.total !== prev) rank = i + 1; prev = r.total; const row = { rank, n: r.n, total: r.total, sl: r.sl, qz: r.qz, mt: r.mt, c: r.c }; if (r.pid === p.id) row.me = true; return row; });
+      return { day, scope, title, count, rows, me, state: dayState(day, now(), cfg.graceMs) };
     } else if (scope === 'friends' || scope === 'team') {
       let ids;
       if (scope === 'team') {
         const t = await store.getTeam(String(q.team || '')); if (!t || t.del) throw err(404, 'no_team');
         const ms = await store.listMembers(t.id); if (!ms.some((m) => m.pid === p.id)) throw err(403, 'not_member'); ids = ms.map((m) => m.pid); title = t.name;
       } else ids = [p.id, ...(await store.listFriends(p.id)).map((e) => e.b)];
-      list = (await store.resultsFor(day, ids)).filter((r) => !(r.flags & FLAG.HIDDEN) || r.pid === p.id).sort(resultOrder); count = list.length; open = true;
+      list = (await store.resultsFor(day, ids)).filter((r) => !(r.flags & FLAG.HIDDEN) || r.pid === p.id).sort(resultOrder); count = list.length;
       if (mine) me = { total: mine.total, sl: mine.sl, qz: mine.qz, mt: mine.mt, counted: true, rank: 1 + list.filter((r) => r.total > mine.total).length };
       list = list.slice(0, lim);
     } else throw err(422, 'bad_scope');
@@ -167,7 +179,7 @@ export function createService(o) {
     const rows = list.map((r, i) => {
       if (prev === null || r.total !== prev) rank = i + 1; prev = r.total; const pl = ps.get(r.pid);
       const row = { rank, n: pl && !pl.del ? pl.nick : defaultNick(r.pid, 'ru'), total: r.total, sl: r.sl, qz: r.qz, mt: r.mt, c: r.country || '' };
-      if (r.pid === p.id) row.me = true; if (open) row.pid = r.pid; return row;
+      if (r.pid === p.id) row.me = true; row.pid = r.pid; return row;
     });
     return { day, scope, title, count, rows, me, state: dayState(day, now(), cfg.graceMs) };
   }
@@ -339,7 +351,7 @@ export function createService(o) {
   // ---------- уборка по расписанию ----------
   async function cleanup() {
     const t = now(), out = {};
-    out.results = await store.purgeResults(dayKeyAt(t - cfg.keepDays * D));
+    out.results = await store.purgeResults(dayKeyAt(t - cfg.keepDays * D)); await store.purgeBoards(dayKeyAt(t - 3 * D));
     await store.purgeRate(t);
     // журнал обмена храним 35 дней: если сосед молчал дольше, сверять регионы придётся вручную (см. ARCHITECTURE.md)
     out.changes = await store.purgeChanges(t - cfg.changeKeepMs);
@@ -349,7 +361,7 @@ export function createService(o) {
     return out;
   }
   async function rebuildHist(day) {
-    await store.histClear(day); for (const k of [...histCache.keys()]) if (k.startsWith(day + '|')) histCache.delete(k);
+    await store.histClear(day); for (const k of [...boards.keys()]) if (k.startsWith('board:' + day + ':')) boards.delete(k);
     let n = 0; for (const r of await store.dayResults(day)) if (r.flags === 0) { for (const s of scopes(r)) await store.histAdd(day, s, r.total, 1); n++; }
     return { day, counted: n };
   }

@@ -13,8 +13,8 @@ CREATE TABLE IF NOT EXISTS results (
   at INTEGER NOT NULL, upd INTEGER NOT NULL DEFAULT 0, flags INTEGER NOT NULL DEFAULT 0, country TEXT NOT NULL DEFAULT '', origin TEXT NOT NULL DEFAULT '',
   PRIMARY KEY (day, pid)
 );
-CREATE INDEX IF NOT EXISTS results_top ON results (day, flags, total DESC, at);
-CREATE INDEX IF NOT EXISTS results_country ON results (day, country, flags, total DESC, at);
+CREATE INDEX IF NOT EXISTS results_top ON results (day, flags, total DESC, at, pid);
+CREATE INDEX IF NOT EXISTS results_country ON results (day, country, flags, total DESC, at, pid);
 CREATE INDEX IF NOT EXISTS results_pid ON results (pid);
 
 -- сколько игроков набрали столько-то очков: по этим счётчикам считается место без перебора всей таблицы

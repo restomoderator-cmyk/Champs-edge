@@ -93,6 +93,7 @@ export function ydbStore(driver, ydb) {
     async changesAfter(after, limit) { return (await q('SELECT seq, kind, data, ts FROM changes WHERE seq > $a ORDER BY seq LIMIT $l;', { a: after, l: Math.min(limit, 1000) })).map((r) => ({ seq: num(r.seq), kind: r.kind, data: JSON.parse(r.data), ts: num(r.ts) })); },
     async purgeChanges(beforeTs) { await q('DELETE FROM changes WHERE ts < $t;', { t: beforeTs }); return 0; },
     async getState(k) { const r = await one('SELECT v FROM state WHERE k = $k;', { k }); return r ? r.v : null; },
-    async setState(k, v) { await q('UPSERT INTO state (k, v) VALUES ($k, $v);', { k, v: String(v) }); }
+    async setState(k, v) { await q('UPSERT INTO state (k, v) VALUES ($k, $v);', { k, v: String(v) }); },
+    async purgeBoards(beforeDay) { await q("DELETE FROM state WHERE k >= 'board:' AND k < $to;", { to: 'board:' + beforeDay }); }
   };
 }

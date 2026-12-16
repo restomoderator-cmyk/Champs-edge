@@ -53,6 +53,7 @@ export function memoryStore() {
     async purgeChanges(beforeTs) { const n = changes.length; changes = changes.filter((c) => c.ts >= beforeTs); return n - changes.length; },
     async getState(k) { return state.has(k) ? state.get(k) : null; },
     async setState(k, v) { state.set(k, String(v)); },
+    async purgeBoards(beforeDay) { for (const k of [...state.keys()]) if (k.startsWith('board:') && +k.split(':')[1] < beforeDay) state.delete(k); },
     _dump() { return { players: [...players.values()].map(cp), results: [...results.values()].map(cp), friends: [...friends.values()].map(cp), teams: [...teams.values()].map(cp), members: [...members.values()].map(cp) }; }
   };
 }

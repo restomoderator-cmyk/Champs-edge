@@ -18,7 +18,7 @@ export const MIN = 60000, HOUR = 3600e3, DAY = 864e5;
 
 export async function world(o = {}) {
   const now = o.now || clock(), store = o.store || (await (STORES[o.kind || 'memory'])());
-  const svc = createService({ store, region: o.region || 'ru', now, secrets: { auth: AUTH, sync: SYNC, admin: ADMIN }, config: { histTtlMs: 0, ...(o.config || {}) }, peer: o.peer });
+  const svc = createService({ store, region: o.region || 'ru', now, secrets: { auth: AUTH, sync: SYNC, admin: ADMIN }, config: { boardTtlMs: 0, ...(o.config || {}) }, peer: o.peer });
   let n = 0;
   const call = async (method, path, body, token, extra = {}) => {
     const [p, qs] = path.split('?'), query = Object.fromEntries(new URLSearchParams(qs || ''));

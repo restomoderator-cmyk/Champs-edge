@@ -54,7 +54,8 @@ export function sqlStore(db) {
     async changesAfter(after, limit) { return (await db.all('SELECT seq,kind,data,ts FROM changes WHERE seq>? ORDER BY seq LIMIT ?', [after, limit])).map((r) => ({ seq: r.seq, kind: r.kind, data: JSON.parse(r.data), ts: r.ts })); },
     async purgeChanges(beforeTs) { const r = await db.run('DELETE FROM changes WHERE ts<?', [beforeTs]); return r.changes || 0; },
     async getState(k) { const r = await one('SELECT v FROM state WHERE k=?', [k]); return r ? r.v : null; },
-    async setState(k, v) { await db.run('INSERT OR REPLACE INTO state (k,v) VALUES (?,?)', [k, String(v)]); }
+    async setState(k, v) { await db.run('INSERT OR REPLACE INTO state (k,v) VALUES (?,?)', [k, String(v)]); },
+    async purgeBoards(beforeDay) { await db.run("DELETE FROM state WHERE k >= 'board:' AND k < ?", ['board:' + beforeDay]); }
   };
 }
 
