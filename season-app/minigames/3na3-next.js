@@ -71,7 +71,7 @@
      trait: характер на льду (к общим числам R3MATE). mv скорость, когда ведёт игрок; fly сила броска игрока; acc точность броска игрока; hold как трудно отнять шайбу;
      shoot сам бьёт при первой возможности; wall пасует от сугроба; boot шайба от валенка идёт в ворота; keeper стоит у валенок */
   var R3KIDS = {
-    sht: { id: 'sht', big: 1, hat: 'none', hair: '#fee761', coat: '#2ce8f5', coat2: '#0099db', scarf: '#ffffff', pants: '#262b44', boots: '#181425', mit: '#e43b44', grin: 1, stick: 1, name: 'ШТАНГА', what: 'надёжный: шайбу у него не отнять', trait: { err: 0.07, pow: 1, hold: 0.5, acc: 0.75, mv: 186 },
+    sht: { id: 'sht', big: 1, hat: 'none', hair: '#fee761', coat: '#2ce8f5', coat2: '#1d979f', scarf: '#ffffff', pants: '#3a4466', boots: '#181425', mit: '#e43b44', grin: 1, stick: 1, name: 'ШТАНГА', what: 'надёжный: шайбу у него не отнять', trait: { err: 0.07, pow: 1, hold: 0.5, acc: 0.75, mv: 186 },
       g: 'Штанга! И в ворота.', c: 'Вот это бросок!' },
     val: { id: 'val', hat: 'ush', hatc: '#5a6988', hat2: '#8b9bb4', hair: '#733e39', coat: '#3e8948', coat2: '#265c42', scarf: '#feae34', pants: '#3a4466', boots: '#8b9bb4', mit: '#733e39', stick: 1, name: 'ВАЛЕНОК', what: 'стоит у валенок как шкаф', trait: { kv: 112, reach: 14, v: 128, keeper: 1, mv: 172, hold: 0.25 },
       g: 'Я никуда не спешил.', c: 'Наш человек!' },
@@ -343,6 +343,7 @@
     var p = q.puck, i, b = q.ctl, bd, d, tx = p.x + p.vx * 0.12, ty = p.y + p.vy * 0.12;
     if (p.own >= 0 && p.own < 3) { if (q.s[p.own].one && !q.s[p.own].man) return; return r3SetCtl(q, p.own); }
     if (p.own < 0 && p.pass >= 0 && p.pass < 3 && p.by === 0 && !p.dog) { if (p.auto) return; return r3SetCtl(q, p.pass); }
+    if (p.own < 0 && p.shot && p.one && p.by === 0 && p.who < 3 && p.who !== q.ctl) return;   // партнёр бьёт с лёта: управление не прыгает на него
     if (q.T - q.ctlT < 0.5 || q.T < q.lock) return;
     bd = r3Hyp(q.s[b].x - tx, q.s[b].y - ty) - 26;
     for (i = 0; i < 3; i++) { if (i === q.ctl || q.s[i].stun > 0.3 || q.s[i].role === 'keep') continue; d = r3Hyp(q.s[i].x - tx, q.s[i].y - ty); if (d < bd) { bd = d; b = i; } }
@@ -1194,7 +1195,7 @@
     'ВСТАНЬ НА ЛИНИЮ ПАСА: ШАЙБА ТВОЯ': 'STAND IN THE PASSING LANE',
     'ТЫ': 'YOU', 'ДО ГОЛА': 'NEXT GOAL WINS', 'ФОНАРЬ': 'LAMP', 'ПРАВЫЙ ПАЛЕЦ ВЕДЁТ': 'RIGHT FINGER MOVES', 'ЛЕВЫЙ ПАЛЕЦ ВЕДЁТ': 'LEFT FINGER MOVES', 'ДЕРЖИ: ВЫДОХ': 'HOLD: BREATHE', 'ОТПУСТИ: БРОСОК': 'RELEASE: SHOOT', 'ТАП: ПАС': 'TAP: PASS', 'ТАП: ДАЙ ПАС!': 'TAP: PASS TO ME!',
     'ИГРАЕМ!': 'PLAY!', 'ДО ПЯТИ ГОЛОВ': 'FIRST TO FIVE',
-    '3 НА 3 ВО ДВОРЕ': '3 ON 3 IN THE YARD', 'КАТОК ЗА ГАРАЖАМИ': 'THE RINK BEHIND THE GARAGES', 'Ночь, фонарь, валенки вместо штанг. Победил: остаёшься на льду, а соперник выходит сильнее.': 'Night, a street lamp, felt boots for goalposts. Win and you stay on the ice, and a stronger team comes out.',
+    '3 НА 3 ВО ДВОРЕ': '3 ON 3 IN THE YARD', 'КАТОК ЗА ГАРАЖАМИ': 'RINK BEHIND THE GARAGES', 'Ночь, фонарь, валенки вместо штанг. Победил: остаёшься на льду, а соперник выходит сильнее.': 'Night, a street lamp, felt boots for goalposts. Win and you stay on the ice, and a stronger team comes out.',
     'ПОБЕД ПОДРЯД': 'WINS IN A ROW', 'РЕКОРД СЕРИИ': 'BEST STREAK', 'КТО ВЫХОДИТ': 'WHO IS NEXT', 'СЕЙЧАС': 'NOW', 'ПОБИТЫ': 'BEATEN', 'СМЕНА ': 'SHIFT ', 'С ТОБОЙ НА ЛЬДУ': 'ON THE ICE WITH YOU',
     'ПРАВИЛА ДВОРА': 'YARD RULES', 'КАК ИГРАТЬ': 'HOW TO PLAY', 'Левый палец ведёт героя.': 'The left finger moves the hero.', 'Правый палец ведёт героя.': 'The right finger moves the hero.',
     'Правый палец: держи, идёт выдох, линия броска сужается. Веди вбок: прицел. Отпусти: бросок.': 'Right finger: hold to breathe out, the shot line narrows. Slide sideways to aim. Release to shoot.',
@@ -1484,7 +1485,7 @@
   }
   var R3NA3 = { run: run3na3, sim: r3Sim, series: r3Series, match: r3Match, make: r3New, step: r3Step, bot: r3Bot, stick: r3Stick, down: r3Down, move: r3Move, up: r3Up, tapAt: r3TapAt, place: r3Place, cfg: r3Cfg, tierOf: r3TierOf, shift: r3Shift, rest: r3Rest, spread: r3Spread, take: r3Take,
     paint: r3Paint, pose: r3Pose, limbs: r3Limbs, fig: r3Fig, poses: R3POSES, fx: r3Fx, fxNew: r3FxNew, fxEv: r3FxEv, swap: r3Swap, canSwap: r3CanSwap, btn: r3Btn, btnDo: r3BtnDo, hit: r3Hit, tut: r3Tut, tutWant: r3TutWant, tutSkip: r3TutSkip, tips: R3TIPS, tipKeys: R3TIPKEYS, tipSec: R3TIPSEC, back: r3Back, light: r3LampLight, kidPic: r3Kid, pen: r3Pen, poke: r3Poke, covered: r3Covered, ready: r3Ready, doEv: r3Do, plan: r3Plan, snap: r3Snap, wake: r3Wake, wear: r3Wear, tempo: r3Tempo, pairOf: r3Pair, roles: r3Roles, ctlOf: r3Ctl,
-    rng: r3Rng, en: R3EN, tiers: R3TIER, mate: R3MATE, kids: R3KIDS, ids: R3IDS, pairs: R3PAIRS, rules: R3RULES, look: R3LOOK, fans: R3FANS, colors: R3COL, stickers: R3STK, points: R3PTS, ease: R3EASE,
+    rng: r3Rng, en: R3EN, tiers: R3TIER, mate: R3MATE, kids: R3KIDS, ids: R3IDS, pairs: R3PAIRS, rules: R3RULES, look: R3LOOK, fans: R3FANS, colors: R3COL, stickers: R3STK, stickerTo: function (c, id) { var x = c.getContext('2d'); x.setTransform(c.width / 30, 0, 0, c.width / 30, 0, 0); x.imageSmoothingEnabled = false; r3Sticker(r3Pen(x), id); }, points: R3PTS, ease: R3EASE,
     W: R3W, H: R3H, yt: R3YT, yb: R3YB, mid: R3MID, xl: R3XL, xr: R3XR, gh: R3GH, ghw: R3GHW, to: R3TO, lamp: R3LAMP, fin: R3FIN, hot: R3HOT, calm: R3CALM, one: R3ONE, pokeR: R3POKE };
   if (typeof window !== 'undefined') { window.__r3na3 = R3NA3; window.run3na3 = run3na3; }
   if (typeof module !== 'undefined' && module.exports) module.exports = R3NA3;
