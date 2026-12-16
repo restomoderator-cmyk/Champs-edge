@@ -11,6 +11,7 @@ const H = 3600e3, D = 24 * H;
 export const FLAG = { NO_START: 1, TOO_FAST: 2, SOFT: 4, HIDDEN: 8 };
 
 export const DEFAULTS = {
+  checkSpeed: true,         // помечать результаты, набранные быстрее возможного
   graceMs: 24 * H,          // сколько после конца дня ещё принимаем результат (игрок был без сети)
   keepDays: 35,             // сколько дней храним результаты
   playerIdleDays: 400,      // игрок не заходил столько дней: запись стирается
@@ -132,7 +133,7 @@ export function createService(o) {
       const iat = await sign.startRead(secrets.auth, p.id, r.day, body.start), w = dayWindow(r.day);
       if (iat == null) throw err(401, 'bad_start');               // пропуск подделан или от другого игрока или дня
       if (iat > now() + 5 * 60000 || iat < w.from - 5 * 60000) throw err(401, 'bad_start');
-      if (now() - iat < minSeconds(r) * 1000) flags |= FLAG.TOO_FAST;  // очки набраны быстрее, чем это возможно
+      if (cfg.checkSpeed && now() - iat < minSeconds(r) * 1000) flags |= FLAG.TOO_FAST;  // очки набраны быстрее, чем это возможно
     }
     if (p.ban) flags |= FLAG.HIDDEN;
     const country = p.country || countryOf(ctx);

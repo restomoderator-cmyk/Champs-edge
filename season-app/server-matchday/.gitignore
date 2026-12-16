@@ -1,0 +1,5 @@
+dist/
+node_modules/
+adapters/cloudflare/wrangler.toml
+.wrangler/
+*.db

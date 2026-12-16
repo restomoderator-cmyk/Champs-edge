@@ -1,5 +1,5 @@
 // Фильтр ников и названий команд. Список корней и сама проверка перенесены из двора без изменений:
-// season-app/minigames/dvor-next.js, DVBAD и dvBadName (кличка собаки). Поменялся список там: запустить tools/sync-badwords.mjs.
+// season-app/minigames/dvor-next.js, DVBAD и dvBadName (кличка собаки). Поменялся список там: запустить node tools/sync-badwords.mjs.
 // sub: корень где угодно, exact: слово целиком.
 // --- список: начало (переносится автоматически) ---
 export const BAD = {
