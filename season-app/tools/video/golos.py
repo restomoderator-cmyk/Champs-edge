@@ -34,10 +34,19 @@ def _req(url, data, headers):
         return resp.read()
 
 
-def tts(text, lang, out, voice=DED_VOICE, model=MODEL, speed=None):
-    req = {'text': text, 'model_id': model, 'language_code': lang}
+def tts(text, lang, out, voice=DED_VOICE, model=MODEL, speed=None, settings=None, seed=None):
+    """model: eleven_v3 (понимает пометки [в скобках]) или eleven_multilingual_v2 (пометок не понимает, язык сам
+    берёт из текста: language_code ей не передаётся). settings: остальные voice_settings (stability, style ...)."""
+    req = {'text': text, 'model_id': model}
+    if model != 'eleven_multilingual_v2':
+        req['language_code'] = lang
+    vs = dict(settings or {})
     if speed:                                          # скорость речи самой записи (voice_settings.speed, 0,7-1,2)
-        req['voice_settings'] = {'speed': speed}
+        vs['speed'] = speed
+    if vs:
+        req['voice_settings'] = vs
+    if seed is not None:
+        req['seed'] = seed
     body = json.dumps(req).encode()
     audio = _req('%s/text-to-speech/%s?output_format=mp3_44100_128' % (API, voice), body,
                  {'Content-Type': 'application/json', 'Accept': 'audio/mpeg'})

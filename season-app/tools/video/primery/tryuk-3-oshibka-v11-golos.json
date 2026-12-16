@@ -1,0 +1,18 @@
+{
+ "name": "Трюк Ошибка",
+ "ver": "v11 (только голос EN)",
+ "version": "v11, 16.12.2026: пробы голоса Деда EN на слух владельцу, ролик не собирается. В v10 у каждой из 7 строк была своя пометка подачи, и eleven_v3 сыграл каждую строку отдельно. Здесь текст одним абзацем: у v3 одна пометка в самом начале, у multilingual v2 пометок нет. Растяжения по времени нет. Паузы не режутся, кроме одиночных длиннее 0,6 с (до 0,45 с, только в тишине, переход 30 мс).",
+ "voice": "6qsoFrRpZ35qnJOdDpOD",
+ "text": "Turned it over and they scored, then you think: 'I let everyone down'? So you hide from the puck. Happens to the best of us. Best answer to a mistake? Wanting to fix it. Three moves. One, tell yourself: 'Lesson learned.' Two, stick on the ice. Three, call for it. Hide, and the mistake stays. Call for the puck, and you're fixing it. Save this for your next game.",
+ "pause_over": 0.6,
+ "pause_to": 0.45,
+ "takes": [
+  {"id": "A1", "label": "v3, цельный абзац", "model": "eleven_v3", "tag": "[energetic, encouraging, lively pace]", "speed": 1.1},
+  {"id": "A2", "label": "v3, цельный абзац", "model": "eleven_v3", "tag": "[energetic, encouraging, lively pace]", "speed": 1.1},
+  {"id": "A3", "label": "v3, цельный абзац", "model": "eleven_v3", "tag": "[energetic, encouraging, lively pace]", "speed": 1.1},
+  {"id": "B1", "label": "multilingual v2", "model": "eleven_multilingual_v2", "speed": 1.1, "seed": 1101,
+   "settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": true}},
+  {"id": "B2", "label": "multilingual v2", "model": "eleven_multilingual_v2", "speed": 1.1, "seed": 1102,
+   "settings": {"stability": 0.4, "similarity_boost": 0.8, "style": 0.4, "use_speaker_boost": true}}
+ ]
+}
