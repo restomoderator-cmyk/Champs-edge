@@ -607,6 +607,11 @@ def top_bg(lamp=0, crowd=0):
     d.rectangle([0, 44, TW, 45], fill=RED[:3]); d.rectangle([0, 46, TW, 56], fill=(238, 242, 250)); d.rectangle([0, 57, TW, 59], fill=YEL[:3])
     im.alpha_composite(asset('sp_board').crop((0, 0, 120, 6)), (100, 48))
     im.alpha_composite(asset('rink_long'), (0, RY))
+    ICE = (223, 233, 245)                         # вместо синего блока художницы: вратарская площадь, как на настоящем катке
+    d.rectangle([104, RY + 80, 216, RY + 138], fill=ICE)
+    d.chord([160 - 60, GLINE - 46, 160 + 60, GLINE + 46], 0, 180, fill=RED[:3])
+    d.chord([160 - 58, GLINE - 44, 160 + 58, GLINE + 44], 0, 180, fill=(163, 212, 249))
+    d.rectangle([4, GLINE - 1, TW - 5, GLINE], fill=RED[:3])
     d.rectangle([156, NTOP - 9, 163, NTOP - 4], fill=(255, 70, 70) if lamp else (120, 30, 40))
     if lamp:
         im = shade(im, lambda x, y: np.clip(1 - np.hypot((x - 160) / 80.0, (y - NTOP - 20) / 50.0), 0, 1) * (0.5 if lamp == 2 else 0.3), (255, 80, 90), 4)

@@ -1,0 +1,1818 @@
+{
+ "pro": "Кадры дорисованы программой kadry_lib.py из спрайтов художницы. nogi: точка опоры на льду; golova: центр головы; ruka: ближняя перчатка; kryuk: конец крюка. Все герои смотрят вправо, зеркалить при выводе.",
+ "kadry": {
+  "maloy_beg_1": {
+   "gruppa": "Малой: бег (цикл 8 кадров)",
+   "opisanie": "толчок ближней",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    56,
+    38
+   ],
+   "ruka": [
+    59,
+    70
+   ],
+   "kryuk": [
+    85,
+    97
+   ]
+  },
+  "maloy_beg_2": {
+   "gruppa": "Малой: бег (цикл 8 кадров)",
+   "opisanie": "нога вытянута",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    58,
+    38
+   ],
+   "ruka": [
+    62,
+    69
+   ],
+   "kryuk": [
+    89,
+    97
+   ]
+  },
+  "maloy_beg_3": {
+   "gruppa": "Малой: бег (цикл 8 кадров)",
+   "opisanie": "подтянул ногу",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    56,
+    36
+   ],
+   "ruka": [
+    58,
+    69
+   ],
+   "kryuk": [
+    86,
+    97
+   ]
+  },
+  "maloy_beg_4": {
+   "gruppa": "Малой: бег (цикл 8 кадров)",
+   "opisanie": "ноги вместе",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    54,
+    38
+   ],
+   "ruka": [
+    56,
+    71
+   ],
+   "kryuk": [
+    82,
+    97
+   ]
+  },
+  "maloy_beg_5": {
+   "gruppa": "Малой: бег (цикл 8 кадров)",
+   "opisanie": "толчок дальней",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    56,
+    38
+   ],
+   "ruka": [
+    58,
+    71
+   ],
+   "kryuk": [
+    84,
+    97
+   ]
+  },
+  "maloy_beg_6": {
+   "gruppa": "Малой: бег (цикл 8 кадров)",
+   "opisanie": "нога вытянута",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    58,
+    38
+   ],
+   "ruka": [
+    61,
+    70
+   ],
+   "kryuk": [
+    88,
+    97
+   ]
+  },
+  "maloy_beg_7": {
+   "gruppa": "Малой: бег (цикл 8 кадров)",
+   "opisanie": "подтянул ногу",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    56,
+    36
+   ],
+   "ruka": [
+    58,
+    70
+   ],
+   "kryuk": [
+    85,
+    97
+   ]
+  },
+  "maloy_beg_8": {
+   "gruppa": "Малой: бег (цикл 8 кадров)",
+   "opisanie": "ноги вместе",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    54,
+    38
+   ],
+   "ruka": [
+    56,
+    71
+   ],
+   "kryuk": [
+    82,
+    97
+   ]
+  },
+  "maloy_tormoz_1": {
+   "gruppa": "Малой: торможение",
+   "opisanie": "корпус назад",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    46,
+    39
+   ],
+   "ruka": [
+    53,
+    70
+   ],
+   "kryuk": [
+    94,
+    97
+   ]
+  },
+  "maloy_tormoz_2": {
+   "gruppa": "Малой: торможение",
+   "opisanie": "присел, кант в лёд",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    43,
+    41
+   ],
+   "ruka": [
+    51,
+    71
+   ],
+   "kryuk": [
+    90,
+    97
+   ]
+  },
+  "maloy_tormoz_3": {
+   "gruppa": "Малой: торможение",
+   "opisanie": "встал",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    48,
+    38
+   ],
+   "ruka": [
+    52,
+    71
+   ],
+   "kryuk": [
+    80,
+    97
+   ]
+  },
+  "maloy_brosok_1": {
+   "gruppa": "Малой: замах, бросок, проводка",
+   "opisanie": "замах",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    52,
+    38
+   ],
+   "ruka": [
+    42,
+    74
+   ],
+   "kryuk": [
+    12,
+    86
+   ]
+  },
+  "maloy_brosok_2": {
+   "gruppa": "Малой: замах, бросок, проводка",
+   "opisanie": "клюшка вниз",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    57,
+    38
+   ],
+   "ruka": [
+    53,
+    74
+   ],
+   "kryuk": [
+    36,
+    97
+   ]
+  },
+  "maloy_brosok_3": {
+   "gruppa": "Малой: замах, бросок, проводка",
+   "opisanie": "удар по шайбе",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    60,
+    38
+   ],
+   "ruka": [
+    61,
+    71
+   ],
+   "kryuk": [
+    84,
+    97
+   ]
+  },
+  "maloy_brosok_4": {
+   "gruppa": "Малой: замах, бросок, проводка",
+   "opisanie": "проводка",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    58,
+    38
+   ],
+   "ruka": [
+    65,
+    64
+   ],
+   "kryuk": [
+    96,
+    66
+   ]
+  },
+  "maloy_brosok_5": {
+   "gruppa": "Малой: замах, бросок, проводка",
+   "opisanie": "смотрит вслед",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    52,
+    36
+   ],
+   "ruka": [
+    59,
+    62
+   ],
+   "kryuk": [
+    87,
+    49
+   ]
+  },
+  "maloy_pas_1": {
+   "gruppa": "Малой: пас",
+   "opisanie": "отвёл клюшку",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    52,
+    38
+   ],
+   "ruka": [
+    50,
+    74
+   ],
+   "kryuk": [
+    34,
+    97
+   ]
+  },
+  "maloy_pas_2": {
+   "gruppa": "Малой: пас",
+   "opisanie": "толкнул шайбу",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    55,
+    38
+   ],
+   "ruka": [
+    57,
+    71
+   ],
+   "kryuk": [
+    82,
+    97
+   ]
+  },
+  "maloy_pas_3": {
+   "gruppa": "Малой: пас",
+   "opisanie": "проводил",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    54,
+    37
+   ],
+   "ruka": [
+    59,
+    69
+   ],
+   "kryuk": [
+    99,
+    97
+   ]
+  },
+  "maloy_padenie_1": {
+   "gruppa": "Малой: падение и подъём",
+   "opisanie": "споткнулся",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    64,
+    38
+   ],
+   "ruka": [
+    69,
+    59
+   ],
+   "kryuk": [
+    90,
+    39
+   ]
+  },
+  "maloy_padenie_2": {
+   "gruppa": "Малой: падение и подъём",
+   "opisanie": "сел на лёд",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    45,
+    49
+   ],
+   "ruka": [
+    34,
+    84
+   ],
+   "kryuk": [
+    70,
+    107
+   ]
+  },
+  "maloy_padenie_3": {
+   "gruppa": "Малой: падение и подъём",
+   "opisanie": "на колене",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    55,
+    41
+   ],
+   "ruka": [
+    57,
+    74
+   ],
+   "kryuk": [
+    68,
+    97
+   ]
+  },
+  "maloy_padenie_4": {
+   "gruppa": "Малой: падение и подъём",
+   "opisanie": "встаёт",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    58,
+    37
+   ],
+   "ruka": [
+    58,
+    71
+   ],
+   "kryuk": [
+    79,
+    97
+   ]
+  },
+  "maloy_povorot_1": {
+   "gruppa": "Малой: поворот к камере",
+   "opisanie": "в профиль (её кадр, кукла)",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    49,
+    37
+   ],
+   "ruka": [
+    51,
+    71
+   ],
+   "kryuk": [
+    78,
+    97
+   ]
+  },
+  "maloy_povorot_2": {
+   "gruppa": "Малой: поворот к камере",
+   "opisanie": "голова в три четверти",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    48,
+    37
+   ],
+   "ruka": [
+    51,
+    71
+   ],
+   "kryuk": [
+    78,
+    97
+   ]
+  },
+  "maloy_povorot_3": {
+   "gruppa": "Малой: поворот к камере",
+   "opisanie": "три четверти, клюшка у ноги",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    48,
+    37
+   ],
+   "ruka": [
+    48,
+    74
+   ],
+   "kryuk": [
+    62,
+    97
+   ]
+  },
+  "maloy_vybil_1": {
+   "gruppa": "Малой: выбивание шайбы",
+   "opisanie": "присел, ждёт",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    57,
+    37
+   ],
+   "ruka": [
+    60,
+    69
+   ],
+   "kryuk": [
+    95,
+    97
+   ]
+  },
+  "maloy_vybil_2": {
+   "gruppa": "Малой: выбивание шайбы",
+   "opisanie": "выпад клюшкой",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    62,
+    40
+   ],
+   "ruka": [
+    66,
+    68
+   ],
+   "kryuk": [
+    109,
+    97
+   ]
+  },
+  "maloy_radost_1": {
+   "gruppa": "Малой: радость",
+   "opisanie": "прыжок, клюшка вверх",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    95
+   ],
+   "golova": [
+    49,
+    31
+   ],
+   "ruka": [
+    39,
+    38
+   ],
+   "kryuk": [
+    35,
+    10
+   ]
+  },
+  "maloy_radost_2": {
+   "gruppa": "Малой: радость",
+   "opisanie": "кулак вверх",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    47,
+    37
+   ],
+   "ruka": [
+    56,
+    56
+   ],
+   "kryuk": [
+    71,
+    97
+   ]
+  },
+  "maloy_radost_3": {
+   "gruppa": "Малой: радость",
+   "opisanie": "на колене по льду",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    46,
+    41
+   ],
+   "ruka": [
+    38,
+    47
+   ],
+   "kryuk": [
+    31,
+    21
+   ]
+  },
+  "maloy_ponik_1": {
+   "gruppa": "Малой: поник и прячется (для «Ошибки»)",
+   "opisanie": "плечи вниз",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    54,
+    39
+   ],
+   "ruka": [
+    50,
+    74
+   ],
+   "kryuk": [
+    79,
+    97
+   ]
+  },
+  "maloy_ponik_2": {
+   "gruppa": "Малой: поник и прячется (для «Ошибки»)",
+   "opisanie": "голова ниже, клюшка волочится",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    58,
+    41
+   ],
+   "ruka": [
+    50,
+    75
+   ],
+   "kryuk": [
+    95,
+    97
+   ]
+  },
+  "maloy_pryachetsya_1": {
+   "gruppa": "Малой: поник и прячется (для «Ошибки»)",
+   "opisanie": "сжался",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    59,
+    45
+   ],
+   "ruka": [
+    61,
+    60
+   ],
+   "kryuk": [
+    82,
+    107
+   ]
+  },
+  "maloy_pryachetsya_2": {
+   "gruppa": "Малой: поник и прячется (для «Ошибки»)",
+   "opisanie": "рука на шлеме",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "ch_hero_profile_standi (голова, корпус), ноги/руки/клюшка дорисованы",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    61,
+    47
+   ],
+   "ruka": [
+    57,
+    52
+   ],
+   "kryuk": [
+    82,
+    107
+   ]
+  },
+  "maloy_lico_profil_norm": {
+   "gruppa": "Малой: эмоции, профиль",
+   "opisanie": "спокойно",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_profil_strah": {
+   "gruppa": "Малой: эмоции, профиль",
+   "opisanie": "страх",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_profil_styd": {
+   "gruppa": "Малой: эмоции, профиль",
+   "opisanie": "стыд",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_profil_udivlenie": {
+   "gruppa": "Малой: эмоции, профиль",
+   "opisanie": "удивление",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_profil_reshimost": {
+   "gruppa": "Малой: эмоции, профиль",
+   "opisanie": "решимость",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_profil_radost": {
+   "gruppa": "Малой: эмоции, профиль",
+   "opisanie": "радость",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_profil_obida": {
+   "gruppa": "Малой: эмоции, профиль",
+   "opisanie": "обида",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_profil_hitrost": {
+   "gruppa": "Малой: эмоции, профиль",
+   "opisanie": "хитрость",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_profil_ustalost": {
+   "gruppa": "Малой: эмоции, профиль",
+   "opisanie": "усталость",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_profil_smeh": {
+   "gruppa": "Малой: эмоции, профиль",
+   "opisanie": "смех",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_34_norm": {
+   "gruppa": "Малой: эмоции, три четверти",
+   "opisanie": "спокойно",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_34_strah": {
+   "gruppa": "Малой: эмоции, три четверти",
+   "opisanie": "страх",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_34_styd": {
+   "gruppa": "Малой: эмоции, три четверти",
+   "opisanie": "стыд",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_34_udivlenie": {
+   "gruppa": "Малой: эмоции, три четверти",
+   "opisanie": "удивление",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_34_reshimost": {
+   "gruppa": "Малой: эмоции, три четверти",
+   "opisanie": "решимость",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_34_radost": {
+   "gruppa": "Малой: эмоции, три четверти",
+   "opisanie": "радость",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_34_obida": {
+   "gruppa": "Малой: эмоции, три четверти",
+   "opisanie": "обида",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_34_hitrost": {
+   "gruppa": "Малой: эмоции, три четверти",
+   "opisanie": "хитрость",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_34_ustalost": {
+   "gruppa": "Малой: эмоции, три четверти",
+   "opisanie": "усталость",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "maloy_lico_34_smeh": {
+   "gruppa": "Малой: эмоции, три четверти",
+   "opisanie": "смех",
+   "razmer": [
+    30,
+    30
+   ],
+   "istochnik": "голова ch_hero_profile_standi, лицо дорисовано",
+   "nogi": [
+    14,
+    30
+   ],
+   "golova": [
+    14,
+    14
+   ]
+  },
+  "ded_palec_1": {
+   "gruppa": "Дед: жесты, моргание, рот",
+   "opisanie": "слушай сюда",
+   "razmer": [
+    40,
+    84
+   ],
+   "istochnik": "ch_grandfather_point",
+   "nogi": [
+    20,
+    84
+   ],
+   "golova": [
+    20,
+    14
+   ]
+  },
+  "ded_palec_2": {
+   "gruppa": "Дед: жесты, моргание, рот",
+   "opisanie": "слушай сюда (палец выше)",
+   "razmer": [
+    40,
+    84
+   ],
+   "istochnik": "ch_grandfather_point",
+   "nogi": [
+    20,
+    84
+   ],
+   "golova": [
+    20,
+    14
+   ]
+  },
+  "ded_termos_1": {
+   "gruppa": "Дед: жесты, моргание, рот",
+   "opisanie": "термос в руке",
+   "razmer": [
+    40,
+    84
+   ],
+   "istochnik": "ch_grandfather_point",
+   "nogi": [
+    20,
+    84
+   ],
+   "golova": [
+    20,
+    14
+   ]
+  },
+  "ded_termos_2": {
+   "gruppa": "Дед: жесты, моргание, рот",
+   "opisanie": "пьёт из термоса",
+   "razmer": [
+    40,
+    84
+   ],
+   "istochnik": "ch_grandfather_point",
+   "nogi": [
+    20,
+    84
+   ],
+   "golova": [
+    20,
+    14
+   ]
+  },
+  "ded_bloknot_pishet": {
+   "gruppa": "Дед: жесты, моргание, рот",
+   "opisanie": "пишет в блокнот, смотрит вниз",
+   "razmer": [
+    40,
+    84
+   ],
+   "istochnik": "ch_grandfather_note",
+   "nogi": [
+    20,
+    84
+   ],
+   "golova": [
+    20,
+    14
+   ]
+  },
+  "ded_prishur": {
+   "gruppa": "Дед: жесты, моргание, рот",
+   "opisanie": "прищур (её лицо stern на её позе cross, голова ниже)",
+   "razmer": [
+    40,
+    84
+   ],
+   "istochnik": "ch_grandfather_cross + fc stern",
+   "nogi": [
+    20,
+    84
+   ],
+   "golova": [
+    20,
+    14
+   ]
+  },
+  "ded_mahnul_1": {
+   "gruppa": "Дед: жесты, моргание, рот",
+   "opisanie": "махнул рукой, кадр 1",
+   "razmer": [
+    52,
+    84
+   ],
+   "istochnik": "ch_grandfather_point",
+   "nogi": [
+    20,
+    84
+   ],
+   "golova": [
+    20,
+    14
+   ]
+  },
+  "ded_mahnul_2": {
+   "gruppa": "Дед: жесты, моргание, рот",
+   "opisanie": "махнул рукой, кадр 2",
+   "razmer": [
+    52,
+    84
+   ],
+   "istochnik": "ch_grandfather_point",
+   "nogi": [
+    20,
+    84
+   ],
+   "golova": [
+    20,
+    14
+   ]
+  },
+  "ded_mahnul_3": {
+   "gruppa": "Дед: жесты, моргание, рот",
+   "opisanie": "махнул рукой, кадр 3",
+   "razmer": [
+    52,
+    84
+   ],
+   "istochnik": "ch_grandfather_point",
+   "nogi": [
+    20,
+    84
+   ],
+   "golova": [
+    20,
+    14
+   ]
+  },
+  "ded_hlopok_1": {
+   "gruppa": "Дед: жесты, моргание, рот",
+   "opisanie": "хлопает: ладони врозь",
+   "razmer": [
+    40,
+    84
+   ],
+   "istochnik": "ch_grandfather_point + руки из paper",
+   "nogi": [
+    20,
+    84
+   ],
+   "golova": [
+    20,
+    14
+   ]
+  },
+  "ded_hlopok_2": {
+   "gruppa": "Дед: жесты, моргание, рот",
+   "opisanie": "хлопает: ладони вместе",
+   "razmer": [
+    40,
+    84
+   ],
+   "istochnik": "ch_grandfather_point + руки из paper",
+   "nogi": [
+    20,
+    84
+   ],
+   "golova": [
+    20,
+    14
+   ]
+  },
+  "ded_lico_norm_morg": {
+   "gruppa": "Дед: жесты, моргание, рот",
+   "opisanie": "лицо norm: моргнул",
+   "razmer": [
+    40,
+    33
+   ],
+   "istochnik": "fc_grandfather_norm_c",
+   "nogi": [
+    20,
+    33
+   ],
+   "golova": [
+    20,
+    14
+   ]
+  },
+  "ded_lico_smirk_morg": {
+   "gruppa": "Дед: жесты, моргание, рот",
+   "opisanie": "лицо smirk: моргнул",
+   "razmer": [
+    40,
+    33
+   ],
+   "istochnik": "fc_grandfather_smirk_c",
+   "nogi": [
+    20,
+    33
+   ],
+   "golova": [
+    20,
+    14
+   ]
+  },
+  "ded_lico_sad_morg": {
+   "gruppa": "Дед: жесты, моргание, рот",
+   "opisanie": "лицо sad: моргнул",
+   "razmer": [
+    40,
+    33
+   ],
+   "istochnik": "fc_grandfather_sad_c",
+   "nogi": [
+    20,
+    33
+   ],
+   "golova": [
+    20,
+    14
+   ]
+  },
+  "ded_lico_norm_rot_pol": {
+   "gruppa": "Дед: жесты, моргание, рот",
+   "opisanie": "рот приоткрыт",
+   "razmer": [
+    40,
+    33
+   ],
+   "istochnik": "fc_grandfather_norm_c",
+   "nogi": [
+    20,
+    33
+   ],
+   "golova": [
+    20,
+    14
+   ]
+  },
+  "mass_partner_1": {
+   "gruppa": "Массовка: игроки на заднем плане",
+   "opisanie": "партнёр (своя форма, красная полоса на шлеме), кадр бега 1",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    56,
+    38
+   ],
+   "ruka": [
+    59,
+    70
+   ],
+   "kryuk": [
+    85,
+    97
+   ]
+  },
+  "mass_partner_2": {
+   "gruppa": "Массовка: игроки на заднем плане",
+   "opisanie": "партнёр (своя форма, красная полоса на шлеме), кадр бега 2",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    56,
+    36
+   ],
+   "ruka": [
+    58,
+    69
+   ],
+   "kryuk": [
+    86,
+    97
+   ]
+  },
+  "mass_partner_3": {
+   "gruppa": "Массовка: игроки на заднем плане",
+   "opisanie": "партнёр (своя форма, красная полоса на шлеме), кадр бега 3",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    56,
+    38
+   ],
+   "ruka": [
+    58,
+    71
+   ],
+   "kryuk": [
+    84,
+    97
+   ]
+  },
+  "mass_partner_4": {
+   "gruppa": "Массовка: игроки на заднем плане",
+   "opisanie": "партнёр (своя форма, красная полоса на шлеме), кадр бега 4",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    56,
+    36
+   ],
+   "ruka": [
+    58,
+    70
+   ],
+   "kryuk": [
+    85,
+    97
+   ]
+  },
+  "mass_sopernik_1": {
+   "gruppa": "Массовка: игроки на заднем плане",
+   "opisanie": "соперник (тёмная форма), кадр бега 1",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    56,
+    38
+   ],
+   "ruka": [
+    59,
+    70
+   ],
+   "kryuk": [
+    85,
+    97
+   ]
+  },
+  "mass_sopernik_2": {
+   "gruppa": "Массовка: игроки на заднем плане",
+   "opisanie": "соперник (тёмная форма), кадр бега 2",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    56,
+    36
+   ],
+   "ruka": [
+    58,
+    69
+   ],
+   "kryuk": [
+    86,
+    97
+   ]
+  },
+  "mass_sopernik_3": {
+   "gruppa": "Массовка: игроки на заднем плане",
+   "opisanie": "соперник (тёмная форма), кадр бега 3",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    56,
+    38
+   ],
+   "ruka": [
+    58,
+    71
+   ],
+   "kryuk": [
+    84,
+    97
+   ]
+  },
+  "mass_sopernik_4": {
+   "gruppa": "Массовка: игроки на заднем плане",
+   "opisanie": "соперник (тёмная форма), кадр бега 4",
+   "razmer": [
+    96,
+    104
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    44,
+    100
+   ],
+   "golova": [
+    56,
+    36
+   ],
+   "ruka": [
+    58,
+    70
+   ],
+   "kryuk": [
+    85,
+    97
+   ]
+  },
+  "tribuny_1": {
+   "gruppa": "Трибуны с движением",
+   "opisanie": "спокойные, кадр 1 (часть рядов привстала)",
+   "razmer": [
+    320,
+    64
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    0,
+    64
+   ]
+  },
+  "tribuny_2": {
+   "gruppa": "Трибуны с движением",
+   "opisanie": "спокойные, кадр 2 (часть рядов привстала)",
+   "razmer": [
+    320,
+    64
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    0,
+    64
+   ]
+  },
+  "tribuny_3": {
+   "gruppa": "Трибуны с движением",
+   "opisanie": "спокойные, кадр 3 (часть рядов привстала)",
+   "razmer": [
+    320,
+    64
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    0,
+    64
+   ]
+  },
+  "tribuny_ura_1": {
+   "gruppa": "Трибуны с движением",
+   "opisanie": "радуются, кадр 1",
+   "razmer": [
+    320,
+    64
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    0,
+    64
+   ]
+  },
+  "tribuny_ura_2": {
+   "gruppa": "Трибуны с движением",
+   "opisanie": "радуются, кадр 2",
+   "razmer": [
+    320,
+    64
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    0,
+    64
+   ]
+  },
+  "fx_bryzgi_1": {
+   "gruppa": "Эффекты",
+   "opisanie": "снежные брызги из-под конька, кадр 1",
+   "razmer": [
+    40,
+    24
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    2,
+    23
+   ]
+  },
+  "fx_bryzgi_2": {
+   "gruppa": "Эффекты",
+   "opisanie": "снежные брызги из-под конька, кадр 2",
+   "razmer": [
+    40,
+    24
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    2,
+    23
+   ]
+  },
+  "fx_bryzgi_3": {
+   "gruppa": "Эффекты",
+   "opisanie": "снежные брызги из-под конька, кадр 3",
+   "razmer": [
+    40,
+    24
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    2,
+    23
+   ]
+  },
+  "fx_par_1": {
+   "gruppa": "Эффекты",
+   "opisanie": "пар изо рта, кадр 1",
+   "razmer": [
+    16,
+    12
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    0,
+    8
+   ]
+  },
+  "fx_par_2": {
+   "gruppa": "Эффекты",
+   "opisanie": "пар изо рта, кадр 2",
+   "razmer": [
+    16,
+    12
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    0,
+    8
+   ]
+  },
+  "fx_par_3": {
+   "gruppa": "Эффекты",
+   "opisanie": "пар изо рта, кадр 3",
+   "razmer": [
+    16,
+    12
+   ],
+   "istochnik": "кукла Малого / crowd_calm, crowd_cheer / нарисовано",
+   "nogi": [
+    0,
+    8
+   ]
+  }
+ }
+}
