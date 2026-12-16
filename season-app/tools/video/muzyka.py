@@ -103,6 +103,33 @@ def crowd(path, seconds, seed=5):
     return path
 
 
+HITS = ('thud', 'slap', 'pop', 'swish')
+
+
+def hit(path, kind='thud', seed=9):
+    """Короткий звук события кодом: thud (шайба в сетку, приём паса), slap (крюк о лёд, бросок),
+    pop (облачко лопнуло), swish (шайба пошла). Чужих записей нет."""
+    rnd = np.random.default_rng(seed)
+    if kind == 'thud':
+        n = int(0.22 * SR); t = np.arange(n) / SR
+        x = np.sin(2 * np.pi * (110 - 140 * t) * t) * np.exp(-t * 26) + 0.5 * rnd.standard_normal(n) * np.exp(-t * 90)
+    elif kind == 'slap':
+        n = int(0.12 * SR); t = np.arange(n) / SR
+        x = rnd.standard_normal(n) * np.exp(-t * 70) + 0.6 * np.sin(2 * np.pi * 190 * t) * np.exp(-t * 40)
+    elif kind == 'pop':
+        n = int(0.16 * SR); t = np.arange(n) / SR
+        x = np.sign(np.sin(2 * np.pi * (420 + 2600 * t) * t)) * np.exp(-t * 22) * 0.6
+    else:
+        n = int(0.3 * SR); t = np.arange(n) / SR
+        x = rnd.standard_normal(n) * np.sin(np.pi * t / 0.3) ** 2 * 0.5
+        x = np.convolve(x, np.ones(6) / 6, mode='same')
+    x = x / (np.max(np.abs(x)) + 1e-9) * 0.7
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((x * 32767).astype('<i2').tobytes())
+    return path
+
+
 if __name__ == '__main__':
     import sys
     write(sys.argv[1] if len(sys.argv) > 1 else 'bed.wav', float(sys.argv[2]) if len(sys.argv) > 2 else 24)

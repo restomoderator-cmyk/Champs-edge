@@ -5,3 +5,4 @@ _logo
 # собирается скриптом make_pwa.py
 season-app/pwa/site/index.html
 season-app/pwa/site/sw.js
+__pycache__/

@@ -475,8 +475,25 @@ def draw_sub(img, spec, lang, L, clock, timing, t, final):
     K.draw_subtitle(d, L['speaker'], ch, n, final=final and ph.get('final', False), note=note, handle=handle)
 
 
+def _finish(img, spec, lang, L, clock, timing, t, final):
+    """Общее для всех роликов: окно реплики с субтитрами, рамка, выключение кинескопа."""
+    draw_sub(img, spec, lang, L, clock, timing, t, final)
+    d = ImageDraw.Draw(img)
+    b = 12
+    d.rectangle([0, 0, K.W, b], fill=K.BORDER); d.rectangle([0, K.H - b, K.W, K.H], fill=K.BORDER)
+    d.rectangle([0, 0, b, K.H], fill=K.BORDER); d.rectangle([K.W - b, 0, K.W, K.H], fill=K.BORDER)
+    crt0 = timing['cart_at'] + CRT_AT
+    if t >= crt0:
+        img = K.crt_off(img, min(1.0, (t - crt0) * FPS / CRT_FRAMES))
+    return img
+
+
 def frame_at(spec, lang, L, clock, timing, f):
     t = f / FPS
+    if spec.get('director'):                # сцены поставлены своим модулем (ключ "director"), остальное общее
+        import importlib
+        img, final = importlib.import_module(spec['director']).frame(spec, lang, L, clock, timing, t, f)
+        return _finish(img, spec, lang, L, clock, timing, t, final)
     shots = spec['shots']
     idx = 0
     for i, s in enumerate(shots):
@@ -567,12 +584,20 @@ def mix_audio(work, lang, timing, music, spec=None, clock=None):
     for sx in (spec or {}).get('sfx', []):
         if sx['type'] == 'crowd':
             a, b = clock.at(sx['t0'], lang), clock.at(sx['t1'], lang)
-            cw = M.crowd(os.path.join(work, 'crowd_%s.wav' % lang), b - a)
             n = len(ins) // 2
+            cw = M.crowd(os.path.join(work, 'crowd_%s_%d.wav' % (lang, n)), b - a)
             ins += ['-i', cw]
             fl = fl.replace('[o]', '[o0]', 1)
             fl += ';[%d]adelay=%d:all=1,volume=%.3f,apad=whole_dur=%.3f[c%d];[o0][c%d]amix=inputs=2:normalize=0:duration=first[o]' % (
                 n, int(a * 1000), sx.get('vol', 0.2), total, n, n)
+        elif sx['type'] in M.HITS:              # короткий звук события точно на кадре (удар, щелчок крюка, хлопок)
+            a = clock.at(sx['at'], lang)
+            n = len(ins) // 2
+            hw = M.hit(os.path.join(work, 'hit_%s_%d.wav' % (lang, n)), sx['type'])
+            ins += ['-i', hw]
+            fl = fl.replace('[o]', '[o0]', 1)
+            fl += ';[%d]adelay=%d:all=1,volume=%.3f,apad=whole_dur=%.3f[c%d];[o0][c%d]amix=inputs=2:normalize=0:duration=first[o]' % (
+                n, int(max(0, a) * 1000), sx.get('vol', 0.3), total, n, n)
     G.ff(*(ins + ['-filter_complex', fl, '-map', '[o]', '-ar', '48000', '-ac', '1', '-t', '%.3f' % total, raw]))
     m = loud(raw)
     out = os.path.join(work, 'mix_%s.wav' % lang)
