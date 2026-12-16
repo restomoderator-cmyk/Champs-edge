@@ -45,8 +45,10 @@
     send: function (res) { return false; },
     table: function (k) { return null; }
   };
-  function dnTableHtml(k) {
-    var rows = DN_SERVER.ready ? DN_SERVER.table(k) : null;
+  function dnTableHtml(k, fin) {
+    var rows = DN_SERVER.ready ? DN_SERVER.table(k) : null, nt = '';
+    // на тестовой площадке (игра открыта по общей ссылке) остаётся прежняя таблица счёта матча: её рисует net-next.js
+    try { if (typeof netTabHtml === 'function') nt = netTabHtml(k, dayMatch(k)) || ''; } catch (e) {} if (nt) return nt; if (!fin) return '';
     if (rows && rows.length) return '<section class="panel"><span class="tag">' + dnL('ТАБЛИЦА ДНЯ', 'TODAY\'S BOARD') + '</span>' + rows.slice(0, 20).map(function (q, i) { return '<p class="note" style="display:flex;justify-content:space-between;gap:8px;margin:4px 0' + (q.me ? ';color:#fee761' : '') + '"><span>' + (i + 1) + '. ' + esc(q.n) + '</span><b>' + (+q.total || 0) + '</b></p>'; }).join('') + '</section>';
     return '<section class="panel" id="dnsoon"><span class="tag">' + dnL('ТАБЛИЦА ДНЯ', 'TODAY\'S BOARD') + '</span><p class="note">' + dnL('Общая таблица скоро. Пока сравнивай день с другом: отправь ему итог или код дня.', 'The world board is coming soon. For now compare your day with a friend: send your result or your day code.') + '</p></section>';
   }
@@ -96,7 +98,7 @@
     '0408': ['НЕЧЕГО ТЕРЯТЬ', 'NOTHING TO LOSE', 'В 1976 году аутсайдер обыграл чемпионов мира.', 'In 1976 an underdog beat the world champions.', 'win2', 1.08, ''],
     '0415': ['ВОСЕМЬ ЩУПАЛЕЦ', 'EIGHT ARMS', 'В 1952 году на лёд бросили осьминога.', 'In 1952 someone threw an octopus onto the ice.', 'win', 1, ''],
     '0418': ['СЕДЬМОЙ МАТЧ', 'GAME SEVEN', 'В 1987 году седьмой матч серии закончился в четвёртом овертайме.', 'In 1987 a Game Seven ended in the fourth overtime.', 'late', 1.05, ''],
-    '0426': ['ЛЕТНИЙ ЛЁД', 'SUMMER ICE', 'В 1920 году хоккей впервые сыграли на Олимпиаде. Она была летней.', 'In 1920 hockey made its Olympic debut. At the Summer Games.', 'first', 1, ''],
+    '0426': ['ЛЕТНИЙ ЛЁД', 'SUMMER ICE', 'В 1920 году хоккей впервые сыграли на главных играх планеты. Игры были летними.', 'In 1920 hockey debuted at the biggest Games in the world. They were the Summer Games.', 'first', 1, ''],
     '0518': ['ХОЗЯЕВА', 'HOME CROWD', 'В 2008 году финал перевернули со счёта 2:4 и выиграли в овертайме.', 'In 2008 a final was turned around from 2-4 down and won in overtime.', 'comeback', 1.05, ''],
     '0520': ['ТУМАН', 'THE FOG', 'В 1975 году финал играли в тумане, а над льдом летала летучая мышь.', 'In 1975 a final was played in fog, with a bat flying over the ice.', 'narrow', 1, 'fog'],
     '0522': ['СБОРНАЯ ЗВЁЗД', 'ALL-STAR LINEUP', 'В 2025 году скромная сборная выбила фаворита чемпионата мира.', 'In 2025 a modest national team knocked out the tournament favorite.', 'late', 1.15, ''],
@@ -168,6 +170,7 @@
     if (d.fin) return; var k = d.k, n = dayIdx(k), tot = dnTotal(d), rn = dnRowNow(), pl = dnPlan(k);
     if (rn.rest) { S.dnSkip = n - 1; S.dnRest = k; }
     S.dayRow = S.dayLast === k ? S.dayRow || 1 : (rn.row || 0) + 1; S.dayLast = k; S.dnAll = (S.dnAll || 0) + 1; d.fin = 1; d.tot = tot; d.rec = tot > (S.dnBest || 0) ? 1 : 0; S.dnBest = Math.max(S.dnBest || 0, tot); d.row = S.dayRow; d.rested = rn.rest ? 1 : 0;
+    S.daily = S.daily || {}; if (!S.daily[k]) S.daily[k] = { id: pl.id || 0, you: 0, riv: 0, st: 0, hot: 0, pts: tot }; /* метка «сегодня сыгран» в раздевалке читает это поле */
     S.dnH = S.dnH || {}; S.dnH[k] = [tot, d.sl.pts || 0, d.qz.pts || 0, d.mt.pts || 0]; var ks = Object.keys(S.dnH).sort(); while (ks.length > 60) delete S.dnH[ks.shift()];
     d.stk = dnStickers(S.dayRow, pl.leg, tot); d.code = dnCodeMake(k, d.sl.pts || 0, d.qz.pts || 0, d.mt.pts || 0);
     save(); logDay0(0, 'day_end', { tot: tot, sl: d.sl.pts || 0, qz: d.qz.pts || 0, mt: d.mt.pts || 0, row: S.dayRow });
@@ -205,7 +208,7 @@
       (pl.leg ? '<section class="panel panel--hot" id="dnleg"><span class="tag tag--red">' + dnL('ЛЕГЕНДАРНЫЙ СОПЕРНИК', 'LEGEND RIVAL') + '</span><p><b>' + esc(pl.team) + '.</b> ' + esc(pl.line) + '</p><p class="note">' + dnL('Соперник выдуман по мотивам этого дня в истории хоккея.', 'The rival is made up, inspired by this day in hockey history.') + '</p></section>' : '') +
       '<section class="panel"><div class="stats" style="grid-template-columns:1fr auto"><span>' + dnL('Дней подряд', 'Day streak') + '</span><b>' + rn.row + '</b><span>' + dnL('Всего дней', 'Days played') + '</span><b>' + (S.dnAll || 0) + '</b><span>' + dnL('Лучший день', 'Best day') + '</span><b>' + (S.dnBest || 0) + '</b></div>' +
       '<p class="note">' + (rn.rest && !rn.played ? dnL('Вчера Дед дал выходной: серия не сгорела. Выходной один в неделю.', 'Gramps gave you yesterday off: your streak is safe. One day off a week.') : dnL('Один пропуск в неделю Дед прощает: серия не сгорит.', 'Gramps forgives one missed day a week: your streak survives.')) + ' ' + dnRowNext(rn.row) + '</p></section>' +
-      (d.fin ? dnTableHtml(k) : '') +
+      dnTableHtml(k, d.fin) +
       '<button class="opt" type="button" data-act="dnghost"><b>' + (S.dnGhostOff ? dnL('ПРИЗРАК В СЛАЛОМЕ: НЕТ', 'SLALOM GHOST: OFF') : dnL('ПРИЗРАК В СЛАЛОМЕ: ЕСТЬ', 'SLALOM GHOST: ON')) + '</b><span>' + dnL('Призрак это твой лучший заезд: он едет рядом.', 'The ghost is your best run, skating beside you.') + '</span></button>';
     var foot = d.fin ? '<button class="btn" type="button" data-act="dnend">' + dnL('ИТОГ ДНЯ ▶', 'DAY RESULT ▶') + '</button><div class="dnfun"><button class="opt" type="button" data-act="dnfun" data-k="sl"><b>' + dnL('СЛАЛОМ', 'SLALOM') + '</b></button><button class="opt" type="button" data-act="dnfun" data-k="qz"><b>' + dnL('КВИЗ', 'QUIZ') + '</b></button><button class="opt" type="button" data-act="dnfun" data-k="mt"><b>' + dnL('МАТЧ', 'GAME') + '</b></button></div>' :
       '<button class="btn" type="button" data-act="dailygo">' + (st === 'sl' && !d.sl ? dnL('НАЧАТЬ ДЕНЬ ▶', 'START THE DAY ▶') : st === 'sl' ? dnL('СЛАЛОМ ▶', 'SLALOM ▶') : st === 'qz' ? dnL('ДАЛЬШЕ: КВИЗ ▶', 'NEXT: QUIZ ▶') : dnL('ДАЛЬШЕ: МАТЧ ▶', 'NEXT: GAME ▶')) + '</button>';
@@ -327,7 +330,7 @@
       '<canvas id="dncard" width="1080" height="1920" style="display:block;width:100%;max-width:270px;margin:8px auto;image-rendering:pixelated" role="img" aria-label="' + dnL('Табло дня', 'Day scoreboard') + '"></canvas>' +
       (d.rested ? '<p class="note" style="text-align:center">' + dnL('Вчера Дед дал выходной. Серия продолжается.', 'Gramps gave you yesterday off. The streak goes on.') + '</p>' : '') + stk +
       '<section class="panel"><span class="tag">' + dnL('ИТОГ ТЕКСТОМ', 'RESULT AS TEXT') + '</span><pre id="dntext" class="dntext">' + esc(dnText(d)) + '</pre>' +
-      '<p class="note">' + dnL('Код дня: ', 'Day code: ') + '<b>' + d.code + '</b>. ' + dnL('Друг вводит его в поле «Код друга» и видит, кто кого.', 'A friend types it into the Friend Code box to see who won the day.') + '</p></section>' + dnTableHtml(d.k) + '<p class="note" id="dnmsg" style="text-align:center"></p>',
+      '<p class="note">' + dnL('Код дня: ', 'Day code: ') + '<b>' + d.code + '</b>. ' + dnL('Друг вводит его в поле «Код друга» и видит, кто кого.', 'A friend types it into the Friend Code box to see who won the day.') + '</p></section>' + dnTableHtml(d.k, 1) + '<p class="note" id="dnmsg" style="text-align:center"></p>',
       '<button class="btn" type="button" data-act="dnshare">' + dnL('ПОДЕЛИТЬСЯ ТАБЛО', 'SHARE SCOREBOARD') + '</button><button class="opt" type="button" data-act="dntext"><b>' + dnL('ПОДЕЛИТЬСЯ ТЕКСТОМ', 'SHARE AS TEXT') + '</b></button><button class="opt" type="button" data-act="home"><b>' + dnL('В РАЗДЕВАЛКУ', 'LOCKER ROOM') + '</b></button>');
     dnCard(d, pl);
   }

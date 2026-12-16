@@ -11,6 +11,7 @@ if os.path.exists(here + '/patch-r13.py'): subprocess.check_call([sys.executable
 if os.path.exists(here + '/patch-r14.py'): subprocess.check_call([sys.executable, here + '/patch-r14.py'], cwd=tmp)
 if os.path.exists(here + '/patch-art.py'): subprocess.check_call([sys.executable, here + '/patch-art.py'], cwd=tmp)
 if os.path.exists(here + '/patch-r15.py'): subprocess.check_call([sys.executable, here + '/patch-r15.py'], cwd=tmp)
+if os.path.exists(here + '/patch-dvor.py'): subprocess.check_call([sys.executable, here + '/patch-dvor.py'], cwd=tmp)
 src = open(tmp + '/mvp2.html', encoding='utf-8').read(); shutil.rmtree(tmp)
 main = open(repo + '/js/main.js', encoding='utf-8').read()
 css = open(repo + '/css/style.css', encoding='utf-8').read()

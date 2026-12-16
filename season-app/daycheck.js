@@ -3,13 +3,15 @@
 const { chromium } = require('playwright'); const D = __dirname; const OUT = process.env.DAY_OUT || '';
 const SAVE = () => { const d = {}, st = {}; for (let i = 1; i <= 20; i++) { d[i] = true; st[i] = 2; } return { v20: 1, la: 1, sound: false, done: d, stars: st, role: 'F', num: '9', values: ['Смелость', 'Упорство', 'Радость игры'], core: true, taught: true, celeAsk: 1, trust: 2, room: 2, rep: 1, form: 1, tips: { air: 1, duel5: 1 } }; };
 (async () => {
+  // своя копия страницы: рядом могут пересобирать игру, пока идёт проверка
+  const fs = require('fs'), PAGE = require('path').join(require('os').tmpdir(), 'daycheck-' + process.pid + '.html'); fs.copyFileSync(process.env.DAY_PAGE || (D + '/test-next.html'), PAGE); process.on('exit', () => { try { fs.unlinkSync(PAGE); } catch (e) {} });
   const b = await chromium.launch(); const checks = []; const ck = (n, ok, d) => checks.push([!!ok, n, d == null ? '' : d]); const errs = [];
   const open = async (o) => { o = o || {}; const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, deviceScaleFactor: 1 });
     if (o.time) { /* часы телефона: ставим дату */ }
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
     if (o.time) await p.clock.install({ time: new Date(o.time) });
     // сохранение кладём без addInitScript: на file:// он при перезагрузке иногда видит пустое хранилище и затирает сохранение
-    await p.goto('file://' + D + '/test-next.html'); await p.evaluate(([s, extra]) => { localStorage.clear(); localStorage.setItem('ce-season-mvp-3', JSON.stringify(Object.assign(s, extra || {}))); }, [SAVE(), o.save || null]); await p.reload(); if (o.time) await p.clock.runFor(800); else await p.waitForTimeout(700); if (!o.full) await p.evaluate(() => window.__mvp.seg(4)); return p; };
+    await p.goto('file://' + PAGE); await p.evaluate(([s, extra]) => { localStorage.clear(); localStorage.setItem('ce-season-mvp-3', JSON.stringify(Object.assign(s, extra || {}))); }, [SAVE(), o.save || null]); await p.reload(); if (o.time) await p.clock.runFor(800); else await p.waitForTimeout(700); if (!o.full) await p.evaluate(() => window.__mvp.seg(4)); return p; };
   const shot = async (p, n) => { if (OUT) await p.screenshot({ path: OUT + '/' + n + '.png' }); };
   const act = (p, a, k) => p.evaluate(([a, k]) => { const e = document.createElement('button'); e.setAttribute('data-act', a); if (k) e.setAttribute('data-k', k); e.style.display = 'none'; document.getElementById('app').appendChild(e); e.click(); }, [a, k || '']);
   const S = p => p.evaluate(() => JSON.parse(JSON.stringify(window.__mvp.s())));
