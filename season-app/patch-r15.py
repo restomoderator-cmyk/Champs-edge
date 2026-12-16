@@ -45,7 +45,7 @@ fin("</style>", r"""
 .dnov { position: fixed; inset: 0; z-index: 400; background: #181425; display: flex; align-items: center; justify-content: center; }
 .dnov #dnmount { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .dnov--qz #dnmount { display: block; overflow: auto; }
-.dnov #dnexit { position: absolute; left: 8px; top: max(8px, env(safe-area-inset-top, 0px)); z-index: 2; min-height: 34px; padding: 0 10px; border: 2px solid #3a4466; background: rgba(24,20,37,.8); color: #c0cbdc; font-family: var(--body); font-size: 15px; letter-spacing: .04em; }
+.dnov #dnexit { position: absolute; right: 8px; bottom: max(10px, env(safe-area-inset-bottom, 0px)); z-index: 2; min-height: 34px; padding: 0 10px; border: 2px solid #3a4466; background: rgba(24,20,37,.8); color: #c0cbdc; font-family: var(--body); font-size: 15px; letter-spacing: .04em; }
 .dnov #dnexit.on { border-color: #e43b44; color: #fff; background: #e43b44; }
 .dngate { position: fixed; inset: 0; z-index: 500; background: rgba(24,20,37,.92); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .dngate__in { width: 100%; max-width: 320px; background: #262b44; border: 3px solid #3a4466; padding: 14px; display: flex; flex-direction: column; gap: 10px; font-family: var(--body); color: #fff; }

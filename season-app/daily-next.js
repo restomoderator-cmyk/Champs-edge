@@ -276,7 +276,7 @@
     DSNAP = JSON.stringify(S); try { localStorage.setItem(DNSNAPKEY, DSNAP); } catch (e) {}
     if (score) { d.mt = { on: 1, pts: 0 }; save(); try { localStorage.setItem(DNSNAPKEY, DSNAP); } catch (e) {} logDay0(0, 'day_stage', { st: 'mt' }); }
     // равная сила у всех: сезонные улучшения на матч дня не действуют (после матча состояние вернётся из снимка)
-    S.core = core; S.pre = {}; S.ritual = false; S.form = 1; S.room = 1; S.trust = 1; S.rep = 0; S.mode = null; S.offer = null;
+    S.core = core; S.pre = {}; S.pre[id] = { dn: 1 }; /* сцена перед матчем из сезона в матче дня не идёт */ S.ritual = false; S.form = 1; S.room = 1; S.trust = 1; S.rep = 0; S.mode = null; S.offer = null;
     DNFIX = { id: id, team: m.team, name: m.name, soft: T.soft[id], t: 0 }; m.team = pl.teamRu; m.name = 'МАТЧ ДНЯ'; if (pl.soft !== 1) T.soft[id] = (T.soft[id] || 1) * pl.soft;
     startMatch(id); if (!G) { dnUnfix(); dSnapBack(); return; }
     for (var li = LOG.length - 1; li >= 0 && li > LOG.length - 6; li--) if (LOG[li].m === id && (LOG[li].e === 'start' || LOG[li].e === 'open')) { LOG[li].m = 0; LOG[li].daily = 1; }
