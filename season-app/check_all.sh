@@ -11,5 +11,6 @@ SEASON_STATE= MAXM=7 SEASON_PAGE=test-next.html timeout 330 node botplay.js 4 > 
 n=$(grep -c "МАТЧ" /tmp/season-bot.log); e=$(grep -c "errors \[\]" /tmp/season-bot.log)
 if grep -q "GUARD\|Error" /tmp/season-bot.log; then fail="$fail экран"; elif [ "$n" -lt 7 ]; then fail="$fail экран(сыграно_$n)"; fi
 node mechcheck.js > /tmp/season-mech.log 2>&1 || node mechcheck.js > /tmp/season-mech.log 2>&1 || fail="$fail приёмы"
-tail -1 /tmp/season-mech.log; tail -1 /tmp/season-sim.log; tail -1 /tmp/season-text.log; echo "бот-игрок (касания двумя пальцами): матчей сыграно $n"
+timeout 500 node daycheck.js > /tmp/season-day.log 2>&1 || timeout 500 node daycheck.js > /tmp/season-day.log 2>&1 || fail="$fail матч_дня"
+tail -1 /tmp/season-day.log; tail -1 /tmp/season-mech.log; tail -1 /tmp/season-sim.log; tail -1 /tmp/season-text.log; echo "бот-игрок (касания двумя пальцами): матчей сыграно $n"
 if [ -z "$fail" ]; then echo "ВСЁ В ПОРЯДКЕ"; else echo "НЕ ПРОШЛО:$fail (подробности в /tmp/season-*.log)"; exit 1; fi
