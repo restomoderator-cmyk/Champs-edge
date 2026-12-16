@@ -67,7 +67,7 @@
       return b === 'anna' ? 6 : b === 'hero2' ? 4 : b === 'father' ? 2 : 0;
     }
     // лиц пока нет, художник дорисует: берём ближайшее. Пришёл файл: строку убрать
-    var FACE_WAIT = { 'fc_spark_stern_c.png': 'fc_spark_sad_c.png', 'fc_spark_stern_o.png': 'fc_spark_sad_o.png', 'fc_hero2_stern_o.png': 'fc_hero2_stern_c.png' };
+    var FACE_WAIT = {}; /* три недостающих лица пришли 14 декабря (fc_spark_stern_c/o, fc_hero2_stern_o) */
     // форма бирюзовая: перекрашивается в цвет команды
     var UNI = { hero: 1, dad: 1, barbell: 1, kid: 1, hero2: 1, hero3: 1, quiet: 1, spark: 1, stand: 1 };
     // облики: кто из персонажей без своей фигуры художника на чьей фигуре нарисован. Волосы и форма перекрашиваются
@@ -109,6 +109,7 @@
       var uni = !kit && base === 'hero' && p === 'stand' && !o.coat; if (kit) p = kit; if (uni) p = o.arm === 'up' ? 'up' : 'sit';
       o._prop = /_(note|paper)$/.test(p);
       var bn = 'ch_' + base + '_' + p + '.png', fn = 'fc_' + base + '_' + emo + '_' + (o.talk ? 'o' : 'c') + '.png'; if (!AS[fn] && FACE_WAIT[fn]) fn = FACE_WAIT[fn]; if (!img(fn)) fn = 'fc_' + base + '_norm_c.png';
+      if ((base === 'king' || base === 'cap') && o.tint && o.tint !== 'coat' && o.tint !== 'coach' && AS['ch_' + base + '_' + p + '_2.png']) bn = 'ch_' + base + '_' + p + '_2.png';
       function get(nm) { if (o.tint === 'coach') return recolor(nm, 'coach'); return hair || shirt || opt ? skinned(nm, base, hair, shirt, opt) : img(nm); }
       var b = get(bn), f = /_sad$/.test(p) ? null : get(fn);
       if (!b || !b.complete || !b.naturalWidth) return false;
@@ -533,6 +534,11 @@
     function sky(c, top, bot, h) { var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, top); g.addColorStop(1, bot); c.fillStyle = g; c.fillRect(0, 0, 320, h); }
     function floorFade(c, col, y) { var g = c.createLinearGradient(0, y, 0, 480); g.addColorStop(0, col); g.addColorStop(1, '#0e0c18'); c.fillStyle = g; c.fillRect(0, y, 320, 480 - y); }
     function seatBench(c, col, x0, x1) { A(c, '#000000', 0.35, x0 + 1, 214, x1 - x0 - 2, 4); R(c, INK, x0 - 1, 183, x1 - x0 + 2, 9); R(c, col, x0, 184, x1 - x0, 6); R(c, sh(col, 0.3), x0, 184, x1 - x0, 1); R(c, sh(col, -0.4), x0, 190, x1 - x0, 2); [x0 + 9, Math.round((x0 + x1) / 2), x1 - 15].forEach(function (lx) { R(c, sh(col, -0.55), lx, 192, 6, 22); }); }
+    // фоны художницы 320 на 480 (сдача 14 декабря): bg_away гостевая раздевалка, bg_corridor коридор арены, bg_night комната героя ночью, bg_street ночная улица.
+    // dy: на сколько точек фон сдвинут, чтобы лавка и пол встали под фигуры. Свитера на bg_away перекрашиваются в цвета клуба героя, как в своей раздевалке
+    var ABG = { 'bg_away.png': 0, 'bg_corridor.png': 0, 'bg_night.png': 0, 'bg_street.png': 0 };
+    function artBg(c, n, key) { if (typeof AS === 'undefined' || !AS[n]) return false; var kt = n === 'bg_away.png' && key && typeof kitTint === 'function' ? kitTint(key) : '', im = kt ? recolor(n, kt) : img(n); if (!im || im.complete === false || !im.naturalWidth) return false;
+      var dy = ABG[n] || 0; c.drawImage(im, 0, dy); if (dy < 0) c.drawImage(im, 0, 480 + dy, 320, -dy, 0, 480 + dy, 320, -dy); return true; }
     var ALT = {
       bus: function (c, fx) { var t = fx ? fx.t : 0, k, x;
         R(c, '#1b1930', 0, 0, 320, 480); R(c, '#2a2742', 0, 60, 320, 130); R(c, '#3a3658', 0, 60, 320, 4); R(c, '#12101f', 0, 0, 320, 60);
@@ -544,7 +550,7 @@
         R(c, INK, 84, 189, 226, 9); R(c, '#9e2835', 85, 190, 224, 6); R(c, sh('#9e2835', 0.25), 85, 190, 224, 1); R(c, '#12101f', 85, 198, 224, 20);
         floorFade(c, '#26233a', 218); for (k = 0; k < 8; k++) A(c, '#000000', 0.2, 0, 228 + k * 14, 320, 1); R(c, '#fee761', 60, 222, 260, 2);
         A(c, '#fff7d6', 0.08 + 0.02 * Math.sin(t * 3), 60, 60, 260, 160); },
-      away: function (c, fx, key) { var a = recolor('room_cold.png', 'away') || recolor('room_warm.png', 'away'); if (a) c.drawImage(a, 0, 0); else R(c, '#3b2a2a', 0, 0, 320, 480); A(c, '#0e0c18', 0.12, 0, 0, 320, 480);
+      away: function (c, fx, key) { if (artBg(c, 'bg_away.png', key)) return; var a = recolor('room_cold.png', 'away') || recolor('room_warm.png', 'away'); if (a) c.drawImage(a, 0, 0); else R(c, '#3b2a2a', 0, 0, 320, 480); A(c, '#0e0c18', 0.12, 0, 0, 320, 480);
         R(c, INK, 16, 88, 46, 16); R(c, '#f4f4f4', 17, 89, 44, 14); c.fillStyle = INK; c.font = '6px "Press Start 2P", monospace'; c.textBaseline = 'top'; c.fillText('ГОСТИ', 22, 93); },
       office: function (c) { var k;
         sky(c, '#23283f', '#3a4466', 190); for (k = 0; k < 320; k += 24) A(c, '#000000', 0.08, k, 0, 1, 190); R(c, '#5a6988', 0, 166, 320, 3);
@@ -567,7 +573,7 @@
         glow(c, 200, 40, 150, 'rgba(254,200,120,' + (0.2 + 0.015 * Math.sin(t * 5)).toFixed(3) + ')'); R(c, '#3a4466', 190, 0, 20, 10); R(c, '#feae34', 186, 10, 28, 8); },
       homeFront: function (c) { A(c, '#000000', 0.35, 238, 262, 74, 4); R(c, INK, 233, 205, 82, 10); R(c, '#f4f4f4', 234, 206, 80, 7); R(c, '#e43b44', 234, 211, 80, 2); R(c, sh('#8a5a44', -0.3), 240, 215, 5, 48); R(c, sh('#8a5a44', -0.3), 303, 215, 5, 48); R(c, '#c0cbdc', 240, 215, 68, 16); for (var k = 0; k < 6; k++) R(c, '#e43b44', 242 + k * 11, 217, 5, 5);
         R(c, INK, 240, 190, 18, 16); R(c, '#2ce8f5', 241, 191, 16, 14); R(c, '#ffffff', 241, 191, 16, 3); R(c, INK, 257, 194, 5, 3); R(c, INK, 246, 187, 6, 4); R(c, '#f4f4f4', 266, 198, 8, 8); R(c, '#b86f50', 267, 199, 6, 2); R(c, '#ead4aa', 280, 199, 28, 7); R(c, INK, 282, 201, 14, 1); R(c, '#8b9bb4', 282, 203, 22, 1); },
-      myroom: function (c, fx) { var k, t = fx ? fx.t : 0;
+      myroom: function (c, fx) { if (artBg(c, 'bg_night.png')) return; var k, t = fx ? fx.t : 0;
         sky(c, '#1d2440', '#2e3a5e', 190); for (k = 0; k < 320; k += 18) A(c, '#ffffff', 0.04, k, 0, 2, 190); R(c, '#1a1f36', 0, 180, 320, 10); R(c, '#4a5a86', 0, 178, 320, 2);
         R(c, INK, 92, 62, 54, 70); R(c, '#0b1026', 94, 64, 50, 66); for (k = 0; k < 9; k++) A(c, '#ffffff', 0.7, 96 + (k * 19) % 46, 66 + (k * 13) % 40, 1, 1); for (k = 0; k < 6; k++) A(c, '#ffffff', 0.5, 96 + ((k * 31 + t * 6) % 46), 66 + ((k * 23 + t * 14) % 62), 1, 1);
         c.fillStyle = '#fee761'; c.beginPath(); c.arc(132, 78, 6, 0, 6.3); c.fill(); c.fillStyle = '#0b1026'; c.beginPath(); c.arc(135, 76, 5, 0, 6.3); c.fill();
@@ -585,7 +591,7 @@
         A(c, '#000000', 0.35, 88, 216, 44, 4); R(c, INK, 87, 196, 44, 22); R(c, '#9e2835', 88, 197, 42, 20); R(c, '#e43b44', 88, 197, 42, 6); R(c, '#fee761', 96, 208, 24, 2); R(c, INK, 98, 191, 20, 6); R(c, '#9e2835', 100, 193, 16, 3);
         glow(c, 286, 176, 120, 'rgba(254,200,120,' + (0.2 + 0.012 * Math.sin(t * 5)).toFixed(3) + ')'); },
       // кровать и лампа на тумбочке: перед людьми
-      myroomFront: function (c) { A(c, '#000000', 0.35, 250, 264, 70, 4); R(c, INK, 273, 198, 26, 20); R(c, '#8a5a44', 274, 199, 24, 18); R(c, sh('#8a5a44', -0.3), 274, 207, 24, 1); R(c, '#fee761', 284, 202, 4, 2);
+      myroomFront: function (c) { if (typeof AS !== 'undefined' && AS['bg_night.png'] && img('bg_night.png')) return; A(c, '#000000', 0.35, 250, 264, 70, 4); R(c, INK, 273, 198, 26, 20); R(c, '#8a5a44', 274, 199, 24, 18); R(c, sh('#8a5a44', -0.3), 274, 207, 24, 1); R(c, '#fee761', 284, 202, 4, 2);
         R(c, INK, 284, 186, 3, 12); R(c, '#feae34', 278, 177, 16, 10); R(c, '#fee761', 280, 179, 12, 6);
         R(c, INK, 247, 216, 73, 50); R(c, '#f4f4f4', 248, 217, 72, 10); R(c, '#2ce8f5', 248, 227, 72, 26); R(c, sh('#2ce8f5', -0.25), 248, 247, 72, 6); R(c, '#ffffff', 248, 232, 72, 2); R(c, sh('#8a5a44', -0.3), 248, 253, 72, 12);
         R(c, INK, 251, 208, 24, 10); R(c, '#ffffff', 252, 209, 22, 8); R(c, '#c0cbdc', 252, 215, 22, 2); },
@@ -597,7 +603,7 @@
         A(c, '#000000', 0.35, 86, 214, 150, 4); R(c, INK, 83, 139, 154, 78); R(c, '#262b44', 84, 140, 152, 46); R(c, '#3a4466', 88, 144, 144, 38); for (k = 0; k < 3; k++) A(c, '#000000', 0.25, 134 + k * 48 - 48, 144, 1, 38); R(c, '#262b44', 84, 184, 152, 10); R(c, sh('#3a4466', 0.2), 84, 184, 152, 1); R(c, '#181425', 84, 194, 152, 20);
         glow(c, 260, 60, 110, 'rgba(254,231,97,0.14)'); },
       flatFront: function (c) { A(c, '#000000', 0.35, 238, 262, 74, 4); R(c, INK, 233, 207, 82, 6); A(c, '#c0e6ff', 0.55, 234, 208, 80, 4); R(c, '#8b9bb4', 240, 213, 3, 50); R(c, '#8b9bb4', 305, 213, 3, 50); R(c, INK, 256, 196, 12, 12); R(c, '#262b44', 257, 197, 10, 10); R(c, '#63c74d', 259, 192, 3, 5); R(c, '#feae34', 280, 201, 10, 6); },
-      hall: function (c, fx) { var k, t = fx ? fx.t : 0;
+      hall: function (c, fx) { if (artBg(c, 'bg_corridor.png')) return; var k, t = fx ? fx.t : 0;
         sky(c, '#2a3350', '#3f4a70', 190); R(c, '#2ce8f5', 0, 112, 320, 3); R(c, '#1f2740', 0, 115, 320, 75);
         for (k = 0; k < 3; k++) { var x = 96 + k * 86; R(c, INK, x - 1, 61, 42, 130); R(c, '#5a6988', x, 62, 40, 128); R(c, '#3a4466', x + 4, 68, 32, 40); R(c, '#3a4466', x + 4, 116, 32, 66); R(c, '#fee761', x + 32, 126, 4, 4); R(c, INK, x + 8, 50, 24, 9); R(c, '#f4f4f4', x + 9, 51, 22, 7); R(c, INK, x + 12, 54, 16, 1); }
         R(c, INK, 150, 76, 24, 12); R(c, '#63c74d', 151, 77, 22, 10); R(c, '#ffffff', 155, 81, 10, 2); R(c, '#ffffff', 163, 79, 2, 6); R(c, '#ffffff', 165, 80, 2, 4);
@@ -678,7 +684,7 @@
         ZM = { z: z1, ox: ZM.ox + (320 / ZM.z - 320 / z1) / 2, oy: ZM.oy + (480 / ZM.z - 480 / z1) * (isSt ? 0.62 : 0.3) }; if (cr > cl) ZM.ox = Math.max(cr - 320 / z1, Math.min(ZM.ox, cl)); FR5 = { l: ZM.ox, r: ZM.ox + 320 / z1, cl: cl + 2, cr: cr - 2, z: z1 }; alive(st, who, fx); }
       var sw = fx ? Math.sin(fx.t * 0.9) * 3 : 0, la = fx ? 0.2 + 0.015 * Math.sin(fx.t * 9) : 0.2; var bhx = (st[who].x + 18 - ZM.ox) * ZM.z, bhy = (st[who].y - 4 - ZM.oy) * ZM.z;
       c.imageSmoothingEnabled = false; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0e0c18'; c.fillRect(0, 0, 640, 960); zbase(c);
-      if (isSt) { if (isStone) ALT.stone(c, fx); else { street2(c); if (fx) streetFx(c, {}, fx.t); if (key === '11a') poster(c); } Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); if (isStone) ALT.stoneFront(c, fx, st, i, n); else if (fx) { streetFx(c, st, fx.t, true); snow(c, fx.t); } bubble(c, text(key, i), sc.lines[i][4] || CAST[who].name, bhx, bhy, sc.lines[i][3], 44, true); ZM = { z: 1, ox: 0, oy: 0 }; c.setTransform(2, 0, 0, 2, 0, 0); return n; }
+      if (isSt) { if (isStone) ALT.stone(c, fx); else if (artBg(c, 'bg_street.png')) { if (key === '11a') poster(c); } else { street2(c); if (fx) streetFx(c, {}, fx.t); if (key === '11a') poster(c); } Object.keys(st).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); c.fillStyle = 'rgba(14,12,24,.3)'; c.fillRect(0, 0, 320, 480); big2(c, st[who].x, st[who].y, st[who]); if (isStone) ALT.stoneFront(c, fx, st, i, n); else if (fx) { streetFx(c, st, fx.t, true); snow(c, fx.t); } bubble(c, text(key, i), sc.lines[i][4] || CAST[who].name, bhx, bhy, sc.lines[i][3], 44, true); ZM = { z: 1, ox: 0, oy: 0 }; c.setTransform(2, 0, 0, 2, 0, 0); return n; }
       var front = alt && ALT[alt + 'Front'];
       if (alt) { ALT[alt](c, fx, key); Object.keys(st).sort(function (a, b) { return st[a].y - st[b].y; }).filter(function (q) { return st[q].on && st[q].x != null; }).forEach(function (q) { big2(c, st[q].x, st[q].y, st[q]); }); if (front) front(c, fx); }
       else if (art) { roomArt(c, art, st, fx, key); if (key === '59a') farewell(c, fx); } else {
