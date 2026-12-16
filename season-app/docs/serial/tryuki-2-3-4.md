@@ -30,21 +30,21 @@
 
 **Шутка, запасная формулировка RU:** «Ну, бывает. Лёд скользкий.» (4 слова, на одно короче основной).
 
-### Gramps' text, EN (66 words, voice about 22.0 s)
+### Gramps' text, EN (69 words)
 
 Не перевод, а текст под английскую речь. "Turned it over", "stick on the ice", "call for it" это обычные слова детских тренеров в Канаде и США.
 
 | # | Time | Words | Gramps says |
 |---|---|---|---|
-| 1 | 0-3.0 s | 9 | [kindly, eyes narrowed] "Turned it over, they scored? 'I let everyone down.'" |
-| 2 | 3.0-5.0 s | 6 | [calm] "Then you hide from the puck." |
+| 1 | 0-3.8 s | 13 | [kindly, eyes narrowed] "Turned it over and they scored, then you think: 'I let everyone down'?" |
+| 2 | 3.8-5.6 s | 6 | [calm] "So you hide from the puck." |
 | 3 | 5.6-7.6 s | 6 | [with a grin, waving it off] "Happens to the best of us." |
 | 4 | 7.4-11.1 s | 11 | [firm, warm] "Best answer to a mistake? Wanting to fix it. Three moves." |
 | 5 | 11.1-15.8 s | 14 | [counting, like at the boards] "One, tell yourself: 'Lesson learned.' Two, stick on the ice. Three, call for it." |
 | 6 | 15.8-20.1 s | 13 | [sure] "Hide, and the mistake stays. Call for the puck, and you're fixing it." |
 | 7 | 20.1-22.1 s | 6 | [warmly] "Save this for your next game." |
 
-Count: 9 + 6 + 6 + 11 + 14 + 13 + 6 = 65. Фраза 1 по правке владельца 16 дек: "Turned it over, they scored? 'I let everyone down.'"
+Count: 13 + 6 + 6 + 11 + 14 + 13 + 6 = 69. Текст утверждён владельцем 16 дек (версия ролика v8): в фразе 1 появилось «и думаешь» ("then you think"), фраза 2 начинается с "So", чтобы не было двух "then" подряд. Время в таблице примерное, точное в файле времени сборки.
 
 **The joke, backup wording EN:** "Hey, it happens." (те же 3 слова).
 
@@ -136,7 +136,7 @@ What's your first thought after a mistake? 1: "I let everyone down." 2: "What do
 #хоккей #психология #спорт #трюкиотдеда 12+
 
 **Caption EN (same for TikTok and Instagram).**
-Turned it over, they scored, and your head says "I let everyone down"? Then you spend the rest of the game wherever the puck isn't. Happens to the best of us. Gramps says the best answer to a mistake is wanting to fix it. Three moves: 1) tell yourself "lesson learned", 2) stick on the ice, 3) call for it, loud. Hide, and the mistake stays. Call for the puck, and you're fixing it. Save this for your next game.
+Turned it over and they scored, then you think: "I let everyone down"? So you spend the rest of the game wherever the puck isn't. Happens to the best of us. Gramps says the best answer to a mistake is wanting to fix it. Three moves: 1) tell yourself "lesson learned", 2) stick on the ice, 3) call for it, loud. Hide, and the mistake stays. Call for the puck, and you're fixing it. Save this for your next game.
 What gets in your way after a mistake? Tell us in the comments, and Gramps will tackle it in the next trick.
 #hockey #hockeymindset #sportspsychology #grampstricks 12+
 
