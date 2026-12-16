@@ -85,7 +85,7 @@
     return ARTNET;
   }
   // борта и знак в центре: рисунки board_side, sp_board, sp_ice
-  if (typeof SPONSOR !== 'undefined') { if (AS['sp_board.png']) SPONSOR.boards.img = 'sp_board.png'; if (AS['sp_ice.png']) SPONSOR.ice.img = 'sp_ice.png'; if (AS['sp_jersey.png']) SPONSOR.jersey.img = 'sp_jersey.png'; }
+  if (typeof SPONSOR !== 'undefined') { if (AS['sp_board.png']) SPONSOR.boards.img = 'sp_board.png'; if (AS['sp_ice.png']) SPONSOR.ice.img = 'sp_ice.png'; /* sp_jersey художницы: пустая рамка под знак, без букв. На свитерах в раздевалке остаются буквы CE */ }
   if (typeof spIce === 'function') { var artSpIce0 = spIce; spIce = function (g) {
     var bd = artOn() && g && !g.night ? img('board_side.png') : null; if (!bd || typeof cx === 'undefined') return artSpIce0(g);
     var top = -28, bot = WH() - 8, y, sb = img('sp_board.png'), si = img('sp_ice.png');
