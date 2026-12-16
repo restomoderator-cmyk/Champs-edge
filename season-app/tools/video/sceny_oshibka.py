@@ -512,7 +512,9 @@ def _head_steps(img, TX, t, T):
         maxw = K.SX1 - (x_l + roww + 30)
         sz = 44
         ls = K.wrap('ps', sz, lab, maxw)
-        if len(ls) > 2 or max(K.twidth('ps', sz, l) for l in ls) > maxw:
+        if len(ls) > 1 and K.twidth('ps', 36, lab) <= maxw:      # короткая подпись: лучше одной строкой помельче
+            sz, ls = 36, [lab]
+        elif len(ls) > 2 or max(K.twidth('ps', sz, l) for l in ls) > maxw:
             sz = 36
             ls = K.wrap('ps', sz, lab, maxw)
         lh = sz + 18
