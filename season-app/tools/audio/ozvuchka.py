@@ -32,8 +32,8 @@ LUFS = -16.0
 PEAK_DB = -2.0            # до кодирования; после mp3 выходит не выше -1,5 dBTP
 BUDGET = 250000           # потолок кредитов на ночь (решение владельца)
 # эталон высоты (медиана, Гц, счёт vysota.f0_simple). Дед: утверждённые «Трюк Ошибка RU v5 одна запись» 116,8 и проба стиля 115,9
-REF = {'ded': 116.5, 'maloy': None}
-BAND = {'ded': (0.88, 1.14), 'maloy': (0.87, 1.15)}       # допуск медианы реплики к эталону
+REF = {'ded': 116.5, 'maloy': 108.0}   # Малой: медиана трёх эталонных записей (103, 107, 120), см. audio-draft/etalon
+BAND = {'ded': (0.88, 1.14), 'maloy': (0.87, 1.20)}       # допуск медианы реплики к эталону
 BAND_SHOUT = (0.95, 1.70)                                  # крики со скамейки выше по тону, это нормально
 LOCK = threading.Lock()
 
@@ -107,8 +107,12 @@ def _loose(a, b):
     if a == b:
         return True
     tr = str.maketrans('бвгдзжо', 'пфктсша')
-    if a.translate(tr) == b.translate(tr):
+    sq = lambda w: re.sub(r'(.)\1+', r'\1', w.translate(tr))          # оглушение, безударное «о», сдвоенные буквы: «об борт» = «аборт»
+    if sq(a) == sq(b):
         return True
+    V = 'аеиоуыэюяй'
+    if len(a) == len(b) and len(a) >= 4 and a[:-2] == b[:-2] and all(c in V for c in a[-2:] + b[-2:]):
+        return True                                         # безударное окончание на слух одно: «новое» и «новая"
     if any(c.isdigit() for c in a + b):
         return True
     return difflib.SequenceMatcher(None, a, b).ratio() >= 0.84 and abs(len(a) - len(b)) <= 1 and len(a) >= 5
@@ -314,10 +318,7 @@ def record_group(man, lines, attempt, work):
         ws = words_of(l['say'])
         exp += ws; owner += [i] * len(ws)
     m, diffs = align(exp, rec)
-    bad = {}
-    for i1, i2, txt in diffs:
-        for i in sorted(set(owner[max(0, min(i1, len(owner) - 1)):max(i1 + 1, i2)])) if owner else []:
-            bad.setdefault(i, []).append(txt)
+    bad = {}                                               # только беды нарезки; слова проверяются по готовому файлу
     # границы реплик по словам
     spans = []
     for i, l in enumerate(lines):

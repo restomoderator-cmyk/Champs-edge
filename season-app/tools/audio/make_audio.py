@@ -25,7 +25,7 @@ LOCK = threading.Lock()
 
 def log_spend(kind, ident, seconds):
     with LOCK:
-        with open(os.path.join(OUT, 'spend-log.jsonl'), 'a') as f:
+        with open(os.path.join(MUS, 'spend-log.jsonl'), 'a') as f:
             f.write(json.dumps(dict(t=time.strftime('%Y-%m-%d %H:%M:%S'), kind=kind, id=ident, sec=seconds)) + '\n')
 
 def api_music(prompt, ms, dst):
@@ -260,7 +260,8 @@ def do_loop(item, vi, tries=1):
         used = api_music(prompt, 46000 if n == 1 else 60000, raw)
         x = decode(raw)
         body, info = make_loop(x, slow, bpm); info['take'] = n
-        if best is None or info['similarity'] > best[1]['similarity']: best = (body, info, used)
+        q = lambda i: i['similarity'] - 0.03 * max(0.0, abs(i['blend_level_db']) - 2.0)
+        if best is None or q(info) > q(best[1]): best = (body, info, used)
         if info['similarity'] >= 0.93 and abs(info['blend_level_db']) < 3: break
     body, info, used = best
     for f in (dst, os.path.join(SEAM, fid + '_seam.mp3')):
@@ -298,11 +299,12 @@ def manifest():
     items = [json.load(open(os.path.join(META, f))) for f in sorted(os.listdir(META)) if f.endswith('.json')]
     order = {'theme': 0, 'logo': 0, 'loop': 1, 'sting': 2, 'bed': 3, 'sfx': 4, 'chip': 5}
     items = [i for i in items if os.path.exists(os.path.join(OUT, i['file']))]
-    items.sort(key=lambda i: (order.get(i['kind'], 9), i['id']))
+    gord = ['theme'] + ['loop_' + x[0] for x in C.LOOPS] + ['sting_' + x[0] for x in C.STINGS] + ['bed_' + x[0] for x in C.BEDS] + ['sfx_' + x[0] for x in C.SFX]
+    items.sort(key=lambda i: (order.get(i['kind'], 9), gord.index(i['group']) if i['group'] in gord else 99, i['id']))
     for i in items: i['length_sec'] = i['check']['sec']
     man = dict(title='Сезон: пробы музыки и звуков', made='2026-12-17', note='Громкость: музыка −18 LUFS, звуки около −14 LUFS (совсем короткие по пику −3 дБ). Проверено приборами, на слух выбирает владелец.', count=len(items), items=items)
     json.dump(man, open(os.path.join(MUS, 'manifest.json'), 'w'), ensure_ascii=False, indent=1)
-    open(os.path.join(OUT, 'manifest.js'), 'w').write('window.MANIFEST = ' + json.dumps(man, ensure_ascii=False) + ';\n')
+    open(os.path.join(MUS, 'manifest.js'), 'w').write('window.MANIFEST = ' + json.dumps(man, ensure_ascii=False) + ';\n')
     print('manifest', len(items))
 
 def run(jobs, workers=3):
@@ -312,7 +314,7 @@ def run(jobs, workers=3):
         except Exception as e:
             errs.append((str(j[1:])[:80], str(e)[:300])); print('ERR', str(j[1:])[:80], e, flush=True)
     with ThreadPoolExecutor(workers) as ex: list(ex.map(wrap, jobs))
-    with open(os.path.join(OUT, 'errors.log'), 'a') as f:
+    with open(os.path.join(MUS, 'errors.log'), 'a') as f:
         for e in errs: f.write(time.strftime('%H:%M:%S ') + json.dumps(e, ensure_ascii=False) + '\n')
 
 if __name__ == '__main__':

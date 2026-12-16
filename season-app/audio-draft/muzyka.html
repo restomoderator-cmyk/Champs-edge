@@ -59,11 +59,11 @@
   <span id="cnt"></span>
   <div id="outwrap" style="flex-basis:100%"><textarea id="out" readonly></textarea></div>
 </div></div>
-<script src="manifest.js"></script>
+<script src="music/manifest.js"></script>
 <script>
 (function () {
   var M = window.MANIFEST, root = document.getElementById('root'), nav = document.getElementById('nav');
-  if (!M) { root.innerHTML = '<p>Не найден файл manifest.js рядом со страницей.</p>'; return; }
+  if (!M) { root.innerHTML = '<p>Не найден файл music/manifest.js.</p>'; return; }
   document.getElementById('ref').style.display = '';
   var KEY = 'sezon-muzyka-17dec', state = {};
   try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }

@@ -11,32 +11,32 @@
  "prompt": "Bouncy arcade loop for an air hockey mini-game, retro arcade cabinet sound: punchy electro bass, neon synth plucks, crisp claps, ping-pong stereo blips. 136 BPM, quick reflexes, bright and fun. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
  "source": "ElevenLabs Music (music_v1)",
  "loop": {
-  "similarity": 0.953,
-  "wave_corr": 0.696,
-  "bpm_found": 135.73,
-  "tempo_strength": 0.625,
-  "beats": 56.03,
-  "bars": 14.01,
-  "beat_off": 0.03,
-  "blend_level_db": 3.3,
-  "loop_start_sec": 14.814,
-  "loop_sec": 24.769,
+  "similarity": 0.951,
+  "wave_corr": 0.728,
+  "bpm_found": 136.0,
+  "tempo_strength": 0.818,
+  "beats": 80.0,
+  "bars": 20.0,
+  "beat_off": 0.002,
+  "blend_level_db": -0.0,
+  "loop_start_sec": 22.512,
+  "loop_sec": 35.293,
   "crossfade_ms": 120,
-  "take": 1,
+  "take": 2,
   "seam": {
-   "click_ratio": 0.01,
-   "mp3_extra_ms": -0.4,
-   "ok": false
+   "click_ratio": 0.02,
+   "mp3_extra_ms": 0.4,
+   "ok": true
   }
  },
  "check": {
-  "sec": 24.77,
+  "sec": 35.29,
   "lufs": -18.0,
-  "peak_db": -7.2,
+  "peak_db": -6.5,
   "silent_share": 0.0,
-  "centroid_hz": 307,
-  "low_share": 0.8,
-  "high_share": 0.0102,
+  "centroid_hz": 527,
+  "low_share": 0.496,
+  "high_share": 0.0181,
   "clipped": 0
  }
 }
