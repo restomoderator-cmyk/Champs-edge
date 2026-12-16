@@ -59,7 +59,7 @@
   var R3SWIPE = 22, R3SWIPET = 0.3, R3DASHCD = 3, R3OUTT = 0.6, R3BANKCD = 8, R3PILECD = 30, R3SAFE = 1.5, R3WIND = 0.33, R3NEAR = 34, R3FAR = 80, R3EDGE = 72, R3BOOTT = 15, R3BOOTSH = 10;
   /* характер в рубилове. r: как охотно лезет (раз в секунду, когда соперник с шайбой рядом), spin: шанс ответить вертушкой, sl: умеет подкат на пузе, tow: цепляется прицепом,
      hat: натягивает шапку на глаза, snow: снег в лицо, stout: стоит как стена, wind: за сколько секунд виден замах. Свои почти не толкаются, соседи хитрят, старшие толкаются, дворники метут и ныряют */
-  var R3ROUGH = { own: { r: 0.2, spin: 0.1, wind: 0.45 }, next: { r: 0.5, spin: 0.15, hat: 1, wind: 0.45 }, big: { r: 1.6, spin: 0.1, tow: 1, wind: 0.33 }, jan: { r: 0.8, spin: 0.2, sl: 1, snow: 1, wind: 0.33 },
+  var R3ROUGH = { own: { r: 0.2, spin: 0.1, wind: 0.45 }, next: { r: 0.5, spin: 0.15, hat: 1, wind: 0.45 }, big: { r: 1.6, spin: 0.1, tow: 1, wind: 0.33 }, jan: { r: 0.8, spin: 0.2, sl: 1, snow: 1, firm: 1, wind: 0.33 },
     mate: { r: 0.6, spin: 0.2 }, sht: { r: 2.4, spin: 0.05, stout: 1, tow: 1 }, val: { r: 0.9, spin: 0.1, sl: 1 }, push: { r: 0, spin: 0.1 }, rik: { r: 0.7, spin: 0.3, hat: 1 }, yula: { r: 0.5, spin: 0.6, snow: 1 } };
   // куча-мала: на сколько раньше встают соперники (игрок встаёт раньше, если тапает)
   var R3PILEUP = { own: 0.1, next: 0.18, big: 0.26, jan: 0.32 }, R3BOOTSEE = { own: 12, next: 10, big: 8, jan: 6 };
@@ -552,6 +552,7 @@
         q.bankCd[team] = R3BANKCD; if (o.tow > 0) r3TowEnd(q, o); r3Drop(q, o, -edge * 50, uy * 40); o.fly = edge; o.stun = 2.2; o.stm = 0.4; o.safe = 2.6; o.wind = 0; o.shield = 0; if (o.man) o.frz = 2.2;
         r3HatOff(q, o, o.x, o.y - 2); r = 'bank'; w = 2; a = 'В СУГРОБ!'; if (s.man) q.st.bank++; q.shake = 0.3; r3Bub(q, o.i, 'Ну погоди!');
       }
+      else if (o.shield > 0 && o.rg.firm && q.rnd() < 0.5) { s.stm = 0.3; s.dash = 0.3; s.dvx = s.dvy = 0; r = 'firm'; if (s.man) { a = 'ДЕРЖИТ КРЕПКО'; b = 'ДВОРНИКА ТАК НЕ СБИТЬ'; col = '#c0cbdc'; } }
       else if (o.shield > 0) { o.shield = 0; o.shCd = 1.2; o.stm = 0.25; o.open = 1; if (!o.man) o.think = Math.min(o.think, 0.12); s.dash = 0.22; s.dvx = s.dvy = 0; s.noPick = 0.22; r = 'shield'; a = 'ЩИТ СБИТ'; b = mine ? 'ТЕПЕРЬ ТЫЧОК' : ''; if (s.man) q.st.shield++; }
       else if (bh > 0.55 && (o.spd || 0) > 60) { o.tow = 1.5; o.towBy = k; s.towing = o.i; s.dash = 0; s.act = ''; s.actT = 0; r = 'tow'; w = 1; a = 'ПРИЦЕП'; b = mine ? 'ЕДЕТ МЕДЛЕННЕЕ' : 'ТЕБЯ ДЕРЖАТ ЗА КУРТКУ'; if (s.man) q.st.tow++; }
       else if (bh > 0.55) { s.stm = 0.4; s.vx = -ux * 120; s.vy = -uy * 120; s.dash = 0.3; s.dvx = s.dvy = 0; r = 'back'; w = 2; a = 'В СПИНУ НЕ ТОЛКАЕМ'; col = '#feae34'; r3Shore(q, 'В спину не толкаем!'); }
@@ -1627,7 +1628,7 @@
     'СТОРОЖА НЕ ТОЛКАЕМ': 'NO SHOVING THE GUARD',
     'СНЕГ В ЛИЦО': 'SNOW IN THE FACE',
     'ШАПКА НА ГЛАЗА': 'HAT OVER THE EYES',
-    'ЩИТ СБИТ': 'SHIELD DOWN',
+    'ЩИТ СБИТ': 'SHIELD DOWN', 'ДЕРЖИТ КРЕПКО': 'HOLDS TIGHT', 'ДВОРНИКА ТАК НЕ СБИТЬ': 'JANITORS HOLD FIRM',
     'ТЕПЕРЬ ТЫЧОК': 'NOW POKE',
     'ПРИЦЕП': 'HITCHED A RIDE',
     'ЕДЕТ МЕДЛЕННЕЕ': 'THEY SLOW DOWN',

@@ -205,7 +205,7 @@ const unit5 = () => {
   // матч идёт, приёмы включены. Герой в центре, соперник 3 прямо перед ним лицом к нему, остальные стоят по углам
   const mk = (x) => { const q = R.make(Object.assign({ sim: 1, rnd: () => 0.5, events: false, mode: 'A', pair: ['push', 'yula'], level: 3 }, x || {})); run(q, 150);
     q.s.forEach(s => { s.vx = s.vy = s.tvx = s.tvy = 0; s.spd = 0; s.stun = 0; s.prot = 0; s.safe = 0; s.dashCd = 0; s.noPick = 0; if (s.i === 1 || s.i === 2) { s.x = 30 + s.i * 12; s.y = 440; s.stun = 99; } if (s.i > 3) { s.x = 250 + s.i * 6; s.y = 130; s.stun = 99; } });
-    q.s[0].x = 160; q.s[0].y = 300; q.s[0].fx = 0; q.s[0].fy = -1; q.s[3].x = 160; q.s[3].y = 276; q.s[3].shield = 0; q.s[3].shCd = 99; q.s[3].think = 99; q.s[3].fx = 0; q.s[3].fy = 1; q.ctl = 0; q.s.forEach(s => { s.man = s.i === 0; }); q.lock = q.T + 99; q.noTrick = 0; q.pileCd = 99; q.ph = 'play'; q.sc = [0, 0]; q.msg = null; return q; };
+    q.s[0].x = 160; q.s[0].y = 300; q.s[0].fx = 0; q.s[0].fy = -1; q.s[3].x = 160; q.s[3].y = 276; q.s[3].shield = 0; q.s[3].shCd = 99; q.s[3].think = 99; q.s[3].fx = 0; q.s[3].fy = 1; q.s[3].rg = Object.assign({}, q.s[3].rg, { firm: 0 }); q.ctl = 0; q.s.forEach(s => { s.man = s.i === 0; }); q.lock = q.T + 99; q.noTrick = 0; q.pileCd = 99; q.ph = 'play'; q.sc = [0, 0]; q.msg = null; return q; };
   const give = (q, k) => { Object.assign(q.puck, { own: k, shot: false, pass: -1, by: q.s[k].t, lump: 0, x: q.s[k].x, y: q.s[k].y, vx: 0, vy: 0 }); q.s[k].prot = 0; };
   const sw = (q, dx, dy) => { R.down(q, 300, 497); R.move(q, 300 + dx, 497 + dy); return R.up(q); };   // быстрый мазок правым пальцем
   const st = (q) => q.st;
@@ -223,6 +223,7 @@ const unit5 = () => {
   q = mk({ pair: ['push', 'yula'], level: 0 }); edge(q); o.stout = [q.s[3].id, q.s[3].rg.stout ? sw(q, -30, 0) : 'нет'];   // Штанга стоит как стена
   // щит: рывок сбивает, потом тычок
   q = mk(); give(q, 3); q.s[3].shield = 5; r = sw(q, 0, -30); o.shield = [r, q.s[3].shield, R.covered(q, q.s[3], q.s[0]), st(q).rough0]; q.s[3].think = 99; run(q, 15); o.shield.push(q.puck.own, q.ph); q.s[0].x = q.s[3].x; q.s[0].y = q.s[3].y + 24; o.shield.push(R.poke(q), q.puck.own);
+  q = mk(); q.s[3].rg = Object.assign({}, q.s[3].rg, { firm: 1 }); give(q, 3); q.s[3].shield = 5; q.rnd = () => 0.2; r = sw(q, 0, -30); o.firm = [r, q.s[3].shield, 0, 0, q.msg && q.msg.a]; q.s[0].dashCd = 0; q.s[0].dash = 0; q.s[0].stm = 0; q.rnd = () => 0.8; o.firm[2] = sw(q, 0, -30); o.firm[3] = q.s[3].shield;
   // прицеп: вдогонку за едущим. Стоячего в спину не толкают
   q = mk({ level: 2 }); give(q, 3); q.s[3].fy = -1; q.s[3].vy = -100; q.s[3].spd = 100; r = sw(q, 0, -30); o.tow = [r, q.s[3].tow > 0, q.s[0].towing, st(q).rough0, R.pose(q, q.s[0]).n]; run(q, 96); o.tow.push(q.s[3].tow > 0, q.s[0].towing, q.s[0].fall > 0, q.s[0].fallK, q.hats.length);
   q = mk(); give(q, 3); q.s[3].fy = -1; r = sw(q, 0, -30); o.back = [r, q.puck.own, st(q).rough0, st(q).shove, q.s[3].stun > 0];
@@ -843,6 +844,7 @@ const unit3 = () => {
     ck(K + '«В сугроб!»: соперник у края улетает в сугроб, шапка остаётся на льду; раз в 8 секунд на команду, раньше это обычный толчок', v.bank[0] === 'bank' && v.bank[1] === -1 && v.bank[2] === 1 && v.bank[3] && v.bank[4] && v.bank[5] === 1 && v.bank[7] && v.bank[8] && v.bank[9] === 'bank' && v.bank[10] === 'shove' && v.bank[11] && v.bank[12] && v.bank[13] === 'bank' && v.bankSh === 'bank', J([v.bank, v.bankSh]));
     ck(K + 'Штангу не свалить: рывок в него как в стену', v.stout[0] === 'sht' && v.stout[1] === 'wall', J(v.stout));
     ck(K + 'соперник прикрыл шайбу корпусом: рывок сбивает щит, шайба пока у него, следом тычок её забирает', v.shield[0] === 'shield' && v.shield[1] === 0 && v.shield[2] === false && v.shield[4] === 3 && v.shield[6] === 'poke' && v.shield[7] === 0, J(v.shield));
+    ck(K + 'дворник держит шайбу крепко: щит сбивается через раз (чтобы рывки не ломали баланс последней ступени)', v.firm[0] === 'firm' && v.firm[1] === 5 && v.firm[2] === 'shield' && v.firm[3] === 0 && v.firm[4] === 'ДЕРЖИТ КРЕПКО', J(v.firm));
     ck(K + 'прицеп: рывок вдогонку за старшим: едешь за курткой, он тормозит, потом стряхивает (сел на лёд)', v.tow[0] === 'tow' && v.tow[1] && v.tow[2] === 3 && v.tow[4] === 'tow' && !v.tow[5] && v.tow[6] === -1 && v.tow[7] && v.tow[8] === 'sit', J(v.tow));
     ck(K + 'в спину стоячего не толкают: приём не проходит и считается грубостью вдвойне', v.back[0] === 'back' && v.back[1] === 3 && v.back[2] === 2 && v.back[3] === 0 && !v.back[4], J(v.back));
     ck(K + 'шапка на глаза: рывок в соперника без шайбы: он секунду ничего не видит', v.hat[0] === 'hat' && v.hat[1] && v.hat[2] === 'hat' && v.hat[4] === 1, J(v.hat));
