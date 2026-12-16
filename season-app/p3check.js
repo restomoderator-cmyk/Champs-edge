@@ -15,7 +15,9 @@ const { chromium } = require('playwright'); const D = __dirname; const OUT = pro
   // 1. обычный матч третьего пути: кнопка есть, правило объявлено
   await start(45); let about = await G(() => window.__p3.about()); await start(50);
   ck('в матче третьего пути на льду есть кнопка «Метеор»', !!(await p.$('#metbtn')), '');
-  ck('цена кнопки объявлена перед матчем', about.includes('партнёры 40 секунд не открываются') && about.includes('голова греется'), about.slice(0, 120));
+  // 17 декабря: цену «Метеора» объясняет отдельная карточка «ЦЕНА МЕТЕОРА» перед матчем (r13-next.js), карточка матча только ведёт к ней
+  const metCard = await G(() => window.__r13.lines({}).map(l => l[1]).join(' '));
+  ck('цена кнопки объявлена перед матчем', about.includes('кнопка «МЕТЕОР»') && about.includes('покажет следующая карточка') && metCard.includes('Головы закипят') && metCard.includes('партнёры играют без тебя'), about.slice(0, 120) + ' | ' + metCard.slice(0, 160));
   ck('рост Малого считается из голевых пасов', (await G(() => window.__p3.grow())) === 2, '');
   await p.screenshot({ path: OUT + '/w-p3-met.png' });
   await p.click('#metbtn'); await p.waitForTimeout(200);
