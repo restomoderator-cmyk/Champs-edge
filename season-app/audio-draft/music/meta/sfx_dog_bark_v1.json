@@ -10,7 +10,7 @@
  "prompt": "Friendly medium-size dog barking happily twice outdoors, playful, not aggressive",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 1.28,
+  "sec": 1.26,
   "lufs": -14.8,
   "peak_db": -1.2,
   "silent_share": 0.074,

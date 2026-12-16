@@ -10,11 +10,11 @@
  "prompt": "Small arena crowd reacting with a tense oooh as the puck just misses",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 1.85,
+  "sec": 1.8,
   "lufs": -14.0,
   "peak_db": -6.7,
   "silent_share": 0.0,
-  "centroid_hz": 734,
+  "centroid_hz": 737,
   "low_share": 0.001,
   "high_share": 0.0001,
   "clipped": 0

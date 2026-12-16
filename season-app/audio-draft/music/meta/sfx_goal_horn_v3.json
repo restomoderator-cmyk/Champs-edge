@@ -10,13 +10,13 @@
  "prompt": "retro 8-bit video game sound effect, goal horn, low square-wave horn blast with two-tone harmony",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 1.48,
+  "sec": 1.22,
   "lufs": -14.0,
   "peak_db": -8.5,
-  "silent_share": 0.097,
-  "centroid_hz": 526,
-  "low_share": 0.106,
-  "high_share": 0.0015,
+  "silent_share": 0.0,
+  "centroid_hz": 549,
+  "low_share": 0.072,
+  "high_share": 0.0016,
   "clipped": 0
  }
 }

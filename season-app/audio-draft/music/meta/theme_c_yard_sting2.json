@@ -11,12 +11,12 @@
  "source": "вырезка",
  "check": {
   "sec": 3.14,
-  "lufs": -16.0,
-  "peak_db": 2.2,
+  "lufs": -19.2,
+  "peak_db": -1.0,
   "silent_share": 0.015,
-  "centroid_hz": 2959,
-  "low_share": 0.177,
-  "high_share": 0.1293,
-  "clipped": 247
+  "centroid_hz": 2956,
+  "low_share": 0.176,
+  "high_share": 0.1285,
+  "clipped": 0
  }
 }

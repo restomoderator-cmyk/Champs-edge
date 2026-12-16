@@ -10,13 +10,13 @@
  "prompt": "Small cheerful dog, two excited playful yaps in a winter yard",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 1.2,
+  "sec": 0.75,
   "lufs": -14.0,
-  "peak_db": -3.5,
-  "silent_share": 0.32,
-  "centroid_hz": 1205,
+  "peak_db": -5.0,
+  "silent_share": 0.0,
+  "centroid_hz": 1216,
   "low_share": 0.0,
-  "high_share": 0.0032,
+  "high_share": 0.0036,
   "clipped": 0
  }
 }

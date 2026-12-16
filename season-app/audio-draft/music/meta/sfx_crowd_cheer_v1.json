@@ -10,11 +10,11 @@
  "prompt": "Small hockey arena crowd erupts in cheering and applause after a goal, excited, three seconds",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 2.96,
+  "sec": 2.93,
   "lufs": -14.0,
   "peak_db": -1.4,
   "silent_share": 0.0,
-  "centroid_hz": 1041,
+  "centroid_hz": 1039,
   "low_share": 0.0,
   "high_share": 0.0004,
   "clipped": 0

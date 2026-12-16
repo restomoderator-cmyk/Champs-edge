@@ -2,7 +2,7 @@
  "title": "Сезон: пробы музыки и звуков",
  "made": "2026-12-17",
  "note": "Громкость: музыка −18 LUFS, звуки около −14 LUFS (совсем короткие по пику −3 дБ). Проверено приборами, на слух выбирает владелец.",
- "count": 118,
+ "count": 121,
  "items": [
   {
    "id": "theme_a_console",
@@ -201,13 +201,13 @@
    "source": "вырезка",
    "check": {
     "sec": 3.14,
-    "lufs": -16.0,
-    "peak_db": 2.2,
+    "lufs": -19.2,
+    "peak_db": -1.0,
     "silent_share": 0.015,
-    "centroid_hz": 2959,
-    "low_share": 0.177,
-    "high_share": 0.1293,
-    "clipped": 247
+    "centroid_hz": 2956,
+    "low_share": 0.176,
+    "high_share": 0.1285,
+    "clipped": 0
    },
    "length_sec": 3.14
   },
@@ -293,34 +293,35 @@
    "prompt": "Goofy joyful loop for a kids three-on-three backyard hockey game, retro chiptune ska: off-beat square-wave chords, bouncing bass, cheerful whistle-like lead, lively drums. 142 BPM, neighbourhood fun, laughing, mischievous. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
    "source": "ElevenLabs Music (music_v1)",
    "loop": {
-    "similarity": 0.869,
-    "wave_corr": 0.425,
+    "similarity": 0.937,
+    "wave_corr": 0.503,
     "bpm_found": 142.0,
-    "tempo_strength": 0.67,
-    "beats": 64.0,
-    "bars": 16.0,
-    "beat_off": 0.001,
-    "loop_start_sec": 6.978,
-    "loop_sec": 27.043,
-    "crossfade_ms": 450,
+    "tempo_strength": 0.727,
+    "beats": 79.99,
+    "bars": 20.0,
+    "beat_off": 0.015,
+    "blend_level_db": 0.3,
+    "loop_start_sec": 20.921,
+    "loop_sec": 33.797,
+    "crossfade_ms": 120,
+    "take": 2,
     "seam": {
-     "click_ratio": 0.13,
-     "level_step_db": -1.4,
-     "mp3_extra_ms": -0.5,
-     "ok": false
+     "click_ratio": 0.01,
+     "mp3_extra_ms": -0.4,
+     "ok": true
     }
    },
    "check": {
-    "sec": 27.04,
+    "sec": 33.8,
     "lufs": -18.0,
-    "peak_db": -6.5,
-    "silent_share": 0.0,
-    "centroid_hz": 557,
-    "low_share": 0.37,
-    "high_share": 0.0081,
+    "peak_db": -7.2,
+    "silent_share": 0.004,
+    "centroid_hz": 693,
+    "low_share": 0.373,
+    "high_share": 0.0053,
     "clipped": 0
    },
-   "length_sec": 27.04
+   "length_sec": 33.8
   },
   {
    "id": "loop_3x3_v2",
@@ -335,34 +336,35 @@
    "prompt": "Happy backyard pickup hockey loop for a retro pixel-art game: chiptune polka-rock feel, hand claps, toy xylophone melody, jumping bass, tambourine. 138 BPM, carefree winter fun with friends. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
    "source": "ElevenLabs Music (music_v1)",
    "loop": {
-    "similarity": 0.752,
-    "wave_corr": 0.431,
+    "similarity": 0.96,
+    "wave_corr": 0.473,
     "bpm_found": 138.0,
-    "tempo_strength": 0.64,
-    "beats": 64.0,
-    "bars": 16.0,
-    "beat_off": 0.002,
-    "loop_start_sec": 9.787,
-    "loop_sec": 27.827,
-    "crossfade_ms": 450,
+    "tempo_strength": 0.73,
+    "beats": 79.99,
+    "bars": 20.0,
+    "beat_off": 0.01,
+    "blend_level_db": -0.3,
+    "loop_start_sec": 15.441,
+    "loop_sec": 34.778,
+    "crossfade_ms": 120,
+    "take": 2,
     "seam": {
      "click_ratio": 0.02,
-     "level_step_db": -0.7,
-     "mp3_extra_ms": 0.0,
-     "ok": false
+     "mp3_extra_ms": 0.2,
+     "ok": true
     }
    },
    "check": {
-    "sec": 27.83,
-    "lufs": -18.0,
-    "peak_db": -4.2,
-    "silent_share": 0.003,
-    "centroid_hz": 920,
-    "low_share": 0.203,
-    "high_share": 0.0181,
+    "sec": 34.78,
+    "lufs": -17.9,
+    "peak_db": -4.8,
+    "silent_share": 0.0,
+    "centroid_hz": 738,
+    "low_share": 0.352,
+    "high_share": 0.0227,
     "clipped": 0
    },
-   "length_sec": 27.83
+   "length_sec": 34.78
   },
   {
    "id": "loop_airhockey_v1",
@@ -384,14 +386,15 @@
     "beats": 56.03,
     "bars": 14.01,
     "beat_off": 0.03,
+    "blend_level_db": 3.3,
     "loop_start_sec": 14.814,
     "loop_sec": 24.769,
     "crossfade_ms": 120,
+    "take": 1,
     "seam": {
      "click_ratio": 0.01,
-     "level_step_db": 1.4,
      "mp3_extra_ms": -0.4,
-     "ok": true
+     "ok": false
     }
    },
    "check": {
@@ -426,12 +429,13 @@
     "beats": 80.0,
     "bars": 20.0,
     "beat_off": 0.005,
+    "blend_level_db": -0.1,
     "loop_start_sec": 3.228,
     "loop_sec": 36.925,
     "crossfade_ms": 120,
+    "take": 1,
     "seam": {
      "click_ratio": 0.02,
-     "level_step_db": -1.0,
      "mp3_extra_ms": 0.4,
      "ok": true
     }
@@ -468,12 +472,13 @@
     "beats": 32.01,
     "bars": 8.0,
     "beat_off": 0.01,
+    "blend_level_db": -0.7,
     "loop_start_sec": 4.586,
     "loop_sec": 27.437,
     "crossfade_ms": 1200,
+    "take": 1,
     "seam": {
      "click_ratio": 0.36,
-     "level_step_db": 2.0,
      "mp3_extra_ms": -0.3,
      "ok": true
     }
@@ -510,12 +515,13 @@
     "beats": 32.01,
     "bars": 8.0,
     "beat_off": 0.013,
+    "blend_level_db": -0.1,
     "loop_start_sec": 12.005,
     "loop_sec": 29.545,
     "crossfade_ms": 1200,
+    "take": 1,
     "seam": {
      "click_ratio": 0.47,
-     "level_step_db": 2.7,
      "mp3_extra_ms": 0.6,
      "ok": true
     }
@@ -552,12 +558,13 @@
     "beats": 48.01,
     "bars": 12.0,
     "beat_off": 0.008,
+    "blend_level_db": -0.2,
     "loop_start_sec": 9.787,
     "loop_sec": 33.494,
     "crossfade_ms": 120,
+    "take": 1,
     "seam": {
      "click_ratio": 0.07,
-     "level_step_db": 2.8,
      "mp3_extra_ms": -0.2,
      "ok": true
     }
@@ -587,31 +594,32 @@
    "prompt": "Calm background loop for the home hub screen of a retro hockey game. Gentle 16-bit console style: warm electric piano chords, soft square-wave arpeggio, light shaker and rimshot groove, smooth bass. 92 BPM, friendly, composed, ready-for-the-game mood. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
    "source": "ElevenLabs Music (music_v1)",
    "loop": {
-    "similarity": 0.889,
-    "wave_corr": 0.525,
+    "similarity": 0.984,
+    "wave_corr": 0.672,
     "bpm_found": 92.0,
-    "tempo_strength": 0.58,
-    "beats": 48.0,
+    "tempo_strength": 0.73,
+    "beats": 47.99,
     "bars": 12.0,
-    "beat_off": 0.0,
-    "loop_start_sec": 2.612,
-    "loop_sec": 31.304,
-    "crossfade_ms": 450,
+    "beat_off": 0.006,
+    "blend_level_db": 0.2,
+    "loop_start_sec": 12.399,
+    "loop_sec": 31.3,
+    "crossfade_ms": 120,
+    "take": 2,
     "seam": {
-     "click_ratio": 0.11,
-     "level_step_db": 1.8,
-     "mp3_extra_ms": 0.1,
-     "ok": false
+     "click_ratio": 0.0,
+     "mp3_extra_ms": 0.2,
+     "ok": true
     }
    },
    "check": {
     "sec": 31.3,
     "lufs": -18.0,
-    "peak_db": -4.9,
+    "peak_db": -4.3,
     "silent_share": 0.0,
-    "centroid_hz": 484,
-    "low_share": 0.005,
-    "high_share": 0.014,
+    "centroid_hz": 583,
+    "low_share": 0.348,
+    "high_share": 0.0309,
     "clipped": 0
    },
    "length_sec": 31.3
@@ -636,12 +644,13 @@
     "beats": 64.0,
     "bars": 16.0,
     "beat_off": 0.002,
+    "blend_level_db": 0.0,
     "loop_start_sec": 6.444,
     "loop_sec": 31.739,
     "crossfade_ms": 120,
+    "take": 1,
     "seam": {
      "click_ratio": 0.27,
-     "level_step_db": -0.7,
      "mp3_extra_ms": 0.8,
      "ok": true
     }
@@ -678,12 +687,13 @@
     "beats": 64.01,
     "bars": 16.0,
     "beat_off": 0.008,
+    "blend_level_db": -0.1,
     "loop_start_sec": 5.503,
     "loop_sec": 31.999,
     "crossfade_ms": 120,
+    "take": 1,
     "seam": {
      "click_ratio": 0.08,
-     "level_step_db": -1.2,
      "mp3_extra_ms": 0.5,
      "ok": true
     }
@@ -720,12 +730,13 @@
     "beats": 80.01,
     "bars": 20.0,
     "beat_off": 0.007,
+    "blend_level_db": 0.2,
     "loop_start_sec": 2.531,
     "loop_sec": 36.367,
     "crossfade_ms": 120,
+    "take": 1,
     "seam": {
      "click_ratio": 0.05,
-     "level_step_db": -0.7,
      "mp3_extra_ms": -0.0,
      "ok": true
     }
@@ -762,12 +773,13 @@
     "beats": 80.0,
     "bars": 20.0,
     "beat_off": 0.004,
+    "blend_level_db": -0.1,
     "loop_start_sec": 6.095,
     "loop_sec": 37.498,
     "crossfade_ms": 120,
+    "take": 1,
     "seam": {
      "click_ratio": 0.03,
-     "level_step_db": -0.0,
      "mp3_extra_ms": -0.0,
      "ok": true
     }
@@ -797,34 +809,35 @@
    "prompt": "Sports highlights results show loop in retro 16-bit style: confident brass-like synth fanfare riff, steady rock drums, driving bass, broadcast news energy. 116 BPM, proud summary-of-the-day mood, upbeat but not frantic. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
    "source": "ElevenLabs Music (music_v1)",
    "loop": {
-    "similarity": 0.783,
-    "wave_corr": 0.307,
-    "bpm_found": 116.05,
-    "tempo_strength": 0.546,
-    "beats": 55.96,
-    "bars": 13.99,
-    "beat_off": 0.039,
-    "loop_start_sec": 9.311,
-    "loop_sec": 28.934,
+    "similarity": 0.896,
+    "wave_corr": 0.428,
+    "bpm_found": 116.0,
+    "tempo_strength": 0.687,
+    "beats": 63.99,
+    "bars": 16.0,
+    "beat_off": 0.006,
+    "blend_level_db": -0.4,
+    "loop_start_sec": 11.9,
+    "loop_sec": 33.101,
     "crossfade_ms": 450,
+    "take": 2,
     "seam": {
-     "click_ratio": 0.07,
-     "level_step_db": -0.6,
-     "mp3_extra_ms": -0.1,
+     "click_ratio": 0.0,
+     "mp3_extra_ms": -0.4,
      "ok": false
     }
    },
    "check": {
-    "sec": 28.93,
+    "sec": 33.1,
     "lufs": -18.0,
-    "peak_db": -5.7,
+    "peak_db": -5.8,
     "silent_share": 0.0,
-    "centroid_hz": 660,
-    "low_share": 0.406,
-    "high_share": 0.0175,
+    "centroid_hz": 574,
+    "low_share": 0.493,
+    "high_share": 0.0095,
     "clipped": 0
    },
-   "length_sec": 28.93
+   "length_sec": 33.1
   },
   {
    "id": "loop_motd_v2",
@@ -846,12 +859,13 @@
     "beats": 64.01,
     "bars": 16.0,
     "beat_off": 0.008,
+    "blend_level_db": 0.2,
     "loop_start_sec": 3.46,
     "loop_sec": 36.927,
     "crossfade_ms": 120,
+    "take": 1,
     "seam": {
      "click_ratio": 0.0,
-     "level_step_db": 0.0,
      "mp3_extra_ms": 0.4,
      "ok": true
     }
@@ -888,12 +902,13 @@
     "beats": 48.01,
     "bars": 12.0,
     "beat_off": 0.013,
+    "blend_level_db": -0.1,
     "loop_start_sec": 10.066,
     "loop_sec": 25.721,
     "crossfade_ms": 120,
+    "take": 1,
     "seam": {
      "click_ratio": 0.09,
-     "level_step_db": -0.7,
      "mp3_extra_ms": 0.4,
      "ok": true
     }
@@ -923,34 +938,35 @@
    "prompt": "Retro quiz show thinking music loop, chiptune and funk: ticking woodblock, funky clavinet-like square-wave riff, round bass, hand claps, sparkly glissando accents. 108 BPM, fun studio atmosphere, friendly tension. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
    "source": "ElevenLabs Music (music_v1)",
    "loop": {
-    "similarity": 0.916,
-    "wave_corr": 0.442,
+    "similarity": 0.957,
+    "wave_corr": 0.441,
     "bpm_found": 108.0,
-    "tempo_strength": 0.624,
-    "beats": 48.01,
+    "tempo_strength": 0.682,
+    "beats": 48.02,
     "bars": 12.0,
-    "beat_off": 0.009,
-    "loop_start_sec": 12.922,
-    "loop_sec": 26.672,
-    "crossfade_ms": 450,
+    "beat_off": 0.018,
+    "blend_level_db": 0.8,
+    "loop_start_sec": 12.225,
+    "loop_sec": 26.677,
+    "crossfade_ms": 120,
+    "take": 2,
     "seam": {
-     "click_ratio": 0.01,
-     "level_step_db": 2.3,
-     "mp3_extra_ms": 0.1,
+     "click_ratio": 0.06,
+     "mp3_extra_ms": -0.3,
      "ok": true
     }
    },
    "check": {
-    "sec": 26.67,
+    "sec": 26.68,
     "lufs": -18.0,
     "peak_db": -4.1,
-    "silent_share": 0.019,
-    "centroid_hz": 735,
-    "low_share": 0.162,
-    "high_share": 0.0093,
+    "silent_share": 0.051,
+    "centroid_hz": 805,
+    "low_share": 0.168,
+    "high_share": 0.0211,
     "clipped": 0
    },
-   "length_sec": 26.67
+   "length_sec": 26.68
   },
   {
    "id": "loop_sad_v1",
@@ -972,12 +988,13 @@
     "beats": 32.02,
     "bars": 8.01,
     "beat_off": 0.021,
+    "blend_level_db": -0.2,
     "loop_start_sec": 4.505,
     "loop_sec": 30.716,
     "crossfade_ms": 1200,
+    "take": 1,
     "seam": {
      "click_ratio": 0.01,
-     "level_step_db": -1.0,
      "mp3_extra_ms": -0.4,
      "ok": true
     }
@@ -1014,14 +1031,15 @@
     "beats": 27.99,
     "bars": 7.0,
     "beat_off": 0.006,
+    "blend_level_db": 0.2,
     "loop_start_sec": 3.007,
     "loop_sec": 27.994,
     "crossfade_ms": 1200,
+    "take": 1,
     "seam": {
      "click_ratio": 0.12,
-     "level_step_db": 6.4,
      "mp3_extra_ms": -0.3,
-     "ok": false
+     "ok": true
     }
    },
    "check": {
@@ -1056,12 +1074,13 @@
     "beats": 79.99,
     "bars": 20.0,
     "beat_off": 0.007,
+    "blend_level_db": -0.3,
     "loop_start_sec": 10.379,
     "loop_sec": 30.767,
     "crossfade_ms": 120,
+    "take": 1,
     "seam": {
      "click_ratio": 0.04,
-     "level_step_db": 0.5,
      "mp3_extra_ms": -0.3,
      "ok": true
     }
@@ -1098,12 +1117,13 @@
     "beats": 80.02,
     "bars": 20.01,
     "beat_off": 0.021,
+    "blend_level_db": -0.1,
     "loop_start_sec": 9.636,
     "loop_sec": 32.008,
     "crossfade_ms": 120,
+    "take": 1,
     "seam": {
      "click_ratio": 0.01,
-     "level_step_db": 0.3,
      "mp3_extra_ms": 0.4,
      "ok": true
     }
@@ -1140,12 +1160,13 @@
     "beats": 32.02,
     "bars": 8.0,
     "beat_off": 0.017,
+    "blend_level_db": -0.0,
     "loop_start_sec": 7.593,
     "loop_sec": 25.61,
     "crossfade_ms": 1200,
+    "take": 1,
     "seam": {
      "click_ratio": 0.27,
-     "level_step_db": -0.7,
      "mp3_extra_ms": 0.2,
      "ok": true
     }
@@ -1182,12 +1203,13 @@
     "beats": 33.02,
     "bars": 8.25,
     "beat_off": 0.018,
+    "blend_level_db": -0.0,
     "loop_start_sec": 6.664,
     "loop_sec": 27.515,
     "crossfade_ms": 1200,
+    "take": 1,
     "seam": {
      "click_ratio": 0.17,
-     "level_step_db": 3.9,
      "mp3_extra_ms": 0.3,
      "ok": true
     }
@@ -1405,7 +1427,7 @@
     "peak_db": -1.4,
     "silent_share": 0.0,
     "centroid_hz": 86,
-    "low_share": 0.883,
+    "low_share": 0.888,
     "high_share": 0.0,
     "clipped": 0
    },
@@ -1469,16 +1491,16 @@
    "prompt": "retro 8-bit video game sound effect, coin pickup, classic bright two-note ding",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.6,
-    "lufs": -15.5,
-    "peak_db": -1.0,
-    "silent_share": 0.5,
-    "centroid_hz": 1840,
+    "sec": 0.16,
+    "lufs": -70.0,
+    "peak_db": -2.8,
+    "silent_share": 0.0,
+    "centroid_hz": 1928,
     "low_share": 0.001,
-    "high_share": 0.0071,
+    "high_share": 0.0088,
     "clipped": 0
    },
-   "length_sec": 0.6
+   "length_sec": 0.16
   },
   {
    "id": "sfx_coin_star_v2",
@@ -1492,16 +1514,16 @@
    "prompt": "Collecting a shiny star, sparkling magical twinkle chime, short",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 1.0,
-    "lufs": -15.9,
+    "sec": 0.71,
+    "lufs": -14.7,
     "peak_db": -1.0,
-    "silent_share": 0.238,
-    "centroid_hz": 4865,
+    "silent_share": 0.0,
+    "centroid_hz": 5068,
     "low_share": 0.0,
-    "high_share": 0.2645,
+    "high_share": 0.2863,
     "clipped": 0
    },
-   "length_sec": 1.0
+   "length_sec": 0.71
   },
   {
    "id": "sfx_coin_star_v3",
@@ -1516,12 +1538,12 @@
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
     "sec": 0.8,
-    "lufs": -21.3,
-    "peak_db": -0.2,
+    "lufs": -22.1,
+    "peak_db": -1.6,
     "silent_share": 0.294,
-    "centroid_hz": 10182,
+    "centroid_hz": 10192,
     "low_share": 0.005,
-    "high_share": 0.6717,
+    "high_share": 0.6712,
     "clipped": 0
    },
    "length_sec": 0.8
@@ -1538,16 +1560,16 @@
    "prompt": "Hockey arena crowd booing in disappointment, short, not aggressive",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 1.94,
+    "sec": 1.8,
     "lufs": -14.0,
     "peak_db": -6.4,
     "silent_share": 0.0,
-    "centroid_hz": 712,
+    "centroid_hz": 717,
     "low_share": 0.001,
     "high_share": 0.0002,
     "clipped": 0
    },
-   "length_sec": 1.94
+   "length_sec": 1.8
   },
   {
    "id": "sfx_crowd_boo_v2",
@@ -1584,16 +1606,16 @@
    "prompt": "Small hockey arena crowd erupts in cheering and applause after a goal, excited, three seconds",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 2.96,
+    "sec": 2.93,
     "lufs": -14.0,
     "peak_db": -1.4,
     "silent_share": 0.0,
-    "centroid_hz": 1041,
+    "centroid_hz": 1039,
     "low_share": 0.0,
     "high_share": 0.0004,
     "clipped": 0
    },
-   "length_sec": 2.96
+   "length_sec": 2.93
   },
   {
    "id": "sfx_crowd_cheer_v2",
@@ -1607,16 +1629,16 @@
    "prompt": "Crowd of kids and parents cheering happily at a youth hockey game, yay and clapping",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 2.74,
+    "sec": 2.71,
     "lufs": -14.0,
     "peak_db": -5.6,
-    "silent_share": 0.017,
-    "centroid_hz": 1504,
+    "silent_share": 0.0,
+    "centroid_hz": 1506,
     "low_share": 0.0,
     "high_share": 0.0011,
     "clipped": 0
    },
-   "length_sec": 2.74
+   "length_sec": 2.71
   },
   {
    "id": "sfx_crowd_cheer_v3",
@@ -1653,16 +1675,16 @@
    "prompt": "Sports crowd collective gasp, sudden ooh of surprise at a near miss, short",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.67,
+    "sec": 0.65,
     "lufs": -14.0,
     "peak_db": -5.0,
     "silent_share": 0.0,
-    "centroid_hz": 368,
+    "centroid_hz": 370,
     "low_share": 0.0,
     "high_share": 0.0003,
     "clipped": 0
    },
-   "length_sec": 0.67
+   "length_sec": 0.65
   },
   {
    "id": "sfx_crowd_gasp_v2",
@@ -1676,16 +1698,16 @@
    "prompt": "Small arena crowd reacting with a tense oooh as the puck just misses",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 1.85,
+    "sec": 1.8,
     "lufs": -14.0,
     "peak_db": -6.7,
     "silent_share": 0.0,
-    "centroid_hz": 734,
+    "centroid_hz": 737,
     "low_share": 0.001,
     "high_share": 0.0001,
     "clipped": 0
    },
-   "length_sec": 1.85
+   "length_sec": 1.8
   },
   {
    "id": "sfx_dog_bark_v1",
@@ -1699,7 +1721,7 @@
    "prompt": "Friendly medium-size dog barking happily twice outdoors, playful, not aggressive",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 1.28,
+    "sec": 1.26,
     "lufs": -14.8,
     "peak_db": -1.2,
     "silent_share": 0.074,
@@ -1708,7 +1730,7 @@
     "high_share": 0.0008,
     "clipped": 0
    },
-   "length_sec": 1.28
+   "length_sec": 1.26
   },
   {
    "id": "sfx_dog_bark_v2",
@@ -1722,16 +1744,16 @@
    "prompt": "Small cheerful dog, two excited playful yaps in a winter yard",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 1.2,
+    "sec": 0.75,
     "lufs": -14.0,
-    "peak_db": -3.5,
-    "silent_share": 0.32,
-    "centroid_hz": 1205,
+    "peak_db": -5.0,
+    "silent_share": 0.0,
+    "centroid_hz": 1216,
     "low_share": 0.0,
-    "high_share": 0.0032,
+    "high_share": 0.0036,
     "clipped": 0
    },
-   "length_sec": 1.2
+   "length_sec": 0.75
   },
   {
    "id": "sfx_dog_bark_v3",
@@ -1745,16 +1767,16 @@
    "prompt": "Friendly dog single happy woof outdoors with slight yard echo",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.84,
+    "sec": 0.8,
     "lufs": -14.0,
     "peak_db": -2.5,
     "silent_share": 0.0,
-    "centroid_hz": 768,
+    "centroid_hz": 767,
     "low_share": 0.0,
     "high_share": 0.0002,
     "clipped": 0
    },
-   "length_sec": 0.84
+   "length_sec": 0.8
   },
   {
    "id": "sfx_exhale_v1",
@@ -1768,16 +1790,16 @@
    "prompt": "A calm slow human exhale through the mouth, soft, relaxed, close, quiet, no voice",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 2.48,
+    "sec": 2.23,
     "lufs": -16.7,
     "peak_db": -1.3,
-    "silent_share": 0.075,
-    "centroid_hz": 1182,
+    "silent_share": 0.0,
+    "centroid_hz": 1209,
     "low_share": 0.0,
-    "high_share": 0.0007,
+    "high_share": 0.0009,
     "clipped": 0
    },
-   "length_sec": 2.48
+   "length_sec": 2.23
   },
   {
    "id": "sfx_exhale_v2",
@@ -1791,16 +1813,16 @@
    "prompt": "Gentle long relaxing breath out, soft airy sigh of relief, calm, close microphone",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 2.79,
+    "sec": 2.77,
     "lufs": -16.4,
     "peak_db": -1.4,
     "silent_share": 0.0,
-    "centroid_hz": 1900,
+    "centroid_hz": 1902,
     "low_share": 0.0,
     "high_share": 0.0077,
     "clipped": 0
    },
-   "length_sec": 2.79
+   "length_sec": 2.77
   },
   {
    "id": "sfx_exhale_v3",
@@ -1837,16 +1859,16 @@
    "prompt": "Ice hockey arena goal horn, one deep loud air horn blast, two seconds",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 1.28,
+    "sec": 1.24,
     "lufs": -14.0,
     "peak_db": -9.6,
-    "silent_share": 0.037,
-    "centroid_hz": 1915,
+    "silent_share": 0.0,
+    "centroid_hz": 1918,
     "low_share": 0.001,
-    "high_share": 0.0055,
+    "high_share": 0.0056,
     "clipped": 0
    },
-   "length_sec": 1.28
+   "length_sec": 1.24
   },
   {
    "id": "sfx_goal_horn_v2",
@@ -1860,16 +1882,16 @@
    "prompt": "Hockey goal horn, deep ship-like horn blast with arena reverb, single long blast",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 2.48,
+    "sec": 1.32,
     "lufs": -14.0,
     "peak_db": -8.1,
-    "silent_share": 0.453,
-    "centroid_hz": 1212,
+    "silent_share": 0.0,
+    "centroid_hz": 1338,
     "low_share": 0.003,
-    "high_share": 0.0051,
+    "high_share": 0.0065,
     "clipped": 0
    },
-   "length_sec": 2.48
+   "length_sec": 1.32
   },
   {
    "id": "sfx_goal_horn_v3",
@@ -1883,16 +1905,16 @@
    "prompt": "retro 8-bit video game sound effect, goal horn, low square-wave horn blast with two-tone harmony",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 1.48,
+    "sec": 1.22,
     "lufs": -14.0,
     "peak_db": -8.5,
-    "silent_share": 0.097,
-    "centroid_hz": 526,
-    "low_share": 0.106,
-    "high_share": 0.0015,
+    "silent_share": 0.0,
+    "centroid_hz": 549,
+    "low_share": 0.072,
+    "high_share": 0.0016,
     "clipped": 0
    },
-   "length_sec": 1.48
+   "length_sec": 1.22
   },
   {
    "id": "sfx_hot_warning_v1",
@@ -1906,16 +1928,16 @@
    "prompt": "Warning alert for a video game overheating meter, two low pulsing warm buzz tones, tense but not harsh",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 1.0,
+    "sec": 0.68,
     "lufs": -14.0,
-    "peak_db": -7.6,
-    "silent_share": 0.286,
-    "centroid_hz": 718,
+    "peak_db": -9.1,
+    "silent_share": 0.0,
+    "centroid_hz": 711,
     "low_share": 0.0,
     "high_share": 0.0,
     "clipped": 0
    },
-   "length_sec": 1.0
+   "length_sec": 0.68
   },
   {
    "id": "sfx_hot_warning_v2",
@@ -1952,16 +1974,16 @@
    "prompt": "Low heartbeat thump twice with a rising hot sizzling hiss, tension warning",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.57,
+    "sec": 0.52,
     "lufs": -16.8,
     "peak_db": -1.4,
     "silent_share": 0.0,
     "centroid_hz": 66,
-    "low_share": 0.972,
+    "low_share": 0.971,
     "high_share": 0.0,
     "clipped": 0
    },
-   "length_sec": 0.57
+   "length_sec": 0.52
   },
   {
    "id": "sfx_lamp_on_v1",
@@ -2044,16 +2066,16 @@
    "prompt": "retro 8-bit video game sound effect, level up fanfare, fast rising arpeggio ending on a bright triumphant chord",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 1.05,
+    "sec": 1.0,
     "lufs": -14.0,
     "peak_db": -8.7,
     "silent_share": 0.0,
-    "centroid_hz": 1644,
+    "centroid_hz": 1601,
     "low_share": 0.001,
-    "high_share": 0.0061,
+    "high_share": 0.006,
     "clipped": 0
    },
-   "length_sec": 1.05
+   "length_sec": 1.0
   },
   {
    "id": "sfx_level_up_v2",
@@ -2067,16 +2089,16 @@
    "prompt": "Level up jingle, sparkling ascending chime run with a warm final bell chord, joyful",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 1.42,
+    "sec": 1.36,
     "lufs": -15.9,
     "peak_db": -1.3,
     "silent_share": 0.0,
-    "centroid_hz": 1401,
+    "centroid_hz": 1348,
     "low_share": 0.0,
-    "high_share": 0.0359,
+    "high_share": 0.034,
     "clipped": 0
    },
-   "length_sec": 1.42
+   "length_sec": 1.36
   },
   {
    "id": "sfx_level_up_v3",
@@ -2113,16 +2135,16 @@
    "prompt": "A mother calling her child from an apartment window far away across a yard, wordless melodic two-note call 'oo-oo', distant, with outdoor echo, no words",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 1.9,
+    "sec": 1.83,
     "lufs": -14.0,
     "peak_db": -4.2,
     "silent_share": 0.0,
     "centroid_hz": 410,
-    "low_share": 0.018,
+    "low_share": 0.019,
     "high_share": 0.0,
     "clipped": 0
    },
-   "length_sec": 1.9
+   "length_sec": 1.83
   },
   {
    "id": "sfx_mom_call_v2",
@@ -2136,16 +2158,16 @@
    "prompt": "Distant woman's voice calling out from a window in a winter courtyard, wordless sing-song hey-ho call, echo, no intelligible words",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 2.47,
+    "sec": 2.45,
     "lufs": -14.0,
     "peak_db": -3.1,
     "silent_share": 0.0,
-    "centroid_hz": 743,
+    "centroid_hz": 744,
     "low_share": 0.0,
     "high_share": 0.0,
     "clipped": 0
    },
-   "length_sec": 2.47
+   "length_sec": 2.45
   },
   {
    "id": "sfx_mom_call_v3",
@@ -2159,16 +2181,16 @@
    "prompt": "Window opening with a creak, then a distant woman's wordless two-note calling hum echoing in a yard",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 2.92,
+    "sec": 2.88,
     "lufs": -18.5,
     "peak_db": -1.6,
     "silent_share": 0.0,
-    "centroid_hz": 386,
-    "low_share": 0.148,
+    "centroid_hz": 383,
+    "low_share": 0.159,
     "high_share": 0.0,
     "clipped": 0
    },
-   "length_sec": 2.92
+   "length_sec": 2.88
   },
   {
    "id": "sfx_post_v1",
@@ -2182,7 +2204,7 @@
    "prompt": "Hockey puck hitting the metal goal post, loud bright metallic ping with short ring, single hit",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.43,
+    "sec": 0.41,
     "lufs": -14.4,
     "peak_db": -3.5,
     "silent_share": 0.0,
@@ -2191,7 +2213,7 @@
     "high_share": 0.0,
     "clipped": 0
    },
-   "length_sec": 0.43
+   "length_sec": 0.41
   },
   {
    "id": "sfx_post_v2",
@@ -2228,16 +2250,16 @@
    "prompt": "retro 8-bit video game sound effect, bright metallic ping with short ringing decay",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.68,
-    "lufs": -17.4,
+    "sec": 0.53,
+    "lufs": -15.9,
     "peak_db": -1.5,
-    "silent_share": 0.143,
-    "centroid_hz": 6968,
+    "silent_share": 0.0,
+    "centroid_hz": 6798,
     "low_share": 0.0,
-    "high_share": 0.3012,
+    "high_share": 0.2862,
     "clipped": 0
    },
-   "length_sec": 0.68
+   "length_sec": 0.53
   },
   {
    "id": "sfx_puck_hit_v1",
@@ -2320,16 +2342,16 @@
    "prompt": "Game show correct answer ding, bright happy double bell chime",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 1.0,
+    "sec": 0.72,
     "lufs": -16.1,
     "peak_db": -1.6,
-    "silent_share": 0.238,
-    "centroid_hz": 2942,
+    "silent_share": 0.0,
+    "centroid_hz": 3048,
     "low_share": 0.0,
-    "high_share": 0.0126,
+    "high_share": 0.0163,
     "clipped": 0
    },
-   "length_sec": 1.0
+   "length_sec": 0.72
   },
   {
    "id": "sfx_quiz_right_v2",
@@ -2343,16 +2365,16 @@
    "prompt": "retro 8-bit video game sound effect, correct answer, two quick ascending happy notes",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.45,
+    "sec": 0.43,
     "lufs": -11.2,
     "peak_db": -3.4,
     "silent_share": 0.0,
-    "centroid_hz": 1147,
+    "centroid_hz": 1137,
     "low_share": 0.0,
-    "high_share": 0.0079,
+    "high_share": 0.0078,
     "clipped": 0
    },
-   "length_sec": 0.45
+   "length_sec": 0.43
   },
   {
    "id": "sfx_quiz_right_v3",
@@ -2435,16 +2457,16 @@
    "prompt": "Soft comic wrong answer sound, low muted bonk with a little wobble",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.51,
-    "lufs": -16.0,
-    "peak_db": -1.5,
+    "sec": 0.46,
+    "lufs": -14.0,
+    "peak_db": -1.8,
     "silent_share": 0.0,
-    "centroid_hz": 94,
-    "low_share": 0.94,
+    "centroid_hz": 95,
+    "low_share": 0.937,
     "high_share": 0.0,
     "clipped": 0
    },
-   "length_sec": 0.51
+   "length_sec": 0.46
   },
   {
    "id": "sfx_shot_v1",
@@ -2504,16 +2526,16 @@
    "prompt": "retro 8-bit video game sound effect, fast punchy shot, noise burst with quick downward pitch zap",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.48,
-    "lufs": -14.0,
-    "peak_db": -5.6,
-    "silent_share": 0.1,
-    "centroid_hz": 497,
+    "sec": 0.38,
+    "lufs": -70.0,
+    "peak_db": -2.4,
+    "silent_share": 0.0,
+    "centroid_hz": 538,
     "low_share": 0.0,
-    "high_share": 0.0039,
+    "high_share": 0.0046,
     "clipped": 0
    },
-   "length_sec": 0.48
+   "length_sec": 0.38
   },
   {
    "id": "sfx_skate_stop_v1",
@@ -2596,7 +2618,7 @@
    "prompt": "Hockey puck sliding fast on ice past a cone, short smooth gliding swish",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.54,
+    "sec": 0.53,
     "lufs": -15.4,
     "peak_db": -1.5,
     "silent_share": 0.0,
@@ -2605,7 +2627,7 @@
     "high_share": 0.0001,
     "clipped": 0
    },
-   "length_sec": 0.54
+   "length_sec": 0.53
   },
   {
    "id": "sfx_slalom_puck_v2",
@@ -2688,16 +2710,16 @@
    "prompt": "Snowball impact on a winter jacket, soft powdery thump and crumble",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.25,
+    "sec": 0.23,
     "lufs": -70.0,
     "peak_db": -3.5,
     "silent_share": 0.0,
-    "centroid_hz": 399,
-    "low_share": 0.682,
-    "high_share": 0.0175,
+    "centroid_hz": 350,
+    "low_share": 0.684,
+    "high_share": 0.014,
     "clipped": 0
    },
-   "length_sec": 0.25
+   "length_sec": 0.23
   },
   {
    "id": "sfx_snowball_v3",
@@ -2711,16 +2733,16 @@
    "prompt": "Snowball hitting a wooden fence, puffy snow thud",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.49,
+    "sec": 0.47,
     "lufs": -25.2,
     "peak_db": -1.3,
-    "silent_share": 0.0,
-    "centroid_hz": 2871,
-    "low_share": 0.513,
-    "high_share": 0.1833,
+    "silent_share": 0.1,
+    "centroid_hz": 2837,
+    "low_share": 0.52,
+    "high_share": 0.1813,
     "clipped": 0
    },
-   "length_sec": 0.49
+   "length_sec": 0.47
   },
   {
    "id": "sfx_snowbank_fall_v1",
@@ -2757,16 +2779,16 @@
    "prompt": "Body flopping into fluffy snow pile, deep soft poof with crunchy settling",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.99,
+    "sec": 0.58,
     "lufs": -17.0,
     "peak_db": -1.2,
     "silent_share": 0.0,
-    "centroid_hz": 317,
-    "low_share": 0.81,
-    "high_share": 0.0073,
+    "centroid_hz": 259,
+    "low_share": 0.8,
+    "high_share": 0.0058,
     "clipped": 0
    },
-   "length_sec": 0.99
+   "length_sec": 0.58
   },
   {
    "id": "sfx_snowbank_fall_v3",
@@ -2803,16 +2825,16 @@
    "prompt": "Sticker being pressed onto paper with a satisfying pop, followed by a bright short magical chime",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 1.09,
+    "sec": 1.08,
     "lufs": -15.7,
     "peak_db": -2.7,
     "silent_share": 0.087,
-    "centroid_hz": 9022,
+    "centroid_hz": 9023,
     "low_share": 0.001,
-    "high_share": 0.8502,
+    "high_share": 0.8506,
     "clipped": 0
    },
-   "length_sec": 1.09
+   "length_sec": 1.08
   },
   {
    "id": "sfx_sticker_v2",
@@ -2826,16 +2848,16 @@
    "prompt": "retro 8-bit video game sound effect, item collected, cheerful three-note ascending chime with sparkle",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.61,
+    "sec": 0.6,
     "lufs": -19.7,
     "peak_db": -1.3,
-    "silent_share": 0.077,
+    "silent_share": 0.0,
     "centroid_hz": 1640,
     "low_share": 0.0,
     "high_share": 0.0316,
     "clipped": 0
    },
-   "length_sec": 0.61
+   "length_sec": 0.6
   },
   {
    "id": "sfx_sticker_v3",
@@ -2941,16 +2963,16 @@
    "prompt": "Soft quick whoosh swipe for a mobile game menu transition, light and airy, short",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.27,
+    "sec": 0.26,
     "lufs": -70.0,
     "peak_db": -3.1,
     "silent_share": 0.0,
-    "centroid_hz": 3514,
+    "centroid_hz": 3496,
     "low_share": 0.002,
-    "high_share": 0.0967,
+    "high_share": 0.0953,
     "clipped": 0
    },
-   "length_sec": 0.27
+   "length_sec": 0.26
   },
   {
    "id": "sfx_ui_move_v2",
@@ -3033,16 +3055,16 @@
    "prompt": "retro 8-bit video game sound effect, tiny soft menu select blip, single short high note, gentle",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.48,
-    "lufs": -14.0,
-    "peak_db": -1.1,
-    "silent_share": 0.1,
-    "centroid_hz": 1169,
+    "sec": 0.43,
+    "lufs": -16.4,
+    "peak_db": -3.6,
+    "silent_share": 0.0,
+    "centroid_hz": 1174,
     "low_share": 0.0,
     "high_share": 0.0,
     "clipped": 0
    },
-   "length_sec": 0.48
+   "length_sec": 0.43
   },
   {
    "id": "sfx_ui_tap_v3",
@@ -3056,16 +3078,85 @@
    "prompt": "Soft wooden tick, quiet user interface tap, very short",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.48,
-    "lufs": -23.3,
-    "peak_db": -1.5,
-    "silent_share": 0.7,
-    "centroid_hz": 448,
-    "low_share": 0.913,
-    "high_share": 0.0054,
+    "sec": 0.13,
+    "lufs": -70.0,
+    "peak_db": -3.7,
+    "silent_share": 0.0,
+    "centroid_hz": 1548,
+    "low_share": 0.733,
+    "high_share": 0.0212,
     "clipped": 0
    },
-   "length_sec": 0.48
+   "length_sec": 0.13
+  },
+  {
+   "id": "sfx_video_transition_v1",
+   "file": "sfx/sfx_video_transition_v1.mp3",
+   "group": "sfx_video_transition",
+   "group_name": "Фирменный переход для роликов",
+   "kind": "sfx",
+   "variant": 1,
+   "name": "Фирменный переход для роликов",
+   "use": "Ролики: смена сцены (свой узнаваемый звук, PROMPT §17.1)",
+   "prompt": "Short signature video transition: quick ice skate blade swish whoosh ending in a bright tiny 8-bit chime blip, clean, punchy",
+   "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+   "check": {
+    "sec": 0.31,
+    "lufs": -70.0,
+    "peak_db": -2.7,
+    "silent_share": 0.0,
+    "centroid_hz": 1363,
+    "low_share": 0.001,
+    "high_share": 0.0035,
+    "clipped": 0
+   },
+   "length_sec": 0.31
+  },
+  {
+   "id": "sfx_video_transition_v2",
+   "file": "sfx/sfx_video_transition_v2.mp3",
+   "group": "sfx_video_transition",
+   "group_name": "Фирменный переход для роликов",
+   "kind": "sfx",
+   "variant": 2,
+   "name": "Фирменный переход для роликов",
+   "use": "Ролики: смена сцены (свой узнаваемый звук, PROMPT §17.1)",
+   "prompt": "Short transition sound for a retro sports video: hockey puck sliding fast across ice then a crisp stick tap, quick whoosh-clack",
+   "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+   "check": {
+    "sec": 0.47,
+    "lufs": -14.0,
+    "peak_db": -3.7,
+    "silent_share": 0.1,
+    "centroid_hz": 2540,
+    "low_share": 0.01,
+    "high_share": 0.0234,
+    "clipped": 0
+   },
+   "length_sec": 0.47
+  },
+  {
+   "id": "sfx_video_transition_v3",
+   "file": "sfx/sfx_video_transition_v3.mp3",
+   "group": "sfx_video_transition",
+   "group_name": "Фирменный переход для роликов",
+   "kind": "sfx",
+   "variant": 3,
+   "name": "Фирменный переход для роликов",
+   "use": "Ролики: смена сцены (свой узнаваемый звук, PROMPT §17.1)",
+   "prompt": "retro 8-bit video game sound effect, quick scene transition, fast upward noise sweep ending with two sparkling notes, like a cartridge game changing screens",
+   "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+   "check": {
+    "sec": 0.5,
+    "lufs": -14.0,
+    "peak_db": -6.8,
+    "silent_share": 0.0,
+    "centroid_hz": 1774,
+    "low_share": 0.028,
+    "high_share": 0.0189,
+    "clipped": 0
+   },
+   "length_sec": 0.5
   },
   {
    "id": "sfx_whistle_v1",
@@ -3079,16 +3170,16 @@
    "prompt": "Referee whistle, one sharp short blow, pea whistle, close",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 0.8,
+    "sec": 0.47,
     "lufs": -14.0,
-    "peak_db": -7.1,
-    "silent_share": 0.412,
-    "centroid_hz": 2793,
+    "peak_db": -10.0,
+    "silent_share": 0.1,
+    "centroid_hz": 2838,
     "low_share": 0.001,
-    "high_share": 0.005,
+    "high_share": 0.0056,
     "clipped": 0
    },
-   "length_sec": 0.8
+   "length_sec": 0.47
   },
   {
    "id": "sfx_whistle_v2",
@@ -3102,16 +3193,16 @@
    "prompt": "Sports referee whistle, one long strong blow in an ice rink with slight echo",
    "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
    "check": {
-    "sec": 1.28,
-    "lufs": -14.0,
-    "peak_db": -8.3,
-    "silent_share": 0.37,
-    "centroid_hz": 2939,
+    "sec": 0.78,
+    "lufs": -13.9,
+    "peak_db": -8.9,
+    "silent_share": 0.0,
+    "centroid_hz": 2940,
     "low_share": 0.001,
-    "high_share": 0.0074,
+    "high_share": 0.0075,
     "clipped": 0
    },
-   "length_sec": 1.28
+   "length_sec": 0.78
   },
   {
    "id": "sfx_whistle_v3",

@@ -11,31 +11,32 @@
  "prompt": "Retro quiz show thinking music loop, chiptune and funk: ticking woodblock, funky clavinet-like square-wave riff, round bass, hand claps, sparkly glissando accents. 108 BPM, fun studio atmosphere, friendly tension. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
  "source": "ElevenLabs Music (music_v1)",
  "loop": {
-  "similarity": 0.916,
-  "wave_corr": 0.442,
+  "similarity": 0.957,
+  "wave_corr": 0.441,
   "bpm_found": 108.0,
-  "tempo_strength": 0.624,
-  "beats": 48.01,
+  "tempo_strength": 0.682,
+  "beats": 48.02,
   "bars": 12.0,
-  "beat_off": 0.009,
-  "loop_start_sec": 12.922,
-  "loop_sec": 26.672,
-  "crossfade_ms": 450,
+  "beat_off": 0.018,
+  "blend_level_db": 0.8,
+  "loop_start_sec": 12.225,
+  "loop_sec": 26.677,
+  "crossfade_ms": 120,
+  "take": 2,
   "seam": {
-   "click_ratio": 0.01,
-   "level_step_db": 2.3,
-   "mp3_extra_ms": 0.1,
+   "click_ratio": 0.06,
+   "mp3_extra_ms": -0.3,
    "ok": true
   }
  },
  "check": {
-  "sec": 26.67,
+  "sec": 26.68,
   "lufs": -18.0,
   "peak_db": -4.1,
-  "silent_share": 0.019,
-  "centroid_hz": 735,
-  "low_share": 0.162,
-  "high_share": 0.0093,
+  "silent_share": 0.051,
+  "centroid_hz": 805,
+  "low_share": 0.168,
+  "high_share": 0.0211,
   "clipped": 0
  }
 }

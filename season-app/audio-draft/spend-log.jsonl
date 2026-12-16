@@ -108,3 +108,13 @@
 {"t": "2026-12-16 23:18:29", "kind": "music", "id": "loop_sad_v1.mp3", "sec": 46.0}
 {"t": "2026-12-16 23:18:31", "kind": "music", "id": "loop_sad_v2.mp3", "sec": 46.0}
 {"t": "2026-12-16 23:18:40", "kind": "music", "id": "loop_ded_v2.mp3", "sec": 46.0}
+{"t": "2026-12-16 23:19:02", "kind": "sfx", "id": "sfx_video_transition_v1.mp3", "sec": 0.8}
+{"t": "2026-12-16 23:19:02", "kind": "sfx", "id": "sfx_video_transition_v2.mp3", "sec": 0.8}
+{"t": "2026-12-16 23:19:02", "kind": "sfx", "id": "sfx_video_transition_v3.mp3", "sec": 0.7}
+{"t": "2026-12-16 23:20:23", "kind": "music", "id": "loop_hub_v2_r2.mp3", "sec": 60.0}
+{"t": "2026-12-16 23:21:11", "kind": "music", "id": "loop_quiz_v2_r2.mp3", "sec": 60.0}
+{"t": "2026-12-16 23:21:11", "kind": "music", "id": "loop_airhockey_v1_r2.mp3", "sec": 60.0}
+{"t": "2026-12-16 23:21:29", "kind": "music", "id": "loop_3x3_v1_r2.mp3", "sec": 60.0}
+{"t": "2026-12-16 23:21:39", "kind": "music", "id": "loop_3x3_v2_r2.mp3", "sec": 60.0}
+{"t": "2026-12-16 23:22:07", "kind": "music", "id": "loop_motd_v1_r2.mp3", "sec": 60.0}
+{"t": "2026-12-16 23:22:22", "kind": "music", "id": "loop_motd_v1_r3.mp3", "sec": 60.0}

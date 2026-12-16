@@ -10,13 +10,13 @@
  "prompt": "Body flopping into fluffy snow pile, deep soft poof with crunchy settling",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 0.99,
+  "sec": 0.58,
   "lufs": -17.0,
   "peak_db": -1.2,
   "silent_share": 0.0,
-  "centroid_hz": 317,
-  "low_share": 0.81,
-  "high_share": 0.0073,
+  "centroid_hz": 259,
+  "low_share": 0.8,
+  "high_share": 0.0058,
   "clipped": 0
  }
 }

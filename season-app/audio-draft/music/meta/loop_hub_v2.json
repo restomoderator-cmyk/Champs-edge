@@ -11,31 +11,32 @@
  "prompt": "Calm background loop for the home hub screen of a retro hockey game. Gentle 16-bit console style: warm electric piano chords, soft square-wave arpeggio, light shaker and rimshot groove, smooth bass. 92 BPM, friendly, composed, ready-for-the-game mood. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
  "source": "ElevenLabs Music (music_v1)",
  "loop": {
-  "similarity": 0.889,
-  "wave_corr": 0.525,
+  "similarity": 0.984,
+  "wave_corr": 0.672,
   "bpm_found": 92.0,
-  "tempo_strength": 0.58,
-  "beats": 48.0,
+  "tempo_strength": 0.73,
+  "beats": 47.99,
   "bars": 12.0,
-  "beat_off": 0.0,
-  "loop_start_sec": 2.612,
-  "loop_sec": 31.304,
-  "crossfade_ms": 450,
+  "beat_off": 0.006,
+  "blend_level_db": 0.2,
+  "loop_start_sec": 12.399,
+  "loop_sec": 31.3,
+  "crossfade_ms": 120,
+  "take": 2,
   "seam": {
-   "click_ratio": 0.11,
-   "level_step_db": 1.8,
-   "mp3_extra_ms": 0.1,
-   "ok": false
+   "click_ratio": 0.0,
+   "mp3_extra_ms": 0.2,
+   "ok": true
   }
  },
  "check": {
   "sec": 31.3,
   "lufs": -18.0,
-  "peak_db": -4.9,
+  "peak_db": -4.3,
   "silent_share": 0.0,
-  "centroid_hz": 484,
-  "low_share": 0.005,
-  "high_share": 0.014,
+  "centroid_hz": 583,
+  "low_share": 0.348,
+  "high_share": 0.0309,
   "clipped": 0
  }
 }

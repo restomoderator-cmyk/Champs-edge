@@ -10,7 +10,7 @@
  "prompt": "Hockey puck sliding fast on ice past a cone, short smooth gliding swish",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 0.54,
+  "sec": 0.53,
   "lufs": -15.4,
   "peak_db": -1.5,
   "silent_share": 0.0,

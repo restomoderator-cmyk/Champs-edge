@@ -10,13 +10,13 @@
  "prompt": "retro 8-bit video game sound effect, fast punchy shot, noise burst with quick downward pitch zap",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 0.48,
-  "lufs": -14.0,
-  "peak_db": -5.6,
-  "silent_share": 0.1,
-  "centroid_hz": 497,
+  "sec": 0.38,
+  "lufs": -70.0,
+  "peak_db": -2.4,
+  "silent_share": 0.0,
+  "centroid_hz": 538,
   "low_share": 0.0,
-  "high_share": 0.0039,
+  "high_share": 0.0046,
   "clipped": 0
  }
 }

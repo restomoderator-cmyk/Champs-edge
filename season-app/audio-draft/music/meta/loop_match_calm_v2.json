@@ -18,12 +18,13 @@
   "beats": 64.01,
   "bars": 16.0,
   "beat_off": 0.008,
+  "blend_level_db": -0.1,
   "loop_start_sec": 5.503,
   "loop_sec": 31.999,
   "crossfade_ms": 120,
+  "take": 1,
   "seam": {
    "click_ratio": 0.08,
-   "level_step_db": -1.2,
    "mp3_extra_ms": 0.5,
    "ok": true
   }

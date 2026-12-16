@@ -43,7 +43,7 @@ export function cleanNick(v, max = NICK_MAX) {
   const len = Array.from(s).length;
   if (len < NICK_MIN) return { ok: false, code: "nick_short" };
   if (len > max) return { ok: false, code: "nick_long" };
-  if (!/^[A-Za-zА-Яа-яЁё0-9 _.\-№#!]+$/.test(s)) return { ok: false, code: "nick_chars" };
+  if (!/^[A-Za-zА-Яа-яЁё0-9 _.\-#!]+$/.test(s)) return { ok: false, code: "nick_chars" };
   if (LINKY.test(s) || /\d{5,}/.test(s.replace(/[ \-_.]/g, ""))) return { ok: false, code: "nick_contact" };
   if (badName(s)) return { ok: false, code: "nick_bad" };
   return { ok: true, nick: s };

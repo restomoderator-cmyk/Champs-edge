@@ -1,0 +1,22 @@
+{
+ "id": "sfx_video_transition_v2",
+ "file": "sfx/sfx_video_transition_v2.mp3",
+ "group": "sfx_video_transition",
+ "group_name": "Фирменный переход для роликов",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Фирменный переход для роликов",
+ "use": "Ролики: смена сцены (свой узнаваемый звук, PROMPT §17.1)",
+ "prompt": "Short transition sound for a retro sports video: hockey puck sliding fast across ice then a crisp stick tap, quick whoosh-clack",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.47,
+  "lufs": -14.0,
+  "peak_db": -3.7,
+  "silent_share": 0.1,
+  "centroid_hz": 2540,
+  "low_share": 0.01,
+  "high_share": 0.0234,
+  "clipped": 0
+ }
+}

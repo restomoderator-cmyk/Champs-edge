@@ -10,12 +10,12 @@
  "prompt": "Window opening with a creak, then a distant woman's wordless two-note calling hum echoing in a yard",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 2.92,
+  "sec": 2.88,
   "lufs": -18.5,
   "peak_db": -1.6,
   "silent_share": 0.0,
-  "centroid_hz": 386,
-  "low_share": 0.148,
+  "centroid_hz": 383,
+  "low_share": 0.159,
   "high_share": 0.0,
   "clipped": 0
  }

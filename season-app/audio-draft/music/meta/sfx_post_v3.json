@@ -10,13 +10,13 @@
  "prompt": "retro 8-bit video game sound effect, bright metallic ping with short ringing decay",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 0.68,
-  "lufs": -17.4,
+  "sec": 0.53,
+  "lufs": -15.9,
   "peak_db": -1.5,
-  "silent_share": 0.143,
-  "centroid_hz": 6968,
+  "silent_share": 0.0,
+  "centroid_hz": 6798,
   "low_share": 0.0,
-  "high_share": 0.3012,
+  "high_share": 0.2862,
   "clipped": 0
  }
 }

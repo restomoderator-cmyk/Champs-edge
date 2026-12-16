@@ -10,13 +10,13 @@
  "prompt": "Sticker being pressed onto paper with a satisfying pop, followed by a bright short magical chime",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 1.09,
+  "sec": 1.08,
   "lufs": -15.7,
   "peak_db": -2.7,
   "silent_share": 0.087,
-  "centroid_hz": 9022,
+  "centroid_hz": 9023,
   "low_share": 0.001,
-  "high_share": 0.8502,
+  "high_share": 0.8506,
   "clipped": 0
  }
 }

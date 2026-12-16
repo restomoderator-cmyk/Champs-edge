@@ -10,13 +10,13 @@
  "prompt": "Snowball hitting a wooden fence, puffy snow thud",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 0.49,
+  "sec": 0.47,
   "lufs": -25.2,
   "peak_db": -1.3,
-  "silent_share": 0.0,
-  "centroid_hz": 2871,
-  "low_share": 0.513,
-  "high_share": 0.1833,
+  "silent_share": 0.1,
+  "centroid_hz": 2837,
+  "low_share": 0.52,
+  "high_share": 0.1813,
   "clipped": 0
  }
 }

@@ -10,7 +10,7 @@
  "prompt": "Hockey puck hitting the metal goal post, loud bright metallic ping with short ring, single hit",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 0.43,
+  "sec": 0.41,
   "lufs": -14.4,
   "peak_db": -3.5,
   "silent_share": 0.0,

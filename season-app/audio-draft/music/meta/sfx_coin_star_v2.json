@@ -10,13 +10,13 @@
  "prompt": "Collecting a shiny star, sparkling magical twinkle chime, short",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 1.0,
-  "lufs": -15.9,
+  "sec": 0.71,
+  "lufs": -14.7,
   "peak_db": -1.0,
-  "silent_share": 0.238,
-  "centroid_hz": 4865,
+  "silent_share": 0.0,
+  "centroid_hz": 5068,
   "low_share": 0.0,
-  "high_share": 0.2645,
+  "high_share": 0.2863,
   "clipped": 0
  }
 }

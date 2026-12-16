@@ -10,13 +10,13 @@
  "prompt": "Referee whistle, one sharp short blow, pea whistle, close",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 0.8,
+  "sec": 0.47,
   "lufs": -14.0,
-  "peak_db": -7.1,
-  "silent_share": 0.412,
-  "centroid_hz": 2793,
+  "peak_db": -10.0,
+  "silent_share": 0.1,
+  "centroid_hz": 2838,
   "low_share": 0.001,
-  "high_share": 0.005,
+  "high_share": 0.0056,
   "clipped": 0
  }
 }

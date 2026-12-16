@@ -1,0 +1,22 @@
+{
+ "id": "sfx_video_transition_v1",
+ "file": "sfx/sfx_video_transition_v1.mp3",
+ "group": "sfx_video_transition",
+ "group_name": "Фирменный переход для роликов",
+ "kind": "sfx",
+ "variant": 1,
+ "name": "Фирменный переход для роликов",
+ "use": "Ролики: смена сцены (свой узнаваемый звук, PROMPT §17.1)",
+ "prompt": "Short signature video transition: quick ice skate blade swish whoosh ending in a bright tiny 8-bit chime blip, clean, punchy",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.31,
+  "lufs": -70.0,
+  "peak_db": -2.7,
+  "silent_share": 0.0,
+  "centroid_hz": 1363,
+  "low_share": 0.001,
+  "high_share": 0.0035,
+  "clipped": 0
+ }
+}

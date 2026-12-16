@@ -10,13 +10,13 @@
  "prompt": "Soft quick whoosh swipe for a mobile game menu transition, light and airy, short",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 0.27,
+  "sec": 0.26,
   "lufs": -70.0,
   "peak_db": -3.1,
   "silent_share": 0.0,
-  "centroid_hz": 3514,
+  "centroid_hz": 3496,
   "low_share": 0.002,
-  "high_share": 0.0967,
+  "high_share": 0.0953,
   "clipped": 0
  }
 }

@@ -11,31 +11,32 @@
  "prompt": "Goofy joyful loop for a kids three-on-three backyard hockey game, retro chiptune ska: off-beat square-wave chords, bouncing bass, cheerful whistle-like lead, lively drums. 142 BPM, neighbourhood fun, laughing, mischievous. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
  "source": "ElevenLabs Music (music_v1)",
  "loop": {
-  "similarity": 0.869,
-  "wave_corr": 0.425,
+  "similarity": 0.937,
+  "wave_corr": 0.503,
   "bpm_found": 142.0,
-  "tempo_strength": 0.67,
-  "beats": 64.0,
-  "bars": 16.0,
-  "beat_off": 0.001,
-  "loop_start_sec": 6.978,
-  "loop_sec": 27.043,
-  "crossfade_ms": 450,
+  "tempo_strength": 0.727,
+  "beats": 79.99,
+  "bars": 20.0,
+  "beat_off": 0.015,
+  "blend_level_db": 0.3,
+  "loop_start_sec": 20.921,
+  "loop_sec": 33.797,
+  "crossfade_ms": 120,
+  "take": 2,
   "seam": {
-   "click_ratio": 0.13,
-   "level_step_db": -1.4,
-   "mp3_extra_ms": -0.5,
-   "ok": false
+   "click_ratio": 0.01,
+   "mp3_extra_ms": -0.4,
+   "ok": true
   }
  },
  "check": {
-  "sec": 27.04,
+  "sec": 33.8,
   "lufs": -18.0,
-  "peak_db": -6.5,
-  "silent_share": 0.0,
-  "centroid_hz": 557,
-  "low_share": 0.37,
-  "high_share": 0.0081,
+  "peak_db": -7.2,
+  "silent_share": 0.004,
+  "centroid_hz": 693,
+  "low_share": 0.373,
+  "high_share": 0.0053,
   "clipped": 0
  }
 }

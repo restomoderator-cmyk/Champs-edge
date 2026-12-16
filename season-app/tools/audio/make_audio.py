@@ -85,7 +85,9 @@ def encode(x, dst, target, mono=False, ceiling=-1.0):
     enc(gain)
     I2, P2 = loud(dst)                                                # поправка после сжатия в mp3
     if I is not None and I2 is not None and len(x) >= SR * 0.45 and abs(I2 - target) > 0.25 and gain == target - I:
-        gain += target - I2; enc(gain)
+        gain += target - I2; enc(gain); I2, P2 = loud(dst)
+    if P2 is not None and P2 > ceiling + 0.3:                         # mp3 поднял пик выше потолка
+        gain -= P2 - ceiling; enc(gain)
     os.remove(tmp)
     return gain
 
@@ -112,6 +114,15 @@ def trim(x, db=-50, pad=0.01):
     idx = np.where(m > thr)[0]
     if not len(idx): return x
     a = max(idx[0] - int(pad * SR), 0); b = min(idx[-1] + int(pad * SR), len(x))
+    return x[a:b]
+
+def trim_rms(x, db=-40, win=0.01, pad=0.012):
+    """Обрезка тишины по громкости кадров 10 мс (одиночный тихий щелчок в хвосте не считается звуком)."""
+    w = int(win * SR); m = x.mean(axis=1); k = len(m) // w
+    if k < 3: return x
+    r = np.sqrt((m[:k * w].reshape(k, w) ** 2).mean(axis=1)); thr = r.max() * 10 ** (db / 20)
+    idx = np.where(r > thr)[0]
+    a = max(idx[0] * w - int(pad * SR), 0); b = min((idx[-1] + 1) * w + int(pad * SR), len(x))
     return x[a:b]
 
 def fade(x, fin=0.0, fout=0.0):
@@ -192,17 +203,18 @@ def make_loop(x, slow, bpm=None):
     if info['wave_corr'] > 0.5: fi, fo = t, 1 - t          # похожий материал: линейный переход
     else: fi, fo = np.sin(t * np.pi / 2), np.cos(t * np.pi / 2)
     body[-xf:] = body[-xf:] * fo + pre * fi
+    rr = lambda a: 20 * np.log10(np.sqrt((a ** 2).mean()) + 1e-9)
+    info['blend_level_db'] = round(float(rr(x[max(s - SR, 0):s]) - rr(x[s + Ls - SR:s + Ls])), 1)
     info.update(loop_start_sec=round(float(s) / SR, 3), loop_sec=round(Ls / SR, 3), crossfade_ms=int(xf * 1000 / SR))
     return body, info
 
 def seam_check(x, info, slow):
-    """Стык конец→начало у готового mp3: щелчок (скачок отсчёта против обычных), ступенька громкости, совпала ли длина, целое ли число долей."""
+    """Стык конец→начало у готового mp3: щелчок (скачок отсчёта против обычных), совпала ли длина, целое ли число долей, похожи ли склеенные куски."""
     m = x.mean(axis=1)
     jump = abs(m[0] - m[-1]); typ = np.percentile(np.abs(np.diff(m)), 99.9) + 1e-9
-    r1 = 20 * np.log10(np.sqrt((m[-SR // 2:] ** 2).mean()) + 1e-9); r2 = 20 * np.log10(np.sqrt((m[:SR // 2] ** 2).mean()) + 1e-9)
     pad = len(m) / SR - info['loop_sec']
-    d = dict(click_ratio=round(float(jump / typ), 2), level_step_db=round(float(r2 - r1), 1), mp3_extra_ms=round(pad * 1000, 1))
-    ok = jump < 3 * typ and abs(r1 - r2) < 4 and abs(pad) < 0.005 and info['similarity'] > 0.9
+    d = dict(click_ratio=round(float(jump / typ), 2), mp3_extra_ms=round(pad * 1000, 1))
+    ok = jump < 3 * typ and abs(info['blend_level_db']) < 3 and abs(pad) < 0.005 and info['similarity'] >= 0.9
     if not slow and 'beat_off' in info: ok = ok and info['beat_off'] < 0.1
     d['ok'] = bool(ok)
     return d
@@ -235,15 +247,24 @@ def do_theme(t):
                             use='Звуковой логотип 2–3 с: вырезан из той же темы', prompt='(вырезано из ' + t['id'] + ')', source='вырезка', check=ck))
     print('theme', t['id'], flush=True)
 
-def do_loop(item, vi):
+def do_loop(item, vi, tries=1):
     key, name, use, slow, prompts = item
-    fid = 'loop_%s_v%d' % (key, vi + 1); dst = os.path.join(MUS, fid + '.mp3')
-    if os.path.exists(dst): return
+    fid = 'loop_%s_v%d' % (key, vi + 1); dst = os.path.join(MUS, fid + '.mp3'); mp = os.path.join(META, fid + '.json')
+    old = json.load(open(mp)) if os.path.exists(mp) and os.path.exists(dst) else None
+    if old and (tries <= 1 or old['loop']['seam']['ok']) and 'blend_level_db' in old['loop']: return
     prompt = prompts[vi] + C.LOOP + C.NOVOC
-    raw = os.path.join(RAW, fid + '.mp3'); used = api_music(prompt, 46000, raw)
-    x = decode(raw)
     bpm = int(re.search(r'(\d+) BPM', prompt).group(1))
-    body, info = make_loop(x, slow, bpm)
+    best = None
+    for n in range(1, tries + 1):
+        raw = os.path.join(RAW, fid + ('' if n == 1 else '_r%d' % n) + '.mp3')
+        used = api_music(prompt, 46000 if n == 1 else 60000, raw)
+        x = decode(raw)
+        body, info = make_loop(x, slow, bpm); info['take'] = n
+        if best is None or info['similarity'] > best[1]['similarity']: best = (body, info, used)
+        if info['similarity'] >= 0.93 and abs(info['blend_level_db']) < 3: break
+    body, info, used = best
+    for f in (dst, os.path.join(SEAM, fid + '_seam.mp3')):
+        if os.path.exists(f): os.remove(f)
     encode(body, dst, -18.0); ck, y = checks(dst); info['seam'] = seam_check(y, info, slow)
     sp = np.concatenate([y[-4 * SR:], y[:4 * SR]])
     encode(sp, os.path.join(SEAM, fid + '_seam.mp3'), -18.0)
@@ -267,7 +288,7 @@ def do_sfx(item, vi):
     fid = 'sfx_%s_v%d' % (key, vi + 1); dst = os.path.join(SFXD, fid + '.mp3')
     if os.path.exists(dst): return
     raw = os.path.join(RAW, fid + '.mp3'); api_sfx(prompt, sec, raw)
-    x = trim(decode(raw, 1), db=-42, pad=0.008)
+    x = trim_rms(trim(decode(raw, 1), db=-42, pad=0.008))
     x = fade(x, 0.003, min(0.06, len(x) / SR / 4))
     encode(x, dst, -14.0, mono=True); ck, _ = checks(dst, 1)
     save_meta(fid, dict(id=fid, file='sfx/' + fid + '.mp3', group='sfx_' + key, group_name=name, kind='sfx', variant=vi + 1, name=name, use=use, prompt=prompt, source='ElevenLabs Sound Effects (eleven_text_to_sound_v2)', check=ck))
@@ -301,7 +322,7 @@ if __name__ == '__main__':
     for d in (MUS, SFXD, SEAM, META, RAW): os.makedirs(d, exist_ok=True)
     ok = lambda k: only is None or k in only
     if what == 'themes': run([(do_theme, t) for t in C.THEMES if ok(t['id'])])
-    elif what == 'loops': run([(do_loop, it, v) for it in C.LOOPS if ok(it[0]) for v in range(len(it[4]))])
+    elif what == 'loops': run([(do_loop, it, v, 3 if '--retry' in a else 1) for it in C.LOOPS if ok(it[0]) for v in range(len(it[4]))], 2)
     elif what == 'stings': run([(do_plain, 'sting', it, v, -16.0) for it in C.STINGS if ok(it[0]) for v in range(len(it[4]))])
     elif what == 'beds': run([(do_plain, 'bed', it, v, -18.0) for it in C.BEDS if ok(it[0]) for v in range(len(it[4]))])
     elif what == 'sfx': run([(do_sfx, it, v) for it in C.SFX if ok(it[0]) for v in range(len(it[3]))], 4)

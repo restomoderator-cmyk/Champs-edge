@@ -10,11 +10,11 @@
  "prompt": "Warning alert for a video game overheating meter, two low pulsing warm buzz tones, tense but not harsh",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 1.0,
+  "sec": 0.68,
   "lufs": -14.0,
-  "peak_db": -7.6,
-  "silent_share": 0.286,
-  "centroid_hz": 718,
+  "peak_db": -9.1,
+  "silent_share": 0.0,
+  "centroid_hz": 711,
   "low_share": 0.0,
   "high_share": 0.0,
   "clipped": 0

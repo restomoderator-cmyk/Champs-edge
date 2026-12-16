@@ -10,13 +10,13 @@
  "prompt": "Soft wooden tick, quiet user interface tap, very short",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 0.48,
-  "lufs": -23.3,
-  "peak_db": -1.5,
-  "silent_share": 0.7,
-  "centroid_hz": 448,
-  "low_share": 0.913,
-  "high_share": 0.0054,
+  "sec": 0.13,
+  "lufs": -70.0,
+  "peak_db": -3.7,
+  "silent_share": 0.0,
+  "centroid_hz": 1548,
+  "low_share": 0.733,
+  "high_share": 0.0212,
   "clipped": 0
  }
 }

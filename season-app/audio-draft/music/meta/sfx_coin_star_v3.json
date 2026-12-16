@@ -11,12 +11,12 @@
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
   "sec": 0.8,
-  "lufs": -21.3,
-  "peak_db": -0.2,
+  "lufs": -22.1,
+  "peak_db": -1.6,
   "silent_share": 0.294,
-  "centroid_hz": 10182,
+  "centroid_hz": 10192,
   "low_share": 0.005,
-  "high_share": 0.6717,
+  "high_share": 0.6712,
   "clipped": 0
  }
 }

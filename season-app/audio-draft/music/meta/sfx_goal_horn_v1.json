@@ -10,13 +10,13 @@
  "prompt": "Ice hockey arena goal horn, one deep loud air horn blast, two seconds",
  "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
  "check": {
-  "sec": 1.28,
+  "sec": 1.24,
   "lufs": -14.0,
   "peak_db": -9.6,
-  "silent_share": 0.037,
-  "centroid_hz": 1915,
+  "silent_share": 0.0,
+  "centroid_hz": 1918,
   "low_share": 0.001,
-  "high_share": 0.0055,
+  "high_share": 0.0056,
   "clipped": 0
  }
 }

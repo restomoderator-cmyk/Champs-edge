@@ -1,0 +1,22 @@
+{
+ "id": "sfx_video_transition_v3",
+ "file": "sfx/sfx_video_transition_v3.mp3",
+ "group": "sfx_video_transition",
+ "group_name": "Фирменный переход для роликов",
+ "kind": "sfx",
+ "variant": 3,
+ "name": "Фирменный переход для роликов",
+ "use": "Ролики: смена сцены (свой узнаваемый звук, PROMPT §17.1)",
+ "prompt": "retro 8-bit video game sound effect, quick scene transition, fast upward noise sweep ending with two sparkling notes, like a cartridge game changing screens",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.5,
+  "lufs": -14.0,
+  "peak_db": -6.8,
+  "silent_share": 0.0,
+  "centroid_hz": 1774,
+  "low_share": 0.028,
+  "high_share": 0.0189,
+  "clipped": 0
+ }
+}
