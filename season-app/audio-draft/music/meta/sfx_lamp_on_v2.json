@@ -1,0 +1,22 @@
+{
+ "id": "sfx_lamp_on_v2",
+ "file": "sfx/sfx_lamp_on_v2.mp3",
+ "group": "sfx_lamp_on",
+ "group_name": "Включение фонаря",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Включение фонаря",
+ "use": "Двор: зажёгся фонарь",
+ "prompt": "Outdoor lamp turning on in the evening, relay click, tink tink flicker of the bulb warming up, gentle hum",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 1.01,
+  "lufs": -20.6,
+  "peak_db": -1.3,
+  "silent_share": 0.0,
+  "centroid_hz": 2686,
+  "low_share": 0.002,
+  "high_share": 0.1117,
+  "clipped": 0
+ }
+}

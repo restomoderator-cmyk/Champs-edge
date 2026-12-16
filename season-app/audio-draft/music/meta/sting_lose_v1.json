@@ -1,0 +1,22 @@
+{
+ "id": "sting_lose_v1",
+ "file": "music/sting_lose_v1.mp3",
+ "group": "sting_lose",
+ "group_name": "Отбивка «Поражение»",
+ "kind": "sting",
+ "variant": 1,
+ "name": "Отбивка «Поражение»",
+ "use": "Итог матча: поражение (не обидно)",
+ "prompt": "Short gentle defeat jingle for a retro video game, soft 8-bit chiptune, descending phrase of four notes that ends on a warm unresolved but kind chord, not mocking, not tragic, four seconds, clean ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "check": {
+  "sec": 4.33,
+  "lufs": -16.0,
+  "peak_db": -4.4,
+  "silent_share": 0.215,
+  "centroid_hz": 744,
+  "low_share": 0.0,
+  "high_share": 0.0106,
+  "clipped": 0
+ }
+}

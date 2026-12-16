@@ -1,0 +1,22 @@
+{
+ "id": "sfx_hot_warning_v1",
+ "file": "sfx/sfx_hot_warning_v1.mp3",
+ "group": "sfx_hot_warning",
+ "group_name": "Предупреждение «горячая голова»",
+ "kind": "sfx",
+ "variant": 1,
+ "name": "Предупреждение «горячая голова»",
+ "use": "Голова перегревается: пора выдохнуть",
+ "prompt": "Warning alert for a video game overheating meter, two low pulsing warm buzz tones, tense but not harsh",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 1.0,
+  "lufs": -14.0,
+  "peak_db": -7.6,
+  "silent_share": 0.286,
+  "centroid_hz": 718,
+  "low_share": 0.0,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

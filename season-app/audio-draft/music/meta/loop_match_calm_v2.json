@@ -1,0 +1,41 @@
+{
+ "id": "loop_match_calm_v2",
+ "file": "music/loop_match_calm_v2.mp3",
+ "seam_file": "music/seam/loop_match_calm_v2_seam.mp3",
+ "group": "loop_match_calm",
+ "group_name": "Матч, спокойный",
+ "kind": "loop",
+ "variant": 2,
+ "name": "Матч, спокойный",
+ "use": "Игра на льду: движение, ровный пульс, не надоедает",
+ "prompt": "Steady in-game background loop for an arcade ice hockey match. Mellow synthwave mixed with chiptune: rolling analog bass sequence, crisp soft drums, airy pad, small plucky arpeggio, no lead melody. 118 BPM, smooth forward motion, concentrated and calm, never aggressive. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.967,
+  "wave_corr": 0.505,
+  "bpm_found": 120.02,
+  "tempo_strength": 0.647,
+  "beats": 64.01,
+  "bars": 16.0,
+  "beat_off": 0.008,
+  "loop_start_sec": 5.503,
+  "loop_sec": 31.999,
+  "crossfade_ms": 120,
+  "seam": {
+   "click_ratio": 0.08,
+   "level_step_db": -1.2,
+   "mp3_extra_ms": 0.5,
+   "ok": true
+  }
+ },
+ "check": {
+  "sec": 32.0,
+  "lufs": -18.0,
+  "peak_db": -5.6,
+  "silent_share": 0.0,
+  "centroid_hz": 178,
+  "low_share": 0.439,
+  "high_share": 0.0005,
+  "clipped": 0
+ }
+}

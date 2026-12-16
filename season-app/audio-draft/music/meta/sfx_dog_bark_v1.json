@@ -1,0 +1,22 @@
+{
+ "id": "sfx_dog_bark_v1",
+ "file": "sfx/sfx_dog_bark_v1.mp3",
+ "group": "sfx_dog_bark",
+ "group_name": "Лай собаки (дружелюбный)",
+ "kind": "sfx",
+ "variant": 1,
+ "name": "Лай собаки (дружелюбный)",
+ "use": "Двор: собака",
+ "prompt": "Friendly medium-size dog barking happily twice outdoors, playful, not aggressive",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 1.28,
+  "lufs": -14.8,
+  "peak_db": -1.2,
+  "silent_share": 0.074,
+  "centroid_hz": 980,
+  "low_share": 0.0,
+  "high_share": 0.0008,
+  "clipped": 0
+ }
+}

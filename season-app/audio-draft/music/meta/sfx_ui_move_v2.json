@@ -1,0 +1,22 @@
+{
+ "id": "sfx_ui_move_v2",
+ "file": "sfx/sfx_ui_move_v2.mp3",
+ "group": "sfx_ui_move",
+ "group_name": "Переход по меню",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Переход по меню",
+ "use": "Смена экрана, листание",
+ "prompt": "retro 8-bit video game sound effect, menu cursor move, two quick soft ascending blips",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.34,
+  "lufs": -70.0,
+  "peak_db": -3.3,
+  "silent_share": 0.0,
+  "centroid_hz": 1233,
+  "low_share": 0.0,
+  "high_share": 0.008,
+  "clipped": 0
+ }
+}

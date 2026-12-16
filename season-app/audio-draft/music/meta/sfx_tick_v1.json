@@ -1,0 +1,22 @@
+{
+ "id": "sfx_tick_v1",
+ "file": "sfx/sfx_tick_v1.mp3",
+ "group": "sfx_tick",
+ "group_name": "Тик отсчёта",
+ "kind": "sfx",
+ "variant": 1,
+ "name": "Тик отсчёта",
+ "use": "Отсчёт 3-2-1, таймер",
+ "prompt": "Single countdown tick, short clean clock tick, dry",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.48,
+  "lufs": -16.5,
+  "peak_db": -1.5,
+  "silent_share": 0.1,
+  "centroid_hz": 27,
+  "low_share": 1.0,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

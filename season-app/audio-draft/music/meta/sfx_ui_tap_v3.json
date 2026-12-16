@@ -1,0 +1,22 @@
+{
+ "id": "sfx_ui_tap_v3",
+ "file": "sfx/sfx_ui_tap_v3.mp3",
+ "group": "sfx_ui_tap",
+ "group_name": "Нажатие кнопки",
+ "kind": "sfx",
+ "variant": 3,
+ "name": "Нажатие кнопки",
+ "use": "Любая кнопка",
+ "prompt": "Soft wooden tick, quiet user interface tap, very short",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.48,
+  "lufs": -23.3,
+  "peak_db": -1.5,
+  "silent_share": 0.7,
+  "centroid_hz": 448,
+  "low_share": 0.913,
+  "high_share": 0.0054,
+  "clipped": 0
+ }
+}

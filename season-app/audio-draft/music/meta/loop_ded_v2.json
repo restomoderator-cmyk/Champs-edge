@@ -1,0 +1,41 @@
+{
+ "id": "loop_ded_v2",
+ "file": "music/loop_ded_v2.mp3",
+ "seam_file": "music/seam/loop_ded_v2_seam.mp3",
+ "group": "loop_ded",
+ "group_name": "Сцена с Дедом (тепло)",
+ "kind": "loop",
+ "variant": 2,
+ "name": "Сцена с Дедом (тепло)",
+ "use": "Разговор с Дедом: тёплый фон под чтение",
+ "prompt": "Tender grandfather-and-grandson scene loop for a cozy retro game: soft accordion-like reed pad, mellow music box, upright bass on long notes, faint warm tape hiss. 66 BPM, loving, calm, wise, a kitchen with tea on a winter evening, background only. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.99,
+  "wave_corr": 0.712,
+  "bpm_found": 65.01,
+  "tempo_strength": 0.54,
+  "beats": 32.01,
+  "bars": 8.0,
+  "beat_off": 0.013,
+  "loop_start_sec": 12.005,
+  "loop_sec": 29.545,
+  "crossfade_ms": 1200,
+  "seam": {
+   "click_ratio": 0.47,
+   "level_step_db": 2.7,
+   "mp3_extra_ms": 0.6,
+   "ok": true
+  }
+ },
+ "check": {
+  "sec": 29.55,
+  "lufs": -18.0,
+  "peak_db": -3.3,
+  "silent_share": 0.0,
+  "centroid_hz": 406,
+  "low_share": 0.294,
+  "high_share": 0.0005,
+  "clipped": 0
+ }
+}

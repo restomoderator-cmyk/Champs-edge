@@ -1,0 +1,22 @@
+{
+ "id": "sfx_mom_call_v3",
+ "file": "sfx/sfx_mom_call_v3.mp3",
+ "group": "sfx_mom_call",
+ "group_name": "Мама зовёт из окна (без слов)",
+ "kind": "sfx",
+ "variant": 3,
+ "name": "Мама зовёт из окна (без слов)",
+ "use": "Двор: пора домой",
+ "prompt": "Window opening with a creak, then a distant woman's wordless two-note calling hum echoing in a yard",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 2.92,
+  "lufs": -18.5,
+  "peak_db": -1.6,
+  "silent_share": 0.0,
+  "centroid_hz": 386,
+  "low_share": 0.148,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "id": "sting_lose_v2",
+ "file": "music/sting_lose_v2.mp3",
+ "group": "sting_lose",
+ "group_name": "Отбивка «Поражение»",
+ "kind": "sting",
+ "variant": 2,
+ "name": "Отбивка «Поражение»",
+ "use": "Итог матча: поражение (не обидно)",
+ "prompt": "Short lose sting for a cozy retro sports game: mellow pulse-wave and soft bell, slow falling melody, sigh-like ending with a hint of hope, calm, four seconds, clean ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "check": {
+  "sec": 3.98,
+  "lufs": -16.0,
+  "peak_db": -3.3,
+  "silent_share": 0.094,
+  "centroid_hz": 332,
+  "low_share": 0.0,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

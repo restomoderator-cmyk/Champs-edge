@@ -1,0 +1,22 @@
+{
+ "id": "sfx_snowbank_fall_v2",
+ "file": "sfx/sfx_snowbank_fall_v2.mp3",
+ "group": "sfx_snowbank_fall",
+ "group_name": "Падение в сугроб",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Падение в сугроб",
+ "use": "Игрок падает в сугроб",
+ "prompt": "Body flopping into fluffy snow pile, deep soft poof with crunchy settling",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.99,
+  "lufs": -17.0,
+  "peak_db": -1.2,
+  "silent_share": 0.0,
+  "centroid_hz": 317,
+  "low_share": 0.81,
+  "high_share": 0.0073,
+  "clipped": 0
+ }
+}

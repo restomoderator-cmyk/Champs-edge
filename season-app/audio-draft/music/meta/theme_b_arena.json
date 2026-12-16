@@ -1,0 +1,22 @@
+{
+ "id": "theme_b_arena",
+ "file": "music/theme_b_arena.mp3",
+ "group": "theme",
+ "group_name": "Главная тема",
+ "kind": "theme",
+ "variant": "B",
+ "name": "Главная тема B: «Орган арены»",
+ "use": "Заставка игры, титульный экран, заставка роликов",
+ "prompt": "Main theme for a retro pixel-art ice hockey game: classic hockey arena organ playing a punchy charge-style original riff, combined with 16-bit FM synth bass and chiptune arpeggios, stomp-stomp-clap drum pattern. 126 BPM, major key, playful and proud, crowd-pleasing sports feel, a short memorable organ motif in the first three seconds that returns as the hook. Ends on a big clean organ chord. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "check": {
+  "sec": 34.78,
+  "lufs": -18.0,
+  "peak_db": -5.4,
+  "silent_share": 0.019,
+  "centroid_hz": 726,
+  "low_share": 0.476,
+  "high_share": 0.0139,
+  "clipped": 0
+ }
+}

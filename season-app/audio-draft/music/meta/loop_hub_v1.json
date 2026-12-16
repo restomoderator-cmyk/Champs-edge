@@ -1,0 +1,41 @@
+{
+ "id": "loop_hub_v1",
+ "file": "music/loop_hub_v1.mp3",
+ "seam_file": "music/seam/loop_hub_v1_seam.mp3",
+ "group": "loop_hub",
+ "group_name": "Раздевалка (главный экран)",
+ "kind": "loop",
+ "variant": 1,
+ "name": "Раздевалка (главный экран)",
+ "use": "Раздевалка/хаб между матчами: спокойно, собранно",
+ "prompt": "Calm focused background loop for the locker room menu of a retro pixel-art hockey game. Soft lo-fi chiptune hip-hop: mellow pulse-wave chords, round sub bass, laid-back dusty drum beat, tiny sparkling arpeggio. 86 BPM, relaxed and confident, not sleepy. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.982,
+  "wave_corr": 0.425,
+  "bpm_found": 86.0,
+  "tempo_strength": 0.636,
+  "beats": 48.01,
+  "bars": 12.0,
+  "beat_off": 0.008,
+  "loop_start_sec": 9.787,
+  "loop_sec": 33.494,
+  "crossfade_ms": 120,
+  "seam": {
+   "click_ratio": 0.07,
+   "level_step_db": 2.8,
+   "mp3_extra_ms": -0.2,
+   "ok": true
+  }
+ },
+ "check": {
+  "sec": 33.49,
+  "lufs": -18.0,
+  "peak_db": -6.3,
+  "silent_share": 0.0,
+  "centroid_hz": 391,
+  "low_share": 0.207,
+  "high_share": 0.0065,
+  "clipped": 0
+ }
+}

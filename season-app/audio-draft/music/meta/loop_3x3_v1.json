@@ -1,0 +1,41 @@
+{
+ "id": "loop_3x3_v1",
+ "file": "music/loop_3x3_v1.mp3",
+ "seam_file": "music/seam/loop_3x3_v1_seam.mp3",
+ "group": "loop_3x3",
+ "group_name": "3 на 3 (дворовое веселье)",
+ "kind": "loop",
+ "variant": 1,
+ "name": "3 на 3 (дворовое веселье)",
+ "use": "Мини-матч 3 на 3 во дворе: весело, по-дворовому",
+ "prompt": "Goofy joyful loop for a kids three-on-three backyard hockey game, retro chiptune ska: off-beat square-wave chords, bouncing bass, cheerful whistle-like lead, lively drums. 142 BPM, neighbourhood fun, laughing, mischievous. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.869,
+  "wave_corr": 0.425,
+  "bpm_found": 142.0,
+  "tempo_strength": 0.67,
+  "beats": 64.0,
+  "bars": 16.0,
+  "beat_off": 0.001,
+  "loop_start_sec": 6.978,
+  "loop_sec": 27.043,
+  "crossfade_ms": 450,
+  "seam": {
+   "click_ratio": 0.13,
+   "level_step_db": -1.4,
+   "mp3_extra_ms": -0.5,
+   "ok": false
+  }
+ },
+ "check": {
+  "sec": 27.04,
+  "lufs": -18.0,
+  "peak_db": -6.5,
+  "silent_share": 0.0,
+  "centroid_hz": 557,
+  "low_share": 0.37,
+  "high_share": 0.0081,
+  "clipped": 0
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "id": "loop_sad_v1",
+ "file": "music/loop_sad_v1.mp3",
+ "seam_file": "music/seam/loop_sad_v1_seam.mp3",
+ "group": "loop_sad",
+ "group_name": "Грустный момент",
+ "kind": "loop",
+ "variant": 1,
+ "name": "Грустный момент",
+ "use": "Грустная сцена: тихо, без трагедии",
+ "prompt": "Sad quiet moment loop for a retro pixel-art game: slow lonely soft square-wave melody with long notes, sparse felt piano, dark warm pad, lots of space, no drums. 62 BPM, minor key, gentle sorrow, not tragic, a kid sitting alone after a lost game. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.997,
+  "wave_corr": 0.839,
+  "bpm_found": 62.55,
+  "tempo_strength": 0.092,
+  "beats": 32.02,
+  "bars": 8.01,
+  "beat_off": 0.021,
+  "loop_start_sec": 4.505,
+  "loop_sec": 30.716,
+  "crossfade_ms": 1200,
+  "seam": {
+   "click_ratio": 0.01,
+   "level_step_db": -1.0,
+   "mp3_extra_ms": -0.4,
+   "ok": true
+  }
+ },
+ "check": {
+  "sec": 30.72,
+  "lufs": -18.0,
+  "peak_db": -4.9,
+  "silent_share": 0.0,
+  "centroid_hz": 273,
+  "low_share": 0.001,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

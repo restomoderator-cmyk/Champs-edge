@@ -1,0 +1,22 @@
+{
+ "id": "sfx_puck_hit_v1",
+ "file": "sfx/sfx_puck_hit_v1.mp3",
+ "group": "sfx_puck_hit",
+ "group_name": "Удар по шайбе (приём, пас)",
+ "kind": "sfx",
+ "variant": 1,
+ "name": "Удар по шайбе (приём, пас)",
+ "use": "Шайба на крюке, пас",
+ "prompt": "Single hockey stick tapping a rubber puck on ice, short crisp wooden knock, close, dry",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.19,
+  "lufs": -70.0,
+  "peak_db": -3.3,
+  "silent_share": 0.25,
+  "centroid_hz": 1016,
+  "low_share": 0.002,
+  "high_share": 0.0016,
+  "clipped": 0
+ }
+}

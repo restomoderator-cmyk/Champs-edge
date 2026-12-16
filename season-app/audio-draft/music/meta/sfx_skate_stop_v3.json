@@ -1,0 +1,22 @@
+{
+ "id": "sfx_skate_stop_v3",
+ "file": "sfx/sfx_skate_stop_v3.mp3",
+ "group": "sfx_skate_stop",
+ "group_name": "Торможение коньков",
+ "kind": "sfx",
+ "variant": 3,
+ "name": "Торможение коньков",
+ "use": "Резкая остановка",
+ "prompt": "Quick ice skate carve and stop, crisp shhhk scraping sound",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.4,
+  "lufs": -70.0,
+  "peak_db": -3.8,
+  "silent_share": 0.0,
+  "centroid_hz": 2436,
+  "low_share": 0.0,
+  "high_share": 0.0374,
+  "clipped": 0
+ }
+}

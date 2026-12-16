@@ -1,0 +1,41 @@
+{
+ "id": "loop_yard_v1",
+ "file": "music/loop_yard_v1.mp3",
+ "seam_file": "music/seam/loop_yard_v1_seam.mp3",
+ "group": "loop_yard",
+ "group_name": "Двор (уютная зима)",
+ "kind": "loop",
+ "variant": 1,
+ "name": "Двор (уютная зима)",
+ "use": "Двор зимним вечером: фонарь, снег, уют",
+ "prompt": "Cozy winter evening backyard loop for a retro pixel-art game. Very gentle: soft music-box and glockenspiel melody, warm lo-fi pad, quiet rounded chiptune bass, faint sleigh-bell shaker. 76 BPM, snowy, peaceful, a street lamp glowing over a small ice rink, tender and safe. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.986,
+  "wave_corr": 0.541,
+  "bpm_found": 75.01,
+  "tempo_strength": 0.64,
+  "beats": 32.02,
+  "bars": 8.0,
+  "beat_off": 0.017,
+  "loop_start_sec": 7.593,
+  "loop_sec": 25.61,
+  "crossfade_ms": 1200,
+  "seam": {
+   "click_ratio": 0.27,
+   "level_step_db": -0.7,
+   "mp3_extra_ms": 0.2,
+   "ok": true
+  }
+ },
+ "check": {
+  "sec": 25.61,
+  "lufs": -18.0,
+  "peak_db": -6.6,
+  "silent_share": 0.0,
+  "centroid_hz": 904,
+  "low_share": 0.0,
+  "high_share": 0.0017,
+  "clipped": 0
+ }
+}

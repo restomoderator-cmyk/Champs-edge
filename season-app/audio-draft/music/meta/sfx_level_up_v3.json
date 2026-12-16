@@ -1,0 +1,22 @@
+{
+ "id": "sfx_level_up_v3",
+ "file": "sfx/sfx_level_up_v3.mp3",
+ "group": "sfx_level_up",
+ "group_name": "Повышение уровня",
+ "kind": "sfx",
+ "variant": 3,
+ "name": "Повышение уровня",
+ "use": "Новый уровень, новое звание",
+ "prompt": "retro 8-bit video game sound effect, power-up, upward sweep and three happy notes",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.85,
+  "lufs": -13.9,
+  "peak_db": -6.4,
+  "silent_share": 0.0,
+  "centroid_hz": 1758,
+  "low_share": 0.0,
+  "high_share": 0.0304,
+  "clipped": 0
+ }
+}

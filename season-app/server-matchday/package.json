@@ -1,0 +1,13 @@
+{
+  "name": "matchday-server",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Сервер режима «Матч дня» игры «Сезон»: общая таблица дня, друзья, команды. Ядро без зависимостей.",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "test": "node --test test/",
+    "mock": "node mock/server.mjs",
+    "build:yandex": "node adapters/yandex/build.mjs"
+  }
+}

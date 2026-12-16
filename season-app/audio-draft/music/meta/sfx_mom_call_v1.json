@@ -1,0 +1,22 @@
+{
+ "id": "sfx_mom_call_v1",
+ "file": "sfx/sfx_mom_call_v1.mp3",
+ "group": "sfx_mom_call",
+ "group_name": "Мама зовёт из окна (без слов)",
+ "kind": "sfx",
+ "variant": 1,
+ "name": "Мама зовёт из окна (без слов)",
+ "use": "Двор: пора домой",
+ "prompt": "A mother calling her child from an apartment window far away across a yard, wordless melodic two-note call 'oo-oo', distant, with outdoor echo, no words",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 1.9,
+  "lufs": -14.0,
+  "peak_db": -4.2,
+  "silent_share": 0.0,
+  "centroid_hz": 410,
+  "low_share": 0.018,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

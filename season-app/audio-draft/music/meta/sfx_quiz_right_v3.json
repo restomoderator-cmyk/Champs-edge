@@ -1,0 +1,22 @@
+{
+ "id": "sfx_quiz_right_v3",
+ "file": "sfx/sfx_quiz_right_v3.mp3",
+ "group": "sfx_quiz_right",
+ "group_name": "Викторина: верно",
+ "kind": "sfx",
+ "variant": 3,
+ "name": "Викторина: верно",
+ "use": "Правильный ответ",
+ "prompt": "TV quiz show correct answer sound, cheerful rising synth chime",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.61,
+  "lufs": -17.6,
+  "peak_db": -1.4,
+  "silent_share": 0.0,
+  "centroid_hz": 4060,
+  "low_share": 0.0,
+  "high_share": 0.1306,
+  "clipped": 0
+ }
+}

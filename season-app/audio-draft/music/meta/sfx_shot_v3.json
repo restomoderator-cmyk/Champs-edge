@@ -1,0 +1,22 @@
+{
+ "id": "sfx_shot_v3",
+ "file": "sfx/sfx_shot_v3.mp3",
+ "group": "sfx_shot",
+ "group_name": "Бросок",
+ "kind": "sfx",
+ "variant": 3,
+ "name": "Бросок",
+ "use": "Бросок по воротам",
+ "prompt": "retro 8-bit video game sound effect, fast punchy shot, noise burst with quick downward pitch zap",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.48,
+  "lufs": -14.0,
+  "peak_db": -5.6,
+  "silent_share": 0.1,
+  "centroid_hz": 497,
+  "low_share": 0.0,
+  "high_share": 0.0039,
+  "clipped": 0
+ }
+}

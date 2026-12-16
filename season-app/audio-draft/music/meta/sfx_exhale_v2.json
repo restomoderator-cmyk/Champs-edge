@@ -1,0 +1,22 @@
+{
+ "id": "sfx_exhale_v2",
+ "file": "sfx/sfx_exhale_v2.mp3",
+ "group": "sfx_exhale",
+ "group_name": "Выдох спокойствия",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Выдох спокойствия",
+ "use": "Игрок выдыхает, голова остывает",
+ "prompt": "Gentle long relaxing breath out, soft airy sigh of relief, calm, close microphone",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 2.79,
+  "lufs": -16.4,
+  "peak_db": -1.4,
+  "silent_share": 0.0,
+  "centroid_hz": 1900,
+  "low_share": 0.0,
+  "high_share": 0.0077,
+  "clipped": 0
+ }
+}

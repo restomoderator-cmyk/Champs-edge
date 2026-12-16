@@ -1,0 +1,22 @@
+{
+ "id": "theme_c_yard",
+ "file": "music/theme_c_yard.mp3",
+ "group": "theme",
+ "group_name": "Главная тема",
+ "kind": "theme",
+ "variant": "C",
+ "name": "Главная тема C: «Тёплый двор»",
+ "use": "Заставка игры, титульный экран, заставка роликов",
+ "prompt": "Warm nostalgic main theme for a cozy retro pixel-art game about kids playing hockey in a snowy backyard in winter. Soft lo-fi chiptune: mellow rounded pulse-wave melody, glockenspiel and small bells, warm analog pad, gentle brushed beat. 96 BPM, major key with a touch of bittersweet, tender simple motif of five notes heard in the first three seconds and repeated as the hook, hopeful, heartfelt, like a childhood memory. Ends softly on a clean chord with a bell. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "check": {
+  "sec": 40.01,
+  "lufs": -18.0,
+  "peak_db": -8.2,
+  "silent_share": 0.159,
+  "centroid_hz": 338,
+  "low_share": 0.0,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

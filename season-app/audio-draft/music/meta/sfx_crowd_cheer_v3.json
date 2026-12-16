@@ -1,0 +1,22 @@
+{
+ "id": "sfx_crowd_cheer_v3",
+ "file": "sfx/sfx_crowd_cheer_v3.mp3",
+ "group": "sfx_crowd_cheer",
+ "group_name": "Трибуны: радость",
+ "kind": "sfx",
+ "variant": 3,
+ "name": "Трибуны: радость",
+ "use": "После гола",
+ "prompt": "retro 8-bit video game sound effect, crowd cheer, rising noise swell with happy sparkle",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 1.47,
+  "lufs": -14.0,
+  "peak_db": -6.1,
+  "silent_share": 0.0,
+  "centroid_hz": 1153,
+  "low_share": 0.0,
+  "high_share": 0.0005,
+  "clipped": 0
+ }
+}

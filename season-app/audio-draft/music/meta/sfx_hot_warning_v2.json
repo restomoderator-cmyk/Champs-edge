@@ -1,0 +1,22 @@
+{
+ "id": "sfx_hot_warning_v2",
+ "file": "sfx/sfx_hot_warning_v2.mp3",
+ "group": "sfx_hot_warning",
+ "group_name": "Предупреждение «горячая голова»",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Предупреждение «горячая голова»",
+ "use": "Голова перегревается: пора выдохнуть",
+ "prompt": "retro 8-bit video game sound effect, danger warning, three quick pulsing alarm blips rising in pitch, overheating",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 1.0,
+  "lufs": -14.0,
+  "peak_db": -7.2,
+  "silent_share": 0.0,
+  "centroid_hz": 1415,
+  "low_share": 0.0,
+  "high_share": 0.0109,
+  "clipped": 0
+ }
+}

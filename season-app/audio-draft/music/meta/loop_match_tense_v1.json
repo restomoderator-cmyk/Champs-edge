@@ -1,0 +1,41 @@
+{
+ "id": "loop_match_tense_v1",
+ "file": "music/loop_match_tense_v1.mp3",
+ "seam_file": "music/seam/loop_match_tense_v1_seam.mp3",
+ "group": "loop_match_tense",
+ "group_name": "Матч, напряжение (последняя минута)",
+ "kind": "loop",
+ "variant": 1,
+ "name": "Матч, напряжение (последняя минута)",
+ "use": "Последняя минута, равный счёт, давление",
+ "prompt": "Tense final-minute loop for a retro pixel-art ice hockey match. Chiptune in a minor key: urgent sixteenth-note pulse bass, ticking clock-like hi-hat, rising square-wave ostinato, tight snare. 132 BPM, pressure and suspense, heart racing but controlled, no melody resolution. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.984,
+  "wave_corr": 0.455,
+  "bpm_found": 132.0,
+  "tempo_strength": 0.66,
+  "beats": 80.01,
+  "bars": 20.0,
+  "beat_off": 0.007,
+  "loop_start_sec": 2.531,
+  "loop_sec": 36.367,
+  "crossfade_ms": 120,
+  "seam": {
+   "click_ratio": 0.05,
+   "level_step_db": -0.7,
+   "mp3_extra_ms": -0.0,
+   "ok": true
+  }
+ },
+ "check": {
+  "sec": 36.37,
+  "lufs": -18.0,
+  "peak_db": -7.9,
+  "silent_share": 0.0,
+  "centroid_hz": 124,
+  "low_share": 0.289,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

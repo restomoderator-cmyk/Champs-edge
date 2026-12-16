@@ -1,0 +1,22 @@
+{
+ "id": "sting_win_v2",
+ "file": "music/sting_win_v2.mp3",
+ "group": "sting_win",
+ "group_name": "Отбивка «Победа»",
+ "kind": "sting",
+ "variant": 2,
+ "name": "Отбивка «Победа»",
+ "use": "Итог матча: победа",
+ "prompt": "Short win sting for a retro arcade sports game: hockey arena organ and chiptune playing a triumphant rising phrase, final hit with cymbal, proud and fun, four seconds, clean ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "check": {
+  "sec": 4.77,
+  "lufs": -16.0,
+  "peak_db": -4.7,
+  "silent_share": 0.098,
+  "centroid_hz": 1073,
+  "low_share": 0.143,
+  "high_share": 0.02,
+  "clipped": 0
+ }
+}

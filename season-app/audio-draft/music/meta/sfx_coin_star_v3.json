@@ -1,0 +1,22 @@
+{
+ "id": "sfx_coin_star_v3",
+ "file": "sfx/sfx_coin_star_v3.mp3",
+ "group": "sfx_coin_star",
+ "group_name": "Монета / звезда",
+ "kind": "sfx",
+ "variant": 3,
+ "name": "Монета / звезда",
+ "use": "Собрал монету или звезду",
+ "prompt": "Single metal coin ping with bright shimmer, short game reward sound",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.8,
+  "lufs": -21.3,
+  "peak_db": -0.2,
+  "silent_share": 0.294,
+  "centroid_hz": 10182,
+  "low_share": 0.005,
+  "high_share": 0.6717,
+  "clipped": 0
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "id": "theme_d_rock_sting1",
+ "file": "music/theme_d_rock_sting1.mp3",
+ "group": "theme",
+ "group_name": "Главная тема",
+ "kind": "logo",
+ "variant": "D",
+ "name": "Главная тема D: «Чип-рок», звуковой логотип из начала",
+ "use": "Звуковой логотип 2–3 с: вырезан из той же темы",
+ "prompt": "(вырезано из theme_d_rock)",
+ "source": "вырезка",
+ "check": {
+  "sec": 2.8,
+  "lufs": -16.0,
+  "peak_db": -5.7,
+  "silent_share": 0.017,
+  "centroid_hz": 1554,
+  "low_share": 0.0,
+  "high_share": 0.0312,
+  "clipped": 0
+ }
+}

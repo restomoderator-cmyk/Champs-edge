@@ -1,0 +1,22 @@
+{
+ "id": "sfx_snowball_v1",
+ "file": "sfx/sfx_snowball_v1.mp3",
+ "group": "sfx_snowball",
+ "group_name": "Снежок",
+ "kind": "sfx",
+ "variant": 1,
+ "name": "Снежок",
+ "use": "Бросок и попадание снежка",
+ "prompt": "Snowball thrown and hitting a wall, short whoosh then soft crunchy snow splat",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 1.0,
+  "lufs": -22.4,
+  "peak_db": -0.7,
+  "silent_share": 0.524,
+  "centroid_hz": 13506,
+  "low_share": 0.011,
+  "high_share": 0.8097,
+  "clipped": 0
+ }
+}

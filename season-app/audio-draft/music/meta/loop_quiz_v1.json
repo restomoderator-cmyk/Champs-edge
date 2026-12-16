@@ -1,0 +1,41 @@
+{
+ "id": "loop_quiz_v1",
+ "file": "music/loop_quiz_v1.mp3",
+ "seam_file": "music/seam/loop_quiz_v1_seam.mp3",
+ "group": "loop_quiz",
+ "group_name": "Викторина (студия телешоу)",
+ "kind": "loop",
+ "variant": 1,
+ "name": "Викторина (студия телешоу)",
+ "use": "Мини-игра «викторина»: студия телешоу",
+ "prompt": "TV game show quiz studio loop in retro 16-bit style: jazzy walking bass, bright brass-like synth stabs, vibraphone comping, swinging hi-hat, playful thinking-time feel. 112 BPM, cheerful, a little cheeky, light suspense. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.94,
+  "wave_corr": 0.798,
+  "bpm_found": 112.0,
+  "tempo_strength": 0.459,
+  "beats": 48.01,
+  "bars": 12.0,
+  "beat_off": 0.013,
+  "loop_start_sec": 10.066,
+  "loop_sec": 25.721,
+  "crossfade_ms": 120,
+  "seam": {
+   "click_ratio": 0.09,
+   "level_step_db": -0.7,
+   "mp3_extra_ms": 0.4,
+   "ok": true
+  }
+ },
+ "check": {
+  "sec": 25.72,
+  "lufs": -18.0,
+  "peak_db": -7.1,
+  "silent_share": 0.029,
+  "centroid_hz": 134,
+  "low_share": 0.69,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "id": "sfx_quiz_right_v1",
+ "file": "sfx/sfx_quiz_right_v1.mp3",
+ "group": "sfx_quiz_right",
+ "group_name": "Викторина: верно",
+ "kind": "sfx",
+ "variant": 1,
+ "name": "Викторина: верно",
+ "use": "Правильный ответ",
+ "prompt": "Game show correct answer ding, bright happy double bell chime",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 1.0,
+  "lufs": -16.1,
+  "peak_db": -1.6,
+  "silent_share": 0.238,
+  "centroid_hz": 2942,
+  "low_share": 0.0,
+  "high_share": 0.0126,
+  "clipped": 0
+ }
+}

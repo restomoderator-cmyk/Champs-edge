@@ -1,0 +1,22 @@
+{
+ "id": "sfx_whistle_v2",
+ "file": "sfx/sfx_whistle_v2.mp3",
+ "group": "sfx_whistle",
+ "group_name": "Свисток",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Свисток",
+ "use": "Свисток судьи",
+ "prompt": "Sports referee whistle, one long strong blow in an ice rink with slight echo",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 1.28,
+  "lufs": -14.0,
+  "peak_db": -8.3,
+  "silent_share": 0.37,
+  "centroid_hz": 2939,
+  "low_share": 0.001,
+  "high_share": 0.0074,
+  "clipped": 0
+ }
+}

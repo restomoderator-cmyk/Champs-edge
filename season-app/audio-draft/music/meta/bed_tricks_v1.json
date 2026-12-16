@@ -1,0 +1,22 @@
+{
+ "id": "bed_tricks_v1",
+ "file": "music/bed_tricks_v1.mp3",
+ "group": "bed_tricks",
+ "group_name": "Подложка роликов «Трюк»",
+ "kind": "bed",
+ "variant": 1,
+ "name": "Подложка роликов «Трюк»",
+ "use": "Ролики-трюки: энергично, не спорит с голосом",
+ "prompt": "Energetic background music bed for a short social video where a narrator explains a hockey trick. Retro chiptune-funk: tight drums, bouncy bass, short rhythmic square-wave stabs, NO lead melody, sparse mid-range so a speaking voice stays clear. 124 BPM, upbeat, confident, steady level from start to finish. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "check": {
+  "sec": 29.99,
+  "lufs": -18.0,
+  "peak_db": -4.2,
+  "silent_share": 0.079,
+  "centroid_hz": 554,
+  "low_share": 0.603,
+  "high_share": 0.022,
+  "clipped": 0
+ }
+}

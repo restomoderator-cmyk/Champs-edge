@@ -1,0 +1,22 @@
+{
+ "id": "sfx_whistle_v3",
+ "file": "sfx/sfx_whistle_v3.mp3",
+ "group": "sfx_whistle",
+ "group_name": "Свисток",
+ "kind": "sfx",
+ "variant": 3,
+ "name": "Свисток",
+ "use": "Свисток судьи",
+ "prompt": "Referee whistle, two quick short blows",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 1.0,
+  "lufs": -14.0,
+  "peak_db": -8.3,
+  "silent_share": 0.048,
+  "centroid_hz": 3387,
+  "low_share": 0.001,
+  "high_share": 0.0254,
+  "clipped": 0
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "id": "sfx_shot_v2",
+ "file": "sfx/sfx_shot_v2.mp3",
+ "group": "sfx_shot",
+ "group_name": "Бросок",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Бросок",
+ "use": "Бросок по воротам",
+ "prompt": "Quick hockey wrist shot, stick swoosh and snappy puck release on ice, one hit",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.41,
+  "lufs": -24.5,
+  "peak_db": -3.5,
+  "silent_share": 0.0,
+  "centroid_hz": 1185,
+  "low_share": 0.004,
+  "high_share": 0.0001,
+  "clipped": 0
+ }
+}

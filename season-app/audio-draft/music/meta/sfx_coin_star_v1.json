@@ -1,0 +1,22 @@
+{
+ "id": "sfx_coin_star_v1",
+ "file": "sfx/sfx_coin_star_v1.mp3",
+ "group": "sfx_coin_star",
+ "group_name": "Монета / звезда",
+ "kind": "sfx",
+ "variant": 1,
+ "name": "Монета / звезда",
+ "use": "Собрал монету или звезду",
+ "prompt": "retro 8-bit video game sound effect, coin pickup, classic bright two-note ding",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.6,
+  "lufs": -15.5,
+  "peak_db": -1.0,
+  "silent_share": 0.5,
+  "centroid_hz": 1840,
+  "low_share": 0.001,
+  "high_share": 0.0071,
+  "clipped": 0
+ }
+}

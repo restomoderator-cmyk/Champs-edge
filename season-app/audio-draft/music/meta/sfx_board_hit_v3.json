@@ -1,0 +1,22 @@
+{
+ "id": "sfx_board_hit_v3",
+ "file": "sfx/sfx_board_hit_v3.mp3",
+ "group": "sfx_board_hit",
+ "group_name": "Удар о борт",
+ "kind": "sfx",
+ "variant": 3,
+ "name": "Удар о борт",
+ "use": "Шайба или игрок в борт",
+ "prompt": "retro 8-bit video game sound effect, low thud impact with short noise rattle",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.23,
+  "lufs": -70.0,
+  "peak_db": -3.6,
+  "silent_share": 0.0,
+  "centroid_hz": 625,
+  "low_share": 0.12,
+  "high_share": 0.0107,
+  "clipped": 0
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "id": "loop_3x3_v2",
+ "file": "music/loop_3x3_v2.mp3",
+ "seam_file": "music/seam/loop_3x3_v2_seam.mp3",
+ "group": "loop_3x3",
+ "group_name": "3 на 3 (дворовое веселье)",
+ "kind": "loop",
+ "variant": 2,
+ "name": "3 на 3 (дворовое веселье)",
+ "use": "Мини-матч 3 на 3 во дворе: весело, по-дворовому",
+ "prompt": "Happy backyard pickup hockey loop for a retro pixel-art game: chiptune polka-rock feel, hand claps, toy xylophone melody, jumping bass, tambourine. 138 BPM, carefree winter fun with friends. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.752,
+  "wave_corr": 0.431,
+  "bpm_found": 138.0,
+  "tempo_strength": 0.64,
+  "beats": 64.0,
+  "bars": 16.0,
+  "beat_off": 0.002,
+  "loop_start_sec": 9.787,
+  "loop_sec": 27.827,
+  "crossfade_ms": 450,
+  "seam": {
+   "click_ratio": 0.02,
+   "level_step_db": -0.7,
+   "mp3_extra_ms": 0.0,
+   "ok": false
+  }
+ },
+ "check": {
+  "sec": 27.83,
+  "lufs": -18.0,
+  "peak_db": -4.2,
+  "silent_share": 0.003,
+  "centroid_hz": 920,
+  "low_share": 0.203,
+  "high_share": 0.0181,
+  "clipped": 0
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "id": "sfx_exhale_v3",
+ "file": "sfx/sfx_exhale_v3.mp3",
+ "group": "sfx_exhale",
+ "group_name": "Выдох спокойствия",
+ "kind": "sfx",
+ "variant": 3,
+ "name": "Выдох спокойствия",
+ "use": "Игрок выдыхает, голова остывает",
+ "prompt": "Soft calm exhale followed by a faint cool shimmering chime, relaxation",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 2.52,
+  "lufs": -18.8,
+  "peak_db": -1.3,
+  "silent_share": 0.111,
+  "centroid_hz": 777,
+  "low_share": 0.0,
+  "high_share": 0.0001,
+  "clipped": 0
+ }
+}

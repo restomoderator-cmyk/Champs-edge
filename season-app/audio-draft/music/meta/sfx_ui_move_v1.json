@@ -1,0 +1,22 @@
+{
+ "id": "sfx_ui_move_v1",
+ "file": "sfx/sfx_ui_move_v1.mp3",
+ "group": "sfx_ui_move",
+ "group_name": "Переход по меню",
+ "kind": "sfx",
+ "variant": 1,
+ "name": "Переход по меню",
+ "use": "Смена экрана, листание",
+ "prompt": "Soft quick whoosh swipe for a mobile game menu transition, light and airy, short",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.27,
+  "lufs": -70.0,
+  "peak_db": -3.1,
+  "silent_share": 0.0,
+  "centroid_hz": 3514,
+  "low_share": 0.002,
+  "high_share": 0.0967,
+  "clipped": 0
+ }
+}

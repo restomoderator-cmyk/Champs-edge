@@ -1,0 +1,41 @@
+{
+ "id": "loop_slalom_v1",
+ "file": "music/loop_slalom_v1.mp3",
+ "seam_file": "music/seam/loop_slalom_v1_seam.mp3",
+ "group": "loop_slalom",
+ "group_name": "Слалом",
+ "kind": "loop",
+ "variant": 1,
+ "name": "Слалом",
+ "use": "Мини-игра «слалом»: быстро, игриво",
+ "prompt": "Fast playful loop for a slalom skating mini-game in a retro pixel-art hockey game. Bright chiptune: bouncing square-wave melody, quick arpeggios, snappy noise drums, running bass. 156 BPM, zig-zag energy, cheerful, light on its feet. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.971,
+  "wave_corr": 0.314,
+  "bpm_found": 156.0,
+  "tempo_strength": 0.654,
+  "beats": 79.99,
+  "bars": 20.0,
+  "beat_off": 0.007,
+  "loop_start_sec": 10.379,
+  "loop_sec": 30.767,
+  "crossfade_ms": 120,
+  "seam": {
+   "click_ratio": 0.04,
+   "level_step_db": 0.5,
+   "mp3_extra_ms": -0.3,
+   "ok": true
+  }
+ },
+ "check": {
+  "sec": 30.77,
+  "lufs": -18.0,
+  "peak_db": -7.3,
+  "silent_share": 0.0,
+  "centroid_hz": 491,
+  "low_share": 0.211,
+  "high_share": 0.0115,
+  "clipped": 0
+ }
+}

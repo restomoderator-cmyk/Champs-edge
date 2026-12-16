@@ -1,0 +1,22 @@
+{
+ "id": "sfx_crowd_gasp_v2",
+ "file": "sfx/sfx_crowd_gasp_v2.mp3",
+ "group": "sfx_crowd_gasp",
+ "group_name": "Трибуны: ах!",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Трибуны: ах!",
+ "use": "Опасный момент, штанга",
+ "prompt": "Small arena crowd reacting with a tense oooh as the puck just misses",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 1.85,
+  "lufs": -14.0,
+  "peak_db": -6.7,
+  "silent_share": 0.0,
+  "centroid_hz": 734,
+  "low_share": 0.001,
+  "high_share": 0.0001,
+  "clipped": 0
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "id": "sfx_quiz_right_v2",
+ "file": "sfx/sfx_quiz_right_v2.mp3",
+ "group": "sfx_quiz_right",
+ "group_name": "Викторина: верно",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Викторина: верно",
+ "use": "Правильный ответ",
+ "prompt": "retro 8-bit video game sound effect, correct answer, two quick ascending happy notes",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.45,
+  "lufs": -11.2,
+  "peak_db": -3.4,
+  "silent_share": 0.0,
+  "centroid_hz": 1147,
+  "low_share": 0.0,
+  "high_share": 0.0079,
+  "clipped": 0
+ }
+}

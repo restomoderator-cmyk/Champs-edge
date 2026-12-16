@@ -1,0 +1,22 @@
+{
+ "id": "sfx_tick_v2",
+ "file": "sfx/sfx_tick_v2.mp3",
+ "group": "sfx_tick",
+ "group_name": "Тик отсчёта",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Тик отсчёта",
+ "use": "Отсчёт 3-2-1, таймер",
+ "prompt": "retro 8-bit video game sound effect, single countdown beep, short mid-pitch square tone",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.48,
+  "lufs": -14.0,
+  "peak_db": -7.6,
+  "silent_share": 0.0,
+  "centroid_hz": 1354,
+  "low_share": 0.0,
+  "high_share": 0.0077,
+  "clipped": 0
+ }
+}

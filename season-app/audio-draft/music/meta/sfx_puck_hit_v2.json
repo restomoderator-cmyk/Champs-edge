@@ -1,0 +1,22 @@
+{
+ "id": "sfx_puck_hit_v2",
+ "file": "sfx/sfx_puck_hit_v2.mp3",
+ "group": "sfx_puck_hit",
+ "group_name": "Удар по шайбе (приём, пас)",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Удар по шайбе (приём, пас)",
+ "use": "Шайба на крюке, пас",
+ "prompt": "Hockey puck received on a stick blade, tight single clack on ice, no reverb",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.6,
+  "lufs": -24.2,
+  "peak_db": -1.5,
+  "silent_share": 0.25,
+  "centroid_hz": 1362,
+  "low_share": 0.003,
+  "high_share": 0.0003,
+  "clipped": 0
+ }
+}

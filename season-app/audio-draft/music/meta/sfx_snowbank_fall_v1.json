@@ -1,0 +1,22 @@
+{
+ "id": "sfx_snowbank_fall_v1",
+ "file": "sfx/sfx_snowbank_fall_v1.mp3",
+ "group": "sfx_snowbank_fall",
+ "group_name": "Падение в сугроб",
+ "kind": "sfx",
+ "variant": 1,
+ "name": "Падение в сугроб",
+ "use": "Игрок падает в сугроб",
+ "prompt": "Kid falling into a deep snowbank, soft muffled whump and snow crunch",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.65,
+  "lufs": -19.7,
+  "peak_db": -1.1,
+  "silent_share": 0.0,
+  "centroid_hz": 301,
+  "low_share": 0.529,
+  "high_share": 0.0035,
+  "clipped": 0
+ }
+}

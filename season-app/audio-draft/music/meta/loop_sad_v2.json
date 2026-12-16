@@ -1,0 +1,41 @@
+{
+ "id": "loop_sad_v2",
+ "file": "music/loop_sad_v2.mp3",
+ "seam_file": "music/seam/loop_sad_v2_seam.mp3",
+ "group": "loop_sad",
+ "group_name": "Грустный момент",
+ "kind": "loop",
+ "variant": 2,
+ "name": "Грустный момент",
+ "use": "Грустная сцена: тихо, без трагедии",
+ "prompt": "Melancholic reflective loop for a cozy retro game: slow music-box notes, low warm strings pad, single soft 8-bit tone answering, no percussion. 60 BPM, minor key, wistful, comforting sadness with a little hope. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.994,
+  "wave_corr": 0.894,
+  "bpm_found": 60.0,
+  "tempo_strength": 0.597,
+  "beats": 27.99,
+  "bars": 7.0,
+  "beat_off": 0.006,
+  "loop_start_sec": 3.007,
+  "loop_sec": 27.994,
+  "crossfade_ms": 1200,
+  "seam": {
+   "click_ratio": 0.12,
+   "level_step_db": 6.4,
+   "mp3_extra_ms": -0.3,
+   "ok": false
+  }
+ },
+ "check": {
+  "sec": 27.99,
+  "lufs": -18.0,
+  "peak_db": -7.3,
+  "silent_share": 0.0,
+  "centroid_hz": 401,
+  "low_share": 0.0,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "id": "sfx_ui_move_v3",
+ "file": "sfx/sfx_ui_move_v3.mp3",
+ "group": "sfx_ui_move",
+ "group_name": "Переход по меню",
+ "kind": "sfx",
+ "variant": 3,
+ "name": "Переход по меню",
+ "use": "Смена экрана, листание",
+ "prompt": "Paper card slide, soft short swish for user interface page change",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.33,
+  "lufs": -70.0,
+  "peak_db": -3.2,
+  "silent_share": 0.0,
+  "centroid_hz": 5874,
+  "low_share": 0.074,
+  "high_share": 0.2804,
+  "clipped": 0
+ }
+}

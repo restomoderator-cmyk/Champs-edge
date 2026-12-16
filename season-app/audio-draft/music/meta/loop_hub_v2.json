@@ -1,0 +1,41 @@
+{
+ "id": "loop_hub_v2",
+ "file": "music/loop_hub_v2.mp3",
+ "seam_file": "music/seam/loop_hub_v2_seam.mp3",
+ "group": "loop_hub",
+ "group_name": "Раздевалка (главный экран)",
+ "kind": "loop",
+ "variant": 2,
+ "name": "Раздевалка (главный экран)",
+ "use": "Раздевалка/хаб между матчами: спокойно, собранно",
+ "prompt": "Calm background loop for the home hub screen of a retro hockey game. Gentle 16-bit console style: warm electric piano chords, soft square-wave arpeggio, light shaker and rimshot groove, smooth bass. 92 BPM, friendly, composed, ready-for-the-game mood. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.889,
+  "wave_corr": 0.525,
+  "bpm_found": 92.0,
+  "tempo_strength": 0.58,
+  "beats": 48.0,
+  "bars": 12.0,
+  "beat_off": 0.0,
+  "loop_start_sec": 2.612,
+  "loop_sec": 31.304,
+  "crossfade_ms": 450,
+  "seam": {
+   "click_ratio": 0.11,
+   "level_step_db": 1.8,
+   "mp3_extra_ms": 0.1,
+   "ok": false
+  }
+ },
+ "check": {
+  "sec": 31.3,
+  "lufs": -18.0,
+  "peak_db": -4.9,
+  "silent_share": 0.0,
+  "centroid_hz": 484,
+  "low_share": 0.005,
+  "high_share": 0.014,
+  "clipped": 0
+ }
+}

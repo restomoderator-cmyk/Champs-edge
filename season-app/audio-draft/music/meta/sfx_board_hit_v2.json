@@ -1,0 +1,22 @@
+{
+ "id": "sfx_board_hit_v2",
+ "file": "sfx/sfx_board_hit_v2.mp3",
+ "group": "sfx_board_hit",
+ "group_name": "Удар о борт",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Удар о борт",
+ "use": "Шайба или игрок в борт",
+ "prompt": "Hockey player body check crashing into the boards and plexiglass, heavy thump and glass rattle",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.59,
+  "lufs": -20.2,
+  "peak_db": -1.1,
+  "silent_share": 0.0,
+  "centroid_hz": 628,
+  "low_share": 0.196,
+  "high_share": 0.0019,
+  "clipped": 0
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "id": "sting_win_v1",
+ "file": "music/sting_win_v1.mp3",
+ "group": "sting_win",
+ "group_name": "Отбивка «Победа»",
+ "kind": "sting",
+ "variant": 1,
+ "name": "Отбивка «Победа»",
+ "use": "Итог матча: победа",
+ "prompt": "Short victory jingle for a retro hockey video game, 8-bit chiptune fanfare, rising major arpeggio and a happy final chord with a sparkle, joyful, four seconds, clean ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "check": {
+  "sec": 4.34,
+  "lufs": -16.0,
+  "peak_db": -6.7,
+  "silent_share": 0.075,
+  "centroid_hz": 1406,
+  "low_share": 0.0,
+  "high_share": 0.0301,
+  "clipped": 0
+ }
+}

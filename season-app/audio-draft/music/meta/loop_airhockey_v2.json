@@ -1,0 +1,41 @@
+{
+ "id": "loop_airhockey_v2",
+ "file": "music/loop_airhockey_v2.mp3",
+ "seam_file": "music/seam/loop_airhockey_v2_seam.mp3",
+ "group": "loop_airhockey",
+ "group_name": "Аэрохоккей",
+ "kind": "loop",
+ "variant": 2,
+ "name": "Аэрохоккей",
+ "use": "Мини-игра «аэрохоккей»: аркада",
+ "prompt": "Arcade hall air hockey loop, 8-bit meets electro-funk: rubbery square-wave bass line, short catchy chip riff, four-on-the-floor kick, shaker. 130 BPM, playful competitive bounce. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.958,
+  "wave_corr": 0.447,
+  "bpm_found": 130.0,
+  "tempo_strength": 0.648,
+  "beats": 80.0,
+  "bars": 20.0,
+  "beat_off": 0.005,
+  "loop_start_sec": 3.228,
+  "loop_sec": 36.925,
+  "crossfade_ms": 120,
+  "seam": {
+   "click_ratio": 0.02,
+   "level_step_db": -1.0,
+   "mp3_extra_ms": 0.4,
+   "ok": true
+  }
+ },
+ "check": {
+  "sec": 36.93,
+  "lufs": -18.0,
+  "peak_db": -7.5,
+  "silent_share": 0.0,
+  "centroid_hz": 368,
+  "low_share": 0.682,
+  "high_share": 0.0151,
+  "clipped": 0
+ }
+}

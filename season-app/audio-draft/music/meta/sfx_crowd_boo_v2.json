@@ -1,0 +1,22 @@
+{
+ "id": "sfx_crowd_boo_v2",
+ "file": "sfx/sfx_crowd_boo_v2.mp3",
+ "group": "sfx_crowd_boo",
+ "group_name": "Трибуны: недовольство",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Трибуны: недовольство",
+ "use": "Гол соперника, нарушение",
+ "prompt": "Small crowd groaning and booing softly at a sports game, aww no",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 2.33,
+  "lufs": -15.1,
+  "peak_db": -1.5,
+  "silent_share": 0.0,
+  "centroid_hz": 826,
+  "low_share": 0.0,
+  "high_share": 0.0001,
+  "clipped": 0
+ }
+}

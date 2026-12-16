@@ -1,0 +1,41 @@
+{
+ "id": "loop_ded_v1",
+ "file": "music/loop_ded_v1.mp3",
+ "seam_file": "music/seam/loop_ded_v1_seam.mp3",
+ "group": "loop_ded",
+ "group_name": "Сцена с Дедом (тепло)",
+ "kind": "loop",
+ "variant": 1,
+ "name": "Сцена с Дедом (тепло)",
+ "use": "Разговор с Дедом: тёплый фон под чтение",
+ "prompt": "Warm gentle background loop for a heartfelt scene with a wise kind grandfather coach in a retro pixel-art game. Soft nylon guitar picking, warm analog pad, a quiet rounded chiptune melody far in the background, no drums. 70 BPM, tender, reassuring, text-reading background, very unobtrusive. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.936,
+  "wave_corr": 0.585,
+  "bpm_found": 70.0,
+  "tempo_strength": 0.536,
+  "beats": 32.01,
+  "bars": 8.0,
+  "beat_off": 0.01,
+  "loop_start_sec": 4.586,
+  "loop_sec": 27.437,
+  "crossfade_ms": 1200,
+  "seam": {
+   "click_ratio": 0.36,
+   "level_step_db": 2.0,
+   "mp3_extra_ms": -0.3,
+   "ok": true
+  }
+ },
+ "check": {
+  "sec": 27.44,
+  "lufs": -18.0,
+  "peak_db": -7.0,
+  "silent_share": 0.0,
+  "centroid_hz": 250,
+  "low_share": 0.055,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "id": "loop_match_tense_v2",
+ "file": "music/loop_match_tense_v2.mp3",
+ "seam_file": "music/seam/loop_match_tense_v2_seam.mp3",
+ "group": "loop_match_tense",
+ "group_name": "Матч, напряжение (последняя минута)",
+ "kind": "loop",
+ "variant": 2,
+ "name": "Матч, напряжение (последняя минута)",
+ "use": "Последняя минута, равный счёт, давление",
+ "prompt": "Tense last-minute loop for an arcade hockey game. Dark synth and chiptune: throbbing low bass heartbeat, staccato minor-key arpeggio, alarm-like high blips, driving kick drum. 128 BPM, countdown tension, do-or-die mood, restrained not chaotic. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.979,
+  "wave_corr": 0.886,
+  "bpm_found": 128.0,
+  "tempo_strength": 0.692,
+  "beats": 80.0,
+  "bars": 20.0,
+  "beat_off": 0.004,
+  "loop_start_sec": 6.095,
+  "loop_sec": 37.498,
+  "crossfade_ms": 120,
+  "seam": {
+   "click_ratio": 0.03,
+   "level_step_db": -0.0,
+   "mp3_extra_ms": -0.0,
+   "ok": true
+  }
+ },
+ "check": {
+  "sec": 37.5,
+  "lufs": -18.0,
+  "peak_db": -8.4,
+  "silent_share": 0.0,
+  "centroid_hz": 72,
+  "low_share": 0.895,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

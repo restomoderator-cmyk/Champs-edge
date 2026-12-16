@@ -1,0 +1,22 @@
+{
+ "id": "sfx_level_up_v1",
+ "file": "sfx/sfx_level_up_v1.mp3",
+ "group": "sfx_level_up",
+ "group_name": "Повышение уровня",
+ "kind": "sfx",
+ "variant": 1,
+ "name": "Повышение уровня",
+ "use": "Новый уровень, новое звание",
+ "prompt": "retro 8-bit video game sound effect, level up fanfare, fast rising arpeggio ending on a bright triumphant chord",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 1.05,
+  "lufs": -14.0,
+  "peak_db": -8.7,
+  "silent_share": 0.0,
+  "centroid_hz": 1644,
+  "low_share": 0.001,
+  "high_share": 0.0061,
+  "clipped": 0
+ }
+}

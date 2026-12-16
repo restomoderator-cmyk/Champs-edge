@@ -58,7 +58,7 @@ STINGS = [
  ("win", "Отбивка «Победа»", "Итог матча: победа", 5, [
    "Short victory jingle for a retro hockey video game, 8-bit chiptune fanfare, rising major arpeggio and a happy final chord with a sparkle, joyful, four seconds, clean ending.",
    "Short win sting for a retro arcade sports game: hockey arena organ and chiptune playing a triumphant rising phrase, final hit with cymbal, proud and fun, four seconds, clean ending."]),
- ("lose", "Отбivка «Поражение»".replace("iv", "ив"), "Итог матча: поражение (не обидно)", 5, [
+ ("lose", "Отбивка «Поражение»", "Итог матча: поражение (не обидно)", 5, [
    "Short gentle defeat jingle for a retro video game, soft 8-bit chiptune, descending phrase of four notes that ends on a warm unresolved but kind chord, not mocking, not tragic, four seconds, clean ending.",
    "Short lose sting for a cozy retro sports game: mellow pulse-wave and soft bell, slow falling melody, sigh-like ending with a hint of hope, calm, four seconds, clean ending."]),
 ]
@@ -178,4 +178,8 @@ SFX = [
    (R8 + "coin pickup, classic bright two-note ding", 0.6),
    ("Collecting a shiny star, sparkling magical twinkle chime, short", 1.0),
    ("Single metal coin ping with bright shimmer, short game reward sound", 0.8)]),
+ ("video_transition", "Фирменный переход для роликов", "Ролики: смена сцены (свой узнаваемый звук, PROMPT §17.1)", [
+   ("Short signature video transition: quick ice skate blade swish whoosh ending in a bright tiny 8-bit chime blip, clean, punchy", 0.8),
+   ("Short transition sound for a retro sports video: hockey puck sliding fast across ice then a crisp stick tap, quick whoosh-clack", 0.8),
+   (R8 + "quick scene transition, fast upward noise sweep ending with two sparkling notes, like a cartridge game changing screens", 0.7)]),
 ]

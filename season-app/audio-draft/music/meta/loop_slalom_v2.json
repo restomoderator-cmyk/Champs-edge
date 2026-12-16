@@ -1,0 +1,41 @@
+{
+ "id": "loop_slalom_v2",
+ "file": "music/loop_slalom_v2.mp3",
+ "seam_file": "music/seam/loop_slalom_v2_seam.mp3",
+ "group": "loop_slalom",
+ "group_name": "Слалом",
+ "kind": "loop",
+ "variant": 2,
+ "name": "Слалом",
+ "use": "Мини-игра «слалом»: быстро, игриво",
+ "prompt": "Speedy fun loop for a downhill-style skating slalom mini-game, 16-bit arcade console style: funky slap synth bass, quick FM bell riff, tight breakbeat drums. 150 BPM, agile, sporty, upbeat. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.959,
+  "wave_corr": 0.42,
+  "bpm_found": 150.0,
+  "tempo_strength": 0.633,
+  "beats": 80.02,
+  "bars": 20.01,
+  "beat_off": 0.021,
+  "loop_start_sec": 9.636,
+  "loop_sec": 32.008,
+  "crossfade_ms": 120,
+  "seam": {
+   "click_ratio": 0.01,
+   "level_step_db": 0.3,
+   "mp3_extra_ms": 0.4,
+   "ok": true
+  }
+ },
+ "check": {
+  "sec": 32.01,
+  "lufs": -18.0,
+  "peak_db": -5.5,
+  "silent_share": 0.0,
+  "centroid_hz": 532,
+  "low_share": 0.528,
+  "high_share": 0.0161,
+  "clipped": 0
+ }
+}

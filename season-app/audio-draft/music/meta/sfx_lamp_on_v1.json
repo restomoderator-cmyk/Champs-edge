@@ -1,0 +1,22 @@
+{
+ "id": "sfx_lamp_on_v1",
+ "file": "sfx/sfx_lamp_on_v1.mp3",
+ "group": "sfx_lamp_on",
+ "group_name": "Включение фонаря",
+ "kind": "sfx",
+ "variant": 1,
+ "name": "Включение фонаря",
+ "use": "Двор: зажёгся фонарь",
+ "prompt": "Old street lamp switching on, heavy electric switch clunk then soft flickering electric buzz and hum",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 1.26,
+  "lufs": -27.9,
+  "peak_db": -2.9,
+  "silent_share": 0.704,
+  "centroid_hz": 6574,
+  "low_share": 0.062,
+  "high_share": 0.2685,
+  "clipped": 0
+ }
+}

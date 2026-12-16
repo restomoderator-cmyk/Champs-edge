@@ -1,0 +1,22 @@
+{
+ "id": "sfx_quiz_wrong_v1",
+ "file": "sfx/sfx_quiz_wrong_v1.mp3",
+ "group": "sfx_quiz_wrong",
+ "group_name": "Викторина: неверно",
+ "kind": "sfx",
+ "variant": 1,
+ "name": "Викторина: неверно",
+ "use": "Неправильный ответ (не обидно)",
+ "prompt": "Game show wrong answer buzzer, short soft low buzz, not harsh",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.32,
+  "lufs": -70.0,
+  "peak_db": -3.4,
+  "silent_share": 0.0,
+  "centroid_hz": 250,
+  "low_share": 0.038,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

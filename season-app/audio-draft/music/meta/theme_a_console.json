@@ -1,0 +1,22 @@
+{
+ "id": "theme_a_console",
+ "file": "music/theme_a_console.mp3",
+ "group": "theme",
+ "group_name": "Главная тема",
+ "kind": "theme",
+ "variant": "A",
+ "name": "Главная тема A: «Старая приставка»",
+ "use": "Заставка игры, титульный экран, заставка роликов",
+ "prompt": "Heroic 8-bit chiptune main theme for a retro kids ice hockey video game. Pure old game console sound: bright square-wave lead melody, triangle-wave bass, noise-channel drums. 150 BPM, major key, bold catchy four-note fanfare motif stated in the first three seconds and repeated as the hook, energetic and optimistic, sporty drive. Ends with the fanfare motif and a clean final chord. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "check": {
+  "sec": 39.97,
+  "lufs": -18.0,
+  "peak_db": -8.3,
+  "silent_share": 0.034,
+  "centroid_hz": 721,
+  "low_share": 0.367,
+  "high_share": 0.0195,
+  "clipped": 0
+ }
+}

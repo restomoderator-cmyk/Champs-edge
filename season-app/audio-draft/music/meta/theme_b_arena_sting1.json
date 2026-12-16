@@ -1,0 +1,22 @@
+{
+ "id": "theme_b_arena_sting1",
+ "file": "music/theme_b_arena_sting1.mp3",
+ "group": "theme",
+ "group_name": "Главная тема",
+ "kind": "logo",
+ "variant": "B",
+ "name": "Главная тема B: «Орган арены», звуковой логотип из начала",
+ "use": "Звуковой логотип 2–3 с: вырезан из той же темы",
+ "prompt": "(вырезано из theme_b_arena)",
+ "source": "вырезка",
+ "check": {
+  "sec": 2.8,
+  "lufs": -16.0,
+  "peak_db": -3.5,
+  "silent_share": 0.017,
+  "centroid_hz": 1494,
+  "low_share": 0.257,
+  "high_share": 0.0505,
+  "clipped": 0
+ }
+}

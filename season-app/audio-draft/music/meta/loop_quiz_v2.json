@@ -1,0 +1,41 @@
+{
+ "id": "loop_quiz_v2",
+ "file": "music/loop_quiz_v2.mp3",
+ "seam_file": "music/seam/loop_quiz_v2_seam.mp3",
+ "group": "loop_quiz",
+ "group_name": "Викторина (студия телешоу)",
+ "kind": "loop",
+ "variant": 2,
+ "name": "Викторина (студия телешоу)",
+ "use": "Мини-игра «викторина»: студия телешоу",
+ "prompt": "Retro quiz show thinking music loop, chiptune and funk: ticking woodblock, funky clavinet-like square-wave riff, round bass, hand claps, sparkly glissando accents. 108 BPM, fun studio atmosphere, friendly tension. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.916,
+  "wave_corr": 0.442,
+  "bpm_found": 108.0,
+  "tempo_strength": 0.624,
+  "beats": 48.01,
+  "bars": 12.0,
+  "beat_off": 0.009,
+  "loop_start_sec": 12.922,
+  "loop_sec": 26.672,
+  "crossfade_ms": 450,
+  "seam": {
+   "click_ratio": 0.01,
+   "level_step_db": 2.3,
+   "mp3_extra_ms": 0.1,
+   "ok": true
+  }
+ },
+ "check": {
+  "sec": 26.67,
+  "lufs": -18.0,
+  "peak_db": -4.1,
+  "silent_share": 0.019,
+  "centroid_hz": 735,
+  "low_share": 0.162,
+  "high_share": 0.0093,
+  "clipped": 0
+ }
+}

@@ -53,6 +53,25 @@ def f0_track(x, sr=SR, fmin=60.0, fmax=350.0, win=0.04, hop=0.01):
     return np.array(out)
 
 
+def f0_simple(x, sr=SR):
+    """Тот же счёт, что был в сверке голоса роликов 16 декабря (самый сильный пик автокорреляции, 60-300 Гц).
+    По нему записаны цифры в промпте роликов: утверждённый Дед около 110-118 Гц."""
+    n = int(sr * 0.04)
+    lo, hi = int(sr / 300), int(sr / 60)
+    out = []
+    for i in range(0, len(x) - n, int(sr * 0.02)):
+        fr = x[i:i + n]
+        if np.sqrt((fr ** 2).mean()) < 0.03:
+            continue
+        fr = fr - fr.mean()
+        sp = np.fft.rfft(fr, 2 * n)
+        c = np.fft.irfft(sp * np.conj(sp))[:n]
+        k = lo + int(np.argmax(c[lo:hi]))
+        if c[k] > 0.5 * c[0]:
+            out.append(sr / k)
+    return np.array(out)
+
+
 def centroid(x, sr=SR):
     """Спектральный центр по звонким громким кадрам (грубая мера тембра: ниже = глуше и старше)."""
     n = 1024
@@ -70,13 +89,14 @@ def centroid(x, sr=SR):
 
 
 def measure(path):
+    """f0: медиана высоты (счёт как в сверке роликов), f0_q25 и f0_q75: разброс, n: сколько звонких кадров,
+    centroid: спектральный центр, dur: длина в секундах."""
     x = load(path)
-    f = f0_track(x)
-    if len(f) < 5:
-        return {'f0': 0.0, 'f0_p10': 0.0, 'f0_p90': 0.0, 'voiced': int(len(f)), 'centroid': round(centroid(x)), 'dur': round(len(x) / SR, 2)}
-    return {'f0': round(float(np.median(f)), 1), 'f0_p10': round(float(np.percentile(f, 10)), 1),
-            'f0_p90': round(float(np.percentile(f, 90)), 1), 'voiced': int(len(f)),
-            'centroid': round(centroid(x)), 'dur': round(len(x) / SR, 2)}
+    f = f0_simple(x)
+    r = {'f0': 0.0, 'f0_q25': 0.0, 'f0_q75': 0.0, 'n': int(len(f)), 'centroid': round(centroid(x)), 'dur': round(len(x) / SR, 2)}
+    if len(f) >= 3:
+        r.update(f0=round(float(np.median(f)), 1), f0_q25=round(float(np.percentile(f, 25)), 1), f0_q75=round(float(np.percentile(f, 75)), 1))
+    return r
 
 
 if __name__ == '__main__':

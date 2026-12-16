@@ -1,0 +1,22 @@
+{
+ "id": "sfx_quiz_wrong_v2",
+ "file": "sfx/sfx_quiz_wrong_v2.mp3",
+ "group": "sfx_quiz_wrong",
+ "group_name": "Викторина: неверно",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Викторина: неверно",
+ "use": "Неправильный ответ (не обидно)",
+ "prompt": "retro 8-bit video game sound effect, wrong answer, two short descending low notes, gentle",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.5,
+  "lufs": -14.0,
+  "peak_db": -4.0,
+  "silent_share": 0.0,
+  "centroid_hz": 103,
+  "low_share": 0.37,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

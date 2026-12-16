@@ -1,0 +1,22 @@
+{
+ "id": "bed_tales_v2",
+ "file": "music/bed_tales_v2.mp3",
+ "group": "bed_tales",
+ "group_name": "Подложка роликов «Байка»",
+ "kind": "bed",
+ "variant": 2,
+ "name": "Подложка роликов «Байка»",
+ "use": "Ролики-байки Деда: настроение истории",
+ "prompt": "Nostalgic story-time music bed under a narrator's voice for a short video, cozy retro style: mellow electric piano, gentle 8-bit twinkles, soft walking bass, brushed snare, no lead melody, warm smile mood, a tale by the fireplace. 84 BPM, steady level. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "check": {
+  "sec": 28.53,
+  "lufs": -18.0,
+  "peak_db": -3.2,
+  "silent_share": 0.099,
+  "centroid_hz": 244,
+  "low_share": 0.329,
+  "high_share": 0.0003,
+  "clipped": 0
+ }
+}

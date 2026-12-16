@@ -1,0 +1,22 @@
+{
+ "id": "bed_tricks_v2",
+ "file": "music/bed_tricks_v2.mp3",
+ "group": "bed_tricks",
+ "group_name": "Подложка роликов «Трюк»",
+ "kind": "bed",
+ "variant": 2,
+ "name": "Подложка роликов «Трюк»",
+ "use": "Ролики-трюки: энергично, не спорит с голосом",
+ "prompt": "Driving but unobtrusive music bed under voice-over for a short sports tips video, retro 16-bit style: punchy kick and clap, pumping synth bass, light arpeggio high up, no lead melody, leaves room for speech. 132 BPM, motivating, clean, steady level. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "check": {
+  "sec": 28.92,
+  "lufs": -18.0,
+  "peak_db": -4.4,
+  "silent_share": 0.031,
+  "centroid_hz": 112,
+  "low_share": 0.796,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "id": "theme_a_console_sting2",
+ "file": "music/theme_a_console_sting2.mp3",
+ "group": "theme",
+ "group_name": "Главная тема",
+ "kind": "logo",
+ "variant": "A",
+ "name": "Главная тема A: «Старая приставка», звуковой логотип из финала",
+ "use": "Звуковой логотип 2–3 с: вырезан из той же темы",
+ "prompt": "(вырезано из theme_a_console)",
+ "source": "вырезка",
+ "check": {
+  "sec": 3.15,
+  "lufs": -16.0,
+  "peak_db": -6.3,
+  "silent_share": 0.015,
+  "centroid_hz": 781,
+  "low_share": 0.329,
+  "high_share": 0.0195,
+  "clipped": 0
+ }
+}

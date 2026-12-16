@@ -1,0 +1,22 @@
+{
+ "id": "sfx_ui_tap_v2",
+ "file": "sfx/sfx_ui_tap_v2.mp3",
+ "group": "sfx_ui_tap",
+ "group_name": "Нажатие кнопки",
+ "kind": "sfx",
+ "variant": 2,
+ "name": "Нажатие кнопки",
+ "use": "Любая кнопка",
+ "prompt": "retro 8-bit video game sound effect, tiny soft menu select blip, single short high note, gentle",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.48,
+  "lufs": -14.0,
+  "peak_db": -1.1,
+  "silent_share": 0.1,
+  "centroid_hz": 1169,
+  "low_share": 0.0,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "id": "sfx_crowd_cheer_v1",
+ "file": "sfx/sfx_crowd_cheer_v1.mp3",
+ "group": "sfx_crowd_cheer",
+ "group_name": "Трибуны: радость",
+ "kind": "sfx",
+ "variant": 1,
+ "name": "Трибуны: радость",
+ "use": "После гола",
+ "prompt": "Small hockey arena crowd erupts in cheering and applause after a goal, excited, three seconds",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 2.96,
+  "lufs": -14.0,
+  "peak_db": -1.4,
+  "silent_share": 0.0,
+  "centroid_hz": 1041,
+  "low_share": 0.0,
+  "high_share": 0.0004,
+  "clipped": 0
+ }
+}

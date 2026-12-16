@@ -1,0 +1,22 @@
+{
+ "id": "sfx_post_v3",
+ "file": "sfx/sfx_post_v3.mp3",
+ "group": "sfx_post",
+ "group_name": "Штанга",
+ "kind": "sfx",
+ "variant": 3,
+ "name": "Штанга",
+ "use": "Шайба в штангу",
+ "prompt": "retro 8-bit video game sound effect, bright metallic ping with short ringing decay",
+ "source": "ElevenLabs Sound Effects (eleven_text_to_sound_v2)",
+ "check": {
+  "sec": 0.68,
+  "lufs": -17.4,
+  "peak_db": -1.5,
+  "silent_share": 0.143,
+  "centroid_hz": 6968,
+  "low_share": 0.0,
+  "high_share": 0.3012,
+  "clipped": 0
+ }
+}

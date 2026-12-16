@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сезон: музыка и звуки на выбор</title>
+<style>
+  :root { --bg:#10182b; --card:#1a2540; --line:#2c3a5e; --ink:#eef2ff; --dim:#9fb0d6; --acc:#ffd24a; --ok:#6fe3a1; --warn:#ffb36b; --no:#ff8a8a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px 16px 140px; }
+  h1 { font-size: 26px; margin: 12px 0 4px; }
+  h2 { font-size: 21px; margin: 34px 0 6px; color: var(--acc); border-bottom: 2px solid var(--line); padding-bottom: 6px; }
+  p.lead { color: var(--dim); margin: 6px 0 12px; }
+  nav { display:flex; flex-wrap:wrap; gap:8px; margin: 12px 0; }
+  nav a { color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:5px 12px; text-decoration:none; font-size:14px; }
+  .grp { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:12px 0; }
+  .grp.done { border-color: var(--ok); }
+  .grp h3 { margin:0 0 2px; font-size:18px; }
+  .use { color:var(--dim); font-size:14px; margin-bottom:8px; }
+  .item { border-top:1px dashed var(--line); padding:9px 0 7px; }
+  .item b { font-size:15px; }
+  .meta { color:var(--dim); font-size:12.5px; margin:2px 0 5px; }
+  .meta .ok { color:var(--ok); } .meta .warn { color:var(--warn); }
+  audio { width:100%; height:36px; margin:3px 0; }
+  .sub { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--dim); }
+  .sub audio { flex:1; height:30px; }
+  .sub span { flex:0 0 150px; }
+  details { font-size:12.5px; color:var(--dim); } details p { margin:4px 0; }
+  .pick { margin-top:10px; padding-top:10px; border-top:2px solid var(--line); display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .pick label { background:#22305a; border:1px solid var(--line); border-radius:8px; padding:6px 11px; cursor:pointer; font-size:14.5px; }
+  .pick input { margin-right:5px; }
+  .pick label:has(input:checked) { background:#2f5d46; border-color:var(--ok); }
+  .pick label.no:has(input:checked) { background:#5d2f36; border-color:var(--no); }
+  input.note { width:100%; margin-top:8px; background:#0e1526; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:15px; }
+  .bar { position:fixed; left:0; right:0; bottom:0; background:#0b1120f2; border-top:2px solid var(--line); padding:10px 16px; }
+  .bar .in { max-width:860px; margin:0 auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  button { background:var(--acc); color:#1b1400; border:0; border-radius:10px; padding:10px 16px; font-size:16px; font-weight:700; cursor:pointer; }
+  button.sec { background:#2a3860; color:var(--ink); font-weight:500; }
+  #cnt { color:var(--dim); font-size:14px; }
+  #outwrap { display:none; margin-top:10px; }
+  #out { width:100%; height:200px; background:#0e1526; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:10px; font:13px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+  .note-box { background:#22305a; border-left:4px solid var(--acc); border-radius:6px; padding:9px 12px; font-size:14.5px; margin:10px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Сезон: музыка и звуки на выбор</h1>
+  <p class="lead">Пробы от 17 декабря. В каждой группе послушайте варианты, отметьте, какой берём (или «не беру»), при желании напишите заметку. Внизу кнопка «Собрать выбор»: она сложит всё в текст, его можно скопировать и прислать.</p>
+  <div class="note-box">Я не слышу звук. Длину, громкость, тишину и стык петель я проверил приборами, но хорошо это или плохо на слух, решаете вы. У петель есть вторая дорожка «стык»: в ней последние 4 секунды и сразу первые 4, чтобы услышать место склейки (оно ровно посередине).</div>
+  <div class="note-box" id="ref" style="display:none">Для сравнения, наш фирменный звук картриджа из роликов: <audio controls preload="none" src="../docs/serial/zvuk/firmennyi-kartridzh.mp3"></audio></div>
+  <nav id="nav"></nav>
+  <div id="root"></div>
+</main>
+<div class="bar"><div class="in">
+  <button id="collect">Собрать выбор</button>
+  <button class="sec" id="copy" style="display:none">Скопировать</button>
+  <button class="sec" id="reset">Сбросить</button>
+  <span id="cnt"></span>
+  <div id="outwrap" style="flex-basis:100%"><textarea id="out" readonly></textarea></div>
+</div></div>
+<script src="manifest.js"></script>
+<script>
+(function () {
+  var M = window.MANIFEST, root = document.getElementById('root'), nav = document.getElementById('nav');
+  if (!M) { root.innerHTML = '<p>Не найден файл manifest.js рядом со страницей.</p>'; return; }
+  document.getElementById('ref').style.display = '';
+  var KEY = 'sezon-muzyka-17dec', state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  var SECT = [
+    ['theme', 'Главная тема и звуковой логотип', 'Четыре разных характера. У каждой темы два коротких логотипа, вырезанных из неё же: из начала и из финала.'],
+    ['loop', 'Фоновая музыка (петли)', 'Играет по кругу. Плеер тоже крутит по кругу; у обычного плеера на стыке бывает крошечная пауза, поэтому рядом отдельная дорожка «стык».'],
+    ['sting', 'Отбивки: победа и поражение', 'Короткие, звучат один раз на экране итога.'],
+    ['bed', 'Подложки для роликов', 'Музыка под голос Деда: трюки и байки. По 30 секунд.'],
+    ['sfx', 'Звуки', 'По 2–3 варианта. В третьем варианте часто «приставочный» звук, в первых двух настоящий.']
+  ];
+  var groups = {}, order = [];
+  M.items.forEach(function (it) {
+    var g = it.group;
+    if (!groups[g]) { groups[g] = { id: g, name: it.group_name, use: it.use, sect: it.kind === 'logo' ? 'theme' : it.kind, vars: {}, vorder: [] }; order.push(g); }
+    var G = groups[g], v = String(it.variant);
+    if (!G.vars[v]) { G.vars[v] = { main: null, logos: [] }; G.vorder.push(v); }
+    if (it.kind === 'logo') G.vars[v].logos.push(it); else G.vars[v].main = it;
+  });
+  if (groups.theme) groups.theme.use = 'Заставка игры и роликов';
+
+  function metaLine(it) {
+    var c = it.check || {}, s = c.sec + ' с · громкость ' + c.lufs + ' LUFS · пик ' + c.peak_db + ' дБ';
+    if (c.clipped) s += ' · <span class="warn">есть срезы пиков: ' + c.clipped + '</span>';
+    if (c.silent_share > 0.25) s += ' · <span class="warn">много тишины</span>';
+    if (it.loop) {
+      var L = it.loop, sm = L.seam || {};
+      s += ' · стык: ' + (sm.ok ? '<span class="ok">приборы довольны</span>' : '<span class="warn">приборы сомневаются, послушайте стык</span>');
+      if (L.bars) s += ' · ' + L.bars + ' такт. при ' + L.bpm_found + ' уд/мин';
+    }
+    return s;
+  }
+  var audios = [];
+  function player(src, loop) { return '<audio controls preload="none"' + (loop ? ' loop' : '') + ' src="' + esc(src) + '"></audio>'; }
+
+  SECT.forEach(function (S) {
+    var gs = order.filter(function (g) { return groups[g].sect === S[0]; });
+    if (!gs.length) return;
+    var a = document.createElement('a'); a.href = '#s-' + S[0]; a.textContent = S[1]; nav.appendChild(a);
+    var h = '<h2 id="s-' + S[0] + '">' + S[1] + '</h2><p class="lead">' + S[2] + '</p>';
+    gs.forEach(function (gid) {
+      var G = groups[gid];
+      h += '<div class="grp" data-g="' + gid + '"><h3>' + esc(G.name) + '</h3><div class="use">' + esc(G.use || '') + '</div>';
+      G.vorder.forEach(function (v) {
+        var V = G.vars[v], it = V.main; if (!it) return;
+        var title = S[0] === 'theme' ? esc(it.name) : 'Вариант ' + v;
+        h += '<div class="item"><b>' + title + '</b> <span class="meta">(' + esc(it.file) + ')</span><div class="meta">' + metaLine(it) + '</div>' + player(it.file, it.kind === 'loop');
+        if (it.seam_file) h += '<div class="sub"><span>Стык (конец → начало):</span>' + player(it.seam_file) + '</div>';
+        V.logos.forEach(function (lg, i) { h += '<div class="sub"><span>Логотип ' + (i + 1) + (i ? ' (из финала)' : ' (из начала)') + ', ' + lg.check.sec + ' с:</span>' + player(lg.file) + '</div>'; });
+        h += '<details><summary>Как это заказано</summary><p>' + esc(it.prompt) + '</p></details></div>';
+      });
+      h += '<div class="pick">';
+      G.vorder.forEach(function (v) { h += '<label><input type="radio" name="p-' + gid + '" value="' + v + '">Беру ' + (S[0] === 'theme' ? v : 'вариант ' + v) + '</label>'; });
+      h += '<label class="no"><input type="radio" name="p-' + gid + '" value="no">Не беру ни один</label></div>';
+      h += '<input class="note" type="text" placeholder="Заметка: что нравится, что поменять" data-n="' + gid + '"></div>';
+    });
+    var d = document.createElement('section'); d.innerHTML = h; root.appendChild(d);
+  });
+
+  // восстановить выбор, слушать изменения
+  function refresh() {
+    var n = 0;
+    order.forEach(function (g) { var el = root.querySelector('.grp[data-g="' + g + '"]'); var on = state[g] && state[g].pick; if (on) n++; if (el) el.classList.toggle('done', !!on); });
+    document.getElementById('cnt').textContent = 'Отмечено групп: ' + n + ' из ' + order.length;
+  }
+  order.forEach(function (g) {
+    var st = state[g] || {};
+    if (st.pick) { var r = root.querySelector('input[name="p-' + g + '"][value="' + st.pick + '"]'); if (r) r.checked = true; }
+    var nt = root.querySelector('input[data-n="' + g + '"]'); if (nt && st.note) nt.value = st.note;
+  });
+  root.addEventListener('change', function (e) {
+    var t = e.target; if (t.type !== 'radio') return;
+    var g = t.name.slice(2); state[g] = state[g] || {}; state[g].pick = t.value; save(); refresh();
+  });
+  root.addEventListener('input', function (e) {
+    var t = e.target; if (!t.dataset || !t.dataset.n) return;
+    state[t.dataset.n] = state[t.dataset.n] || {}; state[t.dataset.n].note = t.value; save();
+  });
+  // играет только один плеер
+  document.addEventListener('play', function (e) {
+    var all = document.querySelectorAll('audio');
+    for (var i = 0; i < all.length; i++) if (all[i] !== e.target) all[i].pause();
+  }, true);
+
+  function collect() {
+    var lines = ['СЕЗОН: выбор музыки и звуков (пробы 17 декабря)', ''];
+    SECT.forEach(function (S) {
+      var gs = order.filter(function (g) { return groups[g].sect === S[0]; }); if (!gs.length) return;
+      lines.push('== ' + S[1] + ' ==');
+      gs.forEach(function (g) {
+        var G = groups[g], st = state[g] || {}, txt;
+        if (!st.pick) txt = 'не отмечено';
+        else if (st.pick === 'no') txt = 'НЕ БЕРУ ни один';
+        else { var it = G.vars[st.pick] && G.vars[st.pick].main; txt = 'БЕРУ ' + (S[0] === 'theme' ? st.pick : 'вариант ' + st.pick) + (it ? ' (' + it.file + ')' : ''); }
+        lines.push('- ' + G.name + ': ' + txt + (st.note ? '. Заметка: ' + st.note : ''));
+      });
+      lines.push('');
+    });
+    var o = document.getElementById('out'); o.value = lines.join('\n');
+    document.getElementById('outwrap').style.display = 'block'; document.getElementById('copy').style.display = '';
+    o.focus(); o.select();
+  }
+  document.getElementById('collect').onclick = collect;
+  document.getElementById('copy').onclick = function () {
+    var o = document.getElementById('out'), b = this; o.focus(); o.select();
+    function done() { b.textContent = 'Скопировано'; setTimeout(function () { b.textContent = 'Скопировать'; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(o.value).then(done, function () { try { document.execCommand('copy'); done(); } catch (e) {} });
+    else { try { document.execCommand('copy'); done(); } catch (e) {} }
+  };
+  document.getElementById('reset').onclick = function () {
+    if (!confirm('Сбросить все отметки и заметки?')) return;
+    state = {}; save();
+    var rs = root.querySelectorAll('input[type=radio]'); for (var i = 0; i < rs.length; i++) rs[i].checked = false;
+    var ns = root.querySelectorAll('input.note'); for (var j = 0; j < ns.length; j++) ns[j].value = '';
+    refresh();
+  };
+  refresh();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+ "id": "loop_yard_v2",
+ "file": "music/loop_yard_v2.mp3",
+ "seam_file": "music/seam/loop_yard_v2_seam.mp3",
+ "group": "loop_yard",
+ "group_name": "Двор (уютная зима)",
+ "kind": "loop",
+ "variant": 2,
+ "name": "Двор (уютная зима)",
+ "use": "Двор зимним вечером: фонарь, снег, уют",
+ "prompt": "Quiet snowy yard at dusk, loop for a cozy retro game. Soft felt piano with simple warm chords, tiny 8-bit bell twinkles, gentle vinyl warmth, very light brushed rhythm. 72 BPM, calm, homely, nostalgic winter childhood mood. Starts immediately at full groove with no intro, keeps one steady repeating pattern and constant tempo the whole time, no breakdown, no build-up, no ending. Instrumental only, no vocals, no voice.",
+ "source": "ElevenLabs Music (music_v1)",
+ "loop": {
+  "similarity": 0.994,
+  "wave_corr": 0.575,
+  "bpm_found": 72.0,
+  "tempo_strength": 0.518,
+  "beats": 33.02,
+  "bars": 8.25,
+  "beat_off": 0.018,
+  "loop_start_sec": 6.664,
+  "loop_sec": 27.515,
+  "crossfade_ms": 1200,
+  "seam": {
+   "click_ratio": 0.17,
+   "level_step_db": 3.9,
+   "mp3_extra_ms": 0.3,
+   "ok": true
+  }
+ },
+ "check": {
+  "sec": 27.52,
+  "lufs": -18.0,
+  "peak_db": -6.3,
+  "silent_share": 0.0,
+  "centroid_hz": 446,
+  "low_share": 0.0,
+  "high_share": 0.0,
+  "clipped": 0
+ }
+}
