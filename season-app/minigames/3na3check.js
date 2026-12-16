@@ -284,6 +284,54 @@ const unit5 = () => {
   return o;
 };
 
+// круг 6: приём паса, автопас, кнопки под пальцами. Выполняется в странице
+const unit6 = () => {
+  const R = window.__r3na3, o = {}; let q, r, i;
+  const run = (q, n, each) => { for (let k = 0; k < n; k++) { if (each) each(k); R.step(q, 1 / 60); } };
+  // матч идёт. Герой (0) с шайбой внизу, партнёр 1 впереди справа, партнёр 2 в стороне, соперники стоят в углу и спят
+  const mk = (x) => { const q = R.make(Object.assign({ sim: 1, rnd: () => 0.5, events: false, mode: 'A', pair: ['push', 'yula'], level: 1 }, x || {})); run(q, 150);
+    q.s.forEach(s => { s.vx = s.vy = s.tvx = s.tvy = 0; s.spd = 0; s.stun = 0; s.prot = 0; s.safe = 0; s.noPick = 0; if (s.t) { s.x = 30 + (s.i - 3) * 14; s.y = 130; s.stun = 99; } });
+    q.s[0].x = 160; q.s[0].y = 400; q.s[1].x = 230; q.s[1].y = 300; q.s[2].x = 60; q.s[2].y = 440; q.ctl = 0; q.s.forEach(s => { s.man = s.i === 0; }); q.lock = q.T + 99; q.noTrick = 9; q.pileCd = 99; q.ph = 'play'; q.sc = [0, 0]; q.msg = null; q.fire = false; q.heat = 0;
+    Object.assign(q.puck, { own: 0, shot: false, pass: -1, by: 0, lump: 0, x: 160, y: 400, vx: 0, vy: 0 }); q.ix = q.iy = 0; return q; };
+  const fly = (q, n) => { let k = 0; while (q.puck.own < 0 && k < (n || 120)) { R.step(q, 1 / 60); k++; } return k; };
+  // 1. пас мимо на 20 точек: раньше пролетал (ловили с 15), теперь пойман (радиус клюшки 24)
+  const stray = (off, hold) => { const q = mk(); const m = q.s[1]; m.stun = hold ? 0 : 0; Object.assign(q.puck, { own: -1, x: 160, y: 400, pass: 1, by: 0, who: 0, shot: false, hp: 2 }); const dx = m.x + off - 160, dy = m.y - 400, d = Math.hypot(dx, dy); q.puck.vx = dx / d * 400; q.puck.vy = dy / d * 400; q.ctl = 1; q.s.forEach(s => { s.man = s.i === 1; }); if (hold) { q.ix = hold[0]; q.iy = hold[1]; } const k = fly(q, 90); return [q.puck.own, k, q.st.passOk]; };
+  o.catch20 = stray(20); o.catch34 = stray(34); o.catch60 = stray(60); o.catchR = R.catchR;
+  // 2. игрок держит палец вбок, от шайбы: принимающий всё равно не уезжает с пути паса
+  o.hold = [stray(0, [1, 0]), stray(0, [-1, 0]), stray(18, [1, 0]), stray(-18, [-1, 0])];
+  // вдоль пути шайбы палец слушается: принимающий едет вперёд и принимает на ходу
+  q = mk(); q.ix = 0; q.iy = -1; r = R.heroPass(q); const y0 = q.s[1].y; fly(q, 90); o.along = [r, q.puck.own, q.s[1].y < y0 - 3, q.ctl];
+  // 3. упреждение: партнёр под бросок с лёта едет влево: пас летит впереди него, а не туда, где он был
+  q = mk(); q.s[1].x = 240; q.s[1].y = 200; q.s[1].vx = -120; q.s[1].tvx = -120; q.s[1].role = 'wing'; const L = R.lead(q, q.s[0], q.s[1], true); o.lead = [Math.round(L[0]), Math.round(L[1]), L[0] < 232];
+  q = mk(); q.ix = 0; q.iy = -1; const L2 = R.lead(q, q.s[0], q.s[1], false); o.lead.push(L2[1] < 296, Math.round(L2[0]));
+  // 4. соперник на линии паса перехватывает, как раньше; соперник рядом с линией, но не на ней, не мешает
+  const lane = (off) => { const q = mk(); const c = q.s[3]; c.stun = 0; c.x = 195 + off; c.y = 350; c.think = 99; R.heroPass(q, q.s[1]); let k = 0; while (q.puck.own < 0 && k < 90) { c.x = 195 + off; c.y = 350; c.vx = c.vy = 0; R.step(q, 1 / 60); k++; } return [q.puck.own, q.st.passCut, q.st.passOk]; };
+  o.lane = [lane(0), lane(30)];
+  // 5. автопас: кольцо показывает, кому уйдёт пас; пас идёт именно ему
+  q = mk(); run(q, 2); o.pick = [q.passTo]; q.ix = -1; q.iy = 0.3; run(q, 2, () => { q.s[0].x = 160; q.s[0].y = 400; }); o.pick.push(q.passTo);            // палец влево-вниз: партнёр 2
+  q.ix = 0; q.iy = 0; q.s[3].stun = 0; q.s[3].x = 195; q.s[3].y = 350; q.s[3].think = 99; run(q, 2, () => { q.s[3].x = 195; q.s[3].y = 350; q.s[0].x = 160; q.s[0].y = 400; }); o.pick.push(q.passTo);   // линия к партнёру 1 закрыта: кольцо на открытом партнёре 2
+  const to = q.passTo; r = R.heroPass(q); o.pick.push(r, q.puck.pass === to); q = mk(); Object.assign(q.puck, { own: 3 }); q.s[3].stun = 0; run(q, 2); o.pick.push(q.passTo);
+  // 6. открытый партнёр у ворот: пас, он бьёт с лёта сам, управление остаётся (как в круге 4)
+  q = mk(); q.s[1].x = 200; q.s[1].y = 170; run(q, 2, () => { q.s[1].x = 200; q.s[1].y = 170; }); o.one = [q.passTo, R.heroPass(q)]; run(q, 70); o.one.push(q.st.mateOne, q.st.autoPass);
+  // 7. режим Б: партнёр с шайбой под давлением сам отдаёт пас открытому герою у ворот
+  q = mk({ mode: 'B' }); q.s[0].x = 190; q.s[0].y = 180; q.s[1].x = 90; q.s[1].y = 330; Object.assign(q.puck, { own: 1 }); q.s[1].carry = 1; q.s[1].think = 0; q.rnd = () => 0.3; run(q, 3, () => { q.s[0].x = 190; q.s[0].y = 180; }); o.mate = [q.puck.own, q.puck.pass, q.st.matePass];
+  // 8. главная кнопка: с шайбой «БРОСОК» (и по быстрому касанию тоже бросок), без шайбы «ОТБОР», шайба у партнёра «ДАЙ ПАС», в куче «ТАПАЙ!»
+  q = mk({ ui: 'deck' }); q.noTrick = 0; o.main = [q.ui, R.main(q), R.mainOn(q)]; R.down(q, 300, 560, 'A'); r = R.up(q); o.main.push(r, q.st.shots, q.st.passes);
+  q = mk({ ui: 'deck' }); R.down(q, 300, 560, 'A'); run(q, 50); const br = q.breath; r = R.up(q); o.main.push(br > 0.4, r, q.st.shots);
+  q = mk({ ui: 'deck' }); q.s[3].stun = 0; q.s[3].x = 160; q.s[3].y = 376; q.s[3].fx = 0; q.s[3].fy = 1; q.s[3].think = 99; q.s[3].shield = 0; q.s[3].shCd = 99; Object.assign(q.puck, { own: 3, by: 1 }); o.main.push(R.main(q), R.mainOn(q)); R.down(q, 300, 560, 'A'); r = R.up(q); o.main.push(r, q.puck.own);
+  q = mk({ ui: 'deck' }); q.s[3].stun = 0; q.s[3].x = 160; q.s[3].y = 200; Object.assign(q.puck, { own: 3, by: 1 }); o.main.push(R.mainOn(q));
+  q = mk({ ui: 'deck', mode: 'B' }); Object.assign(q.puck, { own: 1 }); o.main.push(R.main(q)); R.down(q, 300, 560, 'A'); r = R.up(q); o.main.push(r, q.puck.pass);
+  // быстрый мазок от кнопки: рывок, как раньше
+  q = mk({ ui: 'deck' }); q.noTrick = 0; q.s[3].stun = 0; q.s[3].x = 160; q.s[3].y = 376; q.s[3].fx = 0; q.s[3].fy = 1; q.s[3].think = 99; q.s[3].rg = Object.assign({}, q.s[3].rg, { stout: 0, spin: 0, firm: 0 }); Object.assign(q.puck, { own: 3, by: 1 }); R.down(q, 300, 560, 'A'); R.move(q, 300, 530); r = R.up(q); o.flick = [r, q.st.dash];
+  // 9. подсказки для кнопок: четыре основных и две по случаю; «переключайся», «проси пас», «перехват» не приходят
+  o.tips = [R.tipKeysD.join(), R.tipKeysD.every(k => R.tipsD[k] && R.tipsD[k].every(t => R.en[t] && !/[А-Яа-яЁё]/.test(R.en[t])))];
+  q = mk({ ui: 'deck' }); const tips = { move: 1, shoot: 1, pass: 1, steal: 1 }; q.s[3].stun = 0; q.s[3].x = 160; q.s[3].y = 200; q.s[3].think = 99; Object.assign(q.puck, { own: 3, by: 1 }); const seen = []; for (i = 0; i < 240; i++) { q.s[0].x = 160; q.s[0].y = 420; q.s[1].x = 150; q.s[1].y = 290; q.s[3].x = 160; q.s[3].y = 200; if (q.puck.own !== 3) Object.assign(q.puck, { own: 3, by: 1 }); R.step(q, 1 / 60); const e = R.tut(q, tips, 1 / 60); if (e === 'show') seen.push(q.tut.k); } o.tips.push(seen.join());
+  q = mk({ ui: 'old' }); const tips2 = { move: 1, shoot: 1, pass: 1, steal: 1 }; q.s[3].stun = 0; Object.assign(q.puck, { own: 3, by: 1 }); const seen2 = []; q.lock = 0; for (i = 0; i < 240; i++) { q.s[0].x = 160; q.s[0].y = 420; q.s[1].x = 150; q.s[1].y = 290; q.s[3].x = 160; q.s[3].y = 200; if (q.puck.own !== 3) Object.assign(q.puck, { own: 3, by: 1 }); q.ctl = 0; q.s.forEach(s => { s.man = s.i === 0; }); q.lock = q.T + 9; R.step(q, 1 / 60); const e = R.tut(q, tips2, 1 / 60); if (e === 'show') seen2.push(q.tut.k); } o.tips.push(seen2.join());
+  // 10. наши пасы доходят: хороший бот, 12 матчей со старшими
+  const sm = R.sim(12, 'good', 2, { rnd: R.rng(606), mode: 'A' }); o.share = [sm.passes, Math.round(sm.passOk / sm.passes * 100), Math.round(sm.pOpenOk / Math.max(1, sm.pOpen) * 100), Math.round(sm.passCut / sm.passes * 100)];
+  return o;
+};
+
 const unit3 = () => {
   const R = window.__r3na3, o = {}; let q, i, r;
   const run = (q, n) => { for (let k = 0; k < n; k++) R.step(q, 1 / 60); };
@@ -888,6 +936,80 @@ const unit3 = () => {
     g = await k5('3na3-k5-13-snezhok', 250, "q.ball=[1,1];q.s[3].shield=5;return R.tapAt(q,44,84);"); ck(K + 'живой каток: снежок с сугроба', g[0] === 'ball', J(g));
     g = await k5('3na3-k5-14-snezhnyj-kom', 200, "Object.assign(q.puck,{own:-1,x:120,y:300,vx:20,vy:0,lump:3});return 'lump';"); ck(K + 'живой каток: снежный ком', g[0] === 'lump', J(g));
     await c5.close();
+  }
+  // ---- круг 6: приём паса, автопас, кнопки под большими пальцами ----
+  {
+    const J = JSON.stringify, K = 'круг 6: ', ALL = { r3: { streak: 0, best: 0, n: 0, tip: 0, mode: 'A', tips: { move: 1, shoot: 1, pass: 1, steal: 1, swap: 1, call: 1, cut: 1, dash: 1, spin: 1 } } };
+    const [c6, p6] = await open(390, 844); await load(p6); await p6.evaluate(t => { localStorage.clear(); localStorage.setItem('ce-3na3-sandbox', JSON.stringify(t)); }, ALL); await load(p6);
+    const w = await p6.evaluate(unit6);
+    ck(K + 'наш пас мимо партнёра на 20 и на 34 точки всё равно пойман: радиус клюшки 24 точки (было 15), шайба у крюка доворачивает, принимающий сам встаёт на путь шайбы', w.catchR === 24 && w.catch20[0] === 1 && w.catch34[0] === 1 && w.catch60[0] === 1 && w.catch20[2] === 1, J([w.catch20, w.catch34, w.catch60, w.catchR]));
+    ck(K + 'игрок держит палец вбок, от шайбы: принимающий с пути паса не уезжает, пас пойман (четыре случая)', w.hold.every(h => h[0] === 1 && h[2] === 1), J(w.hold));
+    ck(K + 'вдоль пути шайбы палец слушается: принимающий едет вперёд и ловит пас на ходу, дальше игрок ведёт его', w.along[0] === true && w.along[1] === 1 && w.along[2] && w.along[3] === 1, J(w.along));
+    ck(K + 'пас с упреждением: летит туда, где партнёр окажется, а не туда, где он был', w.lead[2] && w.lead[3], J(w.lead));
+    ck(K + 'перехват работает как раньше: соперник на линии паса забирает шайбу; соперник в стороне от линии не мешает', w.lane[0][0] === 3 && w.lane[0][1] === 1 && w.lane[1][0] === 1 && w.lane[1][2] === 1, J(w.lane));
+    ck(K + 'автопас: игра сама выбирает, кому пас (вперёд открытому; куда смотрит палец; закрытого соперником пропускает), и пас уходит именно ему; без шайбы выбора нет', w.pick[0] === 1 && w.pick[1] === 2 && w.pick[2] === 2 && w.pick[3] === true && w.pick[4] === true && w.pick[5] === -1, J(w.pick));
+    ck(K + 'открытый партнёр у ворот по-прежнему бьёт с лёта сам', w.one[0] === 1 && w.one[1] === true && w.one[2] === 1 && w.one[3] === 1, J(w.one));
+    ck(K + 'режим Б: партнёр с шайбой сам отдаёт пас открытому герою у ворот', w.mate[0] === -1 && w.mate[1] === 0 && w.mate[2] === 1, J(w.mate));
+    ck(K + 'главная кнопка: с шайбой «БРОСОК» (быстрое касание: бросок сразу; подержал: бросок с выдохом), рядом с соперником «ОТБОР» (тычок, шайба твоя), далеко от него кнопка серая, шайба у партнёра «ДАЙ ПАС»', J(w.main) === J(['deck', 'БРОСОК', true, 'shot', 1, 0, true, 'shot', 1, 'ОТБОР', true, 'poke', 0, false, 'ДАЙ ПАС', 'call', 0]), J(w.main));
+    ck(K + 'быстрый мазок от главной кнопки: рывок, как раньше', w.flick[0] === 'shove' && w.flick[1] === 1, J(w.flick));
+    ck(K + 'подсказки нового управления: четыре основные и две по случаю, все с английским текстом; «переключайся» не приходит (в прежнем управлении приходит)', w.tips[0] === 'move,shoot,pass,steal,dash,spin' && w.tips[1] === true && w.tips[2] === '' && w.tips[3] === 'swap', J(w.tips));
+    ck(K + 'пасы доходят: хороший бот со старшими: дошло не меньше 75% всех пасов и не меньше 88% пасов открытому партнёру', w.share[1] >= 75 && w.share[2] >= 88, J(w.share));
+    // выбор управления перед матчем
+    await p6.click('#go'); await p6.waitForTimeout(250);
+    ck(K + 'перед матчем можно выбрать управление: новое («КНОПКИ ПОД ПАЛЬЦАМИ») включено, прежнее («ЖЕСТЫ ПО ЛЬДУ») рядом', await p6.evaluate(() => { const e = document.querySelector('[data-r3-ui]'); return !!e && e.getAttribute('data-r3-ui') === 'deck' && !!e.querySelector('[data-r3=uiDeck].on') && !!e.querySelector('[data-r3=uiOld]') && e.getBoundingClientRect().right <= innerWidth; }), '');
+    await p6.evaluate(() => document.querySelector('[data-r3-ui]').scrollIntoView({ block: 'center' })); await p6.waitForTimeout(100); await shot(p6, '3na3-k6-0-vybor-upravleniya');
+    await p6.click('[data-r3=uiOld]'); await p6.waitForTimeout(150); await p6.click('[data-r3=go]'); await p6.waitForTimeout(1500);
+    ck(K + 'прежнее управление осталось: под катком «ПАУЗА» и «ПАС», пульта нет', await p6.evaluate(() => !document.querySelector('.r3-deck') && !document.querySelector('.r3-main') && !!document.querySelector('.r3-bar .r3-act') && window.__run.state().ui === 'old'), '');
+    for (const [W, H, pg, cx] of [[390, 844, p6, c6], [360, 640, null, null]]) {
+      let p7 = pg, c7 = cx; if (!p7) { [c7, p7] = await open(W, H); await load(p7); }
+      await p7.evaluate(t => { localStorage.clear(); localStorage.setItem('ce-3na3-sandbox', JSON.stringify(t)); }, ALL); await load(p7, '?go=2&mode=A&events=0'); await p7.waitForTimeout(1900);
+      const N6 = K + W + 'x' + H + ': ', cdp = await c7.newCDPSession(p7), tch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+      const G = await p7.evaluate(() => { const r = e => { const x = document.querySelector(e); if (!x) return null; const b = x.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height, cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; }; return { cv: r('.r3 canvas'), deck: r('.r3-deck'), pad: r('.r3-pad'), main: r('.r3-main'), act: r('.r3-act'), exit: r('.r3-exit'), ring: r('.r3-pad i'), W: innerWidth, H: innerHeight, sw: document.documentElement.scrollWidth, ui: window.__run.state().ui }; });
+      const hit = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
+      ck(N6 + 'новое управление включено само; пульт под катком, лёд не закрывает; каток не уже 340 точек', G.ui === 'deck' && !!G.deck && G.deck.t >= G.cv.b - 1 && G.cv.w >= 340 && G.sw <= G.W, J([G.cv, G.deck]));
+      ck(N6 + 'кнопки под большими пальцами: «БРОСОК» не меньше 84 точек, «ПАС» не меньше 66, обе целиком на экране в нижнем правом углу, зона пальца слева не уже 130 точек', G.main.w >= 84 && G.act.w >= 66 && G.main.r <= G.W && G.main.b <= G.H && G.act.b <= G.H && G.main.l > G.W / 2 && G.act.l > G.W / 2 && G.pad.w >= 130 && G.pad.r <= G.W / 2, J([G.main, G.act, G.pad]));
+      ck(N6 + 'кнопки не налезают друг на друга и на паузу', !hit(G.main, G.act) && !hit(G.main, G.exit) && !hit(G.act, G.exit) && !hit(G.pad, G.exit) && !hit(G.pad, G.act), J([G.main, G.act, G.exit]));
+      const fz = (code) => p7.evaluate(a => { const q = window.__run.state(); q.ph = 'play'; q.msg = null; q.plan = []; q.dog = null; q.puck.dog = false; q.noTrick = 0; q.pile = null; q.pileCd = 99; q.fire = false; q.heat = 0; q.left = 120; q.sc = [1, 1]; q.bub = []; q.hint = null; q.pokeT = 0; q.breath = 0;
+        q.s.forEach(s => { s.stun = 0; s.safe = 0; s.dashCd = 0; s.dash = 0; s.fall = 0; s.vx = s.vy = s.tvx = s.tvy = 0; s.spd = 0; s.prot = 0; s.noPick = 0; s.wind = 0; s.think = 9; s.shield = 0; s.shCd = 99; if (s.t) { s.x = 40 + (s.i - 3) * 16; s.y = 130; s.stun = 9; } });
+        q.s[0].x = 160; q.s[0].y = 400; q.s[1].x = 230; q.s[1].y = 300; q.s[2].x = 60; q.s[2].y = 440; q.ctl = 0; q.s.forEach(s => { s.man = s.i === 0; }); q.lock = q.T + 9; Object.assign(q.puck, { own: 0, shot: false, pass: -1, by: 0, x: 160, y: 400, vx: 0, vy: 0, lump: 0 });
+        ['passes', 'shots', 'poke', 'dash', 'swaps', 'passOk', 'steals'].forEach(k => { q.st[k] = 0; }); if (a) (new Function('q', a))(q); }, code || '');
+      const S6 = () => p7.evaluate(() => { const q = window.__run.state(), m = document.querySelector('.r3-main'), a = document.querySelector('.r3-act'), pd = document.querySelector('.r3-pad'); return { own: q.puck.own, pass: q.puck.pass, ctl: q.ctl, x: Math.round(q.s[q.ctl].x), y: Math.round(q.s[q.ctl].y), y0: Math.round(q.s[0].y), to: q.passTo, st: { passes: q.st.passes, shots: q.st.shots, poke: q.st.poke, dash: q.st.dash, swaps: q.st.swaps || 0, passOk: q.st.passOk }, pr: q.PR ? q.PR.k : null, breath: +q.breath.toFixed(2), aim: Math.round(q.aim.x), main: m.getAttribute('data-r3-main'), mainC: m.className, act: a.getAttribute('data-r3-act'), pad: pd.className, knob: pd.querySelector('b').style.transform, ui: window.__run.ui() }; });
+      const P = (g, id, dx, dy) => ({ x: g.cx + (dx || 0), y: g.cy + (dy || 0), id });
+      await shot(p7, '3na3-k6-1-pult-' + W + 'x' + H);
+      // левый палец на пульте ведёт: кольцо встаёт под палец, игрок едет вверх
+      await fz(); await tch('touchStart', [P(G.pad, 1, -20, 10)]); await tch('touchMove', [P(G.pad, 1, -20, -34)]); await p7.waitForTimeout(450); let s6 = await S6(); await shot(p7, '3na3-k6-2-palec-vedyot-' + W + 'x' + H);
+      ck(N6 + 'живой палец на пульте слева ведёт игрока: игрок едет вверх, кольцо встало под палец (не закрывая лёд)', s6.y0 < 385 && /on/.test(s6.pad) && /translate/.test(s6.knob) && !!s6.ui.pad, J([s6.y0, s6.pad, s6.knob]));
+      await tch('touchEnd', []); await p7.waitForTimeout(80); s6 = await S6(); ck(N6 + 'палец убран: кольцо вернулось на место, игрок останавливается', !/on/.test(s6.pad) && s6.knob === '', J([s6.pad, s6.knob]));
+      // держу «БРОСОК»: выдох и прицел, отпустил: бросок
+      await fz(); await tch('touchStart', [P(G.main, 2)]); await p7.waitForTimeout(700); s6 = await S6(); await tch('touchMove', [P(G.main, 2, -24, 0)]); await p7.waitForTimeout(350); const s6b = await S6(); await shot(p7, '3na3-k6-3-derzhu-brosok-' + W + 'x' + H);
+      ck(N6 + 'живой палец держит «БРОСОК»: идёт выдох, кнопка светится; повёл палец влево: прицел ушёл влево', s6.main === 'БРОСОК' && s6.pr === 'A' && s6.breath > 0.3 && /hot/.test(s6.mainC) && s6b.aim < 158 && s6b.st.shots === 0, J([s6.main, s6.pr, s6.breath, s6.mainC, s6b.aim]));
+      await tch('touchEnd', []); await p7.waitForTimeout(60); s6 = await S6(); ck(N6 + 'отпустил «БРОСОК»: бросок', s6.st.shots === 1 && s6.own !== 0 && s6.pr === null, J(s6.st));
+      // «ПАС»: кольцо заранее показывает кому, пас приходит ему, дальше игрок ведёт его
+      await fz(); await p7.waitForTimeout(120); s6 = await S6(); const to6 = s6.to; await shot(p7, '3na3-k6-4-kolco-komu-pas-' + W + 'x' + H);
+      await tch('touchStart', [P(G.act, 3)]); await tch('touchEnd', []); await p7.waitForTimeout(50); const s6c = await S6(); await p7.waitForTimeout(750); const s6d = await S6();
+      ck(N6 + 'живое касание «ПАС»: под партнёром кольцо, пас уходит ему, он принял, игрок ведёт его', s6.act === 'ПАС' && to6 === 1 && s6c.st.passes === 1 && s6c.pass === to6 && s6d.own === to6 && s6d.ctl === to6 && s6d.st.passOk === 1, J([to6, s6c.st, s6c.pass, s6d.own, s6d.ctl]));
+      // левый палец тянет в сторону, а пас всё равно принят
+      await fz(); await p7.waitForTimeout(100); await tch('touchStart', [P(G.pad, 1)]); await tch('touchMove', [P(G.pad, 1, 34, 0)]); await p7.waitForTimeout(80); await tch('touchStart', [P(G.pad, 1, 34, 0), P(G.act, 3)]); await tch('touchEnd', [P(G.pad, 1, 34, 0)]); await p7.waitForTimeout(800); s6 = await S6(); await tch('touchEnd', []);
+      ck(N6 + 'два живых пальца: левый тянет игрока вбок, правый жмёт «ПАС»: принимающий не уехал от шайбы, пас принят', s6.st.passes === 1 && s6.st.passOk === 1 && s6.own >= 1 && s6.own <= 2, J([s6.st, s6.own]));
+      // без шайбы кнопки другие: «ОТБОР» и «СМЕНА»
+      const RIV = "q.s[3].stun=0;q.s[3].x=160;q.s[3].y=376;q.s[3].fx=0;q.s[3].fy=1;q.s[3].rg=Object.assign({},q.s[3].rg,{stout:0,spin:0,firm:0});Object.assign(q.puck,{own:3,by:1,x:160,y:380});";
+      await fz(RIV); await p7.waitForTimeout(120); s6 = await S6(); await shot(p7, '3na3-k6-5-bez-shajby-otbor-smena-' + W + 'x' + H); await tch('touchStart', [P(G.main, 2)]); await tch('touchEnd', []); await p7.waitForTimeout(60); const s6e = await S6();
+      ck(N6 + 'шайба у соперника рядом: кнопки стали «ОТБОР» и «СМЕНА»; живое касание «ОТБОР»: тычок, шайба наша', s6.main === 'ОТБОР' && !/off/.test(s6.mainC) && s6.act === 'СМЕНА' && s6e.st.poke === 1 && s6e.own === 0, J([s6.main, s6.mainC, s6.act, s6e.st, s6e.own]));
+      await fz(RIV); await p7.waitForTimeout(80); await tch('touchStart', [P(G.main, 2)]); await tch('touchMove', [P(G.main, 2, 0, -40)]); await tch('touchEnd', []); await p7.waitForTimeout(120); s6 = await S6(); await shot(p7, '3na3-k6-6-mazok-ot-knopki-ryvok-' + W + 'x' + H);
+      ck(N6 + 'живой быстрый мазок от кнопки вверх, в соперника: рывок', s6.st.dash === 1 && s6.st.poke === 0, J(s6.st));
+      await fz(RIV + "q.lock=0;q.ctlT=-9;q.s[3].y=200;q.puck.y=204;q.s[1].x=160;q.s[1].y=250;"); await p7.waitForTimeout(60); await tch('touchStart', [P(G.act, 3)]); await tch('touchEnd', []); await p7.waitForTimeout(60); s6 = await S6();
+      ck(N6 + 'живое касание «СМЕНА»: игрок ведёт партнёра, который ближе к шайбе', s6.st.swaps === 1 && s6.ctl === 1, J([s6.st, s6.ctl]));
+      // плашка с названием приёма не ложится на игроков
+      await fz("q.s[0].x=160;q.s[0].y=262;q.s[1].x=120;q.s[1].y=270;q.s[2].x=200;q.s[2].y=268;window.__r3na3.rude(q,0,1);window.__r3na3.rude(q,0,1);window.__r3na3.rude(q,0,1);"); await p7.waitForTimeout(200); s6 = await S6(); await shot(p7, '3na3-k6-7-plashka-ne-na-igrokah-' + W + 'x' + H);
+      ck(N6 + 'плашка «ЭЙ, ПОЛЕГЧЕ!» ушла с середины, где стоят игроки, на свободную полосу льда', typeof s6.ui.msgY === 'number' && s6.ui.msgY !== 249, J(s6.ui));
+      // левша: пульт зеркальный
+      if (W === 390) { await p7.evaluate(t => { const s = JSON.parse(localStorage.getItem('ce-3na3-sandbox')); s.lefty = true; localStorage.setItem('ce-3na3-sandbox', JSON.stringify(s)); }); await load(p7, '?go=2&mode=A&events=0'); await p7.waitForTimeout(1700);
+        ck(N6 + 'левша: зона пальца справа, кнопки слева', await p7.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return r('.r3-pad').left > innerWidth / 2 && r('.r3-main').right < innerWidth / 2 && r('.r3-act').right < innerWidth / 2 && r('.r3-main').left >= 0; }), ''); await shot(p7, '3na3-k6-8-levsha'); }
+      // первая подсказка нового управления
+      await p7.evaluate(() => { localStorage.clear(); }); await load(p7, '?go=2&mode=A&events=0'); await p7.waitForFunction(() => { const q = window.__run && window.__run.state(); return q && q.tut && q.tut.k === 'move'; }, null, { timeout: 9000 }); await p7.waitForTimeout(250); await shot(p7, '3na3-k6-9-podskazka-vedi-' + W + 'x' + H);
+      ck(N6 + 'новый игрок: первая подсказка «ВЕДИ» про палец на пульте, зона пальца мигает', await p7.evaluate(() => window.__run.state().ui === 'deck' && window.__r3na3.tipsD.move[1].indexOf('ВНИЗУ') > 0), '');
+      await c7.close();
+    }
   }
   // живые матчи бота в настоящем времени: режим А на 390x844 и режим Б на 360x640, идут сами от начала до итога
   if (!FAST) {
