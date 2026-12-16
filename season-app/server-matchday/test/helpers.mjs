@@ -13,7 +13,7 @@ export async function sqliteStore() {
 export const STORES = { memory: async () => memoryStore(), sqlite: sqliteStore };
 
 // часы, которые тест двигает сам
-export function clock(iso = '2026-12-17T09:00:00Z') { let t = Date.parse(iso); const f = () => t; f.set = (x) => { t = typeof x === 'string' ? Date.parse(x) : x; }; f.add = (ms) => { t += ms; }; return f; }
+export function clock(iso = '2026-12-17T12:00:00Z') { let t = Date.parse(iso); const f = () => t; f.set = (x) => { t = typeof x === 'string' ? Date.parse(x) : x; }; f.add = (ms) => { t += ms; }; return f; }
 export const MIN = 60000, HOUR = 3600e3, DAY = 864e5;
 
 export async function world(o = {}) {

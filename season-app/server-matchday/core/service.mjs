@@ -20,7 +20,7 @@ export const DEFAULTS = {
   histTtlMs: 30000,         // на сколько запоминаем счётчики мест в памяти
   origins: ['*'],           // с каких адресов игре можно обращаться к серверу
   publicUrl: 'https://edgeseason.com/',
-  syncBatch: 400, syncRounds: 25, changeKeepMs: 14 * D,
+  syncBatch: 400, syncRounds: 25, changeKeepMs: 35 * D,
   bodyMax: 8192,
   limits: {                 // [сколько раз, за какое время]
     register: [60, H],      // на один адрес в час (в школе у всех один адрес, поэтому не 5)
@@ -274,7 +274,14 @@ export function createService(o) {
     const x = ch.data; if (!x || typeof x !== 'object') return;
     if (ch.kind === 'player') {
       const l = await store.getPlayer(x.id);
-      if (!l || newer(x, l)) { if (x.del) await erase(x.id, x.updated, x.origin); else await store.putPlayer({ ...x, seen: Math.max(x.seen || 0, (l && !l.del && l.seen) || 0) }); }
+      if (!l || newer(x, l)) {
+        if (x.del) await erase(x.id, x.updated, x.origin);
+        else {
+          await store.putPlayer({ ...x, seen: Math.max(x.seen || 0, (l && !l.del && l.seen) || 0) });
+          // игрок успел сыграть здесь раньше, чем приехала его запись: в его результатах не было страны. Дописываем и сообщаем соседу
+          if (l && !l.updated && x.country) for (const r of await store.resultsOf(x.id)) if (!r.country && r.origin === region) { const n = { ...r, country: x.country, upd: Math.max(now(), (r.upd || 0) + 1) }; await saveResult(r, n); await change('result', n); }
+        }
+      }
     } else if (ch.kind === 'result') {
       if (!parseDay(x.day) || !validateResult({ ...x, code: '' }, { requireCode: false }).ok) return;   // второй регион тоже не верит на слово
       const pl = await store.getPlayer(x.pid); if (pl && pl.del && pl.updated >= x.at) return;
@@ -321,7 +328,7 @@ export function createService(o) {
         await applyAll(res.changes, peer.name);
         if (out.length) await store.setState('sync:out:' + peer.name, Math.min(Number(res.applied) || 0, out[out.length - 1].seq));
         sent += out.length; got += res.changes.length;
-        if (!res.more && out.length < cfg.syncBatch) break;
+        if (!out.length && !res.changes.length) break;   // последний пустой круг нужен: им мы подтверждаем соседу, что всё получили
       }
       await store.setState('sync:ok:' + peer.name, now());
       return { ok: true, sent, got, rounds: rounds + 1 };
@@ -333,9 +340,9 @@ export function createService(o) {
     const t = now(), out = {};
     out.results = await store.purgeResults(dayKeyAt(t - cfg.keepDays * D));
     await store.purgeRate(t);
-    // журнал чистим только от того, что сосед уже забрал, либо от совсем старого
+    // журнал обмена храним 35 дней: если сосед молчал дольше, сверять регионы придётся вручную (см. ARCHITECTURE.md)
     out.changes = await store.purgeChanges(t - cfg.changeKeepMs);
-    let n = 0; for (const pid of await store.stalePlayers(dayKeyAt(t - cfg.playerIdleDays * D), 200)) { const p = await store.getPlayer(pid); if (p && p.updated && t - p.created > cfg.playerIdleDays * D) { await change('player', await erase(pid, t, region)); n++; } }
+    let n = 0; for (const pid of await store.stalePlayers(dayKeyAt(t - cfg.playerIdleDays * D), 200)) { const p = await store.getPlayer(pid); if (!p || t - p.created <= cfg.playerIdleDays * D) continue; if (!p.updated) { await store.dropPlayer(pid); continue; } await change('player', await erase(pid, t, region)); n++; }
     out.idle = n;
     for (const pid of await store.oldTombstones(t - cfg.tombstoneDays * D, 500)) await store.dropPlayer(pid);
     return out;
@@ -353,7 +360,7 @@ export function createService(o) {
     if (path === 'ban') {
       const p = await store.getPlayer(String(body.pid || '')); if (!p || p.del) throw err(404, 'no_player');
       p.ban = body.ban === 0 ? 0 : 1; if (body.resetNick) p.nick = defaultNick(p.id, p.lang); p.updated = now(); p.origin = region; await store.putPlayer(p); await change('player', p);
-      for (const r of await store.resultsOf(p.id)) { const n = { ...r, flags: p.ban ? r.flags | FLAG.HIDDEN : r.flags & ~FLAG.HIDDEN, upd: now() }; await saveResult(r, n); await change('result', n); }
+      for (const r of await store.resultsOf(p.id)) { const n = { ...r, flags: p.ban ? r.flags | FLAG.HIDDEN : r.flags & ~FLAG.HIDDEN, upd: Math.max(now(), (r.upd || 0) + 1) }; await saveResult(r, n); await change('result', n); }
       return { ok: true, player: pub(p), ban: p.ban };
     }
     if (path === 'find') { // найти игрока по нику в таблице дня: модератору нужен его номер
