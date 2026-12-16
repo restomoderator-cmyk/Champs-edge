@@ -249,3 +249,8 @@ dialog.dlg::backdrop { background: rgba(14, 12, 24, .82); }
   .duo__ice { height: 14px; }
   .chan .links .btn { font-size: 9px; }
 }
+
+/* Срок без даты и каналы как главная кнопка (16 декабря: отсчёт и календарь убраны). */
+.when--soon { margin-top: 6px; font-family: var(--head); font-size: clamp(11px, 3.6vw, 15px); line-height: 1.7; color: var(--mist); }
+.when--soon b { color: var(--yellow); font-weight: 400; }
+.chan__s { font-size: 20px; color: var(--mist); margin-top: 6px; }

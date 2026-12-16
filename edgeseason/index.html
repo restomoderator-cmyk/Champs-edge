@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-l="ru" data-launch="2026-12-31T21:00:00Z"
+<html lang="ru" data-l="ru"
       data-title-ru="Сезон: пиксельная хоккейная игра про голову. Скоро"
       data-title-en="Season: a pixel hockey game about your head. Coming soon">
 <head>
@@ -17,7 +17,7 @@ d.setAttribute('data-os',/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&n.max
 if(/Instagram|FBAN|FBAV|musical_ly|BytedanceWebview|TikTok/i.test(u))d.setAttribute('data-inapp','1');
 try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttribute('data-inst','done')}catch(e){}
 })();</script>
-<noscript><style>[lang="en"],[lang="ru"]{display:revert!important}.lang,.cd,.when__my{display:none!important}</style></noscript>
+<noscript><style>[lang="en"],[lang="ru"]{display:revert!important}.lang{display:none!important}</style></noscript>
 <title>Сезон: пиксельная хоккейная игра про голову. Скоро</title>
 <meta name="description" content="Сезон: пиксельная хоккейная игра про голову. Нервничаешь, и прицел плывёт. Умеешь остыть, и игра получается. Скоро. 12+. Season: a pixel hockey game about your head. Coming soon.">
 <meta property="og:type" content="website">
@@ -60,7 +60,7 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
 
 <main>
 
-<!-- Первый экран, он же вся страница: заголовок, отсчёт, напоминание, каналы и Дед с Малым.
+<!-- Первый экран, он же вся страница: заголовок, срок без даты, каналы и Дед с Малым.
      Описание игры, кадры и карточки героев убраны по решению владельца («компактно, с интригой»),
      их разметка лежит в zapas-den-vyhoda.html на день выхода. -->
 <section class="hero">
@@ -83,53 +83,35 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
     </div>
 
     <div class="hero__body">
-      <!-- Обратный отсчёт до выхода. Момент выхода стоит в <html data-launch> (время UTC), считает js/site.js. -->
-      <div class="cd" id="cd" role="timer" aria-live="off">
-        <div class="cd__c"><b data-cd="d">--</b><i><span lang="ru">ДНЕЙ</span><span lang="en">DAYS</span></i></div>
-        <div class="cd__c"><b data-cd="h">--</b><i><span lang="ru">ЧАСОВ</span><span lang="en">HOURS</span></i></div>
-        <div class="cd__c"><b data-cd="m">--</b><i><span lang="ru">МИНУТ</span><span lang="en">MIN</span></i></div>
-        <div class="cd__c"><b data-cd="s">--</b><i><span lang="ru">СЕКУНД</span><span lang="en">SEC</span></i></div>
-      </div>
-      <div class="cd-go" id="cdgo" hidden>
-        <p class="cd-go__t"><span lang="ru">СЕЗОН НАЧАЛСЯ!</span><span lang="en">SEASON IS ON!</span></p>
-        <p><span lang="ru">Игра открывается. Обнови страницу.</span><span lang="en">The game is opening. Refresh the page.</span></p>
-        <a class="btn" href="./"><span lang="ru">ОБНОВИТЬ</span><span lang="en">REFRESH</span></a>
-      </div>
-      <p class="when">
-        <span lang="ru">Старт <b>1 января 2027 года</b> в 00:00 по московскому времени.</span>
-        <span lang="en">Puck drops <b>January 1, 2027</b> at 00:00 Moscow time.</span>
-        <span class="when__my" id="whenMy" hidden></span>
+      <!-- Отсчёт, точная дата и кнопка календаря убраны 16 декабря по решению владельца: дату выхода пока не обещаем.
+           Прежняя разметка есть в истории репозитория (коммит 7c95ad9), счётчик в js/site.js оставлен и включится,
+           если вернуть <html data-launch> и блоки #cd и #cdgo. -->
+      <p class="when when--soon">
+        <span lang="ru">Выходит <b>зимой 2027</b></span>
+        <span lang="en">Coming <b>winter 2027</b></span>
       </p>
 
-      <!-- Напоминание: событие в календаре телефона (.ics) или в Google Календаре. Почту и телефон не спрашиваем. -->
+      <!-- Иконка на экран: кнопка видна, только если браузер сам предлагает установку (data-inst="ask", js/site.js).
+           Пошаговые подсказки для iPhone и Android убраны, лежат в zapas-den-vyhoda.html. -->
       <div class="remind" id="cta">
-        <div class="remind__act" lang="ru">
-          <a class="btn" href="season-ru.ics" download="season-ru.ics" type="text/calendar">НАПОМНИТЬ О ВЫХОДЕ</a>
-          <p class="remind__alt">Добавит выход в календарь телефона. <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%D0%A1%D0%B5%D0%B7%D0%BE%D0%BD%3A%20%D0%B8%D0%B3%D1%80%D0%B0%20%D0%B2%D1%8B%D1%88%D0%BB%D0%B0&amp;dates=20261231T210000Z%2F20261231T213000Z&amp;details=https%3A%2F%2Fedgeseason.com%2F%3Flang%3Dru" target="_blank" rel="noopener">Или в Google Календарь</a></p>
-        </div>
-        <div class="remind__act" lang="en">
-          <a class="btn" href="season-en.ics" download="season-en.ics" type="text/calendar">REMIND ME AT LAUNCH</a>
-          <p class="remind__alt">Adds the launch to your phone's calendar. <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Season%3A%20the%20game%20is%20out&amp;dates=20261231T210000Z%2F20261231T213000Z&amp;details=https%3A%2F%2Fedgeseason.com%2F%3Flang%3Den" target="_blank" rel="noopener">Or use Google Calendar</a></p>
-        </div>
-        <!-- Иконка на экран: кнопка видна, только если браузер сам предлагает установку (data-inst="ask", js/site.js).
-             Пошаговые подсказки для iPhone и Android убраны, лежат в zapas-den-vyhoda.html. -->
         <div class="inst inst--ask">
           <button class="btn btn--ghost" type="button" data-install><span lang="ru">ПОСТАВИТЬ ИКОНКУ НА ЭКРАН</span><span lang="en">ADD THE ICON TO YOUR SCREEN</span></button>
         </div>
       </div>
 
       <div class="chan" id="channels">
-        <p class="chan__t"><span lang="ru">БАЙКИ ДЕДА В КАНАЛАХ</span><span lang="en">GRAMPS TALES ON OUR CHANNELS</span></p>
+        <p class="chan__t"><span lang="ru">ПОДПИШИСЬ: ПЕРВЫМ УЗНАЕШЬ О ВЫХОДЕ</span><span lang="en">FOLLOW US: BE THE FIRST TO KNOW</span></p>
+        <p class="chan__s"><span lang="ru">А пока там байки и трюки Деда.</span><span lang="en">Until then: Gramps' tales and tricks.</span></p>
         <!-- Адреса каналов собраны по именам из документов (@edgechamps_ru и @edgechamps). Владельцу: проверить каждую ссылку. -->
         <div class="links" lang="ru">
-          <a class="btn btn--ghost" href="https://www.youtube.com/@edgechamps_ru" target="_blank" rel="noopener">YOUTUBE</a>
-          <a class="btn btn--ghost" href="https://www.tiktok.com/@edgechamps_ru" target="_blank" rel="noopener">TIKTOK</a>
-          <a class="btn btn--ghost" href="https://www.instagram.com/edgechamps_ru/" target="_blank" rel="noopener">INSTAGRAM</a>
+          <a class="btn" href="https://www.youtube.com/@edgechamps_ru" target="_blank" rel="noopener">YOUTUBE</a>
+          <a class="btn" href="https://www.tiktok.com/@edgechamps_ru" target="_blank" rel="noopener">TIKTOK</a>
+          <a class="btn" href="https://www.instagram.com/edgechamps_ru/" target="_blank" rel="noopener">INSTAGRAM</a>
         </div>
         <div class="links" lang="en">
-          <a class="btn btn--ghost" href="https://www.youtube.com/@edgechamps" target="_blank" rel="noopener">YOUTUBE</a>
-          <a class="btn btn--ghost" href="https://www.tiktok.com/@edgechamps" target="_blank" rel="noopener">TIKTOK</a>
-          <a class="btn btn--ghost" href="https://www.instagram.com/edgechamps/" target="_blank" rel="noopener">INSTAGRAM</a>
+          <a class="btn" href="https://www.youtube.com/@edgechamps" target="_blank" rel="noopener">YOUTUBE</a>
+          <a class="btn" href="https://www.tiktok.com/@edgechamps" target="_blank" rel="noopener">TIKTOK</a>
+          <a class="btn" href="https://www.instagram.com/edgechamps/" target="_blank" rel="noopener">INSTAGRAM</a>
         </div>
         <p class="fine" lang="ru">У площадок свой возраст входа. Нет аккаунта? Попроси подписаться родителей.</p>
         <p class="fine" lang="en">These platforms have their own age limits. No account? Ask a parent to follow.</p>
