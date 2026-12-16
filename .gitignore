@@ -6,3 +6,7 @@ _logo
 season-app/pwa/site/index.html
 season-app/pwa/site/sw.js
 __pycache__/
+
+# Скачанные для проверки фактов чужие документы (авторское право, не публиковать)
+/rules.pdf
+/rules.txt
