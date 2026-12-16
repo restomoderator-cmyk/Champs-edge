@@ -31,7 +31,6 @@
       soon: 'Скоро здесь можно будет оставить почту. А пока подпишись на каналы ниже.',
       email: 'Впиши почту.',
       bad: 'Похоже, в почте опечатка. Проверь, пожалуйста.',
-      age: 'Отметь, чья это почта.',
       consent: 'Поставь галочку согласия, иначе письмо не придёт.',
       sent: 'Проверь почту и подтверди подписку. Письмо может попасть в «Спам».'
     },
@@ -39,7 +38,6 @@
       soon: "Soon you'll be able to leave your email here. Meanwhile, follow our channels below.",
       email: 'Please enter an email.',
       bad: 'Looks like there is a typo in the email. Please check it.',
-      age: 'Please choose whose email this is.',
       consent: "Please tick the consent box, otherwise we can't send the email.",
       sent: 'Check your inbox and confirm your subscription. The email may land in Spam.'
     }
@@ -53,7 +51,7 @@
   }
   function mark(el, bad) { if (el) { if (bad) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); } }
 
-  function sendTo(cfg, email, age) {
+  function sendTo(cfg, email) {
     var f = cfg.fields || {}, v = cfg.values || {}, out = document.createElement('form');
     out.method = 'post';
     out.action = cfg.action;
@@ -68,7 +66,6 @@
     }
     add(f.email, email);
     add(f.consent, v.consent || 'yes');
-    add(f.age_group, age === 'under13' ? (v.age_parent || 'under13') : (v.age_self || '13plus'));
     add(f.honeypot, '');
     var ex = cfg.extra || {};
     for (var k in ex) if (Object.prototype.hasOwnProperty.call(ex, k)) add(k, String(ex[k]));
@@ -79,23 +76,22 @@
 
   if (form) {
     var em = form.querySelector('#suEmail'), ok = form.querySelector('input[name="consent"]'),
-        hp = form.querySelector('#suHp'), ageBox = form.querySelector('.signup__age');
+        hp = form.querySelector('#suHp');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var all = window.ES_SIGNUP || {}, cfg = all[lang()] || {};
       if (!cfg.action) { say('soon', false); return; }
 
-      var email = (em.value || '').trim(), picked = form.querySelector('input[name="age_group"]:checked');
-      mark(em, false); mark(ageBox, false); mark(ok, false);
+      var email = (em.value || '').trim();
+      mark(em, false); mark(ok, false);
       if (!email) { mark(em, true); say('email', true); em.focus(); return; }
       if (email.length > 254 || !/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/.test(email)) { mark(em, true); say('bad', true); em.focus(); return; }
-      if (!picked) { mark(ageBox, true); say('age', true); form.querySelector('input[name="age_group"]').focus(); return; }
       if (!ok.checked) { mark(ok, true); say('consent', true); ok.focus(); return; }
 
       /* Бот заполнил невидимое поле: ничего не отправляем. */
       if (hp && hp.value) { form.reset(); say('sent', false); return; }
 
-      sendTo(cfg, email, picked.value);
+      sendTo(cfg, email);
       form.reset();
       say('sent', false);
     });
