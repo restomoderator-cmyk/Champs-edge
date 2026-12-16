@@ -477,7 +477,8 @@ def draw_sub(img, spec, lang, L, clock, timing, t, final):
 
 def _finish(img, spec, lang, L, clock, timing, t, final):
     """Общее для всех роликов: окно реплики с субтитрами, рамка, выключение кинескопа."""
-    draw_sub(img, spec, lang, L, clock, timing, t, final)
+    if final != 'outro':                    # на фирменной заставке окна реплики нет
+        draw_sub(img, spec, lang, L, clock, timing, t, final)
     d = ImageDraw.Draw(img)
     b = 12
     d.rectangle([0, 0, K.W, b], fill=K.BORDER); d.rectangle([0, K.H - b, K.W, K.H], fill=K.BORDER)
@@ -638,6 +639,11 @@ def build(spec, lang, out_dir, work, allow_tts, allow_stt, music, preview, log=p
     fin = [p for p in L['phrases'] if p.get('final')]
     timing['final_id'] = (fin[-1] if fin else L['phrases'][-1])['id']
     timing['cart_at'] = round(timing['voice_end'] + L.get('cart_after', 0.45), 3)
+    if spec.get('outro'):                   # фирменная заставка «СЕЗОН СКОРО» после карточки-шпаргалки
+        o = spec['outro']                   # карточка стоит не меньше card_min, заставка не раньше конца голоса
+        card = Clock(timing).at(spec['marks']['card'], lang)
+        timing['outro_at'] = round(max(card + o.get('card_min', 2.1), timing['voice_end'] + o.get('after_voice', 0.3)), 3)
+        timing['cart_at'] = round(timing['outro_at'] + o.get('hold', 0.9), 3)
     timing['end'] = round(timing['cart_at'] + KART_LEN, 3)
     json.dump(timing, open(os.path.join(work, 'timing_%s.json' % lang), 'w'), ensure_ascii=False, indent=1)
     for p in timing['phrases']:
