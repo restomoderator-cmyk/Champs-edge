@@ -102,7 +102,7 @@ const SAVE = () => { const d = {}, st = {}; for (let i = 1; i <= 20; i++) { d[i]
   ck('вышел из матча дня: матч без очков, день закрыт, сезон не тронут, снимок убран', s3.dn.fin === 1 && s3.dn.mt.cut === 1 && s3.dn.mt.pts === 0 && (await sig(p)) === sigB && await p.evaluate(() => !localStorage.getItem('ce-season-dnsnap') && !window.__daily.snap()), '');
   // игру закрыли посреди матча дня: при входе сезон возвращается из снимка
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('ce-season-mvp-3')); localStorage.setItem('ce-season-dnsnap', JSON.stringify(Object.assign({}, s, { trust: 2, room: 2 }))); s.trust = 1; s.room = 1; localStorage.setItem('ce-season-mvp-3', JSON.stringify(s)); });
-  await p.reload(); await p.waitForFunction(() => window.__day && window.__mvp); await p.waitForTimeout(900); await act(p, 'daily'); await p.waitForTimeout(200); const s4 = await S(p); ck('снимок сезона после закрытия посреди матча возвращается при входе', s4.trust === 2 && s4.room === 2 && s4.dn.fin === 1, '');
+  await p.reload(); await p.waitForFunction(() => window.__day && window.__mvp); await p.waitForTimeout(900); await act(p, 'daily'); await p.waitForTimeout(200); const s4 = await S(p); ck('снимок сезона после закрытия посреди матча возвращается при входе', s4.trust === 2 && s4.room === 2 && s4.dn.fin === 1, [s4.trust, s4.room, JSON.stringify(s4.dn)].join(' '));
   await p.context().close();
 
   // ===== 3. серия дней с выходным =====
