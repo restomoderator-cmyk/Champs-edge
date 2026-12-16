@@ -1,7 +1,7 @@
 {
  "name": "Трюк Ошибка",
  "ver": "v8",
- "version": "v8, 16.12.2026: только EN. Текст владельца: Turned it over and they scored, then you think: 'I let everyone down'? So you hide from the puck. Голос записан заново одной записью, три попытки.",
+ "version": "v8, 16.12.2026: только EN. Текст владельца: Turned it over and they scored, / then you think: 'I let everyone down'? So you hide from the puck. Голос записан заново одной записью, три попытки.",
  "director": "sceny_oshibka_v7",
  "langs": {
   "ru": {
@@ -47,7 +47,7 @@
    "phrases": [
     {
      "id": "p1",
-     "say": "[kindly, eyes narrowed] Turned it over and they scored, then you think: 'I let everyone down'?"
+     "say": "[kindly, eyes narrowed] Turned it over and they scored, / then you think: 'I let everyone down'?"
     },
     {
      "id": "p2",
