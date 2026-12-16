@@ -34,8 +34,11 @@ def _req(url, data, headers):
         return resp.read()
 
 
-def tts(text, lang, out, voice=DED_VOICE, model=MODEL):
-    body = json.dumps({'text': text, 'model_id': model, 'language_code': lang}).encode()
+def tts(text, lang, out, voice=DED_VOICE, model=MODEL, speed=None):
+    req = {'text': text, 'model_id': model, 'language_code': lang}
+    if speed:                                          # скорость речи самой записи (voice_settings.speed, 0,7-1,2)
+        req['voice_settings'] = {'speed': speed}
+    body = json.dumps(req).encode()
     audio = _req('%s/text-to-speech/%s?output_format=mp3_44100_128' % (API, voice), body,
                  {'Content-Type': 'application/json', 'Accept': 'audio/mpeg'})
     with open(out, 'wb') as f:
@@ -361,7 +364,8 @@ def assemble_one(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=prin
     say = ' '.join(for_tts(p.get('tts', p['say'])) for p in phs)       # 'tts': текст для голоса (пометки, знаки), слова те же
     script = [w for p in phs for w in words_of(p['say'])]
     take = cfg.get('take', 1)
-    h = hashlib.sha1(('%s|%s|%s|%s|%s' % (say, lang, DED_VOICE, MODEL, take)).encode()).hexdigest()[:10]
+    speed = cfg.get('speed')
+    h = hashlib.sha1(('%s|%s|%s|%s|%s%s' % (say, lang, DED_VOICE, MODEL, take, '|speed%s' % speed if speed else '')).encode()).hexdigest()[:10]
     vdir = os.path.join(work, 'voice')
     os.makedirs(vdir, exist_ok=True)
     raw = cfg.get('file') and os.path.abspath(cfg['file'])
@@ -371,7 +375,7 @@ def assemble_one(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=prin
             if not allow_tts:
                 raise SystemExit('нет записи голоса %s, а озвучка выключена' % raw)
             log('  озвучка %s одной записью (попытка %d): %s' % (lang, take, say))
-            tts(say, lang, raw)
+            tts(say, lang, raw, speed=speed)
     tempo = cfg.get('tempo', 1.0)                      # темп без смены высоты голоса (atempo), паузы короче в ту же меру
     # слова распознаются по записи в родном темпе (так точнее), потом метки сдвигаются и делятся на темп
     base = os.path.join(vdir, '%s_one_take%d_full.wav' % (lang, take))
@@ -403,7 +407,8 @@ def assemble_one(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=prin
     full = os.path.join(vdir, '%s_one_take%d_full%s%s.wav' % (lang, take, '_p' if cfg.get('pauses') else '',
                                                              '' if tempo == 1.0 else '_x%d' % round(tempo * 100)))
     af = (['-af', 'atempo=%.4f' % tempo] if tempo != 1.0 else [])
-    ff(*(['-i', src] + af + ['-ar', str(SR), '-ac', '1', full]))
+    if full != src:
+        ff(*(['-i', src] + af + ['-ar', str(SR), '-ac', '1', full]))
     dur = wav_len(full)
     if tempo != 1.0:
         words = [dict(w, start=w['start'] / tempo, end=w['end'] / tempo) for w in words]

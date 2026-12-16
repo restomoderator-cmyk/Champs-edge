@@ -1,0 +1,248 @@
+{
+ "name": "Трюк Ошибка",
+ "ver": "v10",
+ "version": "v10, 16.12.2026: только EN. Без растяжения по времени (tempo 1.0): скорость даёт сама запись (voice_settings.speed 1.1 и пометки быстрой подачи). Паузы укорочены мягко, вдохи между фразами оставлены (порог -46 дБ).",
+ "director": "sceny_oshibka_v7",
+ "langs": {
+  "ru": {
+   "one_take": true,
+   "tempo": 1.1,
+   "cart_after": 0.6,
+   "phrases": [
+    {
+     "id": "p1",
+     "say": "[сочувственно, с прищуром] Привёз гол, и думаешь: «Я всех подвёл»?"
+    },
+    {
+     "id": "p2",
+     "say": "[спокойно] И прячешься от шайбы."
+    },
+    {
+     "id": "p3",
+     "say": "[с улыбкой, легко, отмахивается] Бывает с лучшими из нас."
+    },
+    {
+     "id": "p4",
+     "say": "[твёрдо, с теплом] Лучший ответ на ошибку: / захотеть её исправить. / Три действия."
+    },
+    {
+     "id": "p5",
+     "say": "[считает, как у борта] Раз, скажи себе: «Урок понял». / Два, крюк на лёд, под пас. / Три, крикни: «Дай!»"
+    },
+    {
+     "id": "p6",
+     "say": "[уверенно] Спрятался, и ошибка осталась. / Попросил шайбу, и уже исправляешь игру."
+    },
+    {
+     "id": "p7",
+     "say": "[тепло] Сохрани к игре.",
+     "final": true
+    }
+   ]
+  },
+  "en": {
+   "one_take": true,
+   "tempo": 1.0,
+   "cart_after": 0.6,
+   "phrases": [
+    {
+     "id": "p1",
+     "say": "[kindly, eyes narrowed] Turned it over and they scored, / then you think: 'I let everyone down'?",
+     "tts": "[energetic, warm, fast-paced] Turned it over and they scored, then you think: 'I let everyone down'?"
+    },
+    {
+     "id": "p2",
+     "say": "[calm] So you hide from the puck.",
+     "tts": "[quickly, brisk] So you hide from the puck."
+    },
+    {
+     "id": "p3",
+     "say": "[with a grin, waving it off] Happens to the best of us.",
+     "tts": "[with a grin, upbeat, quickly] Happens to the best of us!"
+    },
+    {
+     "id": "p4",
+     "say": "[firm, warm] Best answer to a mistake? / Wanting to fix it. / Three moves.",
+     "tts": "[confident, firing up, fast-paced] Best answer to a mistake? Wanting to fix it! Three moves.",
+     "pause_after": 0.45
+    },
+    {
+     "id": "p5",
+     "say": "[counting, like at the boards] One, tell yourself: 'Lesson learned.' / Two, stick on the ice. / Three, call for it.",
+     "tts": "[energetic, counting quickly] One, tell yourself: 'Lesson learned.' Two, stick on the ice. Three, call for it!"
+    },
+    {
+     "id": "p6",
+     "say": "[sure] Hide, and the mistake stays. / Call for the puck, and you're fixing it.",
+     "tts": "[encouraging, strong, fast-paced] Hide, and the mistake stays. Call for the puck, and you're fixing it!",
+     "pause_after": 0.45
+    },
+    {
+     "id": "p7",
+     "say": "[warmly] Save this for your next game.",
+     "final": true,
+     "tts": "[warm, upbeat, confident] Save this for your next game!"
+    }
+   ],
+   "pauses": 0.35,
+   "pause_db": -46.0,
+   "speed": 1.1,
+   "take": 2
+  }
+ },
+ "text": {
+  "ru": {
+   "head": {
+    "num": "3",
+    "lines": [
+     "ДЕЙСТВИЯ",
+     "ПОСЛЕ ОШИБКИ"
+    ]
+   },
+   "bad": "Я ВСЕХ / ПОДВЁЛ",
+   "good": "УРОК / ПОНЯЛ",
+   "joke": "БЫВАЕТ / С ЛУЧШИМИ",
+   "best": "ЛУЧШИЙ ОТВЕТ:",
+   "fix": "ИСПРАВИТЬ",
+   "c1": "УРОК ПОНЯЛ",
+   "c2": "КРЮК НА ЛЁД",
+   "c3": "«ДАЙ!»",
+   "call": "ДАЙ!",
+   "fixing": "УЖЕ / ИСПРАВЛЯЕШЬ / ИГРУ",
+   "s1": "СКАЖИ СЕБЕ: / «УРОК ПОНЯЛ»",
+   "s2": "КРЮК НА ЛЁД, / ПОД ПАС",
+   "s3": "КРИКНИ: / «ДАЙ!»",
+   "save": "СОХРАНИ К ИГРЕ",
+   "dots": ". . .",
+   "o1": "СЕЗОН",
+   "o2": "СКОРО",
+   "hiding": "ПРЯЧЕШЬСЯ / ОТ ШАЙБЫ"
+  },
+  "en": {
+   "head": {
+    "num": "3",
+    "lines": [
+     "MOVES AFTER",
+     "A MISTAKE"
+    ]
+   },
+   "bad": "I LET / EVERYONE / DOWN",
+   "good": "LESSON / LEARNED",
+   "joke": "HAPPENS / TO THE BEST",
+   "best": "BEST ANSWER:",
+   "fix": "FIX IT",
+   "c1": "LESSON LEARNED",
+   "c2": "STICK ON THE ICE",
+   "c3": "CALL FOR IT",
+   "call": "!",
+   "fixing": "YOU'RE / FIXING IT",
+   "s1": "TELL YOURSELF: / \"LESSON LEARNED\"",
+   "s2": "STICK / ON THE ICE",
+   "s3": "CALL FOR IT",
+   "save": "SAVE THIS / FOR YOUR NEXT GAME",
+   "dots": ". . .",
+   "o1": "SEASON'S",
+   "o2": "COMING",
+   "hiding": "HIDING / FROM THE PUCK"
+  }
+ },
+ "marks": {
+  "think": {
+   "ru": "p1.w5-0.12",
+   "en": "p1.w10-0.12"
+  },
+  "cloud": {
+   "ru": "p1.w5",
+   "en": "p1.w10"
+  },
+  "hide": "p2-0.06",
+  "joke": "p3-0.08",
+  "answer": "p4-0.08",
+  "fix": {
+   "ru": "p4.w7",
+   "en": "p4.w8"
+  },
+  "three": {
+   "ru": "p4.w8-0.05",
+   "en": "p4.w10-0.05"
+  },
+  "s1": "p5-0.06",
+  "lesson": "p5.w4",
+  "s2": "p5.w6-0.06",
+  "blade": "p5.w7",
+  "pass": {
+   "ru": "p5.w10",
+   "en": "p5.w10.end"
+  },
+  "s3": "p5.w11-0.06",
+  "shout": {
+   "ru": "p5.w13",
+   "en": "p5.w12"
+  },
+  "shout_len": {
+   "ru": 0.7,
+   "en": 0.7
+  },
+  "hid": "p6-0.08",
+  "stays": {
+   "ru": "p6.w4",
+   "en": "p6.w5"
+  },
+  "ask": {
+   "ru": "p6.w5-0.06",
+   "en": "p6.w6-0.06"
+  },
+  "plate": {
+   "ru": "p6.w8",
+   "en": "p6.w11"
+  },
+  "card": "p6.end+0.09",
+  "look": {
+   "ru": "p1.w3",
+   "en": "p1.w7"
+  }
+ },
+ "sfx": [
+  {
+   "type": "crowd",
+   "t0": 0,
+   "t1": "p2",
+   "vol": 0.1
+  },
+  {
+   "type": "pop",
+   "at": "p5.w4",
+   "vol": 0.25
+  },
+  {
+   "type": "thud",
+   "at": "p5.w7+0.16",
+   "vol": 0.25
+  }
+ ],
+ "cover": {
+  "ru": {
+   "l1": "ПРИВЁЗ ГОЛ?",
+   "l2": "УРОК ПОНЯЛ. / ДАЙ ШАЙБУ!",
+   "face": "sad",
+   "blush": "cheeks",
+   "sweat": true,
+   "sparkles": false,
+   "face_top": 880
+  },
+  "en": {
+   "l1": "GAVE IT AWAY?",
+   "l2": "LESSON LEARNED. / NOW FIX IT",
+   "face": "sad",
+   "blush": "cheeks",
+   "sweat": true,
+   "sparkles": false,
+   "face_top": 880
+  }
+ },
+ "outro": {
+  "card_min": 2.5,
+  "after_voice": 0.3,
+  "hold": 0.9
+ }
+}
