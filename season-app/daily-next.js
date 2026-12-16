@@ -347,7 +347,7 @@
     var rows = [[dnL('СЛАЛОМ', 'SLALOM'), (d.sl || {}).pts || 0, DN_MAX.sl], [dnL('КВИЗ', 'QUIZ'), (d.qz || {}).pts || 0, DN_MAX.qz], [dnL('МАТЧ', 'GAME'), (d.mt || {}).pts || 0, DN_MAX.mt]];
     B('#181425', 28, 140, 304, 190);
     rows.forEach(function (r, n) { var y = 156 + n * 58, w = Math.round(280 * r[1] / r[2]); T(r[0], 40, y, '#c0cbdc', 12, 'left'); T(String(r[1]), 320, y - 2, '#fee761', 16, 'right'); B('#3a4466', 40, y + 24, 280, 10); B(n === 2 ? '#e43b44' : n === 1 ? '#feae34' : '#2ce8f5', 40, y + 24, w, 10); });
-    if (d.mt && !d.mt.cut) { var sc = pl.team + ' ' + d.mt.you + ':' + d.mt.riv; T(sc, 180, 340, '#8b9bb4', fit(sc, 300, 8)); }
+    if (d.mt && !d.mt.cut && d.mt.you != null) { var sc = pl.team + ' ' + d.mt.you + ':' + d.mt.riv; T(sc, 180, 340, '#8b9bb4', fit(sc, 300, 8)); }
     // сумма
     B('#181425', 28, 360, 304, 96); T(String(tot), 180, 372, tot >= 800 ? '#fee761' : tot >= 600 ? '#63c74d' : '#ffffff', 44); T(dnL('ИЗ 1000', 'OF 1000'), 180, 430, '#8b9bb4', 10);
     var rk = dnRank(tot); T(rk, 180, 470, '#2ce8f5', fit(rk, 300, 14));

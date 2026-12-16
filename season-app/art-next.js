@@ -60,6 +60,10 @@
     var f = on ? im.fr[[1, 0, 2, 0][Math.floor(ph) % 4]] : im, bob = !on && ((G ? G.T : 0) + (off || 0)) % 1.3 < 0.32 ? 1 : 0, p = im.hero && im === spr.me ? artPose(G, im) : null; if (p) { f = p; bob = 0; }
     cx.drawImage(f, Math.round(x), Math.round(y) + bob, 51, 54); };
   // шайба на крюке: у кадров художницы крюк лежит на 4 точки ниже, чем у фигурки из кода
+  // находка 118: кто-то из игроков стоит под кнопкой на льду: кнопка просвечивает, игрока видно
+  function artUnder(g, x, y, w, h) { var cam = g.cam || 0, hit = function (px, py) { return px != null && px > x - 22 && px < x + w + 22 && py - cam > y - 24 && py - cam < y + h + 24; };
+    var on = hit(g.px, g.py) || (g.mate && !g.so && hit(g.mate.x, g.mate.y)) || (g.defs || []).some(function (d) { return hit(d.x, d.y); });
+    g.artCbA = (g.artCbA == null ? 1 : g.artCbA) + ((on ? 0.38 : 1) - (g.artCbA == null ? 1 : g.artCbA)) * 0.2; return g.artCbA; }
   function artPuckDy() { return spr.me && spr.me.art && !(G && G.daily && G.daily.ded) ? 4 : 0; }
 
   // ===== лёд длинной площадки =====

@@ -167,6 +167,8 @@
       (g === 'yes' ? ydL('Телефон сообщает примерное место, только чтобы узнать погоду. Место не сохраняется. Нажми, чтобы выключить.', 'Your phone shares a rough location, only to check the weather. It is never stored. Tap to turn off.') : g === 'no' ? ydL('Место не спрашивается. Нажми, чтобы двор спросил снова.', 'Location is never asked. Tap to let the yard ask again.') : ydL('При входе во двор будет один вопрос про погоду за окном. Нажми, чтобы не спрашивал.', 'The yard will ask once about the weather outside. Tap to skip the question.')) + '</span></button>';
   }
   if (typeof window !== 'undefined') window.__yard = { run: function () { return YD && YD.run; }, game: function () { return YD ? YD.game || (YD.el.className.indexOf('album') >= 0 ? 'album' : 'yard') : ''; }, sync: ydSync, go: ydGo, play: ydGame, close: ydClose };   // для автопроверки yardcheck.js
+  // честная строка для раздела «Для родителей»: единственное обращение игры наружу
+  function ydGeoNote() { return YD_GEO ? '<p class="note">' + ydL('Погода во дворе: если ребёнок сам разрешит, телефон сообщает примерное место (с точностью около 10 км) службе погоды. Место не сохраняется. Выключить можно в настройках.', 'Yard weather: if the child allows it, the phone shares a rough location (within about 10 km) with a weather service. The location is never stored. You can turn it off in the settings.') + '</p>' : ''; }
   function ydWipe() { try { localStorage.removeItem('ce_stickers'); localStorage.removeItem('ce-air2-boss'); } catch (e) {} }   // «Начать заново» стирает и двор: общий список наклеек и титул аэрохоккея
   function yardAct(a, el) {
     if (a === 'yardgo') { S.ft = S.ft || {}; S.ft.yard = 1; ydGo(); return true; }

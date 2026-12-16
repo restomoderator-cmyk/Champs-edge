@@ -536,7 +536,11 @@
     function seatBench(c, col, x0, x1) { A(c, '#000000', 0.35, x0 + 1, 214, x1 - x0 - 2, 4); R(c, INK, x0 - 1, 183, x1 - x0 + 2, 9); R(c, col, x0, 184, x1 - x0, 6); R(c, sh(col, 0.3), x0, 184, x1 - x0, 1); R(c, sh(col, -0.4), x0, 190, x1 - x0, 2); [x0 + 9, Math.round((x0 + x1) / 2), x1 - 15].forEach(function (lx) { R(c, sh(col, -0.55), lx, 192, 6, 22); }); }
     // фоны художницы 320 на 480 (сдача 14 декабря): bg_away гостевая раздевалка, bg_corridor коридор арены, bg_night комната героя ночью, bg_street ночная улица.
     // dy: на сколько точек фон сдвинут, чтобы лавка и пол встали под фигуры. Свитера на bg_away перекрашиваются в цвета клуба героя, как в своей раздевалке
-    var ABG = { 'bg_away.png': 0, 'bg_corridor.png': 0, 'bg_night.png': 0, 'bg_street.png': 0 };
+    var ABG = {};
+    // камера сцены на фоне художницы: фон нарисован под целый кадр, поэтому наезд меньше, а люди стоят ниже, на полу рисунка.
+    // f: файл фона, z: наезд, ox и oy: левый верхний угол кадра, fy: на сколько точек опустить фигуры, stand: лавки на рисунке нет, все стоят
+    var ACAM = { away: { f: 'bg_away.png', z: 1.35, ox: 62, oy: 62, fy: 45 }, hall: { f: 'bg_corridor.png', z: 1.2, ox: 34, oy: 80, fy: 216, stand: 1 }, myroom: { f: 'bg_night.png', z: 1.2, ox: 26, oy: 80, fy: 190 }, bus: { z: 1.5, ox: 85, oy: 8 } };
+    function artCam(alt) { var q = ACAM[alt]; return q && (!q.f || (typeof AS !== 'undefined' && AS[q.f] && img(q.f))) ? q : null; }
     function artBg(c, n, key) { if (typeof AS === 'undefined' || !AS[n]) return false; var kt = n === 'bg_away.png' && key && typeof kitTint === 'function' ? kitTint(key) : '', im = kt ? recolor(n, kt) : img(n); if (!im || im.complete === false || !im.naturalWidth) return false;
       var dy = ABG[n] || 0; c.drawImage(im, 0, dy); if (dy < 0) c.drawImage(im, 0, 480 + dy, 320, -dy, 0, 480 + dy, 320, -dy); return true; }
     var ALT = {
@@ -676,7 +680,8 @@
       if (key && !isSt) { var bb = 2 * (15 + bubbleN(c, text(key, i), 44) * 22 + 8) + 4; for (k in st) if (st[k].emote && st[k].y != null && (st[k].y + 6 - 44) * 3 - 6 * 9 < bb) st[k].emote = ''; }
       // фон раздевалки от художника: assets/room_warm.png и room_cold.png. Лавка на нём ниже на 6 точек
       var rn = sc.warm === false ? 'room_cold.png' : 'room_warm.png', rk12 = typeof kitTint === 'function' ? (key ? kitTint(key) : kitTintNow()) : (key ? upClub(key) : typeof pxUpNow === 'function' && pxUpNow()) ? 'up' : '', art = isSt || alt ? null : rk12 ? recolor(rn, rk12) : img(rn); /* V156: раздевалка на главном экране того же цвета, что и сцены этого клуба */ if (art || alt) for (k in st) if (st[k].y != null && !st[k].ghost) st[k].y += 6;
-      ZM = key ? (isSt ? { z: 1.5, ox: 36, oy: 96 } : { z: 1.5, ox: 85, oy: 44 }) : { z: 1, ox: 0, oy: 0 };
+      ZM = key ? (isSt ? { z: 1.5, ox: 36, oy: 96 } : { z: 1.5, ox: 85, oy: 18 }) : { z: 1, ox: 0, oy: 0 };
+      var acam = key && alt ? artCam(alt) : null; if (acam) { for (k in st) if (st[k].y != null) { if (acam.stand && (st[k].pose === 'sit' || st[k].pose === 'slump')) { st[k].pose = 'stand'; st[k].y -= 2; } st[k].y += acam.fy || 0; } ZM = { z: acam.z, ox: acam.ox, oy: acam.oy }; }
       if (fx) { var z1 = ZM.z * (1 + Math.min(0.07, fx.t * 0.0035)), cl = 1e9, cr = -1e9;
         /* V153: медленный наезд камеры не режет крайних героев. Кто целиком в кадре в начале сцены, остаётся в кадре: наезд останавливается раньше, кадр не уезжает за крайнюю фигуру */
         if (key) for (k in st) if (st[k].on && st[k].x != null && !st[k].ghost) { cl = Math.min(cl, st[k].x - 6); cr = Math.max(cr, st[k].x + 38); /* фигура занимает от x - 4 до x + 36 */ }

@@ -28,4 +28,6 @@ fin("</style>", """
 .skic { width: 48px; height: 48px; margin-right: 10px; align-self: center; border: 2px solid #181425; box-sizing: content-box; }
 @media (max-width: 379px) { .skic { width: 24px; height: 24px; margin-right: 7px; align-self: flex-start; } }
 </style>""")
+# находка 118: кнопка «Характер» не закрывает игроков. Пока под ней кто-то есть и нажимать её не пора, она просвечивает
+fin("cx.globalAlpha = cbOn ? 1 : 0.6;", "cx.globalAlpha = (cbOn ? 1 : 0.6) * (!cbOn && typeof artUnder === 'function' ? artUnder(g, cbx, CB.y, CB.w, CB.h) : 1);")
 open(p,'w',encoding='utf-8').write(s)

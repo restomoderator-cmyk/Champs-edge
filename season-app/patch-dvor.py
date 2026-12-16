@@ -31,6 +31,7 @@ fin("  function musicTick() {\n", "  function musicTick() {\n    if (typeof ydMu
 # слалом и квиз, открытые со двора, возвращают игрока во двор
 soft("  function dnStageDone(kind, score, o) {\n", "  function dnStageDone(kind, score, o) {\n    if (!score && typeof ydBack === 'function' && ydBack(kind, o)) return;\n", 'возврат во двор после слалома и квиза')
 soft("if (a === 'wipe') { S = blank();", "if (a === 'wipe') { ydWipe(); S = blank();", '«Начать заново» стирает двор')
+soft("остаётся на этом телефоне.</p>' + cloudNote() + '</section>'", "остаётся на этом телефоне.</p>' + cloudNote() + ydGeoNote() + '</section>'", 'строка про погоду в разделе для родителей')
 # общий альбом на экране «Шкафчик» и выключатель погоды в настройках
 soft(" + filmBtn() + bookBtn(), any = false;", " + filmBtn() + bookBtn() + ydAlbumBtn(), any = false;", 'альбом в шкафчике')
 soft("'<button class=\"btn btn--ghost\" type=\"button\" data-act=\"savecode\">ПЕРЕНЕСТИ ПРОГРЕСС</button>'", "ydGeoBtn() + '<button class=\"btn btn--ghost\" type=\"button\" data-act=\"savecode\">ПЕРЕНЕСТИ ПРОГРЕСС</button>'", 'погода в настройках')
