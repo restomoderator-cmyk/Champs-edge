@@ -591,3 +591,42 @@ def ded_board(world, im, x, dy=0, sy=1.0):
     put(world, crop, x, top + 4 + dy, sy=sy)
     d = ImageDraw.Draw(world)
     d.rectangle([x - 30, top, x + 30, top + 1], fill=RED[:3]); d.rectangle([x - 30, top + 2, x + 30, top + 7], fill=(238, 242, 250))
+
+
+# ---------------------------------------------------------------- мир сверху (каток художницы, спрайты игры)
+TW, TH, RY = 320, 900, 60
+GLINE, NTOP = RY + 79, RY + 47               # линия ворот и верх ворот на катке художницы
+
+
+@lru_cache(maxsize=8)
+def top_bg(lamp=0, crowd=0):
+    im = Image.new('RGBA', (TW, TH), (18, 20, 38, 255)); d = ImageDraw.Draw(im)
+    tile = asset('crowd_calm')
+    arr = np.asarray(tile).astype(np.float32); arr[..., :3] = arr[..., :3] * 0.5 + np.array([16, 22, 44]) * 0.5
+    im.alpha_composite(Image.fromarray(arr.astype(np.uint8), 'RGBA').crop((crowd * 2, 20, 320, 64)), (0, 0))
+    d.rectangle([0, 44, TW, 45], fill=RED[:3]); d.rectangle([0, 46, TW, 56], fill=(238, 242, 250)); d.rectangle([0, 57, TW, 59], fill=YEL[:3])
+    im.alpha_composite(asset('sp_board').crop((0, 0, 120, 6)), (100, 48))
+    im.alpha_composite(asset('rink_long'), (0, RY))
+    d.rectangle([156, NTOP - 9, 163, NTOP - 4], fill=(255, 70, 70) if lamp else (120, 30, 40))
+    if lamp:
+        im = shade(im, lambda x, y: np.clip(1 - np.hypot((x - 160) / 80.0, (y - NTOP - 20) / 50.0), 0, 1) * (0.5 if lamp == 2 else 0.3), (255, 80, 90), 4)
+    return im
+
+
+def net_top(world):
+    """Вернуть ворота поверх героя (он за воротами)."""
+    world.alpha_composite(asset('rink_long').crop((104, 44, 216, 80)), (104, RY + 44))
+
+
+def puck_top(dst, x, y):
+    d = ImageDraw.Draw(dst); x, y = round(x), round(y)
+    d.rectangle([x - 2, y - 1, x + 1, y], fill=DARK); d.rectangle([x - 1, y + 1, x, y + 1], fill=(120, 140, 180, 255))
+
+
+def shadow_top(dst, x, y, w=14):
+    ImageDraw.Draw(dst).ellipse([x - w, y - 3, x + w, y + 2], fill=(176, 194, 226, 255))
+
+
+def view_top(world, cx, wtop, s):
+    hh = math.ceil(H / s)
+    return view(world, cx, wtop + hh / 2, s)
