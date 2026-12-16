@@ -63,6 +63,7 @@ body.play #menu { display: none; } body.play #game { display: block; }
   var P = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
   if (P.has('lang')) S.lang = P.get('lang') === 'en' ? 'en' : 'ru';
   if (!S.r3 || typeof S.r3 !== 'object') S.r3 = { streak: 0, best: 0, n: 0, tip: 0 };
+  if (P.has('ui')) S.r3.ui = P.get('ui') === 'old' ? 'old' : 'deck';
   if (P.has('mode')) S.r3.mode = P.get('mode') === 'B' ? 'B' : 'A'; else if (S.r3.mode !== 'B') S.r3.mode = 'A';
   var TX = {
     ru: { back: '← ДВОР', tag: 'ПЕСОЧНИЦА · ДВОР', h1: '3 НА 3 ВО ДВОРЕ', lead: 'Ночной каток за гаражами, фонарь, валенки вместо штанг. Выбери двоих в тройку и играй до пяти голов. Победил: остаёшься на льду, соперник выходит сильнее.',

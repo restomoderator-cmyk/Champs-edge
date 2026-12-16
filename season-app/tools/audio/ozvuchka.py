@@ -247,6 +247,27 @@ def level(x):
     return y, round(lufs(y), 1), round(true_peak_db(y), 1)
 
 
+def decode(path):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype='<i2').astype(np.float64) / 32768.0
+
+
+def final_mp3(y, tmpw, mp3):
+    """Готовый файл: по 15 мс тишины с краёв (кодек не щёлкает), mp3, проверка пика уже по готовому mp3.
+    Кодек на 64 кбит/с поднимает пики: если вышло выше -1,5 dBTP, убавить и закодировать снова."""
+    pad = np.zeros(int(0.015 * SR))
+    g = 1.0
+    for _ in range(4):
+        write_wav(tmpw, np.concatenate([pad, y * g, pad]))
+        to_mp3(tmpw, mp3)
+        z = decode(mp3)
+        tp = true_peak_db(z)
+        if tp <= -1.55:
+            break
+        g *= 10 ** ((-1.9 - tp) / 20)
+    return round(lufs(z), 1), round(tp, 1)
+
+
 def to_mp3(wav, mp3, br='64k'):
     ff('-i', wav, '-ac', '1', '-ar', str(SR), '-c:a', 'libmp3lame', '-b:a', br, '-write_xing', '1', '-id3v2_version', '0', mp3)
 
@@ -346,8 +367,8 @@ def record_group(man, lines, attempt, work):
             failed.append(l); continue
         piece = trim_edges(x[int(cuts[i] * SR):int(cuts[i + 1] * SR)])
         y, lu, tp = level(piece)
-        tmpw = os.path.join(work, l['id'] + '.wav'); write_wav(tmpw, y)
-        cand = os.path.join(work, l['id'] + '_a%d.mp3' % attempt); to_mp3(tmpw, cand)
+        tmpw = os.path.join(work, l['id'] + '.wav')
+        cand = os.path.join(work, l['id'] + '_a%d.mp3' % attempt); lu, tp = final_mp3(y, tmpw, cand)
         ok, notes, v, heard = check_final(l, cand)
         notes = bad.get(i, []) + notes
         ok = ok and not bad.get(i)
@@ -402,7 +423,7 @@ def groups_of(lines):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['run', 'stat', 'recheck'])
+    ap.add_argument('cmd', choices=['run', 'stat', 'recheck', 'fixpeaks'])
     ap.add_argument('--retry', action='store_true', help='ещё круг попыток для не вышедших: лучшая прежняя запись остаётся, если новые не лучше')
     ap.add_argument('--who'); ap.add_argument('--prio'); ap.add_argument('--limit', type=int); ap.add_argument('--threads', type=int, default=3)
     ap.add_argument('--ids'); ap.add_argument('--work', default=os.path.join(__import__('tempfile').gettempdir(), 'ozvuchka-work')); ap.add_argument('--redo', action='store_true')
@@ -415,6 +436,20 @@ def main():
         for k in sorted(c):
             print(k, c[k])
         print('кредитов:', spent(man), 'запросов:', man['meta'].get('requests', 0))
+        return
+    if a.cmd == 'fixpeaks':                                # готовые файлы: пик по самому mp3; кто выше -1,5 dBTP, убавить
+        os.makedirs(a.work, exist_ok=True); n = 0
+        for l in L:
+            p = os.path.join(ROOT, l['file'])
+            if l.get('status', 'нет') == 'нет' or not os.path.exists(p):
+                continue
+            z = decode(p); tp = true_peak_db(z)
+            if tp > -1.5:
+                tmp = os.path.join(a.work, 'fix.mp3')
+                l['lufs'], l['peak'] = final_mp3(z, os.path.join(a.work, 'fix.wav'), tmp); os.replace(tmp, p); n += 1
+            else:
+                l['lufs'], l['peak'] = round(lufs(z), 1), round(tp, 1)
+        save_man(man); print('поправлено пиков:', n)
         return
     if a.cmd == 'recheck':                                 # пересчитать статусы по сохранённым меркам (без запросов)
         n = 0

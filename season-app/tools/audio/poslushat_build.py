@@ -7,11 +7,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..', 'audio-draft'))
 m = json.load(open(os.path.join(ROOT, 'manifest.json'), encoding='utf-8'))
 SEC = [('ded_led', 'Дед на льду: крики со скамейки и слова тренера'), ('ded_tip', 'Дед на льду: подсказки и уроки'),
-       ('ded_pre', 'Дед перед матчем: правило матча (путь 1)'), ('ded_home', 'Дед в раздевалке между матчами'),
+       ('ded_pre', 'Дед перед матчем: правило матча (путь 1)'), ('ded_home', 'Дед в раздевалке между матчами'), ('ded_posle', 'Дед после матча'),
        ('ded_sc', 'Дед в сценах'), ('ded_flash', 'Голос Деда в голове героя (пути 2 и 3)'),
        ('maloy_sc', 'Малой: реплики героя в сценах пути 1'), ('maloy_p3', 'Малой пути 3 (мальчик, которого растит герой)'),
        ('ded_pro', 'Пролог: рассказчик (голос Деда)'), ('maloy_pro', 'Пролог: последняя фраза героя (голос Малого)'),
-       ('ded_misc', 'Дед: отдельные фразы'), ('ded_kviz', 'Квиз Деда (Матч дня и двор)'),
+       ('ded_misc', 'Дед: отдельные фразы'), ('ded_kviz', 'Квиз Деда (Матч дня и двор)'), ('ded_den', 'Матч дня: слово Деда на итоге'), ('ded_ned', 'Экран недели: слово Деда'), ('ded_inner', 'Внутренний лёд: слова Деда'),
        ('ded_tyded', 'Проба: «Ты теперь Дед», рассказчик голосом Деда')]
 rows = []
 for l in m['lines']:
@@ -77,7 +77,7 @@ var filt = 'all';
 function badge(r) { var c = r.st === 'ok' ? 'ok' : r.st === 'перезаписано' ? 're' : 'bad', t = r.st === 'ok' ? 'с первой записи' : r.st === 'перезаписано' ? 'перезаписано, попыток: ' + r.v : 'спорная: послушайте'; return '<span class="b ' + c + '">' + t + '</span>'; }
 function draw() {
   var h = '', n = 0, rows = D.rows.filter(function (r) { return filt === 'ded' ? r.who === 'ded' : filt === 'kid' ? r.who === 'maloy' : filt === 'bad' ? true : true; });
-  if (filt === 'bad') rows = rows.filter(function (r) { return r.st !== 'ok'; }).concat(rows.filter(function (r) { return r.st === 'ok'; }));
+  if (filt === 'bad') rows = rows.filter(function (r) { return r.st !== 'ok' && r.st !== 'перезаписано'; }).concat(rows.filter(function (r) { return r.st === 'перезаписано'; }), rows.filter(function (r) { return r.st === 'ok'; }));
   var lastS = '', lastW = '';
   rows.forEach(function (r) {
     n++;

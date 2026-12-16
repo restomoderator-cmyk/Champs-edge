@@ -40,7 +40,7 @@
   function enTr(t) {
     t = String(t); if (!ENCYR.test(t)) return t; var c = ENCACHE[t]; if (c != null) return c; if (!ENPAT) enPrep();
     var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(t), r = enCore(enNorm(m[2]));
-    if (ENCYR.test(r)) { var lk = window.__enLeak; if (lk[t] == null) lk[t] = r; }
+    if (ENCYR.test(r)) { var lk = window.__enLeak; if (lk[t] == null) { lk[t] = r; if (navigator.webdriver && window.console) console.debug('ENLEAK\t' + t + '\t' + r); } }
     r = m[1] + r + m[3]; if (++ENCN > 6000) { ENCACHE = {}; ENCN = 0; } return (ENCACHE[t] = r);
   }
   function tr(t) { if (S.lang !== 'en' || !t) return t; return enTr(t); }

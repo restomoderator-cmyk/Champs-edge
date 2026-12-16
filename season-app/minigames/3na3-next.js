@@ -178,7 +178,7 @@
   function r3New(o) {
     o = o || {}; var lv = o.level || 0, tier = r3TierOf(lv), pair = r3Pair(o.pair), rest = r3Rest(pair), rc = r3Cfg(lv), i, k, q;
     q = { v: 2, T: 0, left: o.lamp || R3LAMP, lamp: o.lamp || R3LAMP, level: lv, tier: tier.id, to: o.to || R3TO, sc: [0, 0], ph: 'ready', phT: 1.2, gold: false, gh: R3GH, win: null, how: '',
-      mode: o.mode === 'B' ? 'B' : 'A', ctl: 0, ctlT: 0, heat: 0, breath: 0, wasFull: false, over: 0, breathing: false, fire: false, calm: 0, PR: null, ix: 0, iy: 0, aimX: null, aim: { x: 160, a: 0, armed: false }, pend: null,
+      mode: o.mode === 'B' ? 'B' : 'A', ui: o.ui === 'deck' ? 'deck' : 'old', passTo: -1, ctl: 0, ctlT: 0, heat: 0, breath: 0, wasFull: false, over: 0, breathing: false, fire: false, calm: 0, PR: null, ix: 0, iy: 0, aimX: null, aim: { x: 160, a: 0, armed: false }, pend: null,
       onet: 0, oneQ: 0, oneX: 160, pokeT: 0, pokeFx: null, pts: 0, lastPts: 0, final: false, decider: false, slow: 0, flash: 0, bootJ: null, dog: null, drift: null, slip: 0, mom: 0, hint: null, hintN: 0, jeerT: 0, lieT: 0,
       wx: o.weather || '', plan: [], log: [],
       s: [], puck: { own: 0, x: 160, y: 330, vx: 0, vy: 0, shot: false, pass: -1, by: 0, who: 0, fromY: 330, top: false, gone: false, wall: 0, one: false, pow: 1, dog: false, boot: false }, roleT: 0, scorer: -1, scT: -1,
@@ -329,7 +329,7 @@
      ближе ли он к чужим воротам и куда смотрит левый палец (или куда едет игрок). Прошлый выбор чуть липкий, чтобы кольцо не прыгало */
   function r3PassPick(q, h, prev) {
     var ix = q.ix, iy = q.iy, im = r3Hyp(ix, iy), best = null, bs = -1e9, i;
-    for (i = 0; i < 3; i++) { if (i === h.i) continue; var m = q.s[i], dx = m.x - h.x, dy = m.y - h.y, d = r3Hyp(dx, dy) || 1, sc = (h.y - m.y) * 0.4 - d * 0.1 + (r3Open(q, h, m.x, m.y) ? 40 : 0) + (m.hero ? 12 : 0) + (r3Ready(q, m) ? 45 : 0);
+    for (i = 0; i < 3; i++) { if (i === h.i) continue; var m = q.s[i], dx = m.x - h.x, dy = m.y - h.y, d = r3Hyp(dx, dy) || 1, sc = (h.y - m.y) * 0.4 - d * 0.1 + (r3Open(q, h, m.x, m.y) ? 60 : 0) + (m.hero ? 12 : 0) + (r3Ready(q, m) ? 45 : 0);
       if (im > 0.3) sc += (dx * ix + dy * iy) / d / im * 70; if (m.stun > 0.3 || m.bank > 0 || m.pile) sc -= 80; if (prev === i) sc += 10; if (sc > bs) { bs = sc; best = m; } }
     return best;
   }
@@ -393,6 +393,10 @@
   }
   /* кнопка под катком, рядом с паузой: одна на «другого игрока». Она вне льда, поэтому не спорит с пальцами (выдох, тап, мазок вбок). Режим А: с шайбой «ПАС», без шайбы «СМЕНА». Режим Б: с шайбой «ПАС», шайба у партнёра «ДАЙ ПАС», иначе кнопки нет */
   function r3Btn(q) { var p = q.puck; if (q.ph !== 'play') return q.mode === 'A' ? 'СМЕНА' : ''; if (p.own === q.ctl) return 'ПАС'; if (q.mode === 'A') return 'СМЕНА'; return p.own > 0 && p.own < 3 ? 'ДАЙ ПАС' : ''; }
+  /* круг 6, управление «кнопки под пальцами» (q.ui === 'deck'). Главная кнопка под большим пальцем: с шайбой «БРОСОК» (держи: выдох и прицел, отпусти: бросок), без шайбы «ОТБОР» (тычок),
+     шайба у партнёра «ДАЙ ПАС», в куче «ТАПАЙ!». Быстрый мазок от неё: рывок. Вторая кнопка прежняя: «ПАС / СМЕНА / ДАЙ ПАС» */
+  function r3Main(q) { var p = q.puck; if (q.pile && q.ph === 'play') return 'ТАПАЙ!'; if (p.own === q.ctl || (p.own < 0 && p.pass === q.ctl && p.by === 0 && !p.dog)) return 'БРОСОК'; if (p.own >= 0 && p.own < 3) return 'ДАЙ ПАС'; return 'ОТБОР'; }
+  function r3MainOn(q) { var p = q.puck, b = r3Main(q), h = q.s[q.ctl]; if (q.ph !== 'play') return false; if (b !== 'ОТБОР') return true; return p.own >= 3 && !(q.pokeT > 0) && r3Hyp(q.s[p.own].x - h.x, q.s[p.own].y - h.y) <= R3POKE * 1.5; }
   function r3BtnDo(q) { var b = r3Btn(q); if (q.ph !== 'play' || !b) return ''; return b === 'СМЕНА' ? r3Swap(q) : r3Tap(q); }
   function r3Ctl(q) {
     if (q.mode !== 'A') { if (q.ctl !== 0) r3SetCtl(q, 0); return; }
@@ -1281,9 +1285,14 @@
   var R3TIPS = { move: ['ВЕДИ', 'ЛЕВЫЙ ПАЛЕЦ: ВОДИ ПО ЛЬДУ', 'ПРАВЫЙ ПАЛЕЦ: ВОДИ ПО ЛЬДУ'], shoot: ['БРОСАЙ', 'ПРАВЫЙ ПАЛЕЦ: ДЕРЖИ, ПОТОМ ОТПУСТИ', 'ЛЕВЫЙ ПАЛЕЦ: ДЕРЖИ, ПОТОМ ОТПУСТИ'], pass: ['ПАСУЙ', 'БЫСТРЫЙ ТАП. ОТКРЫТЫЙ ПАРТНЁР БЬЁТ САМ'],
     steal: ['ОТБИРАЙ', 'ТАП РЯДОМ: ТЫЧОК. ЩИТ: ШАЙБА ПРИКРЫТА'], cut: ['ПЕРЕХВАТ', 'ВСТАНЬ НА ЛИНИЮ ПАСА: ШАЙБА ТВОЯ'], swap: ['ПЕРЕКЛЮЧАЙСЯ', 'ТАП ПО ПАРТНЁРУ ИЛИ КНОПКА «СМЕНА»'], call: ['ПРОСИ ПАС', 'ТАП ИЛИ КНОПКА «ДАЙ ПАС»'],
     dash: ['РЫВОК', 'БЫСТРЫЙ МАЗОК ПАЛЬЦЕМ В СОПЕРНИКА'], spin: ['ВЕРТУШКА', 'НАД НИМ «!»: МАЗНИ, ОН ПРОЕДЕТ МИМО'] };
+  // круг 6: те же шаги для управления кнопками. Основных четыре (веди, бросай, пасуй, отбирай), рывок и вертушка приходят по случаю. «Переключайся», «проси пас» и «перехват» не показываются: кнопки подписаны, смена сама
+  var R3TIPSD = { move: ['ВЕДИ', 'ПАЛЕЦ СЛЕВА ВНИЗУ: ВОДИ КУДА ЕХАТЬ', 'ПАЛЕЦ СПРАВА ВНИЗУ: ВОДИ КУДА ЕХАТЬ'], shoot: ['БРОСАЙ', 'ДЕРЖИ «БРОСОК»: ВЫДОХ. ОТПУСТИ: БРОСОК'], pass: ['ПАСУЙ', '«ПАС»: ШАЙБА ЛЕТИТ ТОМУ, КТО В КОЛЬЦЕ'],
+    steal: ['ОТБИРАЙ', 'ПОДЪЕДЬ К СОПЕРНИКУ И ЖМИ «ОТБОР»'], dash: ['РЫВОК', 'БЫСТРЫЙ МАЗОК ОТ КНОПКИ В СОПЕРНИКА'], spin: ['ВЕРТУШКА', 'НАД НИМ «!»: МАЗНИ, ОН ПРОЕДЕТ МИМО'] };
+  var R3TIPKEYSD = ['move', 'shoot', 'pass', 'steal', 'dash', 'spin'];
   var R3TIPSEC = 6, R3TIPKEYS = ['move', 'shoot', 'pass', 'steal', 'swap', 'call', 'cut', 'dash', 'spin'];
   function r3TutWant(q, tips) {
     var p = q.puck, man = q.s[q.ctl], c = p.own >= 3 ? q.s[p.own] : null, d, i;
+    if (q.ui === 'deck') tips = { move: tips.move, shoot: tips.shoot, pass: tips.pass, steal: tips.steal, dash: tips.dash, spin: tips.spin, swap: 1, call: 1, cut: 1 };
     if (p.own === man.i) {
       if (!tips.move) return 'move';
       if (!tips.spin && !(man.dashCd > 0)) for (i = 3; i < 6; i++) if (q.s[i].wind > 0 && q.s[i].windTo === man.i) return 'spin';
@@ -1525,25 +1534,31 @@
     tx(tr('МЫ'), 126, 14, R3COL.me[0], 6, 'right'); tx(q.sc[0] + ':' + q.sc[1], 156, 14, '#ffffff', 12); tx(tr(r3TierOf(q.level).short), 188, 14, rivC, 6, 'left');
     var lf = Math.max(0, Math.ceil(q.left)), lt = q.gold ? tr('ДО ГОЛА') : q.decider ? tr('ГОЛ РЕШАЕТ') : tr('ФОНАРЬ') + ' ' + Math.floor(lf / 60) + ':' + ('0' + lf % 60).slice(-2);
     tx(lt, 168, 28, fast ? (Math.floor(T * 4) % 2 ? '#e43b44' : '#feae34') : '#8b9bb4', 5);
+    // круг 6: кому уйдёт пас: кольцо под партнёром и пунктир до него. Жёлтое: линия свободна. Красное: на линии соперник
+    if (q.ph === 'play' && q.passTo >= 0 && p.own === man.i && !q.pile) { var pm = q.s[q.passTo], pc = r3Open(q, man, pm.x, pm.y) ? '#fee761' : '#e43b44', pdx = pm.x - man.x, pdy = pm.y - man.y, pl = r3Hyp(pdx, pdy) || 1, pn = Math.max(1, Math.floor(pl / 10)), po = (T * 3) % 1;
+      for (i = 1; i < pn; i++) { var pf = (i + po) / pn; if (pf * pl > 14 && (1 - pf) * pl > 14) B(pc, Math.round(man.x + pdx * pf) - 1, Math.round(man.y - 3 + pdy * pf) - 1, 2, 2); }
+      x.strokeStyle = R3OUT; x.lineWidth = 4; x.beginPath(); x.ellipse(pm.x, pm.y, 14, 7, 0, 0, 6.3); x.stroke(); x.strokeStyle = pc; x.lineWidth = 2; x.beginPath(); x.ellipse(pm.x, pm.y, 14, 7, 0, 0, 6.3); x.stroke();
+      var pw = tw(tr('ПАС'), 5) + 6; B(R3OUT, Math.round(pm.x - pw / 2), pm.y + 9, pw, 9); tx(tr('ПАС'), pm.x, pm.y + 14, pc, 5); }
     // подсказки по делу: под рабочим пальцем. Пока идёт обучение, молчат (кроме горящей головы)
-    var rx = V.lefty ? 84 : 236, c2 = p.own >= 3 ? q.s[p.own] : null, tut = q.tut && q.tut.k ? q.tut.k : '', blink = Math.floor(T * 3) % 2;
+    var dk = q.ui === 'deck', rx = V.lefty ? 84 : 236, c2 = p.own >= 3 ? q.s[p.own] : null, tut = q.tut && q.tut.k ? q.tut.k : '', blink = Math.floor(T * 3) % 2;
     if (q.hint && q.ph === 'play') plate(tr(q.hint.x), R3YB + 14, '#fee761', 6, 160);
-    else if (q.ph === 'play' && q.fire && !q.PR) plate(tr('ДЕРЖИ ПАЛЕЦ: ДОЛГИЙ ВЫДОХ'), R3YB + 14, '#e43b44', 6, rx);
+    else if (q.ph === 'play' && q.fire && !q.PR) plate(tr(dk ? 'ДЕРЖИ КНОПКУ: ДОЛГИЙ ВЫДОХ' : 'ДЕРЖИ ПАЛЕЦ: ДОЛГИЙ ВЫДОХ'), R3YB + 14, '#e43b44', 6, rx);
     else if (q.pile && q.ph === 'play') plate(tr('ТАПАЙ! ВСТАНЕШЬ ПЕРВЫМ'), R3YB + 14, blink ? '#fee761' : '#ffffff', 6, rx);
     else if (tut) { }
     else if (q.ph === 'play' && p.own === man.i && !(man.dashCd > 0) && q.s.some(function (o) { return o.t === 1 && o.wind > 0 && o.windTo === man.i; })) plate(tr('МАЗОК: ВЕРТУШКА!'), R3YB + 14, '#fee761', 6, rx);
+    else if (dk && !(q.ph === 'play' && c2 && c2.shield > 0)) { }
     else if (q.ph === 'play' && p.own > 0 && p.own < 3 && !q.s[p.own].man) plate(tr('ТАП: ДАЙ ПАС!'), R3YB + 14, '#2ce8f5', 6, rx);
     else if (q.ph === 'play' && c2 && r3Hyp(c2.x - man.x, c2.y - man.y) < R3POKE + 8) { var cov = r3Covered(q, c2, man), kn = cov && c2.shield > 0 && r3DashOk(q, man); plate(tr(kn ? 'МАЗОК: СБЕЙ ЩИТ' : cov ? 'ПРИКРЫЛ: ЖДИ' : 'ТАП: ТЫЧОК КЛЮШКОЙ'), R3YB + 14, kn ? '#2ce8f5' : cov || q.pokeT > 0 ? '#5a6988' : '#fee761', 6, rx); }
     // обучение: подсказка шага над катком (там нет игры), крестик справа убирает все подсказки; кружок показывает, каким пальцем и что делать
     if (tut && q.ph !== 'end') {
-      var tp = R3TIPS[tut], sub = tr(tp[V.lefty && tp[2] ? 2 : 1]), bw2 = 244, bx2 = 18;
+      var tp = (dk && R3TIPSD[tut]) || R3TIPS[tut], sub = tr(tp[V.lefty && tp[2] ? 2 : 1]), bw2 = 244, bx2 = 18;
       B(R3OUT, bx2 - 2, 40, bw2 + 44, 40); B(blink ? '#fee761' : '#feae34', bx2 - 1, 41, bw2 + 42, 38); B('#181425', bx2, 42, bw2 + 40, 36);
       tx(tr(tp[0]), bx2 + bw2 / 2, 53, '#fee761', 9); tx(sub, bx2 + bw2 / 2, 68, '#ffffff', tw(sub, 6) > bw2 - 6 ? 5 : 6);
       B('#3a4466', bx2 + bw2 + 6, 46, 28, 28); for (i = 0; i < 12; i++) { B('#ffffff', bx2 + bw2 + 14 + i, 54 + i, 2, 2); B('#ffffff', bx2 + bw2 + 25 - i, 54 + i, 2, 2); }
       var zx = tut === 'move' ? (V.lefty ? 236 : 84) : (V.lefty ? 84 : 236), zy = 392, zt = T * 2 % 1;
       if (tut === 'swap') { for (i = 0; i < 3; i++) if (i !== q.ctl) { x.strokeStyle = blink ? '#ffffff' : '#fee761'; x.lineWidth = 2; x.beginPath(); x.arc(q.s[i].x, q.s[i].y - 16, 20 + zt * 4, 0, 6.3); x.stroke(); } }
       else if ((tut === 'steal' || tut === 'dash') && c2) { x.strokeStyle = blink ? '#ffffff' : '#fee761'; x.lineWidth = 2; x.beginPath(); x.arc(c2.x, c2.y - 16, 22 + zt * 4, 0, 6.3); x.stroke(); }
-      if (tut !== 'swap' && !(tut === 'steal' && c2)) {
+      if (!dk && tut !== 'swap' && !(tut === 'steal' && c2)) {
         x.strokeStyle = 'rgba(254,231,97,.9)'; x.lineWidth = 2; x.beginPath(); x.arc(zx, zy, 20, 0, 6.3); x.stroke(); x.fillStyle = 'rgba(254,231,97,.85)'; x.beginPath();
         if (tut === 'move') x.arc(zx + Math.cos(T * 3) * 12, zy + Math.sin(T * 3) * 8, 7, 0, 6.3);             // палец водит
         else if (tut === 'shoot') x.arc(zx, zy, zt < 0.75 ? 4 + zt * 14 : 3, 0, 6.3);                         // держи и отпусти
@@ -1553,11 +1568,15 @@
       }
     }
     // левый палец: кольцо, как в игре
-    if (V.PL) { x.strokeStyle = 'rgba(0,153,219,.8)'; x.lineWidth = 2; x.beginPath(); x.arc(V.PL.ox, V.PL.oy, 22, 0, 6.3); x.stroke(); var lx2 = V.PL.x - V.PL.ox, ly2 = V.PL.y - V.PL.oy, ll = r3Hyp(lx2, ly2) || 1, lk = Math.min(1, 22 / ll); x.fillStyle = 'rgba(0,153,219,.8)'; x.beginPath(); x.arc(V.PL.ox + lx2 * lk, V.PL.oy + ly2 * lk, 8, 0, 6.3); x.fill(); }
+    if (V.PL && !V.PL.dom) { x.strokeStyle = 'rgba(0,153,219,.8)'; x.lineWidth = 2; x.beginPath(); x.arc(V.PL.ox, V.PL.oy, 22, 0, 6.3); x.stroke(); var lx2 = V.PL.x - V.PL.ox, ly2 = V.PL.y - V.PL.oy, ll = r3Hyp(lx2, ly2) || 1, lk = Math.min(1, 22 / ll); x.fillStyle = 'rgba(0,153,219,.8)'; x.beginPath(); x.arc(V.PL.ox + lx2 * lk, V.PL.oy + ly2 * lk, 8, 0, 6.3); x.fill(); }
     if (q.ph === 'ready' && !q.msg) plate(tr(q.sc[0] + q.sc[1] || q.T > 3 ? 'ИГРАЕМ!' : 'ДО ПЯТИ ГОЛОВ'), R3MID - 40, '#ffffff', 8);
     if (q.msg) {
       var big = q.ph === 'goal' && q.lastT === 0, pop = big ? Math.max(0, q.phT - 3.3) * 14 : 0;
-      plate(tr(q.msg.a), R3MID - 40 - (big ? 4 : 0), q.msg.c, big ? 16 + Math.round(pop) : 12); if (q.msg.b) plate(tr(q.msg.b), R3MID - 20 + (big ? 4 : 0), '#ffffff', 6);
+      // круг 6: плашка с названием приёма не ложится на игроков: выбирается полоса льда, где под ней никого нет (один раз на плашку)
+      var my0 = R3MID - 40; if (!big && q.ph === 'play') { if (V.msgO !== q.msg) { var cand = [R3MID - 40, R3YT + 52, R3YB - 64, R3MID - 104, R3MID + 46, R3YT + 20], hw = Math.max(tw(tr(q.msg.a), 12), q.msg.b ? tw(tr(q.msg.b), 6) : 0) / 2 + 16, bn = 99, bj = 0, j, n2;
+          for (j = 0; j < cand.length; j++) { n2 = 0; for (i = 0; i < 6; i++) { var ms2 = q.s[i]; if (Math.abs(ms2.x - 160) < hw + 10 && ms2.y + 6 > cand[j] - 10 && ms2.y - 38 < cand[j] + 30) n2++; } if (Math.abs(p.x - 160) < hw && Math.abs(p.y - cand[j] - 8) < 22) n2++; if (n2 < bn) { bn = n2; bj = j; } }
+          V.msgO = q.msg; V.msgY = cand[bj]; } my0 = V.msgY; }
+      plate(tr(q.msg.a), my0 - (big ? 4 : 0), q.msg.c, big ? 16 + Math.round(pop) : 12); if (q.msg.b) plate(tr(q.msg.b), my0 + 20 + (big ? 4 : 0), '#ffffff', 6);
       if (big && q.lastPts) plate('+' + q.lastPts, R3MID + (q.msg.b ? 2 : -16), '#fee761', 8);
     }
   }
@@ -1712,6 +1731,21 @@
     'Тсс!': 'Shh!',
     'Тебя мама зовёт!': 'Your mom is calling!',
     'ТАПАЙ! ВСТАНЕШЬ ПЕРВЫМ': 'TAP! GET UP FIRST',
+    'БРОСОК': 'SHOOT', 'ОТБОР': 'STEAL', 'ТАПАЙ!': 'TAP!', 'ДЕРЖИ КНОПКУ: ДОЛГИЙ ВЫДОХ': 'HOLD THE BUTTON: A LONG BREATH', 'КНОПКИ ПОД ПАЛЬЦАМИ': 'THUMB BUTTONS', 'ЖЕСТЫ ПО ЛЬДУ': 'ON-ICE GESTURES',
+    'Под катком пульт: слева палец ведёт, справа кнопки «БРОСОК» и «ПАС». Пальцы не закрывают лёд.': 'A pad sits under the rink: your left thumb skates, SHOOT and PASS are on the right. Your thumbs never cover the ice.',
+    'Как раньше: пальцы водят прямо по льду, тап это пас, держишь это бросок.': 'The old way: fingers go right on the ice, a tap is a pass, a hold is a shot.',
+    'ПАЛЕЦ СЛЕВА ВНИЗУ: ВОДИ КУДА ЕХАТЬ': 'LEFT THUMB, DOWN LOW: DRAG TO SKATE', 'ПАЛЕЦ СПРАВА ВНИЗУ: ВОДИ КУДА ЕХАТЬ': 'RIGHT THUMB, DOWN LOW: DRAG TO SKATE', 'ДЕРЖИ «БРОСОК»: ВЫДОХ. ОТПУСТИ: БРОСОК': 'HOLD SHOOT: BREATHE OUT. LET GO: SHOT',
+    '«ПАС»: ШАЙБА ЛЕТИТ ТОМУ, КТО В КОЛЬЦЕ': 'PASS: THE PUCK GOES TO THE RINGED KID', 'ПОДЪЕДЬ К СОПЕРНИКУ И ЖМИ «ОТБОР»': 'SKATE UP TO HIM AND HIT STEAL', 'БЫСТРЫЙ МАЗОК ОТ КНОПКИ В СОПЕРНИКА': 'FLICK FROM THE BUTTON AT HIM',
+    'Палец справа внизу ведёт того, над кем жёлтый маркер: у кого шайба, а в защите того, кто ближе к шайбе.': 'Your right thumb, down low, moves whoever has the yellow marker: the puck carrier, or on defense whoever is closest to the puck.',
+    'Палец слева внизу ведёт того, над кем жёлтый маркер: у кого шайба, а в защите того, кто ближе к шайбе.': 'Your left thumb, down low, moves whoever has the yellow marker: the puck carrier, or on defense whoever is closest to the puck.',
+    'Палец справа внизу ведёт героя.': 'Your right thumb, down low, moves the hero.', 'Палец слева внизу ведёт героя.': 'Your left thumb, down low, moves the hero.',
+    'Красная кнопка «БРОСОК»: держи, идёт выдох, линия броска сужается. Веди палец вбок: прицел. Отпусти: бросок.': 'The red SHOOT button: hold it to breathe out, and the shot line narrows. Slide sideways to aim. Let go to shoot.',
+    'Жёлтая кнопка «ПАС»: шайба летит тому, под кем кольцо. Партнёр открыт у ворот (над ним зелёная стрелка): он сам ударит с лёта. Иначе дальше ты ведёшь того, кто принял.': 'The yellow PASS button: the puck goes to the teammate with the ring. If he is open by the net (green arrow), he one-times it himself. Otherwise you now move whoever caught it.',
+    'Жёлтая кнопка «ПАС»: шайба летит тому, под кем кольцо. Партнёр открыт у ворот (над ним зелёная стрелка): он сам ударит с лёта. Шайба у партнёра: «ДАЙ ПАС», и он сразу отдаст тебе.': 'The yellow PASS button: the puck goes to the teammate with the ring. If he is open by the net (green arrow), he one-times it himself. When a teammate has the puck, hit TO ME! and he passes right back.',
+    'Без шайбы кнопки другие: «ОТБОР» и «СМЕНА». Быстрый мазок от кнопки в сторону соперника: рывок.': 'Without the puck the buttons change to STEAL and SWITCH. A quick flick from the button toward an opponent is a dash.',
+    'Без шайбы красная кнопка это «ОТБОР». Быстрый мазок от кнопки в сторону соперника: рывок.': 'Without the puck the red button is STEAL. A quick flick from the button toward an opponent is a dash.',
+    'Отбор: подъедь к сопернику с шайбой и жми «ОТБОР», это тычок клюшкой. Достал до открытой шайбы: она твоя. Над соперником щит или он к тебе спиной: шайба прикрыта, ткнёшь мимо и секунду простоишь. Перехват: встань на линию паса, и шайба твоя.': 'Stealing: skate up to the puck carrier and hit STEAL, that is a poke check. Reach an open puck and it is yours. If he has a shield up or his back to you, the puck is covered: you miss and stand still for a second. Interception: get into the passing lane and the puck is yours.',
+    'Пропустил: голова горит. Броски кривые, пасы улетают. Держи «БРОСОК» 2 секунды: долгий выдох её потушит. С берега будут кричать: не слушай.': 'You got scored on: your head is on fire. Shots go crooked, passes fly wide. Hold SHOOT for 2 seconds: a long breath out puts it out. The kids on the bank will yell. Do not listen.',
     'МАЗОК: ВЕРТУШКА!': 'SWIPE: SPIN MOVE!',
     'МАЗОК: СБЕЙ ЩИТ': 'SWIPE: KNOCK THE SHIELD',
     'РЫВОК': 'DASH',
@@ -1733,6 +1767,16 @@
     '.r3-bar{flex:none;display:flex;gap:6px;height:calc(61px + env(safe-area-inset-bottom,0px));padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));border-top:3px solid #3a4466;background:#262b44}.r3-bar.lefty{flex-direction:row-reverse}' +
     '.r3-exit{flex:1 1 0;min-width:0;border:0;background:#181425;box-shadow:inset 0 0 0 2px #3a4466;color:#c0cbdc;font:17px "Handjet","Arial Narrow",sans-serif;letter-spacing:.05em;cursor:pointer}' +
     '.r3-act{flex:1.7 1 0;min-width:0;border:0;background:#fee761;color:#181425;box-shadow:inset 0 -5px 0 #feae34;font:12px "Press Start 2P",monospace;cursor:pointer;touch-action:none}.r3-act.off{background:#181425;color:#5a6988;box-shadow:inset 0 0 0 2px #3a4466}.r3-act.none{visibility:hidden}.r3-act.hot{background:#fff}.r3-act.blink{box-shadow:inset 0 -5px 0 #feae34,0 0 0 3px #fff}' +
+    '.r3-deck{position:relative;display:block;flex:1 1 auto;height:auto;min-height:calc(104px + env(safe-area-inset-bottom,0px));padding:0;touch-action:none;overflow:hidden}' +
+    '.r3-pad{position:absolute;left:0;top:0;bottom:0;width:38%;touch-action:none}.r3-zone{position:absolute;right:0;top:0;bottom:0;left:calc(38% + 50px);touch-action:none}.r3-deck.lefty .r3-pad{left:auto;right:0}.r3-deck.lefty .r3-zone{right:calc(38% + 50px);left:0}' +
+    '.r3-pad i{position:absolute;left:50%;top:calc(50% - env(safe-area-inset-bottom,0px)/2);width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;box-shadow:inset 0 0 0 3px #3a4466;pointer-events:none}.r3-pad b{position:absolute;left:50%;top:calc(50% - env(safe-area-inset-bottom,0px)/2);width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#5a6988;pointer-events:none}' +
+    '.r3-pad.on i{box-shadow:inset 0 0 0 3px #0099db}.r3-pad.on b{background:#0099db}.r3-pad.blink i{box-shadow:inset 0 0 0 3px #fee761}.r3-pad.blink b{background:#fee761}' +
+    '.r3-deck .r3-exit{position:absolute;left:38%;top:8px;width:46px;height:34px;flex:none;font-size:13px;letter-spacing:0;padding:0;z-index:2}.r3-deck.lefty .r3-exit{left:auto;right:38%}' +
+    '.r3-deck .r3-act,.r3-main{position:absolute;border-radius:50%;padding:0;border:0;cursor:pointer;touch-action:none;font:8px/1.2 "Press Start 2P",monospace}' +
+    '.r3-main{right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:84px;height:84px;background:#e43b44;color:#fff;box-shadow:inset 0 -6px 0 #a22633,inset 0 0 0 3px #181425;font-size:9px}.r3-main.off{background:#181425;color:#5a6988;box-shadow:inset 0 0 0 3px #3a4466}.r3-main.hot{background:#fff;color:#181425}.r3-main.blink{box-shadow:inset 0 -6px 0 #a22633,inset 0 0 0 3px #181425,0 0 0 3px #fff}.r3-main[data-r3-main="ОТБОР"]:not(.off),.r3-main[data-r3-main="ДАЙ ПАС"]{background:#0099db;box-shadow:inset 0 -6px 0 #124e89,inset 0 0 0 3px #181425}' +
+    '.r3-deck .r3-act{right:98px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:66px;height:66px;flex:none;box-shadow:inset 0 -5px 0 #feae34,inset 0 0 0 3px #181425}.r3-deck .r3-act.off{box-shadow:inset 0 0 0 3px #3a4466}' +
+    '.r3-deck.lefty .r3-main{right:auto;left:8px}.r3-deck.lefty .r3-act{right:auto;left:98px}' +
+    '.r3-deck.tall .r3-main{width:96px;height:96px;right:12px;bottom:calc(50% - 60px)}.r3-deck.tall .r3-act{width:74px;height:74px;right:104px;bottom:calc(50% + 4px)}.r3-deck.tall.lefty .r3-main{right:auto;left:12px}.r3-deck.tall.lefty .r3-act{right:auto;left:104px}' +
     '.r3-ask{position:absolute;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#262b44;border-top:3px solid #fee761;display:flex;flex-direction:column;gap:7px}' +
     '.r3-kids{display:flex;flex-direction:column;gap:4px}.r3-kid{display:flex;align-items:center;gap:9px;min-height:52px;padding:4px 9px 4px 5px;border:0;background:#262b44;box-shadow:inset 0 0 0 2px #3a4466;color:#c0cbdc;text-align:left;font:17px/1.05 "Handjet","Arial Narrow",sans-serif;letter-spacing:.03em;cursor:pointer}' +
     '.r3-kid canvas{flex:none;width:28px;height:44px}.r3-kid span{flex:1 1 auto;min-width:0}.r3-kid b{display:block;font:8px "Press Start 2P",monospace;font-weight:400;color:#fff;margin-bottom:4px}.r3-kid em{flex:none;font:7px "Press Start 2P",monospace;font-style:normal;color:#fee761}.r3-kid.on{background:#3a4466;box-shadow:inset 0 0 0 2px #fee761}' +
@@ -1742,7 +1786,7 @@
   function run3na3(opts) {
     var mount = opts.mount, en = opts.lang === 'en', Q = null, raf = 0, cv = null, dead = false, view = '', AC = null, last = 0, bot = opts.bot || '', botS = {}, V = null, lefty = !!opts.lefty, KEYS = {}, paused = false, mus = 0, beat = 0, autoT = 4;
     var S = opts.state || {}; S.streak = S.streak || 0; S.best = S.best || 0; S.n = S.n || 0; S.pts = S.pts || 0; S.won = S.won || {};
-    S.mode = S.mode === 'A' || S.mode === 'B' ? S.mode : opts.mode === 'B' ? 'B' : 'A'; S.pair = r3Pair(S.pair); if (!S.tips || typeof S.tips !== 'object') S.tips = {};
+    S.mode = S.mode === 'A' || S.mode === 'B' ? S.mode : opts.mode === 'B' ? 'B' : 'A'; if (opts.ui === 'old' || opts.ui === 'deck') S.ui = opts.ui; if (S.ui !== 'old') S.ui = 'deck'; S.pair = r3Pair(S.pair); if (!S.tips || typeof S.tips !== 'object') S.tips = {};
     // обучение: подсказки по шагам. Бот в них не нуждается (opts.tut === true включает и для бота, false выключает совсем). Тряска: opts.shake (true/false или функция)
     var tutOn = opts.tut === true || (opts.tut !== false && !bot);
     function shakeOn() { return typeof opts.shake === 'function' ? !!opts.shake() : opts.shake !== false; }
@@ -1840,6 +1884,14 @@
       '<section class="r3-panel" data-r3-moves="1"><h2>' + T('ДВОРОВЫЕ ПРИЁМЫ') + '</h2><ol>' + R3MOVES.map(function (r) { return '<li>' + T(r) + '</li>'; }).join('') + '</ol></section>'; }
     function howHtml() {
       var A = S.mode === 'A';
+      if (S.ui === 'deck') return '<section class="r3-panel" data-r3-how="' + S.mode + '" data-r3-howui="deck"><h2>' + T('КАК ИГРАТЬ') + '</h2><p>' +
+        T(A ? (lefty ? 'Палец справа внизу ведёт того, над кем жёлтый маркер: у кого шайба, а в защите того, кто ближе к шайбе.' : 'Палец слева внизу ведёт того, над кем жёлтый маркер: у кого шайба, а в защите того, кто ближе к шайбе.') : (lefty ? 'Палец справа внизу ведёт героя.' : 'Палец слева внизу ведёт героя.')) + ' ' +
+        T('Красная кнопка «БРОСОК»: держи, идёт выдох, линия броска сужается. Веди палец вбок: прицел. Отпусти: бросок.') + ' ' +
+        T(A ? 'Жёлтая кнопка «ПАС»: шайба летит тому, под кем кольцо. Партнёр открыт у ворот (над ним зелёная стрелка): он сам ударит с лёта. Иначе дальше ты ведёшь того, кто принял.' : 'Жёлтая кнопка «ПАС»: шайба летит тому, под кем кольцо. Партнёр открыт у ворот (над ним зелёная стрелка): он сам ударит с лёта. Шайба у партнёра: «ДАЙ ПАС», и он сразу отдаст тебе.') + ' ' +
+        T(A ? 'Без шайбы кнопки другие: «ОТБОР» и «СМЕНА». Быстрый мазок от кнопки в сторону соперника: рывок.' : 'Без шайбы красная кнопка это «ОТБОР». Быстрый мазок от кнопки в сторону соперника: рывок.') + '</p></section>' +
+        '<section class="r3-panel"><h2>' + T('КОМБИНАЦИИ') + '</h2><p>' + T('С лёта: принял пас и сразу бросил. Шайба летит точнее и сильнее.') + ' ' + T('После паса сторож соперника полсекунды стоит на месте: шайба летит в пустой угол. Один шайбу дольше двух секунд не вези: налетят и отберут.') + ' ' +
+        T('Отбор: подъедь к сопернику с шайбой и жми «ОТБОР», это тычок клюшкой. Достал до открытой шайбы: она твоя. Над соперником щит или он к тебе спиной: шайба прикрыта, ткнёшь мимо и секунду простоишь. Перехват: встань на линию паса, и шайба твоя.') + ' ' + T('Гол героя стоит вдвое больше очков двора.') + '</p></section>' +
+        '<section class="r3-panel r3-panel--hot"><p>' + T('Пропустил: голова горит. Броски кривые, пасы улетают. Держи «БРОСОК» 2 секунды: долгий выдох её потушит. С берега будут кричать: не слушай.') + '</p></section>';
       return '<section class="r3-panel" data-r3-how="' + S.mode + '"><h2>' + T('КАК ИГРАТЬ') + '</h2><p>' +
         T(A ? (lefty ? 'Правый палец ведёт того, над кем жёлтый маркер: у кого шайба, а в защите того, кто ближе к шайбе.' : 'Левый палец ведёт того, над кем жёлтый маркер: у кого шайба, а в защите того, кто ближе к шайбе.') : (lefty ? 'Правый палец ведёт героя.' : 'Левый палец ведёт героя.')) + ' ' +
         T(lefty ? 'Левый палец: держи, идёт выдох, линия броска сужается. Веди вбок: прицел. Отпусти: бросок.' : 'Правый палец: держи, идёт выдох, линия броска сужается. Веди вбок: прицел. Отпусти: бросок.') + ' ' +
@@ -1850,7 +1902,9 @@
     }
     function modeHtml() {
       return '<section class="r3-panel"><h2>' + T('УПРАВЛЕНИЕ') + '</h2><div class="r3-mode"><button type="button" class="' + (S.mode === 'A' ? 'on' : '') + '" data-r3="modeA">' + T('А: ВСЯ ТРОЙКА') + '</button><button type="button" class="' + (S.mode === 'B' ? 'on' : '') + '" data-r3="modeB">' + T('Б: ТОЛЬКО ГЕРОЙ') + '</button></div><p class="r3-note" data-r3-modenote="1">' +
-        T(S.mode === 'A' ? 'Ведёшь того, у кого шайба. В защите: того, кто ближе к шайбе.' : 'Ведёшь только героя. Тап: партнёр сразу отдаёт пас.') + '</p></section>';
+        T(S.mode === 'A' ? 'Ведёшь того, у кого шайба. В защите: того, кто ближе к шайбе.' : 'Ведёшь только героя. Тап: партнёр сразу отдаёт пас.') + '</p>' +
+        '<div class="r3-mode" data-r3-ui="' + S.ui + '" style="margin-top:8px"><button type="button" class="' + (S.ui === 'deck' ? 'on' : '') + '" data-r3="uiDeck">' + T('КНОПКИ ПОД ПАЛЬЦАМИ') + '</button><button type="button" class="' + (S.ui === 'old' ? 'on' : '') + '" data-r3="uiOld">' + T('ЖЕСТЫ ПО ЛЬДУ') + '</button></div><p class="r3-note">' +
+        T(S.ui === 'deck' ? 'Под катком пульт: слева палец ведёт, справа кнопки «БРОСОК» и «ПАС». Пальцы не закрывают лёд.' : 'Как раньше: пальцы водят прямо по льду, тап это пас, держишь это бросок.') + '</p></section>';
     }
     // экран перед матчем: серия, кто выходит, выбор двух партнёров, режим управления, правила. Если есть матч на паузе: сначала он
     function pre(full) {
@@ -1873,16 +1927,23 @@
         '<button class="r3-btn" type="button" data-r3="go">' + T('НА ЛЁД') + '</button><div style="display:flex;gap:7px">' + (full ? '' : '<button class="r3-opt" style="flex:1" type="button" data-r3="rules">' + T('ПРАВИЛА ДВОРА') + '</button>') + '<button class="r3-opt" style="flex:1" type="button" data-r3="exit">' + T('ВЫЙТИ') + '</button></div>');
       pics();
     }
-    function fit() { if (!cv) return; var box = cv.parentNode, w = box.clientWidth, h = box.clientHeight, k = Math.min(w / R3W, h / R3H); if (!(k > 0)) k = 1; cv.style.width = Math.floor(R3W * k) + 'px'; cv.style.height = Math.floor(R3H * k) + 'px'; }
+    function fit() { if (!cv) return; var box = cv.parentNode, root = box.parentNode, deck = root.querySelector('.r3-deck'), w = box.clientWidth, h = box.clientHeight, k;
+      // круг 6: под катком пульт для больших пальцев (не ниже 104 точек). Каток занимает всё остальное, пульт растёт на высоких экранах
+      if (deck) { var mh = parseFloat(getComputedStyle(deck).minHeight) || 104; w = root.clientWidth; h = root.clientHeight - mh; box.style.flex = 'none'; }
+      k = Math.min(w / R3W, h / R3H); if (!(k > 0)) k = 1; cv.style.width = Math.floor(R3W * k) + 'px'; cv.style.height = Math.floor(R3H * k) + 'px';
+      if (deck) { box.style.height = Math.floor(R3H * k) + 'px'; deck.classList.toggle('tall', root.clientHeight - Math.floor(R3H * k) >= 170); } }
     function rink(resume) {
       cancelAnimationFrame(raf); view = 'rink'; paused = false; Q = resume && S.saved ? r3Wake(S.saved, { ev: ev, rnd: opts.rnd }) : null;
-      if (!Q) Q = r3New({ level: S.streak, pair: S.pair, mode: S.mode, ev: ev, rnd: opts.rnd, lamp: opts.lamp, to: opts.to, tip: !S.tip, weather: weather(), plan: opts.plan, events: opts.events });
+      if (!Q) Q = r3New({ level: S.streak, pair: S.pair, mode: S.mode, ui: S.ui, ev: ev, rnd: opts.rnd, lamp: opts.lamp, to: opts.to, tip: !S.tip, weather: weather(), plan: opts.plan, events: opts.events });
       delete S.saved; last = performance.now(); botS = {}; KEYS = {}; mus = 0.5; beat = 0;
       if (!S.tip) S.tip = 1; save();
       if (!V) V = { tr: tr, back: r3Back(), light: r3LampLight(), hero: img(opts.hero, 'ch_hero_stand.png'), heroUp: img(opts.heroUp, 'ch_hero_up.png'), PL: null, lefty: lefty, art: opts.frames || null };
       V.PL = null; V.fx = r3FxNew(); V.btnT = null;
-      mount.innerHTML = '<div class="r3" data-view="rink" data-mode="' + Q.mode + '"><div class="r3-rink"><canvas width="640" height="1000"></canvas></div><div class="r3-bar' + (lefty ? ' lefty' : '') + '"><button class="r3-exit" type="button" data-r3="quit">' + T('ПАУЗА') + '</button><button class="r3-act" type="button" data-r3-act=""></button></div></div>';
-      cv = mount.querySelector('canvas'); fit(); var c = cv, rid = null; act = mount.querySelector('.r3-act'); actKey = null; actBtn();
+      Q.ui = S.ui; var dk = Q.ui === 'deck';
+      mount.innerHTML = '<div class="r3" data-view="rink" data-mode="' + Q.mode + '" data-ui="' + Q.ui + '"><div class="r3-rink"><canvas width="640" height="1000"></canvas></div><div class="r3-bar' + (dk ? ' r3-deck' : '') + (lefty ? ' lefty' : '') + '">' +
+        (dk ? '<div class="r3-pad" data-r3-pad="1"><i></i><b></b></div>' : '') + '<button class="r3-exit" type="button" data-r3="quit">' + T('ПАУЗА') + '</button>' +
+        (dk ? '<div class="r3-zone" data-r3-zone="1"><button class="r3-act" type="button" data-r3-act=""></button><button class="r3-main" type="button" data-r3-main=""></button></div>' : '<button class="r3-act" type="button" data-r3-act=""></button>') + '</div></div>';
+      cv = mount.querySelector('canvas'); fit(); var c = cv, rid = null; act = mount.querySelector('.r3-act'); mainB = mount.querySelector('.r3-main'); padB = mount.querySelector('.r3-pad'); actKey = null; mainKey = null; actBtn();
       // кнопка «ПАС / СМЕНА / ДАЙ ПАС»: срабатывает сразу по касанию
       act.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!Q || paused) return; V.btnT = performance.now(); r3BtnDo(Q); actBtn(); });
       act.addEventListener('contextmenu', function (e) { e.preventDefault(); });
@@ -1895,16 +1956,34 @@
         else if (rid == null) { rid = e.pointerId; r3Down(Q, p[0], p[1]); } });
       c.addEventListener('pointermove', function (e) { if (!Q) return; var p = pos(e); if (V.PL && V.PL.id === e.pointerId) { V.PL.mv += r3Hyp(p[0] - V.PL.x, p[1] - V.PL.y); V.PL.x = p[0]; V.PL.y = p[1]; } else if (rid === e.pointerId) r3Move(Q, p[0], p[1]); });
       function up(e, cancel) {
-        if (V.PL && V.PL.id === e.pointerId) { var L = V.PL; V.PL = null; if (!cancel && Q && !paused && performance.now() - L.t0 < 220 && L.mv < 8) r3TapAt(Q, L.x, L.y); }
+        if (V.PL && V.PL.id === e.pointerId) { var L = V.PL; V.PL = null; if (L.dom) padDraw(); else if (!cancel && Q && !paused && performance.now() - L.t0 < 220 && L.mv < 8) r3TapAt(Q, L.x, L.y); }
         else if (rid === e.pointerId) { rid = null; if (Q) r3Up(Q, cancel || paused); }
       }
       c.addEventListener('pointerup', function (e) { e.preventDefault(); up(e, false); }); c.addEventListener('pointercancel', function (e) { up(e, true); }); c.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      // круг 6: пульт. Слева палец ведёт: кольцо появляется там, куда палец встал. Справа вся зона это главная кнопка: держи, отпусти, быстрый мазок
+      if (padB) {
+        padB.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!Q || paused || V.PL) return; try { padB.setPointerCapture(e.pointerId); } catch (x) {} var p = pos(e), r = padB.getBoundingClientRect(), ir = padB.firstChild.getBoundingClientRect();
+          V.PL = { id: e.pointerId, ox: p[0], oy: p[1], x: p[0], y: p[1], t0: performance.now(), mv: 0, dom: 1, o0: [p[0], p[1]], px0: [e.clientX - (ir.left + ir.width / 2) + (V.padO ? V.padO[0] : 0), e.clientY - (ir.top + ir.height / 2) + (V.padO ? V.padO[1] : 0)], kpx: c.getBoundingClientRect().width / R3W }; padB.classList.add('on'); padDraw(); });
+        padB.addEventListener('pointermove', function (e) { if (!Q) return; var p = pos(e); if (V.PL && V.PL.id === e.pointerId) { V.PL.mv += r3Hyp(p[0] - V.PL.x, p[1] - V.PL.y); V.PL.x = p[0]; V.PL.y = p[1]; } });
+        padB.addEventListener('pointerup', function (e) { e.preventDefault(); up(e, false); }); padB.addEventListener('pointercancel', function (e) { up(e, true); }); padB.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        var zone = mount.querySelector('.r3-zone');
+        zone.addEventListener('pointerdown', function (e) { if (e.target === act) return; e.preventDefault(); if (!Q || paused || rid != null) return; try { zone.setPointerCapture(e.pointerId); } catch (x) {} var p = pos(e); rid = e.pointerId; r3Down(Q, p[0], p[1], 'A'); actBtn(); });
+        zone.addEventListener('pointermove', function (e) { if (!Q) return; if (rid === e.pointerId) { var p = pos(e); r3Move(Q, p[0], p[1]); } });
+        zone.addEventListener('pointerup', function (e) { if (e.target === act && rid !== e.pointerId) return; e.preventDefault(); up(e, false); }); zone.addEventListener('pointercancel', function (e) { up(e, true); }); zone.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      }
       raf = requestAnimationFrame(loop);
     }
+    // кольцо и шарик под левым пальцем на пульте: едут за пальцем
+    function padDraw() { if (!padB) return; var L = V.PL, r = padB.firstChild, k = r.nextSibling; if (!L || !L.dom) { if (V.padO) { V.padO = null; r.style.transform = k.style.transform = ''; padB.classList.remove('on'); } return; }
+      var ox = L.px0[0] + (L.ox - L.o0[0]) * L.kpx, oy = L.px0[1] + (L.oy - L.o0[1]) * L.kpx, dx = L.x - L.ox, dy = L.y - L.oy, d = r3Hyp(dx, dy) || 1, m = Math.min(1, 34 / d) * L.kpx; V.padO = [ox, oy];
+      r.style.transform = 'translate(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px)'; k.style.transform = 'translate(' + (ox + dx * m).toFixed(1) + 'px,' + (oy + dy * m).toFixed(1) + 'px)'; }
     // подпись и вид кнопки под катком: меняется вместе с игрой
-    var act = null, actKey = null;
+    var act = null, actKey = null, mainB = null, mainKey = null, padB = null;
     function actBtn() {
-      if (!act || !Q) return; var b = r3Btn(Q), on = Q.ph === 'play' && (b !== 'СМЕНА' || r3CanSwap(Q)), tk = Q.tut && Q.tut.k, bl = (tk === 'swap' && b === 'СМЕНА') || (tk === 'call' && b === 'ДАЙ ПАС') || (tk === 'pass' && b === 'ПАС') ? Math.floor(Q.T * 5) % 2 : 0, hot = V.btnT != null && performance.now() - V.btnT < 160 ? 1 : 0, key = b + '|' + (on ? 1 : 0) + bl + hot;
+      if (!act || !Q) return;
+      if (mainB) { var mb = r3Main(Q), mon = r3MainOn(Q), held = Q.PR && Q.PR.k === 'A' ? 1 : 0, tk2 = Q.tut && Q.tut.k, mbl = tk2 === 'shoot' || tk2 === 'steal' || tk2 === 'dash' || tk2 === 'spin' ? Math.floor(Q.T * 5) % 2 : 0, mk2 = mb + '|' + (mon ? 1 : 0) + held + mbl;
+        if (mk2 !== mainKey) { mainKey = mk2; mainB.textContent = tr(mb); mainB.setAttribute('data-r3-main', mb); mainB.className = 'r3-main' + (mon ? '' : ' off') + (held ? ' hot' : '') + (mbl ? ' blink' : ''); }
+        var pbl = tk2 === 'move' && Math.floor(Q.T * 5) % 2 ? 1 : 0; if (padB && pbl !== V.padBl) { V.padBl = pbl; padB.classList.toggle('blink', !!pbl); } padDraw(); } var b = r3Btn(Q), on = Q.ph === 'play' && (b !== 'СМЕНА' || r3CanSwap(Q)), tk = Q.tut && Q.tut.k, bl = (tk === 'swap' && b === 'СМЕНА') || (tk === 'call' && b === 'ДАЙ ПАС') || (tk === 'pass' && b === 'ПАС') ? Math.floor(Q.T * 5) % 2 : 0, hot = V.btnT != null && performance.now() - V.btnT < 160 ? 1 : 0, key = b + '|' + (on ? 1 : 0) + bl + hot;
       if (key === actKey) return; actKey = key; act.textContent = b ? tr(b) : ''; act.setAttribute('data-r3-act', b); act.className = 'r3-act' + (b ? '' : ' none') + (on ? '' : ' off') + (bl ? ' blink' : '') + (hot && on ? ' hot' : '');
     }
     function stick() {
@@ -1958,6 +2037,7 @@
       else if (k === 'giveup') { Q = r3Wake(S.saved, { ev: null }); delete S.saved; if (Q) finish(true); else { save(); pre(false); } }
       else if (k === 'rules') pre(true); else if (k === 'exit') exit();
       else if (k === 'kid') { var id = el.getAttribute('data-r3-kid'), at = S.pair.indexOf(id), sc = mount.querySelector('.r3-body').scrollTop; if (at < 0) { S.pair = [S.pair[1], id]; save(); pre(!!mount.querySelector('[data-r3-rules]')); mount.querySelector('.r3-body').scrollTop = sc; } }
+      else if (k === 'uiDeck' || k === 'uiOld') { var sc3 = mount.querySelector('.r3-body').scrollTop; S.ui = k === 'uiDeck' ? 'deck' : 'old'; save(); pre(!!mount.querySelector('[data-r3-rules]')); mount.querySelector('.r3-body').scrollTop = sc3; }
       else if (k === 'modeA' || k === 'modeB') { var sc2 = mount.querySelector('.r3-body').scrollTop; S.mode = k === 'modeA' ? 'A' : 'B'; save(); pre(!!mount.querySelector('[data-r3-rules]')); mount.querySelector('.r3-body').scrollTop = sc2; }
       else if (k === 'quit') { if (Q && Q.ph === 'end') finish(); else pause(); }
       else if (k === 'stay') { var a = mount.querySelector('[data-r3-ask]'); if (a) a.parentNode.removeChild(a); paused = false; last = performance.now(); }
@@ -1973,7 +2053,7 @@
   }
   var R3NA3 = { run: run3na3, sim: r3Sim, series: r3Series, match: r3Match, make: r3New, step: r3Step, bot: r3Bot, stick: r3Stick, down: r3Down, move: r3Move, up: r3Up, tapAt: r3TapAt, place: r3Place, cfg: r3Cfg, tierOf: r3TierOf, shift: r3Shift, rest: r3Rest, spread: r3Spread, take: r3Take,
     paint: r3Paint, pose: r3Pose, limbs: r3Limbs, fig: r3Fig, poses: R3POSES, fx: r3Fx, fxNew: r3FxNew, fxEv: r3FxEv, swap: r3Swap, canSwap: r3CanSwap, btn: r3Btn, btnDo: r3BtnDo, hit: r3Hit, tut: r3Tut, tutWant: r3TutWant, tutSkip: r3TutSkip, tips: R3TIPS, tipKeys: R3TIPKEYS, tipSec: R3TIPSEC, back: r3Back, light: r3LampLight, kidPic: r3Kid, pen: r3Pen, poke: r3Poke, covered: r3Covered, ready: r3Ready, doEv: r3Do, plan: r3Plan, snap: r3Snap, wake: r3Wake, wear: r3Wear, tempo: r3Tempo, pairOf: r3Pair, roles: r3Roles, ctlOf: r3Ctl,
-    rng: r3Rng, en: R3EN, tiers: R3TIER, mate: R3MATE, kids: R3KIDS, ids: R3IDS, pairs: R3PAIRS, rules: R3RULES, moves: R3MOVES, rough: R3ROUGH, dash: r3Dash, dashOk: r3DashOk, passPick: r3PassPick, lead: r3Lead, recvAim: r3RecvAim, catchR: R3CATCH, roughAI: r3RoughAI, rude: r3Rude, mouth: r3Mouth, ball: r3Ball, pileTry: r3PileTry, fix: r3Fix, tumble: r3Tumble, look: R3LOOK, fans: R3FANS, colors: R3COL, stickers: R3STK, stickerTo: function (c, id) { var x = c.getContext('2d'); x.setTransform(c.width / 30, 0, 0, c.width / 30, 0, 0); x.imageSmoothingEnabled = false; r3Sticker(r3Pen(x), id); }, points: R3PTS, ease: R3EASE,
+    rng: r3Rng, en: R3EN, tiers: R3TIER, mate: R3MATE, kids: R3KIDS, ids: R3IDS, pairs: R3PAIRS, rules: R3RULES, moves: R3MOVES, rough: R3ROUGH, dash: r3Dash, dashOk: r3DashOk, passPick: r3PassPick, heroPass: r3HeroPass, main: r3Main, mainOn: r3MainOn, tipsD: R3TIPSD, tipKeysD: R3TIPKEYSD, lead: r3Lead, recvAim: r3RecvAim, catchR: R3CATCH, roughAI: r3RoughAI, rude: r3Rude, mouth: r3Mouth, ball: r3Ball, pileTry: r3PileTry, fix: r3Fix, tumble: r3Tumble, look: R3LOOK, fans: R3FANS, colors: R3COL, stickers: R3STK, stickerTo: function (c, id) { var x = c.getContext('2d'); x.setTransform(c.width / 30, 0, 0, c.width / 30, 0, 0); x.imageSmoothingEnabled = false; r3Sticker(r3Pen(x), id); }, points: R3PTS, ease: R3EASE,
     W: R3W, H: R3H, yt: R3YT, yb: R3YB, mid: R3MID, xl: R3XL, xr: R3XR, gh: R3GH, ghw: R3GHW, to: R3TO, lamp: R3LAMP, fin: R3FIN, hot: R3HOT, calm: R3CALM, one: R3ONE, pokeR: R3POKE, dashCd: R3DASHCD, swipe: R3SWIPE, near: R3NEAR, far: R3FAR, edge: R3EDGE, safe: R3SAFE };
   if (typeof window !== 'undefined') { window.__r3na3 = R3NA3; window.run3na3 = run3na3; }
   if (typeof module !== 'undefined' && module.exports) module.exports = R3NA3;
