@@ -39,8 +39,8 @@
    "diff": 3,
    "type": "truefalse",
    "q": {
-    "ru": "Лорд Стэнли ни разу не увидел матча за свой кубок.",
-    "en": "Lord Stanley never saw a single game played for his own Cup."
+    "ru": "Лорд Стэнли сам вручил свой кубок первому чемпиону.",
+    "en": "Lord Stanley handed his Cup to its first champion himself."
    },
    "options": {
     "ru": [
@@ -52,10 +52,10 @@
      "Tall tale"
     ]
    },
-   "correct": 0,
+   "correct": 1,
    "fact": {
-    "ru": "В 1893 году он вернулся в Англию раньше, чем кубок получил первого чемпиона.",
-    "en": "He went home to England in 1893, before the Cup had its first champion."
+    "ru": "Он не увидел ни одного матча за кубок: в 1893 году вернулся в Англию раньше первого вручения.",
+    "en": "He never saw a Cup game: he went home to England in 1893, before it was first awarded."
    },
    "source": "https://en.wikipedia.org/wiki/Stanley_Cup",
    "source2": "https://hhof.com/StanleyCupJournal/exSCJ_08.shtml"
@@ -434,8 +434,8 @@
    "diff": 2,
    "type": "truefalse",
    "q": {
-    "ru": "«Монреаль Канадиенс» старше самой НХЛ.",
-    "en": "The Montreal Canadiens are older than the NHL itself."
+    "ru": "«Монреаль Канадиенс» появился одновременно с НХЛ, в 1917 году.",
+    "en": "The Montreal Canadiens were founded the same year as the NHL, in 1917."
    },
    "options": {
     "ru": [
@@ -447,10 +447,10 @@
      "Tall tale"
     ]
    },
-   "correct": 0,
+   "correct": 1,
    "fact": {
-    "ru": "Клуб основан в 1909 году, а лига появилась только в 1917-м.",
-    "en": "The club was founded in 1909. The league didn't start until 1917."
+    "ru": "Клуб основан в 1909 году, на восемь лет раньше лиги.",
+    "en": "The club was founded in 1909, eight years before the league."
    },
    "source": "https://en.wikipedia.org/wiki/Montreal_Canadiens",
    "source2": "https://www.biographi.ca/en/bio/kendall_george_washington_15E.html"
@@ -492,8 +492,8 @@
    "diff": 2,
    "type": "truefalse",
    "q": {
-    "ru": "В сезоне 2004/05 в НХЛ не сыграли ни одного матча.",
-    "en": "Not a single NHL game was played in the 2004-05 season."
+    "ru": "НХЛ ни разу не отменяла сезон целиком.",
+    "en": "The NHL has never cancelled an entire season."
    },
    "options": {
     "ru": [
@@ -505,10 +505,10 @@
      "Tall tale"
     ]
    },
-   "correct": 0,
+   "correct": 1,
    "fact": {
-    "ru": "Локаут: лига и игроки не договорились. Кубок Стэнли в тот год не вручали.",
-    "en": "A lockout: the league and players could not agree. No Stanley Cup was awarded that year."
+    "ru": "Сезон 2004/05 отменили из-за локаута: лига и игроки не договорились. Кубок Стэнли не вручали.",
+    "en": "The 2004-05 season was wiped out by a lockout. No Stanley Cup was awarded that year."
    },
    "source": "https://en.wikipedia.org/wiki/2004%E2%80%9305_NHL_lockout",
    "source2": "https://hhof.com/thecollection/stanleycup_factsfirstsfauxpaus.html"
@@ -1182,8 +1182,8 @@
    "diff": 2,
    "type": "truefalse",
    "q": {
-    "ru": "Вратарь Джерри Чиверс рисовал на маске шов за каждую шайбу, попавшую в неё.",
-    "en": "Goalie Gerry Cheevers drew stitches on his mask for every puck that hit it."
+    "ru": "Вратарь Джерри Чиверс рисовал на маске звезду за каждую победу.",
+    "en": "Goalie Gerry Cheevers painted a star on his mask for every win."
    },
    "options": {
     "ru": [
@@ -1195,10 +1195,10 @@
      "Tall tale"
     ]
    },
-   "correct": 0,
+   "correct": 1,
    "fact": {
-    "ru": "К концу карьеры маска была вся в нарисованных швах. Её знает весь хоккей.",
-    "en": "By the end of his career the mask was covered in drawn stitches. Every hockey fan knows it."
+    "ru": "Он рисовал швы: за каждую шайбу, попавшую в маску. К концу карьеры она была вся в швах.",
+    "en": "He drew stitches for every puck that hit his mask. By the end it was covered in them."
    },
    "source": "https://en.wikipedia.org/wiki/Gerry_Cheevers",
    "source2": "https://hockeygods.com/images/21112-Why_The_Stitches_on_Gerry_Cheevers_Mask_____give_credit_to__Frosty__Forristall"
@@ -1391,8 +1391,8 @@
    "diff": 1,
    "type": "truefalse",
    "q": {
-    "ru": "Если вратарю дали малый штраф, на скамейку штрафников вместо него идёт полевой игрок.",
-    "en": "When a goalie gets a minor penalty, a skater sits in the penalty box for him."
+    "ru": "Если вратарю дали малый штраф, он сам идёт на скамейку штрафников.",
+    "en": "When a goalie gets a minor penalty, he goes to the penalty box himself."
    },
    "options": {
     "ru": [
@@ -1404,9 +1404,9 @@
      "Tall tale"
     ]
    },
-   "correct": 0,
+   "correct": 1,
    "fact": {
-    "ru": "Вратарь остаётся в воротах. Отбывать идёт тот, кто был на льду в момент нарушения.",
+    "ru": "Вратарь остаётся в воротах. Отбывать идёт полевой игрок, который был на льду при нарушении.",
     "en": "The goalie stays in net. A teammate who was on the ice at the time serves it."
    },
    "source": "https://en.wikipedia.org/wiki/Penalty_(ice_hockey)",
@@ -1418,8 +1418,8 @@
    "diff": 2,
    "type": "truefalse",
    "q": {
-    "ru": "В НХЛ вратарь не может быть капитаном команды.",
-    "en": "In the NHL a goalie is not allowed to be team captain."
+    "ru": "В НХЛ вратарь может быть капитаном и носить на свитере букву «С».",
+    "en": "In the NHL a goalie can be team captain and wear the C on his jersey."
    },
    "options": {
     "ru": [
@@ -1431,10 +1431,10 @@
      "Tall tale"
     ]
    },
-   "correct": 0,
+   "correct": 1,
    "fact": {
-    "ru": "Так записано в правилах. В 2008 году «Ванкувер» назвал капитаном вратаря Луонго, но без нашивки.",
-    "en": "It's in the rules. In 2008 Vancouver named goalie Roberto Luongo captain, but without the C."
+    "ru": "Правила это запрещают. В 2008 году «Ванкувер» назвал капитаном вратаря Луонго, но без нашивки.",
+    "en": "The rules forbid it. In 2008 Vancouver named goalie Roberto Luongo captain, but without the C."
    },
    "source": "https://en.wikipedia.org/wiki/Captain_(ice_hockey)",
    "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
@@ -1724,8 +1724,8 @@
    "diff": 2,
    "type": "truefalse",
    "q": {
-    "ru": "После проброса провинившаяся команда не имеет права менять игроков.",
-    "en": "After icing the puck, the guilty team is not allowed to change players."
+    "ru": "После проброса провинившаяся команда может спокойно сменить уставших игроков.",
+    "en": "After icing the puck, the guilty team is free to change its tired players."
    },
    "options": {
     "ru": [
@@ -1737,10 +1737,10 @@
      "Tall tale"
     ]
    },
-   "correct": 0,
+   "correct": 1,
    "fact": {
-    "ru": "В НХЛ правило ввели в 2005 году, чтобы уставшие не спасались пробросом.",
-    "en": "The NHL added the rule in 2005 so tired players couldn't just ice the puck for a rest."
+    "ru": "Нельзя: в НХЛ с 2005 года после проброса виноватая команда остаётся на льду тем же составом.",
+    "en": "No: since 2005 the NHL makes the team that iced the puck keep the same players on the ice."
    },
    "source": "https://en.wikipedia.org/wiki/Icing_(ice_hockey)",
    "source2": "https://media.nhl.com/site/asset/public/ext/2021-22/2021-22Rules.pdf"
@@ -2471,7 +2471,7 @@
    "diff": 2,
    "type": "text",
    "q": {
-    "ru": "Какая сборная в 2022 году впервые в истории выиграла олимпийский турнир?",
+    "ru": "Какая сборная в 2022 году впервые выиграла олимпийский хоккейный турнир?",
     "en": "Which country won its first-ever Olympic men's hockey gold in 2022?"
    },
    "options": {
@@ -4179,65 +4179,65 @@
   },
   {
    "id": "b3_140",
-   "topic": "mind",
+   "topic": "history",
    "diff": 3,
    "type": "text",
    "q": {
-    "ru": "Какой психолог изучал «осознанную практику» у скрипачей и спортсменов?",
-    "en": "Which psychologist studied \"deliberate practice\" in violinists and athletes?"
+    "ru": "Кого в 2010 году первыми из женщин приняли в Зал хоккейной славы?",
+    "en": "Who in 2010 were the first women inducted into the Hockey Hall of Fame?"
    },
    "options": {
     "ru": [
-     "Альберт Бандура",
-     "Андерс Эрикссон",
-     "Кэрол Дуэк",
-     "Даниэль Канеман"
+     "Хоффман и Рео",
+     "Рео и Уикенхайзер",
+     "Найт и Пулен",
+     "Джеймс и Гранато"
     ],
     "en": [
-     "Albert Bandura",
-     "Anders Ericsson",
-     "Carol Dweck",
-     "Daniel Kahneman"
+     "Hoffman & Rheaume",
+     "Rheaume & Wickenheiser",
+     "Knight & Poulin",
+     "James & Granato"
+    ]
+   },
+   "correct": 3,
+   "fact": {
+    "ru": "Канадка Анджела Джеймс и американка Камми Гранато.",
+    "en": "Angela James of Canada and Cammi Granato of the United States."
+   },
+   "source": "https://en.wikipedia.org/wiki/Angela_James",
+   "source2": "https://www.hhof.com/induction_archives/ind10Granato.shtml"
+  },
+  {
+   "id": "b3_141",
+   "topic": "history",
+   "diff": 2,
+   "type": "text",
+   "q": {
+    "ru": "Кто из вратарей одержал больше всех побед в истории НХЛ: 691?",
+    "en": "Which goalie has the most wins in NHL history, with 691?"
+   },
+   "options": {
+    "ru": [
+     "Роберто Луонго",
+     "Мартин Бродёр",
+     "Патрик Руа",
+     "Марк-Андре Флёри"
+    ],
+    "en": [
+     "Roberto Luongo",
+     "Martin Brodeur",
+     "Patrick Roy",
+     "Marc-Andre Fleury"
     ]
    },
    "correct": 1,
    "fact": {
-    "ru": "Он показал: важны не просто часы, а работа над тем, что пока не получается.",
-    "en": "He showed it isn't just hours that count, but working on what you can't do yet."
+    "ru": "Почти всю карьеру он провёл в «Нью-Джерси» и выиграл три Кубка Стэнли.",
+    "en": "He spent almost his whole career in New Jersey and won three Stanley Cups."
    },
-   "source": "https://en.wikipedia.org/wiki/K._Anders_Ericsson",
-   "source2": "https://kantor.comminfo.rutgers.edu/t/MLIS/551/public_dump/morris_a_11.html"
-  },
-  {
-   "id": "b3_141",
-   "topic": "mind",
-   "diff": 2,
-   "type": "text",
-   "q": {
-    "ru": "Какое лакомство предлагали детям в знаменитом опыте Стэнфорда на умение ждать?",
-    "en": "What treat were kids offered in the famous Stanford experiment about waiting?"
-   },
-   "options": {
-    "ru": [
-     "Яблоко",
-     "Шоколад",
-     "Зефир",
-     "Мороженое"
-    ],
-    "en": [
-     "An apple",
-     "Chocolate",
-     "A marshmallow",
-     "Ice cream"
-    ]
-   },
-   "correct": 2,
-   "fact": {
-    "ru": "Не съешь сразу, подождёшь 15 минут: получишь два. Опыт придумал Уолтер Мишел.",
-    "en": "Wait about 15 minutes without eating it and you get two. Walter Mischel designed the test."
-   },
-   "source": "https://en.wikipedia.org/wiki/Stanford_marshmallow_experiment",
-   "source2": "https://jasoncollins.blog/2018/05/31/the-marshmallow-test-held-up-ok/"
+   "source": "https://en.wikipedia.org/wiki/Martin_Brodeur",
+   "source2": "https://www.hockey-reference.com/players/b/brodema01.html"
   },
   {
    "id": "b3_142",
@@ -4272,34 +4272,34 @@
   },
   {
    "id": "b3_143",
-   "topic": "mind",
+   "topic": "history",
    "diff": 1,
-   "type": "text",
+   "type": "number",
    "q": {
-    "ru": "Как называют привычку подбадривать и направлять себя словами во время игры?",
-    "en": "What do you call the habit of coaching and encouraging yourself with words during a game?"
+    "ru": "Какой по счёту командой НХЛ стал «Сиэтл Кракен» в 2021 году?",
+    "en": "When the Seattle Kraken joined in 2021, what number team were they in the NHL?"
    },
    "options": {
     "ru": [
-     "Жеребьёвка",
-     "Разминка",
-     "Заминка",
-     "Разговор с собой"
+     "30-й",
+     "31-й",
+     "32-й",
+     "33-й"
     ],
     "en": [
-     "A coin toss",
-     "A warm-up",
-     "A cool-down",
-     "Self-talk"
+     "30th",
+     "31st",
+     "32nd",
+     "33rd"
     ]
    },
-   "correct": 3,
+   "correct": 2,
    "fact": {
-    "ru": "Короткие слова вроде «спокойно» или «дальше» помогают вернуть внимание.",
-    "en": "Short cues like \"calm\" or \"next one\" help bring your focus back."
+    "ru": "Клуб начал играть в сезоне 2021/22. Кракен: морское чудище из легенд.",
+    "en": "The team began play in 2021-22. A kraken is a sea monster from old legends."
    },
-   "source": "https://en.wikipedia.org/wiki/Sport_psychology",
-   "source2": "https://www.sportsperformancebulletin.com/psychology/coping-with-emotions/motivation-in-sports-psychology"
+   "source": "https://en.wikipedia.org/wiki/Seattle_Kraken",
+   "source2": "https://www.thecanadianencyclopedia.ca/en/article/national-hockey-league"
   },
   {
    "id": "b3_144",
@@ -4490,8 +4490,8 @@
    "diff": 1,
    "type": "truefalse",
    "q": {
-    "ru": "На Уимблдоне теннисисты обязаны играть в белой одежде.",
-    "en": "At Wimbledon, players have to wear white."
+    "ru": "На Уимблдоне теннисисты могут играть в одежде любого цвета.",
+    "en": "At Wimbledon, players can wear any color they like."
    },
    "options": {
     "ru": [
@@ -4503,10 +4503,10 @@
      "Tall tale"
     ]
    },
-   "correct": 0,
+   "correct": 1,
    "fact": {
-    "ru": "Правилу больше ста лет. Белыми должны быть даже кепки и напульсники.",
-    "en": "The rule is more than a hundred years old. Even caps and wristbands must be white."
+    "ru": "Нет: там обязательна белая форма. Правилу больше ста лет, белыми должны быть даже кепки.",
+    "en": "No: white is required. The rule is more than a hundred years old, and even caps must be white."
    },
    "sport": "tennis",
    "source": "https://en.wikipedia.org/wiki/The_Championships,_Wimbledon",
@@ -4611,35 +4611,35 @@
   {
    "id": "b3_154",
    "topic": "sports",
-   "diff": 1,
+   "diff": 2,
    "type": "number",
    "q": {
-    "ru": "Сколько иннингов в обычном матче бейсбола?",
-    "en": "How many innings are in a regular baseball game?"
+    "ru": "Сколько хоум-ранов выбил за карьеру Хэнк Аарон?",
+    "en": "How many home runs did Hank Aaron hit in his career?"
    },
    "options": {
     "ru": [
-     "7",
-     "9",
-     "10",
-     "12"
+     "660",
+     "714",
+     "755",
+     "762"
     ],
     "en": [
-     "7",
-     "9",
-     "10",
-     "12"
+     "660",
+     "714",
+     "755",
+     "762"
     ]
    },
-   "correct": 1,
+   "correct": 2,
    "fact": {
-    "ru": "Если после девяти ничья, играют дополнительные иннинги.",
-    "en": "If it's tied after nine, the teams play extra innings."
+    "ru": "В 1974 году он побил рекорд Бейба Рута: 714.",
+    "en": "In 1974 he passed Babe Ruth's record of 714."
    },
    "sport": "baseball",
    "region": "en",
-   "source": "https://en.wikipedia.org/wiki/Inning",
-   "source2": "http://www.baseballexplained.com"
+   "source": "https://www.baseball-reference.com/players/a/aaronha01.shtml",
+   "source2": "https://baseballhall.org/hall-of-famers/aaron-hank"
   },
   {
    "id": "b3_155",
@@ -5131,7 +5131,7 @@
    },
    "correct": 0,
    "fact": {
-    "ru": "Ему 42 года, он водитель ледового комбайна, а его клюшка лежит рядом с клюшками легенд.",
+    "ru": "Ему было 42 года, он водил ледовый комбайн, а его клюшка лежит рядом с клюшками легенд.",
     "en": "He was a 42-year-old Zamboni driver, and his stick sits next to the sticks of legends."
    },
    "story": "ayres",
