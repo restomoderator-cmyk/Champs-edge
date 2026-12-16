@@ -21,7 +21,7 @@ KART_LEN = 1.18          # от щелчка до конца ролика
 CRT_AT = 0.65            # выключение кинескопа через столько после начала щелчка
 CRT_FRAMES = 14
 DEFAULTS = {
-    'ru': {'tag': 'ТРЮК ОТ ДЕДА', 'tag_final': 'ТРЮКИ ОТ ДЕДА', 'speaker': 'ДЕД', 'handle': '@edgechamps_ru', 'tempo': 0.96},
+    'ru': {'tag': 'ТРЮК ОТ ДЕДА', 'tag_final': 'ТРЮКИ ОТ ДЕДА', 'speaker': 'ДЕД', 'handle': '@edgechamps_ru', 'tempo': 1.0},
     'en': {'tag': "GRAMPS' TRICK", 'tag_final': "GRAMPS' TRICKS", 'speaker': 'GRAMPS', 'handle': '@edgechamps', 'tempo': 1.0},
 }
 
