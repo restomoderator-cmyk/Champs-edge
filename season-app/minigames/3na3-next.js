@@ -152,7 +152,7 @@
     else if (t) a = r() < 0.5 ? [t, y] : [y, t];
     else { var y2 = yard.filter(function (e) { return e !== y; }); a = [y, y2[Math.floor(r() * y2.length)]]; }
     if (a.length === 2 && a[0] === 'mom') a.reverse();
-    return a.map(function (k, i) { return { k: k, t: a.length === 1 ? 22 + r() * 40 : i ? 58 + r() * 34 : 15 + r() * 25, done: 0 }; });
+    return a.map(function (k, i) { return { k: k, t: a.length === 1 ? 15 + r() * 30 : i ? 45 + r() * 30 : 10 + r() * 20, done: 0 }; });
   }
   function r3New(o) {
     o = o || {}; var lv = o.level || 0, tier = r3TierOf(lv), pair = r3Pair(o.pair), rest = r3Rest(pair), rc = r3Cfg(lv), i, k, q;

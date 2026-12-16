@@ -8,8 +8,8 @@ const SAVE = () => { const d = {}, st = {}; for (let i = 1; i <= 20; i++) { d[i]
     if (o.time) { /* часы телефона: ставим дату */ }
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
     if (o.time) await p.clock.install({ time: new Date(o.time) });
-    await p.addInitScript(([s, extra]) => { if (!localStorage.getItem('ce-season-mvp-3')) localStorage.setItem('ce-season-mvp-3', JSON.stringify(Object.assign(s, extra || {}))); }, [SAVE(), o.save || null]);
-    await p.goto('file://' + D + '/test-next.html'); if (o.time) await p.clock.runFor(800); else await p.waitForTimeout(700); if (!o.full) await p.evaluate(() => window.__mvp.seg(4)); return p; };
+    // сохранение кладём без addInitScript: на file:// он при перезагрузке иногда видит пустое хранилище и затирает сохранение
+    await p.goto('file://' + D + '/test-next.html'); await p.evaluate(([s, extra]) => { localStorage.clear(); localStorage.setItem('ce-season-mvp-3', JSON.stringify(Object.assign(s, extra || {}))); }, [SAVE(), o.save || null]); await p.reload(); if (o.time) await p.clock.runFor(800); else await p.waitForTimeout(700); if (!o.full) await p.evaluate(() => window.__mvp.seg(4)); return p; };
   const shot = async (p, n) => { if (OUT) await p.screenshot({ path: OUT + '/' + n + '.png' }); };
   const act = (p, a, k) => p.evaluate(([a, k]) => { const e = document.createElement('button'); e.setAttribute('data-act', a); if (k) e.setAttribute('data-k', k); e.style.display = 'none'; document.getElementById('app').appendChild(e); e.click(); }, [a, k || '']);
   const S = p => p.evaluate(() => JSON.parse(JSON.stringify(window.__mvp.s())));
