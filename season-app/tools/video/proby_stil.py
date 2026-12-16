@@ -97,7 +97,7 @@ def frame_a(t, WS, T):
             A.ice_spray(fx, hx + 14, GY - 1, seg(u, tu + 0.36, tu + 0.75), 1)
         A.eyes_cloud(fx, hx - 2, GY - 96, n_eyes=4, t=t, look=(1, 1), scale=0.62)
         ded_im = A.ded('cross', 'norm', talk)
-        cam = (138, GY - 36, 8)
+        cam = (150, GY - 31, 9)
     elif t < T['a4c']:                           # --- А4б. Низко у льда: шайба стучится в конёк (гэг)
         u = t - T['a4b']
         hx, flip, pose = HX - 9, True, 'squat_helm2'
@@ -152,7 +152,7 @@ def frame_a(t, WS, T):
         ded_im = A.ded('cross', 'joy' if u < 0.5 else 'smirk', talk)
         ded_dy = round(2 * math.sin(seg(u, 0.9, 1.25) * math.pi))          # кивок
         pk = (hx + 23, GY - 1, 0)
-        cam = (146, GY - 36, 8)
+        cam = (152, GY - 31, 9)
 
     A.ded_board(world, ded_im, DEDX, ded_dy)
     A.net(act, bulge, front=False)
@@ -415,7 +415,7 @@ def frame_b(t, WS, T):
         else:
             hero = ('stand', hx, False, -0.15 * spring((u - 0.22) / 0.45, 4.5, 12))
         w = side_scene(t, 0, hero, A.ded('cross', 'smirk', False), net_over=True)
-        f = A.view(w, lerp(92, 97, smooth(seg(u, 0.1, 1.0))), GY - 40, 10)
+        f = A.view(w, lerp(84, 89, smooth(seg(u, 0.1, 1.0))), GY - 40, 10)
         sec = 32 - int(max(0, u - 0.3) / 0.45)
         bug(f, t, T['b7'], 1, '14:%02d' % sec)
     return f
@@ -458,12 +458,10 @@ def dialog(img, WS, LN, t, face, mouth):
     big = fc.resize((280, 231), Image.NEAREST)
     img.paste(big, (x0 + 17, y1 - 14 - 231), big)
     d.rectangle([x0 + 14, y0 - 34, x0 + 110, y0], fill=K.YELLOW); K.text(d, 'ps', 22, x0 + 26, y0 - 27, 'ДЕД', (23, 20, 37))
-    cur = None
+    cur = LN[0]
     for i, ln in enumerate(LN):
         if t >= ln[0][1] - 0.05:
             cur = ln
-    if not cur:
-        return
     words = []
     for w, s, e in cur:
         n = len(w) if t >= e else int(len(w) * seg(t, s, e) + 0.999) if t >= s else 0
@@ -669,6 +667,166 @@ def times_c(WS):
     return T
 
 
+# ================================================================ звук
+SR = 48000
+
+
+def _env(n, a=0.003, r=None):
+    e = np.ones(n); na = max(1, int(a * SR)); e[:na] = np.linspace(0, 1, na)
+    nr = n - na if r is None else min(n, int(r * SR))
+    if nr > 0:
+        e[-nr:] *= np.linspace(1, 0, nr) ** 2
+    return e
+
+
+def _lp(x, a):
+    y = np.empty_like(x); s = 0.0
+    for i in range(len(x)):
+        s += a * (x[i] - s); y[i] = s
+    return y
+
+
+def s_thud(f=85, dur=0.22, seed=1):
+    n = int(dur * SR); t = np.arange(n) / SR; r = np.random.default_rng(seed)
+    return (np.sin(2 * np.pi * f * t * (1 - 0.6 * t / dur)) + 0.35 * _lp(r.uniform(-1, 1, n), 0.2)) * _env(n, 0.002)
+
+
+def s_noise(dur, a=0.5, seed=2, hp=False):
+    n = int(dur * SR); x = np.random.default_rng(seed).uniform(-1, 1, n); l = _lp(x, a)
+    return (x - l if hp else l) * _env(n, 0.02)
+
+
+def s_tone(f0, f1, dur, kind='sin'):
+    n = int(dur * SR); t = np.arange(n) / SR
+    ph = 2 * np.pi * (f0 * t + (f1 - f0) * t * t / (2 * dur))
+    x = np.sin(ph) if kind == 'sin' else np.sign(np.sin(ph)) * 0.6
+    return x * _env(n, 0.003)
+
+
+def s_horn(dur=0.55):
+    n = int(dur * SR); t = np.arange(n) / SR
+    x = sum(((t * f) % 1.0 - 0.5) for f in (196, 247, 294))
+    return _lp(x, 0.12) * _env(n, 0.02, 0.25)
+
+
+def build_audio(kind, voice_wav, WS, T, total, out):
+    import golos as G, muzyka as M
+    v = np.array(G.read_wav(voice_wav), dtype=np.float64) / 32768.0
+    v = v[int(LEAD * SR):]                                   # срез только тишины перед первым словом
+    v[:int(0.004 * SR)] *= np.linspace(0, 1, int(0.004 * SR))
+    v = v / np.max(np.abs(v)) * 0.7
+    n = int(total * SR)
+    mix = np.zeros(n); mix[:len(v)] += v[:n]
+    rng = np.random.default_rng(7)
+    amb = _lp(_lp(rng.uniform(-1, 1, n), 0.04), 0.04)        # гул арены: непрерывный, без склеек
+    amb = amb / np.max(np.abs(amb)) * (0.030 + 0.008 * np.sin(np.arange(n) / SR * 1.3))
+    mix += amb
+
+    def add(x, t, g):
+        s = int(t * SR)
+        if s < n:
+            x = x[:n - s]; mix[s:s + len(x)] += x * g
+
+    if kind == 'a':
+        add(s_thud(80), 0.30, 0.22); add(s_horn(0.5), 0.33, 0.035)
+        for k in ('ya', 'vseh', 'podvel'):
+            add(s_tone(300, 220, 0.09), T[k], 0.05)
+        add(s_thud(55, 0.3), T['podvel'] + 0.4, 0.2)
+        add(s_noise(0.45, 0.6, 3, hp=True), T['a4'] + 0.02, 0.05)
+        add(s_noise(0.3, 0.7, 4, hp=True), T['pryach'] + 0.36, 0.09)
+        for a in (0.28, 0.50):
+            add(s_tone(900, 500, 0.04) + 0.6 * s_thud(180, 0.04)[:int(0.04 * SR)], T['a4b'] + a, 0.16)
+        add(s_tone(700, 400, 0.05), T['a4c'] + 0.22, 0.10)
+        for a in (0.19, 0.46):
+            add(s_noise(0.16, 0.25, 5), T['a5'] + a, 0.10)
+        add(s_tone(350, 900, 0.09), T['a6'] + 0.38, 0.10)
+        add(s_noise(0.2, 0.7, 6, hp=True), T['a6'] + 0.72, 0.05)
+    elif kind == 'b':
+        add(s_thud(80), 0.30, 0.2); add(s_horn(0.6), 0.33, 0.05)
+        add(s_noise(0.3, 0.12, 8), T['a3'] - 0.03, 0.22); add(s_thud(50, 0.35), T['a3'] + 0.1, 0.16)      # перебивка повтора
+        add(s_thud(60, 0.5) * 0.8, T['a3'] + (T['rep2'] - T['a3']) * 0.72, 0.14)                              # замедленный удар в сетку
+        add(s_noise(0.2, 0.12, 9), T['a4'] - 0.02, 0.14)
+        for i in range(4):
+            add(s_noise(0.14, 0.7, 10 + i, hp=True), T['a4'] + 0.05 + i * 0.3, 0.05)
+        add(s_noise(0.35, 0.7, 4, hp=True), T['b5'] + 0.25, 0.1)
+        add(s_tone(1500, 1900, 0.3) * 0.5, T['b5b'] + 0.08, 0.035)                                            # маркер комментатора
+        for a in (0.19, 0.46):
+            add(s_noise(0.16, 0.25, 5), T['a5'] + a, 0.09)
+        for i in range(3):
+            add(s_tone(1200, 1200, 0.025, 'sq'), T['b7'] + 0.3 + i * 0.45, 0.05)                              # время пошло
+    else:
+        bed = M.bed(total, bpm=120)
+        mix += bed[:n] * 0.11
+        sq = lambda f, d=0.06: s_tone(f, f, d, 'sq')
+        add(sq(180, 0.1), 0.33, 0.12); add(sq(120, 0.16), 0.43, 0.12)                                         # гол в свои: «бу-бу»
+        add(sq(990, 0.05), 0.5, 0.07)
+        add(s_noise(0.12, 0.3, 3), T['a2'], 0.1)
+        notes = [660, 622, 587, 554, 523, 494, 466, 440]
+        for i in range(8):                                                                                    # полоска падает: нисходящая гамма
+            add(sq(notes[i], 0.07), T['ya'] + i * 0.2, 0.06)
+        for k in (T['a4'] + 0.12, T['pryach'] + 0.22, T['ot']):
+            add(sq(880, 0.035), k, 0.07)
+        add(sq(660, 0.06), T['shaiby_end'] - 0.05, 0.08); add(sq(990, 0.1), T['shaiby_end'] + 0.02, 0.08)
+        for i in range(6):
+            add(s_noise(0.05, 0.6, 20 + i, hp=True), T['shaiby_end'] + 0.2 + i * 0.125, 0.05)
+        add(s_noise(0.12, 0.3, 3), T['a5'], 0.1)
+        for i, k in enumerate((T['luch'], T['luch'] + 0.2, T['iz'])):
+            add(sq(523 * (1.26 ** i), 0.07), k, 0.06)
+        for i, f in enumerate((523, 659, 784)):
+            add(sq(f, 0.08), T['c7'] + 1.0 + i * 0.08, 0.07)
+    fade = int(0.3 * SR); mix[-fade:] *= np.linspace(1, 0, fade)
+    raw = os.path.join(out, 'mix_raw_%s.wav' % kind)
+    import wave
+    with wave.open(raw, 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((np.clip(mix, -1, 1) * 32767).astype('<i2').tobytes())
+
+    def loud(path):
+        r = subprocess.run(['ffmpeg', '-hide_banner', '-i', path, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
+                           capture_output=True, text=True).stderr
+        return json.loads(r[r.rindex('{'):r.rindex('}') + 1])
+    m = loud(raw)
+    g = -14.0 - float(m['input_i'])
+    fin = os.path.join(out, 'mix_%s.wav' % kind)
+    G.ff('-i', raw, '-af', 'volume=%.2fdB,alimiter=limit=0.84:level=false:attack=3:release=60,aresample=48000' % g, '-ac', '2', fin)
+    m2 = loud(fin)
+    g2 = min(-14.0 - float(m2['input_i']), -1.5 - float(m2['input_tp']))
+    if abs(g2) > 0.1:
+        fin2 = os.path.join(out, 'mix_%s_g.wav' % kind)
+        G.ff('-i', fin, '-af', 'volume=%.2fdB' % g2, fin2); fin = fin2
+    m3 = loud(fin)
+    print('звук %s: %.1f LUFS, пик %.1f dBTP' % (kind, float(m3['input_i']), float(m3['input_tp'])))
+    return fin, v
+
+
+def wave_picture(path, v, WS, title):
+    """Форма волны голоса: слова, паузы и самый резкий скачок между соседними отсчётами (щелчок был бы виден)."""
+    Wd, Hh = 1800, 520
+    im = Image.new('RGB', (Wd, Hh), (20, 24, 40)); d = ImageDraw.Draw(im)
+    dur = len(v) / SR; x0, x1, mid, amp = 40, Wd - 40, 250, 150
+    X = lambda t: x0 + (x1 - x0) * t / dur
+    for i, (w, s, e) in enumerate(WS):
+        d.rectangle([X(s), mid - amp - 10, X(e), mid + amp + 10], fill=(34, 44, 72))
+        K.text(d, 'hj', 26, X(s), mid + amp + 16 + (i % 2) * 24, w, K.CREAM)
+    for i in range(len(WS) - 1):
+        gap = WS[i + 1][1] - WS[i][2]
+        if gap > 0.25:
+            d.rectangle([X(WS[i][2]), mid - amp - 34, X(WS[i + 1][1]), mid - amp - 14], fill=(60, 136, 72))
+            K.text(d, 'hj', 26, X(WS[i][2]) + 4, mid - amp - 62, 'пауза %.2f с (как в записи)' % gap, (140, 230, 150))
+    cols = x1 - x0; step = len(v) / cols
+    for c in range(cols):
+        s = v[int(c * step):int((c + 1) * step)]
+        if len(s):
+            d.line([(x0 + c, mid - s.max() * amp / 0.7), (x0 + c, mid - s.min() * amp / 0.7)], fill=(44, 232, 245))
+    jump = np.abs(np.diff(v)); j = int(jump.argmax())
+    K.text(d, 'hj', 30, 40, 10, title, K.YELLOW)
+    wj = next((w for w, s, e in WS if s <= j / SR <= e), None)
+    K.text(d, 'hj', 26, 40, Hh - 56, 'Запись одна, склеек внутри нет: срезано только %.2f с тишины до первого слова, вход плавный (4 мс). Самый резкий скачок соседних отсчётов %.3f на %.2f с: %s.'
+           % (LEAD, jump.max() / 0.7, j / SR, ('внутри слова «%s», это звук речи, не стык' % wj.strip('«»?.,:')) if wj else 'ВНЕ слова, проверить на слух'), K.CREAM)
+    im.save(path)
+
+
+
 # ================================================================ сборка
 def render(name, frame_fn, WS, LN, T, total, out_dir, sub=True):
     tmp = os.path.join(out_dir, 'video_%s.mp4' % name)
@@ -713,4 +871,11 @@ if __name__ == '__main__':
                 S.paste(f, ((i % cols) * 218, (i // cols) * 396 + 12)); d.text(((i % cols) * 218 + 4, (i // cols) * 396), '%.2f' % (i * step), fill=(255, 255, 0))
             S.save(os.path.join(out, 'sheet_%s.jpg' % k), quality=88)
         else:
-            print(render(k, fn, WS, LN, T, total, out, sub=k != 'c'))
+            vid = render(k, fn, WS, LN, T, total, out, sub=k != 'c')
+            aud, v = build_audio(k, voice, WS, T, total, out)
+            stamp = os.environ.get('STAMP') or datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))).strftime('%d.%m.%Y %H-%M')
+            final = os.path.join(out, 'Проба стиля %s (%s).mp4' % (title, stamp))
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', vid, '-i', aud, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
+                            '-movflags', '+faststart', '-shortest', final], check=True)
+            wave_picture(os.path.join(out, 'zvuk-%s.png' % k), v, WS, 'Голос Деда в пробе «%s»: одна запись, слова и паузы' % title)
+            print(final)
