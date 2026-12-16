@@ -162,6 +162,7 @@
     var day = typeof dayKey === 'function' ? dayKey() : 0, dd = (S.daily || {})[day], nl = S.night ? '' : 'после трёх матчей подряд с холодной головой', d2 = S.done[2] ? '' : 'после матча 2', dedIn = !hubDedCut();
     return '<div class="hdim" data-act="hubx"' + (HUBK ? '' : ' hidden') + '></div>' +
       sheet('yard', 'ДВОР', 'Играешь для себя. В сюжет и в таблицу не идёт.', 2,
+        (typeof ydHubBtn === 'function' ? ydHubBtn(big) : '') +
         big('solo', 'ЗА ГАРАЖАМИ: ОДИН', 'ты, ворота, вратарь', 'data-act="night1" data-hub="night1"', { lock: nl, hl: nw.night, chip: nw.night ? 'НОВОЕ' : '' }) +
         big('team', 'ЗА ГАРАЖАМИ: С РЕБЯТАМИ', 'Штанга пасует, выходы 2 в 1', 'data-act="night2" data-hub="night2"', { lock: nl }) +
         big('star', 'ДВОР НА РЕКОРД', 'серия идеальных бросков', 'data-act="night3" data-hub="night3"', { lock: nl, chip: S.yardRec ? 'РЕКОРД ' + S.yardRec : '' }) +

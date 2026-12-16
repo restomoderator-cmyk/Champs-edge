@@ -40,7 +40,7 @@
      Штанга и Валенок один в один из minigames/dvor-next.js (DVKIDS). У Пушки, Рикошета и Юлы готовых фигурок пока нет: они собраны тем же кодом фигурки (rkKid),
      куртка в цвет из аэрохоккея (A2RIV.col). Временно, до рисунков художника. sx, sy: где стоят у катка */
   var RKKIDS = {
-    sht: { id: 'sht', sx: 24, sy: 268, big: 1, hat: 'none', hair: '#fee761', coat: '#2ce8f5', coat2: '#0099db', scarf: '#ffffff', pants: '#262b44', boots: '#181425', mit: '#e43b44', grin: 1, name: 'ШТАНГА' },
+    sht: { id: 'sht', sx: 24, sy: 268, big: 1, hat: 'none', hair: '#fee761', coat: '#2ce8f5', coat2: '#1d979f', scarf: '#ffffff', pants: '#3a4466', boots: '#181425', mit: '#e43b44', grin: 1, name: 'ШТАНГА' },
     val: { id: 'val', sx: 26, sy: 350, hat: 'ush', hatc: '#5a6988', hat2: '#8b9bb4', hair: '#733e39', coat: '#3e8948', coat2: '#265c42', scarf: '#feae34', pants: '#3a4466', boots: '#8b9bb4', mit: '#733e39', stick: 1, name: 'ВАЛЕНОК' },
     push: { id: 'push', sx: 296, sy: 262, hat: 'ush', hatc: '#3a4466', hat2: '#5a6988', hair: '#3e2731', coat: '#f77622', coat2: '#be4a2f', scarf: '#fee761', pants: '#262b44', boots: '#181425', mit: '#181425', stick: 1, name: 'ПУШКА' },
     rik: { id: 'rik', sx: 290, sy: 334, hat: 'pom', hatc: '#262b44', hat2: '#5a6988', hair: '#181425', coat: '#b55088', coat2: '#68386c', scarf: '#2ce8f5', pants: '#3a4466', boots: '#733e39', mit: '#2ce8f5', name: 'РИКОШЕТ' },

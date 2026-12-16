@@ -26,6 +26,8 @@
        getResult function (вызов) -> 'win' | 'lose' | '': сюда потом встанет настоящий результат мини-игры. Вызов: { day, kid, game, st }
        store    { get(), set(obj) } вместо localStorage (ключ 'ce-dvor-save'). Сохранение только на устройстве, никуда не уходит
        base     приставка к ссылкам мест (по умолчанию ссылки относительные: slalom.html и так далее)
+       noGeo    true: геолокация выключена целиком (вопроса нет, погода только по календарю двора). Выключатель для игры: решение за юристом
+       onAlbum  function (): если задана, в «Шкафчике» появляется кнопка «ВСЕ НАКЛЕЙКИ» (общий альбом игры)
        onPlace  function (place, open, extra): если не задана, открытое место открывает свою ссылку. extra.challenge: вызов, если шли по нему
        art      рисунки художника, см. ниже
      set({ tod, matches, calm, lang, date, events, result, weather }) меняет состояние на ходу (в песочнице этим пользуются переключатели).
@@ -842,7 +844,7 @@
     'Иго-го! Понеслась.': 'Neigh! Off she goes.', 'С Новым годом! Держи редкую наклейку.': 'Happy New Year! Here, a rare sticker.', 'Ох! В Деда Мороза? Смело.': 'Oof! At Father Frost? Bold.', 'Спугнул! В гостей снежком не кидают.': "Scared off! You don't throw snowballs at guests.",
     'Эта наклейка уже на шкафчике.': 'That sticker is already on the locker.', 'РЕДКАЯ НАКЛЕЙКА': 'RARE STICKER', 'Вот это да! Спор твой. Наклейки у тебя уже все.': 'No way! You win the bet. You already have every sticker.',
     'ВАЛЕНОК': 'FELT BOOT', 'ШАЙБА': 'PUCK', 'КЛЮШКА С ИЗОЛЕНТОЙ': 'TAPED STICK', 'КОНЬКИ': 'SKATES', 'ВАРЕЖКА': 'MITTEN', 'БАНКА-МИШЕНЬ': 'TARGET CAN', 'ТЕРМОС С ЧАЕМ': 'TEA THERMOS', 'СВИСТОК': 'WHISTLE', 'САНКИ': 'SLED', 'ЛОШАДЬ С САНЯМИ': 'HORSE AND SLEIGH',
-    'ШКАФЧИК': 'LOCKER', '← ДВОР': '← YARD', 'Пустое место': 'Empty spot', 'Обычная наклейка. Дают ребята за вызов дня.': 'Common sticker. The kids give it for the challenge of the day.', 'Редкая наклейка от гостя двора.': 'Rare sticker from a yard guest.',
+    'ШКАФЧИК': 'LOCKER', 'ВСЕ НАКЛЕЙКИ': 'ALL STICKERS', '← ДВОР': '← YARD', 'Пустое место': 'Empty spot', 'Обычная наклейка. Дают ребята за вызов дня.': 'Common sticker. The kids give it for the challenge of the day.', 'Редкая наклейка от гостя двора.': 'Rare sticker from a yard guest.',
     'Пусто. Выиграй вызов дня у ребят.': 'Empty. Win the challenge of the day.', 'Пусто. Редкий гость заходит раз в неделю. Успей нажать.': 'Empty. A rare guest drops by once a week. Tap in time.',
     'ясно': 'clear', 'снегопад': 'snowfall', 'метель': 'blizzard', 'сильный мороз': 'hard frost', 'оттепель': 'thaw', 'ПОГОДА': 'WEATHER', 'ПОГОДА ВО ДВОРЕ': 'YARD WEATHER', 'Сегодня во дворе: ': 'In the yard today: ',
     'Разрешить телефону узнать, где ты, чтобы погода во дворе была как у тебя за окном?': 'Let the phone find where you are, so the yard weather matches the one outside your window?',
@@ -901,6 +903,7 @@
     '.dv .dv-slot{display:flex;align-items:center;justify-content:center;color:#c0cbdc;font:calc(var(--u)*12)/1 "Press Start 2P","Courier New",monospace}.dv .dv-slot:active{transform:translateY(calc(var(--u)*1))}' +
     '.dv .dv-slot.dv-none{outline:calc(var(--u)*1) dashed #c0cbdc;outline-offset:calc(var(--u)*-7);background:linear-gradient(rgba(24,20,37,.22),rgba(24,20,37,.22)) center/calc(var(--u)*36) calc(var(--u)*48) no-repeat}' +
     '.dv .dv-slot.dv-none.dv-rare{outline-color:#feae34;color:#feae34}' +
+    '.dv .dv-all{top:auto;right:calc(var(--u)*4);bottom:calc(var(--u)*3);height:max(40px,calc(var(--u)*30))}' +
     '.dv-cap{position:absolute;left:calc(var(--u)*6);right:calc(var(--u)*6);top:calc(var(--u)*434);margin:0;text-align:center;color:#ffffff;font:calc(var(--u)*14)/1 "Handjet","Arial Narrow",sans-serif;letter-spacing:.03em}';
 
   function dvorRun(o) {
@@ -971,7 +974,7 @@
     petB.hidden = feedB.hidden = nameB.hidden = true;
     nameB.addEventListener('click', function () { namePanel(); });
     lkB.addEventListener('click', function () { lockerOpen(); });
-    wxB.addEventListener('click', function () { if (st.weather) wxSay(tr('Сегодня во дворе: ')); else wxAsk(); });
+    wxB.addEventListener('click', function () { if (st.weather || o.noGeo) wxSay(tr('Сегодня во дворе: ')); else wxAsk(); });
     petB.addEventListener('click', function () { dog.attn = t + 6; if (sv.dog.sulk) { forgive(); return; } dogSit(6); dogHop(); hearts(dog.x, dog.y - 20, 4); dogSay(DVDOG.pet); sv.dog.pets = (sv.dog.pets || 0) + 1; bondUp(); });
     feedB.addEventListener('click', function () { dog.attn = t + 6; if (sv.dog.sulk) { forgive(); dog.eat = t + 2.2; return; } dogSit(6); if (sv.dog.fed >= DVDOG.fed) { dogSay(DVDOG.full); return; } sv.dog.fed++; dog.eat = t + 2.2; dogSay(DVDOG.feed); bondUp(); });
     sbB.addEventListener('click', function () { armed = !armed; labels(); });
@@ -1212,7 +1215,9 @@
         });
         lock.appendChild(b);
       });
-      lock.appendChild(cap); root.appendChild(lock);
+      lock.appendChild(cap);
+      if (o.onAlbum) { var al = document.createElement('button'); al.type = 'button'; al.className = 'dv-back dv-all'; al.textContent = tr('ВСЕ НАКЛЕЙКИ'); al.addEventListener('click', function () { o.onAlbum(); }); lock.appendChild(al); cap.style.top = 'calc(var(--u)*424)'; }
+      root.appendChild(lock);
     }
 
     /* погода дня. Итог дня лежит в localStorage под ключом DVWXKEY (его же читает слалом). Координаты живут только внутри wxGeo и никуда не пишутся */
@@ -1231,6 +1236,7 @@
       var day = today(), w = dvLsGet(DVWXKEY), same = w && w.date === day && DVWX.indexOf(w.kind) >= 0;
       if (st.weather) { if (same && w.kind === st.weather && w.src === 'test') { wxKind = w.kind; wxSrc = 'test'; wxIcon(); } else wxSet(st.weather, 'test'); return; }
       if (same && w.src !== 'test') { wxKind = w.kind; wxSrc = w.src === 'geo' ? 'geo' : 'date'; wxIcon(); } else wxSet(dvWxByDate(day), 'date');
+      if (o.noGeo) return;   /* геолокация выключена снаружи целиком: погода только по календарю двора */
       if (sv.geo === 'yes') { if (wxSrc !== 'geo') wxGeo(false); }
       else if (!sv.geo && !o.noGeoAsk && !wxAsked) { wxAsked = true; later(1.5, function ask() { if (dead || sv.geo || st.weather) return; if (dim || lock) later(3, ask); else wxAsk(); }); }
     }
@@ -1244,6 +1250,7 @@
       var day = today();
       function fail() { wxBusy = false; if (manual && !dead) wxSay(tr('Погода не ответила. Сегодня она по календарю двора: ')); }
       if (wxBusy || (!manual && wxTried === day)) return;
+      /*GEO: всё обращение к геолокации и службе погоды лежит между этими метками. Сборка без геолокации (SEASON_GEO=0) вырезает кусок целиком*/
       if (typeof navigator === 'undefined' || !navigator.geolocation || typeof fetch !== 'function') { fail(); return; }
       wxBusy = true; wxTried = day;
       try {
@@ -1256,6 +1263,7 @@
             .catch(fail);
         }, function (err) { if (err && err.code === 1) { sv.geo = 'no'; flush(); } fail(); }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 3600000 });
       } catch (e) { fail(); }
+      /*GEO-END*/
     }
 
     /* снеговик */
@@ -1527,4 +1535,4 @@
   if (typeof window !== 'undefined') window.__dvor = { run: dvorRun, tod: dvTod, tods: DVTODS, places: DVPLACES, kids: DVKIDS, isOpen: dvOpen, needText: dvNeedText,
     events: DVEVENTS, eventsFor: dvEventsFor, inRange: dvInRange, snowStage: dvSnowStage, snow: DVSNOW, dog: DVDOG, chal: DVCHAL, en: DVEN, dayStr: dvDayStr,
     holidays: dvHolidays, nightFor: dvNightFor, guestFor: dvGuestFor, masl: dvMasl, bdayKid: dvBdayKid, bday: DVBDAY, bdaySay: DVBDAYSAY, guestHit: DVGUESTHIT, cht: DVCHT, sos: DVSOS,
-    stickers: DVSTICK, think: DVTHINK, badName: dvBadName, weathers: DVWX, weatherNames: DVWXN, weatherByDate: dvWxByDate, weatherFromMeteo: dvWxFromMeteo, weatherKey: DVWXKEY, puddleKey: DVPUDKEY };
+    stickers: DVSTICK, sticker: dvSticker, pen: dvPen, think: DVTHINK, badName: dvBadName, weathers: DVWX, weatherNames: DVWXN, weatherByDate: dvWxByDate, weatherFromMeteo: dvWxFromMeteo, weatherKey: DVWXKEY, puddleKey: DVPUDKEY };
