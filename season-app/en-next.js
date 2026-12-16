@@ -13,18 +13,19 @@
     for (k in ENX.x) { var u = k.toUpperCase(); if (u !== k && ENX.x[u] == null && ENUP[u] == null) ENUP[u] = ENX.x[k].toUpperCase(); if (k.length >= 4 && k.indexOf('<') < 0) ENFR.push([k, ENX.x[k]]); }
     for (i = 0; i < EN.length; i++) if (ENX.x[EN[i][0]] == null) ENFR.push(EN[i]);
     ENFR.sort(function (a, b) { return b[0].length - a[0].length; });
+    function mk(parts, up) { var rx = '^', j; for (j = 0; j < parts.length; j++) rx += (j ? '([\\s\\S]*?)' : '') + (up ? parts[j].toUpperCase() : parts[j]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'); return new RegExp(rx + '$'); }
     ENPAT = ENX.p.map(function (q) {
-      var parts = q[0].split('{}'), lit = '', rx = '^', j;
-      for (j = 0; j < parts.length; j++) { if (parts[j].length > lit.length) lit = parts[j]; rx += (j ? '([\\s\\S]*?)' : '') + parts[j].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'); }
-      return { rx: new RegExp(rx + '$'), lit: lit, en: q[1], n: q[0].replace(/\{\}/g, '').length };
+      var parts = q[0].split('{}'), lit = '', j; for (j = 0; j < parts.length; j++) if (parts[j].length > lit.length) lit = parts[j];
+      return { rx: mk(parts), up: mk(parts, true), lit: lit, ulit: lit.toUpperCase(), en: q[1], n: q[0].replace(/\{\}/g, '').length };
     }).sort(function (a, b) { return b.n - a.n; });
   }
+  function enFill(en, m) { return en.replace(/\{(\d+)\}/g, function (a, n) { var g = m[+n + 1]; return g == null ? '' : ENCYR.test(g) ? enTr(g) : g; }); }
   function enCore(e) {   // e: строка без пробелов по краям, с русскими буквами
-    var v = ENX.x[e], i, m; if (v != null) return v;
-    for (i = 0; i < ENPAT.length; i++) { var P = ENPAT[i]; if (P.lit && e.indexOf(P.lit) < 0) continue; m = P.rx.exec(e); if (m) return P.en.replace(/\{(\d+)\}/g, function (a, n) { var g = m[+n + 1]; return g == null ? '' : ENCYR.test(g) ? enTr(g) : g; }); }
+    var v = ENX.x[e], i, m, P; if (v != null) return v;
+    for (i = 0; i < ENPAT.length; i++) { P = ENPAT[i]; if (e.indexOf(P.lit) < 0) continue; m = P.rx.exec(e); if (m) return enFill(P.en, m); }
     v = ENUP[e]; if (v != null) return v;
-    if (e === e.toUpperCase() && e.length > 3) { for (i = 0; i < ENPAT.length; i++) { var Q = ENPAT[i]; if (!Q.up) Q.up = new RegExp(Q.rx.source.toUpperCase().replace(/\\S/g, '\\s'), ''); m = Q.up.exec(e); if (m && Q.lit) return Q.en.toUpperCase().replace(/\{(\d+)\}/g, function (a, n) { var g = m[+n + 1]; return g == null ? '' : ENCYR.test(g) ? enTr(g) : g; }); } }
-    var t = e, up = e.toUpperCase();
+    if (e === e.toUpperCase() && e.length > 3) for (i = 0; i < ENPAT.length; i++) { P = ENPAT[i]; if (P.ulit === P.lit || e.indexOf(P.ulit) < 0) continue; m = P.up.exec(e); if (m) return enFill(P.en.toUpperCase().replace(/\{(\d+)\}/g, '{$1}'), m); }
+    var t = e;
     for (i = 0; i < ENFR.length; i++) {
       var k = ENFR[i][0], at = t.indexOf(k), from = 0;
       while (at >= 0) {
@@ -38,7 +39,7 @@
   }
   function enTr(t) {
     t = String(t); if (!ENCYR.test(t)) return t; var c = ENCACHE[t]; if (c != null) return c; if (!ENPAT) enPrep();
-    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(t), e = m[2].replace(/\u00a0/g, ' '), r = ENX.x[e]; if (r == null) { var n = enNorm(e); r = n !== e && ENX.x[n] != null ? ENX.x[n] : enCore(n === e ? e : (ENX.x[n] != null ? n : e)); }
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(t), r = enCore(enNorm(m[2]));
     if (ENCYR.test(r)) { var lk = window.__enLeak; if (lk[t] == null) lk[t] = r; }
     r = m[1] + r + m[3]; if (++ENCN > 6000) { ENCACHE = {}; ENCN = 0; } return (ENCACHE[t] = r);
   }
@@ -52,8 +53,8 @@
     var tags = [], s = '', i, has = false; for (i = 0; i < nodes.length; i++) { s += enSer(nodes[i], tags); if (nodes[i].nodeType === 1) has = true; }
     if (!ENCYR.test(s)) return;
     if (has) {
-      var e = enNorm(s); if (!ENPAT) enPrep(); var r = ENX.x[e]; if (r == null) { r = enCore(e); if (ENCYR.test(r) || r.indexOf('<') < 0 && e.indexOf('<') >= 0) r = null; }
-      if (r != null && !ENCYR.test(r)) {
+      var e = enNorm(s); if (!ENPAT) enPrep(); var r = enCore(e); if (ENCYR.test(r)) r = null;
+      if (r != null) {
         var use = {}, html = r.split(/(<\/?(?:b|i|em|strong|u|br)>)/).map(function (p, j) { if (!(j % 2)) return enEsc(p); var mm = /^<(\w+)>$/.exec(p); if (!mm) return p; var nm = mm[1].toUpperCase(), cnt = use[nm] = (use[nm] || 0) + 1, seen = 0; for (var q = 0; q < tags.length; q++) if (tags[q].nodeName === nm && ++seen === cnt) { var o = tags[q].cloneNode(false).outerHTML; return nm === 'BR' ? o : o.replace(/<\/\w+>$/, ''); } return p; }).join('');
         var lead = /^\s*/.exec(s)[0], tail = /\s*$/.exec(s)[0], tpl = document.createElement('template'); tpl.innerHTML = enEsc(lead) + html + enEsc(tail);
         par.insertBefore(tpl.content, nodes[0]); for (i = 0; i < nodes.length; i++) par.removeChild(nodes[i]); return;

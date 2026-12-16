@@ -352,7 +352,13 @@ export function createService(o) {
     let n = 0; for (const r of await store.dayResults(day)) if (r.flags === 0) { for (const s of scopes(r)) await store.histAdd(day, s, r.total, 1); n++; }
     return { day, counted: n };
   }
-  async function cron() { const out = { cleanup: await cleanup() }; if (o.peer) out.sync = await syncRun(); return out; }
+  // по расписанию (раз в 1–2 минуты): обмен с соседом каждый раз, уборка не чаще раза в час
+  async function cron() {
+    const out = {}, last = Number(await store.getState('cleanup:at')) || 0;
+    if (o.peer) out.sync = await syncRun();
+    if (now() - last >= H) { await store.setState('cleanup:at', now()); out.cleanup = await cleanup(); }
+    return out;
+  }
 
   // ---------- модерация (только с секретом ADMIN_SECRET из настроек платформы) ----------
   async function admin(path, body, headers) {

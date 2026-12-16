@@ -1,0 +1,22 @@
+# Английская версия (17 декабря): словарь en-data.json и модуль en-next.js встают в сборку, язык выбирается сам и запоминается.
+# Запускается из build_next.py последним. Сборка только по-русски (как раньше): SEASON_EN=0 python3 build_next.py.
+import os as _os, json as _json
+p='mvp2.html';s=open(p,encoding='utf-8').read()
+def fin(a,b,n=1):
+    global s
+    assert s.count(a)==n,(s.count(a),a[:70]); s=s.replace(a,b)
+_d = _os.path.dirname(_os.path.abspath(__file__))
+if _os.environ.get('SEASON_EN', '1') != '0':
+    _e = open(_d + '/en-next.js', encoding='utf-8').read(); assert chr(8212) not in _e
+    _a = s.index("  function tr(t) {\n    if (S.lang !== 'en' || !t) return t; t = String(t); if (TRC[t] != null)"); _b = s.index("  function hx(html) {", _a)
+    s = s[:_a] + _e + s[_b:]
+    fin("    if (S.lang === 'en') S.lang = 'ru';\n", "    if (S.lang !== 'en' && S.lang !== 'ru') { S.lang = enAuto(); enApply(); }\n")
+    fin("if (tk === 'lang') S.lang = S.lang === 'en' ? 'ru' : 'en'; else", "if (tk === 'lang') { S.lang = S.lang === 'en' ? 'ru' : 'en'; enApply(); } else")
+    fin("\n  pxHomeFix();\n  home();\n})();", "\n  enInit();\n  pxHomeFix();\n  home();\n})();")
+    # выбор языка: первой строкой в настройках
+    fin("screen('НАСТРОЙКИ', '<span class=\"tag\">НАСТРОЙКИ</span>' + tg('sound'", "screen('НАСТРОЙКИ', '<span class=\"tag\">НАСТРОЙКИ</span>' + enLangBtn() + tg('sound'")
+    _data = open(_d + '/en-data.json', encoding='utf-8').read(); assert chr(8212) not in _data
+    _k = s.rindex('<script>')
+    s = s[:_k] + '<script>window.__enData = ' + _data.replace('</', '<\\/') + ';</script>\n' + s[_k:]
+assert chr(8212) not in s
+open(p,'w',encoding='utf-8').write(s)

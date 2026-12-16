@@ -1,0 +1,13 @@
+# Описание API Gateway для Яндекс Облака. Подставить id функции и id сервисного аккаунта (см. DEPLOY.md, шаг 6).
+openapi: 3.0.0
+info: { title: matchday, version: 1.0.0 }
+paths:
+  /v1/{proxy+}:
+    x-yc-apigateway-any-method:
+      parameters:
+        - { name: proxy, in: path, required: true, schema: { type: string } }
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: ВСТАВИТЬ-ID-ФУНКЦИИ
+        service_account_id: ВСТАВИТЬ-ID-СЕРВИСНОГО-АККАУНТА
+        payload_format_version: '1.0'

@@ -1,0 +1,21 @@
+# Образец настроек Cloudflare Workers. Скопировать в wrangler.toml (рядом), подставить database_id.
+# Секретов здесь нет и быть не должно: они задаются командой «wrangler secret put ИМЯ» (см. DEPLOY.md).
+name = "matchday"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "matchday"
+database_id = "ВСТАВИТЬ-ID-БАЗЫ-ИЗ-ШАГА-wrangler-d1-create"
+migrations_dir = "../../migrations/d1"
+
+[triggers]
+crons = ["*/2 * * * *"]   # раз в две минуты: обмен с Яндексом, раз в час уборка
+
+[vars]
+REGION = "na"
+PEER_REGION = "ru"
+PEER_URL = "https://АДРЕС-РОССИЙСКОГО-СЕРВЕРА"      # без /v1 на конце
+ORIGINS = "https://edgeseason.com,https://www.edgeseason.com,capacitor://localhost"
+PUBLIC_URL = "https://edgeseason.com/"
