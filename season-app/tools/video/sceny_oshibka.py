@@ -606,7 +606,7 @@ def sc_hide(img, S, t, f):
     d = ImageDraw.Draw(img)
     # шайба приезжает справа и остаётся одна
     pxk = ease_out(dt / 0.7)
-    pk = 1260 - 540 * pxk - cam
+    pk = 1260 - 510 * pxk - cam
     if dt < 0.6:
         trail(d, int(pk), 1098, -1, 3)
     puck(d, int(pk), 1100, 1.3)
@@ -620,7 +620,7 @@ def sc_hide(img, S, t, f):
         sq = max(0.2, 1 - dt / turn * 0.8) if dt > turn - 0.1 else 1.0
     else:
         k = clamp((dt - turn) / 1.45)
-        x = 650 - 290 * (k * k * 0.4 + k * 0.6) - cam
+        x = 650 - 250 * (k * k * 0.4 + k * 0.6) - cam
         fig = K.sprite(P_PUSH[int((dt - turn) / 0.2) % 2])
         flip = True
         sq = min(1.0, 0.3 + (dt - turn) / 0.08)
@@ -671,12 +671,12 @@ def sc_answer(img, S, t, f):
     """Шайба ждёт на льду. Малой спиной к ней; на слове «исправить» разворачивается и едет к шайбе."""
     T, TX = S['T'], S['TX']
     dt = t - T['answer']
-    cam = -160
+    cam = -330 + 170 * smooth(dt / 1.4)        # камера ведёт от Деда к шайбе: ответ вон там
     bg_wide(img, t, 'calm', cam)
     dfx0 = t - T['fix']
-    ded_gate(img, S, t, f, 170, 'point', 'norm' if dfx0 < 0 else 'smirk', dy=hop(dt - 0.05, 0.25, 26) + hop(dfx0, 0.25, 26))
+    ded_gate(img, S, t, f, 10 - cam, 'point', 'norm' if dfx0 < 0 else 'smirk', dy=hop(dt - 0.05, 0.25, 26) + hop(dfx0, 0.25, 26))
     d = ImageDraw.Draw(img)
-    pk = 880
+    pk = 750 - cam
     ring(d, int(pk), 1096, t, K.YELLOW, 92, 30)
     puck(d, int(pk), 1100, 1.3)
     dfx = t - T['fix']
@@ -684,7 +684,7 @@ def sc_answer(img, S, t, f):
     px = 8
     dtn = t - T['turn']
     d3 = t - T['three']
-    x = 520
+    x = 400 - cam
     if dtn < 0:
         fig, flip, sq = K.sprite(P_SQUAT), True, 1.0
         x += (3 if (f // 4) % 2 else -3)
@@ -693,7 +693,7 @@ def sc_answer(img, S, t, f):
         sq = clamp(abs(dtn - 0.06) / 0.08, 0.2, 1.0) if dtn < 0.14 else 1.0
         flip = dtn < 0.06
     else:
-        x = 520 + 130 * smooth(d3 / 0.9)
+        x = 560 + 110 * smooth(d3 / 0.9)
         fig, flip, sq = K.sprite(P_PUSH[int(d3 / 0.22) % 2]), False, 1.0
         chips(d, int(x) - 110, FLOOR - 10, (d3 % 0.22) * 1.6, 5, seed=int(d3 / 0.22), spread=70)
     y = FLOOR + hop(dtn - 0.1, 0.26, 34)
@@ -739,8 +739,8 @@ def sc_blade(img, S, t, f):
     dln = t - T['lane']
     bg_wide(img, t, 'calm', 40)
     d = ImageDraw.Draw(img)
-    px = 8
-    cx, base = 400, FLOOR + 6
+    px = 9
+    cx, base = 390, FLOOR + 14
     bx, by = cx + 20 * px - 22, base - 8          # носок крюка
     if db < 0:
         fig = K.sprite(P_STAND)
@@ -778,7 +778,7 @@ def sc_call(img, S, t, f):
     # партнёр дальше, справа, лицом к Малому
     ppx = 6
     pcx, pfl = 800, 1010
-    pass_at, fly = 0.16, 0.3
+    pass_at, fly = 0.08, 0.22
     psp = 'feet_together' if ds < pass_at else 'pass'
     shadow(d, pcx, pfl - 4, 200)
     put(img, K.sprite(BARB % psp), ppx, pcx, pfl + hop(ds - 0.04, 0.2, 18), flip=True)
