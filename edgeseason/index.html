@@ -22,7 +22,7 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
 <meta name="description" content="Сезон: пиксельная хоккейная игра про голову. Нервничаешь, и прицел плывёт. Умеешь остыть, и игра получается. Скоро. 12+. Season: a pixel hockey game about your head. Coming soon.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Сезон / Season">
-<meta property="og:title" content="Сезон. Скоро / Season. Coming soon">
+<meta property="og:title" content="Сезон скоро / Season's coming">
 <meta property="og:description" content="Пиксельная хоккейная игра про голову. A pixel hockey game about your head.">
 <meta property="og:url" content="https://edgeseason.com/">
 <meta property="og:image" content="https://edgeseason.com/img/preview.png">
@@ -60,16 +60,29 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
 
 <main>
 
-<!-- Первый экран -->
+<!-- Первый экран, он же вся страница: заголовок, отсчёт, напоминание, каналы и Дед с Малым.
+     Описание игры, кадры и карточки героев убраны по решению владельца («компактно, с интригой»),
+     их разметка лежит в zapas-den-vyhoda.html на день выхода. -->
 <section class="hero">
   <div class="wrap hero__grid">
-    <div>
-      <span class="tag tag--red blink"><span lang="ru">СКОРО</span><span lang="en">COMING SOON</span></span>
-      <h1 class="hero__title"><span lang="ru">СЕЗОН</span><span lang="en">SEASON</span></h1>
+    <div class="hero__head">
+      <h1 class="hero__title">
+        <span lang="ru"><span class="hero__w">СЕЗОН</span> <span class="hero__w hero__w--soon">СКОРО</span></span>
+        <span lang="en"><span class="hero__w">SEASON'S</span> <span class="hero__w hero__w--soon">COMING</span></span>
+      </h1>
       <p class="hero__sub">
         <span lang="ru">Пиксельная хоккейная игра про голову</span>
         <span lang="en">A pixel hockey game about your head</span>
       </p>
+    </div>
+
+    <div class="duo">
+      <img class="duo__man duo__man--ded px" src="img/ded.png" width="40" height="84" alt="Дед, старый тренер. Gramps, the old coach.">
+      <img class="duo__man duo__man--kid px" src="img/kid.png" width="40" height="72" alt="Малой, нападающий. Kiddo, a forward.">
+      <span class="duo__ice" aria-hidden="true"></span>
+    </div>
+
+    <div class="hero__body">
       <!-- Обратный отсчёт до выхода. Момент выхода стоит в <html data-launch> (время UTC), считает js/site.js. -->
       <div class="cd" id="cd" role="timer" aria-live="off">
         <div class="cd__c"><b data-cd="d">--</b><i><span lang="ru">ДНЕЙ</span><span lang="en">DAYS</span></i></div>
@@ -87,107 +100,26 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
         <span lang="en">Puck drops <b>January 1, 2027</b> at 00:00 Moscow time.</span>
         <span class="when__my" id="whenMy" hidden></span>
       </p>
-      <div class="hero__cta" id="cta">
-        <a class="btn" href="#remind">
-          <span lang="ru">НАПОМНИТЬ О ВЫХОДЕ</span><span lang="en">REMIND ME AT LAUNCH</span>
-        </a>
+
+      <!-- Напоминание: событие в календаре телефона (.ics) или в Google Календаре. Почту и телефон не спрашиваем. -->
+      <div class="remind" id="cta">
+        <div class="remind__act" lang="ru">
+          <a class="btn" href="season-ru.ics" download="season-ru.ics" type="text/calendar">НАПОМНИТЬ О ВЫХОДЕ</a>
+          <p class="remind__alt">Добавит выход в календарь телефона. <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%D0%A1%D0%B5%D0%B7%D0%BE%D0%BD%3A%20%D0%B8%D0%B3%D1%80%D0%B0%20%D0%B2%D1%8B%D1%88%D0%BB%D0%B0&amp;dates=20261231T210000Z%2F20261231T213000Z&amp;details=https%3A%2F%2Fedgeseason.com%2F%3Flang%3Dru" target="_blank" rel="noopener">Или в Google Календарь</a></p>
+        </div>
+        <div class="remind__act" lang="en">
+          <a class="btn" href="season-en.ics" download="season-en.ics" type="text/calendar">REMIND ME AT LAUNCH</a>
+          <p class="remind__alt">Adds the launch to your phone's calendar. <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Season%3A%20the%20game%20is%20out&amp;dates=20261231T210000Z%2F20261231T213000Z&amp;details=https%3A%2F%2Fedgeseason.com%2F%3Flang%3Den" target="_blank" rel="noopener">Or use Google Calendar</a></p>
+        </div>
+        <!-- Иконка на экран: кнопка видна, только если браузер сам предлагает установку (data-inst="ask", js/site.js).
+             Пошаговые подсказки для iPhone и Android убраны, лежат в zapas-den-vyhoda.html. -->
+        <div class="inst inst--ask">
+          <button class="btn btn--ghost" type="button" data-install><span lang="ru">ПОСТАВИТЬ ИКОНКУ НА ЭКРАН</span><span lang="en">ADD THE ICON TO YOUR SCREEN</span></button>
+        </div>
       </div>
-      <div class="hero__lead" lang="ru">
-        <p>Нервничаешь: прицел плывёт, броски не идут.</p>
-        <p>Умеешь остыть: <b>игра получается</b>.</p>
-        <p>Пройди путь от двора до взрослой карьеры. А потом сам стань тренером.</p>
-      </div>
-      <div class="hero__lead" lang="en">
-        <p>Get rattled and your aim blurs. Shots go wide.</p>
-        <p>Learn to cool down and <b>the game opens up</b>.</p>
-        <p>Go from the backyard rink to the pros. Then become the coach yourself.</p>
-      </div>
-      <ul class="chips">
-        <li>12+</li>
-        <li><span lang="ru">СНАЧАЛА НА САЙТЕ</span><span lang="en">FIRST ON THE WEB</span></li>
-        <li><span lang="ru">ПОТОМ НА IPHONE</span><span lang="en">IPHONE LATER</span></li>
-      </ul>
-    </div>
 
-    <div class="stage" aria-hidden="true">
-      <div class="phone"><img src="img/shot-ice.webp" width="780" height="1520" alt=""></div>
-      <img class="stage__man stage__man--ded px" src="img/ded.png" width="40" height="84" alt="">
-      <img class="stage__man stage__man--kid px" src="img/kid.png" width="40" height="72" alt="">
-      <span class="stage__ice"></span>
-    </div>
-  </div>
-</section>
-
-<!-- Как не пропустить выход. Три способа, ни один ничего нам не присылает: почту, телефон и имя не спрашиваем. -->
-<section class="sec" id="remind">
-  <div class="wrap">
-    <h2 class="h2"><span lang="ru">НЕ ПРОПУСТИ ПЕРВУЮ СМЕНУ</span><span lang="en">DON'T MISS THE FIRST SHIFT</span></h2>
-    <p class="sec__lead" lang="ru">Три способа узнать о выходе. Почту и телефон мы не спрашиваем: напоминание живёт в твоём телефоне, а не у нас.</p>
-    <p class="sec__lead" lang="en">Three ways to hear about the launch. We don't ask for an email or a phone number: the reminder lives on your phone, not with us.</p>
-
-    <ol class="ways">
-      <li class="way">
-        <span class="way__n">1</span>
-        <h3 class="way__t"><span lang="ru">КАЛЕНДАРЬ</span><span lang="en">CALENDAR</span></h3>
-        <p lang="ru">Добавь выход игры в календарь телефона. Он сам напомнит в минуту старта и ещё раз днём 1 января.</p>
-        <p lang="en">Put the launch in your phone's calendar. It will remind you the minute the game opens and once more the next day.</p>
-        <div class="way__act" lang="ru">
-          <a class="btn" href="season-ru.ics" download="season-ru.ics" type="text/calendar">ДОБАВИТЬ В КАЛЕНДАРЬ</a>
-          <a class="way__alt" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%D0%A1%D0%B5%D0%B7%D0%BE%D0%BD%3A%20%D0%B8%D0%B3%D1%80%D0%B0%20%D0%B2%D1%8B%D1%88%D0%BB%D0%B0&amp;dates=20261231T210000Z%2F20261231T213000Z&amp;details=https%3A%2F%2Fedgeseason.com%2F%3Flang%3Dru" target="_blank" rel="noopener">или в Google Календарь</a>
-        </div>
-        <div class="way__act" lang="en">
-          <a class="btn" href="season-en.ics" download="season-en.ics" type="text/calendar">ADD TO CALENDAR</a>
-          <a class="way__alt" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Season%3A%20the%20game%20is%20out&amp;dates=20261231T210000Z%2F20261231T213000Z&amp;details=https%3A%2F%2Fedgeseason.com%2F%3Flang%3Den" target="_blank" rel="noopener">or use Google Calendar</a>
-        </div>
-      </li>
-
-      <li class="way">
-        <span class="way__n">2</span>
-        <h3 class="way__t"><span lang="ru">ИКОНКА НА ЭКРАН</span><span lang="en">ICON ON YOUR SCREEN</span></h3>
-        <p lang="ru">Поставь иконку «Сезона» на экран телефона уже сейчас. В день выхода игра откроется с неё, ничего качать не надо.</p>
-        <p lang="en">Put the Season icon on your home screen now. On launch day the game opens right from it. Nothing to download.</p>
-        <div class="way__act inst inst--ask">
-          <button class="btn" type="button" data-install><span lang="ru">ПОСТАВИТЬ ИКОНКУ</span><span lang="en">ADD THE ICON</span></button>
-        </div>
-        <div class="inst inst--inapp">
-          <p class="hint" lang="ru">Сейчас страница открыта внутри другого приложения. Сначала открой её в браузере: меню с тремя точками, «Открыть в браузере».</p>
-          <p class="hint" lang="en">This page is open inside another app right now. Open it in your browser first: the three-dot menu, then "Open in browser".</p>
-        </div>
-        <ol class="steps inst inst--ios" lang="ru">
-          <li>Открой эту страницу в Safari.</li>
-          <li>Нажми «Поделиться» (квадрат со стрелкой).</li>
-          <li>Выбери «На экран "Домой"».</li>
-        </ol>
-        <ol class="steps inst inst--ios" lang="en">
-          <li>Open this page in Safari.</li>
-          <li>Tap Share (the square with an arrow).</li>
-          <li>Choose "Add to Home Screen".</li>
-        </ol>
-        <ol class="steps inst inst--android" lang="ru">
-          <li>Открой эту страницу в Chrome.</li>
-          <li>Нажми три точки справа вверху.</li>
-          <li>Выбери «Добавить на главный экран».</li>
-        </ol>
-        <ol class="steps inst inst--android" lang="en">
-          <li>Open this page in Chrome.</li>
-          <li>Tap the three dots in the top right.</li>
-          <li>Choose "Add to Home screen".</li>
-        </ol>
-        <div class="inst inst--desk">
-          <p class="hint" lang="ru">Открой edgeseason.com на телефоне: там появится подсказка, как поставить иконку.</p>
-          <p class="hint" lang="en">Open edgeseason.com on your phone and you'll see how to add the icon.</p>
-        </div>
-        <div class="inst inst--done">
-          <p class="hint hint--ok" lang="ru">Иконка уже на экране. 1 января заходи с неё.</p>
-          <p class="hint hint--ok" lang="en">The icon is on your screen. Come back through it on January 1.</p>
-        </div>
-      </li>
-
-      <li class="way" id="channels">
-        <span class="way__n">3</span>
-        <h3 class="way__t"><span lang="ru">КАНАЛЫ: БАЙКИ ДЕДА</span><span lang="en">CHANNELS: GRAMPS TALES</span></h3>
-        <p lang="ru">Короткие истории о хоккейных легендах голосом Деда. Там же первым скажем, что игра вышла.</p>
-        <p lang="en">Short stories about hockey legends, told by Gramps. That's also where we'll say first that the game is out.</p>
+      <div class="chan" id="channels">
+        <p class="chan__t"><span lang="ru">БАЙКИ ДЕДА В КАНАЛАХ</span><span lang="en">GRAMPS TALES ON OUR CHANNELS</span></p>
         <!-- Адреса каналов собраны по именам из документов (@edgechamps_ru и @edgechamps). Владельцу: проверить каждую ссылку. -->
         <div class="links" lang="ru">
           <a class="btn btn--ghost" href="https://www.youtube.com/@edgechamps_ru" target="_blank" rel="noopener">YOUTUBE</a>
@@ -199,91 +131,26 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
           <a class="btn btn--ghost" href="https://www.tiktok.com/@edgechamps" target="_blank" rel="noopener">TIKTOK</a>
           <a class="btn btn--ghost" href="https://www.instagram.com/edgechamps/" target="_blank" rel="noopener">INSTAGRAM</a>
         </div>
-        <p class="fine" lang="ru">У этих площадок свои правила и свой возраст входа. Если своего аккаунта нет, попроси подписаться родителей.</p>
-        <p class="fine" lang="en">These platforms have their own rules and age limits. No account of your own? Ask a parent to follow.</p>
-      </li>
-    </ol>
-
-    <!-- ВЫКЛЮЧЕНО: письмо родителю в день выхода. Не включать, пока владелец не выбрал сервис рассылки,
-         юрист не проверил текст согласия и в privacy.html (раздел 9) не описано, что собирается и как отписаться.
-         Условия: почту оставляет только взрослый (отметка «Я родитель или мне есть 18»), одно письмо в день выхода,
-         после него адреса удаляются. Форма ниже никуда не отправляет: у неё нет адреса получателя.
-    <div class="way way--off">
-      <h3 class="way__t"><span lang="ru">РОДИТЕЛЯМ: ПИСЬМО В ДЕНЬ ВЫХОДА</span><span lang="en">PARENTS: ONE EMAIL ON LAUNCH DAY</span></h3>
-      <form>
-        <input type="email" name="email" autocomplete="email" required>
-        <label><input type="checkbox" required> Я родитель или мне есть 18. Согласен получить одно письмо о выходе игры.</label>
-        <button class="btn" type="submit">ПРИСЛАТЬ ПИСЬМО</button>
-      </form>
-    </div>
-    -->
-  </div>
-</section>
-
-<!-- Кадры из игры -->
-<section class="sec">
-  <div class="wrap">
-    <h2 class="h2"><span lang="ru">КАДРЫ ИЗ ИГРЫ</span><span lang="en">FROM THE GAME</span></h2>
-    <ul class="shots">
-      <li><figure>
-        <img src="img/shot-ice2.webp" width="780" height="1520" loading="lazy" decoding="async"
-             alt="Лёд: игрок ведёт шайбу через центр площадки, над ним шкала головы. On the ice: a player carries the puck through center ice.">
-        <figcaption>
-          <span lang="ru"><b>ЛЁД</b>Голова холодная: прицел узкий. Закипел: прицел поплыл.</span>
-          <span lang="en"><b>THE ICE</b>Cool head, tight aim. Lose it and the aim drifts.</span>
-        </figcaption>
-      </figure></li>
-      <li><figure>
-        <img src="img/shot-scene.webp" width="780" height="1520" loading="lazy" decoding="async"
-             alt="Сцена в раздевалке: Дед говорит Малому, что первая смена его. A locker room scene with Gramps and Kiddo.">
-        <figcaption>
-          <span lang="ru"><b>СЮЖЕТ</b>Команда, тренер и решения, которые принимаешь ты.</span>
-          <span lang="en"><b>THE STORY</b>A team, a coach, and choices that are yours to make.</span>
-        </figcaption>
-      </figure></li>
-      <li><figure>
-        <img src="img/shot-room.webp" width="780" height="1520" loading="lazy" decoding="async"
-             alt="Раздевалка: главный экран с кнопкой «Играть». The locker room: the home screen with the Play button.">
-        <figcaption>
-          <span lang="ru"><b>РАЗДЕВАЛКА</b>Навыки, шкафчик и разговоры между матчами.</span>
-          <span lang="en"><b>THE LOCKER ROOM</b>Skills, your locker, and talk between games.</span>
-        </figcaption>
-      </figure></li>
-      <li><figure>
-        <img src="img/shot-yard.webp" width="780" height="1520" loading="lazy" decoding="async"
-             alt="Двор: игры за гаражами, двор на рекорд, аэрохоккей. The yard: pick-up games, a record run, air hockey.">
-        <figcaption>
-          <span lang="ru"><b>ДВОР</b>За гаражами, на рекорд, аэрохоккей. Играй сколько хочешь.</span>
-          <span lang="en"><b>THE YARD</b>Pick-up games, record runs, air hockey. Play as long as you like.</span>
-        </figcaption>
-      </figure></li>
-    </ul>
-    <p class="fine" lang="en">Screenshots are from the Russian build.</p>
-  </div>
-</section>
-
-<!-- Герои и каналы -->
-<section class="sec">
-  <div class="wrap">
-    <h2 class="h2"><span lang="ru">ДЕД И МАЛОЙ</span><span lang="en">GRAMPS AND KIDDO</span></h2>
-    <div class="cast">
-      <div class="card">
-        <img class="px" src="img/ded.png" width="40" height="84" alt="">
-        <p>
-          <span lang="ru"><b>ДЕД</b>Старый тренер, бывший игрок. Говорит негромко. Рассказывает истории, а не читает нотации.</span>
-          <span lang="en"><b>GRAMPS</b>An old coach who used to play. Speaks quietly. Tells stories instead of giving lectures.</span>
-        </p>
-      </div>
-      <div class="card">
-        <img class="px" src="img/kid.png" width="40" height="72" alt="">
-        <p>
-          <span lang="ru"><b>МАЛОЙ</b>Нападающий, лучший бомбардир команды. Дерзкий, спорит с ухмылкой. Тренера уважает (но не признается).</span>
-          <span lang="en"><b>KIDDO</b>A forward, the team's top scorer. Cocky, argues with a grin. Respects the coach (and won't admit it).</span>
-        </p>
+        <p class="fine" lang="ru">У площадок свой возраст входа. Нет аккаунта? Попроси подписаться родителей.</p>
+        <p class="fine" lang="en">These platforms have their own age limits. No account? Ask a parent to follow.</p>
       </div>
     </div>
   </div>
 </section>
+
+<!-- ВЫКЛЮЧЕНО: письмо родителю в день выхода. Не включать, пока владелец не выбрал сервис рассылки,
+     юрист не проверил текст согласия и в privacy.html (раздел 9) не описано, что собирается и как отписаться.
+     Условия: почту оставляет только взрослый (отметка «Я родитель или мне есть 18»), одно письмо в день выхода,
+     после него адреса удаляются. Форма ниже никуда не отправляет: у неё нет адреса получателя.
+<div class="way way--off">
+  <h3 class="way__t"><span lang="ru">РОДИТЕЛЯМ: ПИСЬМО В ДЕНЬ ВЫХОДА</span><span lang="en">PARENTS: ONE EMAIL ON LAUNCH DAY</span></h3>
+  <form>
+    <input type="email" name="email" autocomplete="email" required>
+    <label><input type="checkbox" required> Я родитель или мне есть 18. Согласен получить одно письмо о выходе игры.</label>
+    <button class="btn" type="submit">ПРИСЛАТЬ ПИСЬМО</button>
+  </form>
+</div>
+-->
 
 </main>
 
@@ -296,7 +163,7 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
       <li><a href="privacy.html"><span lang="ru">Конфиденциальность</span><span lang="en">Privacy</span></a></li>
       <li><a href="support.html"><span lang="ru">Поддержка</span><span lang="en">Support</span></a></li>
     </ul>
-    <p class="foot__c">© 2026 Champion's Edge. <span lang="ru">Игра «Сезон». 12+</span><span lang="en">Season, the game. 12+</span></p>
+    <p class="foot__c">© 2026 Champion's Edge. <span lang="ru">СЕЗОН. 12+</span><span lang="en">SEASON. 12+</span></p>
   </div>
 </footer>
 

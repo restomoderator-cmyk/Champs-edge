@@ -2261,6 +2261,42 @@
     });
   })();
 
+  // Наши игроки (раздел «Как начать»). Данные в js/players.js, здесь только сборка карточек.
+  // Портрет-кнопка переворачивает карточку: пиксельный портрет ↔ настоящее фото. Нет фото: портрет без кнопки.
+  (function () {
+    var list = window.CE_PLAYERS, box = document.getElementById('playersBlock'), ul = document.getElementById('players');
+    if (!box || !ul || !list || !list.length) return;
+    var base = SPORT_PAGE ? '../' : '';
+    function v(p, k) { var en = LANG === 'en' && p[k + '_en']; return String(en || p[k] || ''); }
+    function attr(s) { return esc(s).replace(/"/g, '&quot;'); }
+    function src(path) { return /^(https?:)?\/\//.test(path) ? path : base + path.replace(/^\//, ''); }
+    var shown = list.filter(function (p) { return p && (!p.show_on || p.show_on === SPORT_PAGE || (!SPORT_PAGE && p.show_on === SPORT)); });
+    if (!shown.length) return;
+    ul.innerHTML = shown.map(function (p) {
+      var name = v(p, 'name'), px = p.pixel ? src(p.pixel) : base + 'img/players/silhouette.svg';
+      var pxImg = '<img class="player__px" src="' + attr(px) + '" width="160" height="160" alt="' + attr(T('Пиксельный портрет: ') + name) + '">';
+      var face = p.photo
+        ? '<button class="player__face" type="button" aria-pressed="false" aria-label="' + attr(T('Показать фото: ') + name) + '">' + pxImg +
+          '<img class="player__photo" src="' + attr(src(p.photo)) + '" width="400" height="400" loading="lazy" alt="' + attr(T('Фото: ') + name) + '">' +
+          '<span class="player__flip" aria-hidden="true">' + T('▶ ФОТО') + '</span></button>'
+        : '<div class="player__face">' + pxImg + '</div>';
+      return '<li class="player">' + face + '<div class="player__info"><b class="player__name">' + esc(name) + '</b>' +
+        '<span class="player__meta">' + [v(p, 'sport'), v(p, 'position')].filter(Boolean).map(esc).join(' · ') + '</span>' +
+        (v(p, 'club') ? '<span class="player__club">' + esc(v(p, 'club')) + '</span>' : '') +
+        (v(p, 'line') ? '<span class="player__line">' + esc(v(p, 'line')) + '</span>' : '') + '</div></li>';
+    }).join('');
+    box.hidden = false;
+    ul.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button.player__face');
+      if (!b) return;
+      var on = b.getAttribute('aria-pressed') !== 'true', name = b.parentNode.querySelector('.player__name').textContent;
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', T(on ? 'Показать пиксельный портрет: ' : 'Показать фото: ') + name);
+      b.querySelector('.player__flip').textContent = on ? T('◀ ПИКСЕЛЬ') : T('▶ ФОТО');
+      SFX.blip();
+    });
+  })();
+
   // Ссылка с якорем (#start и т.п.): разделы дорисовывает скрипт, поэтому после сборки страницы
   // ещё раз встаём на нужный раздел
   if (/^#[a-z]+$/.test(location.hash) && document.getElementById(location.hash.slice(1))) setTimeout(function () {

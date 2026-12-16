@@ -280,13 +280,16 @@
   <p class="masters__more"><button type="button" id="mastersToggle" aria-expanded="false" aria-controls="masters">▼ ПОКАЗАТЬ ВСЕХ · 28</button></p>
 </section>
 
-<!-- Как начать: три шага и конфиденциальность -->
+<!-- Как начать: шаги и наши игроки -->
 <section class="section" id="how">
   <h2 class="h2"><span>08</span> КАК НАЧАТЬ</h2>
   <ol class="steps" id="steps"></ol>
-  <div class="panel secret">
-    <p class="secret__tag">КОНФИДЕНЦИАЛЬНО</p>
-    <p>Мы не публикуем имён. Ни игроков, ни тренера. Конфиденциальность – часть программы. Познакомимся на первой встрече. Рекомендации от игроков и тренеров – по запросу.</p>
+  <!-- Наши игроки: карточки собирает js/main.js из списка в js/players.js. Данные правятся только там.
+       Пиксельный портрет; по нажатию на портрет на той же карточке открывается настоящее фото. -->
+  <div class="players-block" id="playersBlock" hidden>
+    <h3 class="h3">НАШИ ИГРОКИ</h3>
+    <p class="lead players__lead">Взрослые игроки и профессионалы, которые проходят программу. Нажми на портрет, чтобы увидеть фото.</p>
+    <ul class="players" id="players"></ul>
   </div>
 </section>
 
@@ -393,6 +396,7 @@
   <p class="footer__small">© 2026 · Все права защищены</p>
 </footer>
 
+<script src="../js/players.js"></script>
 <script src="../js/sport-tennis.js"></script>
 <script src="../js/voice-pro.js"></script>
 <script src="../js/i18n-en.js"></script>
