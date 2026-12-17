@@ -5,7 +5,7 @@
 ## Итог в цифрах
 
 - Строк в таблице переводчика: 5 077 (вместе со словарём).
-- Русских строк, которых в таблице не было (новые или изменённые после 11 декабря): 549. Все переведены заново, как пишет носитель языка, по словарю проекта (Gramps, Kiddo, BACKYARD, Focus, Aim, Character, Reset).
+- Русских строк, которых в таблице не было (новые или изменённые после 11 декабря): 594. Все переведены заново, как пишет носитель языка, по словарю проекта (Gramps, Kiddo, BACKYARD, Focus, Aim, Character, Reset).
 - Строк таблицы, которых в игре больше нет: 133. Они остались в словаре и ничему не мешают.
 - Мини-игры двора, 3 на 3, слалом, квиз и «Матч дня» двуязычные сами, их английский писался вместе с русским; в них проверено, что в английском режиме не остаётся русских букв.
 
@@ -28,6 +28,15 @@
 - Кавычки-ёлочки заменяются на английские.
 - «← YARD» в квизе стало «← BACKYARD».
 - Составные строки (имя + реплика, «44 · МАЛОЙ», «Кедры», Кедроград · вратарь-стена) собираются из переведённых частей.
+
+## Как игра подбирает перевод
+
+Игра часто склеивает один текст из нескольких готовых фраз (карточка перед матчем, итог, подсказка). Поэтому перевод ищется по шагам: вся строка целиком; строка с подстановками (числа, имена); та же строка в другом регистре; отдельные предложения (каждое по словарю); известные куски внутри строки; отдельные имена. Всё, что не перевелось, попадает в журнал проверки `encheck.js`, и боты в английском режиме тоже пишут такие находки.
+
+Что нарисовано, а не написано:
+- Табличка «ВЫХОД НА ЛЁД» в раздевалке нарисована художницей по-русски. В английском поверх неё игра пишет TO THE ICE. Лучше попросить у художницы английскую табличку.
+- Реклама на бортах «ГРАНИ ЧЕМПИОНОВ» тоже рисунок. В английском вместо него игра пишет текст CHAMPION'S EDGE.
+- Диктор арены («Гол! Номер 9...») в английском говорит английским голосом телефона.
 
 ## Полный список новых и изменённых строк
 
@@ -160,7 +169,7 @@
 | справа | on the right |
 | ★ Твоя черта: | ★ Your trait: |
 
-### составные строки и найденное при обходе экранов (67)
+### составные строки и найденное при обходе экранов и прогонах ботов (111)
 
 | Русский | English |
 |---|---|
@@ -168,14 +177,17 @@
 | + НИЗ | + LOW |
 | {} · ОТКРОЕТСЯ ПОСЛЕ МАТЧА {} · НА ЭКРАНЕ ▼ | {0} · UNLOCKS AFTER GAME {1} · ON SCREEN ▼ |
 | {} · ОТКРОЕТСЯ ПОСЛЕ МАТЧА {} · ПОСМОТРЕТЬ | {0} · UNLOCKS AFTER GAME {1} · WATCH |
+| {} · игра {} · счёт в серии {}:{} | {0} · game {1} · series {2}:{3} |
 | {}. Ты, № {} | {0}. You, #{1} |
 | {}: «{}» | {0}: "{1}" |
 | {}: откроется {} | {0}: unlocks {1} |
 | «Свои» | Scrimmage |
-| БЫСТРЕЕ | FASTER PASSES |
+| БЫСТРЕЕ | FASTER |
 | Бросить в касание можно дольше. | Longer window for one-timers. |
+| Бросков в полном фокусе: {}, нужно было шесть. | Shots at full focus: {0}. You needed six. |
 | Бросок сильнее. | Harder shot. |
-| ВАС МЕНЬШЕ: СОПЕРНИК ДАВИТ | YOU'RE A MAN DOWN: |
+| В серии {}, {}: тогда в серии станет 3:3 и всё решит седьмой матч. | Series {0}, {1}: then it's 3:3 and Game 7 decides it all. |
+| ВАС МЕНЬШЕ: СОПЕРНИК ДАВИТ СИЛЬНЕЕ | YOU'RE A MAN DOWN: THEY PRESS HARDER |
 | ВОСПОМИНАНИЕ | FLASHBACK |
 | ВТОРАЯ | TWO |
 | ВТОРОЙ | SECOND |
@@ -191,18 +203,31 @@
 | Двор: игра для себя | Backyard: play for fun |
 | Держи мои старые перчатки. В них я забил свою первую сотню, и рука в них не дрожит. Только не потеряй. | Take my old gloves. I scored my first hundred in them, and your hand won't shake in them. Just don't lose them. |
 | Ещё: матчи, таблица, планшет, сезоны, неделя, Дед | More: games, standings, board, seasons, week, Gramps |
+| ЗАЧЕМ ЭТО БЫЛО. | WHY THIS MATTERED. |
 | Забирай мою запасную клюшку. В этой лиге она играет дольше тебя, зато бросает от души. | Take my spare stick. It's been in this league longer than you have, but it shoots like it means it. |
+| Зеркало {}: горит черт {} из 3. Нажми, чтобы прочитать, что это значит | The Mirror is {0}: {1} of 3 traits lit. Tap to read what that means |
+| Зеркало: потускнело черт {} из 3, кнопке «Характер» на льду нужно на {} {} больше. | The Mirror: {0} of 3 traits have dimmed, so the Character button on the ice needs {1} more {2}. |
 | ИГРА БЕЗ СЕТИ: СКАЧАТЬ ФАЙЛ | OFFLINE GAME: DOWNLOAD FILE |
 | Коньки я наточил тебе сам, своим камнем. Лезвие теперь держит лёд, а остальное зависит от твоих ног. | I sharpened your skates myself, with my own stone. The blades will hold the ice now. The rest is up to your legs. |
+| М{} ×{} | G{0} ×{1} |
+| М{}: {} | G{0}: {1} |
 | Меня зовут... | My name is... |
 | Мы расписались на нём всем сектором. Носи его и помни, что за тебя здесь болеют даже в самый плохой вечер. | Our whole section signed it. Wear it and remember: we're pulling for you here, even on your worst night. |
+| На свитере капитанская буква. | You're wearing the C now. |
 | Наверное. | I guess. |
+| Навыки: очков развития {} | Skills: {0} skill points |
 | Нажми сюда, чтобы скрыть. | Tap here to hide. |
+| Нажми, чтобы прочитать силу и цену | Tap to read its edge and cost |
 | Натри крюк моим воском, и шайба сама к нему прилипнет. Только никому не рассказывай, что это я с тобой поделился. | Rub my wax on your blade and the puck sticks to it all by itself. Just don't tell anybody I shared it with you. |
+| Новое: лидер без слов. | New: leading without words. |
+| Новое: нажми, чтобы прочитать силу и цену | New: tap to read its edge and cost |
+| Новое: чёрная работа. | New: the dirty work. |
+| Он сыграл {} : {}. Звёзд за голову: {}. Твой ход. | He played {0} : {1}. Head stars: {2}. Your turn. |
 | Они вощёные. Затягивай туже, тогда конёк сидит как родной. Свои я меняю раз в сезон, а эти держи себе. | They're waxed. Pull them tight and the skate fits like it grew there. I swap mine once a season, but these are yours to keep. |
 | ПЕРВАЯ | ONE |
 | ПЕРВЫЙ | FIRST |
 | ПОДРОБНЕЕ О МАТЧЕ ▾ | MORE ABOUT THE GAME ▾ |
+| ПОЛЕВОЙ | ATTACKER |
 | ПОЛУЧАЮ КОД... | GETTING CODE... |
 | ПОЛУЧИТЬ КОРОТКИЙ КОД | GET A SHORT CODE |
 | ПРАЗДНОВАНИЕ | CELEBRATION |
@@ -211,25 +236,53 @@
 | С другом: матч дня, аэрохоккей и вызов по коду | With a friend: Daily Game, air hockey and code challenges |
 | СВЕРНУТЬ ПОДРОБНОСТИ ▴ | HIDE DETAILS ▴ |
 | СДЕЛАЛ | DONE |
-| СИЛЬНЕЕ | THEY PRESS HARDER |
+| СИЛЬНЕЕ | HARDER |
 | СИРЕНА ГОЛА: {}. Собрать свою | GOAL HORN: {0}. Build your own |
 | СТЕРЕТЬ | ERASE |
 | Свои | Scrimmage |
 | Скорость выше. | Speed goes up. |
+| Слава +{}, теперь она на пределе: {} | Fame +{0}, now it's maxed out: {1} |
+| Слава уже на пределе, 5 из 5: {} | Fame is already maxed, 5 of 5: {0} |
 | ТРЕТИЙ | THIRD |
 | ТРЕТЬЯ | THREE |
-| У НИХ НА ОДНОГО МЕНЬШЕ: ПАС | THEY'RE A MAN DOWN: |
+| Трибуны гудят весь матч. | The stands roar all game. |
+| Ушло {} с. | Took {0} s. |
+| Черту гасит выбор славы, зажигает честный поступок. | Choosing fame dims a trait. An honest action lights it back up. |
+| ШЕСТОЙ | EXTRA |
 | Это мой первый тренерский свисток, ещё с тех времён, когда я носил конусы. Повесь его в шкафчике: как вспомнишь мой свист, ноги сами побегут. | That's my first coaching whistle, from back when I was the guy carrying the cones. Hang it in your locker: think of my whistle and your legs will get going on their own. |
 | Это мой счастливый напульсник, я в нём забил первую шайбу за „Сталеваров“. Возьмите, вам он сейчас нужнее. Кисть в нём работает как пружина. | This is my lucky wristband. I scored my first goal for the Steelmen in it. Take it, you need it more than I do right now. Your wrist snaps like a spring in it. |
 | Это мой термос, в нём чай с чабрецом. Глотни между сменами, и голова сразу встанет на место. Мне помогает даже после третьей штанги за вечер. | That's my thermos. Thyme tea. Take a sip between shifts and your head snaps right back into place. Works for me even after my third post of the night. |
 | Это моя счастливая лента. С ней я попал в штангу всего два раза за матч, а это мой рекорд. Мотай её на крюк. | This is my lucky tape. With it on, I only hit the post twice in one game, and that's my record. Wrap it on your blade. |
+| Этот выбор тянет твой характер и к {}, и к {}. | This choice pulls your character toward both {0} and {1}. |
 | Я связала их сама, пока смотрела твои матчи. В хоккее я так ничего и не поняла, зато руки у тебя теперь будут тёплые и мягкие. | I knitted them myself while I watched your games. I still don't get hockey, but now your hands will be warm and soft. |
 | белое: обычная реплика | white: a regular line |
+| вас сняли вдвоём | they filmed you two |
 | гол | goal |
 | жёлтое: важное | yellow: important |
+| за сутки тебя показали три раза | they showed you three times in a day |
+| камера поймала твой взгляд | the camera caught your look |
+| мальчишка счастлив | the kid is thrilled |
 | мимо | miss |
+| мутное | cloudy |
+| на игру ты едешь мимо самого себя | you ride to the game past yourself |
+| новые перчатки в раздевалке заметили все | everyone in the room noticed the new gloves |
+| обложка выйдет в пятницу | the cover comes out Friday |
 | пас | pass |
+| поступка | actions |
+| поступков | actions |
+| поступок | action |
+| приз вручали под камеры | they gave you the award on camera |
 | серое: вполголоса | gray: under their breath |
+| съёмочный день вместо восстановления | a shoot day instead of recovery |
+| съёмочный день теперь каждую неделю | now there's a shoot day every week |
+| тебя сняли со всеми, кто там был | you're in photos with everyone there |
+| ты запомнил три заголовка | you memorized three headlines |
+| тёмное | dark |
+| утром в заголовках новое прозвище | a new nickname in the morning headlines |
+| утром газета вышла с заголовком «Метеор скромничает» | the morning paper ran the headline "Meteor Plays It Humble" |
+| фотографии с банкета вышли утром | the banquet photos came out in the morning |
+| цитату разобрали на заголовки | they turned the quote into headlines |
+| это цитата дня | the quote of the day |
 | ясное | clear |
 
 ### r12-next.js (58)
@@ -659,3 +712,9 @@
 |---|---|
 | Клюшку вижу. Коньки вижу. Кто ты без шайбы, малой? | I see the stick. I see the skates. Who are you without the puck, kiddo? |
 | ▼ ЛИСТАЙ: НИЖЕ ЕСТЬ ЕЩЁ | ▼ SCROLL: THERE'S MORE BELOW |
+
+### daily-next.js (1)
+
+| Русский | English |
+|---|---|
+| Он сыграл {}. Твой ход. | He played {0}. Your turn. |
