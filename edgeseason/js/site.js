@@ -53,14 +53,16 @@
       email: 'Впиши почту.',
       bad: 'Похоже, в почте опечатка. Проверь, пожалуйста.',
       consent: 'Поставь галочку согласия, иначе письмо не придёт.',
-      sent: 'Ты в составе. Проверь почту и подтверди подписку. Письмо может попасть в «Спам».'
+      sent: 'Ты в составе. Проверь почту и подтверди подписку. Письмо может попасть в «Спам».',
+      step: 'Остался один шаг. В окошке ниже нажми «Получать письма», потом проверь почту: там письмо от Деда. Оно может попасть в «Спам».'
     },
     en: {
       soon: "Soon you'll be able to leave your email here. Meanwhile, follow our channels below.",
       email: 'Please enter an email.',
       bad: 'Looks like there is a typo in the email. Please check it.',
       consent: "Please tick the consent box, otherwise we can't send the email.",
-      sent: "You're in. One email is coming, a week before launch. See you on the ice."
+      sent: "You're in. One email is coming, a week before launch. See you on the ice.",
+      step: "One more step. Finish in the box below."
     }
   };
   function lang() { return root.getAttribute('data-l') === 'en' ? 'en' : 'ru'; }
@@ -78,6 +80,16 @@
     out.action = cfg.action;
     out.acceptCharset = 'UTF-8';
     out.target = cfg.target === 'page' ? '_self' : 'signupFrame';
+    /* target "show": сервис рассылки после отправки показывает свою страницу (проверка «я не робот» и кнопка),
+       поэтому окошко с ответом сервиса надо показать, иначе подписка не дойдёт до конца. */
+    var fr = document.querySelector('iframe[name="signupFrame"]');
+    if (fr) {
+      var show = cfg.target === 'show';
+      fr.hidden = !show;
+      fr.classList.toggle('signup__frame--on', show);
+      if (show) { fr.removeAttribute('aria-hidden'); fr.removeAttribute('tabindex'); fr.title = lang() === 'en' ? 'Confirm subscription' : 'Подтверждение подписки'; }
+      else { fr.setAttribute('aria-hidden', 'true'); fr.setAttribute('tabindex', '-1'); }
+    }
     out.hidden = true;
     function add(name, value) {
       if (!name) return;
@@ -114,7 +126,7 @@
 
       sendTo(cfg, email);
       form.reset();
-      say('sent', false);
+      say(cfg.target === 'show' ? 'step' : 'sent', false);
     });
   }
 

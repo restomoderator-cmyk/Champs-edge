@@ -47,7 +47,9 @@ window.ES_SIGNUP = {
      Галочку согласия и поле-ловушку в Unisender не отправляем (их проверяет сама страница). */
   ru: {
     action: "https://cp.unisender.com/ru/subscribe?hash=6jobmidt63158fddb9w5xx4pu3bgd7baxgkohqsbdfpah6bmiki7y",
-    target: "frame",
+    /* "show": Unisender после отправки показывает страницу «подтвердите, что вы человек» с кнопкой
+       «Получать письма». В невидимом окне её не нажать, поэтому окошко показываем под формой. */
+    target: "show",
     fields: {
       email: "email",          /* почта */
       consent: "",             /* не отправляется */
