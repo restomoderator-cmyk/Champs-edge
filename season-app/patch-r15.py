@@ -9,6 +9,12 @@ _d = _os.path.dirname(_os.path.abspath(__file__)); _m = _d + '/minigames'
 # банк вопросов квиза: все файлы quiz-questions*.json, как в minigames/build_quiz.py
 _num = lambda q: int((_re.search(r'batch(\d+)', q) or [0, 0])[1])
 _files = ['quiz-questions.json'] + [_os.path.basename(q) for q in sorted(_glob.glob(_m + '/quiz-questions-batch*.json'), key=_num)]
+# 17 декабря: если есть список банка minigames/quiz-bank.json (его пишет build_quiz.py), в игру идут только файлы из него.
+# Так новая пачка вопросов не попадает в игру сама, пока её не встроили командой build_quiz.py (пачка 4 ждёт читки владельца).
+try:
+    _bl = _json.load(open(_m + '/quiz-bank.json', encoding='utf-8')).get('files') or []
+    if _bl and all(_os.path.exists(_m + '/' + q) for q in _bl): _files = _bl
+except Exception: pass
 _qs, _seen = [], set()
 for _n in _files:
     _part = _json.load(open(_m + '/' + _n, encoding='utf-8')); _part = _part['questions'] if isinstance(_part, dict) else _part

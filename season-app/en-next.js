@@ -44,6 +44,9 @@
   function enFill(en, m) { return en.replace(/\{(\d+)\}/g, function (a, n) { var g = m[+n + 1]; return g == null ? '' : ENCYR.test(g) ? enTr(g) : g; }); }
   function enCore(e) {   // e: строка без пробелов по краям, с русскими буквами
     var v = ENX.x[e], i, m, P; if (v == null) v = ENS[e]; if (v != null) return v;
+    // «Имя: «реплика»» собирается на ходу: имя и реплика переводятся по отдельности
+    m = /^([^:\u00ab\u00bb]{1,24}): \u00ab([\s\S]+)\u00bb$/.exec(e);
+    if (m && m[2].indexOf('\u00ab') < 0) { var who = enCore(m[1]), q1 = ENX.x['\u00ab' + m[2] + '\u00bb']; if (q1 == null) q1 = '"' + enCore(m[2]) + '"'; if (!ENCYR.test(who + q1)) return who + ': ' + q1; }
     var multi = /[.!?]["\u00bb]?\s/.test(e);   // короткий шаблон не должен проглатывать строку из нескольких предложений: их разберут по одному
     for (i = 0; i < ENPAT.length; i++) { P = ENPAT[i]; if (e.indexOf(P.lit) < 0 || (multi && P.n < 20)) continue; m = P.rx.exec(e); if (m && enFits(P, m)) return enFill(P.en, m); }
     v = ENUP[e]; if (v != null) return v;
