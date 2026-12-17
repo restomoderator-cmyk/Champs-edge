@@ -145,7 +145,7 @@
   function r3Cfg(level) {
     var i = Math.min(level, R3TIER.length - 1), b = R3TIER[i].bot, c = {}, k, x = Math.min(5, level - i);
     for (k in b) c[k] = b[k];
-    if (x > 0) { c.v += 6 * x; c.kv += 7 * x; c.steal += 0.14 * x; c.anti = Math.min(1, c.anti + 0.1 * x); c.guard += 0.03 * x; c.guard = Math.min(0.92, c.guard); c.read += 0.04 * x; c.iq += 0.08 * x; c.reach += 0.4 * x; c.err *= Math.pow(0.9, x); c.range += 4 * x; c.slop = Math.max(0, c.slop - x); c.lateK = Math.max(0.2, (c.lateK == null ? 1 : c.lateK) - 0.08 * x); }
+    if (x > 0) { c.v += 6 * x; c.kv += 7 * x; c.steal += 0.14 * x; c.anti = Math.min(1, c.anti + 0.1 * x); c.guard += 0.03 * x; c.guard = Math.min(0.92, c.guard); c.read += 0.04 * x; c.iq += 0.08 * x; c.reach += 0.4 * x; c.err *= Math.pow(0.9, x); c.range += 4 * x; c.slop = Math.max(0, c.slop - x); c.lateK = Math.min(1, (c.lateK == null ? 1 : c.lateK) + 0.1 * x); }
     return c;
   }
   function r3TierOf(level) { return R3TIER[Math.min(level, R3TIER.length - 1)]; }
