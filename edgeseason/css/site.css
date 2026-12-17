@@ -308,7 +308,7 @@ dialog.dlg::backdrop { background: rgba(14, 12, 24, .82); }
 @media (min-width: 900px) { .duo--solo .duo__man, .duo--solo .duo__man--ded, .duo--solo .duo__man--kid { width: 160px; } }
 
 /* v8: плашка «что это» над заголовком. Красная, с жёлтым квадратиком, как «ТРЮКИ ОТ ДЕДА» на обложках роликов. */
-.hero__tag { display: inline-flex; align-items: flex-start; gap: 8px; max-width: 100%; font-family: var(--head); font-size: 8px; line-height: 1.6; color: #fff6d8; background: var(--red); padding: 7px 9px 6px; margin: 0 0 10px; text-wrap: balance; }
+.hero__tag { display: inline-flex; align-items: flex-start; gap: 8px; max-width: 100%; font-family: var(--head); font-size: 10px; line-height: 1.6; color: #fff6d8; background: var(--red); padding: 7px 9px 6px; margin: 0 0 10px; text-wrap: balance; }
 .hero__tag::before { content: ""; flex: none; width: 9px; height: 9px; margin-top: 2px; background: var(--yellow); }
 
 /* v8: значки площадок в кнопках каналов. Нарисованы по пикселям, цвет берут у текста кнопки. На телефоне значок над подписью, на компьютере слева. */
@@ -328,10 +328,10 @@ dialog.dlg::backdrop { background: rgba(14, 12, 24, .82); }
   .hero__body > .inst--ask { grid-area: inst; max-width: none; margin-top: 14px; }
   .duo, .duo--solo { position: relative; top: auto; justify-self: stretch; align-self: start; width: auto; max-width: none; margin-top: 18px; padding: 0 14px 8px; }
   .chan { grid-area: chan; max-width: none; margin-top: 20px; }
-  .hero__tag { font-size: 9px; padding: 8px 11px 7px; margin-bottom: 14px; }
+  .hero__tag { font-size: 10px; padding: 8px 11px 7px; margin-bottom: 14px; }
   .hero__tag::before { width: 10px; height: 10px; }
   .chan .links .btn { flex-direction: row; gap: 8px; }
 }
 @media (min-width: 1100px) {
-  .hero__tag { font-size: 10px; }
+  .hero__tag { font-size: 11px; }
 }
