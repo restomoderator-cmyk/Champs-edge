@@ -1,0 +1,22 @@
+{
+"СИРЕНА ГОЛА: {}. Собрать свою": "GOAL HORN: {0}. Build your own",
+"ПРАЗДНОВАНИЕ ГОЛА: {}": "GOAL CELEBRATION: {0}",
+"ИГРА БЕЗ СЕТИ: СКАЧАТЬ ФАЙЛ": "OFFLINE GAME: DOWNLOAD FILE",
+"+ НИЗ": "+ LOW", "+ БУМ": "+ BOOM",
+"{}. Ты, № {}": "{0}. You, #{1}",
+"Наверное.": "I guess.",
+"ПЕРВЫЙ": "FIRST", "ВТОРОЙ": "SECOND", "ТРЕТИЙ": "THIRD",
+"белое: обычная реплика": "white: a regular line", "жёлтое: важное": "yellow: important", "серое: вполголоса": "gray: under their breath",
+"СДЕЛАЛ": "DONE", "СТЕРЕТЬ": "ERASE",
+"{} · ОТКРОЕТСЯ ПОСЛЕ МАТЧА {} · ПОСМОТРЕТЬ": "{0} · UNLOCKS AFTER GAME {1} · WATCH",
+"{} · ОТКРОЕТСЯ ПОСЛЕ МАТЧА {} · НА ЭКРАНЕ ▼": "{0} · UNLOCKS AFTER GAME {1} · ON SCREEN ▼",
+"ясное": "clear",
+"Нажми сюда, чтобы скрыть.": "Tap here to hide.",
+"ГОЛОВА ▼ ХОЛОДНЕЕ": "HEAD ▼ COOLER", "ГОЛОВА ▲ ТЕПЛЕЕ": "HEAD ▲ WARMER", "ГОЛОВА ▲ НАМНОГО ТЕПЛЕЕ": "HEAD ▲ MUCH WARMER", "ГОЛОВА ▼ НАМНОГО ХОЛОДНЕЕ": "HEAD ▼ MUCH COOLER",
+"ДОВЕРИЕ МАЛОГО ▲ +{}": "KIDDO'S TRUST ▲ +{0}", "ДОВЕРИЕ МАЛОГО ▼ −{}": "KIDDO'S TRUST ▼ −{0}",
+"{}: «{}»": "{0}: \"{1}\"",
+"Скорость выше.": "Speed goes up.", "Бросок сильнее.": "Harder shot.", "Голова греется меньше.": "Your head heats up less.", "Бросить в касание можно дольше.": "Longer window for one-timers.",
+"«{}» - «{}»: ПОБЕДА": "{0} - {1}: WIN",
+"{} С": "{0} S",
+"Меня зовут...": "My name is..."
+}

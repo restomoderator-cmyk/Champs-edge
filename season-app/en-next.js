@@ -47,6 +47,8 @@
     t = String(t); if (!ENCYR.test(t)) return t; var c = ENCACHE[t]; if (c != null) return c; if (!ENPAT) enPrep();
     var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(t), r = enCore(enNorm(m[2]));
     if (r.indexOf('\u00ab') >= 0 || r.indexOf('\u00bb') >= 0) r = r.replace(/[\u00ab\u00bb]/g, '"');
+    // число 1 и множественное слово: «1 times» -> «1 time» (в русском формы «раз, раза, раз» приходят готовым словом; вопрос переводчика о формах one/other)
+    if (/(^|[^0-9.,:])1 [a-z]+s\b/i.test(r)) r = r.replace(/(^|[^0-9.,:])1 (times|shots|goals|games|points|actions|stars|days|wins|levels|seconds|saves|tries|passes|matches)\b/gi, function (m0, a0, w) { var lw = w.toLowerCase(), one = lw === 'tries' ? 'try' : /(sses|ches)$/.test(lw) ? w.slice(0, -2) : w.slice(0, -1); return a0 + '1 ' + (w === w.toUpperCase() ? one.toUpperCase() : one); });
     if (ENCYR.test(r)) { var lk = window.__enLeak; if (lk[t] == null) { lk[t] = r; if (navigator.webdriver && window.console) console.debug('ENLEAK\t' + t + '\t' + r); } }
     r = m[1] + r + m[3]; if (++ENCN > 6000) { ENCACHE = {}; ENCN = 0; } return (ENCACHE[t] = r);
   }
