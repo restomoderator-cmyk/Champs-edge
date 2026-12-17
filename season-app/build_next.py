@@ -22,7 +22,8 @@ fonts = '\n'.join(re.sub(r'url\("\.\./fonts/([^"]+)"\)', font, f) for f in faces
 c = main.index('  function drawHockeyPlayer('); d = main.index('  function drawTennisPlayer(')
 out = src.replace('/*FONTS*/', fonts).replace('/*SPRITES*/', main[c:d])
 assert '—' not in src
-os.chdir(here)
+# SEASON_OUT=папка: сборка пишется туда, а не в season-app (для отдельных сборок: ONLY_P2=1 для tsetcheck, SEASON_EN=0 только по-русски)
+os.chdir(os.environ.get('SEASON_OUT') or here)
 # файлы художника и композитора из assets/ вшиваются в страницу; игра берёт их вместо заглушек
 import glob, json
 assets = {}

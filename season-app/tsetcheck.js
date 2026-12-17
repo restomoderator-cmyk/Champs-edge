@@ -1,5 +1,6 @@
 // Проверка наборов пути 2 для тестеров (версия 94): четыре набора по пять матчей и весь путь целиком.
-// Запуск по сборке ONLY_P2=1: ONLY_P2=1 python3 build_next.py && node tsetcheck.js [папка для снимков]
+// Запуск по отдельной сборке только с путём 2 (17 декабря: сборка пишется в свою папку, рабочую не трогает):
+//   mkdir -p /tmp/p2 && ONLY_P2=1 SEASON_EN=0 SEASON_OUT=/tmp/p2 python3 build_next.py && DIR=/tmp/p2 node tsetcheck.js [папка для снимков]
 // Матчи проходятся быстро: на льду счёт ставится в пользу героя и матч заканчивается (как toEnd в r10check), экраны между матчами нажимаются по порядку.
 const { chromium } = require('playwright'); const D = process.env.DIR || __dirname; const SH = process.argv[2] || '';
 const KEY = 'ce-season-mvp-3';
