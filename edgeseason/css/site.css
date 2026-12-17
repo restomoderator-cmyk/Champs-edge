@@ -299,3 +299,10 @@ dialog.dlg::backdrop { background: rgba(14, 12, 24, .82); }
 @media (prefers-reduced-motion: reduce) {
   .play__v { display: none; }
 }
+
+/* Предпоказ игры придержан (решение владельца 17.12.2026): герои без экрана между ними */
+.play[hidden] { display: none; }
+.duo--solo { justify-content: center; gap: 28px; width: auto; max-width: none; padding: 0 22px 10px; }
+.duo--solo .duo__man, .duo--solo .duo__man--ded, .duo--solo .duo__man--kid { width: 120px; }
+@media (max-width: 359px) { .duo--solo .duo__man, .duo--solo .duo__man--ded, .duo--solo .duo__man--kid { width: 100px; } }
+@media (min-width: 900px) { .duo--solo .duo__man, .duo--solo .duo__man--ded, .duo--solo .duo__man--kid { width: 160px; } }

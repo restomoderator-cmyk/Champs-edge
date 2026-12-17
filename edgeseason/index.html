@@ -80,12 +80,14 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
     <!-- Игра в движении (v6, 17.12.2026): живой матч «3 на 3 во дворе», 6,8 секунды, без звука, по кругу.
          Снято из сборки игры скриптом tools/snimi-petlyu.js, играет бот самой игры, ничего не подрисовано.
          В разметке только кадр-постер. Ролик своего языка подставляет js/site.js; при «меньше движения» остаётся кадр. -->
-    <div class="duo">
+    <!-- Решение владельца 17.12.2026 (вечер): предпоказ игры пока придержать. Петля выключена: у .duo класс duo--solo, у figure атрибут hidden.
+         Чтобы вернуть: убрать duo--solo и hidden. Файлы media/igra-* на месте. -->
+    <div class="duo duo--solo">
       <img class="duo__man duo__man--ded px" src="img/ded.png" width="40" height="84" alt="Дед, старый тренер. Gramps, the old coach.">
-      <figure class="play">
+      <figure class="play" hidden>
         <div class="play__scr">
-          <img class="play__p" lang="ru" src="media/igra-ru.webp" width="390" height="608" alt="Кадр из игры: дворовый хоккей 3 на 3, гол.">
-          <img class="play__p" lang="en" src="media/igra-en.webp" width="390" height="608" alt="A frame from the game: 3 on 3 backyard hockey, a goal.">
+          <img class="play__p" loading="lazy" lang="ru" src="media/igra-ru.webp" width="390" height="608" alt="Кадр из игры: дворовый хоккей 3 на 3, гол.">
+          <img class="play__p" loading="lazy" lang="en" src="media/igra-en.webp" width="390" height="608" alt="A frame from the game: 3 on 3 backyard hockey, a goal.">
           <video class="play__v" id="loop" muted loop playsinline preload="none" width="390" height="608" tabindex="-1" aria-hidden="true"></video>
         </div>
         <figcaption class="play__c"><span lang="ru">Настоящая игра:<br>3 на 3 во дворе</span><span lang="en">Real gameplay:<br>3 on 3 in the backyard</span></figcaption>

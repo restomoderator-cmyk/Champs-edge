@@ -29,6 +29,8 @@
   var loopEl = document.getElementById('loop'), loopL = '';
   function setLoop(l) {
     if (!loopEl || loopL === l || !loopEl.canPlayType) return;
+    var fig = loopEl.closest ? loopEl.closest('.play') : null;
+    if (fig && fig.hidden) return; /* предпоказ придержан: ролик не грузим */
     var calm = false;
     try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator.connection && navigator.connection.saveData); } catch (e) {}
     if (calm) return;
