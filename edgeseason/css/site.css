@@ -258,3 +258,44 @@ dialog.dlg::backdrop { background: rgba(14, 12, 24, .82); }
   .duo__ice { height: 14px; }
   .chan .links .btn { font-size: 9px; }
 }
+
+/* ===== v6 (17.12.2026): игра в движении между Дедом и Малым, подарок первому составу в форме ===== */
+.hero { padding-block: 18px 36px; }
+.hero__grid { gap: 18px; }
+.hero__head .hero__sub { margin-top: 14px; }
+.hero__when { margin-top: 12px; }
+
+/* Экран с петлёй: рамка как у телефона, по бокам герои */
+.duo { gap: 8px; padding: 0 0 10px; width: 100%; max-width: 358px; justify-content: space-between; }
+.duo__man, .duo__man--ded, .duo__man--kid { flex: none; width: 80px; }
+.play { margin: 0; flex: none; width: 168px; position: relative; z-index: 1; }
+.play__scr { position: relative; aspect-ratio: 390 / 608; background: var(--shadow); border: 4px solid var(--slate); box-shadow: 0 0 0 4px var(--shadow), 6px 6px 0 4px rgba(0,0,0,.35); overflow: hidden; }
+.play__p, .play__v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.play__v { opacity: 0; }
+.play__v.on { opacity: 1; }
+.play__c { font-family: var(--head); font-size: 7px; line-height: 1.5; color: var(--ink); background: var(--ice); text-align: center; padding: 5px 2px 4px; margin: 4px -4px 0; text-wrap: balance; }
+
+/* Подарок первому составу */
+.gift { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gift li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: center; background: var(--ink); border: 3px solid var(--slate); padding: 8px 10px; }
+.gift__i { width: 32px; height: 32px; display: block; shape-rendering: crispEdges; }
+.gift p { font-size: 20px; line-height: 1.15; color: var(--mist); }
+.gift b { display: block; font-family: var(--head); font-weight: 400; font-size: 9px; line-height: 1.6; color: var(--yellow); margin-bottom: 2px; }
+.signup__how { font-size: 19px; color: var(--dim); }
+
+@media (max-width: 359px) {
+  .duo__man, .duo__man--ded, .duo__man--kid { width: 60px; }
+}
+@media (min-width: 900px) {
+  .hero { padding-block: 40px 56px; }
+  .hero__grid { gap: 26px 40px; }
+  .hero__head .hero__title { font-size: 56px; }
+  .duo { width: auto; max-width: none; gap: 14px; padding: 0 14px 14px; align-self: start; position: sticky; top: 96px; }
+  .duo__man, .duo__man--ded, .duo__man--kid { width: 120px; }
+  .play { width: 236px; }
+  .play__c { font-size: 8px; }
+  .signup, .chan, .hero__body > .inst--ask { max-width: 480px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .play__v { display: none; }
+}

@@ -12,6 +12,7 @@
     if (mf) mf.href = 'manifest-' + l + '.webmanifest';
     if (awt) awt.content = l === 'en' ? 'Season' : 'Сезон';
     if (msgKey) say(msgKey, /--err/.test(msg.className));
+    setLoop(l);
     var btns = document.querySelectorAll('.lang button');
     for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-set') === l ? 'true' : 'false');
     if (!remember) return;
@@ -23,7 +24,25 @@
     } catch (e) {}
   }
 
-  /* Форма «Узнай о выходе первым». Адрес и имена полей в js/signup-config.js (window.ES_SIGNUP), блок по языку страницы.
+  /* Игра в движении: петля из живого матча, без звука, по кругу. Ролик берётся своего языка (media/igra-ru|en).
+     Если человек просил меньше движения (prefers-reduced-motion) или включил экономию трафика, ролик не грузится: остаётся кадр-постер. */
+  var loopEl = document.getElementById('loop'), loopL = '';
+  function setLoop(l) {
+    if (!loopEl || loopL === l || !loopEl.canPlayType) return;
+    var calm = false;
+    try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator.connection && navigator.connection.saveData); } catch (e) {}
+    if (calm) return;
+    loopL = l;
+    loopEl.classList.remove('on');
+    loopEl.muted = true;
+    loopEl.src = 'media/igra-' + l + (loopEl.canPlayType('video/mp4; codecs="avc1.64001E"') ? '.mp4' : '.webm');
+    loopEl.load();
+    var pr = loopEl.play();
+    if (pr && pr.catch) pr.catch(function () {});
+  }
+  if (loopEl) loopEl.addEventListener('playing', function () { loopEl.classList.add('on'); });
+
+  /* Форма «Подарок первому составу» (раньше «Узнай о выходе первым»). Адрес и имена полей в js/signup-config.js (window.ES_SIGNUP), блок по языку страницы.
      Пока адреса нет, ничего не отправляется. Почта уходит только в сервис рассылки, на этой странице не хранится. */
   var form = document.getElementById('signup'), msg = document.getElementById('suMsg'), msgKey = '';
   var TXT = {
@@ -31,15 +50,15 @@
       soon: 'Скоро здесь можно будет оставить почту. А пока подпишись на каналы ниже.',
       email: 'Впиши почту.',
       bad: 'Похоже, в почте опечатка. Проверь, пожалуйста.',
-      consent: 'Поставь галочку согласия, иначе письмо не придёт.',
-      sent: 'Проверь почту и подтверди подписку. Письмо может попасть в «Спам».'
+      consent: 'Поставь галочку согласия, иначе письма не придут.',
+      sent: 'Ты в составе. Проверь почту и подтверди подписку. Письмо может попасть в «Спам».'
     },
     en: {
       soon: "Soon you'll be able to leave your email here. Meanwhile, follow our channels below.",
       email: 'Please enter an email.',
       bad: 'Looks like there is a typo in the email. Please check it.',
-      consent: "Please tick the consent box, otherwise we can't send the email.",
-      sent: 'Check your inbox and confirm your subscription. The email may land in Spam.'
+      consent: "Please tick the consent box, otherwise we can't send the emails.",
+      sent: "You're in. Check your inbox and confirm your subscription. The email may land in Spam."
     }
   };
   function lang() { return root.getAttribute('data-l') === 'en' ? 'en' : 'ru'; }

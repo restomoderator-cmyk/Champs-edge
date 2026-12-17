@@ -60,7 +60,7 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
 
 <main>
 
-<!-- Первый экран, он же вся страница: заголовок, «Зимой 2027», форма почты, каналы и Дед с Малым.
+<!-- Первый экран, он же вся страница: заголовок, «Зимой 2027», Дед с Малым и петля из игры, форма почты с подарком, каналы.
      Описание игры, кадры и карточки героев убраны по решению владельца («компактно, с интригой»),
      их разметка лежит в zapas-den-vyhoda.html на день выхода. -->
 <section class="hero">
@@ -77,26 +77,47 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
       </p>
     </div>
 
+    <!-- Игра в движении (v6, 17.12.2026): живой матч «3 на 3 во дворе», 6,8 секунды, без звука, по кругу.
+         Снято из сборки игры скриптом tools/snimi-petlyu.js, играет бот самой игры, ничего не подрисовано.
+         В разметке только кадр-постер. Ролик своего языка подставляет js/site.js; при «меньше движения» остаётся кадр. -->
     <div class="duo">
       <img class="duo__man duo__man--ded px" src="img/ded.png" width="40" height="84" alt="Дед, старый тренер. Gramps, the old coach.">
+      <figure class="play">
+        <div class="play__scr">
+          <img class="play__p" lang="ru" src="media/igra-ru.webp" width="390" height="608" alt="Кадр из игры: дворовый хоккей 3 на 3, гол.">
+          <img class="play__p" lang="en" src="media/igra-en.webp" width="390" height="608" alt="A frame from the game: 3 on 3 backyard hockey, a goal.">
+          <video class="play__v" id="loop" muted loop playsinline preload="none" width="390" height="608" tabindex="-1" aria-hidden="true"></video>
+        </div>
+        <figcaption class="play__c"><span lang="ru">Настоящая игра:<br>3 на 3 во дворе</span><span lang="en">Real gameplay:<br>3 on 3 in the backyard</span></figcaption>
+      </figure>
       <img class="duo__man duo__man--kid px" src="img/maloy.png" width="40" height="84" alt="Малой, нападающий. Kiddo, a forward.">
       <span class="duo__ice" aria-hidden="true"></span>
     </div>
 
     <div class="hero__body">
-      <!-- Сообщим лично: форма почты (одно письмо о выходе) и подписка на каналы.
+      <!-- Сообщим лично: форма почты и подписка на каналы. v6: в форме подарок первому составу и ранний доступ,
+           писем теперь два (о раннем доступе с кодом подарка и о выходе), согласие и privacy.html сказаны так же.
+           В самой игре подарка пока нет: это отдельная работа, без неё форму не открывать.
            Дату выхода и отсчёт убрали по решению владельца 16.12.2026: дату пока нельзя обещать.
            Файлы season-ru.ics и season-en.ics остались в папке, но со страницы на них ссылок нет. -->
       <!-- Адрес, куда уходит форма, и имена полей задаются в js/signup-config.js. Пока адреса нет, форма ничего не отправляет. -->
       <form class="signup" id="signup" method="post" novalidate aria-labelledby="signupT">
-        <h2 class="signup__t" id="signupT"><span lang="ru">УЗНАЙ О ВЫХОДЕ ПЕРВЫМ</span><span lang="en">BE THE FIRST TO KNOW</span></h2>
-        <p class="signup__lead"><span lang="ru">Пришлём одно письмо, когда игра выйдет.</span><span lang="en">We'll send one email when the game is out.</span></p>
+        <h2 class="signup__t" id="signupT"><span lang="ru">ПОДАРОК ПЕРВОМУ СОСТАВУ</span><span lang="en">A GIFT FOR THE FIRST LINE</span></h2>
+        <p class="signup__lead"><span lang="ru">Оставь почту до выхода. В игре тебя будут ждать:</span><span lang="en">Leave your email before launch. Waiting for you in the game:</span></p>
+        <!-- Значки нарисованы кодом (SVG по пикселям): плашка звания, золотая шайба, конверт, листок календаря. -->
+        <ul class="gift">
+          <li><svg class="gift__i" viewBox="0 0 16 16" aria-hidden="true"><path fill="#fff" d="M1 4h14v8H1z"/><path fill="#e43b44" d="M2 5h12v6H2z"/><path fill="#fee761" d="M4 6h2v4H4zM3 7h1v1H3zM3 10h4v1H3z"/><path fill="#fff" d="M8 7h5v1H8zM8 9h4v1H8z"/></svg><p><b><span lang="ru">ЗВАНИЕ «ПЕРВЫЙ СОСТАВ»</span><span lang="en">THE "FIRST LINE" TITLE</span></b><span lang="ru">Плашка рядом с твоим именем.</span><span lang="en">A badge next to your name.</span></p></li>
+          <li><svg class="gift__i" viewBox="0 0 16 16" aria-hidden="true"><path fill="#0e0c18" d="M4 3h8v1h2v1h1v7h-1v1h-2v1H4v-1H2v-1H1V5h1V4h2z"/><path fill="#b86f50" d="M2 8h12v4h-2v1H4v-1H2z"/><path fill="#feae34" d="M2 7h12v3h-2v1H4v-1H2z"/><path fill="#fee761" d="M4 4h8v1h2v3h-2v1H4V8H2V5h2z"/><path fill="#fff" d="M5 5h3v1H5zM4 6h1v1H4z"/></svg><p><b><span lang="ru">ЗОЛОТАЯ ШАЙБА</span><span lang="en">A GOLDEN PUCK</span></b><span lang="ru">Вместо обычной. Летит так же, блестит сильнее.</span><span lang="en">Replaces the regular one. Flies the same, shines brighter.</span></p></li>
+          <li><svg class="gift__i" viewBox="0 0 16 16" aria-hidden="true"><path fill="#9db7d6" d="M1 3h14v11H1z"/><path fill="#e8f1fb" d="M2 4h12v9H2z"/><path fill="#5a6988" d="M2 4h1v1H2zM3 5h1v1H3zM4 6h1v1H4zM5 7h1v1H5zM6 8h1v1H6zM9 8h1v1H9zM10 7h1v1h-1zM11 6h1v1h-1zM12 5h1v1h-1zM13 4h1v1h-1z"/><path fill="#e43b44" d="M7 8h2v3H7zM6 9h4v1H6z"/></svg><p><b><span lang="ru">ПИСЬМО ОТ ДЕДА</span><span lang="en">A LETTER FROM GRAMPS</span></b><span lang="ru">В день выхода, лично тебе.</span><span lang="en">On launch day, just for you.</span></p></li>
+          <li><svg class="gift__i" viewBox="0 0 16 16" aria-hidden="true"><path fill="#0e0c18" d="M1 2h14v13H1z"/><path fill="#fff" d="M2 6h12v8H2z"/><path fill="#2ce8f5" d="M2 3h12v3H2z"/><path fill="#0e0c18" d="M4 1h2v3H4zM10 1h2v3h-2z"/><path fill="#181425" d="M5 7h6v2H5zM9 9h2v1H9zM8 10h2v1H8zM7 11h2v2H7z"/></svg><p><b><span lang="ru">ИГРА НА НЕДЕЛЮ РАНЬШЕ</span><span lang="en">A WEEK'S HEAD START</span></b><span lang="ru">Первый состав играет на неделю раньше остальных.</span><span lang="en">The First Line plays a week before everyone else.</span></p></li>
+        </ul>
+        <p class="signup__lead signup__how"><span lang="ru">Пришлём два письма: о раннем доступе с кодом подарка и о выходе игры.</span><span lang="en">We'll send two emails: early access with your gift code, then launch day.</span></p>
 
         <label class="signup__lbl" for="suEmail"><span lang="ru">Почта</span><span lang="en">Email</span></label>
         <input class="signup__in" id="suEmail" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" required aria-describedby="suMsg">
 
         <label class="signup__opt signup__ok"><input type="checkbox" name="consent" value="yes" required>
-          <span><span lang="ru">Согласен получить одно письмо о выходе игры. Почту удалим после выхода. <a href="privacy.html?lang=ru#email">Политика конфиденциальности</a></span><span lang="en">I agree to get one email about the game's release. We'll delete the address after launch. <a href="privacy.html?lang=en#email-en">Privacy Policy</a></span></span></label>
+          <span><span lang="ru">Согласен получить два письма: о раннем доступе с кодом подарка и о выходе игры. Почту удалим после выхода. <a href="privacy.html?lang=ru#email">Политика конфиденциальности</a></span><span lang="en">I agree to get two emails: one about early access with my gift code and one about the game's release. We'll delete the address after launch. <a href="privacy.html?lang=en#email-en">Privacy Policy</a></span></span></label>
 
         <!-- Ловушка для ботов: человек это поле не видит и не заполняет. -->
         <div class="signup__hp" aria-hidden="true">
@@ -116,7 +137,7 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
       </div>
 
       <div class="chan" id="channels">
-        <p class="chan__t"><span lang="ru">ИЛИ ПОДПИШИСЬ НА БАЙКИ ДЕДА</span><span lang="en">OR FOLLOW GRAMPS' TALES</span></p>
+        <p class="chan__t"><span lang="ru">ИЛИ ПОДПИШИСЬ НА ДЕДА</span><span lang="en">OR FOLLOW GRAMPS</span></p>
         <!-- Адреса каналов собраны по именам из документов (@edgechamps_ru и @edgechamps). Владельцу: проверить каждую ссылку. -->
         <div class="links" lang="ru">
           <a class="btn btn--ghost" href="https://www.youtube.com/@edgechamps_ru" target="_blank" rel="noopener">YOUTUBE</a>
