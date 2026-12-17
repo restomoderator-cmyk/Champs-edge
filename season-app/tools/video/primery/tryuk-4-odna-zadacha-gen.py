@@ -3,10 +3,14 @@
 """
 import json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = ("v1, 17.12.2026 (Fable). Текст v2 (ответ сразу после вопроса). Голос выбран владельцем на слух: RU попытка 2 "
+VERSION = ("v2, 17.12.2026 (Fable). Начало без страха (замечание владельца): Малой растерян, а не испуган; нет пота, дрожи, "
+           "восклицательных знаков и рук на голове; хоккейные мысли встают по одному и копятся (хочу всё сразу). После слов "
+           "«Сыграть хорошо» кадры как в v1 (убрана только капля пота на «Это мечта»). Текст v2 (ответ сразу после вопроса). "
+           "Голос выбран владельцем на слух: RU попытка 2 "
            "(seed 49), EN попытка 1 (seed 52); записи берутся готовыми (\"file\"), не перезаписываются, не ускоряются "
            "(tempo 1.0), паузы дальше не режутся. Метки слов (\"words\"): распознавание сырой записи, сдвинутое теми же "
-           "вырезами пауз, что в выбранном файле (сверено по корреляции 1.000). Сцены: sceny_zadacha.py.")
+           "вырезами пауз, что в выбранном файле (сверено по корреляции 1.000). Сцены: sceny_zadacha.py. "
+           "Обложка: заголовки выбраны владельцем (КАША / В ГОЛОВЕ?, CAN'T / LOCK IN?), по образцу obrazec-tryuk.jpg.")
 LANGS = {
  "ru": {"one_take": True, "tempo": 1.0, "file": "../../../audio-draft/tryuk-4/v2/ded-ru-2.mp3",
         "words": "tryuk-4-odna-zadacha-slova-ru.json",
@@ -67,12 +71,13 @@ SFX = {l: [
  {"type": "pop", "at": MARKS["yes"][l], "vol": 0.22},
  {"type": "crowd", "t0": "p7.w4", "t1": "p7.end", "vol": 0.1},
 ] for l in ("ru", "en")}
+_COV = {"pose": "sit", "face": "wow", "blush": False, "sweat": False, "sparkles": False, "face_top": 990, "thoughts": True, "strict": True}
 COVER = {
- "ru": {"l1": "НЕ НАСТРОИТЬСЯ?", "l2": "ВОЗЬМИ 1 ЗАДАЧУ", "pose": "slump", "face": "sad", "blush": False, "sweat": True, "sparkles": False, "face_top": 900},
- "en": {"l1": "CAN'T LOCK IN?", "l2": "PICK 1 JOB", "pose": "slump", "face": "sad", "blush": False, "sweat": True, "sparkles": False, "face_top": 900},
+ "ru": dict(_COV, l1="КАША", l2="В ГОЛОВЕ?"),
+ "en": dict(_COV, l1="CAN'T", l2="LOCK IN?"),
 }
 for l in ("ru", "en"):
-    spec = {"name": "Трюк 4 Одна задача", "ver": "v1", "version": VERSION, "director": "sceny_zadacha",
+    spec = {"name": "Трюк 4 Одна задача", "ver": "v2", "version": VERSION, "director": "sceny_zadacha",
             "langs": {l: LANGS[l]}, "text": {l: TEXT[l]}, "marks": MARKS, "sfx": SFX[l], "cover": {l: COVER[l]},
             "outro": {"card_min": 2.0, "after_voice": 0.3, "hold": 0.9}}
     p = os.path.join(HERE, "tryuk-4-odna-zadacha-%s.json" % l)

@@ -8,6 +8,9 @@
 В описании ролика (тот же JSON, что для build_tryuk.py) ключ "cover":
     "cover": {"ru": {"l1": "ТРЯСЁТ", "l2": "ПЕРЕД ИГРОЙ?", "face": "stern", "blush": true, "sweat": true},
               "en": {"l1": "SHAKY", "l2": "BEFORE A GAME?"}}
+Необязательные ключи: "thoughts": true рисует над головой облачко с кашей хоккейных мыслей (значки из sceny_zadacha.py:
+табло, шайба, кубок, ворота, клюшка, вопросы), "face_top" опускает лицо, "suffix" добавляется в имя файла (варианты текста),
+"strict": true держит надписи строго в зоне 6-86 % ширины (без допуска 16 px).
 Пишет новые файлы с датой и временем и лист проверки обрезки сетки Instagram 3:4 (срез по 240 px сверху и снизу).
 """
 import os, sys, json, argparse, datetime
@@ -23,8 +26,25 @@ ZC = (C.SX0 + C.SX1) // 2
 MAXW = C.SX1 - C.SX0
 
 
+THOUGHTS = (('board', -290, -6, 2.0), ('puck', -140, 44, 1.9), ('cup', 0, -8, 2.3), ('goal', 150, 30, 1.9), ('stick', 292, -6, 2.0),
+            ('q', -150, -92, 1.7), ('q', 148, -100, 1.7))
+
+
+def thoughts(I, cx, cy, head):
+    """Каша хоккейных мыслей над головой Малого: тёмное облачко, в нём всё сразу. Значки те же, что в ролике."""
+    import sceny_zadacha as Z
+    d = ImageDraw.Draw(I)
+    Z.cloud_tail(d, 'dark', (cx - 250, cy + 120), head)
+    K.paste_scaled(I, Z.cloud_blank(816, 276, 'dark'), cx, cy, 1.0)
+    for kind, dx, dy, sc in THOUGHTS:
+        K.paste_scaled(I, Z.icon_layer(kind), cx + dx, cy + dy, sc)
+
+
 def make(c):
     I = C.cover(c).convert('RGBA')
+    if c.get('thoughts'):
+        ft = c.get('face_top', 805)
+        thoughts(I, ZC, c.get('thoughts_y', ft - 96), (ZC - 330, ft + 70))
     d = ImageDraw.Draw(I)
     d.fontmode = '1'
     x, T = C.SX0, 256
@@ -32,10 +52,11 @@ def make(c):
     d.rectangle([x, T, x + tw + 112, T + 64], fill=K.RED)
     d.rectangle([x + 24, T + 18, x + 52, T + 46], fill=(247, 213, 29))
     K.text(d, 'ps', 32, x + 84, T + 17, c['tag'], K.CREAM)
-    s1 = next((s for s in SIZES if K.twidth('ps', s, c['l1']) <= MAXW + 16), SIZES[-1])
+    tol = 0 if c.get('strict') else 16      # strict: надпись строго в безопасной зоне 6-86 %, без допуска
+    s1 = next((s for s in SIZES if K.twidth('ps', s, c['l1']) <= MAXW + tol), SIZES[-1])
     l2 = c['l2'].split(' / ')          # вторая строка может идти в две: «А / Б»
     sizes = SIZES + (56, 48, 40)
-    s2 = next((s for s in sizes if all(K.twidth('ps', s, t) <= MAXW + 16 for t in l2)), sizes[-1])
+    s2 = next((s for s in sizes if all(K.twidth('ps', s, t) <= MAXW + tol for t in l2)), sizes[-1])
     a = line(c['l1'], (247, 213, 29), s1, c.get('h1', 158))
     top = c.get('top', 338)
     I.alpha_composite(a, (ZC - a.width // 2, top))
@@ -60,7 +81,8 @@ def main():
     for lang in a.lang.split(','):
         c = dict(C.COVERS[lang]); c.update(spec['cover'][lang])
         I = make(c)
-        p = free_name(os.path.join(a.out, 'Обложка %s %s (%s).jpg' % (name, lang.upper(), st)))
+        suf = (' ' + c['suffix']) if c.get('suffix') else ''
+        p = free_name(os.path.join(a.out, 'Обложка %s%s %s (%s).jpg' % (name, suf, lang.upper(), st)))
         I.save(p, quality=92)
         print(p)
         crops.append(I.crop((0, 240, 1080, 1680)).resize((540, 720)))

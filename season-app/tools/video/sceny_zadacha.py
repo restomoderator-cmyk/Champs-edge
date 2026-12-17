@@ -1,4 +1,4 @@
-"""Режиссура трюка 4 «Одна задача на игру», версия 1 (17.12.2026, Fable).
+"""Режиссура трюка 4 «Одна задача на игру», версия 2 (17.12.2026, Fable).
 
 Формат вышедшего трюка 3 «Ошибка» (sceny_oshibka_v7.py): шапка с биркой и ОДНОЙ надписью, под ней сцена
 с Дедом и Малым за бортом скамейки, окно реплики, внизу борт. Героев по льду программа НЕ катает:
@@ -11,7 +11,7 @@
 в финале на льду над Малым одна чистая мысль с тем же листком.
 
 Сцены по меткам слов (ключ "marks" в описании):
-  mess    вопрос: Малой крупно, каша в голове; в шапке жёлтая 1 и «ЗАДАЧА НА ИГРУ» с кадра 0
+  mess    вопрос: Малой крупно, растерян (не испуган): каша хоккейных мыслей копится по одному значку; в шапке жёлтая 1 и «ЗАДАЧА НА ИГРУ» с кадра 0
   ans     ответ сразу: Дед крупно, палец вверх
   one     на «одну» каша лопается, остаётся один листок; на «маленькую» листок сжимается
   dream1  «Сыграть хорошо» мечтой в шапке, на «не» красный крест
@@ -86,12 +86,16 @@ def icon(d, kind, x, y):
     """Значок в каше мыслей (предмет кодом, около 60 точек)."""
     x, y = q(x, 2), q(y, 2)
     if kind == 'q':
-        K.text(d, 'ps', 60, x, y - 30, '?', K.YELLOW, 'c', (K.BLACK, 6))
-    elif kind == 'bang':
-        K.text(d, 'ps', 60, x, y - 30, '!', K.RED, 'c', (K.BLACK, 6))
+        K.text(d, 'ps', 60, x, y - 30, '?', K.YELLOW, 'c')
     elif kind == 'puck':
         d.rectangle([x - 30, y - 12, x + 30, y + 14], fill=(12, 10, 18))
         d.rectangle([x - 30, y - 12, x + 30, y - 4], fill=(120, 116, 140))
+    elif kind == 'stick':
+        for k in range(10):                                  # черенок ступеньками, наискось
+            d.rectangle([x + 22 - k * 5, y - 36 + k * 6, x + 31 - k * 5, y - 30 + k * 6], fill=(214, 164, 96))
+        d.rectangle([x + 22, y - 36, x + 31, y - 28], fill=(250, 246, 232))          # обмотка сверху
+        d.rectangle([x - 36, y + 22, x - 14, y + 32], fill=(40, 36, 54))             # крюк
+        d.rectangle([x - 36, y + 22, x - 28, y + 32], fill=(250, 246, 232))
     elif kind == 'board':
         d.rectangle([x - 36, y - 24, x + 36, y + 24], fill=(98, 106, 140))
         d.rectangle([x - 30, y - 18, x + 30, y + 18], fill=(14, 14, 24))
@@ -111,22 +115,60 @@ def icon(d, kind, x, y):
             d.rectangle([x - 26, y + k, x + 26, y + k + 2], fill=(150, 156, 176))
 
 
-MESS = ('q', 'puck', 'bang', 'board', 'cup', 'goal', 'q')
+@lru_cache(maxsize=16)
+def icon_layer(kind):
+    """Значок на своём слое с чёрной обводкой: читается на тёмном облачке и в мелком размере."""
+    L = Image.new('RGBA', (120, 120), (0, 0, 0, 0))
+    icon(ImageDraw.Draw(L), kind, 60, 60)
+    edge = L.getchannel('A').filter(ImageFilter.MaxFilter(9))
+    out = Image.new('RGBA', L.size, (0, 0, 0, 0))
+    out.paste(Image.new('RGBA', L.size, (10, 8, 18, 255)), (0, 0), edge)
+    out.alpha_composite(L)
+    return out
 
 
-def mess_cloud(img, t, f, cx, cy, n, s=1.0, tail=None, w=396, h=312):
-    """Каша в голове: тёмное облачко, в нём по кругу носятся значки (шайба, табло, кубок, ворота, вопросы)."""
+# Каша мыслей «хочу всё сразу»: (значок, место в облачке в долях его полуразмера, размер). Только хоккей:
+# шайба, клюшка, ворота, табло, кубок и вопросы. Восклицательных знаков, пота и дрожи нет: это не страх.
+MESS = (('puck', -0.46, 0.52, 1.5), ('stick', 0.50, 0.44, 1.5), ('goal', 0.46, -0.44, 1.45), ('board', -0.46, -0.44, 1.45),
+        ('cup', 0.0, 0.06, 1.6), ('q', 0.0, -0.74, 1.5), ('q', 0.84, 0.0, 1.35), ('q', -0.84, 0.06, 1.35))
+MESS_STEP = 0.2                 # новая мысль каждые 0,2 с: значки встают по одному и копятся
+MESS_W, MESS_H = 460, 392
+
+
+def mess_born(i):
+    return -0.2 if i == 0 else (i - 1) * MESS_STEP + 0.04       # шайба в голове уже с кадра 0
+
+
+def mess_cloud(img, t, cx, cy, s=1.0, tail=None, age=None):
+    """Каша в голове: тёмное облачко, в нём по одному встают и копятся хоккейные значки, облачко растёт.
+    age: секунд с начала каши (None: все значки уже на месте). Без дрожи: значки только плавно покачиваются."""
+    w, h = MESS_W, MESS_H
     base = cloud_blank(w, h, 'dark')
     d = ImageDraw.Draw(img)
     if tail and s > 0.4:
         cloud_tail(d, 'dark', (cx - w * s * 0.3, cy + h * s * 0.42), tail)
-    jit = 4 if (f // 3) % 2 else -4
-    K.paste_scaled(img, base, cx + jit, cy, s)
-    d = ImageDraw.Draw(img)
-    for i in range(n):
-        a = t * (5.0 + 0.7 * i) * (1 if i % 2 else -1) + i * 2.1
-        rx, ry = (w * 0.30 - 14 * (i % 3)) * s, (h * 0.24 - 10 * (i % 2)) * s
-        icon(d, MESS[i % len(MESS)], cx + math.cos(a) * rx, cy + math.sin(a * 1.3) * ry)
+    K.paste_scaled(img, base, cx, cy, s)
+    for i, (kind, ax, ay, sz) in enumerate(MESS):
+        a = 9.0 if age is None else age - mess_born(i)
+        if a < 0:
+            continue
+        pop = min(1.12, K.spring(a, 9, 15))
+        x = cx + ax * w * 0.45 * s + 5 * s * math.sin(t * 2.2 + i * 1.9)
+        y = cy + ay * h * 0.40 * s + 5 * s * math.sin(t * 1.7 + i * 2.6)
+        K.paste_scaled(img, icon_layer(kind), q(x, 2), q(y, 2), sz * s * pop)
+
+
+def mess_look(age):
+    """Куда Малой переводит взгляд: голова плавно поворачивается к новой мысли (сдвиг спрайта, без тряски)."""
+    n = 0
+    for i in range(len(MESS)):
+        if age >= mess_born(i):
+            n = i
+    k = smooth((age - mess_born(n)) / 0.16) if n else 1.0
+    def at(i):
+        return (10.0 * MESS[i][1], 8.0 * MESS[i][2])
+    a, b = at(max(0, n - 1)), at(n)
+    return q(a[0] + (b[0] - a[0]) * k, 1), q(a[1] + (b[1] - a[1]) * k, 1)
 
 
 @lru_cache(maxsize=8)
@@ -328,26 +370,24 @@ def header(img, S, t, f):
 
 # ---------------------------------------------------------------- сцены
 def sc_mess(img, S, t, f):
-    """Не можешь настроиться на игру? Малой крупно перед игрой, в голове каша: всё сразу. Камера едет вдоль борта."""
+    """Не можешь настроиться на игру? Малой крупно перед игрой, в голове каша: хочет всё сразу. Он растерян,
+    не испуган: стоит ровно, брови вверх, взгляд ходит от мысли к мысли. Значки встают по одному, облачко растёт.
+    Камера едет вдоль борта."""
     bg(img, t, 'calm', drift=30 + t * 46)
-    grab = t >= 1.0                                        # схватился за голову
-    if grab:
-        maloy(img, t, f, 'slump', 'sad', cx=300, px=PXC, top=626, tremble=True, dy=hop(t - 1.0, 0.22, 26))
-    else:
-        maloy(img, t, f, 'stand_kit', 'sad', cx=300, px=PXC, top=626 + 13, tremble=True)
-    n = min(7, 3 + int(t / 0.3))
-    s = 0.9 + 0.12 * smooth(t / 1.6) + 0.03 * math.sin(t * 9)
-    mess_cloud(img, t, f, 742, 800, n, s, tail=(470, 720))
-    V7.sweat(ImageDraw.Draw(img), 520, 760, t)
+    dx, dy = mess_look(t)
+    n = sum(1 for i in range(len(MESS)) if t >= mess_born(i))
+    maloy(img, t, f, 'stand_kit', 'wow', mouth=n >= 8, cx=300 + dx, px=PXC, top=626 + 13, dy=dy)
+    grow = sum(min(1.0, K.spring(t - mess_born(i), 9, 14)) for i in range(len(MESS)) if t >= mess_born(i)) / len(MESS)
+    mess_cloud(img, t, 742, 800, 0.66 + 0.36 * grow, tail=(470, 730), age=t)
 
 
 def sc_answer(img, S, t, f):
-    """Поставь себе... Ответ сразу: Дед крупно, палец вверх. Малой с кашей в голове смотрит из-за борта."""
+    """Поставь себе... Ответ сразу: Дед крупно, палец вверх. Малой с кашей в голове смотрит на него из-за борта."""
     T = S['T']
     dt = t - T['ans']
     bg(img, t, 'calm', drift=dt * 14)
-    maloy(img, t, f, 'slump', 'sad', cx=812, top=820, tremble=True)
-    mess_cloud(img, t, f, 800, 690, 6, 0.56, tail=(812, 810))
+    maloy(img, t, f, 'stand_kit', 'wow', cx=812 - int(8 * smooth(dt / 0.3)), top=MAL_TOP + 62)
+    mess_cloud(img, t, 800, 700, 0.5, tail=(812, 812))
     ded_lib(img, S, t, f, ['ded_palec_1', 'ded_palec_2'], fps=5, cx=340, px=11, top=606 + int(22 * (1 - ease_out(dt / 0.16))))
 
 
@@ -420,8 +460,6 @@ def sc_wish(img, S, t, f):
         maloy(img, t, f, 'up', 'wow', cx=800, dy=-9)
     else:
         maloy(img, t, f, 'stand_kit', 'sad', cx=800, dy=hop(dt - 0.62, 0.2, -14))
-    if 0.25 < dt:                                          # неловкая капля
-        V7.sweat(d, 930, 760, dt + 0.4)
 
 
 def sc_job(img, S, t, f):
