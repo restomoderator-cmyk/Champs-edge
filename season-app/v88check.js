@@ -7,7 +7,9 @@ const { chromium } = require('playwright'); const D = __dirname;
     const c = await b.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true });
     await c.addInitScript(([n, extra, scenes]) => {
       if (scenes) window.__scenes = true;
-      if (!localStorage.getItem('ce-season-mvp-3')) {
+      // 17 декабря: сохранение подкладываем один раз на вкладку. Раньше после перезагрузки браузер иногда ещё не успевал отдать сохранение, и проверка затирала его начальным: каждый третий прогон падал
+      const first = !sessionStorage.getItem('v88seed'); sessionStorage.setItem('v88seed', '1');
+      if (first && !localStorage.getItem('ce-season-mvp-3')) {
         const d = {}, st = {}; for (let i = 1; i <= n; i++) { d[i] = true; st[i] = 2; }
         localStorage.setItem('ce-season-mvp-3', JSON.stringify(Object.assign({ v20: 1, la: 1, done: d, stars: st, values: ['Смелость', 'Упорство', 'Честность'], taught: true, role: 'F', name: 'Т', tips: { prolog: 1 }, sc: {}, calmN: 3, life: { 1: 'later' }, fix: true, reset: { g: 'Движение', w: 'Здесь' } }, extra || {})));
       }
