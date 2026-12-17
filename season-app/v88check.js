@@ -17,6 +17,8 @@ const { chromium } = require('playwright'); const D = __dirname;
   const logText = (p) => p.evaluate(() => JSON.stringify(window.__mvp.log()));
   const step = async (p) => {
     const hd = await p.$('.hdoor'); if (hd) return hd.click({ timeout: 800 }).catch(() => {});
+    // 17 декабря: карточка-приглашение к фишке («БУЛЛИТЫ НА СПОР», «ПЛАНШЕТ»): идём «ПОТОМ. НА ЛЁД», иначе проверка уходила в гости к фишке и результат зависел от случая
+    const sk5 = await p.$('button[data-skip5]'); if (sk5) return sk5.click({ timeout: 800 }).catch(() => {});
     // 17 декабря: решение перед матчем и экран «ТЫ ВЫБРАЛ» теперь идут с картинкой сцены (#scn) и кнопками под ней.
     // На таком экране сначала вариант или «ДАЛЬШЕ»; в настоящей сцене нажатие на картинку листает реплики (кнопка там только «пропустить», её не трогаем)
     const sc = await p.$('#scn');
