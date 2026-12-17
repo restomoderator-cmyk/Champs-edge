@@ -43,3 +43,13 @@ RU: «НЕ НАСТРОИТЬСЯ? / ВОЗЬМИ 1 ЗАДАЧУ». EN: "CAN'T L
 RU. Шпаргалка от Деда. «Сыграть хорошо» это не задача, а «забить пять» это мечта. Возьми одну маленькую задачу на игру, например: отдал пас, сразу открылся. Проверка: её можно выполнить даже при счёте 0:3. Какая твоя одна задача на ближайшую игру? Напиши её.
 
 EN. Gramps' cheat sheet. "Play well" isn't a job, and "score five" is a wish. Pick one small job for the game, like: after every pass, I get open. The test: you can do it even when you're down 3-0. What's your one job for your next game? Drop it below.
+
+## Текст v2 (решение владельца, 17 декабря, вечер): ответ сразу после вопроса
+
+Владелец: «что-то в тексте пропущено, между не можешь настроиться на игру? поставь себе маленькую задачу!, а потом уже все остальное». Текст v1 выше больше не действует, записи голоса v1 в ролик не идут.
+
+**RU, одной записью:**
+[energetic][encouraging] Не можешь настроиться на игру? Поставь себе одну маленькую задачу! «Сыграть хорошо» это не задача. «Забить пять» тоже. Это мечта. Задача такая: отдал пас, сразу открылся. Проверка простая: её можно выполнить даже при счёте ноль три? Да? Значит, она твоя. Одна задача, и голова в игре с первой смены. Сохрани к игре.
+
+**EN, one take:**
+[energetic][encouraging] Can't lock in before a game? Give yourself one small job! "Play well" isn't a job. "Score five" isn't either. That's a wish. A job is: after every pass, I get open. Quick test: can you do it even when you're down three-nothing? Yes? Then it's yours. One job, and you're in the game from shift one. Save this for your next game.
