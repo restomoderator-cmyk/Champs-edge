@@ -1,30 +1,33 @@
--- «Матч дня», база для Яндекс YDB (бессерверная). Выполнить один раз в консоли YDB: «Навигация» -> «Новый SQL-запрос» -> вставить -> «Выполнить».
--- Те же таблицы, что в migrations/d1/0001_init.sql. Отличия: все числа Int64; в results есть столбец neg = 1000 - total,
--- чтобы вторичный индекс отдавал лучших первыми обычным чтением по возрастанию.
--- НЕ ПРОВЕРЕНО на живой базе (см. DEPLOY.md, раздел «Что проверить первым делом»).
+-- «Матч дня», база для Яндекс YDB (бессерверная). Выполняется служебной функцией adapters/yandex/tools-fn.js ({"op":"migrate"})
+-- или в консоли YDB: «Навигация» -> «Новый SQL-запрос» -> вставить -> «Выполнить».
+-- Те же таблицы, что в migrations/d1/0001_init.sql. Отличия: все числа Int64 (кроме rate.exp, см. ниже), в results есть столбец neg = 1000 - total,
+-- чтобы вторичный индекс отдавал лучших первыми обычным чтением по возрастанию. У rate автоудаление строк по exp (TTL).
+-- Имена at, del, off в обратных кавычках: так надёжнее, чем гадать, какие слова YQL считает зарезервированными.
 
 CREATE TABLE players (
-  id Utf8 NOT NULL, nick Utf8, country Utf8, lang Utf8, created Int64, updated Int64, nickat Int64, seen Int64, ban Int64, del Int64, origin Utf8,
+  id Utf8 NOT NULL, nick Utf8, country Utf8, lang Utf8, created Int64, updated Int64, nickat Int64, seen Int64, ban Int64, `del` Int64, origin Utf8,
   PRIMARY KEY (id),
-  INDEX by_seen GLOBAL ON (del, seen)
+  INDEX by_seen GLOBAL ON (`del`, seen)
 );
 
 CREATE TABLE results (
-  day Int64 NOT NULL, pid Utf8 NOT NULL, sl Int64, qz Int64, mt Int64, total Int64, neg Int64, mx Int64, at Int64, upd Int64, flags Int64, country Utf8, origin Utf8,
+  day Int64 NOT NULL, pid Utf8 NOT NULL, sl Int64, qz Int64, mt Int64, total Int64, neg Int64, mx Int64, `at` Int64, upd Int64, flags Int64, country Utf8, origin Utf8,
   PRIMARY KEY (day, pid),
-  INDEX by_top GLOBAL ON (day, flags, neg, at),
-  INDEX by_country GLOBAL ON (day, country, flags, neg, at),
+  INDEX by_top GLOBAL ON (day, flags, neg, `at`),
+  INDEX by_country GLOBAL ON (day, country, flags, neg, `at`),
   INDEX by_pid GLOBAL ON (pid)
 );
 
 CREATE TABLE hist (day Int64 NOT NULL, scope Utf8 NOT NULL, total Int64 NOT NULL, n Int64, PRIMARY KEY (day, scope, total));
 
-CREATE TABLE friends (a Utf8 NOT NULL, b Utf8 NOT NULL, at Int64, off Int64, PRIMARY KEY (a, b), INDEX by_b GLOBAL ON (b));
+CREATE TABLE friends (a Utf8 NOT NULL, b Utf8 NOT NULL, `at` Int64, `off` Int64, PRIMARY KEY (a, b), INDEX by_b GLOBAL ON (b));
 
-CREATE TABLE teams (id Utf8 NOT NULL, name Utf8, owner Utf8, gen Int64, created Int64, updated Int64, del Int64, origin Utf8, PRIMARY KEY (id), INDEX by_owner GLOBAL ON (owner));
-CREATE TABLE members (team Utf8 NOT NULL, pid Utf8 NOT NULL, at Int64, off Int64, PRIMARY KEY (team, pid), INDEX by_pid GLOBAL ON (pid));
+CREATE TABLE teams (id Utf8 NOT NULL, name Utf8, owner Utf8, gen Int64, created Int64, updated Int64, `del` Int64, origin Utf8, PRIMARY KEY (id), INDEX by_owner GLOBAL ON (owner));
+CREATE TABLE members (team Utf8 NOT NULL, pid Utf8 NOT NULL, `at` Int64, `off` Int64, PRIMARY KEY (team, pid), INDEX by_pid GLOBAL ON (pid));
 
-CREATE TABLE rate (k Utf8 NOT NULL, bucket Int64 NOT NULL, n Int64, exp Int64, PRIMARY KEY (k, bucket));
+-- exp типа Uint64 (миллисекунды): автоудаление (TTL) по столбцу Int64 YDB не принимает («Unsupported column type», проверено 18.12.2026)
+CREATE TABLE rate (k Utf8 NOT NULL, bucket Int64 NOT NULL, n Int64, exp Uint64, PRIMARY KEY (k, bucket));
+ALTER TABLE rate SET (TTL = Interval("PT0S") ON exp AS MILLISECONDS);
 
 CREATE TABLE changes (seq Int64 NOT NULL, kind Utf8, data Utf8, ts Int64, PRIMARY KEY (seq));
 CREATE TABLE state (k Utf8 NOT NULL, v Utf8, PRIMARY KEY (k));
