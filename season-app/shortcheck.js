@@ -2,7 +2,7 @@
 // node shortcheck.js [страница]   (по умолчанию test-next.html; снимки в SHORT_OUT)
 const { chromium } = require('playwright'); const fs = require('fs'); const D = __dirname;
 const PAGE = 'file://' + D + '/' + (process.argv[2] || 'test-next.html'); const OUT = process.env.SHORT_OUT || D;
-const SAVE = process.env.SHORT_SAVE || '/tmp/claude-0/-home-user/90686580-8605-58de-a469-08ac08035045/scratchpad/goal/runs4/x-p3-strong/save.json';
+const SAVE = process.env.SHORT_SAVE || (D + '/tools/saves/put3-polnyj-17dec.json'); // большое сохранение: путь 3 пройден ботом pathbot (17 декабря). Прежний файл лежал во временной папке и пропал
 (async () => {
   const b = await chromium.launch(); const store = {}; const checks = []; const ck = (n, ok, d) => checks.push([!!ok, n, d || '']);
   const phone = async (mode) => {
