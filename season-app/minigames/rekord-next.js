@@ -464,7 +464,7 @@
     // шайба
     var ux = sx, uy = RKSY, show = p.s !== 'wait';
     if (p.s === 'fly') { var u = Math.min(1, p.t / p.T); ux = p.x0 + (p.x1 - p.x0) * u; uy = p.y0 + (p.y1 - p.y0) * u; B('#8b9bb4', ux - 2, uy + 4, 4, 6); }
-    if (show && (q.ph === 'play' || q.ph === 'cut')) { B(RKOUT, ux - 5, uy - 3, 10, 6); B('#5a6988', ux - 4, uy - 3, 8, 2); }
+    if (show && (q.ph === 'play' || q.ph === 'cut')) { B(RKOUT, ux - 5, uy - 3, 10, 6); if ((typeof window !== 'undefined' && typeof window.__ceGold === 'function' && window.__ceGold())) { B('#feae34', ux - 4, uy - 3, 8, 4); B('#fee761', ux - 4, uy - 3, 8, 2); B('#ffffff', ux - 2, uy - 3, 2, 1); } /* подарок первому составу: золотая шайба */ else B('#5a6988', ux - 4, uy - 3, 8, 2); }
     // снег идёт
     x.fillStyle = 'rgba(255,255,255,.85)'; for (i = 0; i < V.sn.length; i++) { var s = V.sn[i], fy = (s[1] + T * s[2]) % RKH, fx2 = s[0] + Math.sin(fy / 20 + s[3]) * 6; x.fillRect(Math.round(fx2), Math.round(fy), i % 3 ? 2 : 3, i % 3 ? 2 : 3); }
     if (lamp < 1) { x.globalAlpha = (1 - lamp) * 0.55; B('#05070f', -4, 0, RKW + 8, RKH); x.globalAlpha = 1; }

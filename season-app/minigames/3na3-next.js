@@ -1504,8 +1504,10 @@
     if (!p.gone && !p.dog && !p.pile) { var px = Math.round(p.x), py = Math.round(p.y), pc = p.own >= 0 ? q.s[p.own] : null, pf = pc ? figs[pc.i] : null, pv = r3Hyp(p.vx, p.vy);
       if (pf) { px = Math.round(pf.px); py = Math.round(pf.py); }
       if (!pc && pv > 180) for (i = 3; i >= 1; i--) B(p.one || p.top ? 'rgba(254,231,97,' + (0.6 - i * 0.14) + ')' : 'rgba(255,255,255,' + (0.5 - i * 0.12) + ')', px - p.vx / pv * i * 5 - 2, py - p.vy / pv * i * 5 - 1, 4, 3);
-      B('#ffffff', px - 4, py - 3, 9, 6); B('#c0cbdc', px - 4, py + 2, 9, 1); B(R3OUT, px - 3, py - 2, 7, 4); B('#3a4466', px - 2, py - 2, 5, 1);
-      B('#8b9bb4', px - 2 + Math.floor(F.spin % 5), py - 1 + (Math.floor(F.spin % 10) > 4 ? 1 : 0), 1, 1);
+      /* подарок первому составу: золотая шайба, только внешний вид */
+      if ((typeof window !== 'undefined' && typeof window.__ceGold === 'function' && window.__ceGold())) { B(R3OUT, px - 4, py - 3, 9, 6); B('#feae34', px - 3, py - 2, 7, 4); B('#fee761', px - 3, py - 2, 7, 1); B('#b86f50', px - 3, py + 1, 7, 1); B('#ffffff', px - 2 + Math.floor(F.spin % 5), py - 2, 2, 1); }
+      else { B('#ffffff', px - 4, py - 3, 9, 6); B('#c0cbdc', px - 4, py + 2, 9, 1); B(R3OUT, px - 3, py - 2, 7, 4); B('#3a4466', px - 2, py - 2, 5, 1);
+      B('#8b9bb4', px - 2 + Math.floor(F.spin % 5), py - 1 + (Math.floor(F.spin % 10) > 4 ? 1 : 0), 1, 1); }
       // круг 5, снежный ком: шайба облеплена снегом
       if (p.lump > 0) { var lr = p.lump < 0.5 ? 4 : 7; D('#8b9bb4', px, py + 1, lr + 1, lr - 1); D('#dfe9f5', px, py - 1, lr, lr - 1); D('#ffffff', px - 1, py - 2, lr - 2, lr - 3); B(R3OUT, px - 1, py, 3, 1); } }
     // тычок клюшкой: вспышка у шайбы

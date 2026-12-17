@@ -587,6 +587,7 @@ body.play #menu { display: none; } body.play #game { display: flex; }
     S.dog = [dog(0), dog(1)];
     S.coin = [14, 10, 4, 10].map(function (w, i) { return slSpr(16, 16, function (B) { var x0 = 8 - w / 2; if (w > 4) { slEll(B, '#b86f50', 8, 8, w / 2 + 1, 8); slEll(B, '#feae34', 8, 8, w / 2, 7); slEll(B, '#fee761', 8, 7, Math.max(1, w / 2 - 2), 5); B('#ffffff', x0 + 2, 4, 2, 2); if (w > 10) { B('#feae34', 6, 6, 4, 4); B('#b86f50', 7, 7, 2, 2); } } else { B('#b86f50', 6, 0, 4, 16); B('#feae34', 7, 1, 2, 14); B('#fee761', 7, 2, 1, 8); } }); });
     S.puck = slSpr(16, 12, function (B) { slEll(B, '#ffffff', 8, 7, 8, 4); slEll(B, '#ffffff', 8, 4, 8, 4); slEll(B, '#3a4466', 8, 7, 7, 3); B('#3a4466', 1, 4, 14, 4); slEll(B, '#8b9bb4', 8, 4, 7, 3); slEll(B, '#c0cbdc', 8, 4, 5, 2); B('#ffffff', 5, 3, 4, 1); });
+    S.puckG = slSpr(16, 12, function (B) { slEll(B, '#ffffff', 8, 7, 8, 4); slEll(B, '#ffffff', 8, 4, 8, 4); slEll(B, '#b86f50', 8, 7, 7, 3); B('#b86f50', 1, 4, 14, 4); slEll(B, '#feae34', 8, 4, 7, 3); slEll(B, '#fee761', 8, 4, 5, 2); B('#ffffff', 5, 3, 4, 1); });   // подарок первому составу: золотая шайба
     S.puck0 = slSpr(16, 12, function (B) { slEll(B, '#5a6988', 8, 6, 8, 5); slEll(B, '#181425', 8, 6, 7, 4); B('#5a6988', 5, 5, 6, 1); B('#5a6988', 7, 3, 1, 5); });
     S.fir = slSpr(44, 78, function (B) { B('#3e2731', 20, 62, 5, 14); var y, w; for (var t = 0; t < 5; t++) for (y = 0; y < 16; y++) { w = Math.round((y + 2) * (0.75 + t * 0.2)); B(y > 12 ? '#193c3e' : '#265c42', 22 - w, 4 + t * 12 + y, w * 2, 1); if (y < 4) B('#ffffff', 22 - w, 4 + t * 12 + y, Math.max(2, w + 2), 1); }
       B('#ffffff', 21, 2, 3, 3); slEll(B, '#ffffff', 22, 76, 18, 2); });
@@ -1016,7 +1017,7 @@ body.play #menu { display: none; } body.play #game { display: flex; }
     if (a.splat > 0) { var spa = Math.min(1, a.splat / 0.7), spy = H * 0.42 + (1.8 - a.splat) * 22; x.globalAlpha = spa * 0.92; slEll(B, '#c7dcf0', CX + 4, Math.round(spy + 6), 86, 62); slEll(B, '#ffffff', CX, Math.round(spy), 82, 58); for (i = 0; i < 9; i++) { var san = i * 0.7 + 0.3; slEll(B, '#ffffff', Math.round(CX + Math.cos(san) * (96 + (i % 3) * 16)), Math.round(spy + Math.sin(san) * (70 + (i % 2) * 20) + (1.8 - a.splat) * (8 + i * 3)), 9 + (i % 3) * 5, 7 + (i % 3) * 4); } x.globalAlpha = 1; }
     // шапка: жизни, шайбы, дальность. Правый верхний угол свободен: там кнопка выхода во двор
     x.fillStyle = 'rgba(24,20,37,.82)'; x.fillRect(0, 0, SLW, 26); B('#5a6988', 0, 26, SLW, 1);
-    for (i = 0; i < 3; i++) x.drawImage(i < a.lives ? SP.puck : SP.puck0, 5 + i * 18, 7);
+    for (i = 0; i < 3; i++) x.drawImage(i < a.lives ? (SP.puckG && (typeof window !== 'undefined' && typeof window.__ceGold === 'function' && window.__ceGold()) ? SP.puckG : SP.puck) : SP.puck0, 5 + i * 18, 7);
     x.drawImage(SP.coin[0], 63, 5); tx(String(a.coins), 82, 13, '#fee761', 10, 'left', 1);
     tx(Math.floor(a.dist) + tr(' М'), CX + 8, 10, '#ffffff', 10, 'center', 1); tx(tr('РЕКОРД ') + Math.max(V.rec, 0), CX + 8, 21, a.dist > V.rec && V.rec > 0 ? '#fee761' : '#8b9bb4', 5, 'center', 1);
     var act = [['boost', a.boost, 3], ['magnet', a.mag, 8], ['shield', a.shield ? 1 : 0, 1]], ax0 = 206;

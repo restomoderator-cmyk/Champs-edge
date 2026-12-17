@@ -454,7 +454,7 @@
       if (a.cool[s] > 0) ring('#2ce8f5', m.x, m.y, r + 5 + (0.3 - a.cool[s]) * 20); }
     for (i = 0; i < a.ps.length; i++) { var p = a.ps[i]; if (i > 0 && a.two < 2 && Math.sin(a.T * 22) > 0) continue;
       if (p.hot) { for (s = 1; s <= 3; s++) { x.globalAlpha = 0.3 - s * 0.07; disc('#feae34', p.x - p.vx * 0.012 * s, p.y - p.vy * 0.012 * s, A2PR - s); } x.globalAlpha = 1; }
-      x.globalAlpha = 0.25; disc('#181425', p.x + 1, p.y + 2, A2PR); x.globalAlpha = 1; disc('#181425', p.x, p.y, A2PR); disc(p.hot ? '#fee761' : i ? '#b86f50' : '#3a4466', p.x, p.y - 1, A2PR - 2); }
+      x.globalAlpha = 0.25; disc('#181425', p.x + 1, p.y + 2, A2PR); x.globalAlpha = 1; disc('#181425', p.x, p.y, A2PR); if (!p.hot && !i && (typeof window !== 'undefined' && typeof window.__ceGold === 'function' && window.__ceGold())) { disc('#feae34', p.x, p.y - 1, A2PR - 2); disc('#fee761', p.x - 1, p.y - 2, A2PR - 5); B('#ffffff', p.x - 4, p.y - 5, 2, 2); } /* подарок первому составу: золотая шайба, только внешний вид */ else disc(p.hot ? '#fee761' : i ? '#b86f50' : '#3a4466', p.x, p.y - 1, A2PR - 2); }
     var first = a.sc[0] + a.sc[1] === 0, rt = tr(first ? 'ДО ПЯТИ' : 'ИГРАЕМ');
     if (a.ph === 'ready') { tx(rt, 160, A2H / 2 + 52, '#181425', false, 10); if (two) tx(rt, 160, A2H / 2 - 52, '#181425', true, 10); }
     if (a.ph === 'goal') { tx(tr('ГОЛ'), 160, A2H / 2 + 52, col[a.who], false, 16); if (two) tx(tr('ГОЛ'), 160, A2H / 2 - 52, col[a.who], true, 16); }
