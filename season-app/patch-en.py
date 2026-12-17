@@ -18,6 +18,10 @@ if _os.environ.get('SEASON_EN', '1') != '0':
         "    function text(key, i) { return tr(DATA[key].lines[i][1]).replace('{name}', S.name ? S.name + '.' : tr('Меня зовут...')); }")
     fin("    function bubble(c, text, name, hx, hy, kind, fs, low) {\n", "    function bubble(c, text, name, hx, hy, kind, fs, low) {\n      text = tr(text); name = tr(name);\n")
     fin("    function bubbleN(c, text, fs) { var n = 0, line = '';", "    function bubbleN(c, text, fs) { text = tr(text); var n = 0, line = '';")
+    # даты: по-английски сначала месяц («December 17», вопрос переводчика UI-0926)
+    fin("  function dayName(k) { return (k % 100) + ' ' + DMON[Math.floor(k / 100) % 100 - 1]; }", "  function dayName(k) { var m = Math.floor(k / 100) % 100 - 1; return S.lang === 'en' ? DMONE[m] + ' ' + (k % 100) : (k % 100) + ' ' + DMON[m]; }")
+    # подпись под крупной надписью на льду: сначала перевод, потом разбивка на строки
+    fin("  function uiSub(t) { cx.font", "  function uiSub(t) { t = tr(t); cx.font")
     # выбор языка: первой строкой в настройках
     fin("screen('НАСТРОЙКИ', '<span class=\"tag\">НАСТРОЙКИ</span>' + tg('sound'", "screen('НАСТРОЙКИ', '<span class=\"tag\">НАСТРОЙКИ</span>' + enLangBtn() + tg('sound'")
     _data = open(_d + '/en-data.json', encoding='utf-8').read(); assert chr(8212) not in _data

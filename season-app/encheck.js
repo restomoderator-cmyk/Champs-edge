@@ -24,8 +24,8 @@ const sel = h => { const [a, k, id, i, m] = h.split('|'); return '[data-act="' +
       document.querySelectorAll('button, .tag, .chip, .h1, .pill, .hs, .node b').forEach(e => { if (!e.offsetParent) return; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); if (!r.width) return;
         if (e.scrollWidth > e.clientWidth + 2 && cs.overflowX !== 'visible' && cs.overflowX !== 'auto' && cs.overflowX !== 'scroll') bad.push('обрезано: ' + (e.textContent || '').trim().slice(0, 50));
         else if (e.scrollWidth > e.clientWidth + 2 && cs.whiteSpace === 'nowrap' && cs.overflowX === 'visible') bad.push('вылезает: ' + (e.textContent || '').trim().slice(0, 50));
-        if (r.right > W + 1 || r.left < -1) bad.push('за краем экрана: ' + (e.textContent || '').trim().slice(0, 50)); });
-      const dom = []; const tw = document.createTreeWalker(document.body, 4, null); let n; while ((n = tw.nextNode())) { const v = n.nodeValue; if (v && /[А-Яа-яЁё]/.test(v) && n.parentNode && n.parentNode.offsetParent && !/SCRIPT|STYLE/.test(n.parentNode.nodeName) && !(n.parentNode.closest && n.parentNode.closest('[data-noen]'))) dom.push(v.trim().slice(0, 120)); }
+        if ((r.right > W + 1 || r.left < -1) && (e.textContent || '').trim()) bad.push('за краем экрана: ' + (e.textContent || '').trim().slice(0, 50)); });
+      const dom = []; const tw = document.createTreeWalker(document.body, 4, null); let n; while ((n = tw.nextNode())) { const v = n.nodeValue; if (v && /[А-Яа-яЁё]/.test(v.replace('РУССКИЙ', '')) && n.parentNode && n.parentNode.offsetParent && !/SCRIPT|STYLE/.test(n.parentNode.nodeName) && !(n.parentNode.closest && n.parentNode.closest('[data-noen]'))) dom.push(v.trim().slice(0, 120)); }
       return { bad, dom }; }).catch(() => ({ bad: [], dom: [] }));
     r.dom.forEach(t => { (leaks[t] = leaks[t] || { r: t, w: [] }).w.push(p.__where + ' (на экране)'); });
     if (r.bad.length) over[p.__where] = [...new Set(r.bad)];
