@@ -16,6 +16,6 @@ crons = ["*/2 * * * *"]   # раз в две минуты: обмен с Янд�
 [vars]
 REGION = "na"
 PEER_REGION = "ru"
-PEER_URL = "https://АДРЕС-РОССИЙСКОГО-СЕРВЕРА"      # без /v1 на конце
+PEER_URL = ""      # адрес российского сервера вида https://... без /v1 на конце. Пока пусто, сервер работает один и обмен не пробует
 ORIGINS = "https://edgeseason.com,https://www.edgeseason.com,capacitor://localhost"
 PUBLIC_URL = "https://edgeseason.com/"

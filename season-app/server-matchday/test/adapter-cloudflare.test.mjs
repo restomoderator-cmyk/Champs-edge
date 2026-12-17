@@ -21,3 +21,18 @@ test('обёртка Cloudflare: запрос проходит через worker
   assert.equal((await req('OPTIONS', 'day/result')).status, 204); assert.equal((await req('GET', 'me')).status, 401);
   let wait = null; await worker.scheduled({}, env, { waitUntil: (p) => { wait = p; } }); const out = await wait; assert.ok(out.cleanup, 'первая уборка прошла'); assert.equal(out.sync, undefined, 'сосед не задан: обмена нет');
 });
+
+test('обёртка Cloudflare: пустой PEER_URL или заготовка из образца значит «сосед не задан», расписание в сеть не ходит', async () => {
+  const realFetch = globalThis.fetch; let calls = 0; globalThis.fetch = async () => { calls++; throw new Error('в сеть ходить нельзя'); };
+  try {
+    for (const url of ['', '   ', 'https://АДРЕС-РОССИЙСКОГО-СЕРВЕРА', 'http://ru.example', 'ru.example']) {
+      const env = { DB: await fakeD1(), REGION: 'na', PEER_REGION: 'ru', PEER_URL: url, AUTH_SECRET: 'worker-test-secret-0123456789', SYNC_SECRET: 'worker-sync-secret-0123456789' };
+      let wait = null; await worker.scheduled({}, env, { waitUntil: (p) => { wait = p; } }); const out = await wait;
+      assert.equal(out.sync, undefined, 'обмена нет при PEER_URL = ' + JSON.stringify(url)); assert.ok(out.cleanup);
+    }
+    assert.equal(calls, 0, 'ни одного запроса наружу');
+    const env = { DB: await fakeD1(), REGION: 'na', PEER_REGION: 'ru', PEER_URL: 'https://ru.example.net/', AUTH_SECRET: 'worker-test-secret-0123456789', SYNC_SECRET: 'worker-sync-secret-0123456789' };
+    let wait = null; await worker.scheduled({}, env, { waitUntil: (p) => { wait = p; } }); const out = await wait;
+    assert.equal(calls, 1, 'с настоящим адресом обмен пробуется'); assert.equal(out.sync.ok, false, 'сосед недоступен: расписание не падает');
+  } finally { globalThis.fetch = realFetch; }
+});

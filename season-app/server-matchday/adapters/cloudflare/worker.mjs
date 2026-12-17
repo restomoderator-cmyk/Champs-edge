@@ -9,9 +9,12 @@ import { sqlStore, d1Db } from '../../core/store-sql.mjs';
 let cached = null;
 function service(env) {
   if (cached && cached.env === env) return cached.svc;
-  const peer = env.PEER_URL && env.PEER_REGION ? {
+  // сосед считается заданным, только если PEER_URL это настоящий адрес https. Пусто или заготовка из образца
+  // («https://АДРЕС-...»): сервер работает один, расписание делает только уборку и не стучится в никуда
+  const peerUrl = /^https:\/\/[a-z0-9][a-z0-9.-]*\.[a-z0-9-]+(:\d+)?(\/[\x21-\x7e]*)?$/i.test(String(env.PEER_URL || '').trim()) ? String(env.PEER_URL).trim().replace(/\/+$/, '') : '';
+  const peer = peerUrl && env.PEER_REGION ? {
     name: env.PEER_REGION,
-    send: async (body, headers) => { const r = await fetch(env.PEER_URL.replace(/\/+$/, '') + '/v1/sync', { method: 'POST', headers, body, signal: AbortSignal.timeout(20000) }); return r.text(); }
+    send: async (body, headers) => { const r = await fetch(peerUrl + '/v1/sync', { method: 'POST', headers, body, signal: AbortSignal.timeout(20000) }); return r.text(); }
   } : null;
   const svc = createService({
     store: sqlStore(d1Db(env.DB)), region: env.REGION || 'na', peer,
