@@ -60,7 +60,7 @@
       email: 'Please enter an email.',
       bad: 'Looks like there is a typo in the email. Please check it.',
       consent: "Please tick the consent box, otherwise we can't send the email.",
-      sent: "You're in. Check your inbox and confirm your subscription. The email may land in Spam."
+      sent: "You're in. One email is coming, a week before launch. See you on the ice."
     }
   };
   function lang() { return root.getAttribute('data-l') === 'en' ? 'en' : 'ru'; }
