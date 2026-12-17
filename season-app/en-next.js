@@ -5,7 +5,7 @@
        (запасной способ; старая таблица черновика EN не используется). Экран (DOM) переводит наблюдатель за изменениями страницы, рисунки на льду (canvas) идут через tr() и через
        обёртку fillText. Мини-игры двора, слалом, квиз и «Матч дня» двуязычные сами: им передаётся lang.
      Проверка: encheck.js ловит оставшиеся русские буквы в английском режиме (window.__enLeak). */
-  var ENX = window.__enData || { x: {}, p: [] }, ENCYR = /[А-Яа-яЁё]/, ENUP = null, ENPAT = null, ENFR = null, ENCACHE = {}, ENCN = 0;
+  var ENX = window.__enData || { x: {}, p: [] }, ENCYR = /[А-Яа-яЁё]/, ENUP = null, ENS = null, ENCI = null, ENPAT = null, ENFR = null, ENCACHE = {}, ENCN = 0;
   window.__enLeak = {};
   function enNorm(t) { return String(t).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim(); }
   function enPrep() {
@@ -14,7 +14,16 @@
     /* старая таблица черновика EN больше не используется: в ней устаревшие слова (exhale, core, line). Всё идёт из словаря переводчика и en-extra.json */
     ENFR.sort(function (a, b) { return b[0].length - a[0].length; });
     function mk(parts, up) { var rx = '^', j; for (j = 0; j < parts.length; j++) rx += (j ? '([\\s\\S]*?)' : '') + (up ? parts[j].toUpperCase() : parts[j]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'); return new RegExp(rx + '$'); }
-    ENPAT = ENX.p.map(function (q) {
+    // предложения из многофразовых строк и шаблонов: игра часто склеивает карточку из отдельных фраз
+    ENS = {}; ENCI = {}; var extra = [];
+    function sent(z) { return (String(z).match(/[^.!?]+(?:[.!?]+["\u00bb\u201d)]*|$)/g) || [z]).map(function (y) { return y.trim(); }).filter(function (y) { return y; }); }
+    for (k in ENX.x) { var lk = k.toLowerCase(); if (ENCI[lk] == null) ENCI[lk] = k; if (k.indexOf('. ') < 0 && k.indexOf('! ') < 0 && k.indexOf('? ') < 0) continue; var rs = sent(k), es = sent(ENX.x[k]); if (rs.length < 2 || rs.length !== es.length) continue;
+      for (i = 0; i < rs.length; i++) if (ENCYR.test(rs[i]) && ENX.x[rs[i]] == null && ENS[rs[i]] == null) ENS[rs[i]] = es[i]; }
+    ENX.p.forEach(function (q) { var rs = sent(q[0]); if (rs.length < 2) return; var es = sent(q[1]), base = 0; if (es.length !== rs.length) return;
+      for (var j = 0; j < rs.length; j++) { var ra = rs[j], n = ra.split('{}').length - 1, ok = true, used = 0, eb = es[j].replace(/\{(\d+)\}/g, function (z, d) { d = +d; if (d < base || d >= base + n) ok = false; used++; return '{' + (d - base) + '}'; });
+        if (ok && used >= n && ENCYR.test(ra)) { if (!n) { if (ENX.x[ra] == null && ENS[ra] == null) ENS[ra] = eb; } else if (ra.replace(/\{\}/g, '').length >= 10) extra.push([ra, eb]); }
+        base += n; } });
+    ENPAT = ENX.p.concat(extra).map(function (q) {
       var parts = q[0].split('{}'), lit = '', j; for (j = 0; j < parts.length; j++) if (parts[j].length > lit.length) lit = parts[j];
       return { parts: parts, rx: mk(parts), up: mk(parts, true), lit: lit, ulit: lit.toUpperCase(), en: q[1], n: q[0].replace(/\{\}/g, '').length };
     }).sort(function (a, b) { return b.n - a.n; });
@@ -25,22 +34,36 @@
       if (g && l && ENLET.test(l.charAt(l.length - 1)) && ENLET.test(g.charAt(0))) return false; if (g && r && ENLET.test(r.charAt(0)) && ENLET.test(g.charAt(g.length - 1))) return false; }
     return true;
   }
+  function enFrag(t, min) { var i, k, at, from, a, b;
+    for (i = 0; i < ENFR.length; i++) { k = ENFR[i][0]; if (k.length < min) break; at = t.indexOf(k); from = 0;
+      while (at >= 0) { a = t.charAt(at - 1); b = t.charAt(at + k.length);
+        if (!(a && ENLET.test(a)) && !(b && ENLET.test(b))) { t = t.slice(0, at) + ENFR[i][1] + t.slice(at + k.length); from = at + ENFR[i][1].length; } else from = at + 1;
+        at = t.indexOf(k, from); }
+      if (!ENCYR.test(t)) break; }
+    return t; }
   function enFill(en, m) { return en.replace(/\{(\d+)\}/g, function (a, n) { var g = m[+n + 1]; return g == null ? '' : ENCYR.test(g) ? enTr(g) : g; }); }
   function enCore(e) {   // e: строка без пробелов по краям, с русскими буквами
-    var v = ENX.x[e], i, m, P; if (v != null) return v;
-    for (i = 0; i < ENPAT.length; i++) { P = ENPAT[i]; if (e.indexOf(P.lit) < 0) continue; m = P.rx.exec(e); if (m && enFits(P, m)) return enFill(P.en, m); }
+    var v = ENX.x[e], i, m, P; if (v == null) v = ENS[e]; if (v != null) return v;
+    var multi = /[.!?]["\u00bb]?\s/.test(e);   // короткий шаблон не должен проглатывать строку из нескольких предложений: их разберут по одному
+    for (i = 0; i < ENPAT.length; i++) { P = ENPAT[i]; if (e.indexOf(P.lit) < 0 || (multi && P.n < 20)) continue; m = P.rx.exec(e); if (m && enFits(P, m)) return enFill(P.en, m); }
     v = ENUP[e]; if (v != null) return v;
     if (e === e.toUpperCase() && e.length > 3) for (i = 0; i < ENPAT.length; i++) { P = ENPAT[i]; if (P.ulit === P.lit || e.indexOf(P.ulit) < 0) continue; m = P.up.exec(e); if (m && enFits(P, m)) return enFill(P.en.toUpperCase().replace(/\{(\d+)\}/g, '{$1}'), m); }
-    var t = e;
-    for (i = 0; i < ENFR.length; i++) {
-      var k = ENFR[i][0], at = t.indexOf(k), from = 0;
-      while (at >= 0) {
-        var a = t.charAt(at - 1), b = t.charAt(at + k.length);
-        if (!(a && ENLET.test(a)) && !(b && ENLET.test(b))) { t = t.slice(0, at) + ENFR[i][1] + t.slice(at + k.length); from = at + ENFR[i][1].length; } else from = at + 1;
-        at = t.indexOf(k, from);
-      }
-      if (!ENCYR.test(t)) break;
-    }
+    // та же строка в другом регистре («Страх ошибки» при «СТРАХ ОШИБКИ», «Мастер» при «МАСТЕР»)
+    var k2 = ENCI[e.toLowerCase()]; if (k2 != null) { v = ENX.x[k2]; if (e === e.toUpperCase()) return v.toUpperCase(); if (k2 === k2.toUpperCase()) return e === e.toLowerCase() ? v.toLowerCase() : v.charAt(0) + v.slice(1).toLowerCase(); return v; }
+    // короткое слово или имя с точкой в конце («Мастер.»)
+    if (e.length < 40 && /[.!?:]$/.test(e) && !/[.!?:]/.test(e.slice(0, -1))) { v = enCore(e.slice(0, -1)); if (!ENCYR.test(v)) return v + e.charAt(e.length - 1); }
+    // точка в конце или перед закрывающей кавычкой срезана игрой
+    if (!/[.!?]$/.test(e)) { v = ENX.x[e + '.']; if (v == null) v = ENS[e + '.']; if (v != null) return v.replace(/\.(["\u00bb\u201d]?)$/, '$1');
+      var m2 = /^([\s\S]*[^.!?])([\u00bb"])$/.exec(e); if (m2) { v = ENX.x[m2[1] + '.' + m2[2]]; if (v == null) v = ENX.x[m2[1] + m2[2] + '.']; if (v != null) return v.replace(/\.(["\u00bb\u201d])\.?$/, '$1').replace(/(["\u00bb\u201d])\.$/, '$1'); } }
+    if (/^\d+ из \d+$/.test(e)) return e.replace(' из ', ' of ');
+    // длинные известные куски внутри строки (карточка склеена из нескольких готовых фраз)
+    var t = enFrag(e, 25); if (!ENCYR.test(t)) return t;
+    // несколько предложений в одной строке (или абзацы через ¶): каждое переводится отдельно
+    var sp = t.split(/([.!?]["\u00bb]?\s+|\s*\u00b6\s*)/);
+    if (sp.length > 2) { var o = ''; for (i = 0; i < sp.length; i += 2) { var part = sp[i], sep = sp[i + 1] || '', par = sep.indexOf('\u00b6') >= 0, pun = par ? '' : sep.replace(/\s+$/, '');
+        if (ENCYR.test(part)) o += enCore(part + pun) + sep.slice(pun.length); else o += part + sep; }
+      return o; }
+    t = enFrag(t, 6);
     // последний способ: отдельные русские слова и имена по словарю («Кедры», Дед:, 44 · МАЛОЙ)
     if (ENCYR.test(t)) t = t.replace(/[А-Яа-яЁё]+(?:-[А-Яа-яЁё]+)*/g, function (w) { var q = ENX.x[w]; if (q == null) q = ENUP[w]; return q == null ? w : q; });
     return t;
@@ -51,7 +74,7 @@
     if (r.indexOf('\u00ab') >= 0 || r.indexOf('\u00bb') >= 0) r = r.replace(/[\u00ab\u00bb]/g, '"');
     // число 1 и множественное слово: «1 times» -> «1 time» (в русском формы «раз, раза, раз» приходят готовым словом; вопрос переводчика о формах one/other)
     if (/(^|[^0-9.,:])1 [a-z]+s\b/i.test(r)) r = r.replace(/(^|[^0-9.,:])1 (times|shots|goals|games|points|actions|stars|days|wins|levels|seconds|saves|tries|passes|matches)\b/gi, function (m0, a0, w) { var lw = w.toLowerCase(), one = lw === 'tries' ? 'try' : /(sses|ches)$/.test(lw) ? w.slice(0, -2) : w.slice(0, -1); return a0 + '1 ' + (w === w.toUpperCase() ? one.toUpperCase() : one); });
-    if (ENCYR.test(r.replace('РУССКИЙ', ''))) { var lk = window.__enLeak; if (lk[t] == null) { lk[t] = r; if (navigator.webdriver && window.console) console.debug('ENLEAK\t' + t + '\t' + r); } }
+    if (ENCYR.test(r.replace('РУССКИЙ', ''))) { var lk = window.__enLeak; if (lk[t] == null) { lk[t] = r; if (navigator.webdriver && window.console) console.debug('ENLEAK\t' + t + '\t' + r + '\t' + String(new Error().stack || '').split('\n').slice(2, 7).map(function (z) { return z.replace(/^\s*at\s+/, '').replace(/\(?file:[^:]*:/, '(').split(' ')[0]; }).join(' < ')); } }
     r = m[1] + r + m[3]; if (++ENCN > 6000) { ENCACHE = {}; ENCN = 0; } return (ENCACHE[t] = r);
   }
   function tr(t) { if (S.lang !== 'en' || !t) return t; return enTr(t); }
