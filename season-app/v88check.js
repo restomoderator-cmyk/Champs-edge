@@ -17,12 +17,15 @@ const { chromium } = require('playwright'); const D = __dirname;
   const logText = (p) => p.evaluate(() => JSON.stringify(window.__mvp.log()));
   const step = async (p) => {
     const hd = await p.$('.hdoor'); if (hd) return hd.click({ timeout: 800 }).catch(() => {});
-    const sc = await p.$('#scn'); if (sc) return sc.click({ timeout: 800 }).catch(() => {});
+    // 17 декабря: решение перед матчем и экран «ТЫ ВЫБРАЛ» теперь идут с картинкой сцены (#scn) и кнопками под ней.
+    // На таком экране сначала вариант или «ДАЛЬШЕ»; в настоящей сцене нажатие на картинку листает реплики (кнопка там только «пропустить», её не трогаем)
+    const sc = await p.$('#scn');
+    if (sc) { const op = await p.$$('button.opt:not([disabled]), button[data-act="decided"]'); if (op.length) return op[0].click({ timeout: 800 }).catch(() => {}); return sc.click({ timeout: 800 }).catch(() => {}); }
     let bs = await p.$$('button.btn:not([disabled]):not(.btn--ghost)'); if (!bs.length) bs = await p.$$('button.opt:not([disabled])');
     if (bs.length) return bs[0].click({ timeout: 800 }).catch(() => {});
   };
   const onIce = (p) => p.evaluate(() => { const r = document.getElementById('rink'); return !!window.__mvp.g() && !!r && r.offsetParent !== null; });
-  const toIce = async (p) => { let scn = false; for (let i = 0; i < 70; i++) { if (await onIce(p)) break; if (await p.$('#scn')) scn = true; await step(p); await p.waitForTimeout(160); } return scn; };
+  const toIce = async (p) => { let scn = false; for (let i = 0; i < 70; i++) { if (await onIce(p)) break; if (await p.$('#scn') && !(await p.$('button.opt')) && !(await p.$('button[data-act="decided"]'))) scn = true; /* сцена без вариантов и без «ДАЛЬШЕ»: это сцена, а не решение */ await step(p); await p.waitForTimeout(160); } return scn; };
   const win = async (p, you, riv) => {
     await p.evaluate(([you, riv]) => { const g = window.__mvp.g(); g.pause = 0; g.pauseText = null; g.calm = null; g.tipQ = []; g.you = you; g.riv = riv; g.seg = 2; g.t = g.segLen - 0.05; g.shots = 4; g.breathShots = 3; g.hotShots = 1; g.puck = { s: 'wait' }; }, [you, riv]);
     for (let i = 0; i < 60; i++) { if (!(await onIce(p))) break; await p.evaluate(() => { const g = window.__mvp.g(); if (g && g.pause > 0) g.pause = Math.min(g.pause, 0.1); }); await p.waitForTimeout(150); }
@@ -50,11 +53,12 @@ const { chromium } = require('playwright'); const D = __dirname;
   let cap = await p.evaluate(() => document.body.innerText); ck('на льду объявлено: первое звено', /1-Е ЗВЕНО/.test(cap), '');
   await win(p, 5, 0); let s = await p.evaluate(() => { const s = window.__mvp.s(); return { offer: s.offer, s4: s.s4, rep: s.rep }; });
   ck('победа над первым звеном в 4 шайбы: предложение третьего уровня', !!s.offer && s.offer.lv === 3 && s.offer.k === 'hard', JSON.stringify(s.offer));
+  const saved = await p.waitForFunction(() => /"offer":\{/.test(localStorage.getItem('ce-season-mvp-3') || ''), null, { timeout: 5000 }).then(() => true, () => false); /* 17 декабря: ждём, пока предложение попадёт в сохранение, и даём браузеру полсекунды записать его на диск: при загруженной машине перезагрузка иногда поднимала старое сохранение */ await p.waitForTimeout(600);
   await p.addInitScript(() => { window.__scenes = true; }); await p.reload(); await p.waitForTimeout(700);
   if (process.env.DBG) console.log(await p.evaluate(() => { const s = window.__mvp.s(); return JSON.stringify({ done: Object.keys(s.done), offer: s.offer, mode: s.mode, lp: s.lp, keep: s.keep, was: s.modeWas }); }));
   let txt = '';
-  for (let i = 0; i < 80; i++) { txt = await p.evaluate(() => document.body.innerText); if (await p.$('[data-act="offer"]')) break; if (await onIce(p)) break; await step(p); await p.waitForTimeout(160); }
-  ck('Дед вслух зовёт против лучшей пятёрки', /лучшей пятёрки/.test(txt) && /Никто не подкручивает/.test(txt), txt.slice(0, 160).replace(/\n/g, ' '));
+  const trace = []; for (let i = 0; i < 80; i++) { txt = await p.evaluate(() => document.body.innerText); trace.push(txt.replace(/\s+/g, ' ').slice(0, 46) + (await p.$('#scn') ? ' [сцена]' : '')); if (await p.$('[data-act="offer"]')) break; if (await onIce(p)) break; await step(p); await p.waitForTimeout(160); }
+  ck('Дед вслух зовёт против лучшей пятёрки', /лучшей пятёрки/.test(txt) && /Никто не подкручивает/.test(txt), 'в сохранении: ' + saved + ' | шаги: ' + trace.filter((t, i) => t !== trace[i - 1]).join(' > '));
   const yes = await p.$('[data-act="offer"][data-v="yes"]'); if (yes) await yes.click();
   await toIce(p);
   cap = await p.evaluate(() => document.body.innerText); s = await p.evaluate(() => window.__mvp.s().mode);
@@ -72,8 +76,13 @@ const { chromium } = require('playwright'); const D = __dirname;
   p = await open(5, {}, false);
   await toIce(p);
   await p.evaluate(() => { const g = window.__mvp.g(); g.pause = 0; g.pauseText = null; g.tipQ = []; g.tip = { a: 'ГОЛОВА ПАРТНЁРА', b: 'x', t: 9 }; }); await p.waitForTimeout(700);
-  const r = await p.evaluate(() => { const c = document.querySelector('.coach canvas[data-show]'); if (!c) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] > 220) n++; return { k: c.getAttribute('data-show'), ice: n, text: document.querySelector('.coach p').textContent }; });
-  ck('подсказка на льду: живая картинка и одна короткая строка', !!r && r.k === 'mate' && r.ice > 500 && r.text.length < 70, JSON.stringify(r));
+  // 17 декабря: в обычном матче (уроки пройдены) подсказка на льду стала узкой плашкой: заголовок и одна короткая строка, без картинки (.coach--low canvas скрыт).
+  // Сама живая картинка осталась (уроки, экраны-подсказки): здесь она проверяется с временно снятым скрытием.
+  const pic = () => p.evaluate(() => { const c = document.querySelector('.coach canvas[data-show]'); if (!c) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] > 220) n++; return { k: c.getAttribute('data-show'), ice: n, seen: getComputedStyle(c).display !== 'none', text: document.querySelector('.coach p').textContent }; });
+  let r = await pic();
+  ck('подсказка на льду в матче: плашка с одной короткой строкой, без картинки', !!r && r.k === 'mate' && !r.seen && r.text.length < 70, JSON.stringify(r));
+  await p.addStyleTag({ content: '.coach--low canvas { display: block !important; }' }); await p.evaluate(() => { const g = window.__mvp.g(); g.pause = 0; g.tip = { a: 'ГОЛОВА ПАРТНЁРА', b: 'x', t: 9 }; }); await p.waitForTimeout(700); r = await pic();
+  ck('живая картинка подсказки рисуется (скрытие снято для проверки)', !!r && r.k === 'mate' && r.seen && r.ice > 500 && r.text.length < 70, JSON.stringify(r));
   const grab = () => p.evaluate(() => { const c = document.querySelector('.coach canvas[data-show]'); return c ? c.toDataURL() : ''; });
   const a1 = await grab(); await p.waitForTimeout(900); const a2 = await grab();
   ck('картинка движется', !!a1 && a1 !== a2, '');
