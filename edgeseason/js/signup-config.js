@@ -63,17 +63,22 @@ window.ES_SIGNUP = {
       is_v5: "1"
     }
   },
+  /* EN: Brevo, форма подписки (код получен 17.12.2026). Публичный адрес формы, не ключ.
+     Поле-ловушка Brevo email_address_check уходит пустым. Галочку согласия в Brevo не отправляем. */
   en: {
-    action: "",
+    action: "https://232a59c5.sibforms.com/serve/MUIFAFgoD6FjuCK0unKTK-su6tq0oo2VSxozJGgXNQHkA1LN8SWl8tAaOO6d3d3UNHuVz7fBOlR8PQqwzcOXkvoIArivfrKfVLUeJDH0xRbxjnzoZsjTSAx0djA89Ng5p66MqaJWYXrF2J5RpQwxp5rst9flCYWUcr7DEk9qGv5LhLcYpJsOaTTaMVabKa9PYCL8i7J7c4MjsY3V4w==",
     target: "frame",
     fields: {
-      email: "email",
-      consent: "consent",
-      honeypot: "website"
+      email: "EMAIL",
+      consent: "",
+      honeypot: "email_address_check"
     },
     values: {
       consent: "yes"
     },
-    extra: {}
+    extra: {
+      locale: "en",
+      html_type: "simple"
+    }
   }
 };
