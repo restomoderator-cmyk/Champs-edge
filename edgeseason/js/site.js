@@ -52,14 +52,14 @@
       soon: 'Скоро здесь можно будет оставить почту. А пока подпишись на каналы ниже.',
       email: 'Впиши почту.',
       bad: 'Похоже, в почте опечатка. Проверь, пожалуйста.',
-      consent: 'Поставь галочку согласия, иначе письма не придут.',
+      consent: 'Поставь галочку согласия, иначе письмо не придёт.',
       sent: 'Ты в составе. Проверь почту и подтверди подписку. Письмо может попасть в «Спам».'
     },
     en: {
       soon: "Soon you'll be able to leave your email here. Meanwhile, follow our channels below.",
       email: 'Please enter an email.',
       bad: 'Looks like there is a typo in the email. Please check it.',
-      consent: "Please tick the consent box, otherwise we can't send the emails.",
+      consent: "Please tick the consent box, otherwise we can't send the email.",
       sent: "You're in. Check your inbox and confirm your subscription. The email may land in Spam."
     }
   };
