@@ -22,6 +22,31 @@ import kadry as K
 from cover_band_tryuki import line, SIZES
 from build_tryuk import free_name
 
+_line = line
+
+
+def line(t, col, size, h):
+    """Как line из cover_band_tryuki, но апостроф ставится вплотную: в пиксельном шрифте он занимает целую клетку
+    и «CAN'T» читается как «CAN ' T» (замечание 17.12.2026)."""
+    if "'" not in t:
+        return _line(t, col, size, h)
+    parts, out = t.split("'"), []
+    for i, part in enumerate(parts):
+        if part:
+            out.append(_line(part, col, size, h))
+        if i < len(parts) - 1:
+            a = _line("'", col, size, h)
+            bb = a.getbbox()
+            out.append(a.crop((bb[0], 0, bb[2], h)) if bb else a)
+    gap = max(4, size // 12)
+    W = sum(o.width for o in out) + gap * (len(out) - 1)
+    R = Image.new('RGBA', (W, h), (0, 0, 0, 0))
+    x = 0
+    for o in out:
+        R.alpha_composite(o, (x, 0)); x += o.width + gap
+    return R
+
+
 ZC = (C.SX0 + C.SX1) // 2
 MAXW = C.SX1 - C.SX0
 
