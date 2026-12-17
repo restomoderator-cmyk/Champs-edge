@@ -77,7 +77,7 @@
     { id: 'next', name: 'СОСЕДНИЙ ДВОР', short: 'СОСЕДИ', hi: 'Ваш каток будет наш.', win: 'Соседи ушли к себе. Каток наш.', lose: 'Соседний двор сегодня сильнее.', g: 'Наш двор сильнее!', tricks: ['fake', 'trip', 'boots', 'look'],
       bot: { v: 122, kv: 82, kd: 30, sd: 64, slop: 8, read: 0.3, steal: 0.42, guard: 0.7, anti: 0.5, reach: 10, err: 0.19, range: 130, tick: 0.4, pass: 0.5, pow: 0.86, iq: 0.25 } },
     { id: 'big', name: 'СТАРШИЕ РЕБЯТА', short: 'СТАРШИЕ', hi: 'Малышня, на пять минут. Потом лёд наш.', win: 'Старшие молча ушли. Такого двор не видел.', lose: 'Старшие забрали лёд. Вернём.', g: 'Учись, малышня.', tricks: ['shove', 'taunt', 'boots'],
-      bot: { v: 138, kv: 98, kd: 32, sd: 66, slop: 9, read: 0.45, steal: 0.66, guard: 0.76, anti: 0.8, reach: 10, err: 0.15, range: 145, tick: 0.3, pass: 0.55, pow: 0.94, iq: 0.4 } },
+      bot: { v: 138, kv: 98, kd: 32, sd: 66, slop: 9, read: 0.45, steal: 0.66, guard: 0.76, anti: 0.8, reach: 10, err: 0.15, range: 145, tick: 0.3, pass: 0.55, pow: 0.94, iq: 0.4, lateK: 0.7 } },
     { id: 'jan', name: 'ДВОРНИКИ С МЁТЛАМИ', short: 'ДВОРНИКИ', hi: 'Нам лёд чистить. Проиграете: берёте лопаты!', win: 'Дворники сняли шапки. Лёд ваш до утра.', lose: 'Дворники победили. Лопаты в руки.', g: 'Чисто сработано!', tricks: ['sweep'],
       bot: { v: 150, kv: 116, kd: 34, sd: 68, slop: 5, read: 0.6, steal: 0.95, guard: 0.8, anti: 0.9, reach: 10.5, err: 0.1, range: 160, tick: 0.3, pass: 0.7, pow: 1, iq: 0.5, lateK: 0.5 } }
   ];
@@ -145,7 +145,7 @@
   function r3Cfg(level) {
     var i = Math.min(level, R3TIER.length - 1), b = R3TIER[i].bot, c = {}, k, x = Math.min(5, level - i);
     for (k in b) c[k] = b[k];
-    if (x > 0) { c.v += 6 * x; c.kv += 7 * x; c.steal += 0.14 * x; c.anti = Math.min(1, c.anti + 0.1 * x); c.guard += 0.03 * x; c.guard = Math.min(0.92, c.guard); c.read += 0.04 * x; c.iq += 0.08 * x; c.reach += 0.4 * x; c.err *= Math.pow(0.9, x); c.range += 4 * x; c.slop = Math.max(0, c.slop - x); }
+    if (x > 0) { c.v += 6 * x; c.kv += 7 * x; c.steal += 0.14 * x; c.anti = Math.min(1, c.anti + 0.1 * x); c.guard += 0.03 * x; c.guard = Math.min(0.92, c.guard); c.read += 0.04 * x; c.iq += 0.08 * x; c.reach += 0.4 * x; c.err *= Math.pow(0.9, x); c.range += 4 * x; c.slop = Math.max(0, c.slop - x); c.lateK = Math.max(0.2, (c.lateK == null ? 1 : c.lateK) - 0.08 * x); }
     return c;
   }
   function r3TierOf(level) { return R3TIER[Math.min(level, R3TIER.length - 1)]; }
