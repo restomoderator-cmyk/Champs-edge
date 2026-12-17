@@ -17,7 +17,7 @@ const KEY = 'ce-season-mvp-3';
   const N = FROM - 1; const st0 = { v20: 1, la: 1, sound: false, done: {}, stars: {}, res: {}, role: 'F', num: '9', values: ['Упорство', 'Ответственность', 'Радость игры'], core: true, taught: true, celeAsk: 1, trust: 2, room: 1, rep: 1, firstTop: true, path1: { o: 'ПУТЬ ПРОЙДЕН', sc: 40 }, sc: {} };
   for (let i = 1; i <= N; i++) { st0.done[i] = 1; st0.stars[i] = 2; st0.res[i] = 1; } if (N < 20) delete st0.path1; if (N >= 40) st0.path2 = { cup: false, lit: 3 }; if (N >= 60) st0.path3 = { cup: true, mal: 3 };
   await ctx.addInitScript(() => { window.__scenes = true; });
-  let p = await ctx.newPage(); let curM = 0;
+  let p = await ctx.newPage(); let curM = 0; require('./enhook')(p, st0, () => 'pathbot P' + P + ' матч ' + curM);
   p.on('pageerror', e => { errs.push(e.message); flag('js_error', e.message); }); p.on('console', m => { if (m.type() === 'error') { errs.push('console: ' + m.text().slice(0, 200)); flag('console_error', m.text()); } });
   await p.goto('file://' + __dirname + '/test-next.html'); await p.waitForTimeout(600);
   const keys = await p.evaluate(() => window.__scr.keys()); keys.forEach(k => { if (parseInt(k) <= N) st0.sc[k] = 1; });

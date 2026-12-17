@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const D=__dirname;const SEG=+process.argv[2]||0;const LEFTY=process.argv[3]==='lefty';
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({locale:'ru-RU',viewport:{width:390,height:664},hasTouch:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+D+'/'+(process.env.SEASON_PAGE||'test-next.html'));
-const st0=process.env.SEASON_STATE?JSON.parse(process.env.SEASON_STATE):{sound:false};if(LEFTY)st0.lefty=true;
+const st0=process.env.SEASON_STATE?JSON.parse(process.env.SEASON_STATE):{sound:false};if(LEFTY)st0.lefty=true;require('./enhook')(p,st0,'botplay');
 await p.evaluate(s=>{localStorage.removeItem('ce-season-mvp-log-3');localStorage.setItem('ce-season-mvp-3',s)},JSON.stringify(st0));await p.reload();if(SEG)await p.evaluate(v=>window.__mvp.seg(v),SEG);
 const cdp=await ctx.newCDPSession(p);const pts={};let box=null;
 const sx=x=>LEFTY?320-x:x;const X=v=>box.x+sx(v)/320*box.width,Y=v=>box.y+v/470*box.height;

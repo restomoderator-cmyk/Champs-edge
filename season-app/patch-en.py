@@ -13,6 +13,11 @@ if _os.environ.get('SEASON_EN', '1') != '0':
     fin("    if (S.lang === 'en') S.lang = 'ru';\n", "    if (S.lang !== 'en' && S.lang !== 'ru') { S.lang = enAuto(); enApply(); }\n")
     fin("if (tk === 'lang') S.lang = S.lang === 'en' ? 'ru' : 'en'; else", "if (tk === 'lang') { S.lang = S.lang === 'en' ? 'ru' : 'en'; enApply(); } else")
     fin("\n  pxHomeFix();\n  home();\n})();", "\n  enInit();\n  pxHomeFix();\n  home();\n})();")
+    # сцены: реплика переводится целиком до разбивки на строки облачка и до «печатной машинки»
+    fin("    function text(key, i) { return DATA[key].lines[i][1].replace('{name}', S.name ? S.name + '.' : 'Меня зовут...'); }",
+        "    function text(key, i) { return tr(DATA[key].lines[i][1]).replace('{name}', S.name ? S.name + '.' : tr('Меня зовут...')); }")
+    fin("    function bubble(c, text, name, hx, hy, kind, fs, low) {\n", "    function bubble(c, text, name, hx, hy, kind, fs, low) {\n      text = tr(text); name = tr(name);\n")
+    fin("    function bubbleN(c, text, fs) { var n = 0, line = '';", "    function bubbleN(c, text, fs) { text = tr(text); var n = 0, line = '';")
     # выбор языка: первой строкой в настройках
     fin("screen('НАСТРОЙКИ', '<span class=\"tag\">НАСТРОЙКИ</span>' + tg('sound'", "screen('НАСТРОЙКИ', '<span class=\"tag\">НАСТРОЙКИ</span>' + enLangBtn() + tg('sound'")
     _data = open(_d + '/en-data.json', encoding='utf-8').read(); assert chr(8212) not in _data

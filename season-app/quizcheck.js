@@ -325,7 +325,7 @@ function lint(q) {
 
   /* ---------- 14. оба языка и «день одинаковый у всех» ---------- */
   const e = await open(390, 844, 'en'); await e.screenshot({ path: OUT + '/quiz-0-menu-en.png' });
-  ck('EN: меню на английском, кнопка «← YARD»', !cyr((await e.innerText('#menu')).replace('Русский', '')) && (await e.innerText('#back')) === '← YARD', '');
+  ck('EN: меню на английском, кнопка «← BACKYARD»', !cyr((await e.innerText('#menu')).replace('Русский', '')) && (await e.innerText('#back')) === '← BACKYARD', '');
   await e.click('#day'); await e.waitForSelector('.cq-opt');
   const es = await st(e); ck('у другого игрока и на другом языке тот же набор дня и тот же порядок ответов', JSON.stringify(es.ids) === JSON.stringify(a.map(x => x.id)) && JSON.stringify(es.order) === JSON.stringify(s0.order), '');
   ck('EN: на экране вопроса нет русских букв', !cyr(await e.innerText('#game')), ''); await e.screenshot({ path: OUT + '/quiz-1-vopros-en.png' });

@@ -2,7 +2,7 @@
      Данные: window.__enData = { x: { русская строка: английская }, p: [[русский шаблон с {}, английский шаблон с {0} {1}...]] }.
        Собирает tools/perevod/make_en.py из таблицы переводчика (docs/perevod/...PEREVOD-11dec.xlsx) и файла новых строк tools/perevod/en-extra.json.
      Как работает: 1) строка целиком по словарю; 2) шаблон с подстановками (числа, имена); 3) та же строка заглавными; 4) замена известных кусков внутри строки
-       (старый способ черновика: таблица EN). Экран (DOM) переводит наблюдатель за изменениями страницы, рисунки на льду (canvas) идут через tr() и через
+       (запасной способ; старая таблица черновика EN не используется). Экран (DOM) переводит наблюдатель за изменениями страницы, рисунки на льду (canvas) идут через tr() и через
        обёртку fillText. Мини-игры двора, слалом, квиз и «Матч дня» двуязычные сами: им передаётся lang.
      Проверка: encheck.js ловит оставшиеся русские буквы в английском режиме (window.__enLeak). */
   var ENX = window.__enData || { x: {}, p: [] }, ENCYR = /[А-Яа-яЁё]/, ENUP = null, ENPAT = null, ENFR = null, ENCACHE = {}, ENCN = 0;
@@ -11,7 +11,7 @@
   function enPrep() {
     var k, i; ENUP = {}; ENFR = [];
     for (k in ENX.x) { var u = k.toUpperCase(); if (u !== k && ENX.x[u] == null && ENUP[u] == null) ENUP[u] = ENX.x[k].toUpperCase(); if (k.length >= 4 && k.indexOf('<') < 0) ENFR.push([k, ENX.x[k]]); }
-    for (i = 0; i < EN.length; i++) if (ENX.x[EN[i][0]] == null) ENFR.push(EN[i]);
+    /* старая таблица черновика EN больше не используется: в ней устаревшие слова (exhale, core, line). Всё идёт из словаря переводчика и en-extra.json */
     ENFR.sort(function (a, b) { return b[0].length - a[0].length; });
     function mk(parts, up) { var rx = '^', j; for (j = 0; j < parts.length; j++) rx += (j ? '([\\s\\S]*?)' : '') + (up ? parts[j].toUpperCase() : parts[j]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'); return new RegExp(rx + '$'); }
     ENPAT = ENX.p.map(function (q) {
@@ -40,6 +40,7 @@
   function enTr(t) {
     t = String(t); if (!ENCYR.test(t)) return t; var c = ENCACHE[t]; if (c != null) return c; if (!ENPAT) enPrep();
     var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(t), r = enCore(enNorm(m[2]));
+    if (r.indexOf('\u00ab') >= 0 || r.indexOf('\u00bb') >= 0) r = r.replace(/[\u00ab\u00bb]/g, '"');
     if (ENCYR.test(r)) { var lk = window.__enLeak; if (lk[t] == null) { lk[t] = r; if (navigator.webdriver && window.console) console.debug('ENLEAK\t' + t + '\t' + r); } }
     r = m[1] + r + m[3]; if (++ENCN > 6000) { ENCACHE = {}; ENCN = 0; } return (ENCACHE[t] = r);
   }

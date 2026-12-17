@@ -6,7 +6,7 @@ import json, os, re, sys
 T = os.path.dirname(os.path.abspath(__file__)); APP = os.path.dirname(os.path.dirname(T))
 CYR = re.compile('[А-Яа-яЁё]')
 def norm(s): return re.sub(r'\s+', ' ', str(s).replace('\u00a0', ' ')).strip()
-def en_clean(s): return norm(s).replace('\u201c', '"').replace('\u201d', '"').replace('\u2018', "'").replace('\u2019', "'").replace('\u2014', ':')
+def en_clean(s): return norm(s).replace('\u201c', '"').replace('\u201d', '"').replace('\u2018', "'").replace('\u2019', "'").replace('\u2014', ':').replace('\u00ab', '"').replace('\u00bb', '"')
 x, p, bad = {}, {}, []
 def add(ru, en, src):
     ru = norm(ru); en = en_clean(en)
