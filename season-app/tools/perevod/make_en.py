@@ -13,7 +13,11 @@ def add(ru, en, src):
     if not ru or not CYR.search(ru): return
     if CYR.search(re.sub(r'\{[^}]*\}', '', en)): bad.append((src, 'в английском остались русские буквы', ru[:60])); return
     names = re.findall(r'\{([^}]*)\}', ru)
-    if not names: x[ru] = en; return
+    if not names:
+        x[ru] = en
+        m1 = re.match(r'^<(b|i)>([^<]*)</\1>$', ru); m2 = re.match(r'^<(b|i)>([^<]*)</\1>$', en)   # кнопка целиком в жирном: та же надпись без меток
+        if m1 and m2 and m1.group(2) not in x: x[m1.group(2)] = m2.group(2)
+        return
     key = re.sub(r'\{[^}]*\}', '{}', ru)
     if len(CYR.findall(key)) < 2 or '[^' in key: return
     used = {}

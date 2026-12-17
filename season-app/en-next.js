@@ -10,27 +10,33 @@
   function enNorm(t) { return String(t).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim(); }
   function enPrep() {
     var k, i; ENUP = {}; ENFR = [];
-    for (k in ENX.x) { var u = k.toUpperCase(); if (u !== k && ENX.x[u] == null && ENUP[u] == null) ENUP[u] = ENX.x[k].toUpperCase(); if (k.length >= 4 && k.indexOf('<') < 0) ENFR.push([k, ENX.x[k]]); }
+    for (k in ENX.x) { var u = k.toUpperCase(); if (u !== k && ENX.x[u] == null && ENUP[u] == null) ENUP[u] = ENX.x[k].toUpperCase(); if (k.length >= 6 && k.indexOf('<') < 0) ENFR.push([k, ENX.x[k]]); }
     /* старая таблица черновика EN больше не используется: в ней устаревшие слова (exhale, core, line). Всё идёт из словаря переводчика и en-extra.json */
     ENFR.sort(function (a, b) { return b[0].length - a[0].length; });
     function mk(parts, up) { var rx = '^', j; for (j = 0; j < parts.length; j++) rx += (j ? '([\\s\\S]*?)' : '') + (up ? parts[j].toUpperCase() : parts[j]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'); return new RegExp(rx + '$'); }
     ENPAT = ENX.p.map(function (q) {
       var parts = q[0].split('{}'), lit = '', j; for (j = 0; j < parts.length; j++) if (parts[j].length > lit.length) lit = parts[j];
-      return { rx: mk(parts), up: mk(parts, true), lit: lit, ulit: lit.toUpperCase(), en: q[1], n: q[0].replace(/\{\}/g, '').length };
+      return { parts: parts, rx: mk(parts), up: mk(parts, true), lit: lit, ulit: lit.toUpperCase(), en: q[1], n: q[0].replace(/\{\}/g, '').length };
     }).sort(function (a, b) { return b.n - a.n; });
+  }
+  var ENLET = /[А-Яа-яЁёA-Za-z]/;
+  function enFits(P, m) {   // подстановка не режет слово: «{}гол» не должен совпасть с «ГОЛОВА»
+    var parts = P.parts, i; for (i = 0; i < parts.length - 1; i++) { var g = m[i + 1] || '', l = parts[i], r = parts[i + 1];
+      if (g && l && ENLET.test(l.charAt(l.length - 1)) && ENLET.test(g.charAt(0))) return false; if (g && r && ENLET.test(r.charAt(0)) && ENLET.test(g.charAt(g.length - 1))) return false; }
+    return true;
   }
   function enFill(en, m) { return en.replace(/\{(\d+)\}/g, function (a, n) { var g = m[+n + 1]; return g == null ? '' : ENCYR.test(g) ? enTr(g) : g; }); }
   function enCore(e) {   // e: строка без пробелов по краям, с русскими буквами
     var v = ENX.x[e], i, m, P; if (v != null) return v;
-    for (i = 0; i < ENPAT.length; i++) { P = ENPAT[i]; if (e.indexOf(P.lit) < 0) continue; m = P.rx.exec(e); if (m) return enFill(P.en, m); }
+    for (i = 0; i < ENPAT.length; i++) { P = ENPAT[i]; if (e.indexOf(P.lit) < 0) continue; m = P.rx.exec(e); if (m && enFits(P, m)) return enFill(P.en, m); }
     v = ENUP[e]; if (v != null) return v;
-    if (e === e.toUpperCase() && e.length > 3) for (i = 0; i < ENPAT.length; i++) { P = ENPAT[i]; if (P.ulit === P.lit || e.indexOf(P.ulit) < 0) continue; m = P.up.exec(e); if (m) return enFill(P.en.toUpperCase().replace(/\{(\d+)\}/g, '{$1}'), m); }
+    if (e === e.toUpperCase() && e.length > 3) for (i = 0; i < ENPAT.length; i++) { P = ENPAT[i]; if (P.ulit === P.lit || e.indexOf(P.ulit) < 0) continue; m = P.up.exec(e); if (m && enFits(P, m)) return enFill(P.en.toUpperCase().replace(/\{(\d+)\}/g, '{$1}'), m); }
     var t = e;
     for (i = 0; i < ENFR.length; i++) {
       var k = ENFR[i][0], at = t.indexOf(k), from = 0;
       while (at >= 0) {
         var a = t.charAt(at - 1), b = t.charAt(at + k.length);
-        if (k.length <= 3 ? t === k : !(a && ENCYR.test(a) && ENCYR.test(k.charAt(0))) && !(b && ENCYR.test(b) && ENCYR.test(k.charAt(k.length - 1)))) { t = t.slice(0, at) + ENFR[i][1] + t.slice(at + k.length); from = at + ENFR[i][1].length; } else from = at + 1;
+        if (!(a && ENLET.test(a)) && !(b && ENLET.test(b))) { t = t.slice(0, at) + ENFR[i][1] + t.slice(at + k.length); from = at + ENFR[i][1].length; } else from = at + 1;
         at = t.indexOf(k, from);
       }
       if (!ENCYR.test(t)) break;
