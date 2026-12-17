@@ -42,18 +42,26 @@
 
    Если какое-то поле сервису не нужно, поставить ему пустое имя "": оно не отправится. */
 window.ES_SIGNUP = {
+  /* RU: Unisender, форма «Сезон RU» (id 425333), список «Сезон. Первый состав RU». Подключено 17.12.2026.
+     Адрес и скрытые поля взяты из HTML-кода формы в кабинете Unisender. Это публичный адрес формы, не ключ.
+     Галочку согласия и поле-ловушку в Unisender не отправляем (их проверяет сама страница). */
   ru: {
-    action: "",
+    action: "https://cp.unisender.com/ru/subscribe?hash=6jobmidt63158fddb9w5xx4pu3bgd7baxgkohqsbdfpah6bmiki7y",
     target: "frame",
     fields: {
       email: "email",          /* почта */
-      consent: "consent",      /* галочка согласия */
-      honeypot: "website"      /* ловушка для ботов */
+      consent: "",             /* не отправляется */
+      honeypot: ""             /* не отправляется */
     },
     values: {
       consent: "yes"
     },
-    extra: {}
+    extra: {
+      charset: "UTF-8",
+      default_list_id: "1",
+      overwrite: "2",
+      is_v5: "1"
+    }
   },
   en: {
     action: "",
