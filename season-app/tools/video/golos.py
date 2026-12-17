@@ -392,7 +392,9 @@ def assemble_one(spec_lang, work, lang, allow_tts=True, allow_stt=True, log=prin
     wj = base + '.words.json'
     key = hashlib.sha1(open(base, 'rb').read()).hexdigest()[:12]
     rec = None
-    if os.path.exists(wj):
+    if cfg.get('words'):                               # готовые метки слов для готовой записи ("file"): [{w, start, end}]
+        rec = json.load(open(os.path.abspath(cfg['words']), encoding='utf-8'))
+    if rec is None and os.path.exists(wj):
         j = json.load(open(wj))
         if j.get('key') == key:
             rec = j['words']
