@@ -1,0 +1,203 @@
+{
+ "_tema_takty_17_32": {
+  "notes": {
+   "melody_top1": 0.904,
+   "melody_top2": 0.992,
+   "eighths": 125,
+   "bass_bars_ok": "16/16"
+  },
+  "note": "сама главная тема той же меркой, для сравнения"
+ },
+ "menu-v1": {
+  "sec": 16.41,
+  "bpm": 117,
+  "bars": 8,
+  "bars_sec": 16.41,
+  "kb": 386,
+  "lufs": -18.0,
+  "true_peak_db": -6.21,
+  "share_above_4k": 0.00034,
+  "share_above_8k": 4.9e-05,
+  "share_below_150": 0.936,
+  "centroid_hz": 94,
+  "tone_line_over_neighbours": 5.5,
+  "tone_line_level_db": -44.6,
+  "tone_line_hz": 3229,
+  "seam": {
+   "flux_at_seam": 1.49,
+   "flux_at_same_place_mid_loop": 4.74,
+   "flux_at_bar_lines_median": 4.78,
+   "flux_at_bar_lines_max": 6.89,
+   "level_step_db": 4.87,
+   "level_step_bar_lines_max_db": 8.0,
+   "sample_jump": 6e-05,
+   "sample_jump_typical_max": 0.08144,
+   "after_seam_vs_mid_cycle_corr": 0.936,
+   "ok": true
+  }
+ },
+ "menu-v2": {
+  "sec": 32.821,
+  "bpm": 117,
+  "bars": 16,
+  "bars_sec": 32.821,
+  "kb": 770,
+  "lufs": -18.0,
+  "true_peak_db": -6.48,
+  "share_above_4k": 0.00404,
+  "share_above_8k": 0.00084,
+  "share_below_150": 0.888,
+  "centroid_hz": 151,
+  "tone_line_over_neighbours": 2.6,
+  "tone_line_level_db": -35.8,
+  "tone_line_hz": 2648,
+  "seam": {
+   "flux_at_seam": 0.67,
+   "flux_at_same_place_mid_loop": 4.07,
+   "flux_at_bar_lines_median": 4.79,
+   "flux_at_bar_lines_max": 6.88,
+   "level_step_db": 3.02,
+   "level_step_bar_lines_max_db": 8.0,
+   "sample_jump": 0.00037,
+   "sample_jump_typical_max": 0.24678,
+   "after_seam_vs_mid_cycle_corr": 0.712,
+   "ok": true
+  }
+ },
+ "dvor-8bit": {
+  "sec": 30.968,
+  "bpm": 124,
+  "bars": 16,
+  "bars_sec": 30.968,
+  "kb": 727,
+  "lufs": -18.0,
+  "true_peak_db": -4.0,
+  "share_above_4k": 0.0002,
+  "share_above_8k": 0.0,
+  "share_below_150": 0.24,
+  "centroid_hz": 478,
+  "tone_line_over_neighbours": 9.1,
+  "tone_line_level_db": -20.2,
+  "tone_line_hz": 2637,
+  "seam": {
+   "flux_at_seam": 4.53,
+   "flux_at_same_place_mid_loop": 4.84,
+   "flux_at_bar_lines_median": 4.95,
+   "flux_at_bar_lines_max": 7.53,
+   "level_step_db": 5.59,
+   "level_step_bar_lines_max_db": 9.01,
+   "sample_jump": 0.007,
+   "sample_jump_typical_max": 0.06766,
+   "after_seam_vs_mid_cycle_corr": 0.998,
+   "ok": true
+  },
+  "notes": {
+   "melody_top1": 1.0,
+   "melody_top2": 1.0,
+   "eighths": 125,
+   "bass_bars_ok": "16/16"
+  }
+ },
+ "dvor-akustika": {
+  "sec": 32.0,
+  "bpm": 120,
+  "bars": 16,
+  "bars_sec": 32.0,
+  "kb": 751,
+  "lufs": -18.0,
+  "true_peak_db": -3.86,
+  "share_above_4k": 0.00156,
+  "share_above_8k": 1e-06,
+  "share_below_150": 0.209,
+  "centroid_hz": 503,
+  "tone_line_over_neighbours": 10.5,
+  "tone_line_level_db": -20.0,
+  "tone_line_hz": 2960,
+  "seam": {
+   "flux_at_seam": 5.13,
+   "flux_at_same_place_mid_loop": 5.45,
+   "flux_at_bar_lines_median": 4.91,
+   "flux_at_bar_lines_max": 6.34,
+   "level_step_db": 9.71,
+   "level_step_bar_lines_max_db": 17.68,
+   "sample_jump": 0.00386,
+   "sample_jump_typical_max": 0.12494,
+   "after_seam_vs_mid_cycle_corr": 0.997,
+   "ok": true
+  },
+  "notes": {
+   "melody_top1": 0.84,
+   "melody_top2": 0.944,
+   "eighths": 125,
+   "bass_bars_ok": "16/16"
+  }
+ },
+ "match-organ": {
+  "sec": 30.968,
+  "bpm": 124,
+  "bars": 16,
+  "bars_sec": 30.968,
+  "kb": 727,
+  "lufs": -18.0,
+  "true_peak_db": -3.18,
+  "share_above_4k": 0.00222,
+  "share_above_8k": 4e-06,
+  "share_below_150": 0.39,
+  "centroid_hz": 485,
+  "tone_line_over_neighbours": 4.4,
+  "tone_line_level_db": -19.7,
+  "tone_line_hz": 2508,
+  "seam": {
+   "flux_at_seam": 1.44,
+   "flux_at_same_place_mid_loop": 1.21,
+   "flux_at_bar_lines_median": 1.63,
+   "flux_at_bar_lines_max": 2.11,
+   "level_step_db": 5.39,
+   "level_step_bar_lines_max_db": 20.1,
+   "sample_jump": 0.00645,
+   "sample_jump_typical_max": 0.17903,
+   "after_seam_vs_mid_cycle_corr": 0.997,
+   "ok": true
+  },
+  "notes": {
+   "melody_top1": 0.936,
+   "melody_top2": 0.984,
+   "eighths": 125,
+   "bass_bars_ok": "16/16"
+  }
+ },
+ "match-rok": {
+  "sec": 30.0,
+  "bpm": 128,
+  "bars": 16,
+  "bars_sec": 30.0,
+  "kb": 704,
+  "lufs": -18.0,
+  "true_peak_db": -2.1,
+  "share_above_4k": 0.00313,
+  "share_above_8k": 6e-06,
+  "share_below_150": 0.333,
+  "centroid_hz": 584,
+  "tone_line_over_neighbours": 6.7,
+  "tone_line_level_db": -19.2,
+  "tone_line_hz": 2637,
+  "seam": {
+   "flux_at_seam": 3.79,
+   "flux_at_same_place_mid_loop": 3.95,
+   "flux_at_bar_lines_median": 3.95,
+   "flux_at_bar_lines_max": 7.43,
+   "level_step_db": 1.03,
+   "level_step_bar_lines_max_db": 6.2,
+   "sample_jump": 0.00468,
+   "sample_jump_typical_max": 0.16754,
+   "after_seam_vs_mid_cycle_corr": 0.999,
+   "ok": true
+  },
+  "notes": {
+   "melody_top1": 0.856,
+   "melody_top2": 0.936,
+   "eighths": 125,
+   "bass_bars_ok": "16/16"
+  }
+ }
+}

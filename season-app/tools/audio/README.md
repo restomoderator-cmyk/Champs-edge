@@ -22,3 +22,15 @@
 - `tema_build.py`: сборка шести петель (меню, двор, матч) из дорожек темы: темп, высота, состав, срез высоких, бесшовный стык, −18 LUFS.
 - `tema_check.py`: замеры (доля выше 4 кГц, писк, стык петли) и файлы стыков.
 - Готовое и описание: `season-app/audio-draft/music-tema-18dec/spisok.md`. Нужны ещё `librosa`, `pyloudnorm`, `soundfile`, ffmpeg с rubberband.
+
+## Петли по жанрам (18 декабря 2026)
+
+Один мотив темы, разные инструменты. Готовое и описание: `season-app/audio-draft/music-zhanry-18dec/spisok.md`, ноты: `noty.md`.
+
+- `zhanry_lib.py`: ноты темы (мелодия, бас, аккорды), запись готового mp3 (−18 LUFS, пик не выше −1 дБ), копия в закрытое хранилище.
+- `zhanry_menu.py`: меню, вступление темы из `hero-1.mp3`, петля ровно по тактам (8 и 16 тактов).
+- `zhanry_build.py`: двор (8-бит, акустика) и матч (орган арены, рок) по нотам. `python3 zhanry_build.py [id]`, проба под другим именем: `id:_суффикс`.
+- `zhanry_check.py`: замеры (высокие, писк, стык, совпадение мелодии и баса с нотами) и файлы стыков.
+- `zhanry_eleven.py`: проба ElevenLabs по нашему образцу (сервис возвращает почти копию образца, нового звука не даёт).
+
+Нужны: `numpy`, `scipy`, `librosa`, `soundfile`, `pyloudnorm`, `mido`, `ffmpeg`, `fluidsynth` и набор `FluidR3_GM.sf2` (`apt-get install fluidsynth fluid-soundfont-gm`).
