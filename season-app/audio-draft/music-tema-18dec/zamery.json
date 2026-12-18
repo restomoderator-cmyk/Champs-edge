@@ -1,0 +1,227 @@
+{
+ "hub-v1": {
+  "sec": 38.4,
+  "bars_16_sec": 38.4,
+  "lufs": -18.0,
+  "true_peak_db": -6.35,
+  "share_above_4k": 0.0,
+  "share_above_8k": 0.0,
+  "centroid_hz": 501,
+  "tone_line_over_neighbours": 7.4,
+  "tone_line_level_db": -18.7,
+  "seam": {
+   "flux_at_seam": 1.0,
+   "flux_at_same_place_mid_loop": 0.71,
+   "flux_at_bar_lines_median": 0.54,
+   "flux_at_bar_lines_max": 0.8,
+   "level_step_db": 4.47,
+   "level_step_bar_lines_max_db": 5.26,
+   "sample_jump": 0.00348,
+   "sample_jump_typical_max": 0.04327,
+   "after_seam_vs_mid_cycle_corr": 0.99,
+   "ok": true
+  },
+  "recipe": {
+   "src": "tema",
+   "bpm": 100,
+   "semi": 0,
+   "drums": null,
+   "bass": -3,
+   "other": 0,
+   "other_lp": 3000,
+   "echo": [
+    0.75,
+    0.32
+   ],
+   "note": "Запись владельца. Без барабанов, медленнее (100), мягкое эхо, приглушённый верх"
+  }
+ },
+ "hub-v2": {
+  "sec": 36.226,
+  "bars_16_sec": 36.226,
+  "lufs": -18.0,
+  "true_peak_db": -5.14,
+  "share_above_4k": 1e-05,
+  "share_above_8k": 0.0,
+  "centroid_hz": 323,
+  "tone_line_over_neighbours": 5.4,
+  "tone_line_level_db": -24.5,
+  "seam": {
+   "flux_at_seam": 0.89,
+   "flux_at_same_place_mid_loop": 0.59,
+   "flux_at_bar_lines_median": 0.6,
+   "flux_at_bar_lines_max": 1.25,
+   "level_step_db": 1.31,
+   "level_step_bar_lines_max_db": 5.15,
+   "sample_jump": 0.00067,
+   "sample_jump_typical_max": 0.04254,
+   "after_seam_vs_mid_cycle_corr": 0.987,
+   "ok": true
+  },
+  "recipe": {
+   "src": "take_hub2",
+   "bpm": 106,
+   "semi": 0,
+   "drums": -9,
+   "drums_lp": 1500,
+   "bass": -1,
+   "other": 0,
+   "other_lp": 3500,
+   "echo": [
+    0.75,
+    0.2
+   ],
+   "note": "Новое исполнение той же мелодии. Тихие глухие барабаны, темп 106, чуть больше движения"
+  }
+ },
+ "yard-v1": {
+  "sec": 31.475,
+  "bars_16_sec": 31.475,
+  "lufs": -18.0,
+  "true_peak_db": -5.26,
+  "share_above_4k": 0.00467,
+  "share_above_8k": 2.7e-05,
+  "centroid_hz": 522,
+  "tone_line_over_neighbours": 4.5,
+  "tone_line_level_db": -19.0,
+  "seam": {
+   "flux_at_seam": 1.3,
+   "flux_at_same_place_mid_loop": 1.37,
+   "flux_at_bar_lines_median": 2.6,
+   "flux_at_bar_lines_max": 3.37,
+   "level_step_db": 0.17,
+   "level_step_bar_lines_max_db": 2.63,
+   "sample_jump": 0.01241,
+   "sample_jump_typical_max": 0.08942,
+   "after_seam_vs_mid_cycle_corr": 0.987,
+   "ok": true
+  },
+  "recipe": {
+   "src": "tema",
+   "bpm": 122,
+   "semi": 3,
+   "drums": -3,
+   "drums_hp": 90,
+   "bass": -5,
+   "other": 1.5,
+   "gate": [
+    2,
+    0.4,
+    "pluck"
+   ],
+   "lp": 4500,
+   "note": "Запись владельца. Выше на 3 полутона, темп 122, мелодия «щипками» по восьмым (прыгучая), лёгкий бас"
+  }
+ },
+ "yard-v2": {
+  "sec": 32.0,
+  "bars_16_sec": 32.0,
+  "lufs": -18.0,
+  "true_peak_db": -4.75,
+  "share_above_4k": 0.00584,
+  "share_above_8k": 0.000156,
+  "centroid_hz": 421,
+  "tone_line_over_neighbours": 3.0,
+  "tone_line_level_db": -24.2,
+  "seam": {
+   "flux_at_seam": 1.44,
+   "flux_at_same_place_mid_loop": 1.01,
+   "flux_at_bar_lines_median": 2.3,
+   "flux_at_bar_lines_max": 3.46,
+   "level_step_db": 2.97,
+   "level_step_bar_lines_max_db": 6.52,
+   "sample_jump": 0.01422,
+   "sample_jump_typical_max": 0.09642,
+   "after_seam_vs_mid_cycle_corr": 0.975,
+   "ok": true
+  },
+  "recipe": {
+   "src": "take_hub1",
+   "bpm": 120,
+   "semi": 2,
+   "drums": -5,
+   "drums_hp": 100,
+   "bass": -4,
+   "other": 1,
+   "gate": [
+    1,
+    0.45,
+    "pump"
+   ],
+   "echo": [
+    0.5,
+    0.18
+   ],
+   "note": "Новое исполнение той же мелодии. Выше на 2 полутона, темп 120, мелодия «качается» между долями, лёгкие барабаны"
+  }
+ },
+ "match_tense-v1": {
+  "sec": 30.968,
+  "bars_16_sec": 30.968,
+  "lufs": -18.0,
+  "true_peak_db": -7.86,
+  "share_above_4k": 0.00444,
+  "share_above_8k": 7.6e-05,
+  "centroid_hz": 279,
+  "tone_line_over_neighbours": 5.7,
+  "tone_line_level_db": -24.0,
+  "seam": {
+   "flux_at_seam": 1.34,
+   "flux_at_same_place_mid_loop": 0.73,
+   "flux_at_bar_lines_median": 2.44,
+   "flux_at_bar_lines_max": 3.18,
+   "level_step_db": 1.15,
+   "level_step_bar_lines_max_db": 5.27,
+   "sample_jump": 0.01053,
+   "sample_jump_typical_max": 0.0999,
+   "after_seam_vs_mid_cycle_corr": 0.986,
+   "ok": true
+  },
+  "recipe": {
+   "src": "tema",
+   "bpm": 124,
+   "semi": 0,
+   "drums": 2,
+   "bass": 1,
+   "other": 0,
+   "note": "Запись владельца. Полный состав, темп 124, барабаны и бас вперёд"
+  }
+ },
+ "match_tense-v2": {
+  "sec": 30.476,
+  "bars_16_sec": 30.476,
+  "lufs": -18.0,
+  "true_peak_db": -6.64,
+  "share_above_4k": 0.00478,
+  "share_above_8k": 7.6e-05,
+  "centroid_hz": 212,
+  "tone_line_over_neighbours": 2.6,
+  "tone_line_level_db": -29.2,
+  "seam": {
+   "flux_at_seam": 0.75,
+   "flux_at_same_place_mid_loop": 0.83,
+   "flux_at_bar_lines_median": 3.56,
+   "flux_at_bar_lines_max": 4.8,
+   "level_step_db": 1.66,
+   "level_step_bar_lines_max_db": 9.15,
+   "sample_jump": 0.00066,
+   "sample_jump_typical_max": 0.15662,
+   "after_seam_vs_mid_cycle_corr": 0.979,
+   "ok": true
+  },
+  "recipe": {
+   "src": "take_match",
+   "bpm": 126,
+   "semi": 0,
+   "drums": 1,
+   "bass": 1,
+   "other": 0.5,
+   "gate": [
+    4,
+    0.5,
+    "pluck"
+   ],
+   "note": "Новое исполнение той же мелодии (бочка на каждую долю). Темп 126, мелодия пульсирует шестнадцатыми"
+  }
+ }
+}

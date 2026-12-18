@@ -14,3 +14,11 @@
 - Готовое: `season-app/audio-draft/music/`, `.../sfx/`, страница `season-app/audio-draft/muzyka.html`. Расход по секундам: `audio-draft/music/spend-log.jsonl`.
 
 Сырые ответы сервиса лежат в `--raw` (временная папка), их надо сразу сохранять на Диск.
+
+## Петли из главной темы (18 декабря 2026)
+
+- `tema_loops.py`: пробы музыки в ElevenLabs с опорой на загруженную главную тему (образец, `conditioning_ref`).
+- `tema_ref.py`: образец только из мелодии темы (без баса и барабанов, другой темп).
+- `tema_build.py`: сборка шести петель (меню, двор, матч) из дорожек темы: темп, высота, состав, срез высоких, бесшовный стык, −18 LUFS.
+- `tema_check.py`: замеры (доля выше 4 кГц, писк, стык петли) и файлы стыков.
+- Готовое и описание: `season-app/audio-draft/music-tema-18dec/spisok.md`. Нужны ещё `librosa`, `pyloudnorm`, `soundfile`, ffmpeg с rubberband.

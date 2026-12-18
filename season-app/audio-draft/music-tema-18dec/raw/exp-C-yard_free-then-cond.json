@@ -1,0 +1,152 @@
+{
+ "body": {
+  "composition_plan": {
+   "chunks": [
+    {
+     "text": "[Yard theme 1]",
+     "duration_ms": 16000,
+     "positive_styles": [
+      "playful",
+      "light",
+      "bouncy",
+      "backyard pickup game with friends",
+      "soft marimba-like synth melody",
+      "pizzicato-like plucks",
+      "light shuffle groove with brushes",
+      "bouncing bass",
+      "cheerful",
+      "instrumental",
+      "retro video game soundtrack",
+      "synthwave",
+      "warm analog synths",
+      "mellow low-mid register melody",
+      "soft rounded tones",
+      "seamless loop",
+      "steady tempo",
+      "great production quality",
+      "A minor",
+      "117 BPM",
+      "chord progression Am G F E two bars each",
+      "lead motif: long A falling to long E, then C stepping down to long B"
+     ],
+     "negative_styles": [
+      "vocals",
+      "high-pitched lead",
+      "shrill",
+      "piercing",
+      "bright bells",
+      "glockenspiel",
+      "whistle",
+      "beeps",
+      "harsh",
+      "hi-hat sizzle",
+      "cymbal crash"
+     ],
+     "context_adherence": "high"
+    },
+    {
+     "text": "[Yard theme 2]",
+     "duration_ms": 16000,
+     "positive_styles": [
+      "playful",
+      "light",
+      "bouncy",
+      "backyard pickup game with friends",
+      "soft marimba-like synth melody",
+      "pizzicato-like plucks",
+      "light shuffle groove with brushes",
+      "bouncing bass",
+      "cheerful",
+      "instrumental",
+      "retro video game soundtrack",
+      "synthwave",
+      "warm analog synths",
+      "mellow low-mid register melody",
+      "soft rounded tones",
+      "seamless loop",
+      "steady tempo",
+      "great production quality",
+      "A minor",
+      "117 BPM",
+      "chord progression Am G F E two bars each",
+      "lead motif: long A falling to long E, then C stepping down to long B"
+     ],
+     "negative_styles": [
+      "vocals",
+      "high-pitched lead",
+      "shrill",
+      "piercing",
+      "bright bells",
+      "glockenspiel",
+      "whistle",
+      "beeps",
+      "harsh",
+      "hi-hat sizzle",
+      "cymbal crash"
+     ],
+     "context_adherence": "high",
+     "conditioning_ref": {
+      "song_id": "PfkaiO9sWw2GNpM8ggE6_upload",
+      "range": {
+       "start_ms": 24000,
+       "end_ms": 54000
+      }
+     },
+     "condition_strength": "low"
+    },
+    {
+     "text": "[Yard theme 3]",
+     "duration_ms": 16000,
+     "positive_styles": [
+      "playful",
+      "light",
+      "bouncy",
+      "backyard pickup game with friends",
+      "soft marimba-like synth melody",
+      "pizzicato-like plucks",
+      "light shuffle groove with brushes",
+      "bouncing bass",
+      "cheerful",
+      "instrumental",
+      "retro video game soundtrack",
+      "synthwave",
+      "warm analog synths",
+      "mellow low-mid register melody",
+      "soft rounded tones",
+      "seamless loop",
+      "steady tempo",
+      "great production quality",
+      "A minor",
+      "117 BPM",
+      "chord progression Am G F E two bars each",
+      "lead motif: long A falling to long E, then C stepping down to long B"
+     ],
+     "negative_styles": [
+      "vocals",
+      "high-pitched lead",
+      "shrill",
+      "piercing",
+      "bright bells",
+      "glockenspiel",
+      "whistle",
+      "beeps",
+      "harsh",
+      "hi-hat sizzle",
+      "cymbal crash"
+     ],
+     "context_adherence": "high",
+     "conditioning_ref": {
+      "song_id": "PfkaiO9sWw2GNpM8ggE6_upload",
+      "range": {
+       "start_ms": 24000,
+       "end_ms": 54000
+      }
+     },
+     "condition_strength": "low"
+    }
+   ]
+  },
+  "model_id": "music_v2_5"
+ },
+ "song_id": "XKtHLf8gEfHIzBgU81No"
+}

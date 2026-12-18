@@ -1,0 +1,148 @@
+{
+ "body": {
+  "composition_plan": {
+   "chunks": [
+    {
+     "text": "[Menu theme 1]",
+     "duration_ms": 16000,
+     "positive_styles": [
+      "calm",
+      "warm",
+      "inviting menu music",
+      "soft electric piano chords",
+      "mellow pad",
+      "gentle laid-back beat",
+      "round soft bass",
+      "cozy",
+      "relaxed",
+      "instrumental",
+      "retro video game soundtrack",
+      "synthwave",
+      "warm analog synths",
+      "mellow low-mid register melody",
+      "soft rounded tones",
+      "seamless loop",
+      "steady tempo",
+      "great production quality"
+     ],
+     "negative_styles": [
+      "vocals",
+      "high-pitched lead",
+      "shrill",
+      "piercing",
+      "bright bells",
+      "glockenspiel",
+      "whistle",
+      "beeps",
+      "harsh",
+      "hi-hat sizzle",
+      "cymbal crash"
+     ],
+     "context_adherence": "high",
+     "conditioning_ref": {
+      "song_id": "PfkaiO9sWw2GNpM8ggE6_upload",
+      "range": {
+       "start_ms": 24000,
+       "end_ms": 54000
+      }
+     },
+     "condition_strength": "high"
+    },
+    {
+     "text": "[Menu theme 2]",
+     "duration_ms": 16000,
+     "positive_styles": [
+      "calm",
+      "warm",
+      "inviting menu music",
+      "soft electric piano chords",
+      "mellow pad",
+      "gentle laid-back beat",
+      "round soft bass",
+      "cozy",
+      "relaxed",
+      "instrumental",
+      "retro video game soundtrack",
+      "synthwave",
+      "warm analog synths",
+      "mellow low-mid register melody",
+      "soft rounded tones",
+      "seamless loop",
+      "steady tempo",
+      "great production quality"
+     ],
+     "negative_styles": [
+      "vocals",
+      "high-pitched lead",
+      "shrill",
+      "piercing",
+      "bright bells",
+      "glockenspiel",
+      "whistle",
+      "beeps",
+      "harsh",
+      "hi-hat sizzle",
+      "cymbal crash"
+     ],
+     "context_adherence": "high",
+     "conditioning_ref": {
+      "song_id": "PfkaiO9sWw2GNpM8ggE6_upload",
+      "range": {
+       "start_ms": 24000,
+       "end_ms": 54000
+      }
+     },
+     "condition_strength": "high"
+    },
+    {
+     "text": "[Menu theme 3]",
+     "duration_ms": 16000,
+     "positive_styles": [
+      "calm",
+      "warm",
+      "inviting menu music",
+      "soft electric piano chords",
+      "mellow pad",
+      "gentle laid-back beat",
+      "round soft bass",
+      "cozy",
+      "relaxed",
+      "instrumental",
+      "retro video game soundtrack",
+      "synthwave",
+      "warm analog synths",
+      "mellow low-mid register melody",
+      "soft rounded tones",
+      "seamless loop",
+      "steady tempo",
+      "great production quality"
+     ],
+     "negative_styles": [
+      "vocals",
+      "high-pitched lead",
+      "shrill",
+      "piercing",
+      "bright bells",
+      "glockenspiel",
+      "whistle",
+      "beeps",
+      "harsh",
+      "hi-hat sizzle",
+      "cymbal crash"
+     ],
+     "context_adherence": "high",
+     "conditioning_ref": {
+      "song_id": "PfkaiO9sWw2GNpM8ggE6_upload",
+      "range": {
+       "start_ms": 24000,
+       "end_ms": 54000
+      }
+     },
+     "condition_strength": "high"
+    }
+   ]
+  },
+  "model_id": "music_v2_5"
+ },
+ "song_id": "j4OD6Mhb0zuOaJylOvcu"
+}
