@@ -1243,3 +1243,5 @@
 - Ссылка тестеров: https://claude.ai/artifact/MFMwjio7ZN91VzFVXVsjYm (версия 1797626458-3c6f). Код: ветка claude/tester-v102-dvor (3f5fa09).
 - Проверки: featcheck 12, weekcheck 9, yardcheck 41 (ожидания открытия поправлены), все 5 игр запускаются без ошибок, старые сохранения целы.
 - Файл: закрытый репозиторий, «Игра/Версия 102 тестерам, двор открыт (18.12.2026 23-40)/».
+
+- 19 декабря 2026: edgeseason.ru прошёл проверку DNS на GitHub Pages. http и www перенаправляют на https://edgeseason.ru/, оттуда страница сразу ведёт на https://edgeseason.com/.
