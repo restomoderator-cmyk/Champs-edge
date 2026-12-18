@@ -1,0 +1,47 @@
+{
+ "dvor-den": {
+  "top1": 0.71,
+  "top2": 0.85,
+  "eighths": 190
+ },
+ "dvor-vecher": {
+  "top1": 0.94,
+  "top2": 0.99,
+  "eighths": 125
+ },
+ "dvor-azart": {
+  "top1": 0.79,
+  "top2": 0.95,
+  "eighths": 128
+ },
+ "match-rok-1": {
+  "top1": 0.79,
+  "top2": 0.93,
+  "eighths": 125
+ },
+ "match-rok-2": {
+  "top1": 0.63,
+  "top2": 0.89,
+  "eighths": 187
+ },
+ "match-rok-3": {
+  "top1": 0.61,
+  "top2": 0.9,
+  "eighths": 125
+ },
+ "match-organ-1": {
+  "top1": 0.99,
+  "top2": 1.0,
+  "eighths": 125
+ },
+ "match-organ-2": {
+  "top1": 0.8,
+  "top2": 0.98,
+  "eighths": 187
+ },
+ "match-organ-3": {
+  "top1": 0.7,
+  "top2": 0.96,
+  "eighths": 125
+ }
+}

@@ -34,3 +34,17 @@
 - `zhanry_eleven.py`: проба ElevenLabs по нашему образцу (сервис возвращает почти копию образца, нового звука не даёт).
 
 Нужны: `numpy`, `scipy`, `librosa`, `soundfile`, `pyloudnorm`, `mido`, `ffmpeg`, `fluidsynth` и набор `FluidR3_GM.sf2` (`apt-get install fluidsynth fluid-soundfont-gm`).
+
+## Музыка игры, круг 3 (18 декабря 2026)
+
+Итог: `audio-draft/music-krug3-18dec/` (список и предложение по чередованию: `spisok.md`).
+
+- `krug3_lib.py`: ноты темы и её вариаций, движок (доли -> звук, шаффл, живой разброс, второй голос, выравнивание громкости), запись mp3 и копия в закрытое хранилище.
+- `krug3_menu.py`: меню и раздевалка из записи темы (ровная громкость, гармоники баса для телефона).
+- `krug3_dvor.py [id]`: три петли двора (день, вечер, азарт).
+- `krug3_match.py [id]`: шесть композиций матчей (три рок, три орган).
+- `krug3_check.py`: замеры и стыки -> `zamery.json`, `seam/`.
+- `krug3_noty.py`: проверка нот (мимо лада, столкновения в полутон). `krug3_motiv.py`: узнаётся ли мотив в готовом звуке.
+
+Черновой прогон без записи в итоговую папку: `KRUG3_DRAFT=/путь python3 krug3_match.py match-rok-1`. Готовые файлы не перезаписываются.
+Нужно то же, что для круга жанров: fluidsynth, fluid-soundfont-gm (apt), mido, numpy, scipy, soundfile, pyloudnorm, librosa (pip).

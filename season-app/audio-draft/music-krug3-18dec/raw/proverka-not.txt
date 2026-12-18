@@ -1,0 +1,27 @@
+== dvor-den партии: bas 112, garmoshka 45, gitara 76, perebor 185, ukulele 384
+  вне лада: т.24 bas соль# x2; т.24 garmoshka соль# x1; т.24 perebor соль# x2; т.24 ukulele соль# x6
+  полутон между партиями (такт, шестнадцатых): т.1 gitara си / perebor до x1; т.19 garmoshka си / perebor до x4; т.19 garmoshka си / ukulele до x4; т.20 garmoshka си / ukulele до x2; т.27 gitara до / ukulele си x2; т.31 bas ми / perebor фа x1; т.31 gitara до / ukulele си x2; т.31 gitara си / perebor до x1; т.31 perebor до / ukulele си x2; т.31 perebor фа / ukulele ми x1
+== dvor-vecher партии: bas 48, fisgarmoniya-motiv 50, fisgarmoniya 48, gitara 100, gitara2 24, perebor 134
+  вне лада: т.24 bas до# x1; т.24 fisgarmoniya до# x1; т.24 fisgarmoniya-motiv до# x1; т.24 gitara до# x2; т.24 perebor до# x3
+  полутон между партиями (такт, шестнадцатых): т.11 fisgarmoniya ми / gitara фа x4; т.11 fisgarmoniya-motiv фа / fisgarmoniya ми x2; т.15 bas ля / gitara2 ля# x2; т.15 fisgarmoniya ля / gitara2 ля# x2; т.15 fisgarmoniya ми / gitara фа x4; т.15 fisgarmoniya-motiv фа / fisgarmoniya ми x2; т.15 gitara2 ля# / perebor ля x2; т.19 fisgarmoniya фа / gitara ми x8; т.19 fisgarmoniya-motiv ми / fisgarmoniya фа x4; т.19 fisgarmoniya-motiv ми / perebor фа x6; т.19 gitara ми / perebor фа x12; т.20 fisgarmoniya фа / gitara ми x4; т.20 fisgarmoniya-motiv ми / fisgarmoniya фа x2
+== dvor-azart партии: bas 85, boj 484, garmoshka 57, gitara 118
+  вне лада: т.24 boj ре# x2; т.32 boj ре# x4; т.32 gitara ре# x2
+  полутон между партиями (такт, шестнадцатых): т.5 bas до / boj си x1; т.9 bas до / boj си x1; т.14 bas до / boj си x1; т.27 boj соль / gitara фа# x4
+== match-rok-1 партии: akkordy 150, bas 216, ritm 156, solo-niz 36, solo-odin 26, solo 36, vtoroj-golos 11
+  вне лада: т.32 solo соль# x1; т.32 solo-niz соль# x1
+  полутон между партиями (такт, шестнадцатых): т.11 akkordy си / solo-odin до x2; т.19 akkordy си / solo до x2; т.19 akkordy си / solo-niz до x2
+== match-rok-2 партии: akkordy 444, bas 248, ritm 196, solo-niz 110, solo-odin 12, solo 110, vtoroj-golos 12
+  вне лада: нет
+  полутон между партиями (такт, шестнадцатых): т.19 akkordy фа# / solo соль x2; т.19 akkordy фа# / solo-niz соль x2; т.24 akkordy фа# / solo соль x1; т.24 akkordy фа# / solo-niz соль x1; т.31 akkordy си / vtoroj-golos до x4; т.31 akkordy фа# / solo соль x2; т.31 akkordy фа# / solo-niz соль x2; т.31 bas си / vtoroj-golos до x2
+== match-rok-3 партии: akkordy 310, bas 220, solo-niz 50, solo 50, vtoroj-golos 12
+  вне лада: т.20 solo до# x1; т.20 solo-niz до# x1
+  полутон между партиями (такт, шестнадцатых): т.28 akkordy фа / vtoroj-golos ми x4; т.28 bas фа / vtoroj-golos ми x2; т.31 akkordy ля / vtoroj-golos ля# x4; т.31 bas ля / vtoroj-golos ля# x2
+== match-organ-1 партии: organ-levaya 234, organ-pedal 154, organ-pravaya 93
+  вне лада: т.15 organ-levaya соль# x8; т.16 organ-levaya соль# x2; т.16 organ-pravaya соль# x1; т.28 organ-pravaya до# x1; т.28 organ-pravaya ре# x1; т.28 organ-pravaya соль# x1; т.28 organ-pravaya фа# x1; т.32 organ-levaya соль# x3; т.32 organ-pravaya соль# x2
+  полутон между партиями (такт, шестнадцатых): т.23 organ-pedal ми / organ-pravaya фа x2
+== match-organ-2 партии: organ-levaya 194, organ-pedal 64, organ-pravaya 112, organ-trio 26
+  вне лада: т.3 organ-levaya до# x2; т.3 organ-pravaya до# x4; т.4 organ-levaya до# x2; т.4 organ-pravaya до# x4; т.31 organ-levaya до# x2; т.31 organ-pravaya до# x4; т.32 organ-levaya до# x2; т.32 organ-pravaya до# x4
+  полутон между партиями (такт, шестнадцатых): т.13 organ-levaya ми / organ-pravaya фа x2; т.15 organ-levaya фа / organ-pravaya ми x2; т.17 organ-levaya ми / organ-pravaya фа x2; т.19 organ-pedal ля / organ-pravaya ля# x2; т.27 organ-levaya ми / organ-trio фа x3
+== match-organ-3 партии: bas 207, organ-levaya 216, organ-pedal 207, organ-pravaya 168
+  вне лада: т.19 organ-pravaya до# x2; т.23 organ-pravaya соль# x2; т.24 bas ре# x2; т.24 bas соль# x1; т.24 organ-levaya ре# x2; т.24 organ-pedal ре# x2; т.24 organ-pedal соль# x1; т.24 organ-pravaya ре# x8; т.24 organ-pravaya соль# x2; т.31 bas ре# x2; т.31 bas соль# x1; т.31 organ-levaya ре# x3; т.31 organ-pedal ре# x2; т.31 organ-pedal соль# x1; т.32 bas ля# x1; т.32 bas ре# x2; т.32 organ-levaya ре# x3; т.32 organ-pedal ля# x1; т.32 organ-pedal ре# x2; т.32 organ-pravaya ре# x1
+  полутон между партиями (такт, шестнадцатых): т.11 organ-levaya фа# / organ-pravaya соль x1; т.15 organ-levaya фа# / organ-pravaya соль x1; т.20 organ-levaya си / organ-pravaya до x1; т.20 organ-levaya соль / organ-pravaya фа# x1; т.23 bas ля / organ-pravaya соль# x1; т.31 organ-levaya ре# / organ-pravaya ми x2; т.32 organ-levaya си / organ-pedal ля# x1
