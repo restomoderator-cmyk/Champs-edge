@@ -127,3 +127,16 @@ for l in ("ru", "en"):
     p = os.path.join(HERE, "tryuk-5-kritik-%s-v4.json" % l)
     json.dump(spec, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(p)
+
+
+# v5 (18.12.2026, решение владельца): RU и EN по v1, оба героя в старом игровом разрешении. Малой: головы в шлеме
+# 32x32, увеличенные вдвое (art/maloy-shlem-staroe-razreshenie-18dec), оттенок эмоций как у художницы в v1.
+# Дед: лица 40x33 версии 3 на прежнем теле, без пальца, рот двигается под голос (фазы rot1, rot2).
+for l in ("ru", "en"):
+    spec = {"name": "Трюк 5 Критик", "ver": "v5", "maloy": "staroe", "ded": "v3_rot",
+            "version": VERSION + " v5: режиссура v1, Малой и Дед в старом игровом разрешении, Дед говорит ртом, без пальца.",
+            "director": "sceny_kritik", "langs": {l: LANGS[l]}, "text": {l: TEXT[l]}, "marks": MARKS, "sfx": SFX[l],
+            "outro": {"card_min": 2.0, "after_voice": 0.3, "hold": 0.9}}
+    p = os.path.join(HERE, "tryuk-5-kritik-%s-v5.json" % l)
+    json.dump(spec, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(p)

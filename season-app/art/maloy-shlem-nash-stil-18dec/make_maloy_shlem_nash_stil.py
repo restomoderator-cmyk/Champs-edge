@@ -4,7 +4,13 @@
 файлы встают в ролик «Трюк 5 Критик» без правок кода. Шлем, ухо, ремешок и плечи берутся из исходника
 (это игровой шлем, увеличенный вдвое), лицо стирается и рисуется заново: чёлка из-под шлема, брови в цвет
 волос, глаза, нос и рот по тем же решениям, что в наборе анфас. Рук и пальцев нет.
-Запуск: python3 make_maloy_shlem_nash_stil.py [ЧЧ-ММ]"""
+Запуск: python3 make_maloy_shlem_nash_stil.py [ЧЧ-ММ] [vse]
+
+Добавка (18.12.2026, для «Трюк 5 Критик» v5): головы с ТЕМ ЖЕ оттенком эмоции, что у художницы в v1.
+У неё «удивление» и «страх» это тревога (брови домиком, глаза обычные, рот неуверенный), а не шок, и «подвёл»
+с одной слезинкой, а не в два ручья. Новые файлы: trevoga, udivlenie_myagko (три четверти), trevoga (профиль),
+podvel_myagko (оба вида). Без синего лба и капель. По умолчанию скрипт пишет только их и лист сравнения с
+художницей; прежние 13 голов переписываются только со словом vse."""
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 
@@ -137,6 +143,8 @@ EYES = {
               ['.####.', '#WWWW#', '#WW##W', '#WW##W', '#WWWW#', '.####.']),
     'sobran': (['.ddddddd.', '.#######.', '#WW###WW#', '#WW###WW#', '.mmmmmmm.', '.ddddddd.'],
                ['.dddd.', '.####.', '#W###W', '#W###W', '.mmmm.', '.dddd.']),
+    'trev': (['.#######.', '#WWW#W#W#', '#WWW###W#', '.mmmmmmm.'], ['.####.', '#W#W##', '#W####', '.mmmm.']),
+    'wow2': (['.#######.', '#WW#W#WW#', '#WW###WW#', '#WW###WW#', '.#######.'], ['.####.', '#W#W##', '#W####', '#W####', '.####.']),
     'hitr': (['.ddddddd.', '.#######.', '#WWW#####', '#WWW#####', '.mmmmmmm.', '.ddddddd.'],
              ['.dddd.', '.####.', '#WW###', '#WW###', '.mmmm.', '.dddd.']),
 }
@@ -149,6 +157,8 @@ EYES34 = {
     'wow': ['..###..', '.#WWW#.', '#W###W#', '#W###W#', '#W###W#', '.#WWW#.', '..###..'],
     'strah': ['..###..', '.#WWW#.', '#WW##W#', '#WW##W#', '.#WWW#.', '..###..'],
     'sobran': ['.ddddd.', '.#####.', '#W###W#', '#W###W#', '.mmmmm.', '.ddddd.'],
+    'trev': ['.#####.', '#W#W#W#', '#W###W#', '.mmmmm.'],
+    'wow2': ['.#####.', '#W#W#W#', '#W###W#', '#W###W#', '.#####.'],
     'hitr': ['.ddddd.', '.#####.', '#WW####', '#WW####', '.mmmmm.', '.ddddd.'],
 }
 
@@ -239,6 +249,31 @@ def make(view, emo):
         h.stamp(37, 32, ['.ppP.', 'ppPpp', 'pPppp', '.ppp.'])
         h.stamp(42, 35, ['m.........', 'mm........', '.mm.......', '..mmmmmmmm', '...WWWWWWW', '...WWWWWW.', '....mmmmm.'])
         h.stamp(43, 30, ['d......d'])
+    elif emo == 'trevoga':                  # тревога: брови домиком, глаза обычные с бликом, рот волной
+        h.eyes('trev')
+        if v34:
+            h.stamp(27, 20, ['.......hhh', '....hhhhhh', '..hhhhhh..', 'hhhh......'])
+            h.stamp(44, 20, ['hhh....', 'hhhhh..', '..hhhhh', '....hhh'])
+            h.stamp(37, 38, ['..###...###', '##...###...', '...ddddd...'])
+        else:
+            h.stamp(41, 20, ['......hhhh', '...hhhhhhh', '.hhhhhh...', 'hhh.......'])
+            h.stamp(45, 38, ['..##..#', '##..##.', '..ddd..'])
+    elif emo == 'udivlenie_myagko':         # мягкое удивление: брови вверх, глаза чуть шире, рот маленьким «о»
+        h.eyes('wow2')
+        h.stamp(27, 19, ['.......hhh', '....hhhhhh', '..hhhhhh..', 'hhhh......'])
+        h.stamp(44, 19, ['hhh....', 'hhhhh..', '..hhhhh', '....hhh'])
+        h.stamp(39, 37, ['.#####.', '#HHHHH#', '#HrrrH#', '.#####.', '..ddd..'])
+    elif emo == 'podvel_myagko':            # подвёл, как у художницы: брови домиком, по слезинке, рот дрожит
+        h.eyes('norm')
+        if v34:
+            h.stamp(27, 19, ['.......hhh', '....hhhhhh', '..hhhhhhh.', 'hhhhhh....', 'hhh.......'])
+            h.stamp(44, 19, ['hhh....', 'hhhhh..', '.hhhhhh', '...hhhh', '.....hh'])
+            h.stamp(32, 30, ['bW', 'bb', 'bB', '.B']); h.stamp(47, 30, ['bW', 'bB', '.B'])
+            h.stamp(37, 38, ['..#######..', '##.WWdWW.##', '#..WWdWW..#', '...mmmmm...'])
+        else:
+            h.stamp(41, 19, ['......hhhh', '...hhhhhhh', '.hhhhhhh..', 'hhhhh.....', 'hh........'])
+            h.stamp(46, 30, ['bW', 'bb', 'bB', '.B'])
+            h.stamp(48, 38, ['.###', '#WWW', '#.mm'])
     return h.save(emo)
 
 
@@ -275,5 +310,29 @@ def sheet(ims):
     sh.save(os.path.join(HERE, 'Малой в шлеме 3-4 и профиль, наш стиль (18.12.2026 %s).png' % STAMP))
 
 
+SET2 = [('34', 'udivlenie_myagko', 'udivlenie'), ('34', 'trevoga', 'strah'), ('34', 'podvel_myagko', 'podvel'),
+        ('profil', 'trevoga', 'strah'), ('profil', 'podvel_myagko', 'podvel')]
+
+
+def sheet2():
+    """Лист: художница (v1), прежняя наша голова (v4), новая с тем же оттенком (v5)."""
+    Z = 6
+    f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 18)
+    sh = Image.new('RGBA', (3 * 64 * Z + 30, len(SET2) * (64 * Z + 34) + 44), (58, 68, 102, 255))
+    d = ImageDraw.Draw(sh)
+    d.text((12, 10), 'Слева художница (v1), в середине прежняя наша (v4), справа новая (v5)', font=f, fill=(255, 255, 255))
+    for i, (view, emo, was) in enumerate(SET2):
+        y = 44 + i * (64 * Z + 34)
+        d.rectangle([8, y + 26, sh.width - 8, y + 26 + 64 * Z], fill=(90, 110, 130))
+        d.text((12, y), '%s: %s вместо %s' % ('три четверти' if view == '34' else 'профиль', emo, was), font=f, fill=(254, 231, 97))
+        ims = [Image.open(os.path.join(SRC, 'maloy_lico_%s_%s.png' % (view, was))).convert('RGBA'),
+               Image.open(os.path.join(HERE, 'maloy_lico_%s_%s.png' % (view, was))).convert('RGBA'), make(view, emo)]
+        for k, im in enumerate(ims):
+            sh.alpha_composite(im.resize((64 * Z, 64 * Z), Image.NEAREST), (10 + k * 64 * Z, y + 26))
+    sh.save(os.path.join(HERE, 'Малой в шлеме, тот же оттенок, что у художницы (18.12.2026 %s).png' % STAMP))
+
+
 if __name__ == '__main__':
-    sheet([make(v, e) for v, e in SET])
+    if 'vse' in sys.argv:
+        sheet([make(v, e) for v, e in SET])
+    sheet2()

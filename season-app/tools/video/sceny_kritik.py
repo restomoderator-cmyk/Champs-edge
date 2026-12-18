@@ -73,6 +73,69 @@ HI_M = os.path.join(K.ART, 'maloy-litsa-hires-nabor-v2-18dec', 'fc_hero_%s_big_h
 HI_D = os.path.join(K.ART, 'ded-litsa-hires-18dec', 'fc_grandfather_%s.png')
 HI_FACE = {'radost': 'joy'}
 DED_HI = False                  # лица Деда высокого разрешения: ключ описания "ded": "hires"
+# v5: оба героя в старом игровом разрешении. Малой: головы 32x32, увеличенные вдвое (ключ "maloy": "staroe").
+# Дед: лица 40x33 версии 3 на прежнем теле, размер и место как в v1, рот двигается под голос (ключ "ded": "v3_rot").
+FACES_STAR = os.path.join(K.ART, 'maloy-shlem-staroe-razreshenie-18dec', 'x2')
+V3_D = os.path.join(K.ART, 'ded-litsa-hires-18dec', 'fc_grandfather_%s.png')
+DED_V3 = False
+
+
+def _v3_name(emo, rot):
+    if rot:
+        return '%s_o_v3_rot%d' % (emo, rot)
+    return emo + ('_o_v3_v2' if emo == 'net' else '_o_v3')
+
+
+@lru_cache(maxsize=64)
+def ded_v3_fig(body, emo, rot):
+    """Дед в игровом разрешении: тело из позы художницы или из kadry-lib, поверх лицо 40x33 версии 3."""
+    b = (V7.lib(body) if body.startswith('ded_') else K.sprite('ch_grandfather_' + body)).copy()
+    fc = Image.open(V3_D % _v3_name(emo, rot)).convert('RGBA')
+    if emo == 'net':                                        # знак «нет» справа закрывал бы облачко критика на трибуне:
+        sign = fc.crop((33, 0, 40, 7))                      # переносим его на левый край головы
+        fc.paste((0, 0, 0, 0), (33, 0, 40, 7))
+        fc.alpha_composite(sign, (0, 0))
+    b.alpha_composite(fc, (0, b.getbbox()[1]))
+    return b
+
+
+@lru_cache(maxsize=4)
+def _env(wav):
+    """Огибающая голоса: громкость (RMS) по шагам 1/12 с, в долях громкого уровня записи."""
+    import golos as G
+    a = G.read_wav(wav)
+    import wave
+    sr = wave.open(wav).getframerate()
+    n = max(1, sr // 12)
+    out = []
+    for i in range(0, len(a), n):
+        seg = a[i:i + n]
+        out.append(math.sqrt(sum(float(v) * v for v in seg[::4]) / max(1, len(seg[::4]))))
+    top = sorted(out)[int(len(out) * 0.92)] or 1.0
+    return [v / top for v in out]
+
+
+def rot(S, t):
+    """Фаза рта Деда: 0 закрыт (пауза), 1 полуоткрыт, 2 открыт. По громкости голоса, смена 12 раз в секунду."""
+    if not speaking(S, t):
+        return 0
+    wav = S['timing'].get('voice_wav')
+    i = int(t * 12)
+    if not wav or not os.path.exists(wav):
+        return (1, 2, 1, 0)[i % 4]
+    env = _env(wav)
+    lv = lambda k: 0 if not 0 <= k < len(env) else (2 if env[k] > 0.5 else 1 if env[k] > 0.13 else 0)
+    ph = lv(i)
+    if ph == 2 and lv(i - 1) == 2 and i % 2:                # долгий громкий звук: рот не застывает открытым
+        ph = 1
+    if ph == 0 and lv(i - 1) == 0:                          # внутри слова рот не замирает закрытым дольше шага
+        ph = 1
+    return ph
+
+
+def ded_v3(img, S, t, f, body, emo, cx=DED_X, px=PX2, top=HEAD_Y):
+    """Поставить Деда как put() в v1: тот же размер точки, то же место; рот по голосу."""
+    return put(img, ded_v3_fig(body, emo, rot(S, t)), px, cx, top + (0 if (f // 12) % 2 else px // 2))
 
 
 def _hi(body, head, face_png, off, rows, dx=0):
@@ -321,7 +384,9 @@ def sc_q(img, S, t, f):
     """На тренировке получается, а в игре нет? Малой в шлеме крупно, глаза круглые. Дед рядом, прищур.
     Над шлемом уже бубнит тёмное облачко. Камера едет вдоль борта."""
     bg(img, t, 'calm', drift=20 + t * 40)
-    if DED_HI:
+    if DED_V3:
+        ded_v3(img, S, t, f, 'ded_prishur', 'smirk', cx=DED_X - 20)
+    elif DED_HI:
         ded_hi(img, f, 'ded_prishur', 'smirk_big_hires', cx=DED_X - 20)
     else:
         put(img, V7.lib('ded_prishur'), PX2, DED_X - 20, HEAD_Y + (0 if (f // 12) % 2 else PX2 // 2))
@@ -434,7 +499,9 @@ def sc_send(img, S, t, f):
     if k >= 1.0:                                            # сел на трибуну: до героев, он далеко
         critic(img, t, f, cx, cy + int(3 * math.sin(t * 5)), s, S['TX']['bla'], note_dt=nd if nd >= 0 else None)
     dtop = HEAD_Y + int(18 * (1 - ease_out(dt / 0.16)))
-    if DED_HI:                                              # без руки: строгое «нет», пока говорит, качает головой
+    if DED_V3:                                              # без руки: строгое «нет», говорит ртом
+        put(img, ded_v3_fig('sit', 'net', rot(S, t)), PX2, DED_X - 10, dtop + (0 if (f // 12) % 2 else PX2 // 2))
+    elif DED_HI:                                            # без руки: строгое «нет», пока говорит, качает головой
         sh = (2 if int(t * 5) % 2 else -2) if speaking(S, t) else 0
         ded_hi(img, f, 'sit', 'net_big_hires_v2', cx=DED_X - 10, top=dtop, dx=sh)
     else:
@@ -453,7 +520,12 @@ def sc_later(img, S, t, f):
     dt = t - T['later']
     bg(img, t, 'calm', drift=(t - T['send']) * 10)
     critic(img, t, f, STAND[0], STAND[1] + int(3 * math.sin(t * 5)), 0.8, S['TX']['bla'], note_dt=t - T['note'])
-    if DED_HI:
+    if DED_V3:                                              # как в v1: говорит и через раз опускает взгляд в блокнот
+        if (f // 6) % 2:
+            ded_v3(img, S, t, f, 'note', 'norm', cx=DED_X - 10)
+        else:
+            ded_v3(img, S, t, f, 'ded_bloknot_pishet', 'norm_vniz', cx=DED_X - 10)
+    elif DED_HI:
         ded_hi(img, f, 'note' if (f // 6) % 2 else 'ded_bloknot_pishet', 'norm_big_hires', cx=DED_X - 10)
     elif (f // 6) % 2:
         ded(img, S, t, f, 'note', 'norm', cx=DED_X - 10)
@@ -482,10 +554,17 @@ def sc_trust(img, S, t, f):
 
 def sc_card(img, S, t, f):
     """Шпаргалка v7. С новыми лицами Дед без пальца: усмешка, один раз подмигивает."""
-    if not DED_HI:
+    if not (DED_HI or DED_V3):
         return V7.card(img, S, t, f)
     dt = t - S['T']['card']
     keep = V7.ded_lib
+    if DED_V3:
+        V7.ded_lib = lambda im, S_, t_, f_, frames, fps=6, cx=DED_X, px=PX2, top=HEAD_Y, always=False: ded_v3(
+            im, S_, t_, f_, 'sit', 'podmig' if 0.9 <= dt < 1.5 else 'smirk', cx=cx, px=px, top=top)
+        try:
+            return V7.card(img, S, t, f)
+        finally:
+            V7.ded_lib = keep
     V7.ded_lib = lambda im, S_, t_, f_, frames, fps=6, cx=DED_X, px=PX2, top=HEAD_Y, always=False: ded_hi(
         im, f_, 'sit', 'podmig_big_hires' if 0.9 <= dt < 1.5 else 'smirk_big_hires', cx=cx, px=px, top=top)
     try:
@@ -506,10 +585,11 @@ def marks(spec, lang, clock):
 
 def frame(spec, lang, L, clock, timing, t, f):
     """Кадр без субтитров, рамки и кинескопа (их кладёт build_tryuk). Возвращает (картинка, это_финал)."""
-    global OLD, DED_HI, FACES_DIR
+    global OLD, DED_HI, DED_V3, FACES_DIR
     OLD = {'old': True, 'old_face': 'face', 'hires': 'hires'}.get(spec.get('maloy'), False)
-    FACES_DIR = FACES_NASH if spec.get('maloy') == 'nash_stil' else FACES
+    FACES_DIR = {'nash_stil': FACES_NASH, 'staroe': FACES_STAR}.get(spec.get('maloy'), FACES)
     DED_HI = spec.get('ded') == 'hires'
+    DED_V3 = spec.get('ded') == 'v3_rot'
     T = marks(spec, lang, clock)
     T['outro'] = timing.get('outro_at', 1e9)
     S = {'T': T, 'TX': spec['text'][lang], 'lang': lang, 'L': L, 'timing': timing}
