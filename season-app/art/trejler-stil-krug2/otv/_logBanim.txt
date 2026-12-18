@@ -1,0 +1,2 @@
+POST /animate-with-text-v3 200 {"usage": null, "background_job_id": "d96dad2f-cea5-4401-8449-4ca41fbb80c2", "status": "processing", "enhanced_prompt": null, "enhance_usage": null}
+status=completed images=9 balance 9339.0->9337.0 (-2.0)

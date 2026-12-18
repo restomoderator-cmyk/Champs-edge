@@ -1,0 +1,2 @@
+POST /generate-image-v2 202 {"usage": null, "background_job_id": "c8ff9ab6-3ef2-4c2e-b791-75ea1af7494d", "status": "processing"}
+status=completed images=1 balance 9394.0->9339.0 (-55.0)

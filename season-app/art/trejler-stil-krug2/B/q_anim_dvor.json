@@ -1,0 +1,8 @@
+{
+ "first_frame": {
+  "file": "B/anim_first_dvor.png"
+ },
+ "action": "snow is falling, the street lamp flickers, windows in the houses switch on and off, everything else stays still, camera does not move",
+ "frame_count": 8,
+ "no_background": false
+}

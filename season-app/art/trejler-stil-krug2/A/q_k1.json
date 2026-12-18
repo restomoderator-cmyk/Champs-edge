@@ -1,0 +1,77 @@
+{
+ "description": "Evening winter courtyard with a small outdoor ice hockey rink. Bottom two thirds of the picture: flat empty pale grey-blue ice. Across the picture above it: one straight horizontal low wooden rink board with snow on top, a small red hockey goal with white net stands on the ice in the center in front of the board. Behind the board: a flat row of soviet apartment blocks with a few big warm yellow square windows, one street lamp, a snowman. Dark blue-teal night sky. Simple flat 2D retro mobile game background, straight frontal view, NO perspective, no vanishing point. Big flat color areas, very few details, hard pixel edges, no gradients, no glow, no blur, no dithering, no thin lines, no text, no letters, no people, no hands.",
+ "image_size": {
+  "width": 320,
+  "height": 180
+ },
+ "no_background": false,
+ "style_image": {
+  "image": {
+   "file": "stil/st_A_street.png"
+  },
+  "size": {
+   "width": 320,
+   "height": 180
+  }
+ },
+ "style_options": {
+  "color_palette": false,
+  "outline": true,
+  "detail": true,
+  "shading": true
+ },
+ "target_palette": {
+  "colors": [
+   "#3a4466",
+   "#2ce8f5",
+   "#181425",
+   "#e8b796",
+   "#dfe9f5",
+   "#262b44",
+   "#ffffff",
+   "#17a7b8",
+   "#c0cbdc",
+   "#3c1c0f",
+   "#fee761",
+   "#c98a5e",
+   "#c0997f",
+   "#bbaec7",
+   "#1d979f",
+   "#ed70b7",
+   "#4c3426",
+   "#e43b44",
+   "#8b9bb4",
+   "#3a5136",
+   "#0b5f6b",
+   "#aceff4",
+   "#747f90",
+   "#857e65",
+   "#feae34",
+   "#733e39",
+   "#9d9e2d",
+   "#d05f9f",
+   "#5a6988",
+   "#3894da",
+   "#faf1bc",
+   "#488a82",
+   "#b86f50",
+   "#68386c",
+   "#5b5f6e",
+   "#eaa4cc",
+   "#000000",
+   "#47d0cd",
+   "#8a6247",
+   "#b55088",
+   "#4c4b4b",
+   "#1973b8",
+   "#253322",
+   "#bf2e35",
+   "#96906d",
+   "#9e2835",
+   "#4e6c55",
+   "#605941"
+  ],
+  "name": "Sezon game",
+  "max_colors": 14
+ }
+}

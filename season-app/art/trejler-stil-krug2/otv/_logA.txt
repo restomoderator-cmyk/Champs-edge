@@ -1,0 +1,6 @@
+POST /generate-image-v2 202 {"usage": null, "background_job_id": "61598fb5-a8b7-411f-8db2-962bf2882f9a", "status": "processing"}
+status=completed images=1 balance 9454.0->9434.0 (-20.0)
+POST /generate-image-v2 202 {"usage": null, "background_job_id": "3dbea4fe-0708-47db-96a6-300c7c244769", "status": "processing"}
+status=completed images=1 balance 9434.0->9414.0 (-20.0)
+POST /generate-image-v2 202 {"usage": null, "background_job_id": "0244b8b9-89e0-43ab-a703-b717ab0bafb9", "status": "processing"}
+status=completed images=1 balance 9414.0->9394.0 (-20.0)
