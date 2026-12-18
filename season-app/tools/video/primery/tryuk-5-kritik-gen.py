@@ -114,3 +114,16 @@ spec = {"name": "Трюк 5 Критик", "ver": "v3", "maloy": "old_face",
 p = os.path.join(HERE, "tryuk-5-kritik-ru-v3.json")
 json.dump(spec, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(p)
+
+# v4 (18.12.2026, решение владельца): RU и EN строго по v1 (режиссура, ракурсы Малого три четверти и профиль в шлеме,
+# тайминги, текст, звук). Меняются только рисунки лиц: головы Малого в шлеме перерисованы в нашем стиле
+# (art/maloy-shlem-nash-stil-18dec, те же имена и холст 64x64), лица Деда из art/ded-litsa-hires-18dec.
+# Жест Деда с пальцем убран (правило владельца: руки и пальцы не рисовать), вместо него строгое «нет».
+for l in ("ru", "en"):
+    spec = {"name": "Трюк 5 Критик", "ver": "v4", "maloy": "nash_stil", "ded": "hires",
+            "version": VERSION + " v4: режиссура v1, головы Малого в шлеме в нашем стиле, лица Деда высокого разрешения, Дед без пальца.",
+            "director": "sceny_kritik", "langs": {l: LANGS[l]}, "text": {l: TEXT[l]}, "marks": MARKS, "sfx": SFX[l],
+            "outro": {"card_min": 2.0, "after_voice": 0.3, "hold": 0.9}}
+    p = os.path.join(HERE, "tryuk-5-kritik-%s-v4.json" % l)
+    json.dump(spec, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(p)

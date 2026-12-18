@@ -44,16 +44,78 @@ STAND = (490, 684)              # место облачка на трибуне
 CALM = ('norm', 'reshimost', 'hitrost', 'sobran')
 
 
-@lru_cache(maxsize=64)
+FACES_NASH = os.path.join(K.ART, 'maloy-shlem-nash-stil-18dec')   # v4: те же головы в шлеме, перерисованы в нашем стиле
+FACES_DIR = FACES               # ключ описания "maloy": "nash_stil" переключает на FACES_NASH
+NEAR = {'radost': 'reshimost', 'reshimost': 'norm', 'sobran': 'norm', 'hitrost': 'norm', 'strah': 'udivlenie',
+        'udivlenie': 'strah', 'podvel': 'strah', 'morg': 'norm'}
+
+
+@lru_cache(maxsize=128)
+def _face(folder, view, emo):
+    for e in (emo, NEAR.get(emo, 'norm'), 'norm'):          # нет эмоции в папке: ближайшая
+        p = os.path.join(folder, 'maloy_lico_%s_%s.png' % (view, e))
+        if os.path.exists(p):
+            return Image.open(p).convert('RGBA')
+    raise FileNotFoundError('нет лица %s %s в %s' % (view, emo, folder))
+
+
 def face(view, emo):
     """Лицо Малого в шлеме: view '34' (три четверти) или 'profil'."""
-    return Image.open(os.path.join(FACES, 'maloy_lico_%s_%s.png' % (view, emo))).convert('RGBA')
+    return _face(FACES_DIR, view, emo)
 
 
 OLD = False                     # прежний Малой (спрайты трюков 1-4) вместо лиц в шлеме: ключ описания "maloy": "old"
 OLD_FACE = {'strah': 'wow', 'udivlenie': 'wow', 'norm': 'norm', 'morg': 'norm', 'podvel': 'sad', 'hitrost': 'smirk',
             'sobran': 'stern', 'reshimost': 'stern', 'radost': 'joy', 'smeh': 'joy'}
 OLD_PX = {6: 10, 7: 11, 8: 12}
+# v4: те же сцены и та же фигура, что в v3, лица из наборов высокого разрешения (холст 96x72, лицо 80x56 с отступом 8)
+HI_M = os.path.join(K.ART, 'maloy-litsa-hires-nabor-v2-18dec', 'fc_hero_%s_big_hires_v2.png')
+HI_D = os.path.join(K.ART, 'ded-litsa-hires-18dec', 'fc_grandfather_%s.png')
+HI_FACE = {'radost': 'joy'}
+DED_HI = False                  # лица Деда высокого разрешения: ключ описания "ded": "hires"
+
+
+def _hi(body, head, face_png, off, rows, dx=0):
+    """Фигура художницы, увеличенная вдвое, с лицом высокого разрешения. body: спрайт 40 точек шириной,
+    head: прежнее лицо (по нему стирается старая голова), off: строка спрайта, где начинается лицо,
+    rows: сколько строк спрайта взять от начала лица. Холст 96 шириной, лицо с отступом 8 (место значкам)."""
+    b = body.crop((0, off, 40, off + rows)).copy()
+    old = head.crop((0, 0, 40, 28)).getchannel('A').point(lambda a: 255 if a else 0)
+    b.paste((0, 0, 0, 0), (0, 0), old)
+    out = Image.new('RGBA', (96, 8 + rows * 2), (0, 0, 0, 0))
+    out.alpha_composite(b.resize((80, rows * 2), Image.NEAREST), (8, 8))
+    out.alpha_composite(Image.open(face_png).convert('RGBA'), (dx, 0))
+    return out
+
+
+@lru_cache(maxsize=64)
+def maloy_hi(emo):
+    return _hi(K.sprite('ch_hero_stand_kit'), K.sprite('fc_hero_norm_c'), HI_M % HI_FACE.get(emo, emo), 10, 40)
+
+
+@lru_cache(maxsize=64)
+def ded_hi_fig(body, emo, dx=0):
+    """Дед: тело из позы художницы (ch_grandfather_*) или из kadry-lib (ded_*), лицо из набора высокого разрешения."""
+    b = V7.lib(body) if body.startswith('ded_') else K.sprite('ch_grandfather_' + body)
+    fig = _hi(b, K.sprite('fc_grandfather_norm_c'), HI_D % emo, b.getbbox()[1], 83, dx)
+    if emo.startswith('net_big'):                           # знак «нет» справа закрывал бы облачко критика на трибуне:
+        box = (74 + dx, 8, 89 + dx, 23)                     # переносим его на левый край головы
+        sign = fig.crop(box)
+        fig.paste(Image.open(HI_D % 'norm_big_hires').convert('RGBA').crop((74, 8, 89, 23)), box[:2])
+        fig.alpha_composite(sign, (7 + dx, 8))
+    return fig
+
+
+def ded_hi(img, f, body, emo, cx=DED_X, px=PX2, top=HEAD_Y, dx=0, crop_b=LEDGE + 2):
+    """Поставить Деда с новым лицом: верх головы в top, как у put(); px = размер точки прежнего рисунка."""
+    fig = ded_hi_fig(body, emo, dx)
+    big = fig.resize((fig.width * px // 2, fig.height * px // 2), Image.NEAREST)
+    x0, y0 = int(cx - big.width / 2), int(top + (0 if (f // 12) % 2 else px // 2) - 4 * px)
+    big = big.crop((0, 0, big.width, max(1, min(big.height, crop_b - y0))))
+    if y0 < TOP:
+        big = big.crop((0, TOP - y0, big.width, big.height))
+        y0 = TOP
+    img.paste(big, (x0, y0), big)
 
 
 def bust(img, t, f, view, emo, px, cx, dy=0, blink=True, dim=1.0, x0=None, x1=None):
@@ -61,7 +123,15 @@ def bust(img, t, f, view, emo, px, cx, dy=0, blink=True, dim=1.0, x0=None, x1=No
     Прежний вид (OLD): три четверти = спрайт анфас без шлема с прежними лицами (слушает критика),
     профиль = поза художницы в шлеме и с клюшкой на льду (игрок): стоит или в стойке.
     dim < 1: половина кадра притемнена. x0, x1: края половины (рисунок не вылезает за черту)."""
-    if OLD == 'face':                                       # v3: режиссура v1, только лицо прежнее (анфас, без шлема)
+    if OLD == 'hires':                                      # v4: фигура и размер v3, лицо высокого разрешения
+        p = {6: 11, 7: 13, 8: 15}.get(px, 13)
+        if blink and emo in CALM and (t % 3.1) < 0.07 and t > 0.4:
+            emo = 'morg'
+        fig = maloy_hi(emo)
+        big = fig.resize((fig.width * p // 2, fig.height * p // 2), Image.NEAREST)
+        bob = 0 if (f // 14) % 2 else px // 2
+        x, y = int(cx - big.width / 2), LEDGE + 2 - 59 * px + bob + dy - 4 * p
+    elif OLD == 'face':                                     # v3: режиссура v1, только лицо прежнее (анфас, без шлема)
         p = {6: 11, 7: 13, 8: 15}.get(px, 13)
         fig = K.figure('hero', 'stand_kit', OLD_FACE.get(emo, 'norm'), False)
         bb = fig.getbbox()
@@ -251,7 +321,10 @@ def sc_q(img, S, t, f):
     """На тренировке получается, а в игре нет? Малой в шлеме крупно, глаза круглые. Дед рядом, прищур.
     Над шлемом уже бубнит тёмное облачко. Камера едет вдоль борта."""
     bg(img, t, 'calm', drift=20 + t * 40)
-    put(img, V7.lib('ded_prishur'), PX2, DED_X - 20, HEAD_Y + (0 if (f // 12) % 2 else PX2 // 2))
+    if DED_HI:
+        ded_hi(img, f, 'ded_prishur', 'smirk_big_hires', cx=DED_X - 20)
+    else:
+        put(img, V7.lib('ded_prishur'), PX2, DED_X - 20, HEAD_Y + (0 if (f // 12) % 2 else PX2 // 2))
     emo = 'udivlenie' if t < 0.9 else 'strah'
     bust(img, t, f, '34', emo, 7, 760, dy=hop(t - 0.9, 0.24, 20))
     s = 0.72 * min(1.1, K.spring(t - 0.5, 9, 15)) if t > 0.5 else 0
@@ -360,7 +433,12 @@ def sc_send(img, S, t, f):
     nd = t - T['note']
     if k >= 1.0:                                            # сел на трибуну: до героев, он далеко
         critic(img, t, f, cx, cy + int(3 * math.sin(t * 5)), s, S['TX']['bla'], note_dt=nd if nd >= 0 else None)
-    ded_lib(img, S, t, f, ['ded_palec_1', 'ded_palec_2'], fps=5, cx=DED_X - 10, top=HEAD_Y + int(18 * (1 - ease_out(dt / 0.16))))
+    dtop = HEAD_Y + int(18 * (1 - ease_out(dt / 0.16)))
+    if DED_HI:                                              # без руки: строгое «нет», пока говорит, качает головой
+        sh = (2 if int(t * 5) % 2 else -2) if speaking(S, t) else 0
+        ded_hi(img, f, 'sit', 'net_big_hires_v2', cx=DED_X - 10, top=dtop, dx=sh)
+    else:
+        ded_lib(img, S, t, f, ['ded_palec_1', 'ded_palec_2'], fps=5, cx=DED_X - 10, top=dtop)
     emo = 'udivlenie' if k < 1.0 and dt > 0.25 else ('norm' if dt <= 0.25 else 'hitrost')
     bust(img, t, f, '34', emo, 7, 790, dy=hop(dt - 0.25, 0.24, 18))
     if k < 1.0:                                             # в полёте: поверх героев
@@ -375,7 +453,9 @@ def sc_later(img, S, t, f):
     dt = t - T['later']
     bg(img, t, 'calm', drift=(t - T['send']) * 10)
     critic(img, t, f, STAND[0], STAND[1] + int(3 * math.sin(t * 5)), 0.8, S['TX']['bla'], note_dt=t - T['note'])
-    if (f // 6) % 2:
+    if DED_HI:
+        ded_hi(img, f, 'note' if (f // 6) % 2 else 'ded_bloknot_pishet', 'norm_big_hires', cx=DED_X - 10)
+    elif (f // 6) % 2:
         ded(img, S, t, f, 'note', 'norm', cx=DED_X - 10)
     else:
         put(img, V7.lib('ded_bloknot_pishet'), PX2, DED_X - 10, HEAD_Y + (0 if (f // 12) % 2 else PX2 // 2))
@@ -400,8 +480,22 @@ def sc_trust(img, S, t, f):
         ice_page(img, S, t, f, x0, 716, x0 + 436, 1142, df - 0.15)
 
 
+def sc_card(img, S, t, f):
+    """Шпаргалка v7. С новыми лицами Дед без пальца: усмешка, один раз подмигивает."""
+    if not DED_HI:
+        return V7.card(img, S, t, f)
+    dt = t - S['T']['card']
+    keep = V7.ded_lib
+    V7.ded_lib = lambda im, S_, t_, f_, frames, fps=6, cx=DED_X, px=PX2, top=HEAD_Y, always=False: ded_hi(
+        im, f_, 'sit', 'podmig_big_hires' if 0.9 <= dt < 1.5 else 'smirk_big_hires', cx=cx, px=px, top=top)
+    try:
+        return V7.card(img, S, t, f)
+    finally:
+        V7.ded_lib = keep
+
+
 SHOTS = [('q', sc_q), ('two', sc_two), ('split', sc_split), ('crit', sc_crit), ('play', sc_play), ('late', sc_late),
-         ('send', sc_send), ('later', sc_later), ('trust', sc_trust), ('card', V7.card)]
+         ('send', sc_send), ('later', sc_later), ('trust', sc_trust), ('card', sc_card)]
 
 
 def marks(spec, lang, clock):
@@ -412,8 +506,10 @@ def marks(spec, lang, clock):
 
 def frame(spec, lang, L, clock, timing, t, f):
     """Кадр без субтитров, рамки и кинескопа (их кладёт build_tryuk). Возвращает (картинка, это_финал)."""
-    global OLD
-    OLD = {'old': True, 'old_face': 'face'}.get(spec.get('maloy'), False)
+    global OLD, DED_HI, FACES_DIR
+    OLD = {'old': True, 'old_face': 'face', 'hires': 'hires'}.get(spec.get('maloy'), False)
+    FACES_DIR = FACES_NASH if spec.get('maloy') == 'nash_stil' else FACES
+    DED_HI = spec.get('ded') == 'hires'
     T = marks(spec, lang, clock)
     T['outro'] = timing.get('outro_at', 1e9)
     S = {'T': T, 'TX': spec['text'][lang], 'lang': lang, 'L': L, 'timing': timing}
