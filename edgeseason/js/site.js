@@ -1,4 +1,4 @@
-/* edgeseason.com: переключатель языка, форма почты и иконка на экран. Сам скрипт внешних запросов не делает; почта из формы уходит только в сервис рассылки, когда его адрес задан в js/signup-config.js.
+/* edgeseason.com: переключатель языка, форма почты и иконка на экран. Сам скрипт других внешних запросов не делает; почта из формы уходит только по адресу из js/signup-config.js (RU: наш сервер в Яндекс Облаке, он передаёт её в Unisender; EN: Brevo).
    Язык при первом заходе выбирает маленький скрипт в <head> каждой страницы (по ?lang=, по прошлому выбору, по языку браузера). */
 (function () {
   var root = document.documentElement;
@@ -54,6 +54,9 @@
       bad: 'Похоже, в почте опечатка. Проверь, пожалуйста.',
       consent: 'Поставь галочку согласия, иначе письмо не придёт.',
       sent: 'Ты в составе. Проверь почту и подтверди подписку. Письмо может попасть в «Спам».',
+      ded: 'Ты в составе. Проверь почту: там письмо от Деда. Нажми в нём кнопку, чтобы подтвердить.',
+      busy: 'Слишком много попыток. Попробуй через несколько минут.',
+      fail: 'Не получилось отправить. Проверь интернет и попробуй ещё раз.',
       step: 'Остался один шаг. В окошке ниже нажми «Получать письма», потом проверь почту: там письмо от Деда. Оно может попасть в «Спам».'
     },
     en: {
@@ -62,6 +65,9 @@
       bad: 'Looks like there is a typo in the email. Please check it.',
       consent: "Please tick the consent box, otherwise we can't send the email.",
       sent: "You're in. One email is coming, a week before launch. See you on the ice.",
+      ded: "You're in. Check your inbox and confirm your subscription.",
+      busy: 'Too many attempts. Please try again in a few minutes.',
+      fail: "Couldn't send. Check your connection and try again.",
       step: "One more step. Finish in the box below."
     }
   };
@@ -107,6 +113,25 @@
     setTimeout(function () { if (out.parentNode) out.parentNode.removeChild(out); }, 1000);
   }
 
+  /* target "fetch": почта уходит обычным запросом на наш сервер (без окошка и без проверки «я не робот»),
+     сервер сам передаёт её в сервис рассылки, а тот шлёт письмо-подтверждение. Ответ сервера виден, поэтому ошибки показываем. */
+  function sendFetch(cfg, email, hpValue, btn) {
+    if (btn) btn.disabled = true;
+    var f = cfg.fields || {}, body = encodeURIComponent(f.email || 'email') + '=' + encodeURIComponent(email);
+    if (f.honeypot) body += '&' + encodeURIComponent(f.honeypot) + '=' + encodeURIComponent(hpValue || '');
+    /* простой запрос (form-urlencoded) не требует предварительной проверки CORS */
+    fetch(cfg.action, { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'service' }; }); })
+      .then(function (j) {
+        if (j && j.ok) { form.reset(); say('ded', false); return; }
+        var e = j && j.error;
+        if (e === 'bad_email') { mark(em, true); say('bad', true); em.focus(); return; }
+        say(e === 'too_many' ? 'busy' : 'fail', true);
+      })
+      .catch(function () { say('fail', true); })
+      .then(function () { if (btn) btn.disabled = false; });
+  }
+
   if (form) {
     var em = form.querySelector('#suEmail'), ok = form.querySelector('input[name="consent"]'),
         hp = form.querySelector('#suHp');
@@ -124,6 +149,7 @@
       /* Бот заполнил невидимое поле: ничего не отправляем. */
       if (hp && hp.value) { form.reset(); say('sent', false); return; }
 
+      if (cfg.target === 'fetch') { sendFetch(cfg, email, '', form.querySelector('.signup__go')); return; }
       sendTo(cfg, email);
       form.reset();
       say(cfg.target === 'show' ? 'step' : 'sent', false);
