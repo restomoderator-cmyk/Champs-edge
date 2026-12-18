@@ -1007,6 +1007,10 @@ button.player__face { cursor: pointer; }
 .player__flip { position: absolute; right: var(--px); bottom: var(--px); font-family: var(--head); font-size: 9px; line-height: 1; color: var(--ink); background: var(--yellow); padding: 8px 8px 7px; }
 button.player__face:hover .player__flip { background: var(--gold); }
 .player__info { display: grid; gap: 6px; }
+.player__path { justify-self: start; display: inline-block; font-family: var(--head); font-size: 8px; line-height: 1.4; padding: 5px 7px; margin-bottom: 8px; color: var(--ink); }
+.player__path--talant { background: var(--green); }
+.player__path--geroy { background: var(--gold); }
+.player__path--legenda { background: var(--pink); }
 .player__name { font-family: var(--head); font-weight: 400; font-size: 13px; line-height: 1.5; color: var(--white); overflow-wrap: anywhere; }
 .player__meta { font-family: var(--head); font-size: 9px; line-height: 1.6; color: var(--yellow); }
 .player__club { font-size: 22px; line-height: 1.25; color: var(--cyan); }

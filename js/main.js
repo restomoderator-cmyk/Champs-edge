@@ -2280,7 +2280,9 @@
           '<img class="player__photo" src="' + attr(src(p.photo)) + '" width="400" height="400" loading="lazy" alt="' + attr(T('Фото: ') + name) + '">' +
           '<span class="player__flip" aria-hidden="true">' + T('▶ ФОТО') + '</span></button>'
         : '<div class="player__face">' + pxImg + '</div>';
-      return '<li class="player">' + face + '<div class="player__info"><b class="player__name">' + esc(name) + '</b>' +
+      var PATHS = { talant: 'ПУТЬ ТАЛАНТА', geroy: 'ПУТЬ ГЕРОЯ', legenda: 'ПУТЬ ЛЕГЕНДЫ' };
+      var path = PATHS[p.path] ? '<span class="player__path player__path--' + p.path + '">' + esc(T(PATHS[p.path])) + '</span>' : '';
+      return '<li class="player">' + face + '<div class="player__info">' + path + '<b class="player__name">' + esc(name) + '</b>' +
         '<span class="player__meta">' + [v(p, 'sport'), v(p, 'position')].filter(Boolean).map(esc).join(' · ') + '</span>' +
         (v(p, 'club') ? '<span class="player__club">' + esc(v(p, 'club')) + '</span>' : '') +
         (v(p, 'line') ? '<span class="player__line">' + esc(v(p, 'line')) + '</span>' : '') + '</div></li>';
