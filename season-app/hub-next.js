@@ -150,7 +150,7 @@
     f += '<div class="hbarw">' + hubSheets(nw) + '<nav class="hbar" aria-label="Разделы">' +
       bb('skills', 'НАВЫКИ', 'data-act="skills" data-hub="skills" aria-label="Навыки: очков развития ' + pts + '"', S.done[1] ? '' : 'после матча 1', pts > 0 ? String(pts) : nw.skills ? '!' : '') +
       bb('locker', 'ШКАФЧИК', 'data-act="stars" data-hub="locker" aria-label="Твой шкафчик: блокнот, вещи и звёзды"', '', nw.locker ? '!' : '') +
-      bb('yard', 'ДВОР', 'data-act="hubsheet" data-k="yard" aria-label="Двор: игра для себя"', S.done[2] ? '' : 'после матча 2', nw.night ? '!' : '', sht === 'yard') +
+      bb('yard', 'ДВОР', 'data-act="hubsheet" data-k="yard" aria-label="Двор: игра для себя"', S.done[2] || (typeof YD_ALL !== 'undefined' && YD_ALL) ? '' : 'после матча 2', nw.night ? '!' : '', sht === 'yard') +
       bb('online', 'С ДРУГОМ', 'data-act="hubsheet" data-k="friend" aria-label="С другом: матч дня, аэрохоккей и вызов по коду"', S.done[2] ? '' : 'после матча 2', nw.daily || nw.friendNew ? '!' : '', sht === 'friend') +
       bb('more', 'ЕЩЁ', 'data-act="hubsheet" data-k="more" aria-label="Ещё: матчи, таблица, планшет, сезоны, неделя, Дед"', '', moreNew ? '!' : '', sht === 'more') + '</nav></div>';
     screen('СЕЗОН', h, f); homeRoom(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(homeRoom); hubFit();
