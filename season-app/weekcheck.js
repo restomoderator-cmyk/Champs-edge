@@ -16,14 +16,12 @@ const { chromium } = require('playwright'); const D = __dirname; const OUT = pro
   ck('в тексте нет давления «не потеряй серию»', !/не потеряй|потеряешь|успей/i.test(t), '');
   await p.screenshot({ path: OUT + '/w-week.png' });
   const log = await p.evaluate(() => JSON.stringify(window.__mvp.log())); ck('отметка о деле не уходит в журнал', !/weekdone|ОДНА СМЕНА/.test(log), '');
-  // двор на рекорд: кнопки в выдвижной панели «ДВОР» больше нет (решение владельца 16 декабря: всё через двор). Старый режим в коде остался, его проверяем прямым вызовом
+  // двор на рекорд живёт внутри нового двора (minigames/rekord-next.js, его проверяет rekordcheck.js). 18 декабря старый режим «За гаражами» (один, с ребятами, на рекорд) убран из игры
   await p.click('[data-act="home"]'); await p.waitForTimeout(300); await p.click('[data-act="hubsheet"][data-k="yard"]'); await p.waitForTimeout(300);
-  ck('в панели «ДВОР» нет старых кнопок «ДВОР НА РЕКОРД» и «АЭРОХОККЕЙ», вход во двор есть', await p.evaluate(() => { const e = document.getElementById('hsheet-yard'); return !!e && !e.querySelector('[data-act="night3"]') && !e.querySelector('[data-act="air"]') && !!e.querySelector('[data-act="yardgo"]'); }), '');
+  ck('в панели «ДВОР» нет старых кнопок «ЗА ГАРАЖАМИ», «ДВОР НА РЕКОРД» и «АЭРОХОККЕЙ», вход во двор есть', await p.evaluate(() => { const e = document.getElementById('hsheet-yard'); return !!e && !e.querySelector('[data-act^="night"]') && !e.querySelector('[data-act="air"]') && !!e.querySelector('[data-act="yardgo"]'); }), '');
   await p.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-act', 'night3'); b.style.cssText = 'position:fixed;left:0;top:0;opacity:0'; document.getElementById('stage').appendChild(b); b.click(); }); await p.waitForTimeout(800);
-  const r = await p.evaluate(() => { const g = window.__mvp.g(); if (!g || !g.night || !g.night.rec) return null; const q = g.night.rec; g.heat = 0; yard(true); yard(true); yard(true); const a = q.n; g.heat = 0.9; yard(true); const bb = q.n; g.heat = 0; yard(false); return [a, bb, q.best, q.why]; function yard(i) { window.__week.shot(g, i); } });
-  ck('серия растёт от идеальных бросков и рвётся от горячей головы', r && r[0] === 3 && r[1] === 0 && r[2] === 3, JSON.stringify(r));
-  await p.waitForTimeout(3200); await p.screenshot({ path: OUT + '/w-yardrec.png' });
+  ck('кнопка старого двора на рекорд ничего не запускает', await p.evaluate(() => { const g = window.__mvp.g(); return !(g && g.night); }), '');
   ck('ошибок в игре нет', errs.length === 0, errs.join(' | '));
   let fail = 0; for (const [ok, n, d] of checks) { if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + n + (d ? '  [' + d + ']' : '')); }
-  console.log(fail ? 'FAIL: ' + fail : 'PASS: неделя и двор на рекорд работают (' + checks.length + ' проверок)'); await b.close(); process.exit(fail ? 1 : 0);
+  console.log(fail ? 'FAIL: ' + fail : 'PASS: неделя работает, старого двора нет (' + checks.length + ' проверок)'); await b.close(); process.exit(fail ? 1 : 0);
 })();

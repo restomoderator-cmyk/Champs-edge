@@ -159,12 +159,10 @@
   function hubSheets(nw) {
     function big(ic, t, s, attrs, o) { o = o || {}; var lk = o.lock; return '<button type="button" class="hbig' + (o.wide ? ' hbig--wide' : '') + (o.hl && !lk ? ' hbig--hl' : '') + (lk ? ' hbig--lk' : '') + '" ' + (lk ? 'disabled' : attrs) + '>' + hubIc(ic, 32, !!lk) + '<b>' + t + '</b><small>' + (lk || s) + '</small>' + (o.chip && !lk ? '<i class="hchip">' + o.chip + '</i>' : '') + '</button>'; }
     function sheet(k, title, sub, cols, inner) { return '<section class="hsheet" id="hsheet-' + k + '" role="dialog" aria-label="' + title + '"' + (HUBK === k ? '' : ' hidden') + '><h3>' + title + '<button class="hcls" type="button" data-act="hubx" aria-label="Закрыть">' + hubIc('x', 18) + '</button></h3>' + (sub ? '<p class="hsub">' + sub + '</p>' : '') + '<div class="hgrid" style="grid-template-columns:repeat(' + cols + ',1fr)">' + inner + '</div></section>'; }
-    var day = typeof dayKey === 'function' ? dayKey() : 0, dd = (S.daily || {})[day], nl = S.night ? '' : 'после трёх матчей подряд с холодной головой', d2 = S.done[2] ? '' : 'после матча 2', dedIn = !hubDedCut();
+    var day = typeof dayKey === 'function' ? dayKey() : 0, dd = (S.daily || {})[day], d2 = S.done[2] ? '' : 'после матча 2', dedIn = !hubDedCut();
     return '<div class="hdim" data-act="hubx"' + (HUBK ? '' : ' hidden') + '></div>' +
       sheet('yard', 'ДВОР', 'Играешь для себя. В сюжет и в таблицу не идёт.', 2,
-        (typeof ydHubBtn === 'function' ? ydHubBtn(big) : '') +
-        big('solo', 'ЗА ГАРАЖАМИ: ОДИН', 'ты, ворота, вратарь', 'data-act="night1" data-hub="night1"', { lock: nl, hl: nw.night, chip: nw.night ? 'НОВОЕ' : '' }) +
-        big('team', 'ЗА ГАРАЖАМИ: С РЕБЯТАМИ', 'Штанга пасует, выходы 2 в 1', 'data-act="night2" data-hub="night2"', { lock: nl })) +
+        (typeof ydHubBtn === 'function' ? ydHubBtn(big) : '')) + /* 18 декабря: старого двора «За гаражами» (один, с ребятами) больше нет, все игры двора внутри «Выйти во двор» */
       sheet('friend', 'С ДРУГОМ', 'Без чата и без регистрации. Видно только амплуа и номер.', 2,
         big('daily', 'МАТЧ ДНЯ', 'один матч в сутки, общая таблица', 'data-act="daily" data-hub="daily"', { wide: 1, hl: !dd, lock: S.done[4] ? '' : 'после матча 4', chip: dd ? 'СЕГОДНЯ СЫГРАН' : 'СЕГОДНЯ НЕ СЫГРАН !' }) +
         big('phones', 'АЭРОХОККЕЙ ПО СЕТИ', 'два телефона, код из 4 цифр', 'data-act="nethub" data-hub="airnet"', { lock: d2 }) +
