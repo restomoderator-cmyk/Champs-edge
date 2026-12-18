@@ -1,0 +1,42 @@
+[
+ {
+  "sec": 1.35,
+  "peak_db": -4.5,
+  "lufs_active": -16.4,
+  "hf4": 0.0,
+  "hf2": 0.0,
+  "lf250": 80.9,
+  "centroid": 151,
+  "hi_peak_hz": 21985,
+  "hi_peak_prom_db": 3.9,
+  "hi_peak_lvl_db": -106.7,
+  "squeak": false,
+  "num": "16",
+  "file": "16-goryachaya-golova.mp3",
+  "kind": "pressure",
+  "source": "16_pressure_v5_sintez.mp3",
+  "band_lt150": 55.8,
+  "band_150_500": 42.7,
+  "band_gt1k": 0.0
+ },
+ {
+  "sec": 2.245,
+  "peak_db": -4.8,
+  "lufs_active": -16.4,
+  "hf4": 0.0,
+  "hf2": 1.5,
+  "lf250": 0.1,
+  "centroid": 1004,
+  "hi_peak_hz": 14082,
+  "hi_peak_prom_db": 15.7,
+  "hi_peak_lvl_db": -111.5,
+  "squeak": false,
+  "num": "21-ru",
+  "file": "21-mama-zovyot-ru.mp3",
+  "kind": "mom_call",
+  "source": "21-ru_mom_call_v5_sarah.mp3",
+  "band_lt150": 0.0,
+  "band_150_500": 4.8,
+  "band_gt1k": 41.9
+ }
+]

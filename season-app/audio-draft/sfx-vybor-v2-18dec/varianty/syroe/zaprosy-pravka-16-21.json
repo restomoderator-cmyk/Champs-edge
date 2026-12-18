@@ -1,0 +1,46 @@
+{
+ "16_pressure_v1.mp3": {
+  "prompt": "Rising low-frequency pressure drone, like pressure building inside your head and ears, deep throbbing hum that swells and pushes in, tense, short. Deep low bass, felt as pressure, no water, no bubbles, no boiling, no hiss, no whistle, no beeps, no high-pitched tones.",
+  "sec": 1.4
+ },
+ "16_pressure_v2.mp3": {
+  "prompt": "Deep heavy bass rumble with a slow pulsing heartbeat throb, building tension and pressure, ending in a dull muffled push. Deep low bass, felt as pressure, no water, no bubbles, no boiling, no hiss, no whistle, no beeps, no high-pitched tones.",
+  "sec": 1.4
+ },
+ "16_pressure_v3.mp3": {
+  "prompt": "Ear pressure sound, like diving deep underwater without water sounds or descending in an airplane, dense muffled low hum swelling and squeezing. Deep low bass, felt as pressure, no water, no bubbles, no boiling, no hiss, no whistle, no beeps, no high-pitched tones.",
+  "sec": 1.3
+ },
+ "16_pressure_v4.mp3": {
+  "prompt": "Cartoon character getting angry and tense, low grumbling bass swell rising in pressure, thick dense mid-bass, ends with a soft low thump. Deep low bass, felt as pressure, no water, no bubbles, no boiling, no hiss, no whistle, no beeps, no high-pitched tones.",
+  "sec": 1.3
+ },
+ "16_pressure_v5_sintez.mp3": {
+  "synth": "гул 52-62 Гц с обертонами, пульсация, насыщение"
+ },
+ "21-ru_mom_call_v4_matilda.mp3": {
+  "voice": "matilda",
+  "text": "[shouting from far away] Да-а-а-мо-о-о-ой!",
+  "lang": "ru"
+ },
+ "21-ru_mom_call_v5_sarah.mp3": {
+  "voice": "sarah",
+  "text": "[calling out loudly from far away] Дааа-мооой!",
+  "lang": "ru"
+ },
+ "21-ru_mom_call_v6_lily.mp3": {
+  "voice": "lily",
+  "text": "[shouting] Да-а-а-а, мо-о-о-ой!",
+  "lang": "ru"
+ },
+ "21-ru_mom_call_v7_sarah.mp3": {
+  "voice": "sarah",
+  "text": "[shouting from a window across the yard] Да-а-амо-о-о-ой!",
+  "lang": "ru"
+ },
+ "21-ru_mom_call_v8_matilda.mp3": {
+  "voice": "matilda",
+  "text": "[calling her child home, loudly, from far away] Дааааа-моооой!",
+  "lang": "ru"
+ }
+}
