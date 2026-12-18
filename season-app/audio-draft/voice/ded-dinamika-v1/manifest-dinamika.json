@@ -1,0 +1,786 @@
+[
+ {
+  "id": "ded_led_late_01",
+  "text": "Бросай, не тяни!",
+  "type": "крик в атаке",
+  "file": "ded_led_late_01.mp3",
+  "dur": 1.71,
+  "attempt": 1
+ },
+ {
+  "id": "ded_led_late_02",
+  "text": "Быстрее решай!",
+  "type": "крик в атаке",
+  "file": "ded_led_late_02.mp3",
+  "dur": 1.27,
+  "attempt": 1
+ },
+ {
+  "id": "ded_led_steal_01",
+  "text": "Не возись с шайбой!",
+  "type": "подсказка / команда",
+  "file": "ded_led_steal_01.mp3",
+  "dur": 1.47,
+  "attempt": 1
+ },
+ {
+  "id": "ded_led_steal_02",
+  "text": "Двигайся! Не стой!",
+  "type": "подсказка / команда",
+  "file": "ded_led_steal_02.mp3",
+  "dur": 1.59,
+  "attempt": 1
+ },
+ {
+  "id": "ded_led_far_01",
+  "text": "Ближе подойди!",
+  "type": "подсказка / команда",
+  "file": "ded_led_far_01.mp3",
+  "dur": 1.32,
+  "attempt": 1
+ },
+ {
+  "id": "ded_led_far_02",
+  "text": "Заедь в зону!",
+  "type": "подсказка / команда",
+  "file": "ded_led_far_02.mp3",
+  "dur": 1.21,
+  "attempt": 1
+ },
+ {
+  "id": "ded_led_conceded_01",
+  "text": "Голову остуди!",
+  "type": "пропустили / неудача",
+  "file": "ded_led_conceded_01.mp3",
+  "dur": 1.39,
+  "attempt": 1
+ },
+ {
+  "id": "ded_led_conceded_02",
+  "text": "Забыли! Играем!",
+  "type": "пропустили / неудача",
+  "file": "ded_led_conceded_02.mp3",
+  "dur": 1.39,
+  "attempt": 7
+ },
+ {
+  "id": "ded_led_conceded_03",
+  "text": "Ведём. Играем дальше!",
+  "type": "пропустили / неудача",
+  "file": "ded_led_conceded_03.mp3",
+  "dur": 1.79,
+  "attempt": 1
+ },
+ {
+  "id": "ded_led_conceded_04",
+  "text": "Фокус, я сказал!",
+  "type": "пропустили / неудача",
+  "file": "ded_led_conceded_04.mp3",
+  "dur": 1.89,
+  "attempt": 1
+ },
+ {
+  "id": "ded_led_conceded_05",
+  "text": "Не кисни! Работай!",
+  "type": "пропустили / неудача",
+  "file": "ded_led_conceded_05.mp3",
+  "dur": 1.88,
+  "attempt": 1
+ },
+ {
+  "id": "ded_led_hot_01",
+  "text": "Голова горит! Жми «Характер»!",
+  "type": "подсказка / команда",
+  "file": "ded_led_hot_01.mp3",
+  "dur": 2.91,
+  "attempt": 3
+ },
+ {
+  "id": "ded_led_hot_02",
+  "text": "Голова горит! Замри перед броском!",
+  "type": "подсказка / команда",
+  "file": "ded_led_hot_02.mp3",
+  "dur": 2.4,
+  "attempt": 1
+ },
+ {
+  "id": "ded_led_tired_01",
+  "text": "Вратарь устал. Бросай, зайдёт.",
+  "type": "крик в атаке",
+  "file": "ded_led_tired_01.mp3",
+  "dur": 2.24,
+  "attempt": 1
+ },
+ {
+  "id": "ded_led_r12_01",
+  "text": "Я тебя предупреждал. Сиди и остывай, команда пока сыграет без тебя.",
+  "type": "подсказка / команда",
+  "file": "ded_led_r12_01.mp3",
+  "dur": 4.98,
+  "attempt": 3
+ },
+ {
+  "id": "ded_led_r12_02",
+  "text": "Ещё раз так сделаешь, и пойдёшь остывать на скамейку штрафников.",
+  "type": "подсказка / команда",
+  "file": "ded_led_r12_02.mp3",
+  "dur": 5.03,
+  "attempt": 2
+ },
+ {
+  "id": "ded_led_r12_03",
+  "text": "Малой сорвался. Теперь выручайте его все вместе.",
+  "type": "подсказка / команда",
+  "file": "ded_led_r12_03.mp3",
+  "dur": 3.55,
+  "attempt": 2
+ },
+ {
+  "id": "ded_led_r12_04",
+  "text": "Голова у тебя горит. Задержи фокус подольше, и она остынет.",
+  "type": "подсказка / команда",
+  "file": "ded_led_r12_04.mp3",
+  "dur": 4.32,
+  "attempt": 1
+ },
+ {
+  "id": "ded_tip_urok_01",
+  "text": "Правый палец: коснись справа внизу, подержи и отпусти. Это бросок.",
+  "type": "подсказка / команда",
+  "file": "ded_tip_urok_01.mp3",
+  "dur": 6.44,
+  "attempt": 1
+ },
+ {
+  "id": "ded_tip_urok_02",
+  "text": "Подержи палец ровно секунду. Это фокус: прицел сузится, голова остынет. Потом отпусти.",
+  "type": "подсказка / команда",
+  "file": "ded_tip_urok_02.mp3",
+  "dur": 7.37,
+  "attempt": 1
+ },
+ {
+  "id": "ded_tip_urok_03",
+  "text": "Води левым пальцем слева внизу: игрок едет за ним по всей зоне, хоть к самым воротам. Отпустил: катится сам.",
+  "type": "подсказка / команда",
+  "file": "ded_tip_urok_03.mp3",
+  "dur": 8.06,
+  "attempt": 1
+ },
+ {
+  "id": "ded_tip_urok_04",
+  "text": "Быстро нажми правым пальцем: сильный бросок без прицела. Летит быстро, но широко. Для моментов, когда защитник уже рядом.",
+  "type": "подсказка / команда",
+  "file": "ded_tip_urok_04.mp3",
+  "dur": 8.82,
+  "attempt": 1
+ },
+ {
+  "id": "ded_tip_flow_01",
+  "text": "Три идеальных гола подряд, и на восемь секунд фокус и пас быстрее. Промах его обрывает.",
+  "type": "подсказка / команда",
+  "file": "ded_tip_flow_01.mp3",
+  "dur": 7.34,
+  "attempt": 1
+ },
+ {
+  "id": "ded_tip_aim_01",
+  "text": "Теперь угол выбираешь ты. Веди палец вбок: метка едет за ним. Белый круг: гол. Красный крест: вратарь.",
+  "type": "подсказка / команда",
+  "file": "ded_tip_aim_01.mp3",
+  "dur": 8.99,
+  "attempt": 4
+ },
+ {
+  "id": "ded_tip_coreBtn_01",
+  "text": "Характер: твои три черты. Голова горит? Жми кнопку справа, и она остынет.",
+  "type": "подсказка / команда",
+  "file": "ded_tip_coreBtn_01.mp3",
+  "dur": 6.55,
+  "attempt": 1
+ },
+ {
+  "id": "ded_tip_oneT_01",
+  "text": "Поставь палец до паса, наведи метку и отпусти, как только принял шайбу. Голова должна быть холодной.",
+  "type": "подсказка / команда",
+  "file": "ded_tip_oneT_01.mp3",
+  "dur": 7.76,
+  "attempt": 1
+ },
+ {
+  "id": "ded_tip_mate_01",
+  "text": "Полоска над партнёром. Когда она красная, его пас может не дойти. Твой гол её остужает.",
+  "type": "подсказка / команда",
+  "file": "ded_tip_mate_01.mp3",
+  "dur": 6.19,
+  "attempt": 1
+ },
+ {
+  "id": "ded_tip_mirror_01",
+  "text": "Он едет за твоим прицелом. Поймал фокус: плавно сдвинь прицел и сразу бросай.",
+  "type": "подсказка / команда",
+  "file": "ded_tip_mirror_01.mp3",
+  "dur": 7.09,
+  "attempt": 1
+ },
+ {
+  "id": "ded_tip_noise_01",
+  "text": "Прицел дрожит. Нажми дважды пальцем, которым ведёшь игрока: твоё слово уберёт шум.",
+  "type": "подсказка / команда",
+  "file": "ded_tip_noise_01.mp3",
+  "dur": 5.46,
+  "attempt": 1
+ },
+ {
+  "id": "ded_flash_01",
+  "text": "«Кто ты без шайбы, малой?»",
+  "type": "голос в голове (ближе к подсказке)",
+  "file": "ded_flash_01.mp3",
+  "dur": 2.11,
+  "attempt": 1
+ },
+ {
+  "id": "ded_flash_02",
+  "text": "«Забил, не забил, всё уже прошло. Следующая смена».",
+  "type": "голос в голове (ближе к подсказке)",
+  "file": "ded_flash_02.mp3",
+  "dur": 5.04,
+  "attempt": 3
+ },
+ {
+  "id": "ded_flash_03",
+  "text": "«Бросать я учу тридцать лет, этому любого научишь. Тебя я учил останавливаться».",
+  "type": "голос в голове (ближе к подсказке)",
+  "file": "ded_flash_03.mp3",
+  "dur": 7.59,
+  "attempt": 1
+ },
+ {
+  "id": "ded_flash_04",
+  "text": "«Сначала остуди голову. А руки у тебя сами всё вспомнят».",
+  "type": "голос в голове (ближе к подсказке)",
+  "file": "ded_flash_04.mp3",
+  "dur": 4.67,
+  "attempt": 1
+ },
+ {
+  "id": "ded_flash_05",
+  "text": "«Клюшку вижу, коньки вижу. А теперь, смотри-ка, и тебя самого вижу».",
+  "type": "голос в голове (ближе к подсказке)",
+  "file": "ded_flash_05.mp3",
+  "dur": 6.09,
+  "attempt": 1
+ },
+ {
+  "id": "ded_flash_06",
+  "text": "«Всё, забыли. Играем дальше».",
+  "type": "голос в голове (ближе к подсказке)",
+  "file": "ded_flash_06.mp3",
+  "dur": 2.59,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_think_01",
+  "text": "Думай. Табло подождёт.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_think_01.mp3",
+  "dur": 1.9,
+  "attempt": 2
+ },
+ {
+  "id": "ded_kviz_think_02",
+  "text": "Не спеши. Но и не спи.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_think_02.mp3",
+  "dur": 2.24,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_think_03",
+  "text": "Смотри на вопрос, а не на часы.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_think_03.mp3",
+  "dur": 2.1,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_think_04",
+  "text": "Голова холодная? Тогда отвечай.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_think_04.mp3",
+  "dur": 2.67,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_think_05",
+  "text": "Этот ты знаешь.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_think_05.mp3",
+  "dur": 1.54,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_think_06",
+  "text": "Спокойно. Выдох и ответ.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_think_06.mp3",
+  "dur": 3.04,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_truefalse_01",
+  "text": "Правда или я сочиняю?",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_truefalse_01.mp3",
+  "dur": 2.33,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_truefalse_02",
+  "text": "Байки я люблю. Но эта чья?",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_truefalse_02.mp3",
+  "dur": 2.69,
+  "attempt": 2
+ },
+ {
+  "id": "ded_kviz_truefalse_03",
+  "text": "Верить мне или нет? Решай.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_truefalse_03.mp3",
+  "dur": 3.02,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_order_01",
+  "text": "Что было раньше? Вспоминай.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_order_01.mp3",
+  "dur": 2.0,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_order_02",
+  "text": "Листай календарь в голове.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_order_02.mp3",
+  "dur": 1.77,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_number_01",
+  "text": "Число точное. Прикинь и бей.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_number_01.mp3",
+  "dur": 2.38,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_number_02",
+  "text": "Цифры любят холодную голову.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_number_02.mp3",
+  "dur": 2.41,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_hard_01",
+  "text": "Внимание. Этот с подвохом.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_hard_01.mp3",
+  "dur": 2.41,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_hard_02",
+  "text": "Трудный. Свет не зря мигает.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_hard_02.mp3",
+  "dur": 2.67,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_hard_03",
+  "text": "Такой и я не сразу взял.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_hard_03.mp3",
+  "dur": 1.82,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_sup_01",
+  "text": "Главный вопрос. Дыши ровно.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_sup_01.mp3",
+  "dur": 3.45,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_sup_02",
+  "text": "Зал затих. Твой бросок.",
+  "type": "квиз: вопрос (ближе к подсказке)",
+  "file": "ded_kviz_sup_02.mp3",
+  "dur": 2.31,
+  "attempt": 2
+ },
+ {
+  "id": "ded_kviz_ok_01",
+  "text": "Вот это бросок!",
+  "type": "квиз: верно",
+  "file": "ded_kviz_ok_01.mp3",
+  "dur": 1.79,
+  "attempt": 4
+ },
+ {
+  "id": "ded_kviz_ok_02",
+  "text": "В девятку.",
+  "type": "квиз: верно",
+  "file": "ded_kviz_ok_02.mp3",
+  "dur": 1.46,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_ok_03",
+  "text": "Так и запишем: знает.",
+  "type": "квиз: верно",
+  "file": "ded_kviz_ok_03.mp3",
+  "dur": 1.72,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_ok_04",
+  "text": "Голова варит.",
+  "type": "квиз: верно",
+  "file": "ded_kviz_ok_04.mp3",
+  "dur": 1.39,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_ok_05",
+  "text": "Чисто. Как новый лёд.",
+  "type": "квиз: верно",
+  "file": "ded_kviz_ok_05.mp3",
+  "dur": 1.66,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_ok_06",
+  "text": "Я бы и сам так ответил.",
+  "type": "квиз: верно",
+  "file": "ded_kviz_ok_06.mp3",
+  "dur": 2.14,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_back_01",
+  "text": "Вот! Вернулся в игру.",
+  "type": "квиз: верно",
+  "file": "ded_kviz_back_01.mp3",
+  "dur": 2.12,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_back_02",
+  "text": "Ошибся, забыл, сыграл дальше. Так.",
+  "type": "квиз: верно",
+  "file": "ded_kviz_back_02.mp3",
+  "dur": 2.91,
+  "attempt": 3
+ },
+ {
+  "id": "ded_kviz_back_03",
+  "text": "Другое дело.",
+  "type": "квиз: верно",
+  "file": "ded_kviz_back_03.mp3",
+  "dur": 1.22,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_bad_01",
+  "text": "Мимо. Зато теперь знаешь.",
+  "type": "квиз: неверно / время вышло",
+  "file": "ded_kviz_bad_01.mp3",
+  "dur": 2.43,
+  "attempt": 4
+ },
+ {
+  "id": "ded_kviz_bad_02",
+  "text": "Бывает. Штанга тоже звенит красиво.",
+  "type": "квиз: неверно / время вышло",
+  "file": "ded_kviz_bad_02.mp3",
+  "dur": 2.58,
+  "attempt": 2
+ },
+ {
+  "id": "ded_kviz_bad_03",
+  "text": "Ошибся, забыл, играй дальше.",
+  "type": "квиз: неверно / время вышло",
+  "file": "ded_kviz_bad_03.mp3",
+  "dur": 2.62,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_bad_04",
+  "text": "Не беда. Я тоже путал. Лет в семь.",
+  "type": "квиз: неверно / время вышло",
+  "file": "ded_kviz_bad_04.mp3",
+  "dur": 2.74,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_bad_05",
+  "text": "Ничего. Следующий твой.",
+  "type": "квиз: неверно / время вышло",
+  "file": "ded_kviz_bad_05.mp3",
+  "dur": 1.99,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_bad_06",
+  "text": "Промах не поражение. Слушай.",
+  "type": "квиз: неверно / время вышло",
+  "file": "ded_kviz_bad_06.mp3",
+  "dur": 1.88,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_lost_01",
+  "text": "Серия кончилась. Начнём новую.",
+  "type": "квиз: неверно / время вышло",
+  "file": "ded_kviz_lost_01.mp3",
+  "dur": 2.35,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_lost_02",
+  "text": "Сбился. Бывает и у чемпионов.",
+  "type": "квиз: неверно / время вышло",
+  "file": "ded_kviz_lost_02.mp3",
+  "dur": 2.4,
+  "attempt": 2
+ },
+ {
+  "id": "ded_kviz_time_01",
+  "text": "Сирена! Думал дольше, чем я шнурую.",
+  "type": "квиз: неверно / время вышло",
+  "file": "ded_kviz_time_01.mp3",
+  "dur": 2.55,
+  "attempt": 2
+ },
+ {
+  "id": "ded_kviz_time_02",
+  "text": "Время. В другой раз бросай раньше.",
+  "type": "квиз: неверно / время вышло",
+  "file": "ded_kviz_time_02.mp3",
+  "dur": 2.51,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_time_03",
+  "text": "Заслушался часов? Бывает.",
+  "type": "квиз: неверно / время вышло",
+  "file": "ded_kviz_time_03.mp3",
+  "dur": 2.94,
+  "attempt": 2
+ },
+ {
+  "id": "ded_kviz_supWin_01",
+  "text": "Вот это ставка! Зал стоит!",
+  "type": "квиз: верно",
+  "file": "ded_kviz_supWin_01.mp3",
+  "dur": 2.57,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_supWin_02",
+  "text": "Рискнул и взял. Уважаю.",
+  "type": "квиз: верно",
+  "file": "ded_kviz_supWin_02.mp3",
+  "dur": 2.42,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_supLose_01",
+  "text": "Сгорела. Зато смело.",
+  "type": "квиз: неверно / время вышло",
+  "file": "ded_kviz_supLose_01.mp3",
+  "dur": 2.02,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_supLose_02",
+  "text": "Риск есть риск. Голову выше.",
+  "type": "квиз: неверно / время вышло",
+  "file": "ded_kviz_supLose_02.mp3",
+  "dur": 2.38,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_end_01",
+  "text": "Ничего. Ошибка тоже урок. Я записал.",
+  "type": "пропустили / неудача",
+  "file": "ded_kviz_end_01.mp3",
+  "dur": 3.31,
+  "attempt": 3
+ },
+ {
+  "id": "ded_kviz_end_02",
+  "text": "Есть над чем работать. Приходи ещё.",
+  "type": "пропустили / неудача",
+  "file": "ded_kviz_end_02.mp3",
+  "dur": 2.59,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_end_03",
+  "text": "Крепко. Завтра добавим.",
+  "type": "забили / удача",
+  "file": "ded_kviz_end_03.mp3",
+  "dur": 2.01,
+  "attempt": 1
+ },
+ {
+  "id": "ded_kviz_end_04",
+  "text": "Табло не врёт. Голова работает.",
+  "type": "забили / удача",
+  "file": "ded_kviz_end_04.mp3",
+  "dur": 2.22,
+  "attempt": 1
+ },
+ {
+  "id": "ded_inner_01",
+  "text": "ЭТО ВНУТРЕННИЙ ЛЁД.",
+  "type": "голос в голове (ближе к подсказке)",
+  "file": "ded_inner_01.mp3",
+  "dur": 1.87,
+  "attempt": 2
+ },
+ {
+  "id": "ded_inner_02",
+  "text": "ОТБИТЬ ГОЛОС НЕЛЬЗЯ.",
+  "type": "голос в голове (ближе к подсказке)",
+  "file": "ded_inner_02.mp3",
+  "dur": 2.49,
+  "attempt": 1
+ },
+ {
+  "id": "ded_inner_03",
+  "text": "ЕГО МОЖНО ПЕРЕДЫШАТЬ.",
+  "type": "голос в голове (ближе к подсказке)",
+  "file": "ded_inner_03.mp3",
+  "dur": 1.81,
+  "attempt": 1
+ },
+ {
+  "id": "ded_inner_04",
+  "text": "В СЛЕДУЮЩИЙ РАЗ ДЕРЖИ ПАЛЕЦ И ДЫШИ",
+  "type": "голос в голове (ближе к подсказке)",
+  "file": "ded_inner_04.mp3",
+  "dur": 2.83,
+  "attempt": 1
+ },
+ {
+  "id": "ded_ledalt_late_01",
+  "text": "Бросай, не тяни!",
+  "type": "крик в атаке",
+  "file": "ded_ledalt_late_01.mp3",
+  "dur": 1.28,
+  "attempt": 1
+ },
+ {
+  "id": "ded_ledalt_late_02",
+  "text": "Быстрее решай!",
+  "type": "крик в атаке",
+  "file": "ded_ledalt_late_02.mp3",
+  "dur": 1.45,
+  "attempt": 4
+ },
+ {
+  "id": "ded_ledalt_steal_01",
+  "text": "Не возись с шайбой!",
+  "type": "подсказка / команда",
+  "file": "ded_ledalt_steal_01.mp3",
+  "dur": 1.67,
+  "attempt": 1
+ },
+ {
+  "id": "ded_ledalt_steal_02",
+  "text": "Двигайся! Не стой!",
+  "type": "подсказка / команда",
+  "file": "ded_ledalt_steal_02.mp3",
+  "dur": 1.8,
+  "attempt": 1
+ },
+ {
+  "id": "ded_ledalt_far_01",
+  "text": "Ближе подойди!",
+  "type": "подсказка / команда",
+  "file": "ded_ledalt_far_01.mp3",
+  "dur": 1.2,
+  "attempt": 1
+ },
+ {
+  "id": "ded_ledalt_far_02",
+  "text": "Заедь в зону!",
+  "type": "подсказка / команда",
+  "file": "ded_ledalt_far_02.mp3",
+  "dur": 1.27,
+  "attempt": 2
+ },
+ {
+  "id": "ded_ledalt_conceded_01",
+  "text": "Голову остуди!",
+  "type": "пропустили / неудача",
+  "file": "ded_ledalt_conceded_01.mp3",
+  "dur": 1.28,
+  "attempt": 2
+ },
+ {
+  "id": "ded_ledalt_conceded_02",
+  "text": "Забыли! Играем!",
+  "type": "пропустили / неудача",
+  "file": "ded_ledalt_conceded_02.mp3",
+  "dur": 1.71,
+  "attempt": 1
+ },
+ {
+  "id": "ded_ledalt_conceded_03",
+  "text": "Ведём. Играем дальше!",
+  "type": "пропустили / неудача",
+  "file": "ded_ledalt_conceded_03.mp3",
+  "dur": 1.86,
+  "attempt": 1
+ },
+ {
+  "id": "ded_ledalt_conceded_04",
+  "text": "Фокус, я сказал!",
+  "type": "пропустили / неудача",
+  "file": "ded_ledalt_conceded_04.mp3",
+  "dur": 1.62,
+  "attempt": 1
+ },
+ {
+  "id": "ded_ledalt_conceded_05",
+  "text": "Не кисни! Работай!",
+  "type": "пропустили / неудача",
+  "file": "ded_ledalt_conceded_05.mp3",
+  "dur": 1.63,
+  "attempt": 1
+ },
+ {
+  "id": "ded_ledalt_hot_01",
+  "text": "Голова горит! Жми «Характер»!",
+  "type": "подсказка / команда",
+  "file": "ded_ledalt_hot_01.mp3",
+  "dur": 2.35,
+  "attempt": 1
+ },
+ {
+  "id": "ded_ledalt_hot_02",
+  "text": "Голова горит! Замри перед броском!",
+  "type": "подсказка / команда",
+  "file": "ded_ledalt_hot_02.mp3",
+  "dur": 2.63,
+  "attempt": 1
+ }
+]
