@@ -3,6 +3,19 @@
 (function () {
   var root = document.documentElement;
 
+  /* Язык задаёт только ссылка: edgeseason.com: русский, edgeseason.com/en/ (то есть ?lang=en): английский.
+     Переключателя нет. Чтобы английский гость не попадал на русские страницы, внутренние ссылки получают ?lang=en. */
+  function keepLang() {
+    if (root.getAttribute('data-l') !== 'en') return;
+    var a = document.querySelectorAll('a[href]');
+    for (var i = 0; i < a.length; i++) {
+      var h = a[i].getAttribute('href');
+      if (!/^(\.\/|\.\.\/|privacy\.html|support\.html|index\.html)/.test(h) || /[?&]lang=/.test(h)) continue;
+      var p = h.split('#'); a[i].setAttribute('href', p[0] + (p[0].indexOf('?') < 0 ? '?' : '&') + 'lang=en' + (p[1] ? '#' + p[1] : ''));
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', keepLang); else keepLang();
+
   function setLang(l, remember) {
     root.lang = l;
     root.setAttribute('data-l', l);

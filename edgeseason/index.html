@@ -7,11 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#181425">
-<!-- ЧЕРНОВИК на просмотр владельцу. Пока страница не утверждена, поисковикам она закрыта. Перед выкладкой строку ниже убрать. -->
 <meta name="robots" content="noindex, nofollow">
 <style>html{background:#181425}</style>
-<!-- Язык: ?lang=ru|en, затем прошлый выбор, затем язык браузера. Стоит здесь, чтобы страница не мигала другим языком. -->
-<script>(function(){var l=null,d=document.documentElement,n=navigator,u=n.userAgent||'';try{l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('es_lang')}catch(e){}if(l!=='ru'&&l!=='en'){l=/^(ru|uk|be|kk)\b/i.test(n.language||'')?'ru':'en'}d.lang=l;d.setAttribute('data-l',l);
+<script>(function(){var l=null,d=document.documentElement,n=navigator,u=n.userAgent||'';try{l=new URLSearchParams(location.search).get('lang')}catch(e){}if(l!=='en'){l='ru'}d.lang=l;d.setAttribute('data-l',l);
 /* Устройство: от него зависит, какую подсказку про иконку показать. Никуда не отправляется. */
 d.setAttribute('data-os',/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&n.maxTouchPoints>1)?'ios':/Android/.test(u)?'android':'desk');
 if(/Instagram|FBAN|FBAV|musical_ly|BytedanceWebview|TikTok/i.test(u))d.setAttribute('data-inapp','1');
@@ -20,9 +18,6 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
 <noscript><style>[lang="en"],[lang="ru"]{display:revert!important}.lang,.signup{display:none!important}</style></noscript>
 <title>СЕЗОН СКОРО. Хоккейная игра, где решает характер</title>
 <meta name="description" content="Хоккейная игра, где решает характер. Дед и Малой покоряют хоккей. Твоя смена следующая, готов? Зимой 2027. 12+. The hockey game where character wins. Gramps and Kiddo take on hockey. Winter 2027.">
-<!-- Превью ссылки (v8, 17.12.2026). Боты мессенджеров не выполняют скрипты и видят только эти теги, поэтому у адреса https://edgeseason.com/
-     превью одно, русское (страница без скриптов тоже русская). Английское превью у отдельного адреса https://edgeseason.com/en/ (файл en/index.html):
-     его и надо давать в английских каналах. Картинки собирает tools/soberi-kartinku-ssylki.js. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Сезон / Season">
 <meta property="og:locale" content="ru_RU">
@@ -62,22 +57,14 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
       <span class="hud__t"><span lang="ru">СЕЗОН</span><span lang="en">SEASON</span></span>
     </a>
     <span class="hud__sp"></span>
-    <div class="lang" role="group" aria-label="Язык / Language">
-      <button type="button" data-set="ru" aria-pressed="true">RU</button>
-      <button type="button" data-set="en" aria-pressed="false">EN</button>
-    </div>
   </div>
 </header>
 
 <main>
 
-<!-- Первый экран, он же вся страница: заголовок, «Зимой 2027», Дед с Малым и петля из игры, форма почты с подарком, каналы.
-     Описание игры, кадры и карточки героев убраны по решению владельца («компактно, с интригой»),
-     их разметка лежит в zapas-den-vyhoda.html на день выхода. -->
 <section class="hero">
   <div class="wrap hero__grid">
     <div class="hero__head">
-      <!-- v8: плашка «что это» над заголовком, текст утверждён владельцем 17.12.2026. -->
       <p class="hero__tag"><span lang="ru">ИГРА, ГДЕ РЕШАЕТ ХАРАКТЕР</span><span lang="en">THE GAME WHERE CHARACTER WINS</span></p>
       <h1 class="hero__title">
         <span lang="ru"><span class="hero__w">СЕЗОН</span> <span class="hero__w hero__w--soon">СКОРО</span></span>
@@ -90,36 +77,16 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
       </p>
     </div>
 
-    <!-- Игра в движении (v6, 17.12.2026): живой матч «3 на 3 во дворе», 6,8 секунды, без звука, по кругу.
-         Снято из сборки игры скриптом tools/snimi-petlyu.js, играет бот самой игры, ничего не подрисовано.
-         В разметке только кадр-постер. Ролик своего языка подставляет js/site.js; при «меньше движения» остаётся кадр. -->
-    <!-- Решение владельца 17.12.2026 (вечер): предпоказ игры пока придержать. Петля выключена: у .duo класс duo--solo, у figure атрибут hidden.
-         Чтобы вернуть: убрать duo--solo и hidden. Файлы media/igra-* на месте. -->
     <div class="duo duo--solo">
       <img class="duo__man duo__man--ded px" src="img/ded.png" width="40" height="84" alt="Дед, старый тренер. Gramps, the old coach.">
-      <figure class="play" hidden>
-        <div class="play__scr">
-          <img class="play__p" loading="lazy" lang="ru" src="media/igra-ru.webp" width="390" height="608" alt="Кадр из игры: дворовый хоккей 3 на 3, гол.">
-          <img class="play__p" loading="lazy" lang="en" src="media/igra-en.webp" width="390" height="608" alt="A frame from the game: 3 on 3 backyard hockey, a goal.">
-          <video class="play__v" id="loop" muted loop playsinline preload="none" width="390" height="608" tabindex="-1" aria-hidden="true"></video>
-        </div>
-        <figcaption class="play__c"><span lang="ru">Настоящая игра:<br>3 на 3 во дворе</span><span lang="en">Real gameplay:<br>3 on 3 in the backyard</span></figcaption>
-      </figure>
       <img class="duo__man duo__man--kid px" src="img/maloy.png" width="40" height="84" alt="Малой, нападающий. Kiddo, a forward.">
       <span class="duo__ice" aria-hidden="true"></span>
     </div>
 
     <div class="hero__body">
-      <!-- Сообщим лично: форма почты и подписка на каналы. v6: в форме подарок первому составу и ранний доступ,
-           письмо одно (решение владельца 17.12.2026, вечер): за неделю до выхода, с ранним доступом и кодом подарка; согласие и privacy.html сказаны так же.
-           В самой игре подарка пока нет: это отдельная работа, без неё форму не открывать.
-           Дату выхода и отсчёт убрали по решению владельца 16.12.2026: дату пока нельзя обещать.
-           Файлы season-ru.ics и season-en.ics остались в папке, но со страницы на них ссылок нет. -->
-      <!-- Адрес, куда уходит форма, и имена полей задаются в js/signup-config.js. Пока адреса нет, форма ничего не отправляет. -->
       <form class="signup" id="signup" method="post" novalidate aria-labelledby="signupT">
         <h2 class="signup__t" id="signupT"><span lang="ru">ПОДАРОК ПЕРВОМУ СОСТАВУ</span><span lang="en">A GIFT FOR THE FIRST LINE</span></h2>
         <p class="signup__lead"><span lang="ru">Оставь почту до выхода. В игре тебя будут ждать:</span><span lang="en">Leave your email before launch. Waiting for you in the game:</span></p>
-        <!-- Значки нарисованы кодом (SVG по пикселям): плашка звания, золотая шайба, конверт, листок календаря. -->
         <ul class="gift">
           <li><svg class="gift__i" viewBox="0 0 16 16" aria-hidden="true"><path fill="#fff" d="M1 4h14v8H1z"/><path fill="#e43b44" d="M2 5h12v6H2z"/><path fill="#fee761" d="M4 6h2v4H4zM3 7h1v1H3zM3 10h4v1H3z"/><path fill="#fff" d="M8 7h5v1H8zM8 9h4v1H8z"/></svg><p><b><span lang="ru">ЗВАНИЕ «ПЕРВЫЙ СОСТАВ»</span><span lang="en">THE "FIRST LINE" TITLE</span></b><span lang="ru">Плашка рядом с твоим именем.</span><span lang="en">A badge next to your name.</span></p></li>
           <li><svg class="gift__i" viewBox="0 0 16 16" aria-hidden="true"><path fill="#0e0c18" d="M4 3h8v1h2v1h1v7h-1v1h-2v1H4v-1H2v-1H1V5h1V4h2z"/><path fill="#b86f50" d="M2 8h12v4h-2v1H4v-1H2z"/><path fill="#feae34" d="M2 7h12v3h-2v1H4v-1H2z"/><path fill="#fee761" d="M4 4h8v1h2v3h-2v1H4V8H2V5h2z"/><path fill="#fff" d="M5 5h3v1H5zM4 6h1v1H4z"/></svg><p><b><span lang="ru">ЗОЛОТАЯ ШАЙБА</span><span lang="en">A GOLDEN PUCK</span></b><span lang="ru">Вместо обычной. Летит так же, блестит сильнее.</span><span lang="en">Replaces the regular one. Flies the same, shines brighter.</span></p></li>
@@ -134,7 +101,6 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
         <label class="signup__opt signup__ok"><input type="checkbox" name="consent" value="yes" required>
           <span><span lang="ru">Согласен получить одно письмо о раннем доступе с кодом подарка. Почту удалим после отправки. <a href="privacy.html?lang=ru#email">Политика конфиденциальности</a></span><span lang="en">I agree to get one email about early access with my gift code. We'll delete the address once it's sent. <a href="privacy.html?lang=en#email-en">Privacy Policy</a></span></span></label>
 
-        <!-- Ловушка для ботов: человек это поле не видит и не заполняет. -->
         <div class="signup__hp" aria-hidden="true">
           <label for="suHp">Не заполняйте это поле / Leave this field empty</label>
           <input id="suHp" type="text" name="website" tabindex="-1" autocomplete="off">
@@ -145,15 +111,12 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
       </form>
       <iframe class="signup__frame" name="signupFrame" title="signup" tabindex="-1" aria-hidden="true" hidden></iframe>
 
-      <!-- Иконка на экран: кнопка видна, только если браузер сам предлагает установку (data-inst="ask", js/site.js).
-           Пошаговые подсказки для iPhone и Android убраны, лежат в zapas-den-vyhoda.html. -->
       <div class="inst inst--ask">
         <button class="btn btn--ghost" type="button" data-install><span lang="ru">ПОСТАВИТЬ ИКОНКУ НА ЭКРАН</span><span lang="en">ADD THE ICON TO YOUR SCREEN</span></button>
       </div>
 
       <div class="chan" id="channels">
         <p class="chan__t"><span lang="ru">ИЛИ ПОДПИШИСЬ НА ДЕДА</span><span lang="en">OR FOLLOW GRAMPS</span></p>
-        <!-- Адреса каналов собраны по именам из документов (@edgechamps_ru и @edgechamps). Владельцу: проверить каждую ссылку. -->
         <div class="links" lang="ru">
           <a class="btn btn--ghost" href="https://www.youtube.com/@edgechamps_ru" target="_blank" rel="noopener" aria-label="YouTube: канал Деда"><svg class="chan__i" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 2h12v1h1v1h1v8h-1v1h-1v1H2v-1H1v-1H0V4h1V3h1zM6 5h2v1H6zM6 6h3v1H6zM6 7h5v2H6zM6 9h3v1H6zM6 10h2v1H6z"/></svg><span>YOUTUBE</span></a>
           <a class="btn btn--ghost" href="https://www.tiktok.com/@edgechamps_ru" target="_blank" rel="noopener" aria-label="TikTok: канал Деда"><svg class="chan__i" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 1h3v2h1v1h2v2h-2V5h-1v10H4v-1H3v-4h1V9h4zM5 11h3v2H5z"/></svg><span>TIKTOK</span></a>
@@ -174,7 +137,6 @@ try{if(n.standalone||matchMedia('(display-mode: standalone)').matches)d.setAttri
 
 <footer class="foot">
   <div class="wrap">
-    <!-- Тихая дверь для тренеров и команд -->
     <p class="foot__door" lang="ru">Вы профи в хоккее? Тогда Вам сюда: <a href="https://edgechamps.com/" rel="noopener">edgechamps.com</a></p>
     <p class="foot__door" lang="en">Are you a hockey pro? Then this way: <a href="https://edgechamps.com/?lang=en" rel="noopener">edgechamps.com</a></p>
     <ul class="foot__nav">
