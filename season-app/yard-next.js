@@ -173,7 +173,7 @@
   function ydGeoNote() { return YD_GEO ? '<p class="note">' + ydL('Погода во дворе: если ребёнок сам разрешит, телефон сообщает примерное место (с точностью около 10 км) службе погоды. Место не сохраняется. Выключить можно в настройках.', 'Backyard weather: if the child allows it, the phone shares a rough location (within about 10 km) with a weather service. The location is never stored. You can turn it off in the settings.') + '</p>' : ''; }
   function ydWipe() { try { localStorage.removeItem('ce_stickers'); localStorage.removeItem('ce-air2-boss'); } catch (e) {} }   // «Начать заново» стирает и двор: общий список наклеек и титул аэрохоккея
   function yardAct(a, el) {
-    if (a === 'yardgo') { S.ft = S.ft || {}; S.ft.yard = 1; ydGo(); return true; }
+    if (a === 'yardgo') { S.ft = S.ft || {}; S.ft.yard = 1; if (S.night) S.ft.night = 1; /* метка «новое» у двора после трёх матчей с холодной головой гаснет, когда зашёл во двор */ ydGo(); return true; }
     if (a === 'yardalbum') { ydAlbum(view === 'stars' ? 'locker' : 'home'); return true; }
     if (a === 'yardgeo') { var d = ydS().dv; d.geo = d.geo === 'yes' ? 'no' : d.geo === 'no' ? '' : 'no'; save(); if (typeof settings === 'function') settings(); return true; }
     return false;

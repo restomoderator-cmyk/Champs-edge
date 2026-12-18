@@ -206,13 +206,8 @@
 
   // --- тайный ночной каток: три матча подряд без горячей головы. Без трибун и без счёта
   var NIGHTS = ['В сугробе у ворот лежит старая шайба. На ней выцарапано: «ШТ. 9 ЛЕТ».', 'На борту вырезано ножом: «ДЕД. ХОЛОДНАЯ ГОЛОВА». Буквы старые, краска давно сошла.', 'За воротами в снегу торчит клюшка без крюка. Кто-то учился здесь бросать до тебя.'];
-  // вход во двор: один или с ребятами. Выбор запоминается
-  function nightAsk() { var solo = !!S.nightSolo; view = 'night0';
-    screen('ДВОР', '<span class="tag">ДВОР ЗА ГАРАЖАМИ</span><h1 class="h1">С КЕМ ВЫЙДЕШЬ?</h1><p class="lead">Вечер, фонарь, окна горят. Счёта нет.</p>' +
-      '<button class="opt" type="button" data-act="night1"><b>ОДИН' + (solo ? ' · КАК В ПРОШЛЫЙ РАЗ' : '') + '</b><span>Только ты, ворота и вратарь. Шайбы лежат в снегу у борта.</span></button>' +
-      '<button class="opt" type="button" data-act="night2"><b>С РЕБЯТАМИ' + (solo ? '' : ' · КАК В ПРОШЛЫЙ РАЗ') + '</b><span>Штанга пасует. Будут выходы 2 в 0 и 2 в 1 с защитником.</span></button>' +
-      '<button class="opt" type="button" data-act="night3"><b>ОДИН · НА РЕКОРД</b><span>Серия идеальных бросков с холодной головой. ' + (S.yardRec ? 'Твой рекорд: ' + S.yardRec + '.' : 'Рекорда пока нет.') + '</span></button>',
-      '<button class="btn btn--ghost" type="button" data-act="home">НАЗАД</button>'); }
+  /* 18 декабря (решение владельца): старого входа во двор «один или с ребятами» больше нет. Все игры двора внутри «Выйти во двор» (yard-next.js).
+     Ниже остался только движок ночного катка; из игры в него не ведёт ни одна кнопка, поля сохранения S.nightSolo и S.nightN просто не читаются */
   // двор идёт на площадке рекордного матча, но в журнале это не матч: события двора пишутся как «двор»
   var logYard0 = log; log = function (m, e, d) { if (G && G.night && m && !SIM) { var q = { yard: 1 }; if (d) for (var k in d) q[k] = d[k]; return logYard0(0, e, q); } logYard0(m, e, d); };
   function nightGo(solo) { var id = 0; MATCHES.forEach(function (m) { if (m.record && !id) id = m.id; }); if (!id) return; startMatch(id); if (!G) return; for (var li = LOG.length - 1; li >= 0 && li > LOG.length - 6; li--) if (LOG[li].m === id && (LOG[li].e === 'start' || LOG[li].e === 'open')) { LOG[li].m = 0; LOG[li].yard = 1; } var sn = []; for (var i = 0; i < 46; i++) sn.push([-EX + Math.random() * (W + 2 * EX), Math.random() * H, 14 + Math.random() * 22, Math.random() * 6]);
@@ -298,7 +293,7 @@
     if (g.innerRes) h += '<p class="line">Внутренний лёд: ' + (g.innerRes.ok ? 'три выдоха, и голос стих. Голова остыла, фокус вернулся полным. Ушло ' + g.innerRes.sec + ' с' : 'голос оказался сильнее, голова осталась тёплой. Он вернётся: держи палец и дыши') + (g.innerRes.taps ? '. Отбивал слова: ' + g.innerRes.taps + '. Их становилось только больше' : '') + '.</p>';
     if (g.dedRes) h += '<p class="line">Теперь ты Дед: голова Новенького после твоих слов ' + g.dedRes.h + '%. ' + (g.dedRes.c > 0 ? 'Он забил.' : g.dedRes.c < 0 ? 'Он получил удаление.' : 'Он доиграл смену.') + '</p>';
     if (g.exhS >= 1) h += '<p class="line">Настоящий выдох: ' + Math.round(g.exhS) + ' с. Голова остывала от твоего дыхания.</p>';
-    if (g.nightNew) h += '<section class="panel"><p class="lead">Штанга, шёпотом: «Три матча с холодной головой. Приходи вечером за гаражи. Только никому».</p><p class="note">В раздевалке появилась кнопка «Двор за гаражами».</p></section>';
+    if (g.nightNew) h += '<section class="panel"><p class="lead">Штанга, шёпотом: «Три матча с холодной головой. Приходи вечером за гаражи. Только никому».</p></section>'; /* 18 декабря: кнопки «Двор за гаражами» нет, за гаражами теперь «Двор на рекорд» и «3 на 3» внутри двора */
     if (fearGet() == null && sid < 20) h += fearPanel();
     if (g.hotSeen && S.mic == null && sid >= 2) h += '<section class="panel" id="micbox"><p class="lead">' + coachNm(m.id) + ': «Голова сегодня горела. Попробуй остудить её по-настоящему: поднеси телефон и медленно выдохни».</p><p class="note">Нужен микрофон. Сначала спроси разрешения у родителя. Звук не записывается и не уходит с телефона. Кнопка фокуса работает как раньше.</p><button class="opt" type="button" data-act="micon"><b>ВКЛЮЧИТЬ ВЫДОХ</b></button><button class="opt" type="button" data-act="micno"><b>НЕ НАДО</b></button></section>';
     return h;
@@ -314,8 +309,6 @@
     if (a === 'mictgl') { if (S.mic === true) { S.mic = false; micClose(); save(); settings(); } else micOpen(function (ok) { S.mic = !!ok; MICNO = !ok; save(); micClose(); settings(); if (!ok) { var n = document.createElement('p'); n.className = 'note'; n.textContent = 'Микрофон здесь недоступен.'; var st = document.getElementById('stage'); if (st) st.appendChild(n); } }); return true; }
     if (a === 'ded') { dedPick(+el.getAttribute('data-i')); return true; }
     if (a === 'dedend') { dedEnd(); return true; }
-    if (a === 'night') { nightAsk(); return true; }
-    if (a === 'night1' || a === 'night2') { nightGo(a === 'night1'); return true; }
     return false;
   }
   function nightBtn() { return ''; }

@@ -61,7 +61,6 @@
   function weekAct(a, el) {
     if (a === 'week') { weekScreen(); return true; }
     if (a === 'weekdone') { var w = wkGet(); wkLife(w).done = 1; save(); weekScreen(); return true; }
-    if (a === 'night3') { nightGo(true); if (G && G.night) { G.night.rec = { n: 0, best: 0, cut: 0, cutT: 0, why: '' }; G.pauseText = ['ДВОР НА РЕКОРД', 'Серия идеальных бросков: узкая линия и выдох. Голова горит или линия широкая: серия с нуля.']; } return true; }
     return false;
   }
   if (typeof window !== 'undefined') window.__week = { shot: yardShot, key: wkKey };
