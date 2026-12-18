@@ -76,6 +76,8 @@ DED_HI = False                  # лица Деда высокого разре�
 # v5: оба героя в старом игровом разрешении. Малой: головы 32x32, увеличенные вдвое (ключ "maloy": "staroe").
 # Дед: лица 40x33 версии 3 на прежнем теле, размер и место как в v1, рот двигается под голос (ключ "ded": "v3_rot").
 FACES_STAR = os.path.join(K.ART, 'maloy-shlem-staroe-razreshenie-18dec', 'x2')
+# v6: те же головы 32x32, лицо перерисовано по игровому лицу Малого (ключ "maloy": "staroe2").
+FACES_STAR2 = os.path.join(K.ART, 'maloy-shlem-staroe-razreshenie-v2-18dec', 'x2')
 V3_D = os.path.join(K.ART, 'ded-litsa-hires-18dec', 'fc_grandfather_%s.png')
 DED_V3 = False
 
@@ -587,7 +589,7 @@ def frame(spec, lang, L, clock, timing, t, f):
     """Кадр без субтитров, рамки и кинескопа (их кладёт build_tryuk). Возвращает (картинка, это_финал)."""
     global OLD, DED_HI, DED_V3, FACES_DIR
     OLD = {'old': True, 'old_face': 'face', 'hires': 'hires'}.get(spec.get('maloy'), False)
-    FACES_DIR = {'nash_stil': FACES_NASH, 'staroe': FACES_STAR}.get(spec.get('maloy'), FACES)
+    FACES_DIR = {'nash_stil': FACES_NASH, 'staroe': FACES_STAR, 'staroe2': FACES_STAR2}.get(spec.get('maloy'), FACES)
     DED_HI = spec.get('ded') == 'hires'
     DED_V3 = spec.get('ded') == 'v3_rot'
     T = marks(spec, lang, clock)
