@@ -1,0 +1,188 @@
+{
+ "02_shot_v1.mp3": {
+  "prompt": "Hockey wrist shot: short stick swoosh and a solid wooden puck smack, close, single hit. Warm, soft, mid-range, no high-pitched tones, no beeps, no ringing, no hiss.",
+  "sec": 0.6
+ },
+ "02_shot_v2.mp3": {
+  "prompt": "Ice hockey slapshot, heavy wooden stick thwack on a rubber puck, punchy low-mid thump, single hit. Warm, soft, mid-range, no high-pitched tones, no beeps, no ringing, no hiss.",
+  "sec": 0.6
+ },
+ "02_shot_v3.mp3": {
+  "prompt": "Cartoon hockey shot, quick low whoosh ending in a round thick thud, single hit. Warm, soft, mid-range, no high-pitched tones, no beeps, no ringing, no hiss.",
+  "sec": 0.5
+ },
+ "07_crowd_cheer_v1.mp3": {
+  "prompt": "Small crowd of parents and kids at a youth hockey game cheering 'yay' and clapping after a goal, warm adult voices, no whistling, no screaming.",
+  "sec": 2.5
+ },
+ "07_crowd_cheer_v2.mp3": {
+  "prompt": "Friendly small arena crowd happy cheer and applause, mostly adult voices, warm and round, short, no whistles, no shrieks.",
+  "sec": 2.5
+ },
+ "07_crowd_cheer_v3.mp3": {
+  "prompt": "Cozy crowd celebration, people shouting 'hooray' together and clapping, muffled from inside a small rink, no whistles.",
+  "sec": 2.5
+ },
+ "09_crowd_gasp_v1.mp3": {
+  "prompt": "Small crowd collective low 'ooh!' of surprise at a near miss, adult voices, short, warm, no screaming.",
+  "sec": 1.0
+ },
+ "09_crowd_gasp_v2.mp3": {
+  "prompt": "Group of adults at a hockey game gasping 'oooh' together, low and round, short.",
+  "sec": 1.0
+ },
+ "09_crowd_gasp_v3.mp3": {
+  "prompt": "Crowd tense 'ohh!' reaction, deep warm voices, quick rise and fall, short, no shrieks.",
+  "sec": 1.0
+ },
+ "10_board_hit_v1.mp3": {
+  "prompt": "Hockey puck hitting wooden rink boards, solid hollow wooden thump, short, no glass rattle. Warm, soft, mid-range, no high-pitched tones, no beeps, no ringing, no hiss.",
+  "sec": 0.5
+ },
+ "10_board_hit_v2.mp3": {
+  "prompt": "Puck banging into the boards of an outdoor wooden rink, dull knock with short wooden resonance, single hit. Warm, soft, mid-range, no high-pitched tones, no beeps, no ringing, no hiss.",
+  "sec": 0.5
+ },
+ "10_board_hit_v3.mp3": {
+  "prompt": "Body bump against wooden boards, deep muffled thud, single hit, dry. Warm, soft, mid-range, no high-pitched tones, no beeps, no ringing, no hiss.",
+  "sec": 0.5
+ },
+ "11_ui_tap_v1.mp3": {
+  "prompt": "Single soft muted wooden click, very short, low and dull, like pressing a soft plastic button, dry, no beep.",
+  "sec": 0.5
+ },
+ "11_ui_tap_v2.mp3": {
+  "prompt": "Quiet dull plastic button press, short low thock, muffled, dry, no beep, no ring.",
+  "sec": 0.5
+ },
+ "11_ui_tap_v3.mp3": {
+  "prompt": "Tiny soft knock of a fingertip on a wooden table, short low tap, dry.",
+  "sec": 0.5
+ },
+ "12_ui_move_v1.mp3": {
+  "prompt": "Soft short cloth swish, gentle low whoosh, muffled, no chime, no sparkle, user interface page change.",
+  "sec": 0.5
+ },
+ "12_ui_move_v2.mp3": {
+  "prompt": "Paper card sliding on felt, soft short low swipe, quiet, no chime.",
+  "sec": 0.5
+ },
+ "12_ui_move_v3.mp3": {
+  "prompt": "Gentle muffled air whoosh, short and round, low pitched, no sparkle, for a menu transition.",
+  "sec": 0.5
+ },
+ "14_level_up_v1.mp3": {
+  "prompt": "Warm short level up jingle, soft wooden marimba playing three rising notes ending on a warm low major chord, mellow, no bells, no high notes.",
+  "sec": 1.2
+ },
+ "14_level_up_v2.mp3": {
+  "prompt": "Cozy retro game level up, soft rounded square-wave in low-middle register, quick rising arpeggio landing on a warm major chord, mellow, no high notes, no sparkle.",
+  "sec": 1.2
+ },
+ "14_level_up_v3.mp3": {
+  "prompt": "Short triumphant soft brass and warm electric piano rising phrase ending on a warm major chord, gentle, no bells, no cymbal.",
+  "sec": 1.3
+ },
+ "15_tick_v1.mp3": {
+  "prompt": "Single dull wooden tock, one short muted woodblock knock, low pitch, dry.",
+  "sec": 0.5
+ },
+ "15_tick_v2.mp3": {
+  "prompt": "One soft low clock tock, short dull wooden tick, dry, no beep.",
+  "sec": 0.5
+ },
+ "15_tick_v3.mp3": {
+  "prompt": "Single muted knock on a hollow wooden box, short, low, dry.",
+  "sec": 0.5
+ },
+ "16_hot_warning_v1.mp3": {
+  "prompt": "Kettle water starting to boil, low warm bubbling and gurgling rising quickly, no whistle, no hiss.",
+  "sec": 1.2
+ },
+ "16_hot_warning_v2.mp3": {
+  "prompt": "Cartoon pot boiling over, thick low bubbling gurgle with a soft round steam puff, comic, no whistle.",
+  "sec": 1.2
+ },
+ "16_hot_warning_v3.mp3": {
+  "prompt": "Bubbling thick soup boiling in a pot, warm low blub-blub bubbles, short, no hiss, no whistle.",
+  "sec": 1.2
+ },
+ "23_quiz_right_v1.mp3": {
+  "prompt": "Correct answer sound: soft warm marimba playing two rising notes, mid-range, gentle and pleasant, no bells.",
+  "sec": 0.7
+ },
+ "23_quiz_right_v2.mp3": {
+  "prompt": "Correct answer: warm mellow electric piano major chord, short soft pluck, mid-range, no ring.",
+  "sec": 0.7
+ },
+ "23_quiz_right_v3.mp3": {
+  "prompt": "Correct answer: two gentle rising felt-mallet vibraphone notes in the middle register, warm, soft, short.",
+  "sec": 0.7
+ },
+ "10_board_hit_v4.mp3": {
+  "prompt": "Hockey puck hitting a wooden board fence, short knock-thud like a fist knocking on a thick wooden door, mid-range, dry, single hit, no glass.",
+  "sec": 0.5
+ },
+ "10_board_hit_v5.mp3": {
+  "prompt": "Wooden crate hit with a rubber ball, single short hollow knock, mid frequencies, dry, no rattle.",
+  "sec": 0.5
+ },
+ "10_board_hit_v6.mp3": {
+  "prompt": "Retro video game impact, short punchy mid-range thump with a little wooden knock, single hit, no ringing.",
+  "sec": 0.5
+ },
+ "12_ui_move_v4.mp3": {
+  "prompt": "Single soft quick page turn of a thick paper book, short papery flip, close, quiet, no chime.",
+  "sec": 0.5
+ },
+ "12_ui_move_v5.mp3": {
+  "prompt": "Quick soft swipe of a hand across a cotton shirt, short gentle swish, close microphone, no chime.",
+  "sec": 0.5
+ },
+ "12_ui_move_v6.mp3": {
+  "prompt": "Short soft retro game menu slide, gentle filtered noise swoosh in the mid range, quick, no beep, no chime.",
+  "sec": 0.5
+ },
+ "15_tick_v4.mp3": {
+  "prompt": "Single knock of a wooden pencil on a wooden desk, one short dry tock, mid-range, no beep.",
+  "sec": 0.5
+ },
+ "15_tick_v5.mp3": {
+  "prompt": "One short woodblock hit, warm hollow tok, middle pitch, dry, single hit.",
+  "sec": 0.5
+ },
+ "15_tick_v6.mp3": {
+  "prompt": "Single tongue click cluck sound, one short hollow tok, dry, close.",
+  "sec": 0.5
+ },
+ "21-ru_mom_call_v1_matilda.mp3": {
+  "voice": "matilda",
+  "text": "[shouting] Домо-о-о-ой!",
+  "lang": "ru"
+ },
+ "21-ru_mom_call_v2_lily.mp3": {
+  "voice": "lily",
+  "text": "[shouting] До-мо-о-о-ой!",
+  "lang": "ru"
+ },
+ "21-ru_mom_call_v3_sarah.mp3": {
+  "voice": "sarah",
+  "text": "[calling out loudly from far away] Домо-о-о-о-ой!",
+  "lang": "ru"
+ },
+ "21-en_mom_call_v1_matilda.mp3": {
+  "voice": "matilda",
+  "text": "[shouting] Come ho-o-o-ome!",
+  "lang": "en"
+ },
+ "21-en_mom_call_v2_lily.mp3": {
+  "voice": "lily",
+  "text": "[shouting] Di-i-i-inner!",
+  "lang": "en"
+ },
+ "21-en_mom_call_v3_sarah.mp3": {
+  "voice": "sarah",
+  "text": "[calling out loudly from far away] Come ho-o-o-o-ome!",
+  "lang": "en"
+ }
+}
