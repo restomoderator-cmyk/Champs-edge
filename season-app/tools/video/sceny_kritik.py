@@ -1,0 +1,395 @@
+"""Режиссура трюка 5 «Критик» (18.12.2026): в шлеме двое, критик и игрок; критика на трибуну.
+
+Формат трюков 3 и 4 (sceny_oshibka_v7.py, sceny_zadacha.py): шапка с биркой и ОДНОЙ надписью, сцена за бортом
+скамейки, окно реплики, борт. Героев по льду программа не катает.
+
+Новое: Малой весь ролик в шлеме, лица из пакета художницы от 18.12.2026 (art/designer-18dec/maloy-shlem,
+64x64, голова крупно и плечи). Три четверти = Малой слушает критика (над шлемом тёмное облачко «БЛА-БЛА»),
+профиль = игрок, смотрит на лёд. На словах «двое» кадр делится пополам жёлтой чертой: слева три четверти
+с облачком, справа профиль. Когда критик лезет в игру, облачко переползает через черту. На словах
+«на трибуну» черта пропадает, облачко улетает с шлема на трибуну и сидит там с блокнотом до конца ролика.
+
+Сцены по меткам слов (ключ "marks" в описании):
+  q      вопрос: Малой в шлеме крупно, Дед рядом; в шапке жёлтая 2 и «В ОДНОМ ШЛЕМЕ» с кадра 0
+  two    «в шлеме двое»: кадр пополам; name2: подписи половин
+  split  «Раздели их!»: черта бьёт, половины разъезжаются
+  crit   «Критик говорит»: левая половина яркая; quote: его слова облачком в шапке; quote2: вторая фраза
+  play   «Игрок делает»: правая половина яркая; can: «он всё умеет»
+  late   «Критик лезет в игру»: облачко переползает направо; late2: «опаздываешь»
+  send   «Отправь его на трибуну»: общий кадр, облачко летит на трибуну; note: блокнот
+  later  «Разберёте на тренировке»
+  trust  «А игроку доверь играть»: Малой в профиль; find: схема, свободный лёд
+  card   шпаргалка, потом заставка (outro), щелчок и кинескоп (их кладёт build_tryuk)
+
+Подключается ключом описания "director": "sceny_kritik".
+"""
+import math, os
+from functools import lru_cache
+from PIL import Image, ImageDraw
+import kadry as K
+import sceny_oshibka as V4
+import sceny_oshibka_v7 as V7
+import sceny_zadacha as Z
+
+W, H = K.W, K.H
+HEAD_B, TOP, LEDGE, ICE_Y = V7.HEAD_B, V7.TOP, V7.LEDGE, V7.ICE_Y
+q, clamp, ease_out, smooth, hop = V4.q, V4.clamp, V4.ease_out, V4.smooth, V4.hop
+PX2, DED_X, HEAD_Y = V7.PX2, V7.DED_X, V7.HEAD_Y
+bg, near_board, put, ded, ded_lib, speaking = V7.bg, V7.near_board, V7.put, V7.ded, V7.ded_lib, V7.speaking
+plate = Z.plate
+FACES = os.path.join(K.ART, 'designer-18dec', 'maloy-shlem')
+MID = 510                       # черта между половинами (центр безопасного поля чуть левее середины кадра)
+LX, RX = 262, 760               # центры лиц в половинах
+STAND = (490, 684)              # место облачка на трибуне
+CALM = ('norm', 'reshimost', 'hitrost', 'sobran')
+
+
+@lru_cache(maxsize=64)
+def face(view, emo):
+    """Лицо Малого в шлеме: view '34' (три четверти) или 'profil'."""
+    return Image.open(os.path.join(FACES, 'maloy_lico_%s_%s.png' % (view, emo))).convert('RGBA')
+
+
+def bust(img, t, f, view, emo, px, cx, dy=0, blink=True, dim=1.0, x0=None, x1=None):
+    """Малой в шлеме по плечи за бортом. Моргает на 2 кадра раз в 3 с (только на спокойных лицах).
+    dim < 1: половина кадра притемнена. x0, x1: края половины (лицо не вылезает за черту)."""
+    if blink and emo in CALM and (t % 3.1) < 0.07 and t > 0.4:
+        emo = 'morg'
+    fig = face(view, emo)
+    big = fig.resize((64 * px, 64 * px), Image.NEAREST)
+    bob = 0 if (f // 14) % 2 else px // 2
+    x, y = int(cx - big.width / 2), LEDGE + 2 - big.height + bob + dy + px * 5
+    if dim < 1.0:
+        a = big.getchannel('A')
+        big = Image.blend(big.convert('RGB'), Image.new('RGB', big.size, (20, 18, 34)), 1 - dim).convert('RGBA')
+        big.putalpha(a)
+    lay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    lay.paste(big, (x, y), big)
+    box = (x0 if x0 is not None else 0, TOP, x1 if x1 is not None else W, LEDGE + 2)
+    reg = lay.crop(box)
+    img.paste(reg, (box[0], box[1]), reg)
+    return x, y, x + big.width, y + big.height
+
+
+def dimmer(img, x0, x1, k, col=(20, 18, 34)):
+    """Притемнить половину сцены (кто сейчас молчит)."""
+    if k <= 0:
+        return
+    reg = img.crop((x0, TOP, x1, LEDGE))
+    img.paste(Image.blend(reg, Image.new('RGB', reg.size, col), k), (x0, TOP))
+
+
+def divider(img, t, dt, hit=None):
+    """Жёлтая черта между критиком и игроком: вырастает сверху вниз, на «раздели» бьёт толще."""
+    if dt < 0:
+        return
+    d = ImageDraw.Draw(img)
+    k = ease_out(dt / 0.18)
+    w = 12
+    if hit is not None and 0 <= hit < 0.3:
+        w = 12 + int(16 * (1 - hit / 0.3))
+    y1 = TOP + int((LEDGE - TOP) * k)
+    d.rectangle([MID - w // 2 - 6, TOP, MID + w // 2 + 6, y1], fill=K.BLACK)
+    d.rectangle([MID - w // 2, TOP, MID + w // 2, y1], fill=K.YELLOW if hit is None or hit > 0.07 or hit < 0 else K.WHITE)
+
+
+def notebook(img, cx, cy, s, t, dt):
+    """Блокнот критика (предмет кодом): листок на пружине, строчки пишутся по одной, карандаш бегает."""
+    w, h = int(96 * s), int(116 * s)
+    L = Image.new('RGBA', (w + 60, h + 40), (0, 0, 0, 0))
+    d = ImageDraw.Draw(L)
+    ox, oy = 10, 20
+    d.rectangle([ox + 6, oy + 6, ox + w + 6, oy + h + 6], fill=(0, 0, 0, 255))
+    d.rectangle([ox, oy, ox + w, oy + h], fill=(142, 150, 60))
+    d.rectangle([ox + 6, oy + 6, ox + w - 6, oy + h - 6], fill=(244, 240, 214))
+    for x in range(ox + 14, ox + w - 12, max(14, int(22 * s))):
+        d.rectangle([x, oy - 8, x + 6, oy + 12], fill=(96, 100, 120))
+    n = 4
+    phase = (max(0.0, dt) * 1.6) % (n + 1)
+    px_, py_ = ox + 16, oy + 28
+    for i in range(n):
+        y = oy + int((28 + i * 20) * s)
+        full = w - 32
+        k = 1.0 if i < int(phase) else (phase - int(phase) if i == int(phase) else 0.0)
+        if k > 0:
+            d.rectangle([ox + 16, y, ox + 16 + int(full * k * (0.9 if i % 2 else 1.0)), y + max(4, int(6 * s))], fill=(60, 60, 80))
+        if i == int(phase):
+            px_, py_ = ox + 16 + int(full * k), y
+    if int(phase) < n:                                     # карандаш
+        for j in range(5):
+            d.rectangle([px_ + j * 5, py_ - 8 - j * 7, px_ + j * 5 + 9, py_ - j * 7], fill=(236, 190, 60) if j else (40, 36, 54))
+    img.paste(L, (int(cx - L.width / 2), int(cy - L.height / 2)), L)
+
+
+def critic(img, t, f, cx, cy, s, label, tail=None, jit=0, alpha_dim=1.0, note_dt=None):
+    """Облачко критика: тёмное, со словом label. note_dt: секунд с момента, когда он достал блокнот
+    (тогда в облачке блокнот, а не слова)."""
+    if s <= 0.05:
+        return
+    if note_dt is not None and note_dt >= 0:
+        d = ImageDraw.Draw(img)
+        K.paste_scaled(img, Z.cloud_blank(300, 250, 'dark'), cx, cy, s)
+        notebook(img, cx + 2, cy + 2, s * 1.15, t, note_dt)
+        return
+    V4.cloud(img, label, 'dark', cx, cy, tail, s, jit, 44)
+
+
+def ice_page(img, S, t, f, x0, y0, x1, y1, dt):
+    """Страница блокнота Деда, вид сверху: я (жёлтый) поднял глаза, вижу свободный лёд (горит зелёным),
+    ухожу туда, пас доходит. Соперники красными крестиками."""
+    d = V7._page(img, x0, y0, x1, y1)
+    d.rectangle([x0 + 12, y0 + 40, x1 - 12, y1 - 12], fill=(232, 240, 246))
+    d.rectangle([x0 + 12, y0 + 250, x1 - 12, y0 + 262], fill=(120, 170, 214))
+    me0, free, mate = (x0 + 110, y0 + 362), (x0 + 322, y0 + 140), (x0 + 392, y0 + 372)
+    for ox, oy in ((x0 + 120, y0 + 190), (x0 + 250, y0 + 330)):
+        for sx, sy in ((-1, -1), (1, -1)):
+            d.line([(ox + sx * 26 + 5, oy + sy * 26 + 5), (ox - sx * 26 + 5, oy - sy * 26 + 5)], fill=Z.INK, width=16)
+        for sx, sy in ((-1, -1), (1, -1)):
+            d.line([(ox + sx * 26, oy + sy * 26), (ox - sx * 26, oy - sy * 26)], fill=K.RED, width=16)
+    if dt >= 0:                                             # свободный лёд загорается
+        on = dt < 0.5 or int(t / 0.3) % 2 == 0
+        r = int(74 * min(1.1, K.spring(dt, 9, 15)))
+        d.rectangle([free[0] - r, free[1] - r, free[0] + r, free[1] + r], fill=(150, 226, 150) if on else (190, 236, 190))
+        d.rectangle([free[0] - r, free[1] - r, free[0] + r, free[1] + r], outline=K.GREEN, width=8)
+    go = dt - 0.45
+    km = ease_out(go / 0.45) if go >= 0 else 0.0
+    me = (me0[0] + (free[0] - me0[0]) * km, me0[1] + (free[1] - me0[1]) * km)
+    if km > 0.1:
+        d.line([(me0[0] + 20, me0[1] - 26), (me[0] - 18, me[1] + 24)], fill=Z.INK, width=12)
+    Z._dot(d, mate[0], mate[1], 32, Z.TEAL)
+    Z._dot(d, int(me[0]), int(me[1]), 34, K.YELLOW)
+    ps = dt - 0.95                                          # пас на свободный лёд
+    if ps >= 0:
+        Z._dash(d, (mate[0] - 30, mate[1] - 40), (free[0] + 30, free[1] + 40), clamp(ps / 0.25))
+        kb = ease_out((ps - 0.05) / 0.3)
+        px_, py_ = mate[0] - 30 + (free[0] + 46 - (mate[0] - 30)) * kb, mate[1] - 46 + (free[1] + 30 - (mate[1] - 46)) * kb
+        d.rectangle([px_ - 20, py_ - 12, px_ + 20, py_ + 12], fill=(12, 10, 18))
+        d.rectangle([px_ - 20, py_ - 12, px_ + 20, py_ - 6], fill=(90, 86, 110))
+        if ps > 0.4 and int(t / 0.25) % 2 == 0:
+            K.sparkle(d, int(free[0] - 86), int(free[1] - 70), 6, K.YELLOW)
+
+
+# ---------------------------------------------------------------- шапка
+def header(img, S, t, f):
+    """Одна надпись за раз: с кадра 0 жёлтая 2 и «В ОДНОМ ШЛЕМЕ»; потом плашки шагов, слова критика облачком."""
+    TX, T = S['TX'], S['T']
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, HEAD_B], fill=K.BG)
+    d.rectangle([0, HEAD_B, W, TOP], fill=K.SEP)
+    final = t >= T['card']
+    K.draw_tag(d, S['L']['tag_final'] if final else S['L']['tag'], blink_on=(f // 15) % 2 == 0)
+    if final:
+        V7._v4head(img, V4._head_num, TX['head'], t, T['card'], False)
+    elif t < T['name2']:
+        V7._v4head(img, V4._head_num, TX['head'], t, 0.0, True)
+        V4.sparks(ImageDraw.Draw(img), 250, 420, t - T['two'], 130, 6, 0.4)       # цифра 2 искрит на слове «двое»
+    elif t < T['split']:
+        plate(img, TX['pl_two'], t - T['name2'])
+    elif t < T['crit']:
+        plate(img, TX['pl_split'], t - T['split'])
+    elif t < T['quote']:
+        plate(img, TX['pl_crit'], t - T['crit'])
+    elif t < T['quote2']:
+        V7.head_cloud(img, S, t, f, TX['q1'], 'dark', T['quote'], tail_to=(LX, 660), size=56)
+    elif t < T['play']:
+        V7.head_cloud(img, S, t, f, TX['q2'], 'dark', T['quote2'], tail_to=(LX, 660), size=56)
+    elif t < T['can']:
+        plate(img, TX['pl_play'], t - T['play'])
+    elif t < T['late']:
+        plate(img, TX['pl_can'], t - T['can'])
+    elif t < T['late2']:
+        V7._v4head(img, V4._head_num, TX['head'], t, T['late'], False)
+    elif t < T['send']:
+        plate(img, TX['pl_late'], t - T['late2'])
+    elif t < T['later']:
+        plate(img, TX['pl_send'], t - T['send'])
+    elif t < T['trust']:
+        plate(img, TX['pl_later'], t - T['later'])
+    elif t < T['find']:
+        plate(img, TX['pl_trust'], t - T['trust'])
+    else:
+        plate(img, TX['pl_find'], t - T['find'])
+
+
+# ---------------------------------------------------------------- сцены
+def sc_q(img, S, t, f):
+    """На тренировке получается, а в игре нет? Малой в шлеме крупно, глаза круглые. Дед рядом, прищур.
+    Над шлемом уже бубнит тёмное облачко. Камера едет вдоль борта."""
+    bg(img, t, 'calm', drift=20 + t * 40)
+    put(img, V7.lib('ded_prishur'), PX2, DED_X - 20, HEAD_Y + (0 if (f // 12) % 2 else PX2 // 2))
+    emo = 'udivlenie' if t < 0.9 else 'strah'
+    bust(img, t, f, '34', emo, 7, 760, dy=hop(t - 0.9, 0.24, 20))
+    s = 0.72 * min(1.1, K.spring(t - 0.5, 9, 15)) if t > 0.5 else 0
+    critic(img, t, f, 520, 650, s, S['TX']['bla'], tail=(640, 730), jit=(3 if (f // 3) % 2 else -3))
+
+
+def _halves(img, S, t, f, left, right, ldim=1.0, rdim=1.0, apart=0, cloud=(LX, 656, 0.8), cloud_on='l', hit=None, ldy=0, rdy=0, jit=3):
+    """Кадр пополам: слева критик (три четверти, облачко), справа игрок (профиль). Половина, которая молчит, притемнена."""
+    T = S['T']
+    bg(img, t, 'calm', drift=(t - T['two']) * 8)
+    V4.red_wash(img, t, 120, TOP, LEDGE, 0.10)
+    dimmer(img, 0, MID, 1 - ldim)
+    dimmer(img, MID, W, 1 - rdim)
+    bust(img, t, f, '34', left, 6, LX - apart, dy=ldy, dim=0.55 + 0.45 * ldim, x1=MID - 6)
+    bust(img, t, f, 'profil', right, 6, RX + apart, dy=rdy, dim=0.55 + 0.45 * rdim, x0=MID + 6)
+    divider(img, t, t - T['two'], hit)
+    cx, cy, s = cloud
+    critic(img, t, f, cx, cy, s, S['TX']['bla'], tail=(cx, 770) if s > 0.6 else None, jit=(jit if (f // 3) % 2 else -jit))
+
+
+def sc_two(img, S, t, f):
+    """В твоём шлеме двое: критик и игрок. Кадр делится: один Малой становится двумя."""
+    T = S['T']
+    dt = t - T['two']
+    k = ease_out(dt / 0.22)
+    ap = int(-110 * (1 - k))                                # половины выезжают из середины
+    _halves(img, S, t, f, 'norm', 'norm', apart=ap, cloud=(LX + 20 * (1 - k), 656, 0.8 * min(1.0, k + 0.4)))
+    d = ImageDraw.Draw(img)
+    dn = t - T['name2']
+    if dn >= 0:                                             # кто из двоих сейчас назван: стрелка-уголок над головой
+        V4.sparks(d, LX, 800, dn, 170, 6, 0.4)
+        V4.sparks(d, RX, 800, t - T['name3'], 170, 6, 0.4)
+
+
+def sc_split(img, S, t, f):
+    """Раздели их! Черта бьёт, половины отскакивают друг от друга. Дед машет из-за черты не нужен: сцена про двоих."""
+    T = S['T']
+    dt = t - T['split']
+    ap = int(22 * K.bump(dt, 0.3, 1.0)) if dt < 0.3 else 0
+    _halves(img, S, t, f, 'udivlenie' if dt < 0.5 else 'norm', 'reshimost', apart=ap, hit=dt)
+    V4.sparks(ImageDraw.Draw(img), MID, 840, dt, 240, 8, 0.45)
+
+
+def sc_crit(img, S, t, f):
+    """Критик говорит: «Не ошибись! Тренер смотрит!» Левая половина яркая, облачко растёт и трясётся,
+    Малой слева сжался. Игрок справа в тени."""
+    T = S['T']
+    dt, dq, dq2 = t - T['crit'], t - T['quote'], t - T['quote2']
+    grow = 0.8 + 0.1 * smooth(dt / 0.3) + (0.12 * min(1.1, K.spring(dq, 9, 15)) if dq >= 0 else 0)
+    emo = 'norm' if dq < 0 else ('strah' if dq2 < 0.25 else 'podvel')
+    _halves(img, S, t, f, emo, 'norm', rdim=0.35, cloud=(LX, 660, grow), ldy=hop(dq, 0.22, 16) + hop(dq2, 0.22, 16),
+            jit=3 if dq < 0 else 7)
+
+
+def sc_play(img, S, t, f):
+    """Игрок делает: он всё умеет. Правая половина яркая: Малой в профиль, собран. Критик слева в тени."""
+    T = S['T']
+    dt, dc = t - T['play'], t - T['can']
+    _halves(img, S, t, f, 'norm', 'reshimost' if dc < 0.15 else 'radost', ldim=0.35, rdy=hop(dt, 0.24, 26) + hop(dc, 0.24, 20),
+            cloud=(LX, 656, 0.6), jit=2)
+    d = ImageDraw.Draw(img)
+    V4.sparks(d, RX, 820, dt, 230, 8, 0.45)
+    if dc >= 0:
+        for k in range(5):
+            if int(t * 6 + k) % 3:
+                K.sparkle(d, int(590 + (k * 97) % 330), int(640 + (k * 53) % 150), 6, K.WHITE if k % 2 else K.YELLOW)
+
+
+def sc_late(img, S, t, f):
+    """Критик лезет в игру, и ты опаздываешь. Облачко переползает через черту и садится игроку на шлем.
+    На «опаздываешь» игрок сник, правая половина краснеет."""
+    T = S['T']
+    dt, d2 = t - T['late'], t - T['late2']
+    k = smooth(dt / max(0.5, T['late2'] - T['late'] - 0.1))
+    cx = LX + (RX - 40 - LX) * k
+    cy = 656 - int(30 * math.sin(math.pi * k))
+    emo = 'reshimost' if k < 0.6 else ('strah' if d2 < 0.2 else 'podvel')
+    bg(img, t, 'calm' if d2 < 0 else 'boo', drift=(t - T['two']) * 8)
+    if d2 >= 0:
+        V4.red_wash(img, t, RX, TOP, LEDGE, 0.30)
+    dimmer(img, 0, MID, 0.5 * k)
+    bust(img, t, f, '34', 'hitrost' if k > 0.5 else 'norm', 6, LX, dim=1 - 0.4 * k, x1=MID - 6)
+    bust(img, t, f, 'profil', emo, 6, RX, dy=(int(10 * smooth(d2 / 0.3)) if d2 >= 0 else 0), x0=MID + 6)
+    divider(img, t, 9.0)
+    critic(img, t, f, cx, cy, 0.8 + 0.1 * k, S['TX']['bla'], jit=(5 if (f // 3) % 2 else -5))
+
+
+def _fly(S, t):
+    """Полёт облачка с шлема на трибуну: место, размер, долетело ли."""
+    T = S['T']
+    dt = t - T['send'] - 0.25
+    k = smooth(dt / 0.7)
+    x0, y0 = 740, 660
+    cx = x0 + (STAND[0] - x0) * k
+    cy = y0 + (STAND[1] - y0) * k - int(60 * math.sin(math.pi * k))
+    return cx, cy, 0.8, k
+
+
+def sc_send(img, S, t, f):
+    """Отправь его на трибуну: пусть смотрит и записывает. Черты больше нет, кадр общий. Дед показывает
+    пальцем на трибуну, облачко отрывается от шлема, летит через лёд и садится в ряд. Там достаёт блокнот."""
+    T = S['T']
+    dt = t - T['send']
+    bg(img, t, 'calm', drift=dt * 10)
+    cx, cy, s, k = _fly(S, t)
+    nd = t - T['note']
+    if k >= 1.0:                                            # сел на трибуну: до героев, он далеко
+        critic(img, t, f, cx, cy + int(3 * math.sin(t * 5)), s, S['TX']['bla'], note_dt=nd if nd >= 0 else None)
+    ded_lib(img, S, t, f, ['ded_palec_1', 'ded_palec_2'], fps=5, cx=DED_X - 10, top=HEAD_Y + int(18 * (1 - ease_out(dt / 0.16))))
+    emo = 'udivlenie' if k < 1.0 and dt > 0.25 else ('norm' if dt <= 0.25 else 'hitrost')
+    bust(img, t, f, '34', emo, 7, 790, dy=hop(dt - 0.25, 0.24, 18))
+    if k < 1.0:                                             # в полёте: поверх героев
+        critic(img, t, f, cx, cy, s, S['TX']['bla'], jit=(4 if (f // 3) % 2 else -4))
+    else:
+        V4.sparks(ImageDraw.Draw(img), STAND[0], STAND[1], dt - 0.95, 120, 6, 0.4)
+
+
+def sc_later(img, S, t, f):
+    """Разберёте на тренировке. Критик на трибуне пишет. Дед с блокнотом кивает, Малой спокоен, моргает."""
+    T = S['T']
+    dt = t - T['later']
+    bg(img, t, 'calm', drift=(t - T['send']) * 10)
+    critic(img, t, f, STAND[0], STAND[1] + int(3 * math.sin(t * 5)), 0.8, S['TX']['bla'], note_dt=t - T['note'])
+    if (f // 6) % 2:
+        ded(img, S, t, f, 'note', 'norm', cx=DED_X - 10)
+    else:
+        put(img, V7.lib('ded_bloknot_pishet'), PX2, DED_X - 10, HEAD_Y + (0 if (f // 12) % 2 else PX2 // 2))
+    bust(img, t, f, '34', 'norm' if dt < 0.7 else 'sobran', 7, 790)
+
+
+def sc_trust(img, S, t, f):
+    """А игроку доверь играть и ищи свободный лёд. Малой повернулся в профиль: смотрит на лёд. На схеме
+    загорается свободное место, он уходит туда, пас доходит. Критик на трибуне мелко, пишет."""
+    T = S['T']
+    dt, df = t - T['trust'], t - T['find']
+    bg(img, t, 'calm' if df < 1.3 else 'cheer', drift=dt * 14)
+    critic(img, t, f, 704, 650 + int(3 * math.sin(t * 5)), 0.6, S['TX']['bla'], note_dt=t - T['note'])
+    if dt < 0.14:
+        bust(img, t, f, '34', 'sobran', 7, 268)
+    else:
+        emo = 'reshimost' if df < 1.35 else 'radost'
+        bust(img, t, f, 'profil', emo, 7, 250, dy=hop(dt - 0.14, 0.22, 16) + hop(df - 1.35, 0.24, 20))
+    if df >= -0.05:
+        k = min(1.04, K.spring(df + 0.05, 9, 14))
+        x0 = 486 + int((1 - k) * 640)
+        ice_page(img, S, t, f, x0, 716, x0 + 436, 1142, df - 0.15)
+
+
+SHOTS = [('q', sc_q), ('two', sc_two), ('split', sc_split), ('crit', sc_crit), ('play', sc_play), ('late', sc_late),
+         ('send', sc_send), ('later', sc_later), ('trust', sc_trust), ('card', V7.card)]
+
+
+def marks(spec, lang, clock):
+    T = {k: clock.at(v, lang) for k, v in spec['marks'].items()}
+    T['q'] = 0.0
+    return T
+
+
+def frame(spec, lang, L, clock, timing, t, f):
+    """Кадр без субтитров, рамки и кинескопа (их кладёт build_tryuk). Возвращает (картинка, это_финал)."""
+    T = marks(spec, lang, clock)
+    T['outro'] = timing.get('outro_at', 1e9)
+    S = {'T': T, 'TX': spec['text'][lang], 'lang': lang, 'L': L, 'timing': timing}
+    img = Image.new('RGB', (W, H), K.BG)
+    if t >= T['outro']:
+        V7.outro(img, S, t, f)
+        return img, 'outro'
+    cur = SHOTS[0]
+    for sh in SHOTS:
+        if T[sh[0]] <= t + 1e-6:
+            cur = sh
+    cur[1](img, S, t, f)
+    final = t >= T['card']
+    near_board(img, 0.84 if final else 1.0)
+    header(img, S, t, f)
+    return img, final
