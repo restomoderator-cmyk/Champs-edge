@@ -79,7 +79,7 @@
     if (g.r12b) { PL = PR = null; if (g.r12b.rt > 3) { g.r12b = null; g.press = 1; log(M.id, 'r12_block', { ok: 0 }); } }
     else if (M.id >= 47 && !g.r12bm && !g.r12out && !g.r12sg && g.press >= 0.9 && g.press < 1 && g.puck.s !== 'fly' && !g.play && r12Free(g) && (r12Block(g) || (P3PO.indexOf(M.id) >= 0 && M.id !== 60 && g.seg === 2 && (g.you - g.riv === 0 || g.you - g.riv === 1)))) { g.r12bm = 1; g.r12b = { rt: 0 }; g.msgT = 0; PL = PR = null; breathSound(false); SFX.bad(); buzz([20, 20, 20]); log(M.id, 'r12_moment'); }
     // матч 60
-    if (M.flash && !g.r12h0 && g.T > 1.4 && g.pause <= 0) { g.r12h0 = 1; if (g.heat >= 0.6) r12Say('Голова у тебя горит. Задержи фокус подольше, и она остынет.', 4.4); }
+    if (M.flash && !g.r12h0 && g.T > 1.4 && g.pause <= 0) { g.r12h0 = 1; if (g.heat >= 0.6) r12Say('Голова у тебя кипит. Задержи фокус подольше, и она остынет.', 4.4); }
     if (M.id === 60 && g.seg === 2) {
       var left = g.segLen - g.t, sg = g.r12sg;
       if (!sg && left <= Math.min(14, g.segLen * 0.45) && left >= 2.5 && g.you > g.riv && g.puck.s !== 'fly' && r12Free(g)) { var n = g.you - g.riv, i; sg = g.r12sg = { at: [] }; for (i = 0; i < n; i++) sg.at.push(g.t + (left - 1.6) * (i + 1) / n); playEnd(); g.puck = { s: 'wait' }; PL = PR = null; breathSound(false); g.breathing = false; g.r12b = null; say('ОНИ СНЯЛИ ВРАТАРЯ', '#e43b44', 2.8, 'ШЕСТЕРО В ВАШЕЙ ЗОНЕ: «ЗВЕЗДА СТОЛИЦЫ» ИДЁТ ВА-БАНК'); SFX.bad(); buzz([40, 30, 40]); log(M.id, 'r12_siege', { n: n }); }

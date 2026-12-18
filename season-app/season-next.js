@@ -83,7 +83,7 @@
     save(); logDay0(0, 'sz_end', { n: z.n, lg: z.lg, i: z.i, you: r.you, riv: r.riv, stars: n, fin: z.fin ? z.fin.r : '' }); view = 'szend';
     screen('ИТОГ', '<span class="tag' + (win ? '' : ' tag--red') + '">СЕЗОН ' + z.n + ' · ' + SZL[z.lg][0] + ' · ' + (win ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ') + '</span>' +
       '<div class="final">' + r.you + ' : ' + r.riv + '<small>' + szMe().toUpperCase() + ' · ' + String(rv).toUpperCase() + '</small></div>' +
-      '<p class="lead">Звёзд за голову: ' + n + ' из 3.' + (r.hot >= 10 ? ' Голова горела ' + r.hot + ' с.' : '') + '</p>' + lines.map(function (l) { return '<p class="line">' + l + '</p>'; }).join('') + (z.fin ? '<p class="line">' + z.fin.t + '</p>' : ''),
+      '<p class="lead">Звёзд за голову: ' + n + ' из 3.' + (r.hot >= 10 ? ' Голова кипела ' + r.hot + ' с.' : '') + '</p>' + lines.map(function (l) { return '<p class="line">' + l + '</p>'; }).join('') + (z.fin ? '<p class="line">' + z.fin.t + '</p>' : ''),
       '<button class="btn" type="button" data-act="season">К ТАБЛИЦЕ ▶</button>');
   }
   function szFinish(z, res, champ, text) {

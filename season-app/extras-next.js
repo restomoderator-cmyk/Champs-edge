@@ -26,7 +26,7 @@
   function nickHero() { var n = null; try { n = typeof heroNick === 'function' ? heroNick() : null; } catch (e) {} return n && n[0] ? n : null; }
   function nickNow() { var n = nickHero(); return n ? String(n[0]) : crowdNick(); }
   function nickChant() { var n = nickHero(); if (n && String(n[0]) === crowdNick()) n = null; /* первый путь: чужие трибуны кричат «МА-ЛОЙ», как раньше */ var c = String(n && n[1] ? n[1] : n ? n[0] : 'МА-ЛОЙ').toUpperCase(); if (c === 'МАЛОЙ') c = 'МА-ЛОЙ'; c = c.split('-').filter(Boolean); return c.length ? c : ['МА', 'ЛОЙ']; }
-  function nickWhy(k) { return { 'Драчун': 'две драки за сезон', 'Последняя Секунда': 'три гола с сиреной', 'Связной': 'три гола в касание', 'Ледяной': 'голова почти не горит', 'Снайпер': 'шесть идеальных бросков за матч', 'Чайник': 'голова кипит по пятнадцать секунд за матч', 'Малой': 'пока так' }[k] || ''; }
+  function nickWhy(k) { return { 'Драчун': 'две драки за сезон', 'Последняя Секунда': 'три гола с сиреной', 'Связной': 'три гола в касание', 'Ледяной': 'голова почти не кипит', 'Снайпер': 'шесть идеальных бросков за матч', 'Чайник': 'голова кипит по пятнадцать секунд за матч', 'Малой': 'пока так' }[k] || ''; }
   function aggAfter(g, r) {
     var a = S.ag = S.ag || {}, was = crowdNick(); a.games = (a.games || 0) + 1; a.tops = (a.tops || 0) + r.tops; a.hot = (a.hot || 0) + r.hot; a.goals = (a.goals || 0) + r.you; a.buzz = (a.buzz || 0) + (g.buzz || 0); a.one = (a.one || 0) + (g.oneGoals || 0); if (g.fightDone && g.fightWin != null || g.fought) a.fights = (a.fights || 0) + (g.fought ? 1 : 0);
     var now = crowdNick(); return now !== was && !(M && M.id > 20) ? now : ''; /* V24, V31: прозвища-достижения первого пути («Связной», «Последняя Секунда», «Драчун») объявляются только в первом пути. Дальше прозвище даёт сюжет (heroNick) */
@@ -59,7 +59,7 @@
   // повтор и «чёрный ящик» на экране итога
   function extrasHtml() { return extrasHtml0() + modeNote(S.lp ? S.lp.id : 0); }
   function extrasHtml0() {
-    var lost = BOX && BOX.lost, bx = (BOX && BOX.hl.length > 6 ? '<section class="panel"><h2 class="h2">ТВОЯ ГОЛОВА ЗА МАТЧ</h2><canvas id="box" width="320" height="84" style="width:100%;height:auto;image-rendering:pixelated"></canvas><p class="note">Зелёное: холодная. Красное: горела. Г: твой гол. С: гол соперника. ★: суперсила.</p></section>' : '');
+    var lost = BOX && BOX.lost, bx = (BOX && BOX.hl.length > 6 ? '<section class="panel"><h2 class="h2">ТВОЯ ГОЛОВА ЗА МАТЧ</h2><canvas id="box" width="320" height="84" style="width:100%;height:auto;image-rendering:pixelated"></canvas><p class="note">Зелёное: холодная. Красное: кипела. Г: твой гол. С: гол соперника. ★: суперсила.</p></section>' : '');
     return (lost ? bx : '') + (BEST ? '<section class="panel"><h2 class="h2">ЛУЧШИЙ ГОЛ МАТЧА · ' + BEST.per + ' ПЕРИОД · ' + BEST.score + '</h2><canvas id="rep" width="320" height="250" style="width:100%;height:auto;image-rendering:pixelated;background:#dfe9f5"></canvas></section>' : '') +
       (lost ? '' : bx);
   }
@@ -357,7 +357,7 @@
   // почему проиграл: одна строка, пока игрок готов слушать
   function lossWhy(g, r) { var k = g.kc || {};
     if (g.so && M && M.onlySO) return 'Серию буллитов ты проиграл ' + g.so.you + ':' + g.so.riv + '. ' + (g.so.you === 0 ? 'Ты не забил ни одного буллита.' : 'Соперник забил больше.') + ' На каждую попытку один бросок: дождись полного кольца фокуса и бей в свободный угол.';
-    if (r.hot >= 8) return 'Голова горела ' + r.hot + ' с. ' + (M && M.id > 20 ? 'Посмотри на полосу ниже:' : 'Открой «Подробнее о матче»:') + ' счёт ушёл там, где она красная.'; /* в матчах 21+ эту фразу заменяет paths-next.js (ищет старый текст), поэтому там он оставлен */
+    if (r.hot >= 8) return 'Голова кипела ' + r.hot + ' с. ' + (M && M.id > 20 ? 'Посмотри на полосу ниже:' : 'Открой «Подробнее о матче»:') + ' счёт ушёл там, где она красная.'; /* в матчах 21+ эту фразу заменяет paths-next.js (ищет старый текст), поэтому там он оставлен */
     if ((k.block || 0) >= 4) return (k.block) + ' бросков попали в защитника. Красная линия прицела значит: шайба не дойдёт.';
     if ((k.save || 0) >= 4) return (k.save) + ' бросков взял вратарь. Красный крест на воротах: там он стоит.';
     if ((k.steal || 0) + (k.icept || 0) >= 4) return 'Шайбу отбирали ' + ((k.steal || 0) + (k.icept || 0)) + ' раз. Не стой рядом с защитником и жди пас у своей синей.';

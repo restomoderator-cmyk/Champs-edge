@@ -32,15 +32,15 @@
   function shPuck(c, x, y) { shN(c, function (R) { var X = x * SHF, Y = y * SHF; R(OUT, X - 5, Y - 3, 10, 6); R('#3a4466', X - 4, Y - 2, 8, 3); }); }
   function shFin(c, x, y, down, ring) { shN(c, function () { var X = x * SHF, Y = y * SHF; c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.9)'; c.fillStyle = down ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.12)'; c.beginPath(); c.arc(X, Y, down ? 14 : 16, 0, 6.3); c.fill(); c.stroke(); if (ring > 0) { c.strokeStyle = '#2ce8f5'; c.lineWidth = 4; c.beginPath(); c.arc(X, Y, 20, -1.57, -1.57 + 6.28 * Math.min(1, ring)); c.stroke(); } }); }
   function shTap(c, x, y, k) { if (k <= 0 || k >= 1) return; shN(c, function () { c.strokeStyle = 'rgba(255,255,255,' + (1 - k).toFixed(2) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(x * SHF, y * SHF, 12 + k * 20, 0, 6.3); c.stroke(); }); }
-  // прицел как в матче: клин от клюшки к воротам. Зелёный: голова холодная, красный: горит
+  // прицел как в матче: клин от клюшки к воротам. Зелёный: голова холодная, красный: кипит
   function shAim(c, x0, y0, x1, y1, sp, col, jit) { shN(c, function () { var X0 = x0 * SHF + 12, Y0 = y0 * SHF + 16, X1 = (x1 + (jit || 0)) * SHF, Y1 = 42, w = sp * 60 * SHF, rgb = col === 'blind' ? '192,203,220' : col === 'hot' ? '228,59,68' : col === 'warm' ? '254,174,52' : '99,199,77';
     c.fillStyle = 'rgba(' + rgb + ',.28)'; c.beginPath(); c.moveTo(X0 - 2, Y0); c.lineTo(X1 - w, Y1); c.lineTo(X1 + w, Y1); c.lineTo(X0 + 2, Y0); c.closePath(); c.fill();
     c.strokeStyle = 'rgba(' + rgb + ',.95)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X0, Y0); c.lineTo(X1 - w, Y1); c.moveTo(X0, Y0); c.lineTo(X1 + w, Y1); c.stroke(); }); }
-  // голова: полоска над игроком, как в матче. Горит: пламя и подпись
+  // голова: полоска над игроком, как в матче. Кипит: пламя и подпись
   function shHeat(c, h, x, y) { shN(c, function (R) { var X = Math.round((x == null ? 70 : x) * SHF), Y = Math.round((y == null ? 50 : y) * SHF), hc = h >= 0.66 ? '#e43b44' : h >= 0.33 ? '#feae34' : '#63c74d', now = Date.now() / 1000, pulse = h >= 0.66 && Math.floor(now * 6) % 2, hx = X - 22, hy = Y - 50;
     R(OUT, hx - 2, hy - 2, 48, 10); R('#262b44', hx, hy, 44, 6); R(pulse ? '#ffffff' : hc, hx, hy, Math.max(3, Math.round(44 * h)), 6); R(OUT, hx + 14, hy, 1, 6); R(OUT, hx + 29, hy, 1, 6);
     if (h >= 0.66) { var fl = Math.floor(now * 8) % 3; R('#feae34', X - 6, Y - 34 - fl, 4, 6 + fl); R('#e43b44', X - 1, Y - 37 - (2 - fl), 5, 9); R('#fee761', X + 5, Y - 33 - fl, 3, 5 + fl); }
-    if (h >= 0.33) { shTxt(c, h >= 0.66 ? 'ГОЛОВА ГОРИТ' : 'ГОЛОВА ГРЕЕТСЯ', X + 1, hy - 12, OUT); shTxt(c, h >= 0.66 ? 'ГОЛОВА ГОРИТ' : 'ГОЛОВА ГРЕЕТСЯ', X, hy - 13, hc); } }); }
+    if (h >= 0.33) { shTxt(c, h >= 0.66 ? 'ГОЛОВА КИПИТ' : 'ГОЛОВА ГРЕЕТСЯ', X + 1, hy - 12, OUT); shTxt(c, h >= 0.66 ? 'ГОЛОВА КИПИТ' : 'ГОЛОВА ГРЕЕТСЯ', X, hy - 13, hc); } }); }
   function shGoal(c, k) { if (k <= 0 || k >= 1) return; shN(c, function (R) { c.globalAlpha = 1 - k; R('#fee761', 110, 8, 100, 32); c.globalAlpha = 1; if (k < 0.75) { shTxt(c, 'ГОЛ!', 162, 104, OUT, 14); shTxt(c, 'ГОЛ!', 160, 102, '#fee761', 14); } if (Math.floor(k * 8) % 2 === 0) { R('#fee761', 84, 60, 5, 5); R('#fee761', 232, 60, 5, 5); R('#fee761', 66, 40, 4, 4); R('#fee761', 250, 40, 4, 4); } }); }
   function shX(c, x, y, col) { shN(c, function () { var X = x * SHF, Y = y * SHF; c.lineCap = 'butt'; c.strokeStyle = OUT; c.lineWidth = 9; c.beginPath(); c.moveTo(X - 10, Y - 10); c.lineTo(X + 10, Y + 10); c.moveTo(X + 10, Y - 10); c.lineTo(X - 10, Y + 10); c.stroke(); c.strokeStyle = col || '#e43b44'; c.lineWidth = 5; c.stroke(); }); }
   function shO(c, x, y) { shN(c, function () { var X = x * SHF, Y = y * SHF; c.fillStyle = OUT; c.beginPath(); c.arc(X, Y, 11, 0, 6.3); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(X, Y, 8, 0, 6.3); c.fill(); c.fillStyle = OUT; c.beginPath(); c.arc(X, Y, 3, 0, 6.3); c.fill(); }); }
@@ -86,8 +86,8 @@
   if (!SIM && typeof setInterval === 'function') setInterval(showTick, 66);
   // подсказки тренера на льду: заголовок -> картинка и короткая подпись
   var SHTIP = { 'ДЕРЖИ И ОТПУСТИ': ['shot', 'Коснись справа внизу, тяни назад, отпусти.'], 'ЗАМРИ ПЕРЕД БРОСКОМ': ['hold', 'Замри на секунду: прицел сужается.'], 'ЛЕВЫЙ ПАЛЕЦ ВЕДЁТ': ['skate', 'Левый палец ведёт игрока.'], 'ЩЕЛЧОК': ['snap', 'Быстро нажми: сильно, но неточно.'],
-    'ТЕПЕРЬ ЦЕЛЬСЯ САМ': ['aim', 'Веди палец вбок. Круг: открыто. Крест: вратарь.'], 'ВЕДИ ПАЛЕЦ, ЧТОБЫ ПРИЦЕЛИТЬСЯ': ['aim', 'Веди палец вбок. Круг: открыто. Крест: вратарь.'], 'СУПЕРСИЛА': ['core', 'Голова горит: жми кнопку справа.'], 'БРОСОК В КАСАНИЕ': ['oneT', 'Палец до паса. Принял: сразу отпусти.'],
+    'ТЕПЕРЬ ЦЕЛЬСЯ САМ': ['aim', 'Веди палец вбок. Круг: открыто. Крест: вратарь.'], 'ВЕДИ ПАЛЕЦ, ЧТОБЫ ПРИЦЕЛИТЬСЯ': ['aim', 'Веди палец вбок. Круг: открыто. Крест: вратарь.'], 'СУПЕРСИЛА': ['core', 'Голова кипит: жми кнопку справа.'], 'БРОСОК В КАСАНИЕ': ['oneT', 'Палец до паса. Принял: сразу отпусти.'],
     'ГОЛОВА ПАРТНЁРА': ['mate', 'Его полоска красная: пас не дойдёт. Твой гол её остужает.'], 'ВРАТАРЬ-ЗЕРКАЛО': ['mirror', 'Поймал фокус: сдвинь прицел и сразу бей.'], 'ШУМ ТРИБУН': ['noise', 'Прицел дрожит: нажми дважды левым пальцем.'], 'ПОТОК': ['flow', 'Три идеальных гола подряд: фокус и пас быстрее.'],
-    'ГОЛОВА ГОРИТ': ['hold', 'Держи палец секунду: голова остынет.'], 'КОРОННЫЙ ФИНТ ГОТОВ': ['deke', 'Кнопка внизу по центру. Первый раз вратарь его не ждёт. Потом ждёт.'] };
+    'ГОЛОВА КИПИТ': ['hold', 'Держи палец секунду: голова остынет.'], 'КОРОННЫЙ ФИНТ ГОТОВ': ['deke', 'Кнопка внизу по центру. Первый раз вратарь его не ждёт. Потом ждёт.'] };
   function showTip(title) { return SHTIP[title] || null; }
   if (typeof window !== 'undefined') window.__ms = function () { return MATCHES; };

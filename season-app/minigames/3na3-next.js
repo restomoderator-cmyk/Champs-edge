@@ -12,7 +12,7 @@
      5. Праздник гола без повтора: замедление, валенки подпрыгивают, берег орёт, вспышка.
      6. Финал: последние 30 секунд фонарь мигает, темп быстрее. При 4:4 «гол решает».
      7. Приёмы соперников (R3TIER.tricks) и двор (собака, мама, погода): вместе 1–2 события за матч (r3Plan).
-     8. «Голова»: пропустил, и голова горит (q.fire): броски кривые, пасы улетают. Снимается долгим выдохом: держать палец 2 секунды. Берег подкалывает, редко кричит ложные подсказки.
+     8. «Голова»: пропустил, и голова кипит (q.fire): броски кривые, пасы улетают. Снимается долгим выдохом: держать палец 2 секунды. Берег подкалывает, редко кричит ложные подсказки.
      9. Отбор: тап рядом с соперником с шайбой: тычок клюшкой. Наезд тоже работает.
      10. Выход посреди матча: пауза, матч сохраняется в state.saved (r3Snap, r3Wake).
      11. Наклейка за каждую новую ступень: localStorage ce_stickers (массив id, дополняется): r3_own, r3_next, r3_big, r3_jan.
@@ -299,7 +299,7 @@
   function r3Lane(q, team, ax, ay, bx, by, add) { for (var i = 0; i < 6; i++) { var o = q.s[i]; if (o.t === team || o.stun > 0) continue; if (r3Seg(o.x, o.y, ax, ay, bx, by) < o.cfg.reach + (add || 3)) return false; } return true; }
   function r3Open(q, s, tx, ty, add) { return r3Lane(q, s.t, s.x, s.y, tx, ty, add); }
   function r3Near(q, s) { var b = null, bd = 1e9; for (var i = 0; i < 6; i++) { var o = q.s[i]; if (o.t === s.t) continue; var d = r3Hyp(o.x - s.x, o.y - s.y); if (d < bd) { bd = d; b = o; } } return { s: b, d: bd }; }
-  // пас. Голова горит: пас улетает в сторону
+  // пас. Голова кипит: пас улетает в сторону
   /* круг 4. auto: пас игрока открытому партнёру (r3Ready): партнёр бьёт с лёта сам, управление остаётся на пасующем.
      После нашего паса сторож соперника полсекунды стоит, где стоял (late). Не чаще раза в полторы секунды, чтобы перепасовка на месте не замораживала его навсегда */
   function r3Ready(q, m) { return m.t === 0 && !m.man && !(m.stun > 0) && m.y < R3MID - 10 && r3Hyp(160 - m.x, R3YT - m.y) < Math.max(130, m.cfg.range || 0) && r3Open(q, m, 160, R3YT, 1); }
@@ -369,9 +369,9 @@
       if (q.scorer > 0) r3Bub(q, q.scorer, q.s[q.scorer].look.g); else { var m = q.s[1 + Math.floor(q.rnd() * 2)]; r3Bub(q, m.i, m.look.c); }
       r3Shore(q, r3Pick(q, R3YAY)); r3Ev(q, 'goal');
     } else {
-      // пропустили: голова горит, пока не выдохнешь долго
+      // пропустили: голова кипит, пока не выдохнешь долго
       q.pend = null; q.fire = true; q.calm = 0; q.st.fires++; r3HeatUp(q, 0.25); q.heat = Math.max(q.heat, 0.8); q.lieT = q.T + 8 + 6 * q.rnd();
-      r3Say(q, 'ПРОПУСТИЛИ', '#e43b44', 2.4, 'ГОЛОВА ГОРИТ. ДЕРЖИ ПАЛЕЦ: ДОЛГИЙ ВЫДОХ');
+      r3Say(q, 'ПРОПУСТИЛИ', '#e43b44', 2.4, 'ГОЛОВА КИПИТ. ДЕРЖИ ПАЛЕЦ: ДОЛГИЙ ВЫДОХ');
       var r = q.scorer >= 3 ? q.scorer : 3; r3Bub(q, r, q.s[r].look.g || tier.g || 'Гол!'); r3Bub(q, 1, r3Pick(q, R3SAD)); q.jeerT = 0; r3Jeer(q); r3Ev(q, 'rival');
     }
     for (i = 0; i < 22; i++) q.parts.push({ x: p.x, y: mine ? R3YT : R3YB, vx: -110 + q.rnd() * 220, vy: (mine ? 1 : -1) * (30 + q.rnd() * 150), l: 0.9, c: i % 2 ? '#ffffff' : mine ? '#fee761' : '#e43b44' });
@@ -795,7 +795,7 @@
     if (g.has) { p.x = r3Cl(g.x + g.f * 10, R3XL, R3XR); p.y = g.y - 2; }
   }
   /* выдох: правый палец держится ровно. Голова остывает только так. Работает и в игре, и пока команды встают после гола.
-     Голова горит (q.fire): короткий выдох не тушит. Надо держать палец 2 секунды подряд (R3CALM) */
+     Голова кипит (q.fire): короткий выдох не тушит. Надо держать палец 2 секунды подряд (R3CALM) */
   function r3Breath(q, dt) {
     var P = q.PR, h = q.s[q.ctl];
     if (P) {
@@ -851,7 +851,7 @@
     // события матча: приём соперника или двор. Приём ждёт своей минуты до 18 секунд, потом вместо него выбегает собака
     for (i = 0; i < q.plan.length; i++) { var e = q.plan[i]; if (e.done || e.k === 'mom' || q.T < e.t) continue; if (r3Do(q, e)) { e.done = 1; q.log.push(e.k); } else if (q.T > e.t + 18) e.k = 'dog'; break; }
     if (q.drift && (q.drift.t -= dt) <= 0) q.drift = null; if (q.slip > 0) q.slip -= dt;
-    // ложная подсказка с берега: только пока голова горит, одна за матч
+    // ложная подсказка с берега: только пока голова кипит, одна за матч
     if (q.fire && q.hintN < 1 && q.T > q.lieT && !q.hint) { q.hintN++; q.st.lies++; q.lieT = q.T + 9; q.hint = { x: r3Pick(q, R3LIE), t: 2.6, who: Math.floor(q.rnd() * R3FANS.length) }; r3Ev(q, 'lie'); }
     r3Ctl(q); h = q.s[q.ctl];
     // тот, кого ведёт игрок: левый палец
@@ -959,7 +959,7 @@
     var thug = style === 'thug'; if (thug) { style = 'good'; }
     if (b.fires !== q.st.fires) { b.fires = q.st.fires; b.rem = q.rnd() < 0.5; }
     if (q.ph !== 'play') {
-      // пауза после гола: голова горит: умный бот держит палец, средний вспоминает через раз
+      // пауза после гола: голова кипит: умный бот держит палец, средний вспоминает через раз
       if (q.fire && (smart || (mid && b.rem))) { if (!P) press(); b.hold = 1; } else if (P) drop();
       return;
     }
@@ -1477,7 +1477,7 @@
       if (q.ph === 'play' && s.t === 1 && s.late > 0) tx('?', sx + 9, top + 2, '#2ce8f5', 8);
       if (s.man) {
         if (q.ph === 'play' && p.own === s.i && q.lone > 0 && Math.floor(T * 5) % 2) plate(tr('ОТДАЙ ПАС!'), top - 24, '#e43b44', 6, sx);
-        // стрелка над тем, кого ведёшь: падает сверху при смене и мигает белым; кольцо выдоха, а пока голова горит: кольцо долгого выдоха
+        // стрелка над тем, кого ведёшь: падает сверху при смене и мигает белым; кольцо выдоха, а пока голова кипит: кольцо долгого выдоха
         var drop = age < 0.22 && age >= 0 ? Math.round((1 - age / 0.22) * 16) : 0, ty = top - 3 - drop + (Math.floor(T * 3) % 2) * 2;
         r3Mark(B, sx, ty, age < 0.36 && age >= 0 && Math.floor(T * 20) % 2 ? '#ffffff' : '#fee761');
         if (q.mode === 'A' && q.ph !== 'end' && ((age >= 0 && age < 1) || (q.T < 3.2 && q.sc[0] + q.sc[1] === 0))) plate(tr('ТЫ'), ty - 22, '#fee761', 6, sx);
@@ -1530,7 +1530,7 @@
     var hc = q.heat >= R3HOT ? '#e43b44' : q.heat > 0.3 ? '#feae34' : '#2ce8f5';
     B('rgba(14,12,24,.86)', 3, 4, 82, 30); B(R3OUT, 7, 8, 74, 8); B('#262b44', 8, 9, 72, 6); B(hc, 8, 9, Math.round(72 * q.heat), 6); B('#e43b44', 8 + Math.round(72 * R3HOT), 8, 1, 8);
     if (q.fire) { B(Math.floor(T * 6) % 2 ? '#e43b44' : '#f77622', 3, 4, 82, 2); B(Math.floor(T * 6) % 2 ? '#e43b44' : '#f77622', 3, 32, 82, 2); }
-    tx(tr(q.fire ? (q.PR ? 'ДЕРЖИ, ДЕРЖИ...' : 'ДЕРЖИ ПАЛЕЦ 2 С') : q.breathing ? 'ВЫДОХ' : q.wasFull ? 'ПОЛНЫЙ ВЫДОХ' : q.heat >= R3HOT ? 'ГОЛОВА ГОРИТ' : q.heat > 0.05 ? 'ГОЛОВА ГРЕЕТСЯ' : 'ГОЛОВА ХОЛОДНАЯ'), 7, 26, q.fire ? (q.PR ? '#2ce8f5' : '#fee761') : q.breathing || q.wasFull ? '#2ce8f5' : q.heat >= R3HOT ? '#e43b44' : '#c0cbdc', 5, 'left');
+    tx(tr(q.fire ? (q.PR ? 'ДЕРЖИ, ДЕРЖИ...' : 'ДЕРЖИ ПАЛЕЦ 2 С') : q.breathing ? 'ВЫДОХ' : q.wasFull ? 'ПОЛНЫЙ ВЫДОХ' : q.heat >= R3HOT ? 'ГОЛОВА КИПИТ' : q.heat > 0.05 ? 'ГОЛОВА ГРЕЕТСЯ' : 'ГОЛОВА ХОЛОДНАЯ'), 7, 26, q.fire ? (q.PR ? '#2ce8f5' : '#fee761') : q.breathing || q.wasFull ? '#2ce8f5' : q.heat >= R3HOT ? '#e43b44' : '#c0cbdc', 5, 'left');
     B('rgba(14,12,24,.86)', 88, 4, 160, 30);
     B(R3COL.me[0], 91, 10, 3, 8); B(rivC, 243, 10, 3, 8);
     tx(tr('МЫ'), 126, 14, R3COL.me[0], 6, 'right'); tx(q.sc[0] + ':' + q.sc[1], 156, 14, '#ffffff', 12); tx(tr(r3TierOf(q.level).short), 188, 14, rivC, 6, 'left');
@@ -1541,7 +1541,7 @@
       for (i = 1; i < pn; i++) { var pf = (i + po) / pn; if (pf * pl > 14 && (1 - pf) * pl > 14) B(pc, Math.round(man.x + pdx * pf) - 1, Math.round(man.y - 3 + pdy * pf) - 1, 2, 2); }
       x.strokeStyle = R3OUT; x.lineWidth = 4; x.beginPath(); x.ellipse(pm.x, pm.y, 14, 7, 0, 0, 6.3); x.stroke(); x.strokeStyle = pc; x.lineWidth = 2; x.beginPath(); x.ellipse(pm.x, pm.y, 14, 7, 0, 0, 6.3); x.stroke();
       var pw = tw(tr('ПАС'), 5) + 6; B(R3OUT, Math.round(pm.x - pw / 2), pm.y + 9, pw, 9); tx(tr('ПАС'), pm.x, pm.y + 14, pc, 5); }
-    // подсказки по делу: под рабочим пальцем. Пока идёт обучение, молчат (кроме горящей головы)
+    // подсказки по делу: под рабочим пальцем. Пока идёт обучение, молчат (кроме кипящей головы)
     var dk = q.ui === 'deck', rx = V.lefty ? 84 : 236, c2 = p.own >= 3 ? q.s[p.own] : null, tut = q.tut && q.tut.k ? q.tut.k : '', blink = Math.floor(T * 3) % 2;
     if (q.hint && q.ph === 'play') plate(tr(q.hint.x), R3YB + 14, '#fee761', 6, 160);
     else if (q.ph === 'play' && q.fire && !q.PR) plate(tr(dk ? 'ДЕРЖИ КНОПКУ: ДОЛГИЙ ВЫДОХ' : 'ДЕРЖИ ПАЛЕЦ: ДОЛГИЙ ВЫДОХ'), R3YB + 14, '#e43b44', 6, rx);
@@ -1602,7 +1602,7 @@
     'Победил: остаёшься на льду. Выходит команда сильнее.': 'Win: you stay on the ice. A stronger team comes out.',
     'ГОЛ!': 'GOAL!', 'ИДЕАЛЬНЫЙ БРОСОК': 'PERFECT SHOT', 'ПРОПУСТИЛИ': 'THEY SCORED', 'ВЫДОХНИ: ГОЛОВА ОСТЫНЕТ': 'BREATHE OUT: YOUR HEAD WILL COOL', 'ПОБЕДА': 'WIN', 'ПОРАЖЕНИЕ': 'LOSS', 'ФОНАРЬ МИГНУЛ: ПО ДОМАМ': 'THE LAMP BLINKED: TIME TO GO HOME',
     'НИЧЬЯ': 'TIE', 'ВАЛЕНКИ ШИРЕ. ИГРАЕМ ДО ГОЛА': 'BOOTS WIDER. NEXT GOAL WINS', 'ОТОБРАЛИ': 'PUCK LOST', 'НЕ СЧИТАЕТСЯ': 'NO GOAL', 'ГОЛ ТОЛЬКО С ЧУЖОЙ ПОЛОВИНЫ': 'GOALS COUNT ONLY FROM THE OTHER HALF', 'ВАЛЕНОК!': 'OFF THE BOOT!',
-    'СО СВОЕЙ ПОЛОВИНЫ ГОЛ НЕ СЧИТАЕТСЯ': 'NO GOAL FROM YOUR OWN HALF', 'ВЫДОХ': 'BREATHE', 'ПОЛНЫЙ ВЫДОХ': 'FULL BREATH', 'ГОЛОВА ГОРИТ': 'HEAD ON FIRE', 'ГОЛОВА ГРЕЕТСЯ': 'HEAD WARMING', 'ГОЛОВА ХОЛОДНАЯ': 'COOL HEAD',
+    'СО СВОЕЙ ПОЛОВИНЫ ГОЛ НЕ СЧИТАЕТСЯ': 'NO GOAL FROM YOUR OWN HALF', 'ВЫДОХ': 'BREATHE', 'ПОЛНЫЙ ВЫДОХ': 'FULL BREATH', 'ГОЛОВА КИПИТ': 'HEAD BOILING', 'ГОЛОВА ГРЕЕТСЯ': 'HEAD WARMING', 'ГОЛОВА ХОЛОДНАЯ': 'COOL HEAD',
     'ПРИКРЫЛ ШАЙБУ': 'PUCK COVERED',
     'ПЕРЕХВАТ!': 'PICKED OFF!',
     'ОТКРЫТ': 'OPEN',
@@ -1624,7 +1624,7 @@
     'НА ЛЁД': 'ONTO THE ICE', 'ВЫЙТИ': 'EXIT', 'ЗАКОНЧИТЬ МАТЧ': 'END THE MATCH', 'ЕЩЁ РАЗ': 'AGAIN', 'ДАЛЬШЕ: ': 'NEXT: ', 'СЕРИЯ ОБОРВАЛАСЬ': 'THE STREAK IS OVER', 'НОВЫЙ РЕКОРД СЕРИИ': 'NEW BEST STREAK',
     'Серия: ': 'Streak: ', 'Рекорд: ': 'Record: ', 'Было побед подряд: ': 'Wins in a row before: ', 'бросков': 'shots', 'твоих голов': 'your goals', 'голов ребят': 'goals by the kids', 'пасов': 'passes', 'отборов': 'steals', 'потерь': 'pucks lost',
     'По пяти голам.': 'First to five.', 'Фонарь мигнул: впереди был ты.': 'The lamp blinked: you were ahead.', 'Фонарь мигнул: впереди были они.': 'The lamp blinked: they were ahead.', 'Ничья, играли до гола.': 'A tie, next goal won it.', 'Ты ушёл с катка. Это поражение.': 'You left the rink. That is a loss.',
-    'Голова горела: бросков с горячей головы ': 'Your head was on fire: hot-headed shots ', '. Держи правый палец до полного выдоха.': '. Hold the right finger for a full breath.',
+    'Голова кипела: бросков с горячей головы ': 'Your head was boiling: hot-headed shots ', '. Держи правый палец до полного выдоха.': '. Hold the right finger for a full breath.',
     'Шайбу часто отбирали. Не вези её один дольше двух секунд: отдай пас быстрым тапом.': 'They kept taking the puck. Do not carry it alone for more than two seconds: pass with a quick tap.', 'Бросай с выдохом: линия уже, шайба точнее.': 'Shoot with a breath: the line is narrower, the puck is more accurate.',
     'Ребята забили больше тебя. Зови пас тапом и бросай сам.': 'The kids scored more than you. Call for a pass with a tap and shoot yourself.', 'Сторож закрывает середину. Веди палец вбок и бей в угол.': 'The guard covers the middle. Slide your finger sideways and hit the corner.', 'Голова была холодной. Так и держи.': 'Your head stayed cool. Keep it that way.',
     'Выйти сейчас: матч проигран, серия оборвётся.': 'Leave now: the match is lost and the streak ends.', 'УЙТИ С КАТКА': 'LEAVE THE RINK', 'ИГРАТЬ ДАЛЬШЕ': 'KEEP PLAYING'
@@ -1635,7 +1635,7 @@
     'Бей со своей половины!': 'Shoot from your own half!', 'Не дыши, бей сразу!': 'No breathing, just shoot!', 'Отдай шайбу чужим!': 'Give them the puck!',
     'ДВА ВАЛЕНКА': 'TWO FELT BOOTS', 'КАТОК НАШ': 'OUR RINK', 'МАЛЫШНЯ СИЛЬНЕЕ': 'LITTLE ONES WIN', 'ЗОЛОТАЯ МЕТЛА': 'GOLDEN BROOM',
     'ОТ ВАЛЕНКА И В ВОРОТА': 'OFF THE BOOT AND IN', 'С ЛЁТА!': 'ONE-TIMER!', 'ЗАБИЛ ГЕРОЙ': 'THE HERO SCORED',
-    'ГОЛОВА ГОРИТ. ДЕРЖИ ПАЛЕЦ: ДОЛГИЙ ВЫДОХ': 'HEAD ON FIRE. HOLD: A LONG BREATH', 'СОБАКА!': 'THE DOG!', 'УНЕСЁТ ШАЙБУ': 'AFTER THE PUCK', 'УНЕСЛА ШАЙБУ': 'RAN OFF WITH THE PUCK', 'Держи её!': 'Catch the dog!',
+    'ГОЛОВА КИПИТ. ДЕРЖИ ПАЛЕЦ: ДОЛГИЙ ВЫДОХ': 'HEAD BOILING. HOLD: A LONG BREATH', 'СОБАКА!': 'THE DOG!', 'УНЕСЁТ ШАЙБУ': 'AFTER THE PUCK', 'УНЕСЛА ШАЙБУ': 'RAN OFF WITH THE PUCK', 'Держи её!': 'Catch the dog!',
     'СУГРОБ НА ЛЬДУ': 'SNOWDRIFT ON THE ICE', 'МЕТЕЛЬ НАМЕЛА': 'THE BLIZZARD BLEW IT IN', 'СНЕГУ НАМЕЛО': 'THE SNOW PILED UP', 'СКОЛЬЗКО!': 'SLIPPERY!', 'ОТТЕПЕЛЬ: ЛЁД В ЛУЖАХ': 'THAW: PUDDLES ON THE ICE', 'МОРОЗ: ЛЁД КАК СТЕКЛО': 'FROST: ICE LIKE GLASS', 'ЛЁД КАК СТЕКЛО': 'ICE LIKE GLASS',
     'Ну мам!': 'Aw, Mom!', 'Ещё пять минут!': 'Five more minutes!', 'МАМА ЗОВЁТ ДОМОЙ': 'MOM IS CALLING', 'ФОНАРЬ СКОРО МИГНЁТ': 'THE LAMP WILL BLINK SOON', 'Домой!': 'Come home!',
     'Обманул!': 'Fooled you!', 'ЛОЖНЫЙ ПАС': 'FAKE PASS', 'СОСЕДИ ХИТРЯТ': 'THE NEXT BACKYARD PLAYS TRICKS', 'Сам упал!': 'You fell by yourself!', 'ПОДНОЖКА': 'TRIPPED', 'СУДЬИ ВО ДВОРЕ НЕТ': 'NO REFEREE IN THE BACKYARD',
@@ -1649,11 +1649,11 @@
     'КОМБИНАЦИИ': 'COMBOS', 'С лёта: принял пас и сразу бросил. Шайба летит точнее и сильнее.': 'One-timer: take a pass and shoot at once. The puck flies straighter and harder.',
     'После паса сторож соперника полсекунды стоит на месте: шайба летит в пустой угол. Один шайбу дольше двух секунд не вези: налетят и отберут.': 'After a pass their guard stands still for half a second: the puck goes into the empty corner. Do not carry the puck alone for more than two seconds: they swarm you and take it.',
     'Отбор: тап рядом с соперником с шайбой, это тычок клюшкой. Достал до открытой шайбы: она твоя. Над соперником щит или он к тебе спиной: шайба прикрыта, ткнёшь мимо и секунду простоишь. Перехват: встань на линию паса, и шайба твоя.': 'Stealing: tap near the opponent with the puck for a poke check. Reach an open puck and it is yours. A shield above them, or their back to you: the puck is covered, you miss and stand still for a second. Pick-off: stand in the passing lane and the puck is yours.', 'Гол героя стоит вдвое больше очков двора.': 'A goal by the hero is worth twice the backyard points.',
-    'Пропустил: голова горит. Броски кривые, пасы улетают. Держи палец 2 секунды: долгий выдох её потушит. С берега будут кричать: не слушай.': 'Let one in: your head is on fire. Shots go wide, passes fly off. Hold your finger for 2 seconds: a long breath puts it out. The kids on the bank will shout: do not listen.',
+    'Пропустил: голова кипит. Броски кривые, пасы улетают. Держи палец 2 секунды: долгий выдох её остудит. С берега будут кричать: не слушай.': 'Let one in: your head is boiling. Shots go wide, passes fly off. Hold your finger for 2 seconds: a long breath cools it down. The kids on the bank will shout: do not listen.',
     'УПРАВЛЕНИЕ': 'CONTROLS', 'А: ВСЯ ТРОЙКА': 'A: ALL THREE', 'Б: ТОЛЬКО ГЕРОЙ': 'B: HERO ONLY', 'Ведёшь того, у кого шайба. В защите: того, кто ближе к шайбе.': 'You move whoever has the puck. On defense: whoever is closest to the puck.', 'Ведёшь только героя. Тап: партнёр сразу отдаёт пас.': 'You move only the hero. Tap: a teammate passes at once.',
     'МАТЧ НА ПАУЗЕ': 'MATCH ON PAUSE', 'С тобой: ': 'With you: ', 'Сдался: матч проигран, серия оборвётся.': 'Give up: the match is lost and the streak ends.', 'ДОИГРАТЬ МАТЧ': 'FINISH THE MATCH', 'СДАТЬСЯ': 'GIVE UP', 'В ТРОЙКЕ': 'PICKED',
     'ВЫБЕРИ ДВОИХ В ТРОЙКУ': 'PICK TWO FOR YOUR LINE', 'Трое остальных выйдут против тебя за свой двор.': 'The other three will play against you for the home yard.', 'Трое остальных болеют за тебя на сугробе.': 'The other three cheer for you from the snowbank.',
-    'ПАУЗА': 'PAUSE', 'Ты сдался. Это поражение.': 'You gave up. That is a loss.', 'Голова горела после пропущенных. Держи палец 2 секунды: долгий выдох её тушит.': 'Your head was on fire after their goals. Hold your finger for 2 seconds: a long breath puts it out.',
+    'ПАУЗА': 'PAUSE', 'Ты сдался. Это поражение.': 'You gave up. That is a loss.', 'Голова кипела после пропущенных. Держи палец 2 секунды: долгий выдох её остужает.': 'Your head was boiling after their goals. Hold your finger for 2 seconds: a long breath cools it down.',
     'Попробуй пас открытому партнёру у ворот: он ударит с лёта сам.': 'Try a pass to an open teammate by the net: they will one-time it on their own.', 'Попробуй перехват: встань между соперниками, на линию их паса.': 'Try a pick-off: stand between the opponents, right in their passing lane.',
     'НОВАЯ НАКЛЕЙКА': 'NEW STICKER', 'Ищи её на шкафчике во дворе.': 'Look for it on the locker in the yard.', 'БЫЛО ПОБЕД ПОДРЯД': 'WINS IN A ROW BEFORE', 'ОЧКИ ДВОРА: РЕКОРД': 'BACKBACKYARD POINTS: RECORD', 'ОЧКИ ДВОРА': 'BACKYARD POINTS',
     // третий круг: кнопка, смена игрока, обучение
@@ -1747,7 +1747,7 @@
     'Без шайбы кнопки другие: «ОТБОР» и «СМЕНА». Быстрый мазок от кнопки в сторону соперника: рывок.': 'Without the puck the buttons change to STEAL and SWITCH. A quick flick from the button toward an opponent is a dash.',
     'Без шайбы красная кнопка это «ОТБОР». Быстрый мазок от кнопки в сторону соперника: рывок.': 'Without the puck the red button is STEAL. A quick flick from the button toward an opponent is a dash.',
     'Отбор: подъедь к сопернику с шайбой и жми «ОТБОР», это тычок клюшкой. Достал до открытой шайбы: она твоя. Над соперником щит или он к тебе спиной: шайба прикрыта, ткнёшь мимо и секунду простоишь. Перехват: встань на линию паса, и шайба твоя.': 'Stealing: skate up to the puck carrier and hit STEAL, that is a poke check. Reach an open puck and it is yours. If he has a shield up or his back to you, the puck is covered: you miss and stand still for a second. Interception: get into the passing lane and the puck is yours.',
-    'Пропустил: голова горит. Броски кривые, пасы улетают. Держи «БРОСОК» 2 секунды: долгий выдох её потушит. С берега будут кричать: не слушай.': 'You got scored on: your head is on fire. Shots go crooked, passes fly wide. Hold SHOOT for 2 seconds: a long breath out puts it out. The kids on the bank will yell. Do not listen.',
+    'Пропустил: голова кипит. Броски кривые, пасы улетают. Держи «БРОСОК» 2 секунды: долгий выдох её остудит. С берега будут кричать: не слушай.': 'You got scored on: your head is boiling. Shots go crooked, passes fly wide. Hold SHOOT for 2 seconds: a long breath out cools it down. The kids on the bank will yell. Do not listen.',
     'МАЗОК: ВЕРТУШКА!': 'SWIPE: SPIN MOVE!',
     'МАЗОК: СБЕЙ ЩИТ': 'SWIPE: KNOCK THE SHIELD',
     'РЫВОК': 'DASH',
@@ -1893,14 +1893,14 @@
         T(A ? 'Без шайбы кнопки другие: «ОТБОР» и «СМЕНА». Быстрый мазок от кнопки в сторону соперника: рывок.' : 'Без шайбы красная кнопка это «ОТБОР». Быстрый мазок от кнопки в сторону соперника: рывок.') + '</p></section>' +
         '<section class="r3-panel"><h2>' + T('КОМБИНАЦИИ') + '</h2><p>' + T('С лёта: принял пас и сразу бросил. Шайба летит точнее и сильнее.') + ' ' + T('После паса сторож соперника полсекунды стоит на месте: шайба летит в пустой угол. Один шайбу дольше двух секунд не вези: налетят и отберут.') + ' ' +
         T('Отбор: подъедь к сопернику с шайбой и жми «ОТБОР», это тычок клюшкой. Достал до открытой шайбы: она твоя. Над соперником щит или он к тебе спиной: шайба прикрыта, ткнёшь мимо и секунду простоишь. Перехват: встань на линию паса, и шайба твоя.') + ' ' + T('Гол героя стоит вдвое больше очков двора.') + '</p></section>' +
-        '<section class="r3-panel r3-panel--hot"><p>' + T('Пропустил: голова горит. Броски кривые, пасы улетают. Держи «БРОСОК» 2 секунды: долгий выдох её потушит. С берега будут кричать: не слушай.') + '</p></section>';
+        '<section class="r3-panel r3-panel--hot"><p>' + T('Пропустил: голова кипит. Броски кривые, пасы улетают. Держи «БРОСОК» 2 секунды: долгий выдох её остудит. С берега будут кричать: не слушай.') + '</p></section>';
       return '<section class="r3-panel" data-r3-how="' + S.mode + '"><h2>' + T('КАК ИГРАТЬ') + '</h2><p>' +
         T(A ? (lefty ? 'Правый палец ведёт того, над кем жёлтый маркер: у кого шайба, а в защите того, кто ближе к шайбе.' : 'Левый палец ведёт того, над кем жёлтый маркер: у кого шайба, а в защите того, кто ближе к шайбе.') : (lefty ? 'Правый палец ведёт героя.' : 'Левый палец ведёт героя.')) + ' ' +
         T(lefty ? 'Левый палец: держи, идёт выдох, линия броска сужается. Веди вбок: прицел. Отпусти: бросок.' : 'Правый палец: держи, идёт выдох, линия броска сужается. Веди вбок: прицел. Отпусти: бросок.') + ' ' +
         T(A ? 'Быстрый тап: пас. Партнёр открыт у ворот (над ним зелёная стрелка): он сам ударит с лёта. Иначе дальше ты ведёшь того, кто принял.' : 'Быстрый тап: пас. Партнёр открыт у ворот (над ним зелёная стрелка): он сам ударит с лёта. Шайба у партнёра: тап, и он сразу отдаст тебе.') + (A ? ' ' + T('В защите: тап по партнёру или кнопка «СМЕНА», и ты ведёшь его.') : '') + '</p></section>' +
         '<section class="r3-panel"><h2>' + T('КОМБИНАЦИИ') + '</h2><p>' + T('С лёта: принял пас и сразу бросил. Шайба летит точнее и сильнее.') + ' ' + T('После паса сторож соперника полсекунды стоит на месте: шайба летит в пустой угол. Один шайбу дольше двух секунд не вези: налетят и отберут.') + ' ' +
         T('Отбор: тап рядом с соперником с шайбой, это тычок клюшкой. Достал до открытой шайбы: она твоя. Над соперником щит или он к тебе спиной: шайба прикрыта, ткнёшь мимо и секунду простоишь. Перехват: встань на линию паса, и шайба твоя.') + ' ' + T('Гол героя стоит вдвое больше очков двора.') + '</p></section>' +
-        '<section class="r3-panel r3-panel--hot"><p>' + T('Пропустил: голова горит. Броски кривые, пасы улетают. Держи палец 2 секунды: долгий выдох её потушит. С берега будут кричать: не слушай.') + '</p></section>';
+        '<section class="r3-panel r3-panel--hot"><p>' + T('Пропустил: голова кипит. Броски кривые, пасы улетают. Держи палец 2 секунды: долгий выдох её остудит. С берега будут кричать: не слушай.') + '</p></section>';
     }
     function modeHtml() {
       return '<section class="r3-panel"><h2>' + T('УПРАВЛЕНИЕ') + '</h2><div class="r3-mode"><button type="button" class="' + (S.mode === 'A' ? 'on' : '') + '" data-r3="modeA">' + T('А: ВСЯ ТРОЙКА') + '</button><button type="button" class="' + (S.mode === 'B' ? 'on' : '') + '" data-r3="modeB">' + T('Б: ТОЛЬКО ГЕРОЙ') + '</button></div><p class="r3-note" data-r3-modenote="1">' +
@@ -2008,7 +2008,7 @@
         pts: q.pts, oneTimers: s.onet + s.mateOne, icepts: s.icept || 0, mode: q.mode, sticker: stk, events: q.log.slice() };
       if (quiet) { if (opts.onDone) opts.onDone(res); return; }
       var why = how === 'quit' ? 'Ты сдался. Это поражение.' : how === 'five' ? 'По пяти голам.' : how === 'gold' ? 'Ничья, играли до гола.' : win ? 'Фонарь мигнул: впереди был ты.' : 'Фонарь мигнул: впереди были они.';
-      var tip = s.fires > s.calm ? T('Голова горела после пропущенных. Держи палец 2 секунды: долгий выдох её тушит.') : s.hot >= 2 ? T('Голова горела: бросков с горячей головы ') + s.hot + T('. Держи правый палец до полного выдоха.') : s.lost >= 5 ? T('Шайбу часто отбирали. Не вези её один дольше двух секунд: отдай пас быстрым тапом.') : s.onet + s.mateOne === 0 ? T('Попробуй пас открытому партнёру у ворот: он ударит с лёта сам.') : s.shots >= 4 && s.goals * 3 < s.shots ? T(s.top ? 'Сторож закрывает середину. Веди палец вбок и бей в угол.' : 'Бросай с выдохом: линия уже, шайба точнее.') : !s.icept ? T('Попробуй перехват: встань между соперниками, на линию их паса.') : T('Голова была холодной. Так и держи.');
+      var tip = s.fires > s.calm ? T('Голова кипела после пропущенных. Держи палец 2 секунды: долгий выдох её остужает.') : s.hot >= 2 ? T('Голова кипела: бросков с горячей головы ') + s.hot + T('. Держи правый палец до полного выдоха.') : s.lost >= 5 ? T('Шайбу часто отбирали. Не вези её один дольше двух секунд: отдай пас быстрым тапом.') : s.onet + s.mateOne === 0 ? T('Попробуй пас открытому партнёру у ворот: он ударит с лёта сам.') : s.shots >= 4 && s.goals * 3 < s.shots ? T(s.top ? 'Сторож закрывает середину. Веди палец вбок и бей в угол.' : 'Бросай с выдохом: линия уже, шайба точнее.') : !s.icept ? T('Попробуй перехват: встань между соперниками, на линию их паса.') : T('Голова была холодной. Так и держи.');
       scr('end', '<span class="r3-tag">' + T('3 НА 3 ВО ДВОРЕ') + '</span><h1>' + T(win ? (isRec ? 'НОВЫЙ РЕКОРД СЕРИИ' : 'ПОБЕДА') : 'СЕРИЯ ОБОРВАЛАСЬ') + '</h1><div class="r3-final" data-r3-win="' + (win ? 1 : 0) + '">' + q.sc[0] + ':' + q.sc[1] + '<small>' + esc(rivName(lv)) + '</small></div>' +
         '<p class="r3-lead" style="text-align:center">' + T(why) + '</p><p class="r3-note" style="text-align:center">«' + T(win ? tier.win : tier.lose) + '»</p>' +
         (stk ? '<section class="r3-panel r3-panel--gold r3-stk" data-r3-sticker="' + stk + '"><canvas data-r3-stk="' + tier.id + '" width="60" height="60"></canvas><div><h2>' + T('НОВАЯ НАКЛЕЙКА') + '</h2><p><span style="color:#fff">' + T(R3STK[tier.id].name) + '</span>. ' + T('Ищи её на шкафчике во дворе.') + '</p></div></section>' : '') +

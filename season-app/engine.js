@@ -142,7 +142,7 @@
     if (!teaching && !g.so && !g.soPend) g.press += g.rate * dt;
     if (g.press >= 1 && !g.so && !g.soPend) { g.press = 0; g.riv++; g.rivGoals.push({ at: g.T, cooled: false }); g.firstAfter = null; heatUp(0.3, 'rival_goal'); log(M.id, 'rival_goal'); say('СОПЕРНИК ЗАБИЛ', '#e43b44', 1.6, 'ГОЛОВА НАГРЕЛАСЬ: ЛИНИЯ ШИРЕ'); SFX.riv();
       if (g.seg === 3) { PR = null; breathSound(false); g.puck = { s: 'wait' }; g.soPend = { t: 1.4, end: true, lose: true }; return; } }
-    if (g.heat >= 0.66) { g.hotLong = (g.hotLong || 0) + dt; if (g.hotLong > 5 && (g.hotTips || 0) < 3 && !SIM && !(g.tip && g.tip.t > 0)) { g.hotTips = (g.hotTips || 0) + 1; g.hotLong = -15; g.tipQ.push({ a: 'ГОЛОВА ГОРИТ', b: 'Линия стала шире ворот. Потяни палец и держи, пока она не сожмётся в точку. Это около секунды.', t: 5 }); } } else if (g.hotLong > 0) g.hotLong = 0;
+    if (g.heat >= 0.66) { g.hotLong = (g.hotLong || 0) + dt; if (g.hotLong > 5 && (g.hotTips || 0) < 3 && !SIM && !(g.tip && g.tip.t > 0)) { g.hotTips = (g.hotTips || 0) + 1; g.hotLong = -15; g.tipQ.push({ a: 'ГОЛОВА КИПИТ', b: 'Линия стала шире ворот. Потяни палец и держи, пока она не сожмётся в точку. Это около секунды.', t: 5 }); } } else if (g.hotLong > 0) g.hotLong = 0;
     if (g.heat >= 0.66) g.hot += dt;
     g.rivGoals.forEach(function (r) { if (!r.cooled && g.heat < 0.33 && g.T - r.at <= 10) r.cooled = true; });
     g.gheat = Math.max(0, g.gheat - M.g.cool * dt);
@@ -320,7 +320,7 @@
     var win = r.you > r.riv;
     screen('ИТОГ', '<span class="tag' + (win ? '' : ' tag--red') + '">МАТЧ ' + m.id + ' · ' + (win ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ') + g.endHow + '</span>' +
       '<div class="final">' + r.you + ' : ' + r.riv + '<small>' + TEAM.toUpperCase() + ' · ' + m.team.toUpperCase() + '</small></div>' +
-      (r.hot >= 20 ? '<p class="line">' + (win ? 'Голова горела ' + r.hot + ' с. Победа пришла вопреки этому, а не благодаря.' : 'Голова горела ' + r.hot + ' с. Это главная причина счёта.') + ' С горячей головой линия шире ворот: остужает её только полный выдох.</p>' : '') +
+      (r.hot >= 20 ? '<p class="line">' + (win ? 'Голова кипела ' + r.hot + ' с. Победа пришла вопреки этому, а не благодаря.' : 'Голова кипела ' + r.hot + ' с. Это главная причина счёта.') + ' С горячей головой линия шире ворот: остужает её только полный выдох.</p>' : '') +
       '<section class="panel panel--hot"><h2 class="h2">ЗВЁЗДЫ ДАЮТ ЗА ГОЛОВУ, А НЕ ЗА СЧЁТ</h2>' +
       star(s1, r.rivGoals ? 'Остудил голову после каждой пропущенной' : 'Голова не перегревалась') +
       star(s2, 'Половина бросков с узкой линией') + star(s3, m.star3) + '</section>' +

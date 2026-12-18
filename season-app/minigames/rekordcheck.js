@@ -91,7 +91,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const D = 
   ck('режим «до фонаря»: промах обнуляет серию, попытка идёт', unit.timed[0] === 'play' && unit.timed[1] === 0 && unit.timed[2] === 1 && unit.timed[3] === 0, JSON.stringify(unit.timed));
   ck('бросок без выдоха греет голову', unit.rush >= 0.14, String(unit.rush));
   ck('горячая голова (от 0.66): попадание не идёт в серию, серия рвётся', unit.hot[0] === 1 && unit.hot[1] === 1 && unit.hot[2] === 2 && unit.hot[3] === 1 && unit.hot[4] === 'cut', JSON.stringify(unit.hot));
-  ck('полный выдох остужает голову ниже «горит»', unit.full && unit.cool < 0.66, String(unit.cool));
+  ck('полный выдох остужает голову ниже «кипит»', unit.full && unit.cool < 0.66, String(unit.cool));
   ck('палец дёргается: выдох не идёт', unit.shaky < 0.3, String(unit.shaky));
   ck('мишень качается: надо выбирать момент', unit.timeBad[1] === 0 && unit.timeGood[0] === 1 && unit.timeGood[1] === 1, JSON.stringify([unit.timeBad, unit.timeGood]));
   ck('вратарь двора ловит низовой бросок: серия оборвалась', unit.save[0] === 1 && unit.save[2] === 'cut' && unit.save[3] === true && unit.save[4] === 'ВРАТАРЬ ПОЙМАЛ', JSON.stringify(unit.save));

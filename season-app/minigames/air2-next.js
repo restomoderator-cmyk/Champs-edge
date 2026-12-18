@@ -82,7 +82,7 @@
     'Шлагбаум опущен!': 'Barrier down!', 'Проезда нет.': 'No entry.', 'Объехал. Уважаю.': 'Drove around. Respect.',
     'ДВЕ ШАЙБЫ': 'TWO PUCKS', 'БИТА БОЛЬШЕ': 'BIGGER MALLET', 'ВОРОТА УЖЕ': 'NARROW GOAL', 'СУПЕРУДАР': 'SUPER SHOT', 'СТЕНА': 'WALL',
     'ГОЛ!': 'GOAL!', 'УРА!': 'YAY!', 'КРАСАВА!': 'NICE!', 'ДАВАЙ!': 'GO!', 'ОГО!': 'WHOA!', 'ЭХ!': 'AW!', 'У-У-У!': 'OOOH!', 'ДЕРЖИСЬ!': 'HANG ON!', 'ВОТ ЭТО ДА!': 'WOW!', 'Тсс!': 'Shh!', 'Не шумите!': 'Keep it down!', 'Тише! Сериал идёт!': 'Quiet! My show is on!', 'Я участкового позову!': 'I will call the officer!',
-    'ВЫДОХ': 'BREATHE OUT', 'ГОЛОВА ГОРИТ': 'HEAD ON FIRE', 'ГОЛОВА ГРЕЕТСЯ': 'HEAD WARMING', 'ГОЛОВА ХОЛОДНАЯ': 'COOL HEAD', 'ТЫ': 'YOU', 'ДО ПЯТИ': 'FIRST TO FIVE', 'ИГРАЕМ': 'PLAY', 'ГОЛ': 'GOAL', 'КОРОННЫЙ': 'SIGNATURE', 'СУПЕР: ДВА ТАПА': 'SUPER: DOUBLE TAP', 'СУПЕР ВКЛЮЧЁН': 'SUPER IS ON', 'ПАЛЕЦ ТУТ, БИТА ВЫШЕ': 'FINGER HERE, MALLET ABOVE',
+    'ВЫДОХ': 'BREATHE OUT', 'ГОЛОВА КИПИТ': 'HEAD BOILING', 'ГОЛОВА ГРЕЕТСЯ': 'HEAD WARMING', 'ГОЛОВА ХОЛОДНАЯ': 'COOL HEAD', 'ТЫ': 'YOU', 'ДО ПЯТИ': 'FIRST TO FIVE', 'ИГРАЕМ': 'PLAY', 'ГОЛ': 'GOAL', 'КОРОННЫЙ': 'SIGNATURE', 'СУПЕР: ДВА ТАПА': 'SUPER: DOUBLE TAP', 'СУПЕР ВКЛЮЧЁН': 'SUPER IS ON', 'ПАЛЕЦ ТУТ, БИТА ВЫШЕ': 'FINGER HERE, MALLET ABOVE',
     'ПОБЕДА: ': 'WINNER: ', 'ТЫ ПОБЕДИЛ': 'YOU WIN', 'ПАРТИЯ: ': 'GAME: ', 'НАЖМИ, ЧТОБЫ ПРОДОЛЖИТЬ': 'TAP TO CONTINUE', 'ДО 3 ПОБЕД': 'FIRST TO 3 WINS', 'КРАСНЫЙ': 'RED', 'СИНИЙ': 'BLUE',
     'ДВОР · ПОДЪЕЗД': 'BACKYARD · STAIRWELL', 'АЭРОХОККЕЙ': 'AIR HOCKEY', 'ЧЕМПИОН ПОДЪЕЗДА': 'STAIRWELL CHAMPION', 'ХОЗЯИН ПОДЪЕЗДА': 'BOSS OF THE STAIRWELL', 'Пять соперников, у каждого свой стиль и коронный удар. Победи всех по очереди и стань чемпионом подъезда.': 'Five rivals, each with a style and a signature shot. Beat them one by one and become the stairwell champion.',
     'ПОБЕД ПОДРЯД': 'WINS IN A ROW', 'РЕКОРД': 'BEST', 'ПОБЕЖДЁН': 'BEATEN', 'ТВОЙ ХОД': 'YOUR TURN', 'ЗАКРЫТ': 'LOCKED', 'БОСС': 'BOSS', 'Сначала стань чемпионом подъезда.': 'Become the stairwell champion first.',
@@ -423,7 +423,7 @@
     for (s = 0; s < 2; s++) {
       var hy = s ? 16 : A2H - 22, h = a.heat[s], hc = h > 0.66 ? '#e43b44' : h > 0.3 ? '#feae34' : '#2ce8f5', fl = !!s && two;
       B('#181425', s ? 228 : 14, hy, 78, 6); B(hc, s ? 229 + Math.round(76 * (1 - h)) : 15, hy + 1, Math.round(76 * h), 4);
-      tx(tr(a.cool[s] > 0 ? 'ВЫДОХ' : h > 0.66 ? 'ГОЛОВА ГОРИТ' : h > 0.05 ? 'ГОЛОВА ГРЕЕТСЯ' : 'ГОЛОВА ХОЛОДНАЯ'), s ? 306 : 14, s ? 30 : A2H - 30, a.cool[s] > 0 ? '#0099db' : '#5a6988', fl, 6, s ? (fl ? 'left' : 'right') : 'left');
+      tx(tr(a.cool[s] > 0 ? 'ВЫДОХ' : h > 0.66 ? 'ГОЛОВА КИПИТ' : h > 0.05 ? 'ГОЛОВА ГРЕЕТСЯ' : 'ГОЛОВА ХОЛОДНАЯ'), s ? 306 : 14, s ? 30 : A2H - 30, a.cool[s] > 0 ? '#0099db' : '#5a6988', fl, 6, s ? (fl ? 'left' : 'right') : 'left');
       tx(String(a.sc[s]), s ? 30 : A2W - 30, s ? A2H / 2 - 26 : A2H / 2 + 26, col[s], fl, 24);
       var bt = a.big[s] > 0 ? tr('БИТА БОЛЬШЕ') + ' ' + Math.ceil(a.big[s]) : a.wall[s] > 0 ? tr('СТЕНА') + ' ' + Math.ceil(a.wall[s]) : '', gt = a.nar[s] > 0 ? tr('ВОРОТА УЖЕ') + ' ' + Math.ceil(a.nar[s]) : '';
       if (bt) tx(bt, s ? 14 : A2W - 14, s ? 44 : A2H - 44, '#b86f50', fl, 6, s ? (fl ? 'right' : 'left') : 'right');

@@ -1,7 +1,7 @@
   /* ---------- Двор на рекорд. Самостоятельный модуль: игру не трогает и от неё не зависит ----------
      Основа взята из старого двора в игре (nightGo, nightDraw, yardShot): ночной каток за гаражами, фонарь, снег, старые ворота, вратарь.
      Бросок тот же: палец держится ровно, идёт выдох, линия броска сужается; отпустил палец, бросок.
-     Идеальный бросок, как в игре: узкая линия (до 14 точек) и выдох (от половины). Голова та же: 0.66 и выше значит «горит».
+     Идеальный бросок, как в игре: узкая линия (до 14 точек) и выдох (от половины). Голова та же: 0.66 и выше значит «кипит».
 
      Что нового:
        мишени двигаются, каждые 5 бросков двор сложнее: банки качаются на верёвке, снежки едут по перекладине, мишени меньше;
@@ -61,7 +61,7 @@
     dog: [['yula', 'Отдай шайбу!']], dog2: [['rik', 'Она её зароет!']],
     save: { val: ['Поймал!', 'Шкаф на месте.'], rik: ['Не сегодня!', 'Я знал, куда ты бросишь.'], yula: ['Поймала!', 'Уже там!'] },
     keep: { val: 'Я в ворота!', rik: 'Теперь я!', yula: 'Меня не пробьёшь!' },
-    cut: [['sht', 'Эх. Бывает.']], hot: [['val', 'Голова горела.']], lamp: [['sht', 'Фонарь. По домам.']]
+    cut: [['sht', 'Эх. Бывает.']], hot: [['val', 'Голова кипела.']], lamp: [['sht', 'Фонарь. По домам.']]
   };
   var RKLVL = ['', 'МИШЕНИ КАЧАЮТСЯ', 'СНЕЖОК ЕДЕТ ПО ПЕРЕКЛАДИНЕ', 'МИШЕНИ МЕНЬШЕ. БЕРЕГИСЬ СОБАКИ', 'ДВЕ ЕДУТ ПО ПЕРЕКЛАДИНЕ', 'ЕЩЁ БЫСТРЕЕ'];
 
@@ -181,18 +181,18 @@
       if (t.k === 'can') { q.fl.push({ k: 'can', gold: t.gold, x: tx, y: t.y, vx: (tx < 160 ? -1 : 1) * (60 + q.rnd() * 50), vy: -150, l: 0.9, s: t.hw }); rkBurst(q, tx, t.y, t.gold ? 14 : 7, t.gold ? ['#fee761', '#ffffff', '#feae34'] : ['#feae34', '#c0cbdc']); }
       else rkBurst(q, tx, t.y, 11, ['#ffffff', '#dfe9f5']);
       if (t.gold) { q.gold++; q.goldN++; if (!p.hot) rkTalk(q, 'gold'); }
-      if (p.hot) return rkCut(q, 'ГОЛОВА ГОРЕЛА', 'hot');
+      if (p.hot) return rkCut(q, 'ГОЛОВА КИПЕЛА', 'hot');
       return rkScore(q, t.gold ? 2 : 1, p);
     }
     if (r.kind === 'ice') {
       q.ice.up = false; q.ice.f = 0.7; q.iceN++; q.hits++; rkEv(q, 'ice'); rkBurst(q, RKICE.x, RKICE.y, 10, ['#8be9fd', '#ffffff'], 90); q.fl.push({ k: 'ice', x: RKICE.x, y: RKICE.y, vx: 0, vy: 0, l: 0.5 });
-      if (p.hot) return rkCut(q, 'ГОЛОВА ГОРЕЛА', 'hot');
+      if (p.hot) return rkCut(q, 'ГОЛОВА КИПЕЛА', 'hot');
       q.heat = 0; rkTalk(q, 'ice'); rkScore(q, 1, p, 'СОСУЛЬКА: ГОЛОВА ОСТЫЛА'); return;
     }
     if (r.kind === 'baba') {
       q.baba.up = false; q.baba.f = 1; q.babaN++; q.hits++; rkEv(q, 'baba'); rkBurst(q, RKBABA.x, 62, 12, ['#ffffff', '#dfe9f5'], 120);
       q.fl.push({ k: 'head', x: RKBABA.x, y: 62, vx: 46, vy: -120, l: 1.1 }); q.fl.push({ k: 'bucket', x: RKBABA.x, y: 54, vx: -70, vy: -190, l: 1.1 });
-      if (p.hot) return rkCut(q, 'ГОЛОВА ГОРЕЛА', 'hot');
+      if (p.hot) return rkCut(q, 'ГОЛОВА КИПЕЛА', 'hot');
       rkTalk(q, q.babaN > 1 ? 'baba2' : 'baba'); rkScore(q, 1, p, 'БАБА БЕЗ ГОЛОВЫ'); return;
     }
     q.heat = Math.min(1, q.heat + 0.34);
@@ -491,7 +491,7 @@
     // голова и фонарь
     var h = q.heat, hc = h >= RKHOT ? '#e43b44' : h > 0.3 ? '#feae34' : '#2ce8f5';
     B('rgba(14,12,24,.6)', 8, RKH - 44, 136, 38); B(RKOUT, 14, RKH - 22, 122, 8); B(hc, 15, RKH - 21, Math.round(120 * h), 6); B('#ffffff', 15 + Math.round(120 * RKHOT), RKH - 24, 1, 12);
-    tx(tr(q.breathing ? 'ВЫДОХ' : q.wasFull ? 'ПОЛНЫЙ ВЫДОХ' : h >= RKHOT ? 'ГОЛОВА ГОРИТ' : h > 0.05 ? 'ГОЛОВА ГРЕЕТСЯ' : 'ГОЛОВА ХОЛОДНАЯ'), 14, RKH - 34, q.breathing || q.wasFull ? '#2ce8f5' : h >= RKHOT ? '#e43b44' : '#c0cbdc', 6, 'left');
+    tx(tr(q.breathing ? 'ВЫДОХ' : q.wasFull ? 'ПОЛНЫЙ ВЫДОХ' : h >= RKHOT ? 'ГОЛОВА КИПИТ' : h > 0.05 ? 'ГОЛОВА ГРЕЕТСЯ' : 'ГОЛОВА ХОЛОДНАЯ'), 14, RKH - 34, q.breathing || q.wasFull ? '#2ce8f5' : h >= RKHOT ? '#e43b44' : '#c0cbdc', 6, 'left');
     var lt = q.ph === 'play' ? (q.left < 8 ? 'ФОНАРЬ МИГАЕТ' : '') : q.ph === 'end' || q.ph === 'done' ? 'ФОНАРЬ МИГНУЛ' : ''; if (lt) plate(tr(lt), RKH - 18, '#feae34', 6, RKW - 8 - tw(tr(lt), 6) - 12);
   }
   /* Английские надписи. Модуль сначала спрашивает перевод у игры (tr), а чего она не знает, берёт отсюда */
@@ -501,17 +501,17 @@
     'ПЯТНАДЦАТЬ!!!': 'FIFTEEN!!!', 'Такого двор не видел!': 'This backyard never saw that!', 'Так. Это уже серьёзно.': 'OK. Now it\'s serious.', 'Сравнял. Ещё одна, и дощечка твоя.': 'Tied. One more and the board is yours.',
     'Ладно. Дощечка твоя.': 'Fine. The board is yours.', 'Штангу побили!': 'Posty got beat!', 'КТО БРОСИЛ?!': 'WHO SHOT THAT?!', 'Шухер!': 'Scram!', 'Это был рикошет!': 'It was a ricochet!', 'ОПЯТЬ?!': 'AGAIN?!', 'Бежим!': 'Run!',
     'Я её полдня лепила!': 'Took me half a day to build!', 'Опять голова!': 'The head again!', 'Золотая! Ба-бах!': 'Golden! Ka-boom!', 'Дзынь!': 'Clink!', 'Отдай шайбу!': 'Give the puck back!', 'Она её зароет!': 'She\'ll bury it!',
-    'Поймал!': 'Got it!', 'Поймала!': 'Got it!', 'Шкаф на месте.': 'The wardrobe stays put.', 'Не сегодня!': 'Not today!', 'Я знал, куда ты бросишь.': 'I knew where you\'d shoot.', 'Уже там!': 'Already there!', 'Я в ворота!': 'I\'m in goal!', 'Теперь я!': 'My turn!', 'Меня не пробьёшь!': 'You won\'t beat me!', 'Эх. Бывает.': 'Ah. It happens.', 'Голова горела.': 'Head was on fire.', 'Фонарь. По домам.': 'Lamp\'s out. Home time.',
+    'Поймал!': 'Got it!', 'Поймала!': 'Got it!', 'Шкаф на месте.': 'The wardrobe stays put.', 'Не сегодня!': 'Not today!', 'Я знал, куда ты бросишь.': 'I knew where you\'d shoot.', 'Уже там!': 'Already there!', 'Я в ворота!': 'I\'m in goal!', 'Теперь я!': 'My turn!', 'Меня не пробьёшь!': 'You won\'t beat me!', 'Эх. Бывает.': 'Ah. It happens.', 'Голова кипела.': 'Head was boiling.', 'Фонарь. По домам.': 'Lamp\'s out. Home time.',
     'МИШЕНИ КАЧАЮТСЯ': 'TARGETS SWING', 'СНЕЖОК ЕДЕТ ПО ПЕРЕКЛАДИНЕ': 'SNOWBALL RIDES THE CROSSBAR', 'МИШЕНИ МЕНЬШЕ': 'SMALLER TARGETS', 'БЕРЕГИСЬ СОБАКИ': 'WATCH THE DOG', 'ДВЕ ЕДУТ ПО ПЕРЕКЛАДИНЕ': 'TWO RIDE THE CROSSBAR', 'ЕЩЁ БЫСТРЕЕ': 'EVEN FASTER',
     'ВРАТАРЬ В ВОРОТАХ': 'A GOALIE STEPS IN', 'СЛОЖНЕЕ': 'HARDER', 'ЗОЛОТАЯ БАНКА: +2': 'GOLDEN CAN: +2', 'ИДЕАЛЬНО': 'PERFECT', 'СБИЛ': 'HIT', 'УЗКАЯ ЛИНИЯ И ВЫДОХ': 'NARROW LINE AND A BREATH',
     ' ПОДРЯД': ' IN A ROW', 'ДВОР ШУМИТ: ДЫШИ': 'THE BACKYARD IS LOUD: BREATHE', 'РЕКОРД ШТАНГИ ПОБИТ': 'POSTY\'S RECORD IS BEATEN', 'ДОЩЕЧКА ТВОЯ': 'THE BOARD IS YOURS',
     'СЕРИЯ ОБОРВАЛАСЬ': 'STREAK BROKEN', 'НЕ В СЧЁТ': 'NO COUNT', 'МИМО': 'MISS', 'ПОПЫТКА СГОРЕЛА': 'TRY IS GONE', 'ПРИСТРЕЛКА': 'WARM-UP SHOT', 'ПОСЛЕДНЯЯ ПРИСТРЕЛКА': 'LAST WARM-UP SHOT',
-    'СОБАКА УНЕСЛА ШАЙБУ': 'THE DOG TOOK THE PUCK', 'ВРАТАРЬ ПОЙМАЛ': 'THE GOALIE GOT IT', 'ОКНО СОСЕДА': 'THE NEIGHBOR\'S WINDOW', 'ГОЛОВА ГОРЕЛА': 'HEAD WAS ON FIRE', 'МИМО МИШЕНИ': 'MISSED THE TARGET', 'МИМО ВОРОТ': 'WIDE OF THE NET',
+    'СОБАКА УНЕСЛА ШАЙБУ': 'THE DOG TOOK THE PUCK', 'ВРАТАРЬ ПОЙМАЛ': 'THE GOALIE GOT IT', 'ОКНО СОСЕДА': 'THE NEIGHBOR\'S WINDOW', 'ГОЛОВА КИПЕЛА': 'HEAD WAS BOILING', 'МИМО МИШЕНИ': 'MISSED THE TARGET', 'МИМО ВОРОТ': 'WIDE OF THE NET',
     'СОСУЛЬКА: ГОЛОВА ОСТЫЛА': 'ICICLE: HEAD IS COOL', 'БАБА БЕЗ ГОЛОВЫ': 'SNOWMAN LOST ITS HEAD', 'ФОНАРЬ МИГНУЛ': 'THE LAMP BLINKED', 'СЕРИЯ В ЗАЧЁТ': 'THE STREAK COUNTS', 'ЛУЧШАЯ СЕРИЯ В ЗАЧЁТ': 'BEST STREAK COUNTS',
     'СОБАКА СЕЛА. ЖДИ': 'THE DOG SAT DOWN. WAIT', 'СОБАКА! ЖДИ': 'DOG! WAIT', 'СЕРИЯ ': 'STREAK ', 'РЕКОРД ': 'BEST ', 'ПОПЫТКА ': 'TRY ', ' ИЗ ': ' OF ', ': СЕРИЯ ': ': STREAK ',
     'ПОСЛЕДНЯЯ ПОПЫТКА': 'LAST TRY', 'СЛЕДУЮЩАЯ ПОПЫТКА': 'NEXT TRY', 'В ЗАЧЁТ ИДЁТ ЛУЧШАЯ': 'THE BEST ONE COUNTS', 'НАЖМИ, ЧТОБЫ БРОСАТЬ': 'TAP TO SHOOT',
     'ДЕРЖИ РОВНО: ИДЁТ ВЫДОХ': 'HOLD STEADY: BREATHING OUT', 'ПОСТАВЬ ПАЛЕЦ И ВЕДИ ЛИНИЮ': 'PUT A FINGER DOWN AND AIM', 'ОТПУСТИ ПАЛЕЦ: БРОСОК': 'LIFT THE FINGER: SHOT', 'СБИВАЙ БАНКИ ПОДРЯД': 'KNOCK THE CANS DOWN IN A ROW',
-    'ВЫДОХ': 'BREATHING OUT', 'ПОЛНЫЙ ВЫДОХ': 'FULL BREATH', 'ГОЛОВА ГОРИТ': 'HEAD ON FIRE', 'ГОЛОВА ГРЕЕТСЯ': 'HEAD IS WARMING', 'ГОЛОВА ХОЛОДНАЯ': 'COOL HEAD', 'ФОНАРЬ МИГАЕТ': 'THE LAMP FLICKERS',
+    'ВЫДОХ': 'BREATHING OUT', 'ПОЛНЫЙ ВЫДОХ': 'FULL BREATH', 'ГОЛОВА КИПИТ': 'HEAD BOILING', 'ГОЛОВА ГРЕЕТСЯ': 'HEAD IS WARMING', 'ГОЛОВА ХОЛОДНАЯ': 'COOL HEAD', 'ФОНАРЬ МИГАЕТ': 'THE LAMP FLICKERS',
     'КАК ИГРАТЬ': 'HOW TO PLAY', 'ДВОР НА РЕКОРД': 'BACKYARD: FOR THE RECORD',
     'Ночь, фонарь, старые ворота за гаражами. Сбивай мишени подряд: банки, снежки, всё, что ребята поставили. Каждые 5 бросков двор сложнее.': 'Night, a lamp, the old net behind the garages. Knock targets down in a row: cans, snowballs, whatever the kids set up. Every 5 shots the backyard gets harder.',
     'БРОСОК': 'THE SHOT', 'Поставь палец и веди линию к мишени. Держи палец ровно: идёт выдох, линия сужается. Отпусти палец: бросок.': 'Put a finger down and aim the line at a target. Hold steady: you breathe out and the line narrows. Lift the finger to shoot.',

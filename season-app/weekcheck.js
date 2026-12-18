@@ -9,7 +9,7 @@ const { chromium } = require('playwright'); const D = __dirname; const OUT = pro
   await p.evaluate(() => document.querySelector('[data-act="week"]').click()); await p.waitForTimeout(300); let t = await p.innerText('#stage');
   ck('экран недели: счёт матчей и дело из блокнота', t.includes('0 из 3') && t.includes('ОДНА СМЕНА'), '');
   await p.click('[data-act="weekdone"]'); await p.waitForTimeout(200); t = await p.innerText('#stage'); ck('дело отмечается кнопкой «Сделал»', t.includes('Сделано'), '');
-  // прошла неделя: три матча, голова горела меньше
+  // прошла неделя: три матча, голова кипела меньше
   const key = await p.evaluate(() => { const s = window.__mvp.s(); const d = new Date(Date.now() - 7 * 864e5); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const k = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); s.wk = { k: k, m: 3, hot: 6, life: { h: 'x', t: 'y', done: 1 } }; s.wkPrev = { k: 1, m: 2, hot: 30, near: 1 }; return k; });
   await p.click('[data-act="home"]'); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('[data-act="week"]').click()); await p.waitForTimeout(300); t = await p.innerText('#stage');
   ck('новая неделя: счёт с нуля, строка о прошлой неделе', t.includes('0 из 3') && t.includes('3 матча за неделю') && t.includes('меньше'), t.replace(/\n+/g, ' | ').slice(0, 260));
