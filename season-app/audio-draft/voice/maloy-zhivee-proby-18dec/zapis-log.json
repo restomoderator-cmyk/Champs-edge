@@ -1,0 +1,313 @@
+{
+ "chars": 1191,
+ "takes": [
+  {
+   "file": "01-ponravilos-a.mp3",
+   "line": "maloy_sc_5b_01",
+   "variant": "a",
+   "say": "[радостно, с улыбкой] Я сегодня просто играл, странное чувство, мне понравилось!",
+   "settings": {
+    "stability": 0.3,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я сегодня просто играл. Странное чувство. Мне понравилось",
+   "dur": 3.46,
+   "f0": 125.0,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -26.4
+  },
+  {
+   "file": "01-ponravilos-b.mp3",
+   "line": "maloy_sc_5b_01",
+   "variant": "b",
+   "say": "[радостно смеясь, с восторгом] Я сегодня просто играл, странное чувство, мне понравилось!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я сегодня просто играл. Странное чувство, мне понравилось",
+   "dur": 3.2,
+   "f0": 130.1,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -19.8
+  },
+  {
+   "file": "02-princ-a.mp3",
+   "line": "maloy_sc_12p_01",
+   "variant": "a",
+   "say": "[взволнованно, быстро] Принц смотрит мимо меня, значит, будет жёстко!",
+   "settings": {
+    "stability": 0.3,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Принц смотрит мимо меня, значит, будет жестко",
+   "dur": 2.44,
+   "f0": 117.6,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -16.9
+  },
+  {
+   "file": "02-princ-b.mp3",
+   "line": "maloy_sc_12p_01",
+   "variant": "b",
+   "say": "[нервно, сбивчиво, волнуясь] Принц смотрит мимо меня, значит, будет жёстко!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Принц смотрит мимо меня, значит, будет жестко",
+   "dur": 2.67,
+   "f0": 107.4,
+   "lufs": -16.3,
+   "lead": 0.025,
+   "tail_db": -24.0
+  },
+  {
+   "file": "03-iz-za-menya-a.mp3",
+   "line": "maloy_sc_1b_02",
+   "variant": "a",
+   "say": "[обиженно, с досадой] Это всё из-за меня, можно не утешать!",
+   "settings": {
+    "stability": 0.3,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Это все из-за меня. Можно не утешать",
+   "dur": 2.23,
+   "f0": 94.1,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -26.6
+  },
+  {
+   "file": "03-iz-za-menya-b.mp3",
+   "line": "maloy_sc_1b_02",
+   "variant": "b",
+   "say": "[обиженно, чуть не плача] Это всё из-за меня, можно не утешать!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Это все из-за меня. Можно не утешать?",
+   "dur": 2.37,
+   "f0": 127.0,
+   "lufs": -16.4,
+   "lead": 0.05,
+   "tail_db": -47.1
+  },
+  {
+   "file": "04-dorastet-a.mp3",
+   "line": "maloy_pro_01",
+   "variant": "a",
+   "say": "[дерзко, с усмешкой] Ладно, посмотрим, кто тут не дорастёт!",
+   "settings": {
+    "stability": 0.3,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Ладно, посмотрим, кто тут не дорастет",
+   "dur": 2.12,
+   "f0": 100.3,
+   "lufs": -16.6,
+   "lead": 0.045,
+   "tail_db": -77.9
+  },
+  {
+   "file": "04-dorastet-b.mp3",
+   "line": "maloy_pro_01",
+   "variant": "b",
+   "say": "[нахально, с вызовом] Ладно, посмотрим, кто тут не дорастёт!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Ладно, посмотрим, кто тут не дорастет",
+   "dur": 1.96,
+   "f0": 88.6,
+   "lufs": -18.3,
+   "lead": 0.045,
+   "tail_db": -22.5
+  },
+  {
+   "file": "05-chehly-a.mp3",
+   "line": "maloy_sc_1b_03",
+   "variant": "a",
+   "say": "[поражённо, звонко] В чехлах? Серьёзно?",
+   "settings": {
+    "stability": 0.3,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "В чехлах? Серьезно?",
+   "dur": 2.02,
+   "f0": 115.1,
+   "lufs": -16.5,
+   "lead": 0.05,
+   "tail_db": -34.0
+  },
+  {
+   "file": "05-chehly-b.mp3",
+   "line": "maloy_sc_1b_03",
+   "variant": "b",
+   "say": "[поражённо, возмущённо, громко] В чехлах? Серьёзно?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "В чехлах? Серьезно?",
+   "dur": 2.12,
+   "f0": 118.1,
+   "lufs": -16.6,
+   "lead": 0.045,
+   "tail_db": -61.0
+  },
+  {
+   "file": "06-lampa-a.mp3",
+   "line": "maloy_sc_7m_01",
+   "variant": "a",
+   "say": "[устало, негромко] Тренировка кончилась час назад, я бросаю, свет на катке гаснет по одной лампе.",
+   "settings": {
+    "stability": 0.3,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Тренировка кончилась час назад. Я бросаю, свет на катке гаснет по одной лампе",
+   "dur": 4.76,
+   "f0": 89.9,
+   "lufs": -16.5,
+   "lead": 0.055,
+   "tail_db": -60.2
+  },
+  {
+   "file": "06-lampa-b.mp3",
+   "line": "maloy_sc_7m_01",
+   "variant": "b",
+   "say": "[очень устало, выдыхая] Тренировка кончилась час назад, я бросаю, свет на катке гаснет по одной лампе.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Тренировка кончилась час назад. Я бросаю. Свет на катке гаснет по одной лампе",
+   "dur": 5.23,
+   "f0": 88.2,
+   "lufs": -17.0,
+   "lead": 0.045,
+   "tail_db": -51.7
+  },
+  {
+   "file": "07-prosba-a.mp3",
+   "line": "maloy_sc_10c_04",
+   "variant": "a",
+   "say": "[с горечью, с вызовом] Значит, меня взяли по вашей просьбе, а не потому, что я гожусь!",
+   "settings": {
+    "stability": 0.3,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Значит, меня взяли по вашей просьбе, а не потому, что я гожусь",
+   "dur": 3.4,
+   "f0": 146.8,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -25.4
+  },
+  {
+   "file": "chernoviki/07-prosba-b-popytka1.mp3",
+   "line": "maloy_sc_10c_04",
+   "variant": "b",
+   "say": "[обиженно, зло, срываясь] Значит, меня взяли по вашей просьбе, а не потому, что я гожусь!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Значит, меня взяли по вашей просьбе, а не потому, что я гожусь",
+   "dur": 3.71,
+   "f0": 146.8,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -15.7
+  },
+  {
+   "file": "07-prosba-b.mp3",
+   "line": "maloy_sc_10c_04",
+   "variant": "b",
+   "say": "[обиженно, зло, срываясь] Значит, меня взяли по вашей просьбе, а не потому, что я гожусь!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Значит, меня взяли по вашей просьбе, а не потому, что я гожусь",
+   "dur": 3.35,
+   "f0": 142.9,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -82.3
+  },
+  {
+   "file": "08-s-centra-a.mp3",
+   "line": "maloy_p3_49a_01",
+   "variant": "a",
+   "say": "[азартно, уверенно] Я с центра попаду!",
+   "settings": {
+    "stability": 0.3,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я с центра попаду",
+   "dur": 1.28,
+   "f0": 94.7,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -59.5
+  },
+  {
+   "file": "08-s-centra-b.mp3",
+   "line": "maloy_p3_49a_01",
+   "variant": "b",
+   "say": "[азартно, громко, нахально] Я с центра попаду!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я с центра попаду",
+   "dur": 1.39,
+   "f0": 94.4,
+   "lufs": -16.1,
+   "lead": 0.045,
+   "tail_db": -15.7
+  }
+ ]
+}
