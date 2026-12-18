@@ -1,0 +1,399 @@
+{
+ "match-organ-1-v3": {
+  "sec": 54.857,
+  "bpm": 140,
+  "bars": 32,
+  "bars_sec": 54.857,
+  "kb": 858,
+  "lufs": -18.0,
+  "true_peak_db": -2.48,
+  "share_below_150": 0.422,
+  "share_150_2000": 0.556,
+  "share_150_600": 0.477,
+  "share_above_4k": 0.00237,
+  "share_above_8k": 1e-06,
+  "phone_band_lufs": -21.08,
+  "centroid_hz": 325,
+  "loudness_by_2bars": [
+   -19.2,
+   -18.9,
+   -17.7,
+   -17.9,
+   -18.0,
+   -17.9,
+   -18.9,
+   -17.8,
+   -17.2,
+   -16.9,
+   -17.1,
+   -17.0,
+   -20.8,
+   -18.8,
+   -17.8,
+   -17.8
+  ],
+  "loudness_by_2bars_min_max": [
+   -20.8,
+   -16.9
+  ],
+  "phone_band_by_2bars_spread_db": 10.9,
+  "tone_line_over_neighbours": 3.4,
+  "tone_line_level_db": -25.1,
+  "tone_line_hz": 2637,
+  "seam": {
+   "flux_at_seam": 3.77,
+   "flux_at_bar_lines_median": 3.98,
+   "flux_at_bar_lines_max": 6.99,
+   "level_step_db": 2.83,
+   "level_step_bar_lines_max_db": 24.71,
+   "sample_jump": 0.00044,
+   "sample_jump_typical_max": 0.1389,
+   "ok": true
+  }
+ },
+ "match-rok-1-v3": {
+  "sec": 53.333,
+  "bpm": 144,
+  "bars": 32,
+  "bars_sec": 53.333,
+  "kb": 834,
+  "lufs": -18.0,
+  "true_peak_db": -4.97,
+  "share_below_150": 0.299,
+  "share_150_2000": 0.642,
+  "share_150_600": 0.354,
+  "share_above_4k": 0.00302,
+  "share_above_8k": 4e-06,
+  "phone_band_lufs": -20.19,
+  "centroid_hz": 693,
+  "loudness_by_2bars": [
+   -19.7,
+   -19.9,
+   -17.8,
+   -17.6,
+   -17.7,
+   -17.6,
+   -17.4,
+   -17.2,
+   -17.4,
+   -17.0,
+   -21.3,
+   -20.2,
+   -17.4,
+   -17.3,
+   -17.5,
+   -17.5
+  ],
+  "loudness_by_2bars_min_max": [
+   -21.3,
+   -17.0
+  ],
+  "phone_band_by_2bars_spread_db": 4.6,
+  "tone_line_over_neighbours": 9.2,
+  "tone_line_level_db": -14.7,
+  "tone_line_hz": 2637,
+  "seam": {
+   "flux_at_seam": 3.97,
+   "flux_at_bar_lines_median": 3.1,
+   "flux_at_bar_lines_max": 6.13,
+   "level_step_db": 0.16,
+   "level_step_bar_lines_max_db": 8.63,
+   "sample_jump": 0.01414,
+   "sample_jump_typical_max": 0.14864,
+   "ok": true
+  }
+ },
+ "menu-fon-final": {
+  "sec": 16.41,
+  "bpm": 117,
+  "bars": 8,
+  "bars_sec": 16.41,
+  "kb": 386,
+  "lufs": -23.5,
+  "true_peak_db": -11.7,
+  "share_below_150": 0.939,
+  "share_150_2000": 0.06,
+  "share_150_600": 0.056,
+  "share_above_4k": 0.00033,
+  "share_above_8k": 5e-05,
+  "phone_band_lufs": -42.04,
+  "centroid_hz": 94,
+  "loudness_by_2bars": [
+   -23.6,
+   -23.5,
+   -23.5,
+   -23.4
+  ],
+  "loudness_by_2bars_min_max": [
+   -23.6,
+   -23.4
+  ],
+  "phone_band_by_2bars_spread_db": 4.4,
+  "tone_line_over_neighbours": 4.1,
+  "tone_line_level_db": -44.5,
+  "tone_line_hz": 3843,
+  "seam": {
+   "flux_at_seam": 4.24,
+   "flux_at_bar_lines_median": 4.79,
+   "flux_at_bar_lines_max": 6.82,
+   "level_step_db": 6.0,
+   "level_step_bar_lines_max_db": 8.05,
+   "sample_jump": 0.0052,
+   "sample_jump_typical_max": 0.05473,
+   "ok": true
+  },
+  "seam_3_repeats": {
+   "samples": 723692,
+   "expected": 723692,
+   "seam1_env_db": [
+    -27.4,
+    -24.5,
+    -25.0,
+    -26.1,
+    -17.3,
+    -18.6
+   ],
+   "seam2_env_db": [
+    -27.4,
+    -24.5,
+    -25.0,
+    -26.1,
+    -17.3,
+    -18.6
+   ],
+   "bar_lines_median_env_db": [
+    -27.7,
+    -24.8,
+    -25.9,
+    -25.4,
+    -17.5,
+    -19.5
+   ],
+   "bar_lines_min_env_db": [
+    -30.1,
+    -26.2,
+    -27.9,
+    -25.9,
+    -18.1,
+    -19.8
+   ],
+   "bar_lines_max_env_db": [
+    -27.0,
+    -24.2,
+    -25.8,
+    -24.8,
+    -17.3,
+    -18.9
+   ],
+   "seam_minus_bar_lines_median_db": [
+    0.3,
+    0.3,
+    0.9,
+    -0.8,
+    0.2,
+    0.9
+   ],
+   "sample_jump_at_seam": 0.0052,
+   "sample_jump_near_max": 0.05473,
+   "kink_at_seam": 0.01544,
+   "kink_near_max": 0.05298,
+   "silence_at_seam_ms": 0.0,
+   "menu_8t_v2_for_comparison": {
+    "samples": 723692,
+    "expected": 723692,
+    "seam1_env_db": [
+     -22.8,
+     -20.0,
+     -20.5,
+     -22.8,
+     -12.7,
+     -14.1
+    ],
+    "seam2_env_db": [
+     -22.8,
+     -20.0,
+     -20.5,
+     -22.8,
+     -12.7,
+     -14.1
+    ],
+    "bar_lines_median_env_db": [
+     -23.2,
+     -20.3,
+     -21.4,
+     -20.9,
+     -13.0,
+     -15.0
+    ],
+    "bar_lines_min_env_db": [
+     -25.6,
+     -21.7,
+     -23.4,
+     -21.4,
+     -13.6,
+     -15.3
+    ],
+    "bar_lines_max_env_db": [
+     -22.5,
+     -19.7,
+     -21.3,
+     -20.3,
+     -12.8,
+     -14.4
+    ],
+    "seam_minus_bar_lines_median_db": [
+     0.3,
+     0.3,
+     0.9,
+     -1.9,
+     0.2,
+     0.9
+    ],
+    "sample_jump_at_seam": 6e-05,
+    "sample_jump_near_max": 0.04446,
+    "kink_at_seam": 0.00012,
+    "kink_near_max": 0.04488,
+    "silence_at_seam_ms": 1.2
+   },
+   "ok": true
+  }
+ },
+ "dvor-den-final": {
+  "sec": 58.378,
+  "bpm": 148,
+  "bars": 36,
+  "bars_sec": 58.378,
+  "kb": 913,
+  "lufs": -18.0,
+  "true_peak_db": -3.02,
+  "share_below_150": 0.317,
+  "share_150_2000": 0.664,
+  "share_150_600": 0.421,
+  "share_above_4k": 0.00188,
+  "share_above_8k": 0.0,
+  "phone_band_lufs": -19.93,
+  "centroid_hz": 488,
+  "loudness_by_2bars": [
+   -19.7,
+   -19.4,
+   -17.9,
+   -17.5,
+   -17.6,
+   -17.4,
+   -17.9,
+   -17.9,
+   -17.8,
+   -17.6,
+   -20.9,
+   -20.6,
+   -17.3,
+   -17.8,
+   -17.4,
+   -17.0,
+   -18.2,
+   -16.7
+  ],
+  "loudness_by_2bars_min_max": [
+   -20.9,
+   -16.7
+  ],
+  "phone_band_by_2bars_spread_db": 7.3,
+  "tone_line_over_neighbours": 9.4,
+  "tone_line_level_db": -19.1,
+  "tone_line_hz": 3628,
+  "seam": {
+   "flux_at_seam": 0.96,
+   "flux_at_bar_lines_median": 1.91,
+   "flux_at_bar_lines_max": 4.67,
+   "level_step_db": 2.34,
+   "level_step_bar_lines_max_db": 13.26,
+   "sample_jump": 0.00523,
+   "sample_jump_typical_max": 0.11163,
+   "ok": true
+  }
+ },
+ "dvor-vecher-final": {
+  "sec": 62.951,
+  "bpm": 122,
+  "bars": 32,
+  "bars_sec": 62.951,
+  "kb": 861,
+  "lufs": -18.0,
+  "true_peak_db": -3.5,
+  "share_below_150": 0.21,
+  "share_150_2000": 0.777,
+  "share_150_600": 0.522,
+  "share_above_4k": 0.00097,
+  "share_above_8k": 0.0,
+  "phone_band_lufs": -19.57,
+  "centroid_hz": 539,
+  "loudness_by_2bars": [
+   -17.4,
+   -18.6,
+   -17.3,
+   -18.8,
+   -18.7,
+   -18.6,
+   -18.9,
+   -18.1,
+   -17.4,
+   -17.4,
+   -17.1,
+   -18.0,
+   -17.3,
+   -19.0,
+   -17.5,
+   -18.0
+  ],
+  "loudness_by_2bars_min_max": [
+   -19.0,
+   -17.1
+  ],
+  "phone_band_by_2bars_spread_db": 2.8,
+  "tone_line_over_neighbours": 9.9,
+  "tone_line_level_db": -23.9,
+  "tone_line_hz": 2616,
+  "seam": {
+   "flux_at_seam": 4.16,
+   "flux_at_bar_lines_median": 3.31,
+   "flux_at_bar_lines_max": 6.46,
+   "level_step_db": 11.43,
+   "level_step_bar_lines_max_db": 15.37,
+   "sample_jump": 0.00136,
+   "sample_jump_typical_max": 0.09077,
+   "ok": true
+  }
+ },
+ "theme_in_sound": {
+  "орган-1 v3, такты 5-12": {
+   "top1": 0.26,
+   "top2": 0.32,
+   "eighths": 62
+  },
+  "орган-1 v2, такты 5-12": {
+   "top1": 1.0,
+   "top2": 1.0,
+   "eighths": 62
+  },
+  "орган-1 v3, такты 17-24 (тема оставлена)": {
+   "top1": 0.9,
+   "top2": 0.98,
+   "eighths": 63
+  },
+  "рок-1 v3, запев и финал": {
+   "top1": 0.25,
+   "top2": 0.43,
+   "eighths": 125
+  },
+  "рок-1 v3, припев": {
+   "top1": 0.08,
+   "top2": 0.14,
+   "eighths": 63
+  },
+  "рок-1 v2, куплет и припев": {
+   "top1": 0.7,
+   "top2": 0.91,
+   "eighths": 125
+  }
+ }
+}
