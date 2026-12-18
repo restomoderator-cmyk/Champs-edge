@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DRAFT = os.environ.get('KRUG3_DRAFT')
 OUT = DRAFT or os.path.join(HERE, '..', '..', 'audio-draft', 'music-krug3-18dec'); RAW = os.path.join(OUT, 'raw')
 TEMA = os.path.join(HERE, '..', '..', 'audio-draft', 'tema-glavnaya')
-VAULT = '/home/user/champs-edge-files/Музыка/Музыка игры, круг 3 (18.12.2026 14-25)'
+VAULT = os.environ.get('KRUG3_VAULT') or '/home/user/champs-edge-files/Музыка/Музыка игры, круг 3 (18.12.2026 14-25)'
 SF2 = '/usr/share/sounds/sf2/FluidR3_GM.sf2'
 SR = 44100
 db = lambda x: 10 ** (x / 20.0)

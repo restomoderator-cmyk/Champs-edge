@@ -7,7 +7,8 @@ from scipy.signal import resample_poly
 warnings.filterwarnings('ignore')
 import krug3_lib as L
 BPM = {'menu-final': 117, 'menu-zapas': 117, 'dvor-den': 122, 'dvor-vecher': 90, 'dvor-azart': 132,
-       'match-rok-1': 132, 'match-rok-2': 140, 'match-rok-3': 124, 'match-organ-1': 126, 'match-organ-2': 118, 'match-organ-3': 136}
+       'match-rok-1': 132, 'match-rok-2': 140, 'match-rok-3': 124, 'match-organ-1': 126, 'match-organ-2': 118, 'match-organ-3': 136,
+       'menu-8t-v2': 117, 'menu-16t-v2': 117, 'dvor-azart-v2': 148, 'match-rok-1-v2': 132, 'match-rok-3-v2': 124, 'match-organ-1-v2': 140, 'match-organ-2-v2': 132, 'match-organ-3-v2': 136}
 def load(p):
     tmp = p + '_d.wav'; subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', p, '-ar', '44100', tmp]); y, sr = sf.read(tmp); os.remove(tmp); return y, sr
 def measure(p, bpm, out=None):
@@ -48,3 +49,4 @@ if __name__ == '__main__':
         if not os.path.exists(p): continue
         res[fid] = measure(p, BPM[fid], out); print(fid, json.dumps(res[fid], ensure_ascii=False), flush=True)
     if len(sys.argv) <= 2: json.dump(res, open(os.path.join(out, 'zamery.json'), 'w'), ensure_ascii=False, indent=1)
+    elif sys.argv[2].endswith('-v2') and not L.DRAFT: json.dump(res, open(os.path.join(out, 'zamery-v2.json'), 'w'), ensure_ascii=False, indent=1)

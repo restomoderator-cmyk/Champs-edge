@@ -3,8 +3,10 @@
 python3 krug3_noty.py [папка] -> список по каждой петле (такт: что столкнулось)"""
 import os, sys, glob, mido, collections
 import krug3_lib as L
-KEY = {'dvor-den': 9, 'dvor-vecher': 2, 'dvor-azart': 4, 'match-rok-1': 9, 'match-rok-2': 4, 'match-rok-3': 2, 'match-organ-1': 9, 'match-organ-2': 2, 'match-organ-3': 4}
-BARS = {'dvor-den': 32, 'dvor-vecher': 24, 'dvor-azart': 32, 'match-rok-1': 32, 'match-rok-2': 36, 'match-rok-3': 32, 'match-organ-1': 32, 'match-organ-2': 32, 'match-organ-3': 32}
+KEY = {'dvor-den': 9, 'dvor-vecher': 2, 'dvor-azart': 4, 'match-rok-1': 9, 'match-rok-2': 4, 'match-rok-3': 2, 'match-organ-1': 9, 'match-organ-2': 2, 'match-organ-3': 4,
+       'dvor-azart-v2': 4, 'match-rok-1-v2': 9, 'match-rok-3-v2': 2, 'match-organ-1-v2': 9, 'match-organ-2-v2': 9, 'match-organ-3-v2': 4}
+BARS = {'dvor-den': 32, 'dvor-vecher': 24, 'dvor-azart': 32, 'match-rok-1': 32, 'match-rok-2': 36, 'match-rok-3': 32, 'match-organ-1': 32, 'match-organ-2': 32, 'match-organ-3': 32,
+        'dvor-azart-v2': 36, 'match-rok-1-v2': 32, 'match-rok-3-v2': 32, 'match-organ-1-v2': 32, 'match-organ-2-v2': 32, 'match-organ-3-v2': 32}
 NM = 'до до# ре ре# ми фа фа# соль соль# ля ля# си'.split()
 def notes(p, beats):
     o = []; t = 0; on = {}

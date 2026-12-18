@@ -40,14 +40,14 @@ def drum(out, b, style, fill=None, crash=False, v=1.0):
 # ---------- рок ----------
 def gtr(S, part, ev, prog=27):
     return S.fs(part, ev, prog, human=(5, 4))[:, 0] if ev else np.zeros(S.total)
-def rock_mix(S, lead, lead1, harm, chug, hit, bass, dr, extra=0, lead_lp=2500):
+def rock_mix(S, lead, lead1, harm, chug, hit, bass, dr, extra=0, lead_lp=2500, r_db=-8.5, r_gain=(6, 7), lead_gain=14):
     """lead: мотив в октаву; lead1: мотив одним голосом; harm: второй голос; chug: приглушённые квинты; hit: открытые аккорды."""
     ld = gtr(S, 'solo', lead) + 0.6 * gtr(S, 'solo-niz', [(s, d, n - 12, v) for s, d, n, v in lead]) + gtr(S, 'solo-odin', lead1)
-    ld = amp(ld, 14, hp=180, lp=lead_lp); hm = amp(gtr(S, 'vtoroj-golos', harm), 10, hp=180, lp=2300) if harm else 0
+    ld = amp(ld, lead_gain, hp=180, lp=lead_lp); hm = amp(gtr(S, 'vtoroj-golos', harm), 10, hp=180, lp=2300) if harm else 0
     c1 = gtr(S, 'ritm', chug, 28); h1 = gtr(S, 'akkordy', hit)
-    r1 = amp(c1 + 0.9 * h1, 6, lp=2300); r2 = amp(np.roll(c1, 500) + 0.9 * np.roll(h1, 350), 7, lp=2100)       # две дорожки ритма, слева и справа
+    r1 = amp(c1 + 0.9 * h1, r_gain[0], lp=2300); r2 = amp(np.roll(c1, 500) + 0.9 * np.roll(h1, 350), r_gain[1], lp=2100)       # две дорожки ритма, слева и справа
     b_ = S.fs('bas', bass, 34, human=(4, 4)); d_ = filt(S.fs('barabany', dr, drums=True, human=(3, 4)), 'lp', 6500)
-    mix = stereo(lvl(ld, 0), 0.0) + stereo(lvl(r1, -8.5), -0.75) + stereo(lvl(r2, -8.5), 0.75) + lvl(even(filt(b_, 'lp', 1800), S.spb * 2, 0.7, 5), -2) + lvl(d_, -0.5) + extra
+    mix = stereo(lvl(ld, 0), 0.0) + stereo(lvl(r1, r_db), -0.75) + stereo(lvl(r2, r_db), 0.75) + lvl(even(filt(b_, 'lp', 1800), S.spb * 2, 0.7, 5), -2) + lvl(d_, -0.5) + extra
     if harm: mix = mix + stereo(lvl(hm, -6), 0.3)
     return S.mid(even(filt(S.reverb(mix, 0.6, 0.07, lp=2500), 'lp', 7500), S.spb * 4))
 def pw(b, r, dur, v=104): return [(b, dur, r, v), (b, dur, r + 7, v - 5), (b, dur, r + 12, v - 9)]

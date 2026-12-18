@@ -1,0 +1,18 @@
+== dvor-azart-v2 партии: bas 274, boj 163, garmoshka 54, gitara 436
+  вне лада: т.18 garmoshka ре# x1; т.19 bas ре# x2; т.19 gitara ре# x4; т.20 bas ре# x2; т.20 garmoshka ре# x1; т.20 gitara ре# x4; т.35 boj ре# x4; т.35 garmoshka ре# x4; т.36 boj ре# x8; т.36 garmoshka ре# x8
+  полутон между партиями (такт, шестнадцатых): т.10 garmoshka фа# / gitara соль x2; т.12 garmoshka фа# / gitara соль x2; т.15 garmoshka фа# / gitara соль x8; т.17 garmoshka соль / gitara фа# x6
+== match-rok-1-v2 партии: akkordy 490, bas 224, ritm 128, solo-niz 36, solo-odin 26, solo 36, vtoroj-golos 22
+  вне лада: т.32 solo соль# x1; т.32 solo-niz соль# x1
+  полутон между партиями (такт, шестнадцатых): т.11 akkordy си / solo-odin до x2; т.19 akkordy си / solo до x2; т.19 akkordy си / solo-niz до x2
+== match-rok-3-v2 партии: akkordy 310, bas 220, solo-niz 10, solo-odin 69, solo 10, vtoroj-golos 30
+  вне лада: нет
+  полутон между партиями (такт, шестнадцатых): нет
+== match-organ-1-v2 партии: organ-levaya 336, organ-pedal 240, organ-pravaya 111
+  вне лада: т.15 organ-levaya соль# x8; т.16 organ-levaya соль# x2; т.16 organ-pravaya соль# x1; т.28 organ-pravaya до# x1; т.28 organ-pravaya ре# x1; т.28 organ-pravaya соль# x1; т.28 organ-pravaya фа# x1; т.32 organ-levaya соль# x3; т.32 organ-pravaya соль# x2
+  полутон между партиями (такт, шестнадцатых): т.23 organ-pedal ми / organ-pravaya фа x2; т.28 organ-pedal ля / organ-pravaya соль# x1
+== match-organ-2-v2 партии: organ-levaya 344, organ-pedal 128, organ-pravaya 213
+  вне лада: т.32 organ-pravaya ля# x1; т.32 organ-pravaya соль# x1; т.32 organ-pravaya фа# x1
+  полутон между партиями (такт, шестнадцатых): т.11 organ-levaya си / organ-pravaya до x1; т.27 organ-levaya си / organ-pravaya до x1; т.32 organ-levaya си / organ-pravaya ля# x1; т.32 organ-levaya соль / organ-pravaya фа# x1
+== match-organ-3-v2 партии: bas 207, organ-levaya 192, organ-pedal 207, organ-pravaya 240
+  вне лада: т.19 organ-pravaya до# x2; т.23 organ-pravaya соль# x2; т.24 bas ре# x2; т.24 bas соль# x1; т.24 organ-levaya ре# x2; т.24 organ-pedal ре# x2; т.24 organ-pedal соль# x1; т.24 organ-pravaya ре# x8; т.24 organ-pravaya соль# x2; т.31 bas ре# x2; т.31 bas соль# x1; т.31 organ-levaya ре# x3; т.31 organ-pedal ре# x2; т.31 organ-pedal соль# x1; т.32 bas ля# x1; т.32 bas ре# x2; т.32 organ-levaya ре# x3; т.32 organ-pedal ля# x1; т.32 organ-pedal ре# x2; т.32 organ-pravaya ре# x1
+  полутон между партиями (такт, шестнадцатых): т.2 bas си / organ-pravaya до x2; т.2 organ-pedal си / organ-pravaya до x2; т.4 bas си / organ-pravaya до x2; т.4 bas фа# / organ-pravaya соль x1; т.4 organ-pedal си / organ-pravaya до x2; т.4 organ-pedal фа# / organ-pravaya соль x2; т.6 organ-levaya до / organ-pravaya си x1; т.8 bas си / organ-pravaya до x2; т.8 bas фа# / organ-pravaya соль x1; т.8 organ-pedal си / organ-pravaya до x2; т.8 organ-pedal фа# / organ-pravaya соль x2; т.20 organ-levaya си / organ-pravaya до x1; т.20 organ-levaya соль / organ-pravaya фа# x1; т.23 bas ля / organ-pravaya соль# x1; т.31 organ-levaya ре# / organ-pravaya ми x2; т.32 organ-levaya си / organ-pedal ля# x1
