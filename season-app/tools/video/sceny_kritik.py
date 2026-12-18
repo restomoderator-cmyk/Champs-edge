@@ -90,6 +90,66 @@ PL_PX = 6
 PL_M = {7: 6, 6: 5, 8: 7}       # размер точки Малого из PixelLab вместо размеров v1: голова выходит как в v1
 
 
+# v8 (19.12.2026): герои, утверждённые владельцем. Режиссура v1, меняются только рисунки.
+# Малой в шлеме из PixelLab по референсу владельца (ключ "maloy": "shlem_19dec"): кадр 40x40 с плечами
+# (art/maloy-shlem-pixellab-19dec/40x40). Голова там 30 строк, у художницы была 47 из 64, поэтому точка крупнее
+# (7 -> 11, 6 -> 9): голова в кадре того же роста, что в v1. Снизу свитер продлён на 4 строки (уходит за борт).
+# Дед с контуром (ключ "ded": "kontur"): сборки 40x48 из art/pixellab-ded-kontur/sborka, рот по голосу.
+FACES_SH19 = os.path.join(K.ART, 'maloy-shlem-pixellab-19dec')
+SH19 = False
+SH_M = {7: 11, 6: 9, 8: 13}
+DED_K_DIR = os.path.join(K.ART, 'pixellab-ded-kontur', 'sborka')
+DED_K = False
+DK_PX = 10                      # точка Деда с контуром: рисунок 48 строк закрывает место до борта, как 55 строк v1 при 9
+DK_BODY = {'note': 'bloknot'}
+
+
+@lru_cache(maxsize=64)
+def face19(view, emo):
+    for e in (emo, NEAR.get(emo, 'norm'), 'norm'):
+        p = os.path.join(FACES_SH19, '40x40', 'maloy_shlem%s_%s.png' % (view, e))
+        if os.path.exists(p):
+            a = Image.open(p).convert('RGBA')
+            out = Image.new('RGBA', (40, 44), (0, 0, 0, 0))
+            out.paste(a, (0, 0))
+            row = a.crop((0, 39, 40, 40))
+            for k in range(4):
+                out.paste(row, (0, 40 + k))
+            return out
+    raise FileNotFoundError('нет лица %s %s в %s' % (view, emo, FACES_SH19))
+
+
+@lru_cache(maxsize=128)
+def ded_k_fig(body, emo, r):
+    """Сборка Деда с контуром: тело body, лицо emo, фаза рта r (0 закрыт, 1 полуоткрыт, 2 открыт). Кадры рта
+    нарисованы для лиц norm, smirk, strog; у остальных лиц (взгляд вниз, подмигивание) рот берётся с лица norm."""
+    L = lambda n: Image.open(os.path.join(DED_K_DIR, 'ded_kontur_%s_%s.png' % (body, n))).convert('RGBA')
+    if not r:
+        return L(emo)
+    p = os.path.join(DED_K_DIR, 'ded_kontur_%s_%s_rot%d.png' % (body, emo, r))
+    if os.path.exists(p):
+        return Image.open(p).convert('RGBA')
+    fig = L(emo).copy()
+    box = (14, 19, 26, 26)
+    fig.paste(L('norm_rot%d' % r).crop(box), box[:2])
+    return fig
+
+
+def ded_k(img, S, t, f, body, emo, cx=DED_X, px=DK_PX, top=HEAD_Y + 14, fps=5):
+    """Дед с контуром за бортом: верх головы в top, низ срезан бортом. body: 'cross', 'note', 'palec' (жест пальцем,
+    две фазы, пока говорит). Рот открывается по громкости голоса (rot). В паузе на спокойном лице моргает."""
+    body = DK_BODY.get(body, body)
+    if body == 'palec':
+        body = 'palec%d' % (1 + (int(t * fps) % 2 if speaking(S, t) else 0))
+    if emo == 'norm' and not speaking(S, t) and (t % 3.4) < 0.09 and t > 0.4:
+        emo = 'morg'
+    fig = ded_k_fig(body, emo, rot(S, t))
+    big = fig.resize((fig.width * px, fig.height * px), Image.NEAREST)
+    x0, y0 = int(cx - big.width / 2), int(top + (0 if (f // 12) % 2 else px // 2))
+    big = big.crop((0, 0, big.width, max(1, min(big.height, LEDGE + 2 - y0))))
+    img.paste(big, (x0, y0), big)
+
+
 @lru_cache(maxsize=128)
 def _pl(name):
     return Image.open(os.path.join(FACES_PL, name + '.png')).convert('RGBA')
@@ -263,6 +323,14 @@ def bust(img, t, f, view, emo, px, cx, dy=0, blink=True, dim=1.0, x0=None, x1=No
         big = fig.resize((fig.width * p, fig.height * p), Image.NEAREST)
         bob = 0 if (f // 14) % 2 else p // 2
         x, y = int(cx - big.width / 2), LEDGE + 2 - 59 * px + bob + dy - 12 * p
+    elif SH19:                                              # v8: кадр 40x40 с плечами, голова ростом как в v1
+        if blink and emo in CALM and (t % 3.1) < 0.07 and t > 0.4:
+            emo = 'morg'
+        fig = face19(view, emo)
+        p = SH_M.get(px, px * 3 // 2)
+        big = fig.resize((fig.width * p, fig.height * p), Image.NEAREST)
+        bob = 0 if (f // 14) % 2 else p // 2
+        x, y = int(cx - big.width / 2), LEDGE + 2 - 41 * p + bob + dy
     else:
         if blink and emo in CALM and (t % 3.1) < 0.07 and t > 0.4:
             emo = 'morg'
@@ -427,7 +495,9 @@ def sc_q(img, S, t, f):
     """На тренировке получается, а в игре нет? Малой в шлеме крупно, глаза круглые. Дед рядом, прищур.
     Над шлемом уже бубнит тёмное облачко. Камера едет вдоль борта."""
     bg(img, t, 'calm', drift=20 + t * 40)
-    if DED_PL:
+    if DED_K:
+        ded_k(img, S, t, f, 'cross', 'smirk', cx=DED_X - 20)
+    elif DED_PL:
         ded_pl(img, S, t, f, 'cross', 'smirk', cx=DED_X - 20)
     elif DED_V3:
         ded_v3(img, S, t, f, 'ded_prishur', 'smirk', cx=DED_X - 20)
@@ -545,7 +615,9 @@ def sc_send(img, S, t, f):
     if k >= 1.0:                                            # сел на трибуну: до героев, он далеко
         critic(img, t, f, cx, cy + int(3 * math.sin(t * 5)), s, S['TX']['bla'], note_dt=nd if nd >= 0 else None)
     dtop = HEAD_Y + int(18 * (1 - ease_out(dt / 0.16)))
-    if DED_PL:                                              # v7: жест вернулся, палец вверх, две фазы
+    if DED_K:                                               # v8: палец вверх, две фазы, как ded_palec_1/2 в v1
+        ded_k(img, S, t, f, 'palec', 'strog', cx=DED_X - 10, top=dtop + 14)
+    elif DED_PL:                                            # v7: жест вернулся, палец вверх, две фазы
         ded_pl(img, S, t, f, 'palec', 'strog', cx=DED_X - 10, top=dtop)
     elif DED_V3:                                            # без руки: строгое «нет», говорит ртом
         put(img, ded_v3_fig('sit', 'net', rot(S, t)), PX2, DED_X - 10, dtop + (0 if (f // 12) % 2 else PX2 // 2))
@@ -568,7 +640,9 @@ def sc_later(img, S, t, f):
     dt = t - T['later']
     bg(img, t, 'calm', drift=(t - T['send']) * 10)
     critic(img, t, f, STAND[0], STAND[1] + int(3 * math.sin(t * 5)), 0.8, S['TX']['bla'], note_dt=t - T['note'])
-    if DED_PL:
+    if DED_K:                                               # как в v1: говорит и через раз опускает взгляд в блокнот
+        ded_k(img, S, t, f, 'note', 'norm' if (f // 6) % 2 else 'vniz', cx=DED_X - 10)
+    elif DED_PL:
         ded_pl(img, S, t, f, 'note', 'norm' if (f // 6) % 2 else 'vniz', cx=DED_X - 10)
     elif DED_V3:                                            # как в v1: говорит и через раз опускает взгляд в блокнот
         if (f // 6) % 2:
@@ -607,10 +681,17 @@ def sc_trust(img, S, t, f):
 
 def sc_card(img, S, t, f):
     """Шпаргалка v7. С новыми лицами Дед без пальца: усмешка, один раз подмигивает."""
-    if not (DED_HI or DED_V3 or DED_PL):
+    if not (DED_HI or DED_V3 or DED_PL or DED_K):
         return V7.card(img, S, t, f)
     dt = t - S['T']['card']
     keep = V7.ded_lib
+    if DED_K:                                               # v8: палец, усмешка, один раз подмигивает
+        V7.ded_lib = lambda im, S_, t_, f_, frames, fps=6, cx=DED_X, px=PX2, top=HEAD_Y, always=False: ded_k(
+            im, S_, t_, f_, 'palec', 'podmig' if 0.9 <= dt < 1.5 else 'smirk', cx=cx + 6, px=9, top=top + 34, fps=fps)
+        try:
+            return V7.card(img, S, t, f)
+        finally:
+            V7.ded_lib = keep
     if DED_PL:                                              # v7: палец, усмешка, один раз подмигивает
         V7.ded_lib = lambda im, S_, t_, f_, frames, fps=6, cx=DED_X, px=PX2, top=HEAD_Y, always=False: ded_pl(
             im, S_, t_, f_, 'palec', 'podmig' if 0.9 <= dt < 1.5 else 'smirk', cx=cx, px=6, top=top, fps=fps)
@@ -645,12 +726,14 @@ def marks(spec, lang, clock):
 
 def frame(spec, lang, L, clock, timing, t, f):
     """Кадр без субтитров, рамки и кинескопа (их кладёт build_tryuk). Возвращает (картинка, это_финал)."""
-    global OLD, DED_HI, DED_V3, FACES_DIR, PL, DED_PL
+    global OLD, DED_HI, DED_V3, FACES_DIR, PL, DED_PL, SH19, DED_K
     OLD = {'old': True, 'old_face': 'face', 'hires': 'hires'}.get(spec.get('maloy'), False)
     FACES_DIR = {'nash_stil': FACES_NASH, 'staroe': FACES_STAR, 'staroe2': FACES_STAR2,
-                 'pixellab': FACES_PL}.get(spec.get('maloy'), FACES)
+                 'pixellab': FACES_PL, 'shlem_19dec': FACES_SH19}.get(spec.get('maloy'), FACES)
     PL = spec.get('maloy') == 'pixellab'
     DED_PL = spec.get('ded') == 'pixellab'
+    SH19 = spec.get('maloy') == 'shlem_19dec'
+    DED_K = spec.get('ded') == 'kontur'
     DED_HI = spec.get('ded') == 'hires'
     DED_V3 = spec.get('ded') == 'v3_rot'
     T = marks(spec, lang, clock)

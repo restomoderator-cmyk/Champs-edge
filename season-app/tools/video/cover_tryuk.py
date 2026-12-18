@@ -92,11 +92,18 @@ def helmet_cover(c):
     px = c.get('helmet_px', 14)
     ft = c.get('face_top', 930)
     C._glow(img, K.W // 2, ft + 330)
-    big = KR.face(view, emo).resize((64 * px, 64 * px), Image.NEAREST)
+    if c.get('helmet_set') == 'shlem_19dec':                # Малой в шлеме из PixelLab (утверждён 19.12.2026): кадр 40x40
+        px = c.get('helmet_px', 22)                         # с плечами, точка 22 даёт голову того же роста, что 64x64 при 14
+        fig = KR.face19(view, emo)
+        big = fig.resize((fig.width * px, fig.height * px), Image.NEAREST)
+        ft -= 5 * px                                        # над шлемом в кадре 5 пустых строк
+    else:
+        big = KR.face(view, emo).resize((64 * px, 64 * px), Image.NEAREST)
     x0 = ZC - big.width // 2 + c.get('helmet_dx', 40)
     img.alpha_composite(big, (x0, ft))
     if c.get('bla'):
-        img = bla_arrow(img, c, ft, (x0 + 200, ft + 150))
+        ft0 = c.get('face_top', 930)
+        img = bla_arrow(img, c, ft0, (x0 + 200 + (60 if c.get('helmet_set') else 0), ft0 + 150))
     return img
 
 
