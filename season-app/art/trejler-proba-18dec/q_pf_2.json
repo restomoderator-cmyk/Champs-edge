@@ -1,0 +1,15 @@
+{
+ "description": "First-person point of view of a hockey player walking through a dark arena corridor toward the ice. At the bottom of the frame: two hands in big padded teal-and-white hockey gloves, one reaching forward toward a heavy double door at the end of the corridor, the other holding a hockey stick. Bright white-blue light bursts through the vertical gap between the doors and spills on the rubber floor. A small blank sign plate above the door. Dark navy walls, pipes on the ceiling. Flat retro pixel art game background, large chunky pixels, limited dark navy and teal palette with warm yellow light accents, simple flat shapes, soft dithering-free gradients, no anti-aliasing, no text, no logos, no brand marks.",
+ "image_size": {
+  "width": 320,
+  "height": 180
+ },
+ "no_background": false,
+ "text_guidance_scale": 8,
+ "outline": "lineless",
+ "shading": "flat shading",
+ "detail": "low detail",
+ "color_image": {
+  "file": "st_corridor.png"
+ }
+}

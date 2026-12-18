@@ -1,0 +1,15 @@
+{
+ "description": "First-person point of view of a hockey player stepping onto the ice of a huge packed arena. At the bottom of the frame: two hands in padded teal-and-white hockey gloves gripping a hockey stick, the blade on the ice. Ahead: a wide white ice rink with red and blue lines, enormous stands filled with thousands of tiny spectators rising on all sides, a big scoreboard cube hanging from the roof, bright floodlights with light beams, camera flashes in the crowd. Epic wide-angle view. Flat retro pixel art game background, large chunky pixels, limited dark navy and teal palette with warm yellow light accents, simple flat shapes, soft dithering-free gradients, no anti-aliasing, no text, no logos, no brand marks.",
+ "image_size": {
+  "width": 320,
+  "height": 180
+ },
+ "no_background": false,
+ "text_guidance_scale": 8,
+ "outline": "lineless",
+ "shading": "flat shading",
+ "detail": "low detail",
+ "color_image": {
+  "file": "st_away.png"
+ }
+}
