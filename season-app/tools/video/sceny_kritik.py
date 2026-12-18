@@ -80,6 +80,39 @@ FACES_STAR = os.path.join(K.ART, 'maloy-shlem-staroe-razreshenie-18dec', 'x2')
 FACES_STAR2 = os.path.join(K.ART, 'maloy-shlem-staroe-razreshenie-v2-18dec', 'x2')
 V3_D = os.path.join(K.ART, 'ded-litsa-hires-18dec', 'fc_grandfather_%s.png')
 DED_V3 = False
+# v7: все рисунки героев и три анимации Малого сделаны в PixelLab (art/pixellab-tryuk5-18dec, нарезка tools/pixellab/narezka.py).
+# Малой 96x96, голова и плечи (ключ "maloy": "pixellab"), Дед 64x96 по пояс с руками (ключ "ded": "pixellab"). Точка
+# рисунка у обоих равна двум точкам холста; в общем кадре оба стоят в размере 6 (головы как в v1), точка одна.
+FACES_PL = os.path.join(K.ART, 'pixellab-tryuk5-18dec')
+PL = False                      # Малой из PixelLab: включает анимации поворота, кивка и «сник»
+DED_PL = False
+PL_PX = 6
+PL_M = {7: 6, 6: 5, 8: 7}       # размер точки Малого из PixelLab вместо размеров v1: голова выходит как в v1
+
+
+@lru_cache(maxsize=128)
+def _pl(name):
+    return Image.open(os.path.join(FACES_PL, name + '.png')).convert('RGBA')
+
+
+def pl_anim(name, dt, step=0.045):
+    """Кадр анимации PixelLab (9 кадров) по времени от начала движения; None, когда движение кончилось."""
+    i = int(dt / step)
+    return _pl('maloy_anim_%s_%d' % (name, i)) if PL and 0 <= dt and i <= 8 else None
+
+
+def ded_pl(img, S, t, f, body, emo, cx=DED_X, px=PL_PX, top=HEAD_Y, gest=False, fps=5):
+    """Дед из PixelLab: тело body ('cross', 'note', 'palec'), лицо emo, рот по голосу. Холст один на все кадры,
+    поэтому голова не прыгает. gest: жест пальцем, две фазы, пока говорит."""
+    if body == 'palec':
+        body = 'palec%d' % (1 + (int(t * fps) % 2 if speaking(S, t) else 0))
+    if emo == 'norm' and not speaking(S, t) and (t % 3.4) < 0.09 and t > 0.4:
+        emo = 'morg'
+    fig = _pl('ded_%s_%s_rot%d' % (body, emo, rot(S, t))).crop((0, 6, 64, 96))
+    big = fig.resize((fig.width * px, fig.height * px), Image.NEAREST)
+    x0, y0 = int(cx - big.width / 2), int(top + (0 if (f // 12) % 2 else px // 2))
+    big = big.crop((0, 0, big.width, max(1, min(big.height, LEDGE + 2 - y0))))
+    img.paste(big, (x0, y0), big)
 
 
 def _v3_name(emo, rot):
@@ -183,7 +216,7 @@ def ded_hi(img, f, body, emo, cx=DED_X, px=PX2, top=HEAD_Y, dx=0, crop_b=LEDGE +
     img.paste(big, (x0, y0), big)
 
 
-def bust(img, t, f, view, emo, px, cx, dy=0, blink=True, dim=1.0, x0=None, x1=None):
+def bust(img, t, f, view, emo, px, cx, dy=0, blink=True, dim=1.0, x0=None, x1=None, anim=None):
     """Малой за бортом. Новый вид: лицо в шлеме по плечи, моргает на 2 кадра раз в 3 с (на спокойных лицах).
     Прежний вид (OLD): три четверти = спрайт анфас без шлема с прежними лицами (слушает критика),
     профиль = поза художницы в шлеме и с клюшкой на льду (игрок): стоит или в стойке.
@@ -222,6 +255,14 @@ def bust(img, t, f, view, emo, px, cx, dy=0, blink=True, dim=1.0, x0=None, x1=No
             jit = (p // 2 if (f // 2) % 2 else -(p // 2)) if emo == 'strah' else 0
             bob = 0 if (f // 14) % 2 else p // 2
             x, y = int(cx - big.width / 2) + jit, LEDGE - 40 * p + bob + dy
+    elif PL:                                                # v7: кадр 96x96, верх шлема там же, где в v1
+        if blink and emo in CALM and (t % 3.1) < 0.07 and t > 0.4:
+            emo = 'morg'
+        fig = anim if anim is not None else face(view, emo)   # anim: готовый кадр анимации PixelLab
+        p = PL_M.get(px, px)
+        big = fig.resize((fig.width * p, fig.height * p), Image.NEAREST)
+        bob = 0 if (f // 14) % 2 else p // 2
+        x, y = int(cx - big.width / 2), LEDGE + 2 - 59 * px + bob + dy - 12 * p
     else:
         if blink and emo in CALM and (t % 3.1) < 0.07 and t > 0.4:
             emo = 'morg'
@@ -386,7 +427,9 @@ def sc_q(img, S, t, f):
     """На тренировке получается, а в игре нет? Малой в шлеме крупно, глаза круглые. Дед рядом, прищур.
     Над шлемом уже бубнит тёмное облачко. Камера едет вдоль борта."""
     bg(img, t, 'calm', drift=20 + t * 40)
-    if DED_V3:
+    if DED_PL:
+        ded_pl(img, S, t, f, 'cross', 'smirk', cx=DED_X - 20)
+    elif DED_V3:
         ded_v3(img, S, t, f, 'ded_prishur', 'smirk', cx=DED_X - 20)
     elif DED_HI:
         ded_hi(img, f, 'ded_prishur', 'smirk_big_hires', cx=DED_X - 20)
@@ -474,7 +517,8 @@ def sc_late(img, S, t, f):
         V4.red_wash(img, t, RX, TOP, LEDGE, 0.30)
     dimmer(img, 0, MID, 0.5 * k)
     bust(img, t, f, '34', 'hitrost' if k > 0.5 else 'norm', 6, LX, dim=1 - 0.4 * k, x1=MID - 6)
-    bust(img, t, f, 'profil', emo, 6, RX, dy=(int(10 * smooth(d2 / 0.3)) if d2 >= 0 else 0), x0=MID + 6)
+    bust(img, t, f, 'profil', emo, 6, RX, dy=(int(10 * smooth(d2 / 0.3)) if d2 >= 0 else 0), x0=MID + 6,
+         anim=pl_anim('snik', d2))                          # v7: голова никнет, слеза появляется (анимация PixelLab)
     divider(img, t, 9.0)
     critic(img, t, f, cx, cy, 0.8 + 0.1 * k, S['TX']['bla'], jit=(5 if (f // 3) % 2 else -5))
 
@@ -501,7 +545,9 @@ def sc_send(img, S, t, f):
     if k >= 1.0:                                            # сел на трибуну: до героев, он далеко
         critic(img, t, f, cx, cy + int(3 * math.sin(t * 5)), s, S['TX']['bla'], note_dt=nd if nd >= 0 else None)
     dtop = HEAD_Y + int(18 * (1 - ease_out(dt / 0.16)))
-    if DED_V3:                                              # без руки: строгое «нет», говорит ртом
+    if DED_PL:                                              # v7: жест вернулся, палец вверх, две фазы
+        ded_pl(img, S, t, f, 'palec', 'strog', cx=DED_X - 10, top=dtop)
+    elif DED_V3:                                            # без руки: строгое «нет», говорит ртом
         put(img, ded_v3_fig('sit', 'net', rot(S, t)), PX2, DED_X - 10, dtop + (0 if (f // 12) % 2 else PX2 // 2))
     elif DED_HI:                                            # без руки: строгое «нет», пока говорит, качает головой
         sh = (2 if int(t * 5) % 2 else -2) if speaking(S, t) else 0
@@ -522,7 +568,9 @@ def sc_later(img, S, t, f):
     dt = t - T['later']
     bg(img, t, 'calm', drift=(t - T['send']) * 10)
     critic(img, t, f, STAND[0], STAND[1] + int(3 * math.sin(t * 5)), 0.8, S['TX']['bla'], note_dt=t - T['note'])
-    if DED_V3:                                              # как в v1: говорит и через раз опускает взгляд в блокнот
+    if DED_PL:
+        ded_pl(img, S, t, f, 'note', 'norm' if (f // 6) % 2 else 'vniz', cx=DED_X - 10)
+    elif DED_V3:                                            # как в v1: говорит и через раз опускает взгляд в блокнот
         if (f // 6) % 2:
             ded_v3(img, S, t, f, 'note', 'norm', cx=DED_X - 10)
         else:
@@ -533,7 +581,7 @@ def sc_later(img, S, t, f):
         ded(img, S, t, f, 'note', 'norm', cx=DED_X - 10)
     else:
         put(img, V7.lib('ded_bloknot_pishet'), PX2, DED_X - 10, HEAD_Y + (0 if (f // 12) % 2 else PX2 // 2))
-    bust(img, t, f, '34', 'norm' if dt < 0.7 else 'sobran', 7, 790)
+    bust(img, t, f, '34', 'norm' if dt < 0.7 else 'sobran', 7, 790, anim=pl_anim('kivok', dt - 0.7))   # v7: кивок
 
 
 def sc_trust(img, S, t, f):
@@ -543,7 +591,10 @@ def sc_trust(img, S, t, f):
     dt, df = t - T['trust'], t - T['find']
     bg(img, t, 'calm' if df < 1.3 else 'cheer', drift=dt * 14)
     critic(img, t, f, 704, 650 + int(3 * math.sin(t * 5)), 0.6, S['TX']['bla'], note_dt=t - T['note'])
-    if dt < 0.14:
+    turn = pl_anim('povorot', dt - 0.04)
+    if PL and dt < 0.04 + 9 * 0.045:                        # v7: голова поворачивается в профиль (анимация PixelLab)
+        bust(img, t, f, '34', 'sobran', 7, 268 - int(18 * clamp((dt - 0.04) / 0.4)), anim=turn)
+    elif dt < 0.14:
         bust(img, t, f, '34', 'sobran', 7, 268)
     else:
         emo = 'reshimost' if df < 1.35 else 'radost'
@@ -556,10 +607,17 @@ def sc_trust(img, S, t, f):
 
 def sc_card(img, S, t, f):
     """Шпаргалка v7. С новыми лицами Дед без пальца: усмешка, один раз подмигивает."""
-    if not (DED_HI or DED_V3):
+    if not (DED_HI or DED_V3 or DED_PL):
         return V7.card(img, S, t, f)
     dt = t - S['T']['card']
     keep = V7.ded_lib
+    if DED_PL:                                              # v7: палец, усмешка, один раз подмигивает
+        V7.ded_lib = lambda im, S_, t_, f_, frames, fps=6, cx=DED_X, px=PX2, top=HEAD_Y, always=False: ded_pl(
+            im, S_, t_, f_, 'palec', 'podmig' if 0.9 <= dt < 1.5 else 'smirk', cx=cx, px=6, top=top, fps=fps)
+        try:
+            return V7.card(img, S, t, f)
+        finally:
+            V7.ded_lib = keep
     if DED_V3:
         V7.ded_lib = lambda im, S_, t_, f_, frames, fps=6, cx=DED_X, px=PX2, top=HEAD_Y, always=False: ded_v3(
             im, S_, t_, f_, 'sit', 'podmig' if 0.9 <= dt < 1.5 else 'smirk', cx=cx, px=px, top=top)
@@ -587,9 +645,12 @@ def marks(spec, lang, clock):
 
 def frame(spec, lang, L, clock, timing, t, f):
     """Кадр без субтитров, рамки и кинескопа (их кладёт build_tryuk). Возвращает (картинка, это_финал)."""
-    global OLD, DED_HI, DED_V3, FACES_DIR
+    global OLD, DED_HI, DED_V3, FACES_DIR, PL, DED_PL
     OLD = {'old': True, 'old_face': 'face', 'hires': 'hires'}.get(spec.get('maloy'), False)
-    FACES_DIR = {'nash_stil': FACES_NASH, 'staroe': FACES_STAR, 'staroe2': FACES_STAR2}.get(spec.get('maloy'), FACES)
+    FACES_DIR = {'nash_stil': FACES_NASH, 'staroe': FACES_STAR, 'staroe2': FACES_STAR2,
+                 'pixellab': FACES_PL}.get(spec.get('maloy'), FACES)
+    PL = spec.get('maloy') == 'pixellab'
+    DED_PL = spec.get('ded') == 'pixellab'
     DED_HI = spec.get('ded') == 'hires'
     DED_V3 = spec.get('ded') == 'v3_rot'
     T = marks(spec, lang, clock)

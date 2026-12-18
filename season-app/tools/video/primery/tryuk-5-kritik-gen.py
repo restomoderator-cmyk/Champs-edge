@@ -152,3 +152,16 @@ for l in ("ru", "en"):
     p = os.path.join(HERE, "tryuk-5-kritik-%s-v6.json" % l)
     json.dump(spec, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(p)
+
+
+# v7 (18.12.2026, проба владельца «что получится у PixelLab»): режиссура, голос, звук и надписи v1. Все рисунки героев
+# сделаны в PixelLab (art/pixellab-tryuk5-18dec): Малой в шлеме 3/4 и профиль, Дед по пояс с руками, жест с пальцем
+# вернулся. Три движения Малого тоже из PixelLab: поворот в профиль, кивок, «сник» со слезой.
+for l in ("ru", "en"):
+    spec = {"name": "Трюк 5 Критик", "ver": "v7", "maloy": "pixellab", "ded": "pixellab",
+            "version": VERSION + " v7: режиссура v1, все рисунки и три анимации героев из PixelLab.",
+            "director": "sceny_kritik", "langs": {l: LANGS[l]}, "text": {l: TEXT[l]}, "marks": MARKS, "sfx": SFX[l],
+            "outro": {"card_min": 2.0, "after_voice": 0.3, "hold": 0.9}}
+    p = os.path.join(HERE, "tryuk-5-kritik-%s-v7.json" % l)
+    json.dump(spec, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(p)
