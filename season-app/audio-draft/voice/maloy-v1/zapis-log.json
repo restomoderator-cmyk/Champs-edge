@@ -1,5 +1,5 @@
 {
- "chars": 9802,
+ "chars": 9853,
  "takes": [
   {
    "file": "maloy_sc_1b_01.mp3",
@@ -3022,6 +3022,24 @@
    "lufs": -16.3,
    "lead": 0.05,
    "tail_db": -51.1
+  },
+  {
+   "file": "maloy_p3_53a_02.mp3",
+   "line": "maloy_p3_53a_02",
+   "try": 4,
+   "say": "[с вызовом, упрямо] Вы же ходили, и стали Метеором.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Вы же ходили и стали метеором",
+   "dur": 2.18,
+   "f0": 97.0,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -70.1
   }
  ]
 }
