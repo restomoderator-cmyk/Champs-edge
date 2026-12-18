@@ -101,3 +101,16 @@ spec = {"name": "Трюк 5 Критик", "ver": "v2", "maloy": "old",
 p = os.path.join(HERE, "tryuk-5-kritik-ru-v2.json")
 json.dump(spec, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(p)
+
+# v3 (18.12.2026, решение владельца): только RU, режиссура и анимация v1 без изменений, заменены только лица Малого
+# на прежние (анфас, из трюков 1-4). Обложка v1 с прежним лицом.
+spec = {"name": "Трюк 5 Критик", "ver": "v3", "maloy": "old_face",
+        "version": VERSION + " v3: режиссура v1, лица Малого прежние (анфас, без шлема).",
+        "director": "sceny_kritik", "langs": {"ru": LANGS["ru"]}, "text": {"ru": TEXT["ru"]}, "marks": MARKS, "sfx": SFX["ru"],
+        "cover": {"ru": {"pose": "sit", "face": "wow", "blush": False, "sweat": False, "sparkles": False, "strict": True,
+                         "face_top": 1000, "l1": "ЗАСТЫЛ В ИГРЕ?", "l2": "КРИТИКА / НА ТРИБУНУ", "bla": "БЛА-БЛА",
+                         "bla_at": [300, 974], "suffix": "v3"}},
+        "outro": {"card_min": 2.0, "after_voice": 0.3, "hold": 0.9}}
+p = os.path.join(HERE, "tryuk-5-kritik-ru-v3.json")
+json.dump(spec, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print(p)

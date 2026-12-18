@@ -61,7 +61,15 @@ def bust(img, t, f, view, emo, px, cx, dy=0, blink=True, dim=1.0, x0=None, x1=No
     Прежний вид (OLD): три четверти = спрайт анфас без шлема с прежними лицами (слушает критика),
     профиль = поза художницы в шлеме и с клюшкой на льду (игрок): стоит или в стойке.
     dim < 1: половина кадра притемнена. x0, x1: края половины (рисунок не вылезает за черту)."""
-    if OLD:
+    if OLD == 'face':                                       # v3: режиссура v1, только лицо прежнее (анфас, без шлема)
+        p = {6: 11, 7: 13, 8: 15}.get(px, 13)
+        fig = K.figure('hero', 'stand_kit', OLD_FACE.get(emo, 'norm'), False)
+        bb = fig.getbbox()
+        fig = fig.crop((0, bb[1], 40, bb[1] + 40))
+        big = fig.resize((fig.width * p, fig.height * p), Image.NEAREST)
+        bob = 0 if (f // 14) % 2 else px // 2
+        x, y = int(cx - big.width / 2), LEDGE + 2 - 59 * px + bob + dy
+    elif OLD:
         if view == 'profil':
             pose = V7.P_SQUAT if emo in ('reshimost', 'radost') else V7.P_STAND
             fig = K.sprite(pose)
@@ -405,7 +413,7 @@ def marks(spec, lang, clock):
 def frame(spec, lang, L, clock, timing, t, f):
     """Кадр без субтитров, рамки и кинескопа (их кладёт build_tryuk). Возвращает (картинка, это_финал)."""
     global OLD
-    OLD = spec.get('maloy') == 'old'
+    OLD = {'old': True, 'old_face': 'face'}.get(spec.get('maloy'), False)
     T = marks(spec, lang, clock)
     T['outro'] = timing.get('outro_at', 1e9)
     S = {'T': T, 'TX': spec['text'][lang], 'lang': lang, 'L': L, 'timing': timing}
