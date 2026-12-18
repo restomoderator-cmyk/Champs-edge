@@ -3,15 +3,15 @@
 (function () {
   var root = document.documentElement;
 
-  /* Язык задаёт только ссылка: edgeseason.com: русский, edgeseason.com/en/ (то есть ?lang=en): английский.
-     Переключателя нет. Чтобы английский гость не попадал на русские страницы, внутренние ссылки получают ?lang=en. */
+  /* Язык задаёт только ссылка: edgeseason.com английский, edgeseason.ru (ведёт сюда с ?lang=ru) русский.
+     Переключателя нет. Чтобы русский гость не попадал на английские страницы, внутренние ссылки получают ?lang=ru. */
   function keepLang() {
-    if (root.getAttribute('data-l') !== 'en') return;
+    if (root.getAttribute('data-l') !== 'ru') return;
     var a = document.querySelectorAll('a[href]');
     for (var i = 0; i < a.length; i++) {
       var h = a[i].getAttribute('href');
       if (!/^(\.\/|\.\.\/|privacy\.html|support\.html|index\.html)/.test(h) || /[?&]lang=/.test(h)) continue;
-      var p = h.split('#'); a[i].setAttribute('href', p[0] + (p[0].indexOf('?') < 0 ? '?' : '&') + 'lang=en' + (p[1] ? '#' + p[1] : ''));
+      var p = h.split('#'); a[i].setAttribute('href', p[0] + (p[0].indexOf('?') < 0 ? '?' : '&') + 'lang=ru' + (p[1] ? '#' + p[1] : ''));
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', keepLang); else keepLang();
