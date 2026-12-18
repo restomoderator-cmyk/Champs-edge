@@ -1,0 +1,72 @@
+== pobeda-a партии: litavry 2, med 7, organ 14, truba 7
+  вне лада: т.1 med си x1; т.1 organ ля x1; т.1 organ си x1; т.1 truba ми x1; т.2 med ми x1; т.2 organ ми x1
+  полутон между партиями (такт, шестнадцатых): нет
+== pobeda-b партии: bas 6, ritm 18, solo 7
+  вне лада: т.1 solo ми x1
+  полутон между партиями (такт, шестнадцатых): нет
+== porazhenie-a партии: gitara 14, strunnye 7
+  вне лада: нет
+  полутон между партиями (такт, шестнадцатых): т.1 gitara си / strunnye до x3
+== porazhenie-b партии: elektropiano 13, garmoshka 4
+  вне лада: нет
+  полутон между партиями (такт, шестнадцатых): т.1 elektropiano фа / garmoshka ми x7
+== slalom-a партии: bas 52, garmoshka 30, gitara 65, perebor 128, ukulele 192
+  вне лада: т.15 garmoshka соль# x1; т.16 bas соль# x1; т.16 gitara соль# x1; т.16 perebor соль# x4; т.16 ukulele соль# x4
+  полутон между партиями (такт, шестнадцатых): т.1 gitara си / perebor до x3; т.1 gitara си / ukulele до x4; т.3 gitara си / perebor до x2; т.4 gitara до / perebor си x2; т.4 gitara до / ukulele си x2; т.11 garmoshka си / perebor до x2; т.12 garmoshka си / perebor до x4; т.12 garmoshka си / ukulele до x3; т.16 garmoshka соль# / perebor соль x2
+== slalom-b партии: akkordeon 52, bas 64, gitara 35
+  вне лада: т.15 gitara соль# x1; т.16 akkordeon соль# x1; т.16 bas соль# x1
+  полутон между партиями (такт, шестнадцатых): нет
+== kviz-a партии: bas 32, marimba 128, vibrafon 16
+  вне лада: т.15 vibrafon соль# x1; т.16 marimba соль# x2
+  полутон между партиями (такт, шестнадцатых): т.12 marimba до / vibrafon си x2
+== kviz-b партии: bas 48, gitara 192, klarnet 11
+  вне лада: т.16 gitara соль# x3
+  полутон между партиями (такт, шестнадцатых): т.5 bas фа / gitara ми x7; т.6 bas фа / gitara ми x5; т.13 bas фа / gitara ми x7; т.14 bas фа / gitara ми x5
+== aerohokkej-a партии: bas 128, perebor 256, solo 48
+  вне лада: т.16 perebor соль# x5; т.16 solo соль# x1
+  полутон между партиями (такт, шестнадцатых): т.12 perebor до / solo си x2
+== aerohokkej-b партии: bas 72, organ 23
+  вне лада: т.16 organ соль# x1
+  полутон между партиями (такт, шестнадцатых): нет
+== grust-a партии: pianino 72, strunnye 48
+  вне лада: т.16 pianino соль# x1; т.16 strunnye соль# x1
+  полутон между партиями (такт, шестнадцатых): т.3 pianino до / strunnye си x2; т.5 pianino си / strunnye до x2
+== grust-b партии: gitara 72, violonchel 16
+  вне лада: т.12 gitara соль# x1; т.12 violonchel соль# x1
+  полутон между партиями (такт, шестнадцатых): нет
+== mogila-skripka партии: skripka 30, strunnye 76
+  вне лада: т.19 strunnye до# x1
+  полутон между партиями (такт, шестнадцатых): т.4 skripka до / strunnye си x2; т.8 skripka до / strunnye си x2; т.12 skripka до / strunnye си x2; т.16 skripka до / strunnye си x2
+== mogila-kvartet партии: alt 37, skripka-1 30, skripka-2 21, violonchel 18
+  вне лада: т.19 alt до# x1
+  полутон между партиями (такт, шестнадцатых): т.4 alt си / skripka-1 до x1; т.12 alt си / skripka-1 до x2
+== petlya-mogila-skripka партии: skripka 28, strunnye 64
+  вне лада: нет
+  полутон между партиями (такт, шестнадцатых): т.3 skripka до / strunnye си x2; т.7 skripka до / strunnye си x2; т.11 skripka до / strunnye си x2; т.15 skripka до / strunnye си x2
+== petlya-mogila-kvartet партии: alt 32, skripka-1 28, skripka-2 19, violonchel 24
+  вне лада: нет
+  полутон между партиями (такт, шестнадцатых): т.3 alt си / skripka-1 до x2; т.11 alt си / skripka-1 до x2
+== bed-bajki-a партии: bas 42, gul 48
+  вне лада: нет
+  полутон между партиями (такт, шестнадцатых): нет
+== bed-bajki-b партии: bas 16, gitara 78
+  вне лада: т.16 gitara соль# x2
+  полутон между партиями (такт, шестнадцатых): нет
+== bed-tryuki-a партии: bas 128
+  вне лада: нет
+  полутон между партиями (такт, шестнадцатых): нет
+== bed-tryuki-b партии: bas 128
+  вне лада: нет
+  полутон между партиями (такт, шестнадцатых): нет
+== udar-konsol партии: bas 5, solo 4
+  вне лада: нет
+  полутон между партиями (такт, шестнадцатых): нет
+== udar-arena партии: organ 12
+  вне лада: т.1 organ до# x1; т.1 organ соль# x1
+  полутон между партиями (такт, шестнадцатых): нет
+== udar-dvor партии: garmoshka 2, gitara 9
+  вне лада: т.1 garmoshka соль# x1
+  полутон между партиями (такт, шестнадцатых): нет
+== udar-rok партии: bas 4, ritm 12, solo 4
+  вне лада: т.1 ritm фа# x1
+  полутон между партиями (такт, шестнадцатых): нет
