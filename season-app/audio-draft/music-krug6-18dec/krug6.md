@@ -55,3 +55,4 @@
 
 Меню и раздевалка: `menu-fon-final-v3a` или `menu-fon-final-v3b` (выбирает владелец). Двор: день `dvor-den-final`, вечер `dvor-vecher-final` (круг 4).
 Матчи, все приняты: `match-rok-1-v3` (круг 4), `match-rok-2`, `match-rok-3-v2`, `match-organ-1-v4` (круг 5), `match-organ-2-v2`, `match-organ-3-v2`.
+- Круг 7: меню больше не режется из записи, новая музыка с нуля: `../music-krug7-18dec/krug7.md`.
