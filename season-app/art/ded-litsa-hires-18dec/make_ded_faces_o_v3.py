@@ -152,8 +152,9 @@ def vorchit():
 
 
 def net():
-    f = Small(); f.pair(B_LOW, 11); eyes(f, E_LINE, 15); f.mouth(M_LINE)
-    f.spr(['.mm.', 'mssm', 'mssm', 'mssm', 'mssm', 'mssmm', 'msssm', 'msssm', 'msssm', '.mmm.'], 31, 14)
+    f = Small(); f.pair(B_LOW, 11); eyes(f, E_LINE, 15)
+    f.mouth(['...kkkkkk...', '..########..', '.##......##.', '............'])
+    f.spr(['.rrr.', 'rrWWr', 'rWrWr', 'rWWrr', '.rrr.'], 34, 1, ic=True)
     return f
 
 
@@ -194,8 +195,8 @@ def somnenie():
 def zadumalsya():
     f = Small(); f.spr(B_UP, 11, 8); f.spr(B_FLAT, 21, 10, flip=True)
     f.spr(['.####.', '###WW#', '###WW#', '.####.'], 12, 11); f.spr(['######', '###WW#'], 22, 13)
-    f.mouth(['...kkkkkk...', '..#####.....', '............', '............'])
-    f.spr(['.mmmmmm.', 'mssssssm', 'msdsdsdm', 'mssssssm', '.mssssm.', '.mssssm.', '.mssssm.', '.mssssm.', '.mssssm.'], 20, 24)
+    f.mouth(['...kkkkkk...', '.......###..', '....###.....', '............'])
+    f.spr(['WWWWWWW', 'W#W#W#W', 'WWWWWWW'], 32, 1, ic=True); f.px(36, 6, 'W', True)
     return f
 
 
@@ -205,7 +206,9 @@ def gordost():
 
 
 def vostorg():
-    f = Small(); f.pair(B_UP, 8); f.spr(E_STAR, 12, 11); f.spr(E_STAR, 23, 11); blush(f); f.mouth(M_SMEH, 19)
+    f = Small(); f.pair(B_UP, 8)
+    ST = ['...#...', '..#y#..', '###y###', '#yyyyy#', '.#yyy#.', '#y###y#', '.#...#.']
+    f.spr(ST, 11, 10); f.spr(ST, 22, 10); blush(f); f.mouth(M_SMEH, 19)
     f.spr(SPARK, 36, 2, ic=True); f.spr(SPARK, 1, 5, ic=True); f.px(37, 13, 'y', True); f.px(2, 15, 'y', True); return f
 
 
@@ -239,6 +242,7 @@ EMO = [('norm', 'обычное', norm), ('joy', 'радость', joy), ('smeh'
 PAIRS = [('smirk', 'podmig'), ('stern', 'vorchit'), ('stern', 'net'), ('joy', 'gordost'), ('gordost', 'umilenie'),
          ('umilenie', 'sochuvstvie'), ('udivlenie', 'ispug'), ('ispug', 'trevoga'), ('somnenie', 'zadumalsya'),
          ('grust', 'ustal'), ('smeh', 'vostorg'), ('krik', 'smeh')]
+V2 = ('zadumalsya', 'net', 'vostorg')
 BG = (38, 43, 68); ICE = (192, 203, 220)
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
@@ -251,7 +255,8 @@ def main():
     res = {}
     for key, name, fn in EMO:
         im = fn().out()
-        im.save(os.path.join(HERE, 'fc_grandfather_%s_o_v3.png' % key))
+        v = '_v2' if key in V2 else ''      # версия 2: без рук, звёзды восторга; старые файлы не трогаем
+        im.save(os.path.join(HERE, 'fc_grandfather_%s_o_v3%s.png' % (key, v)))
         res[key] = (name, im)
     fh = ImageFont.truetype(FONT, 22); ft = ImageFont.truetype(FONT, 15); fs = ImageFont.truetype(FONT, 11)
     # лист 1: крупно (x7), 5 в ряд, плюс старые лица
@@ -266,7 +271,7 @@ def main():
     d.text((12, y), 'Для сравнения: старые лица Деда из игры', font=fh, fill=(254, 231, 97))
     for i, k in enumerate(('norm', 'joy', 'sad', 'smirk', 'stern', 'wow')):
         sh.alpha_composite(up(Image.open(os.path.join(ASSETS, 'fc_grandfather_%s_o.png' % k)).convert('RGBA'), 5), (20 + i * 230, y + 34))
-    sh.save(os.path.join(HERE, 'Лица Деда 40x33, набор (18.12.2026 %s).png' % STAMP))
+    sh.save(os.path.join(HERE, 'Лица Деда 40x33 v2, набор (18.12.2026 %s).png' % STAMP))
     # лист 2: мелко, 40x33 рядом с высоким разрешением, тёмный и светлый фон
     cw = 150; COLS = 10; rowh = 72 + 18
     s2 = Image.new('RGBA', (20 + COLS * cw, 2 * (24 + 2 * rowh) + 8), BG + (255,)); d = ImageDraw.Draw(s2)
@@ -280,12 +285,12 @@ def main():
         for i, (key, name, fn) in enumerate(EMO):
             x = 10 + (i % COLS) * cw; yy = y + 22 + (i // COLS) * rowh
             s2.alpha_composite(res[key][1], (x, yy + 20))
-            big = os.path.join(HERE, 'fc_grandfather_%s_big_hires.png' % key)
+            big = os.path.join(HERE, 'fc_grandfather_%s_big_hires%s.png' % (key, '_v2' if key in ('zadumalsya', 'net') else ''))
             if os.path.exists(big):
                 s2.alpha_composite(Image.open(big).convert('RGBA'), (x + 44, yy))
             d.text((x + 4, yy + 72), name[:17], font=fs, fill=(255, 255, 255) if bg == BG else (24, 20, 37))
         y += 24 + 2 * rowh
-    s2.save(os.path.join(HERE, 'Лица Деда 40x33 рядом с высоким разрешением, мелко (18.12.2026 %s).png' % STAMP))
+    s2.save(os.path.join(HERE, 'Лица Деда 40x33 v2 рядом с высоким разрешением, мелко (18.12.2026 %s).png' % STAMP))
     # лист 3: пары
     K = 5; pw = 2 * 40 * K + 110; prow = 33 * K + 30
     nr = (len(PAIRS) + 3) // 4
@@ -297,7 +302,7 @@ def main():
             s3.alpha_composite(up(res[k][1], K), (x + j * 40 * K, y))
             d.text((x + j * 40 * K + 10, y + 33 * K + 2), res[k][0], font=ft, fill=(255, 255, 255))
             s3.alpha_composite(res[k][1], (x + 2 * 40 * K + 6, y + 10 + j * 50))
-    s3.save(os.path.join(HERE, 'Лица Деда 40x33, пары (18.12.2026 %s).png' % STAMP))
+    s3.save(os.path.join(HERE, 'Лица Деда 40x33 v2, пары (18.12.2026 %s).png' % STAMP))
 
 
 if __name__ == '__main__':

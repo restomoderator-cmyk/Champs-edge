@@ -275,58 +275,10 @@ STAR = ['.....#.....', '....#y#....', '....#y#....', '#####y#####', '#yyyyWyyyy#
         '.#yyy#yyy#.', '.#yy#.#yy#.', '.###...###.']
 HEART = ['..rrr...rrr..', '.rrrrr.rrrrr.', 'rrWrrrrrrrrrr', 'rWrrrr#rrrrrr', 'rrrrr#rrrrrrr', 'rrrrrr#rrrrrr', '.rrrr#rrrrrr.',
          '..rrrr#rrrr..', '...rrrrrrr...', '....rrrrr....', '.....rrr.....', '......r......']
-FINGER = ['..mmmm..........',
-          '.mssssm.........',
-          '.mssSsm.........',
-          '.mssSsm.........',
-          '.mssssm.........',
-          '.mssssm.........',
-          '.mssssm.........',
-          '.mssssm.........',
-          '.mssssmmmmmmmm..',
-          '.mssssmssmssmsm.',
-          '.mssssmssmssmssm',
-          '.mssssdssdssdssm',
-          '.msssssssssssssm',
-          '.mmmmmmmmmsssssm',
-          'msssssssssmssssm',
-          'msssssssssmssssm',
-          '.mmmmmmmmmsssssm',
-          '.msssssssssssssm',
-          '..mssssssssssssm',
-          '..msssssssssssm.',
-          '...mssssssssssm.',
-          '...mssssssssssm.',
-          '...mssssssssssm.',
-          '...mssssssssssm.',
-          '...mssssssssssm.',
-          '...mssssssssssm.']
-HAND = ['...........mmmm.',
-        '..........mssssm',
-        '..........mssSsm',
-        '..........mssssm',
-        '..........mssssm',
-        '..........mssssm',
-        '....mmmmmmmssssm',
-        '...mssmssmsssssm',
-        '...mssmssmsssssm',
-        '...mssdssdsssssm',
-        '.mmmsssssssssssm',
-        'mssssssssssssssm',
-        'msssssssssssssm.',
-        '.mmmmssssssssm..',
-        '.....msssssssm..',
-        '.....msssssssm..',
-        '.....msssssssm..',
-        '.....msssssssm..',
-        '.....msssssssm..',
-        '.....msssssssm..',
-        '.....msssssssm..',
-        '.....msssssssm..',
-        '.....msssssssm..',
-        '.....msssssssm..',
-        '.....msssssssm..',
-        '.....msssssssm..']
+BUBBLE = ['...WWWWWWWWWWW...', '.WWWWWWWWWWWWWWW.', 'WWWWWWWWWWWWWWWWW', 'WWW##WWW##WWW##WW', 'WWW##WWW##WWW##WW',
+          'WWWWWWWWWWWWWWWWW', '.WWWWWWWWWWWWWWg.', '...WWWWWWWWWgg...']
+BAN = ['....rrrrr....', '..rrrrrrrrr..', '.rrrWWWWWrrr.', '.rrrrWWWWWrr.', 'rrWrrrWWWWWrr', 'rrWWrrrWWWWrr', 'rrWWWrrrWWWrr',
+       'rrWWWWrrrWWrr', 'rrWWWWWrrrWrr', '.rrWWWWWrrrr.', '.rrrWWWWWrrr.', '..rrrrrrrrr..', '....rrrrr....']
 
 
 def eyes(f, rows, y, xl=26, xr=44):
@@ -534,14 +486,18 @@ def umilenie():  # умиление: брови домиком, влажные �
     return f
 
 
-def zadumalsya():  # задумался: одна бровь вверх, взгляд вверх и вбок, рука гладит бороду
+def zadumalsya():  # задумался: одна бровь выше, взгляд вверх и вбок, рот и усы набок, облачко с многоточием
     f = Face(); base_face(f)
-    f.brow(21, 20, 28, 18, 'L'); f.brow(28, 18, 36, 19, 'L')
+    f.brow(21, 20, 28, 17, 'L'); f.brow(28, 17, 36, 19, 'L')
     f.brow(21, 23, 36, 24, 'R')
-    open_eye(f, 26, 24, 10, 7, (5, 1, 4, 3)); open_eye(f, 44, 26, 10, 6, (5, 1, 4, 3))
-    f.rect(34, 45, 41, 46, '#'); f.px(33, 46, '#')
-    f.mus(1, 1, 38)
-    f.spr(HAND, 44, 37, fx=I)
+    open_eye(f, 26, 23, 10, 7, (5, 1, 4, 3)); open_eye(f, 44, 26, 10, 6, (5, 1, 4, 3))
+    f.bags(33)
+    for i, dy in enumerate([1, 1, 0, 0, 0, -1, -1, -1, -2, -2]):
+        f.px(38 + i, 47 + dy, '#'); f.px(38 + i, 48 + dy, '#')
+    lip(f, 39, 44, 49)
+    f.mus(3, -3, 38)
+    f.spr(BUBBLE, 63, -3, fx=I)
+    f.spr(['.WW.', 'WWWW', '.WW.'], 73, 8, fx=I); f.spr(['WW', 'WW'], 74, 14, fx=I)
     return f
 
 
@@ -576,15 +532,17 @@ def krik():  # командует с лавки: брови резко к нос
     return f
 
 
-def net():  # строгое «нет»: глаза закрыты, брови вниз, рот чертой, палец вверх
+def net():  # строгое «нет»: брови сведены, глаза-щёлки, рот плотной чертой с уголками вниз, знак запрета
     f = Face(); f.wrinkles(y=28); f.nose(); f.folds()
-    f.brow(20, 22, 37, 25)
-    f.line(38, 23, 38, 27, 'm'); f.line(41, 23, 41, 27, 'm')
-    f.mline(26, 29, 35, 30, '#', 2)
-    f.bags(34)
-    f.rect(34, 46, 45, 47, '#'); lip(f, 36, 43, 48)
-    f.mus(3, 3, 38)
-    f.spr(FINGER, 59, 26, fx=I)
+    f.brow(20, 21, 37, 26)
+    f.line(38, 22, 38, 27, 'm'); f.line(41, 22, 41, 27, 'm')
+    eyes(f, ['##########', '.########.'], 29)
+    f.rect(27, 28, 34, 28, 'd'); f.rect(45, 28, 52, 28, 'd')
+    f.bags(33)
+    f.rect(32, 46, 47, 47, '#'); f.rect(30, 47, 31, 49, '#'); f.rect(48, 47, 49, 49, '#')
+    lip(f, 35, 44, 48)
+    f.mus(5, 5, 38)
+    f.spr(BAN, 67, 1, fx=I)
     return f
 
 
@@ -661,6 +619,7 @@ PAIRS = [('smirk', 'podmig'), ('stern', 'vorchit'), ('stern', 'net'), ('joy', 'g
          ('umilenie', 'sochuvstvie'), ('udivlenie', 'ispug'), ('ispug', 'trevoga'), ('somnenie', 'zadumalsya'),
          ('grust', 'ustal'), ('smeh', 'vostorg'), ('krik', 'smeh')]
 OLD = [('norm', 'обычное'), ('joy', 'радость'), ('sad', 'грусть'), ('smirk', 'усмешка'), ('stern', 'строгость'), ('wow', 'удивление')]
+V2 = ('zadumalsya', 'net')
 BG = (38, 43, 68); ICE = (192, 203, 220)
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
@@ -673,8 +632,9 @@ def main():
     res = {}
     for key, name, fn in EMO:
         small, big = fn().out()
-        small.save(os.path.join(HERE, 'fc_grandfather_%s_hires.png' % key))
-        big.save(os.path.join(HERE, 'fc_grandfather_%s_big_hires.png' % key))
+        v = '_v2' if key in V2 else ''      # версия 2: без рук и пальцев, старые файлы не трогаем
+        small.save(os.path.join(HERE, 'fc_grandfather_%s_hires%s.png' % (key, v)))
+        big.save(os.path.join(HERE, 'fc_grandfather_%s_big_hires%s.png' % (key, v)))
         res[key] = (name, small, big)
     ft = ImageFont.truetype(FONT, 22); fh = ImageFont.truetype(FONT, 24)
     K, COLS = 4, 5
@@ -682,7 +642,7 @@ def main():
     rows = (len(EMO) + COLS - 1) // COLS
     oldh = 33 * 6 + 80
     sh = Image.new('RGBA', (COLS * cw + 10, 46 + rows * ch + oldh), BG + (255,)); d = ImageDraw.Draw(sh)
-    d.text((14, 8), 'Лица Деда, высокое разрешение (80x56), набор для роликов', font=fh, fill=(254, 231, 97))
+    d.text((14, 8), 'Лица Деда, высокое разрешение (80x56), набор для роликов, версия 2 (без рук)', font=fh, fill=(254, 231, 97))
     for i, (key, name, fn) in enumerate(EMO):
         x = 10 + (i % COLS) * cw; y = 46 + (i // COLS) * ch
         sh.alpha_composite(up(res[key][2], K), (x, y))
@@ -694,7 +654,7 @@ def main():
         x = 30 + i * 320
         sh.alpha_composite(up(im, 6), (x, y + 40))
         d.text((x + 250, y + 120), name, font=ImageFont.truetype(FONT, 14), fill=(255, 255, 255))
-    sh.save(os.path.join(HERE, 'Лица Деда, набор (18.12.2026 %s).png' % STAMP))
+    sh.save(os.path.join(HERE, 'Лица Деда, набор v2 (18.12.2026 %s).png' % STAMP))
     cw = 104; COLS = 10; rowh = 72 + 18
     fs = ImageFont.truetype(FONT, 11); fm = ImageFont.truetype(FONT, 13)
     s2 = Image.new('RGBA', (20 + COLS * cw, 2 * (22 + 2 * rowh) + 8), BG + (255,)); d = ImageDraw.Draw(s2)
@@ -709,7 +669,7 @@ def main():
             s2.alpha_composite(res[key][2], (x, yy))
             d.text((x + 4, yy + 72), name[:15], font=fs, fill=(255, 255, 255) if bg == BG else (24, 20, 37))
         y += 22 + 2 * rowh
-    s2.save(os.path.join(HERE, 'Лица Деда, набор, мелко (18.12.2026 %s).png' % STAMP))
+    s2.save(os.path.join(HERE, 'Лица Деда, набор v2, мелко (18.12.2026 %s).png' % STAMP))
     K = 3; pw = 2 * 96 * K + 120; prow = 72 * K + 36
     nr = (len(PAIRS) + 2) // 3
     s3 = Image.new('RGBA', (3 * pw + 20, 46 + nr * prow), BG + (255,)); d = ImageDraw.Draw(s3)
@@ -721,7 +681,7 @@ def main():
             s3.alpha_composite(up(res[k][2], K), (x + j * 96 * K, y))
             d.text((x + j * 96 * K + 30, y + 72 * K), res[k][0], font=fp, fill=(255, 255, 255))
             s3.alpha_composite(res[k][2], (x + 2 * 96 * K + 6, y + 10 + j * 90))
-    s3.save(os.path.join(HERE, 'Лица Деда, набор, пары (18.12.2026 %s).png' % STAMP))
+    s3.save(os.path.join(HERE, 'Лица Деда, набор v2, пары (18.12.2026 %s).png' % STAMP))
 
 
 if __name__ == '__main__':
