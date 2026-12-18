@@ -50,15 +50,42 @@ def face(view, emo):
     return Image.open(os.path.join(FACES, 'maloy_lico_%s_%s.png' % (view, emo))).convert('RGBA')
 
 
+OLD = False                     # прежний Малой (спрайты трюков 1-4) вместо лиц в шлеме: ключ описания "maloy": "old"
+OLD_FACE = {'strah': 'wow', 'udivlenie': 'wow', 'norm': 'norm', 'morg': 'norm', 'podvel': 'sad', 'hitrost': 'smirk',
+            'sobran': 'stern', 'reshimost': 'stern', 'radost': 'joy', 'smeh': 'joy'}
+OLD_PX = {6: 10, 7: 11, 8: 12}
+
+
 def bust(img, t, f, view, emo, px, cx, dy=0, blink=True, dim=1.0, x0=None, x1=None):
-    """Малой в шлеме по плечи за бортом. Моргает на 2 кадра раз в 3 с (только на спокойных лицах).
-    dim < 1: половина кадра притемнена. x0, x1: края половины (лицо не вылезает за черту)."""
-    if blink and emo in CALM and (t % 3.1) < 0.07 and t > 0.4:
-        emo = 'morg'
-    fig = face(view, emo)
-    big = fig.resize((64 * px, 64 * px), Image.NEAREST)
-    bob = 0 if (f // 14) % 2 else px // 2
-    x, y = int(cx - big.width / 2), LEDGE + 2 - big.height + bob + dy + px * 5
+    """Малой за бортом. Новый вид: лицо в шлеме по плечи, моргает на 2 кадра раз в 3 с (на спокойных лицах).
+    Прежний вид (OLD): три четверти = спрайт анфас без шлема с прежними лицами (слушает критика),
+    профиль = поза художницы в шлеме и с клюшкой на льду (игрок): стоит или в стойке.
+    dim < 1: половина кадра притемнена. x0, x1: края половины (рисунок не вылезает за черту)."""
+    if OLD:
+        if view == 'profil':
+            pose = V7.P_SQUAT if emo in ('reshimost', 'radost') else V7.P_STAND
+            fig = K.sprite(pose)
+            bb = fig.getbbox()
+            fig = fig.crop((0, bb[1], 40, bb[3]))
+            p = 6
+            big = fig.resize((fig.width * p, fig.height * p), Image.NEAREST)
+            jit = (p // 2 if (f // 2) % 2 else -(p // 2)) if emo == 'strah' else 0
+            x, y = int(cx - big.width / 2) + jit, LEDGE - 8 - big.height + dy + (10 if emo == 'podvel' else 0)
+        else:
+            p = OLD_PX.get(px, 11)
+            fig = K.figure('hero', 'stand_kit', OLD_FACE.get(emo, 'norm'), False)
+            fig = fig.crop(fig.getbbox())
+            big = fig.resize((fig.width * p, fig.height * p), Image.NEAREST)
+            jit = (p // 2 if (f // 2) % 2 else -(p // 2)) if emo == 'strah' else 0
+            bob = 0 if (f // 14) % 2 else p // 2
+            x, y = int(cx - big.width / 2) + jit, LEDGE - 40 * p + bob + dy
+    else:
+        if blink and emo in CALM and (t % 3.1) < 0.07 and t > 0.4:
+            emo = 'morg'
+        fig = face(view, emo)
+        big = fig.resize((64 * px, 64 * px), Image.NEAREST)
+        bob = 0 if (f // 14) % 2 else px // 2
+        x, y = int(cx - big.width / 2), LEDGE + 2 - big.height + bob + dy + px * 5
     if dim < 1.0:
         a = big.getchannel('A')
         big = Image.blend(big.convert('RGB'), Image.new('RGB', big.size, (20, 18, 34)), 1 - dim).convert('RGBA')
@@ -377,6 +404,8 @@ def marks(spec, lang, clock):
 
 def frame(spec, lang, L, clock, timing, t, f):
     """Кадр без субтитров, рамки и кинескопа (их кладёт build_tryuk). Возвращает (картинка, это_финал)."""
+    global OLD
+    OLD = spec.get('maloy') == 'old'
     T = marks(spec, lang, clock)
     T['outro'] = timing.get('outro_at', 1e9)
     S = {'T': T, 'TX': spec['text'][lang], 'lang': lang, 'L': L, 'timing': timing}

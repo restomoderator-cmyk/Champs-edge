@@ -65,6 +65,23 @@ def thoughts(I, cx, cy, head):
         K.paste_scaled(I, Z.icon_layer(kind), cx + dx, cy + dy, sc)
 
 
+def bla_arrow(img, c, ft, tail):
+    """Тёмное облачко критика над головой и жёлтая стрелка вверх: критика на трибуну."""
+    import sceny_oshibka as V4
+    rgb = img.convert('RGB')
+    cx, cy = c.get('bla_at', (300, ft + 44))
+    V4.cloud(rgb, c['bla'], 'dark', cx, cy, tail, c.get('bla_s', 1.3), 0, 44)
+    d = ImageDraw.Draw(rgb)
+    ax, ay = cx + 230, cy - 20
+    for k in range(4):
+        d.rectangle([ax + k * 30 - 4, ay - k * 26 - 4, ax + k * 30 + 28, ay - k * 26 + 28], fill=(0, 0, 0))
+    for k in range(4):
+        d.rectangle([ax + k * 30, ay - k * 26, ax + k * 30 + 20, ay - k * 26 + 20], fill=(247, 213, 29))
+    hx_, hy_ = ax + 4 * 30, ay - 4 * 26
+    d.polygon([(hx_ - 34, hy_ - 6), (hx_ + 44, hy_ - 44), (hx_ + 26, hy_ + 44)], fill=(247, 213, 29), outline=(0, 0, 0))
+    return rgb.convert('RGBA')
+
+
 def helmet_cover(c):
     """Фон обложки с Малым в шлеме (лица пакета художницы от 18.12.2026, 64x64): ключ "helmet": "34_strah".
     Над шлемом тёмное облачко критика (ключ "bla") и жёлтая стрелка вверх: критика на трибуну."""
@@ -79,23 +96,15 @@ def helmet_cover(c):
     x0 = ZC - big.width // 2 + c.get('helmet_dx', 40)
     img.alpha_composite(big, (x0, ft))
     if c.get('bla'):
-        rgb = img.convert('RGB')
-        cx, cy = c.get('bla_at', (300, ft + 44))
-        V4.cloud(rgb, c['bla'], 'dark', cx, cy, (x0 + 200, ft + 150), c.get('bla_s', 1.3), 0, 44)
-        d = ImageDraw.Draw(rgb)
-        ax, ay = cx + 230, cy - 20                      # стрелка от облачка вверх и вправо
-        for k in range(4):
-            d.rectangle([ax + k * 30 - 4, ay - k * 26 - 4, ax + k * 30 + 28, ay - k * 26 + 28], fill=(0, 0, 0))
-        for k in range(4):
-            d.rectangle([ax + k * 30, ay - k * 26, ax + k * 30 + 20, ay - k * 26 + 20], fill=(247, 213, 29))
-        hx_, hy_ = ax + 4 * 30, ay - 4 * 26
-        d.polygon([(hx_ - 34, hy_ - 6), (hx_ + 44, hy_ - 44), (hx_ + 26, hy_ + 44)], fill=(247, 213, 29), outline=(0, 0, 0))
-        img = rgb.convert('RGBA')
+        img = bla_arrow(img, c, ft, (x0 + 200, ft + 150))
     return img
 
 
 def make(c):
     I = helmet_cover(c) if c.get('helmet') else C.cover(c).convert('RGBA')
+    if c.get('bla') and not c.get('helmet'):                # прежнее лицо Малого и облачко критика
+        ft0 = c.get('face_top', 805)
+        I = bla_arrow(I, c, ft0, (ZC - 120, ft0 + 60))
     if c.get('thoughts'):
         ft = c.get('face_top', 805)
         thoughts(I, ZC, c.get('thoughts_y', ft - 96), (ZC - 330, ft + 70))

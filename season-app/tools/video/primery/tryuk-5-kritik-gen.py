@@ -89,3 +89,15 @@ for l in ("ru", "en"):
     p = os.path.join(HERE, "tryuk-5-kritik-%s.json" % l)
     json.dump(spec, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(p)
+
+# v2 (18.12.2026, решение владельца): только RU, прежний Малой из трюков 1-4 вместо новых лиц в шлеме.
+spec = {"name": "Трюк 5 Критик", "ver": "v2", "maloy": "old",
+        "version": VERSION + " v2: прежние изображения Малого (спрайт анфас с прежними лицами, позы в профиль с клюшкой).",
+        "director": "sceny_kritik", "langs": {"ru": LANGS["ru"]}, "text": {"ru": TEXT["ru"]}, "marks": MARKS, "sfx": SFX["ru"],
+        "cover": {"ru": {"pose": "sit", "face": "wow", "blush": False, "sweat": False, "sparkles": False, "strict": True,
+                         "face_top": 1020, "l1": "ЗАСТЫЛ В ИГРЕ?", "l2": "КРИТИКА / НА ТРИБУНУ", "bla": "БЛА-БЛА",
+                         "bla_at": [300, 960], "suffix": "v2"}},
+        "outro": {"card_min": 2.0, "after_voice": 0.3, "hold": 0.9}}
+p = os.path.join(HERE, "tryuk-5-kritik-ru-v2.json")
+json.dump(spec, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print(p)
