@@ -1,0 +1,3027 @@
+{
+ "chars": 9802,
+ "takes": [
+  {
+   "file": "maloy_sc_1b_01.mp3",
+   "line": "maloy_sc_1b_01",
+   "try": 1,
+   "say": "[смущённо, с улыбкой] Оно само, я не специально!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Оно само, я не специально",
+   "dur": 1.64,
+   "f0": 127.0,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -25.2
+  },
+  {
+   "file": "chernoviki/maloy_sc_1a_01-popytka1.mp3",
+   "line": "maloy_sc_1a_01",
+   "try": 1,
+   "say": "[возмущённо, с вызовом] У меня вообще-то имя есть!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "последнее слово упирается в конец"
+   ],
+   "heard": "У меня вообще-то имя есть",
+   "dur": 1.9,
+   "f0": 116.4,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -28.5
+  },
+  {
+   "file": "maloy_sc_1b_02.mp3",
+   "line": "maloy_sc_1b_02",
+   "try": 1,
+   "say": "[обиженно, чуть не плача] Это всё из-за меня, можно не утешать!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Это все из-за меня. Можно не утешать",
+   "dur": 2.17,
+   "f0": 136.2,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -79.2
+  },
+  {
+   "file": "maloy_sc_1b_03.mp3",
+   "line": "maloy_sc_1b_03",
+   "try": 1,
+   "say": "[поражённо, возмущённо, громко] В чехлах? Серьёзно?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "В чехлах? Серьезно?",
+   "dur": 2.32,
+   "f0": 133.3,
+   "lufs": -16.5,
+   "lead": 0.05,
+   "tail_db": -79.0
+  },
+  {
+   "file": "maloy_sc_2a_01.mp3",
+   "line": "maloy_sc_2a_01",
+   "try": 1,
+   "say": "[тихо, с тоской] Там в составе все на голову выше меня.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Там в составе все на голову выше меня",
+   "dur": 2.55,
+   "f0": 91.4,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -39.1
+  },
+  {
+   "file": "chernoviki/maloy_sc_2a_02-popytka1.mp3",
+   "line": "maloy_sc_2a_02",
+   "try": 1,
+   "say": "[насупившись, упрямо] В прямом, я проверял у шкафчиков!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "в тексте «шкафчиков», в записи «шкафчика»"
+   ],
+   "heard": "В прямом. Я проверял у шкафчика",
+   "dur": 2.03,
+   "f0": 108.8,
+   "lufs": -16.4,
+   "lead": 0.025,
+   "tail_db": -22.3
+  },
+  {
+   "file": "maloy_sc_1a_01.mp3",
+   "line": "maloy_sc_1a_01",
+   "try": 2,
+   "say": "[возмущённо, с вызовом] У меня вообще-то имя есть!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "У меня вообще-то имя есть",
+   "dur": 1.62,
+   "f0": 135.6,
+   "lufs": -16.6,
+   "lead": 0.045,
+   "tail_db": -55.2
+  },
+  {
+   "file": "maloy_sc_2a_03.mp3",
+   "line": "maloy_sc_2a_03",
+   "try": 1,
+   "say": "[мрачно, с отчаянием] Посадят на скамейку, навсегда, и напишут на ней моё имя.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Посадят на скамейку навсегда и напишут на ней мое имя",
+   "dur": 4.33,
+   "f0": 86.3,
+   "lufs": -21.1,
+   "lead": 0.055,
+   "tail_db": -15.6
+  },
+  {
+   "file": "maloy_sc_2a_02.mp3",
+   "line": "maloy_sc_2a_02",
+   "try": 2,
+   "say": "[насупившись, упрямо] В прямом, я проверял у шкафчиков!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "В прямом. Я проверял у шкафчиков",
+   "dur": 2.23,
+   "f0": 130.6,
+   "lufs": -16.6,
+   "lead": 0.05,
+   "tail_db": -19.8
+  },
+  {
+   "file": "chernoviki/maloy_sc_2b_01-popytka1.mp3",
+   "line": "maloy_sc_2b_01",
+   "try": 1,
+   "say": "[удивлённо, с любопытством] И что тебе сказали?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-15 дБ), похоже обрезан"
+   ],
+   "heard": "И что тебе сказали?",
+   "dur": 1.13,
+   "f0": 95.0,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -14.5
+  },
+  {
+   "file": "maloy_sc_2b_02.mp3",
+   "line": "maloy_sc_2b_02",
+   "try": 1,
+   "say": "[смеясь, весело] Она спросила, почему судья в полоску!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Она спросила, почему судья в полоску",
+   "dur": 2.49,
+   "f0": 119.9,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -45.5
+  },
+  {
+   "file": "maloy_sc_3a_01.mp3",
+   "line": "maloy_sc_3a_01",
+   "try": 1,
+   "say": "[настороженно, удивлённо] Про кого?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Про кого?",
+   "dur": 0.73,
+   "f0": 83.1,
+   "lufs": -17.1,
+   "lead": 0.045,
+   "tail_db": -73.6
+  },
+  {
+   "file": "maloy_sc_3b_01.mp3",
+   "line": "maloy_sc_3b_01",
+   "try": 1,
+   "say": "[недоверчиво, с обидой] Это комплимент?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Это комплимент?",
+   "dur": 0.97,
+   "f0": 96.1,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -74.0
+  },
+  {
+   "file": "chernoviki/maloy_sc_2b_01-popytka2.mp3",
+   "line": "maloy_sc_2b_01",
+   "try": 2,
+   "say": "[удивлённо, с любопытством] И что тебе сказали?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-6 дБ), похоже обрезан"
+   ],
+   "heard": "И что тебе сказали?",
+   "dur": 1.13,
+   "f0": 94.1,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -6.2
+  },
+  {
+   "file": "maloy_sc_3a_02.mp3",
+   "line": "maloy_sc_3a_02",
+   "try": 1,
+   "say": "[твёрдо, решительно] Словом, своим!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Словом своим",
+   "dur": 1.43,
+   "f0": 90.4,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -79.9
+  },
+  {
+   "file": "maloy_sc_3b_02.mp3",
+   "line": "maloy_sc_3b_02",
+   "try": 1,
+   "say": "[восторженно, удивлённо] В третьем периоде они кричали Малой по-другому, слышали?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "В третьем периоде они кричали малой по-другому. Слышали?",
+   "dur": 3.1,
+   "f0": 100.6,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -23.1
+  },
+  {
+   "file": "maloy_sc_4a_01.mp3",
+   "line": "maloy_sc_4a_01",
+   "try": 1,
+   "say": "[возмущённо, обиженно] За что?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "За что?",
+   "dur": 0.93,
+   "f0": 125.5,
+   "lufs": -16.3,
+   "lead": 0.05,
+   "tail_db": -53.1
+  },
+  {
+   "file": "maloy_sc_2b_01.mp3",
+   "line": "maloy_sc_2b_01",
+   "try": 3,
+   "say": "[удивлённо, с любопытством] И что тебе сказали?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "И что тебе сказали?",
+   "dur": 1.25,
+   "f0": 90.7,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -73.1
+  },
+  {
+   "file": "maloy_sc_4b_01.mp3",
+   "line": "maloy_sc_4b_01",
+   "try": 1,
+   "say": "[удивлённо, с интересом] Ты поэтому не злишься, что мало играешь?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Ты поэтому не злишься, что мало играешь?",
+   "dur": 2.25,
+   "f0": 93.0,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -73.9
+  },
+  {
+   "file": "maloy_sc_4c_01.mp3",
+   "line": "maloy_sc_4c_01",
+   "try": 1,
+   "say": "[с досадой, ворча] Перчатку забыл, как всегда.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Перчатку забыл, как всегда",
+   "dur": 1.67,
+   "f0": 77.7,
+   "lufs": -17.4,
+   "lead": 0.045,
+   "tail_db": -21.8
+  },
+  {
+   "file": "maloy_sc_4c_02.mp3",
+   "line": "maloy_sc_4c_02",
+   "try": 1,
+   "say": "[растерянно, испуганно] Это он про меня?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Это он про меня?",
+   "dur": 1.16,
+   "f0": 80.4,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -56.8
+  },
+  {
+   "file": "maloy_sc_5a_02.mp3",
+   "line": "maloy_sc_5a_02",
+   "try": 1,
+   "say": "[огрызаясь, упрямо] А есть разница? Счёт-то один!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А есть разница? Счет-то один",
+   "dur": 2.18,
+   "f0": 90.4,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -78.7
+  },
+  {
+   "file": "maloy_sc_5a_01.mp3",
+   "line": "maloy_sc_5a_01",
+   "try": 1,
+   "say": "[с горечью, обиженно] Он сказал, что я не дорасту, Дед, какому-то человеку из Академии.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Он сказал, что я не дорасту, дед, какому-то человеку из академии",
+   "dur": 3.63,
+   "f0": 114.3,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -68.5
+  },
+  {
+   "file": "maloy_sc_5b_01.mp3",
+   "line": "maloy_sc_5b_01",
+   "try": 1,
+   "say": "[радостно смеясь, с восторгом] Я сегодня просто играл, странное чувство, мне понравилось!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я сегодня просто играл. Странное чувство, мне понравилось",
+   "dur": 3.38,
+   "f0": 98.2,
+   "lufs": -16.4,
+   "lead": 0.05,
+   "tail_db": -28.8
+  },
+  {
+   "file": "maloy_sc_5a_03.mp3",
+   "line": "maloy_sc_5a_03",
+   "try": 1,
+   "say": "[грустно, мечтательно] Давно, во дворе, с воротами из портфелей.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Давно во дворе с воротами из портфелей",
+   "dur": 2.87,
+   "f0": 83.3,
+   "lufs": -16.6,
+   "lead": 0.045,
+   "tail_db": -63.2
+  },
+  {
+   "file": "maloy_sc_5b_02.mp3",
+   "line": "maloy_sc_5b_02",
+   "try": 1,
+   "say": "[обиженно, с горечью] Я хотел ему доказать, а он даже не смотрел.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я хотел ему доказать, а он даже не смотрел",
+   "dur": 2.73,
+   "f0": 92.5,
+   "lufs": -16.6,
+   "lead": 0.045,
+   "tail_db": -64.6
+  },
+  {
+   "file": "maloy_sc_6a_01.mp3",
+   "line": "maloy_sc_6a_01",
+   "try": 1,
+   "say": "[возмущённо, сбиваясь] Почему я? Вы же сами сказали, что я...",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Почему я? Вы же сами сказали, что я",
+   "dur": 3.09,
+   "f0": 125.5,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -17.5
+  },
+  {
+   "file": "maloy_sc_7a_01.mp3",
+   "line": "maloy_sc_7a_01",
+   "try": 1,
+   "say": "[ехидно, с неприязнью] Принц, его так даже учителя зовут!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Принц. Его так даже учителя зовут",
+   "dur": 2.16,
+   "f0": 97.6,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -79.7
+  },
+  {
+   "file": "maloy_sc_7b_01.mp3",
+   "line": "maloy_sc_7b_01",
+   "try": 1,
+   "say": "[потрясённо, догадываясь] Дед тренировал Принца, значит, он работал в Академии.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Дед тренировал принца, значит, он работал в академии",
+   "dur": 3.18,
+   "f0": 111.5,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -16.7
+  },
+  {
+   "file": "chernoviki/maloy_sc_8a_01-popytka1.mp3",
+   "line": "maloy_sc_8a_01",
+   "try": 1,
+   "say": "[глухо, подавленно] Я искал фломастер для доски, нашёл папку.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Я искал фломастер для доски, нашел папку",
+   "dur": 3.19,
+   "f0": 93.3,
+   "lufs": -16.4,
+   "lead": 0.05,
+   "tail_db": -33.1
+  },
+  {
+   "file": "chernoviki/maloy_sc_8b_01-popytka1.mp3",
+   "line": "maloy_sc_8b_01",
+   "try": 1,
+   "say": "[возмущённо, громко] И ты молчал? Я с тобой на одной лавке сижу!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-11 дБ), похоже обрезан"
+   ],
+   "heard": "И ты молчал? Я с тобой на одной лавке сижу",
+   "dur": 2.75,
+   "f0": 166.7,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -11.5
+  },
+  {
+   "file": "chernoviki/maloy_sc_8a_02-popytka1.mp3",
+   "line": "maloy_sc_8a_02",
+   "try": 1,
+   "say": "[зло, срываясь] Лист просмотра, моя фамилия, не дорастёт, и подпись Деда, значит, тогда мне не послышалось!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-13 дБ), похоже обрезан",
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Лист просмотра \"Моя фамилия не Дорастет\" и подпись деда. Значит, тогда мне не послышалось",
+   "dur": 6.35,
+   "f0": 114.3,
+   "lufs": -16.4,
+   "lead": 0.155,
+   "tail_db": -12.8
+  },
+  {
+   "file": "maloy_sc_9a_01.mp3",
+   "line": "maloy_sc_9a_01",
+   "try": 1,
+   "say": "[устало, грустно] Лист с его подписью, ношу с собой третий день, уже помялся.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Лист с его подписью ношу с собой третий день, уже помялся",
+   "dur": 3.9,
+   "f0": 90.9,
+   "lufs": -19.5,
+   "lead": 0.045,
+   "tail_db": -76.2
+  },
+  {
+   "file": "maloy_sc_8a_01.mp3",
+   "line": "maloy_sc_8a_01",
+   "try": 2,
+   "say": "[глухо, подавленно] Я искал фломастер для доски, нашёл папку.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я искал фломастер для доски, нашел папку",
+   "dur": 2.98,
+   "f0": 90.9,
+   "lufs": -18.1,
+   "lead": 0.045,
+   "tail_db": -28.8
+  },
+  {
+   "file": "maloy_sc_8b_01.mp3",
+   "line": "maloy_sc_8b_01",
+   "try": 2,
+   "say": "[возмущённо, громко] И ты молчал? Я с тобой на одной лавке сижу!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "И ты молчал? Я с тобой на одной лавке сижу",
+   "dur": 2.9,
+   "f0": 175.8,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -28.6
+  },
+  {
+   "file": "chernoviki/maloy_sc_10a_01-popytka1.mp3",
+   "line": "maloy_sc_10a_01",
+   "try": 1,
+   "say": "[обеспокоенно, участливо] Штанга, ты чего молчишь?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-13 дБ), похоже обрезан"
+   ],
+   "heard": "Штанга, ты чего молчишь?",
+   "dur": 1.35,
+   "f0": 106.3,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -13.4
+  },
+  {
+   "file": "maloy_sc_9b_01.mp3",
+   "line": "maloy_sc_9b_01",
+   "try": 1,
+   "say": "[смеясь, весело] Аня вернула телефон, на заставке Штанга попадает в штангу!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Аня вернула телефон. На заставке штанга попадает в штангу",
+   "dur": 4.01,
+   "f0": 108.8,
+   "lufs": -16.6,
+   "lead": 0.025,
+   "tail_db": -69.3
+  },
+  {
+   "file": "maloy_sc_10c_01.mp3",
+   "line": "maloy_sc_10c_01",
+   "try": 1,
+   "say": "[зло, сквозь зубы] Это ваша подпись!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Это ваша подпись",
+   "dur": 1.52,
+   "f0": 93.3,
+   "lufs": -17.0,
+   "lead": 0.05,
+   "tail_db": -76.2
+  },
+  {
+   "file": "chernoviki/maloy_sc_8a_02-popytka2.mp3",
+   "line": "maloy_sc_8a_02",
+   "try": 2,
+   "say": "[зло, срываясь] Лист просмотра, моя фамилия, не дорастёт, и подпись Деда, значит, тогда мне не послышалось!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-14 дБ), похоже обрезан",
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Лист просмотра. Моя фамилия Недоростет и подпись деда. Значит, тогда мне не послышалось",
+   "dur": 6.59,
+   "f0": 97.6,
+   "lufs": -17.4,
+   "lead": 0.13,
+   "tail_db": -14.1
+  },
+  {
+   "file": "maloy_sc_10a_01.mp3",
+   "line": "maloy_sc_10a_01",
+   "try": 2,
+   "say": "[обеспокоенно, участливо] Штанга, ты чего молчишь?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Штанга, ты чего молчишь?",
+   "dur": 1.65,
+   "f0": 89.1,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -62.3
+  },
+  {
+   "file": "maloy_sc_10c_02.mp3",
+   "line": "maloy_sc_10c_02",
+   "try": 1,
+   "say": "[ошеломлённо, читая вслух] В их системе не дорастёт, там растят одинаковых.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "В их системе не дорастет, там растят одинаковых?",
+   "dur": 2.75,
+   "f0": 100.9,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -71.4
+  },
+  {
+   "file": "chernoviki/maloy_sc_10c_03-popytka1.mp3",
+   "line": "maloy_sc_10c_03",
+   "try": 1,
+   "say": "[напористо, недоверчиво] А звонок из Ледогорска? Мне сказали, что есть место!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "последнее слово упирается в конец"
+   ],
+   "heard": "А звонок из Ледогорска? Мне сказали, что есть место",
+   "dur": 3.6,
+   "f0": 94.7,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -21.5
+  },
+  {
+   "file": "maloy_sc_10c_05.mp3",
+   "line": "maloy_sc_10c_05",
+   "try": 1,
+   "say": "[обиженно, с вызовом] А скамейка? Зачем вы меня посадили?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А скамейка, зачем вы меня посадили?",
+   "dur": 2.43,
+   "f0": 101.9,
+   "lufs": -19.4,
+   "lead": 0.045,
+   "tail_db": -18.5
+  },
+  {
+   "file": "maloy_sc_8a_02.mp3",
+   "line": "maloy_sc_8a_02",
+   "try": 3,
+   "say": "[зло, срываясь] Лист просмотра, моя фамилия, не дорастёт, и подпись Деда, значит, тогда мне не послышалось!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Лист просмотра. Моя фамилия Недорастет и подпись деда. Значит, тогда мне не послышалось",
+   "dur": 6.69,
+   "f0": 111.9,
+   "lufs": -16.4,
+   "lead": 0.05,
+   "tail_db": -29.2
+  },
+  {
+   "file": "maloy_sc_10c_04.mp3",
+   "line": "maloy_sc_10c_04",
+   "try": 1,
+   "say": "[обиженно, зло, срываясь] Значит, меня взяли по вашей просьбе, а не потому, что я гожусь!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Значит, меня взяли по вашей просьбе, а не потому, что я гожусь",
+   "dur": 3.27,
+   "f0": 153.8,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -18.2
+  },
+  {
+   "file": "chernoviki/maloy_sc_10c_03-popytka2.mp3",
+   "line": "maloy_sc_10c_03",
+   "try": 2,
+   "say": "[напористо, недоверчиво] А звонок из Ледогорска? Мне сказали, что есть место!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "последнее слово упирается в конец"
+   ],
+   "heard": "А звонок из Ледогорска мне сказали, что есть место",
+   "dur": 3.27,
+   "f0": 96.4,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -18.1
+  },
+  {
+   "file": "chernoviki/maloy_sc_12a_01-popytka1.mp3",
+   "line": "maloy_sc_12a_01",
+   "try": 1,
+   "say": "[весело, с усмешкой] Договорились, но если что, неделя моя!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-9 дБ), похоже обрезан"
+   ],
+   "heard": "Договорились. Но если что, неделя моя",
+   "dur": 2.78,
+   "f0": 100.3,
+   "lufs": -16.5,
+   "lead": 0.05,
+   "tail_db": -9.1
+  },
+  {
+   "file": "chernoviki/maloy_sc_12p_02-popytka1.mp3",
+   "line": "maloy_sc_12p_02",
+   "try": 1,
+   "say": "[дерзко, с усмешкой] Постараюсь, ты только не зевай!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-13 дБ), похоже обрезан",
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Постараюсь. Ты только не зевай",
+   "dur": 1.78,
+   "f0": 103.6,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -13.2
+  },
+  {
+   "file": "maloy_sc_12p_01.mp3",
+   "line": "maloy_sc_12p_01",
+   "try": 1,
+   "say": "[нервно, сбивчиво, волнуясь] Принц смотрит мимо меня, значит, будет жёстко!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Принц смотрит мимо меня, значит, будет жестко",
+   "dur": 2.57,
+   "f0": 121.2,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -80.4
+  },
+  {
+   "file": "maloy_sc_10c_03.mp3",
+   "line": "maloy_sc_10c_03",
+   "try": 3,
+   "say": "[напористо, недоверчиво] А звонок из Ледогорска? Мне сказали, что есть место!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А звонок из Ледогорска? Мне сказали, что есть место",
+   "dur": 3.25,
+   "f0": 96.4,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -24.2
+  },
+  {
+   "file": "chernoviki/maloy_sc_12a_01-popytka2.mp3",
+   "line": "maloy_sc_12a_01",
+   "try": 2,
+   "say": "[весело, с усмешкой] Договорились, но если что, неделя моя!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-15 дБ), похоже обрезан"
+   ],
+   "heard": "Договорились. Но если что, неделя моя",
+   "dur": 2.52,
+   "f0": 95.8,
+   "lufs": -16.5,
+   "lead": 0.05,
+   "tail_db": -14.7
+  },
+  {
+   "file": "maloy_sc_12b_01.mp3",
+   "line": "maloy_sc_12b_01",
+   "try": 1,
+   "say": "[тихо, виновато] Нет, ты бы отдал.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Нет, ты бы отдал",
+   "dur": 1.2,
+   "f0": 90.2,
+   "lufs": -16.5,
+   "lead": 0.05,
+   "tail_db": -66.9
+  },
+  {
+   "file": "maloy_sc_12p_02.mp3",
+   "line": "maloy_sc_12p_02",
+   "try": 2,
+   "say": "[дерзко, с усмешкой] Постараюсь, ты только не зевай!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Постараюсь. Ты только не зевай",
+   "dur": 1.75,
+   "f0": 104.6,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -16.7
+  },
+  {
+   "file": "chernoviki/maloy_sc_12c_01-popytka1.mp3",
+   "line": "maloy_sc_12c_01",
+   "try": 1,
+   "say": "[ошарашенно, испуганно] Телефон, одно слово, обмен!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-7 дБ), похоже обрезан",
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Телефон. Одно слово: обмен",
+   "dur": 1.82,
+   "f0": 109.6,
+   "lufs": -16.5,
+   "lead": 0.05,
+   "tail_db": -6.9
+  },
+  {
+   "file": "maloy_sc_chain20_01.mp3",
+   "line": "maloy_sc_chain20_01",
+   "try": 1,
+   "say": "[устало, рассеянно] У меня в голове до сих пор вчерашний матч.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "У меня в голове до сих пор вчерашний матч",
+   "dur": 2.53,
+   "f0": 92.5,
+   "lufs": -16.5,
+   "lead": 0.05,
+   "tail_db": -40.3
+  },
+  {
+   "file": "maloy_sc_12a_01.mp3",
+   "line": "maloy_sc_12a_01",
+   "try": 3,
+   "say": "[весело, с усмешкой] Договорились, но если что, неделя моя!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Договорились. Но если что, неделя моя",
+   "dur": 2.35,
+   "f0": 96.7,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -17.6
+  },
+  {
+   "file": "chernoviki/maloy_sc_7k_01-popytka1.mp3",
+   "line": "maloy_sc_7k_01",
+   "try": 1,
+   "say": "[тихо, грустно] Все ушли, Штанга сидит в форме и смотрит на свои коньки.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-7 дБ), похоже обрезан"
+   ],
+   "heard": "Все ушли. Штанга сидит в форме и смотрит на свои коньки",
+   "dur": 4.03,
+   "f0": 89.9,
+   "lufs": -16.5,
+   "lead": 0.035,
+   "tail_db": -6.8
+  },
+  {
+   "file": "maloy_sc_7k_02.mp3",
+   "line": "maloy_sc_7k_02",
+   "try": 1,
+   "say": "[мягко, по-дружески] Я не тороплюсь.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я не тороплюсь",
+   "dur": 1.09,
+   "f0": 86.7,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -66.7
+  },
+  {
+   "file": "maloy_sc_12c_01.mp3",
+   "line": "maloy_sc_12c_01",
+   "try": 2,
+   "say": "[ошарашенно, испуганно] Телефон, одно слово, обмен!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Телефон. Одно слово: обмен",
+   "dur": 2.15,
+   "f0": 94.7,
+   "lufs": -16.6,
+   "lead": 0.045,
+   "tail_db": -75.4
+  },
+  {
+   "file": "maloy_sc_7k_03.mp3",
+   "line": "maloy_sc_7k_03",
+   "try": 1,
+   "say": "[твёрдо, ободряюще] Видели, а ещё видели, как ты потом лёг под бросок, про это тоже помнят!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Видели. А еще видели, как ты потом лег под бросок. Про это тоже помнят",
+   "dur": 3.9,
+   "f0": 110.0,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -33.0
+  },
+  {
+   "file": "maloy_sc_7k_04.mp3",
+   "line": "maloy_sc_7k_04",
+   "try": 1,
+   "say": "[смущённо, с улыбкой] Не знаю, кажется, да!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Не знаю, кажется, да",
+   "dur": 1.64,
+   "f0": 98.2,
+   "lufs": -16.4,
+   "lead": 0.05,
+   "tail_db": -35.1
+  },
+  {
+   "file": "chernoviki/maloy_sc_7k_01-popytka2.mp3",
+   "line": "maloy_sc_7k_01",
+   "try": 2,
+   "say": "[тихо, грустно] Все ушли, Штанга сидит в форме и смотрит на свои коньки.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-10 дБ), похоже обрезан"
+   ],
+   "heard": "Все ушли. Штанга сидит в форме и смотрит на свои коньки",
+   "dur": 3.86,
+   "f0": 88.4,
+   "lufs": -16.7,
+   "lead": 0.045,
+   "tail_db": -9.7
+  },
+  {
+   "file": "maloy_sc_12k_01.mp3",
+   "line": "maloy_sc_12k_01",
+   "try": 1,
+   "say": "[недоумённо, удивлённо] Её же несёт тот, кто проиграл на тренировке!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Ее же несет тот, кто проиграл на тренировке",
+   "dur": 2.49,
+   "f0": 93.6,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -75.2
+  },
+  {
+   "file": "maloy_sc_12k_02.mp3",
+   "line": "maloy_sc_12k_02",
+   "try": 1,
+   "say": "[довольно, с улыбкой] Сумка тяжёлая, но нести её почему-то приятно!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Сумка тяжелая, но нести ее почему-то приятно",
+   "dur": 2.92,
+   "f0": 88.6,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -76.1
+  },
+  {
+   "file": "maloy_sc_17k_01.mp3",
+   "line": "maloy_sc_17k_01",
+   "try": 1,
+   "say": "[смущённо, оправдываясь] Я не собирался, само вышло.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я не собирался, само вышло",
+   "dur": 2.02,
+   "f0": 100.3,
+   "lufs": -16.6,
+   "lead": 0.05,
+   "tail_db": -20.5
+  },
+  {
+   "file": "maloy_sc_7k_01.mp3",
+   "line": "maloy_sc_7k_01",
+   "try": 3,
+   "say": "[тихо, грустно] Все ушли, Штанга сидит в форме и смотрит на свои коньки.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Все ушли. Штанга сидит в форме и смотрит на свои коньки",
+   "dur": 3.73,
+   "f0": 105.3,
+   "lufs": -16.6,
+   "lead": 0.045,
+   "tail_db": -75.9
+  },
+  {
+   "file": "maloy_sc_17k_02.mp3",
+   "line": "maloy_sc_17k_02",
+   "try": 1,
+   "say": "[растерянно, тихо] И что делать?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "И что делать?",
+   "dur": 1.1,
+   "f0": 81.6,
+   "lufs": -16.7,
+   "lead": 0.045,
+   "tail_db": -69.2
+  },
+  {
+   "file": "chernoviki/maloy_sc_17k_03-popytka1.mp3",
+   "line": "maloy_sc_17k_03",
+   "try": 1,
+   "say": "[заинтригованно, с любопытством] Он записал что-то в блокнот, одно слово, я не разглядел…",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-10 дБ), похоже обрезан",
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Он записал что-то в блокнот, одно слово я не разглядел",
+   "dur": 3.07,
+   "f0": 103.2,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -9.7
+  },
+  {
+   "file": "maloy_sc_7m_03.mp3",
+   "line": "maloy_sc_7m_03",
+   "try": 1,
+   "say": "[растерянно, виновато] Не считал.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Не считал",
+   "dur": 1.03,
+   "f0": 88.4,
+   "lufs": -16.6,
+   "lead": 0.05,
+   "tail_db": -59.6
+  },
+  {
+   "file": "chernoviki/maloy_sc_7m_01-popytka1.mp3",
+   "line": "maloy_sc_7m_01",
+   "try": 1,
+   "say": "[очень устало, выдыхая] Тренировка кончилась час назад, я бросаю, свет на катке гаснет по одной лампе.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-14 дБ), похоже обрезан"
+   ],
+   "heard": "Тренировка кончилась час назад. Я бросаю. Свет на катке гаснет по одной лампе",
+   "dur": 4.97,
+   "f0": 86.0,
+   "lufs": -16.6,
+   "lead": 0.045,
+   "tail_db": -13.9
+  },
+  {
+   "file": "maloy_sc_7m_02.mp3",
+   "line": "maloy_sc_7m_02",
+   "try": 1,
+   "say": "[гордо, с азартом] Сто двенадцать!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Сто двенадцать",
+   "dur": 1.02,
+   "f0": 103.9,
+   "lufs": -16.7,
+   "lead": 0.05,
+   "tail_db": -78.9
+  },
+  {
+   "file": "chernoviki/maloy_sc_17k_03-popytka2.mp3",
+   "line": "maloy_sc_17k_03",
+   "try": 2,
+   "say": "[заинтригованно, с любопытством] Он записал что-то в блокнот, одно слово, я не разглядел…",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Он записал что-то в блокнот. Одно слово я не разглядел",
+   "dur": 3.21,
+   "f0": 103.2,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -15.1
+  },
+  {
+   "file": "maloy_sc_12m_01.mp3",
+   "line": "maloy_sc_12m_01",
+   "try": 1,
+   "say": "[увлечённо, горячо] Я хочу понять, почему одни заходят, а другие нет!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я хочу понять, почему одни заходят, а другие нет",
+   "dur": 2.94,
+   "f0": 106.7,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -28.3
+  },
+  {
+   "file": "maloy_sc_7m_04.mp3",
+   "line": "maloy_sc_7m_04",
+   "try": 1,
+   "say": "[упрямо, с азартом] Тогда ещё десять!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Тогда еще десять",
+   "dur": 1.33,
+   "f0": 103.9,
+   "lufs": -16.2,
+   "lead": 0.045,
+   "tail_db": -76.8
+  },
+  {
+   "file": "chernoviki/maloy_sc_7m_01-popytka2.mp3",
+   "line": "maloy_sc_7m_01",
+   "try": 2,
+   "say": "[очень устало, выдыхая] Тренировка кончилась час назад, я бросаю, свет на катке гаснет по одной лампе.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "лишнее «и»"
+   ],
+   "heard": "Тренировка кончилась час назад, и я бросаю. Свет на катке гаснет по одной лампе",
+   "dur": 4.71,
+   "f0": 85.8,
+   "lufs": -16.6,
+   "lead": 0.045,
+   "tail_db": -16.9
+  },
+  {
+   "file": "maloy_sc_12m_03.mp3",
+   "line": "maloy_sc_12m_03",
+   "try": 1,
+   "say": "[хитро, с усмешкой] Уже записано, страница шесть!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Уже записано. Страница шесть",
+   "dur": 1.82,
+   "f0": 95.8,
+   "lufs": -16.6,
+   "lead": 0.045,
+   "tail_db": -61.8
+  },
+  {
+   "file": "maloy_sc_17k_03.mp3",
+   "line": "maloy_sc_17k_03",
+   "try": 3,
+   "say": "[заинтригованно, с любопытством] Он записал что-то в блокнот, одно слово, я не разглядел…",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Он записал что-то в блокнот. Одно слово я не разглядел",
+   "dur": 3.63,
+   "f0": 93.0,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -25.2
+  },
+  {
+   "file": "maloy_sc_17m_01.mp3",
+   "line": "maloy_sc_17m_01",
+   "try": 1,
+   "say": "[самодовольно, гордо] Знаю, я считаю!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Знаю, я считаю",
+   "dur": 2.12,
+   "f0": 107.4,
+   "lufs": -18.0,
+   "lead": 0.045,
+   "tail_db": -51.7
+  },
+  {
+   "file": "maloy_sc_17m_02.mp3",
+   "line": "maloy_sc_17m_02",
+   "try": 1,
+   "say": "[обиженно, недоумённо] Мне что, бросать меньше?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Мне что, бросать меньше?",
+   "dur": 1.76,
+   "f0": 106.0,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -72.5
+  },
+  {
+   "file": "maloy_sc_7m_01.mp3",
+   "line": "maloy_sc_7m_01",
+   "try": 3,
+   "say": "[очень устало, выдыхая] Тренировка кончилась час назад, я бросаю, свет на катке гаснет по одной лампе.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Тренировка кончилась час назад. Я бросаю. Свет на катке гаснет по одной лампе",
+   "dur": 4.53,
+   "f0": 92.5,
+   "lufs": -17.1,
+   "lead": 0.045,
+   "tail_db": -78.2
+  },
+  {
+   "file": "maloy_sc_12m_02.mp3",
+   "line": "maloy_sc_12m_02",
+   "try": 1,
+   "say": "[воодушевлённо, убеждённо] Почти всегда дело в секунде до броска, а не в самом броске!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Почти всегда дело в секунде до броска, а не в самом броске",
+   "dur": 4.15,
+   "f0": 94.4,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -28.2
+  },
+  {
+   "file": "maloy_sc_17m_03.mp3",
+   "line": "maloy_sc_17m_03",
+   "try": 1,
+   "say": "[радостно, с удивлением] Я написал Штанге, он ответил через четыре секунды!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я написал Штанге, он ответил через четыре секунды",
+   "dur": 3.38,
+   "f0": 131.1,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -68.6
+  },
+  {
+   "file": "maloy_sc_7f_02.mp3",
+   "line": "maloy_sc_7f_02",
+   "try": 1,
+   "say": "[обиженно, оправдываясь] Я же не полез в драку, я сдержался!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я же не полез в драку, я сдержался",
+   "dur": 2.62,
+   "f0": 111.5,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -65.3
+  },
+  {
+   "file": "maloy_sc_7f_01.mp3",
+   "line": "maloy_sc_7f_01",
+   "try": 1,
+   "say": "[небрежно, отмахиваясь] Ерунда, об борт!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Ерунда. Об борт",
+   "dur": 1.3,
+   "f0": 92.0,
+   "lufs": -16.5,
+   "lead": 0.05,
+   "tail_db": -79.9
+  },
+  {
+   "file": "maloy_sc_7f_03.mp3",
+   "line": "maloy_sc_7f_03",
+   "try": 1,
+   "say": "[с любопытством, удивлённо] А кто за рулём?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А кто за рулем?",
+   "dur": 1.0,
+   "f0": 92.5,
+   "lufs": -16.7,
+   "lead": 0.045,
+   "tail_db": -74.0
+  },
+  {
+   "file": "maloy_sc_12f_01.mp3",
+   "line": "maloy_sc_12f_01",
+   "try": 1,
+   "say": "[с усмешкой, гордо] Он был выше меня на голову!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Он был выше меня на голову",
+   "dur": 1.73,
+   "f0": 88.9,
+   "lufs": -16.4,
+   "lead": 0.065,
+   "tail_db": -57.3
+  },
+  {
+   "file": "maloy_sc_12f_03.mp3",
+   "line": "maloy_sc_12f_03",
+   "try": 1,
+   "say": "[довольно, с усмешкой] Я выдохнул, остальное подумалось само!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я выдохнул, остальное подумалось само",
+   "dur": 2.43,
+   "f0": 93.6,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -43.1
+  },
+  {
+   "file": "chernoviki/maloy_sc_12f_02-popytka1.mp3",
+   "line": "maloy_sc_12f_02",
+   "try": 1,
+   "say": "[серьёзно, горячо] Если бы я ударил, меня бы удалили, а ты остался бы с ним один!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-7 дБ), похоже обрезан",
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Если бы я ударил, меня бы удалили, а ты остался бы с ним один",
+   "dur": 3.3,
+   "f0": 89.1,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -6.6
+  },
+  {
+   "file": "maloy_sc_17f_01.mp3",
+   "line": "maloy_sc_17f_01",
+   "try": 1,
+   "say": "[с вызовом, обиженно] Я ничего не нарушил!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я ничего не нарушил",
+   "dur": 1.38,
+   "f0": 111.4,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -62.6
+  },
+  {
+   "file": "maloy_sc_17f_02.mp3",
+   "line": "maloy_sc_17f_02",
+   "try": 1,
+   "say": "[задумчиво, с интересом] А если не отвечу?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А если не отвечу?",
+   "dur": 1.08,
+   "f0": 82.5,
+   "lufs": -17.0,
+   "lead": 0.05,
+   "tail_db": -34.9
+  },
+  {
+   "file": "chernoviki/maloy_sc_17f_03-popytka1.mp3",
+   "line": "maloy_sc_17f_03",
+   "try": 1,
+   "say": "[решительно, с азартом] Запомнил, отвечать шайбой!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-12 дБ), похоже обрезан",
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Запомнил отвечать шайбой",
+   "dur": 1.63,
+   "f0": 98.8,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -12.5
+  },
+  {
+   "file": "maloy_sc_20k_02.mp3",
+   "line": "maloy_sc_20k_02",
+   "try": 1,
+   "say": "[настороженно, серьёзно] А цена?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А цена?",
+   "dur": 0.81,
+   "f0": 90.9,
+   "lufs": -16.8,
+   "lead": 0.045,
+   "tail_db": -76.9
+  },
+  {
+   "file": "maloy_sc_20k_01.mp3",
+   "line": "maloy_sc_20k_01",
+   "try": 1,
+   "say": "[взволнованно, с любопытством] И что там?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "И что там?",
+   "dur": 0.77,
+   "f0": 103.6,
+   "lufs": -16.2,
+   "lead": 0.05,
+   "tail_db": -74.0
+  },
+  {
+   "file": "chernoviki/maloy_sc_12f_02-popytka2.mp3",
+   "line": "maloy_sc_12f_02",
+   "try": 2,
+   "say": "[серьёзно, горячо] Если бы я ударил, меня бы удалили, а ты остался бы с ним один!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-7 дБ), похоже обрезан",
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Если бы я ударил, меня бы удалили, а ты остался бы с ним один",
+   "dur": 3.54,
+   "f0": 94.4,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -6.6
+  },
+  {
+   "file": "maloy_sc_17f_03.mp3",
+   "line": "maloy_sc_17f_03",
+   "try": 2,
+   "say": "[решительно, с азартом] Запомнил, отвечать шайбой!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Запомнил, отвечать шайбой",
+   "dur": 1.71,
+   "f0": 107.4,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -27.3
+  },
+  {
+   "file": "maloy_sc_20m_01.mp3",
+   "line": "maloy_sc_20m_01",
+   "try": 1,
+   "say": "[гордо, с усмешкой] Это я, сто бросков!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Это я, Сто бросков",
+   "dur": 1.77,
+   "f0": 95.8,
+   "lufs": -16.3,
+   "lead": 0.055,
+   "tail_db": -76.4
+  },
+  {
+   "file": "maloy_sc_20m_02.mp3",
+   "line": "maloy_sc_20m_02",
+   "try": 1,
+   "say": "[встревоженно, тихо] Это плохо?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Это плохо",
+   "dur": 0.86,
+   "f0": 101.3,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -69.9
+  },
+  {
+   "file": "maloy_sc_20m_03.mp3",
+   "line": "maloy_sc_20m_03",
+   "try": 1,
+   "say": "[неуверенно, тихо] Постараюсь.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Постараюсь",
+   "dur": 1.82,
+   "f0": 85.1,
+   "lufs": -17.1,
+   "lead": 0.045,
+   "tail_db": -40.4
+  },
+  {
+   "file": "maloy_sc_12f_02.mp3",
+   "line": "maloy_sc_12f_02",
+   "try": 3,
+   "say": "[серьёзно, горячо] Если бы я ударил, меня бы удалили, а ты остался бы с ним один!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Если бы я ударил, меня бы удалили, а ты остался бы с ним один",
+   "dur": 3.98,
+   "f0": 100.6,
+   "lufs": -17.2,
+   "lead": 0.045,
+   "tail_db": -18.4
+  },
+  {
+   "file": "maloy_sc_20f_01.mp3",
+   "line": "maloy_sc_20f_01",
+   "try": 1,
+   "say": "[с любопытством, азартно] И сколько?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "И сколько?",
+   "dur": 0.7,
+   "f0": 113.0,
+   "lufs": -16.8,
+   "lead": 0.045,
+   "tail_db": -78.6
+  },
+  {
+   "file": "maloy_sc_20f_02.mp3",
+   "line": "maloy_sc_20f_02",
+   "try": 1,
+   "say": "[твёрдо, уверенно] Я помню, сначала выдох!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я помню, сначала выдох",
+   "dur": 1.99,
+   "f0": 97.3,
+   "lufs": -16.2,
+   "lead": 0.045,
+   "tail_db": -30.0
+  },
+  {
+   "file": "maloy_sc_20n_02.mp3",
+   "line": "maloy_sc_20n_02",
+   "try": 1,
+   "say": "[растерянно, испуганно] А если я не знаю?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А если я не знаю?",
+   "dur": 1.48,
+   "f0": 88.6,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -36.2
+  },
+  {
+   "file": "maloy_sc_20n_01.mp3",
+   "line": "maloy_sc_20n_01",
+   "try": 1,
+   "say": "[взволнованно, нетерпеливо] И кто?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "И кто?",
+   "dur": 0.69,
+   "f0": 97.0,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -61.0
+  },
+  {
+   "file": "maloy_p3_46k_02.mp3",
+   "line": "maloy_p3_46k_02",
+   "try": 1,
+   "say": "[испуганно, тихо] А если не отдаст?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А если не отдаст?",
+   "dur": 1.76,
+   "f0": 89.9,
+   "lufs": -16.8,
+   "lead": 0.045,
+   "tail_db": -35.4
+  },
+  {
+   "file": "maloy_p3_46k_01.mp3",
+   "line": "maloy_p3_46k_01",
+   "try": 1,
+   "say": "[испуганно, сбивчиво] Мне сказали, что это место ветерана, я не знал, я уже вещи разложил.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Мне сказали, что это место ветерана. Я не знал. Я уже вещи разложил",
+   "dur": 3.93,
+   "f0": 96.1,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -25.5
+  },
+  {
+   "file": "chernoviki/maloy_p3_46k_03-popytka1.mp3",
+   "line": "maloy_p3_46k_03",
+   "try": 1,
+   "say": "[решительно, храбрясь] Я спрошу, сам!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-13 дБ), похоже обрезан"
+   ],
+   "heard": "Я спрошу сам",
+   "dur": 1.17,
+   "f0": 116.8,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -13.0
+  },
+  {
+   "file": "chernoviki/maloy_p3_46m_01-popytka1.mp3",
+   "line": "maloy_p3_46m_01",
+   "try": 1,
+   "say": "[восхищённо, с досадой] Как у вас столько бросков с выдохом? Я не успеваю!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-8 дБ), похоже обрезан"
+   ],
+   "heard": "Как у вас столько бросков с выдохом? Я не успеваю",
+   "dur": 3.05,
+   "f0": 132.2,
+   "lufs": -16.4,
+   "lead": 0.06,
+   "tail_db": -8.3
+  },
+  {
+   "file": "maloy_p3_46k_03.mp3",
+   "line": "maloy_p3_46k_03",
+   "try": 2,
+   "say": "[решительно, храбрясь] Я спрошу, сам!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я спрошу сам",
+   "dur": 1.52,
+   "f0": 116.8,
+   "lufs": -16.1,
+   "lead": 0.045,
+   "tail_db": -18.0
+  },
+  {
+   "file": "maloy_p3_46m_03.mp3",
+   "line": "maloy_p3_46m_03",
+   "try": 1,
+   "say": "[нетерпеливо, с надеждой] А быстрее можно?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А быстрее можно?",
+   "dur": 1.09,
+   "f0": 95.0,
+   "lufs": -16.7,
+   "lead": 0.05,
+   "tail_db": -76.5
+  },
+  {
+   "file": "maloy_p3_46m_02.mp3",
+   "line": "maloy_p3_46m_02",
+   "try": 1,
+   "say": "[разочарованно, удивлённо] И всё?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "И все?",
+   "dur": 0.65,
+   "f0": 96.4,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -72.8
+  },
+  {
+   "file": "maloy_p3_46m_01.mp3",
+   "line": "maloy_p3_46m_01",
+   "try": 2,
+   "say": "[восхищённо, с досадой] Как у вас столько бросков с выдохом? Я не успеваю!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Как у вас столько бросков с выдохом? Я не успеваю",
+   "dur": 2.92,
+   "f0": 118.5,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -79.4
+  },
+  {
+   "file": "maloy_p3_46f_02.mp3",
+   "line": "maloy_p3_46f_02",
+   "try": 1,
+   "say": "[испуганно, тихо] А если опять?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А если опять?",
+   "dur": 1.08,
+   "f0": 87.9,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -72.3
+  },
+  {
+   "file": "maloy_p3_46m_04.mp3",
+   "line": "maloy_p3_46m_04",
+   "try": 1,
+   "say": "[сосредоточенно, старательно] Раз, два, три, четыре.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Раз, два, три, четыре",
+   "dur": 2.9,
+   "f0": 82.9,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -15.2
+  },
+  {
+   "file": "maloy_p3_46f_01.mp3",
+   "line": "maloy_p3_46f_01",
+   "try": 1,
+   "say": "[обиженно, чуть не плача] Он впечатал меня в борт со всей силы, я туда больше не полезу!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Он впечатал меня в борт со всей силы. Я туда больше не полезу",
+   "dur": 3.8,
+   "f0": 95.5,
+   "lufs": -16.5,
+   "lead": 0.05,
+   "tail_db": -28.7
+  },
+  {
+   "file": "maloy_p3_46f_03.mp3",
+   "line": "maloy_p3_46f_03",
+   "try": 1,
+   "say": "[изумлённо, восхищённо] И вы ходили?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "И выходили?",
+   "dur": 0.97,
+   "f0": 97.3,
+   "lufs": -16.4,
+   "lead": 0.05,
+   "tail_db": -75.7
+  },
+  {
+   "file": "chernoviki/maloy_p3_pxHub_01-popytka1.mp3",
+   "line": "maloy_p3_pxHub_01",
+   "try": 1,
+   "say": "[озорно, с любопытством] А правда, что вас когда-то звали Малой?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-5 дБ), похоже обрезан"
+   ],
+   "heard": "А правда, что вас когда-то звали Малой?",
+   "dur": 3.16,
+   "f0": 89.9,
+   "lufs": -16.6,
+   "lead": 0.045,
+   "tail_db": -4.8
+  },
+  {
+   "file": "chernoviki/maloy_p3_pxHub_02-popytka1.mp3",
+   "line": "maloy_p3_pxHub_02",
+   "try": 1,
+   "say": "[гордо, радостно] Я клюшки вам перемотал, криво, зато все!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-9 дБ), похоже обрезан"
+   ],
+   "heard": "Я клюшки вам перемотал. Криво, зато все",
+   "dur": 3.08,
+   "f0": 115.9,
+   "lufs": -16.4,
+   "lead": 0.06,
+   "tail_db": -9.0
+  },
+  {
+   "file": "maloy_p3_44a_01.mp3",
+   "line": "maloy_p3_44a_01",
+   "try": 1,
+   "say": "[восторженно, не веря] С вами? Я ваши матчи с двенадцати лет смотрю!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "С вами? Я ваши матчи с двенадцати лет смотрю",
+   "dur": 3.25,
+   "f0": 104.9,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -78.2
+  },
+  {
+   "file": "maloy_p3_pxHub_01.mp3",
+   "line": "maloy_p3_pxHub_01",
+   "try": 2,
+   "say": "[озорно, с любопытством] А правда, что вас когда-то звали Малой?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А правда, что вас когда-то звали Малой?",
+   "dur": 2.13,
+   "f0": 92.5,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -16.9
+  },
+  {
+   "file": "chernoviki/maloy_p3_46b_01-popytka1.mp3",
+   "line": "maloy_p3_46b_01",
+   "try": 1,
+   "say": "[с усмешкой, поддразнивая] Вы сказали Бате, играю все три, к концу вы еле доезжали до скамейки!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "в тексте «бате», в записи «батя»"
+   ],
+   "heard": "Вы сказали: \"Батя, играю все три\". К концу вы еле доезжали до скамейки",
+   "dur": 3.77,
+   "f0": 92.5,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -23.1
+  },
+  {
+   "file": "maloy_p3_pxHub_02.mp3",
+   "line": "maloy_p3_pxHub_02",
+   "try": 2,
+   "say": "[гордо, радостно] Я клюшки вам перемотал, криво, зато все!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я клюшки вам перемотал. Криво, зато все",
+   "dur": 3.07,
+   "f0": 122.1,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -16.3
+  },
+  {
+   "file": "maloy_p3_46b_02.mp3",
+   "line": "maloy_p3_46b_02",
+   "try": 1,
+   "say": "[хитро, с улыбкой] Батя говорит, что вы упрямый!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Батя говорит, что вы упрямый",
+   "dur": 2.41,
+   "f0": 90.7,
+   "lufs": -16.7,
+   "lead": 0.045,
+   "tail_db": -76.1
+  },
+  {
+   "file": "maloy_p3_46b_03.mp3",
+   "line": "maloy_p3_46b_03",
+   "try": 1,
+   "say": "[с любопытством, осторожно] Вы перед игрой долго стояли с Батей у доски.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Вы перед игрой долго стояли с батей у доски?",
+   "dur": 2.69,
+   "f0": 87.0,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -67.1
+  },
+  {
+   "file": "maloy_p3_46b_04.mp3",
+   "line": "maloy_p3_46b_04",
+   "try": 1,
+   "say": "[удивлённо, звонко] Что считали?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Что считали?",
+   "dur": 1.03,
+   "f0": 82.3,
+   "lufs": -16.2,
+   "lead": 0.045,
+   "tail_db": -78.2
+  },
+  {
+   "file": "maloy_p3_46b_05.mp3",
+   "line": "maloy_p3_46b_05",
+   "try": 1,
+   "say": "[с надеждой, нетерпеливо] А мне считать?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А мне считать?",
+   "dur": 1.0,
+   "f0": 88.4,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -65.5
+  },
+  {
+   "file": "chernoviki/maloy_p3_46b_01-popytka2.mp3",
+   "line": "maloy_p3_46b_01",
+   "try": 2,
+   "say": "[с усмешкой, поддразнивая] Вы сказали Бате, играю все три, к концу вы еле доезжали до скамейки!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Вы сказали бате: \"Играю все три\". К концу вы еле доезжали до скамейки",
+   "dur": 3.81,
+   "f0": 103.6,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -17.0
+  },
+  {
+   "file": "maloy_p3_49a_01.mp3",
+   "line": "maloy_p3_49a_01",
+   "try": 1,
+   "say": "[азартно, громко, нахально] Я с центра попаду!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я с центра попаду",
+   "dur": 1.3,
+   "f0": 128.0,
+   "lufs": -16.2,
+   "lead": 0.045,
+   "tail_db": -38.0
+  },
+  {
+   "file": "maloy_p3_49a_02.mp3",
+   "line": "maloy_p3_49a_02",
+   "try": 1,
+   "say": "[озадаченно, удивлённо] И что тогда делать?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "И что тогда делать?",
+   "dur": 1.23,
+   "f0": 94.7,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -77.0
+  },
+  {
+   "file": "chernoviki/maloy_p3_49a_03-popytka1.mp3",
+   "line": "maloy_p3_49a_03",
+   "try": 1,
+   "say": "[хвастливо, с азартом] На тренировке я с центра попал три раза из пяти, Штанга считал!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "в тексте «я с», в записи «из»",
+    "в тексте «считал», в записи «считалась»",
+    "конец громкий (-11 дБ), похоже обрезан",
+    "последнее слово упирается в конец"
+   ],
+   "heard": "На тренировке из центра попал три раза из пяти. Штанга считалась",
+   "dur": 3.47,
+   "f0": 105.3,
+   "lufs": -16.4,
+   "lead": 0.015,
+   "tail_db": -10.5
+  },
+  {
+   "file": "maloy_p3_46b_01.mp3",
+   "line": "maloy_p3_46b_01",
+   "try": 3,
+   "say": "[с усмешкой, поддразнивая] Вы сказали Бате, играю все три, к концу вы еле доезжали до скамейки!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Вы сказали бате: \"Играю все три\". К концу вы еле доезжали до скамейки",
+   "dur": 3.88,
+   "f0": 99.1,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -20.4
+  },
+  {
+   "file": "chernoviki/maloy_p3_53a_02-popytka1.mp3",
+   "line": "maloy_p3_53a_02",
+   "try": 1,
+   "say": "[с вызовом, упрямо] Вы же ходили, и стали Метеором!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Вы же ходили и стали метеором",
+   "dur": 2.13,
+   "f0": 115.9,
+   "lufs": -16.4,
+   "lead": 0.05,
+   "tail_db": -15.6
+  },
+  {
+   "file": "maloy_p3_53a_01.mp3",
+   "line": "maloy_p3_53a_01",
+   "try": 1,
+   "say": "[восторженно, взахлёб] Меня зовут на обложку, с золотой клюшкой, завтра съёмка, а потом у журнала вечер!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Меня зовут на обложку с золотой клюшкой. Завтра съемка, а потом у журнала \"Вечер\"",
+   "dur": 5.32,
+   "f0": 108.8,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -21.8
+  },
+  {
+   "file": "chernoviki/maloy_p3_54a_01-popytka1.mp3",
+   "line": "maloy_p3_54a_01",
+   "try": 1,
+   "say": "[с усмешкой, облегчённо] С того вечера я ушёл в десять, там было громко и совсем не про хоккей.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-10 дБ), похоже обрезан"
+   ],
+   "heard": "С того вечера я ушел в десять. Там было громко и совсем не про хоккей",
+   "dur": 3.78,
+   "f0": 82.9,
+   "lufs": -16.6,
+   "lead": 0.05,
+   "tail_db": -10.2
+  },
+  {
+   "file": "maloy_p3_49a_03.mp3",
+   "line": "maloy_p3_49a_03",
+   "try": 2,
+   "say": "[хвастливо, с азартом] На тренировке я с центра попал три раза из пяти, Штанга считал!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "На тренировке я с центра попал три раза из пяти. Штанга считал",
+   "dur": 3.55,
+   "f0": 112.7,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -20.0
+  },
+  {
+   "file": "chernoviki/maloy_p3_53a_02-popytka2.mp3",
+   "line": "maloy_p3_53a_02",
+   "try": 2,
+   "say": "[с вызовом, упрямо] Вы же ходили, и стали Метеором!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Вы же ходили и стали Метеором",
+   "dur": 2.27,
+   "f0": 103.9,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -16.8
+  },
+  {
+   "file": "chernoviki/maloy_p3_53a_02-popytka3.mp3",
+   "line": "maloy_p3_53a_02",
+   "try": 3,
+   "say": "[с вызовом, упрямо] Вы же ходили, и стали Метеором!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-12 дБ), похоже обрезан",
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Вы же ходили и стали метеором",
+   "dur": 1.91,
+   "f0": 112.7,
+   "lufs": -16.4,
+   "lead": 0.05,
+   "tail_db": -11.8
+  },
+  {
+   "file": "maloy_p3_54a_03.mp3",
+   "line": "maloy_p3_54a_03",
+   "try": 1,
+   "say": "[виновато, тихо] Вы же сказали не ходить, а я пошёл.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Вы же сказали не ходить, а я пошел",
+   "dur": 2.86,
+   "f0": 78.0,
+   "lufs": -16.3,
+   "lead": 0.05,
+   "tail_db": -27.1
+  },
+  {
+   "file": "maloy_p3_54a_02.mp3",
+   "line": "maloy_p3_54a_02",
+   "try": 1,
+   "say": "[иронично, с усмешкой] Подарили, она тяжёлая, бросать ею нельзя!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Подарили. Она тяжелая, бросать ею нельзя",
+   "dur": 2.84,
+   "f0": 97.0,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -51.3
+  },
+  {
+   "file": "maloy_p3_54a_01.mp3",
+   "line": "maloy_p3_54a_01",
+   "try": 2,
+   "say": "[с усмешкой, облегчённо] С того вечера я ушёл в десять, там было громко и совсем не про хоккей.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "С того вечера я ушел в десять. Там было громко и совсем не про хоккей",
+   "dur": 4.28,
+   "f0": 87.9,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -52.3
+  },
+  {
+   "file": "maloy_p3_54a_06.mp3",
+   "line": "maloy_p3_54a_06",
+   "try": 1,
+   "say": "[дерзко, упрямо] Успел же!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Успел же",
+   "dur": 0.84,
+   "f0": 100.7,
+   "lufs": -16.2,
+   "lead": 0.05,
+   "tail_db": -79.0
+  },
+  {
+   "file": "maloy_p3_54a_04.mp3",
+   "line": "maloy_p3_54a_04",
+   "try": 1,
+   "say": "[с надеждой, робко] Расскажете?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Расскажете?",
+   "dur": 1.77,
+   "f0": 101.6,
+   "lufs": -16.3,
+   "lead": 0.05,
+   "tail_db": -29.6
+  },
+  {
+   "file": "maloy_p3_54a_05.mp3",
+   "line": "maloy_p3_54a_05",
+   "try": 1,
+   "say": "[бодро, оправдываясь] Съёмка затянулась, но на тренировку я успел!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Съемка затянулась, но на тренировку я успел",
+   "dur": 2.7,
+   "f0": 131.1,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -78.3
+  },
+  {
+   "file": "maloy_p3_56b_01.mp3",
+   "line": "maloy_p3_56b_01",
+   "try": 1,
+   "say": "[изумлённо, взволнованно] У доски вы сказали, последнюю минуту разыгрываем на Малого, почему?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "У доски вы сказали: \"Последнюю минуту разыгрываем на малого\". Почему?",
+   "dur": 3.72,
+   "f0": 110.3,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -41.7
+  },
+  {
+   "file": "maloy_p3_56b_03.mp3",
+   "line": "maloy_p3_56b_03",
+   "try": 1,
+   "say": "[гордо, радостно] Я открывался!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я открывался",
+   "dur": 1.27,
+   "f0": 139.1,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -77.4
+  },
+  {
+   "file": "maloy_p3_56b_02.mp3",
+   "line": "maloy_p3_56b_02",
+   "try": 1,
+   "say": "[смущённо, признаваясь] Я бы сам не взял, у меня ноги тряслись.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я бы сам не взял, у меня ноги тряслись",
+   "dur": 2.23,
+   "f0": 93.0,
+   "lufs": -16.4,
+   "lead": 0.02,
+   "tail_db": -67.9
+  },
+  {
+   "file": "maloy_p3_56b_04.mp3",
+   "line": "maloy_p3_56b_04",
+   "try": 1,
+   "say": "[азартно, с любопытством] А кто у них в полуфинале в воротах?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А кто у них в полуфинале в воротах?",
+   "dur": 1.97,
+   "f0": 122.6,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -20.6
+  },
+  {
+   "file": "maloy_p3_50a_03.mp3",
+   "line": "maloy_p3_50a_03",
+   "try": 1,
+   "say": "[недоумённо, с интересом] И что вы покажете?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "И что вы покажете?",
+   "dur": 1.18,
+   "f0": 90.4,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -49.3
+  },
+  {
+   "file": "maloy_p3_50a_01.mp3",
+   "line": "maloy_p3_50a_01",
+   "try": 1,
+   "say": "[расстроенно, чуть не плача] Я хотел сделать свой финт, не довёл, и привёз шайбу в свои ворота.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я хотел сделать свой финт, не довел и привез шайбу в свои ворота",
+   "dur": 4.59,
+   "f0": 97.0,
+   "lufs": -17.7,
+   "lead": 0.025,
+   "tail_db": -22.7
+  },
+  {
+   "file": "maloy_p3_50a_02.mp3",
+   "line": "maloy_p3_50a_02",
+   "try": 1,
+   "say": "[расстроенно, с досадой] Я хотел сделать ваш финт, а привёз шайбу в свои ворота.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Я хотел сделать ваш финт, а привез шайбу в свои ворота",
+   "dur": 3.23,
+   "f0": 110.3,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -18.6
+  },
+  {
+   "file": "maloy_p3_52b_01.mp3",
+   "line": "maloy_p3_52b_01",
+   "try": 1,
+   "say": "[осторожно, участливо] Хороший был тренер?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Хороший был тренер?",
+   "dur": 2.73,
+   "f0": 99.5,
+   "lufs": -16.4,
+   "lead": 0.05,
+   "tail_db": -58.0
+  },
+  {
+   "file": "maloy_p3_52b_02.mp3",
+   "line": "maloy_p3_52b_02",
+   "try": 1,
+   "say": "[обиженно, упрямо] А мне нет, я хотел исправить сам!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А мне нет. Я хотел исправить сам",
+   "dur": 2.11,
+   "f0": 135.0,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -15.8
+  },
+  {
+   "file": "maloy_p3_52b_03.mp3",
+   "line": "maloy_p3_52b_03",
+   "try": 1,
+   "say": "[тихо, с интересом] А что надо было сказать?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А что надо было сказать?",
+   "dur": 1.44,
+   "f0": 104.2,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -57.7
+  },
+  {
+   "file": "maloy_p3_52b_04.mp3",
+   "line": "maloy_p3_52b_04",
+   "try": 1,
+   "say": "[насмешливо, поддразнивая] Вы на скамейке говорите больше, чем на льду!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Вы на скамейке говорите больше, чем на льду",
+   "dur": 2.56,
+   "f0": 89.4,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -74.6
+  },
+  {
+   "file": "maloy_p3_52b_05.mp3",
+   "line": "maloy_p3_52b_05",
+   "try": 1,
+   "say": "[с любопытством, живо] А вам кто это говорил? Про следующую смену.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А вам кто это говорил про следующую смену?",
+   "dur": 2.37,
+   "f0": 92.0,
+   "lufs": -16.3,
+   "lead": 0.045,
+   "tail_db": -29.0
+  },
+  {
+   "file": "maloy_p3_52b_07.mp3",
+   "line": "maloy_p3_52b_07",
+   "try": 1,
+   "say": "[дерзко, с любопытством] А вам кто подсказывал, когда ошибались вы?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А вам кто подсказывал, когда ошибались вы?",
+   "dur": 2.58,
+   "f0": 90.9,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -77.2
+  },
+  {
+   "file": "chernoviki/maloy_p3_52b_06-popytka1.mp3",
+   "line": "maloy_p3_52b_06",
+   "try": 1,
+   "say": "[с упрёком, обиженно] Вратаря я разобрал, а про мою ошибку вы так и не сказали!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "конец громкий (-10 дБ), похоже обрезан"
+   ],
+   "heard": "Вратаря я разобрал, а про мою ошибку вы так и не сказали",
+   "dur": 3.07,
+   "f0": 106.0,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -9.9
+  },
+  {
+   "file": "maloy_p3_55a_01.mp3",
+   "line": "maloy_p3_55a_01",
+   "try": 1,
+   "say": "[с надеждой, взволнованно] А он сам к нам приедет?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А он сам к нам приедет?",
+   "dur": 1.33,
+   "f0": 95.0,
+   "lufs": -16.5,
+   "lead": 0.05,
+   "tail_db": -75.8
+  },
+  {
+   "file": "chernoviki/maloy_p3_60a_01-popytka1.mp3",
+   "line": "maloy_p3_60a_01",
+   "try": 1,
+   "say": "[тихо, встревоженно] Капитан, у вас руки трясутся.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "последнее слово упирается в конец"
+   ],
+   "heard": "Капитан, у вас руки трясутся",
+   "dur": 1.56,
+   "f0": 80.0,
+   "lufs": -17.3,
+   "lead": 0.045,
+   "tail_db": -15.4
+  },
+  {
+   "file": "maloy_p3_60a_02.mp3",
+   "line": "maloy_p3_60a_02",
+   "try": 1,
+   "say": "[с грустной улыбкой] А он бы сейчас что сказал? Следующая смена?",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "А он бы сейчас что сказал? Следующая смена?",
+   "dur": 2.72,
+   "f0": 98.2,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -74.7
+  },
+  {
+   "file": "maloy_p3_52b_06.mp3",
+   "line": "maloy_p3_52b_06",
+   "try": 2,
+   "say": "[с упрёком, обиженно] Вратаря я разобрал, а про мою ошибку вы так и не сказали!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Вратаря я разобрал, а про мою ошибку вы так и не сказали",
+   "dur": 3.02,
+   "f0": 111.5,
+   "lufs": -16.5,
+   "lead": 0.045,
+   "tail_db": -15.4
+  },
+  {
+   "file": "chernoviki/maloy_pro_01-popytka1.mp3",
+   "line": "maloy_pro_01",
+   "try": 1,
+   "say": "[нахально, с вызовом] Ладно, посмотрим, кто тут не дорастёт!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": false,
+   "notes": [
+    "в тексте «дорастет», в записи «дростет»"
+   ],
+   "heard": "Ладно, посмотрим, кто тут не дростет",
+   "dur": 2.15,
+   "f0": 86.5,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -63.2
+  },
+  {
+   "file": "maloy_p3_60a_01.mp3",
+   "line": "maloy_p3_60a_01",
+   "try": 2,
+   "say": "[тихо, встревоженно] Капитан, у вас руки трясутся.",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Капитан, у вас руки трясутся",
+   "dur": 1.99,
+   "f0": 90.1,
+   "lufs": -16.4,
+   "lead": 0.045,
+   "tail_db": -22.3
+  },
+  {
+   "file": "maloy_pro_01.mp3",
+   "line": "maloy_pro_01",
+   "try": 2,
+   "say": "[нахально, с вызовом] Ладно, посмотрим, кто тут не дорастёт!",
+   "settings": {
+    "stability": 0.0,
+    "similarity_boost": 0.75
+   },
+   "ok": true,
+   "notes": [],
+   "heard": "Ладно, посмотрим, кто тут не дорастет",
+   "dur": 2.18,
+   "f0": 92.5,
+   "lufs": -16.3,
+   "lead": 0.05,
+   "tail_db": -51.1
+  }
+ ]
+}
