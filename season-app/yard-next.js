@@ -6,13 +6,17 @@
        ce-air2-sandbox, ce-rekord2-sandbox) подхватываются один раз на устройстве и не стираются.
      НАКЛЕЙКИ: один список на все игры. Источники: S.yard.stk, localStorage ce_stickers (туда пишут 3 на 3, аэрохоккей и «Матч дня»), запись двора.
        ydSync объединяет все три и ничего не выбрасывает, чужие и будущие id (трюки слалома, квиз) остаются в списке.
-     ОТКРЫТИЕ ПО ЧАСТЯМ: вход во двор после матча 2 (кнопка «ДВОР» на главном экране); аэрохоккей и квиз сразу, слалом после матча 3,
-       «Двор на рекорд» и 3 на 3 после трёх матчей подряд с холодной головой (тот же признак, что открывал старый ночной двор: S.night).
+     ОТКРЫТИЕ (версия 102, 18 декабря, команда владельца «открой все игры во дворе сейчас»): двор и все пять игр открыты с самого начала,
+       с нуля матчей. Кнопка «ДВОР» на главном экране без замка, внутри открыты 3 на 3, слалом, квиз, аэрохоккей и «Двор на рекорд»
+       (ydGo передаёт модулю двора matches не меньше 3 и calm = 3; настоящие числа идут только в журнал yard_open).
+       Было до версии 101 включительно: вход после матча 2, аэрохоккей и квиз сразу, слалом после матча 3, «Двор на рекорд» и 3 на 3
+       после трёх матчей подряд с холодной головой (S.night). Чтобы вернуть открытие по частям: YD_ALL = false.
      СЛАЛОМ И КВИЗ встроены в «Матч дня» (daily-next.js). Двор ведёт туда: квиз в дворовом режиме (dnQzGo(false)); слалом: пока зачётная попытка дня
        не сделана, двор открывает экран «Матча дня», после неё заезд для себя (dnSlGo(false)). После заезда и квиза игрок возвращается во двор.
      ПОГОДА ПО ГЕОЛОКАЦИИ: YD_GEO = true оставляет её включённой: двор спрашивает игрока один раз, координаты округляются до 0,1 градуса и уходят
        только в службу погоды, не сохраняются. В настройках есть выключатель. ДЛЯ ЮРИСТА: если геолокацию на сайте нельзя, поставить YD_GEO = false. */
   var YD_GEO = true;
+  var YD_ALL = true;   // версия 102: всё во дворе открыто сразу
   var YD = null, YDIMG = {}, YDT = '';
   function ydL(ru, en) { return S.lang === 'en' ? en : ru; }
   function ydLs(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
@@ -48,7 +52,7 @@
   }
   function ydMatches() { var n = 0, k; for (k in S.done) if (S.done[k]) n++; return n; }
   function ydCalm() { return S.night ? 3 : Math.min(2, S.coldRow || 0); }
-  function ydOpenOk() { return !!S.done[2]; }
+  function ydOpenOk() { return YD_ALL || !!S.done[2]; }
   function ydSound() { return !!S.sound; }
   function ydImg(n) { var a = window.__assets || {}; if (!a[n]) return null; if (!YDIMG[n]) { YDIMG[n] = new Image(); YDIMG[n].src = a[n]; } return YDIMG[n]; }
   function ydMute() { return !!(YD && YD.game); }   // в мини-играх свой звук: музыка раздевалки молчит. Во дворе она играет дальше
@@ -83,7 +87,7 @@
     var y = ydS(); ydSync(); log(0, 'yard_open', { n: ydMatches(), calm: ydCalm() }); view = 'yard';
     var mount = ydFrame('yard');
     if (!YD_GEO) y.dv.geo = 'no';
-    YD.run = DV.run({ mount: mount, matches: ydMatches(), calm: ydCalm(), lang: S.lang === 'en' ? 'en' : 'ru', hero: (window.__assets || {})['ch_hero_stand.png'] || '', noGeo: !YD_GEO, art: ydArt(), events: (typeof window !== 'undefined' && window.__ydEvents) || undefined, tod: (typeof window !== 'undefined' && window.__ydTod) || undefined, date: (typeof window !== 'undefined' && window.__ydDate) || undefined, /* для обхода экранов tools/pl_tour2.js: жители двора по списку */
+    YD.run = DV.run({ mount: mount, matches: YD_ALL ? Math.max(3, ydMatches()) : ydMatches(), calm: YD_ALL ? 3 : ydCalm(), lang: S.lang === 'en' ? 'en' : 'ru', hero: (window.__assets || {})['ch_hero_stand.png'] || '', noGeo: !YD_GEO, art: ydArt(), events: (typeof window !== 'undefined' && window.__ydEvents) || undefined, tod: (typeof window !== 'undefined' && window.__ydTod) || undefined, date: (typeof window !== 'undefined' && window.__ydDate) || undefined, /* для обхода экранов tools/pl_tour2.js: жители двора по списку */
       store: { get: function () { return y.dv; }, set: function (v) { y.dv = v; if (!SIM) save(); } },
       getResult: function (ch) { var c = y.chal; return c && ch && c.day === ch.day && c.r ? c.r[ch.game] || '' : ''; },
       onSticker: function () { ydSync(); var b = document.getElementById('ydalb'); if (b) b.textContent = ydL('НАКЛЕЙКИ ', 'STICKERS ') + y.stk.length; },

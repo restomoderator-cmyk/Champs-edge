@@ -17,10 +17,10 @@ const SAVE = (n, extra) => { const d = {}, st = {}; for (let i = 1; i <= n; i++)
   const place = async (p, id) => { await p.click('.dv [data-place="' + id + '"]'); await p.waitForTimeout(700); };
   const closePanel = async (p) => { for (let i = 0; i < 3; i++) { const q = await p.$('.dv .dv-dim button'); if (!q) break; const all = await p.$$('.dv .dv-dim button'); await all[all.length - 1].click(); await p.waitForTimeout(300); } };
 
-  // 1. до матча 2 двор закрыт, после матча 2 вход есть
+  // 1. версия 102 (18.12.2026, владелец: «открой все игры во дворе сейчас»): двор открыт с самого начала. Было: до матча 2 закрыт
   let p = await open(SAVE(1));
-  ck('до матча 2 кнопка «ДВОР» на главном экране закрыта', await p.evaluate(() => { const q = document.querySelector('.hbar [data-k="yard"]'); return !q || q.disabled || /после матча 2/.test(q.textContent); }));
-  await act(p, 'yardgo'); await p.waitForTimeout(300); ck('до матча 2 двор не открывается и в обход кнопки', !(await p.$('#ydov')));
+  ck('версия 102: после матча 1 кнопка «ДВОР» на главном экране уже открыта', await p.evaluate(() => { const q = document.querySelector('.hbar [data-k="yard"]'); return q && !q.disabled && !/после матча 2/.test(q.textContent); }));
+  await act(p, 'yardgo'); await p.waitForTimeout(900); ck('версия 102: после матча 1 двор открывается', !!(await p.$('#ydov')));
   await p.context().close();
 
   // 2. старое сохранение без S.yard, записи песочниц и чужие наклейки: всё подхватывается и ничего не теряется
@@ -37,9 +37,11 @@ const SAVE = (n, extra) => { const d = {}, st = {}; for (let i = 1; i <= n; i++)
   ck('геолокация: ответ «не надо» из старой записи сохранён, вопроса нет', s.yard.dv.geo === 'no' && !(await p.$('.dv .dv-dim')));
   // открытие по частям: после матча 2 открыты аэрохоккей и квиз, слалом и ночные игры закрыты
   const opened = () => p.evaluate(() => { const y = window.__yard.run().state(); const o = {}; window.__dvor.places.forEach(q => { o[q.id] = window.__dvor.isOpen(q, { matches: y.matches, calm: y.calm }); }); return o; });
-  ck('открытие по частям, 2 матча: аэрохоккей и квиз открыты, слалом, 3 на 3 и «Двор на рекорд» закрыты', J(await opened()) === J({ rekord: false, r3: false, air: true, quiz: true, slalom: false }), J(await opened()));
+  // версия 102: ожидание поменяно, было «2 матча: открыты только аэрохоккей и квиз»
+  ck('версия 102, 2 матча: открыты все пять игр двора', J(await opened()) === J({ rekord: true, r3: true, air: true, quiz: true, slalom: true }), J(await opened()));
   await shot(p, 'yard-1-dvor-posle-matcha-2');
-  await place(p, 'r3'); ck('закрытое место не запускает игру', await p.evaluate(() => window.__yard.game() === 'yard')); await closePanel(p);
+  // версия 102: закрытых мест нет (было «закрытое место не запускает игру»)
+  ck('версия 102: на экране двора нет закрытых мест', await p.evaluate(() => document.querySelectorAll('.dv .dv-off').length === 0));
   // альбом из двора
   await p.click('#ydalb'); await p.waitForTimeout(300);
   let alb = await p.evaluate(() => ({ n: document.querySelectorAll('.ydst').length, own: document.querySelectorAll('.ydst canvas').length, cap: document.getElementById('ydcap').textContent, groups: [].map.call(document.querySelectorAll('.ydalb h3'), h => h.textContent) }));
