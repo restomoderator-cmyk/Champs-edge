@@ -427,7 +427,6 @@
         L.push(['bat', nk === 'Малой' ? 'Тогда по фамилии. Заслужил.' : 'Тогда ' + nk + '. Трибуны давно так зовут.', 'bat=smirk you=joy:bang:sit+up sht=joy']);
         L.push(['ded', 'Меня зовут обратно. Я сказал: приду, когда там начнут растить разных.', 'ded=stern you=wow::sit sht=wow bat=norm']);
         L.push(['ded', 'Обещали подумать. Значит, я здесь надолго.', 'ded=smirk you=joy sht=joy:laugh bat=smirk']);
-        L.push(['you', 'Телефон. Одно слово: «Обмен».', 'you=wow:bang sht=wow bat=norm ded=stern', 'low']);
         return L; }, lines: [['ded', '...', '']] }
     };
     function MR(id) { id = typeof CID === 'function' ? CID(id) : id; return (S.mr && S.mr[id]) || { w: 1, tops: 0, foc: 0, hot: 0, cooled: 1, you: 0, riv: 0, trig: 0, flows: 0, ge: 0, bz: 0, ft: 0 }; }
