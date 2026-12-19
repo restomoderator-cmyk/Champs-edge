@@ -1,0 +1,25 @@
+{
+ "endpoint": "/edit-images-v2",
+ "files": [
+  "/home/user/Champs-edge/season-app/assets/crowd_calm.png"
+ ],
+ "body": {
+  "method": "edit_with_text",
+  "edit_images": [
+   {
+    "image": {
+     "file": "см. files"
+    },
+    "width": 320,
+    "height": 64
+   }
+  ],
+  "image_size": {
+   "width": 320,
+   "height": 64
+  },
+  "description": "Image 1: the same strip of hockey stands, but make it a poor small-town ice rink with almost empty stands: bare grey concrete steps with cracks, no seats, only nine spectators in the whole strip sitting far apart, two of them with a purple scarf #7a4bc4, the others in grey and brown coats; one dim lamp, a forgotten broom. Everything else is empty concrete. Keep exactly: the same tiny blocky spectators (square skin-colour head, square body) of the same size on the same grid of straight rows, flat colours without gradients, big square pixels, the strip tiles left to right. No text, no letters.",
+  "no_background": false,
+  "seed": 23
+ }
+}

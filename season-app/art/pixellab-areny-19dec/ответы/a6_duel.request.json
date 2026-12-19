@@ -1,0 +1,25 @@
+{
+ "endpoint": "/edit-images-v2",
+ "files": [
+  "/home/user/champs-edge-files/Рисунки (свои)/PixelLab арены (19.12.2026 10-24)/вход/maket_duel.png"
+ ],
+ "body": {
+  "method": "edit_with_text",
+  "edit_images": [
+   {
+    "image": {
+     "file": "см. files"
+    },
+    "width": 320,
+    "height": 440
+   }
+  ],
+  "image_size": {
+   "width": 320,
+   "height": 440
+  },
+  "description": "Image 1: half of an ice hockey rink seen from above for a penalty shootout. Finish it in the same style and keep every element at exactly the same place and size: the goal with white net, the red goal line, the blue crease, the blue circle in the middle with its dot, the light blue ice colour, the white boards with yellow edge on the left, right and top. Add only: rounded board corners in the two top corners, a red faceoff dot with short red hash marks where the small red dot is near the bottom, a few faint thin skate scratches on the ice, slightly darker ice shadow along the boards. Flat colours, big square pixels. No text, no letters, no players.",
+  "no_background": false,
+  "seed": 53
+ }
+}

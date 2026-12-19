@@ -1,0 +1,25 @@
+{
+ "endpoint": "/edit-images-v2",
+ "files": [
+  "/home/user/champs-edge-files/Рисунки (свои)/PixelLab арены (19.12.2026 10-24)/вход/scena_calm.png"
+ ],
+ "body": {
+  "method": "edit_with_text",
+  "edit_images": [
+   {
+    "image": {
+     "file": "см. files"
+    },
+    "width": 320,
+    "height": 200
+   }
+  ],
+  "image_size": {
+   "width": 320,
+   "height": 200
+  },
+  "description": "Image 1: the same hockey rink seen from above, but turn it into a small old school ice rink. The stands at the top are low: only the three lowest rows of old wooden benches (brown planks), few spectators, about one seat in three is taken, the rest are empty wooden benches; the upper part above the benches is a dark old wall with a few small dim lamps. The boards around the ice are old painted wood: off-white planks with scuffs and a faded teal kick strip instead of yellow. Keep exactly: the same top-down camera, the same image size and layout, the light blue ice with its red and blue lines, goal and blue crease unchanged, the same chunky flat pixel-art style with big square pixels, tiny blocky spectators (square head, square body) of the same size sitting in straight rows, dark navy background between rows. No text, no letters, no logos.",
+  "no_background": false,
+  "seed": 11
+ }
+}

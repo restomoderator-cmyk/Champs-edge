@@ -1,0 +1,25 @@
+{
+ "endpoint": "/edit-images-v2",
+ "files": [
+  "/home/user/champs-edge-files/Рисунки (свои)/PixelLab арены (19.12.2026 10-24)/вход/borta_kit.png"
+ ],
+ "body": {
+  "method": "edit_with_text",
+  "edit_images": [
+   {
+    "image": {
+     "file": "см. files"
+    },
+    "width": 320,
+    "height": 48
+   }
+  ],
+  "image_size": {
+   "width": 320,
+   "height": 48
+  },
+  "description": "Image 1: three horizontal strips of ice rink boards seen from above on a dark background: top strip and middle strip are white rink boards with a yellow edge, bottom strip is a brown bench board. Redraw them as the boards of a small old school rink: old wooden planks painted off-white, visible plank joints every 16 pixels, scuffs and chipped paint, the yellow edge becomes a faded teal edge; the bench board is old dark wood with plank joints. Keep exactly: the same three strips at the same positions with the same thickness and length, dark background, flat colours, big square pixels. No text.",
+  "no_background": false,
+  "seed": 12
+ }
+}

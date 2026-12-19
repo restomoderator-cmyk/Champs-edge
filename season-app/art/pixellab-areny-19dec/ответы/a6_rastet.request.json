@@ -1,0 +1,25 @@
+{
+ "endpoint": "/edit-images-v2",
+ "files": [
+  "/home/user/champs-edge-files/Рисунки (свои)/PixelLab арены (19.12.2026 10-24)/вход/maket_rastet.png"
+ ],
+ "body": {
+  "method": "edit_with_text",
+  "edit_images": [
+   {
+    "image": {
+     "file": "см. files"
+    },
+    "width": 184,
+    "height": 64
+   }
+  ],
+  "image_size": {
+   "width": 184,
+   "height": 64
+  },
+  "description": "Image 1: rough blocks for hockey fan items. Redraw each block as finished pixel art at exactly the same place and size: the big yellow block is a fan banner of yellow cloth hung under the roof on two ropes, soft folds, orange border stripes, the middle stays plain yellow and empty; the white block is a white cloth streamer stretched on the stands with red border stripes and small ties at the corners, the middle stays plain white and empty; the three tiny striped blocks are three tiny fan scarves held stretched, with fringe at both ends: red-white, teal-white, orange-black. Transparent background. Flat colours, big square pixels, dark navy outline #181425 one pixel thick. No text, no letters, no numbers.",
+  "no_background": true,
+  "seed": 51
+ }
+}

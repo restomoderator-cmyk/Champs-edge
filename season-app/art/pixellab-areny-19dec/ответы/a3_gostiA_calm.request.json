@@ -1,0 +1,25 @@
+{
+ "endpoint": "/edit-images-v2",
+ "files": [
+  "/home/user/Champs-edge/season-app/assets/crowd_calm.png"
+ ],
+ "body": {
+  "method": "edit_with_text",
+  "edit_images": [
+   {
+    "image": {
+     "file": "см. files"
+    },
+    "width": 320,
+    "height": 64
+   }
+  ],
+  "image_size": {
+   "width": 320,
+   "height": 64
+  },
+  "description": "Image 1: the same strip of hockey spectators, but make it the stands of a hostile away arena: every seat is taken, and the whole crowd wears one team colour: teal sweaters #17a7b8, some dark teal #0b5f6b, a few white. Between the rows grey steel rails instead of cyan dots, the background between people is dark cold concrete. Keep exactly: the same tiny blocky spectators (square skin-colour head, square body) of the same size on the same grid of straight rows, flat colours without gradients, big square pixels, the strip tiles left to right. No text, no letters.",
+  "no_background": false,
+  "seed": 21
+ }
+}

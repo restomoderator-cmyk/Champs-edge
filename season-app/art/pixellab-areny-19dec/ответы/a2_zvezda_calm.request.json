@@ -1,0 +1,25 @@
+{
+ "endpoint": "/edit-images-v2",
+ "files": [
+  "/home/user/Champs-edge/season-app/assets/crowd_calm.png"
+ ],
+ "body": {
+  "method": "edit_with_text",
+  "edit_images": [
+   {
+    "image": {
+     "file": "см. files"
+    },
+    "width": 320,
+    "height": 64
+   }
+  ],
+  "image_size": {
+   "width": 320,
+   "height": 64
+  },
+  "description": "Image 1: the same strip of hockey spectators, but make it the stands of a big bright modern capital arena: every seat is taken, the crowd wears only red and white (red sweaters #e43b44, dark red #9e2835, white), many red-and-white scarves; between the rows bright white rails instead of cyan dots; the background between people is light grey concrete, well lit. Keep exactly: the same tiny blocky spectators (square head, square body) of the same size on the same grid of straight rows, flat colours, big square pixels, dark navy background between people, the strip tiles left to right. No text, no letters.",
+  "no_background": false,
+  "seed": 12
+ }
+}

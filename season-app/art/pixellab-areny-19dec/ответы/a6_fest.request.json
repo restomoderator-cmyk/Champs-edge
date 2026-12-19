@@ -1,0 +1,25 @@
+{
+ "endpoint": "/edit-images-v2",
+ "files": [
+  "/home/user/champs-edge-files/Рисунки (свои)/PixelLab арены (19.12.2026 10-24)/вход/maket_fest.png"
+ ],
+ "body": {
+  "method": "edit_with_text",
+  "edit_images": [
+   {
+    "image": {
+     "file": "см. files"
+    },
+    "width": 320,
+    "height": 112
+   }
+  ],
+  "image_size": {
+   "width": 320,
+   "height": 112
+  },
+  "description": "Image 1: rough blocks for festive ice rink decorations. Redraw each block as finished pixel art at exactly the same place and size, transparent background: top row: a string of round coloured light bulbs (yellow #fee761, red #e43b44, cyan #2ce8f5, green #63c74d) hanging in arcs on a dark wire, the bulbs stay at the same places; second row: a string of triangular red paper flags on a cord, each flag one plain flat red colour; two short straight strings of coloured light bulbs; a small set of eight confetti paper bits; a decorated Christmas tree with a yellow star, coloured balls and snow on the branches, brown trunk; two paper lanterns on a thread: the left one is switched off (grey-blue paper), the right one glows warm yellow; a big ice-blue snowflake with a black hockey puck in its centre. Flat colours, big square pixels, dark navy outline #181425 one pixel thick. No text, no letters, no numbers.",
+  "no_background": true,
+  "seed": 52
+ }
+}

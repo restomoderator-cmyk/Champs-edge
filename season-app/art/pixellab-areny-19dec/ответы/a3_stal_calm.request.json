@@ -1,0 +1,25 @@
+{
+ "endpoint": "/edit-images-v2",
+ "files": [
+  "/home/user/Champs-edge/season-app/assets/crowd_calm.png"
+ ],
+ "body": {
+  "method": "edit_with_text",
+  "edit_images": [
+   {
+    "image": {
+     "file": "см. files"
+    },
+    "width": 320,
+    "height": 64
+   }
+  ],
+  "image_size": {
+   "width": 320,
+   "height": 64
+  },
+  "description": "Image 1: the same strip of hockey spectators, but make it the stands of an old arena in a steel-workers hockey town: rows of old orange plastic seats, almost every seat is taken, the crowd wears orange #f77622 and dark orange #a8431a, some with teal #17a7b8 scarves, a few in dark work jackets; between the rows dark riveted steel beams instead of cyan dots; warm dark brown background. Keep exactly: the same tiny blocky spectators (square skin-colour head, square body) of the same size on the same grid of straight rows, flat colours without gradients, big square pixels, the strip tiles left to right. No text, no letters.",
+  "no_background": false,
+  "seed": 24
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "endpoint": "/edit-images-v2",
+ "files": [
+  "/home/user/champs-edge-files/Рисунки (свои)/PixelLab арены (19.12.2026 10-24)/ответы/a2_shkola_borta_00.png"
+ ],
+ "body": {
+  "method": "edit_with_text",
+  "edit_images": [
+   {
+    "image": {
+     "file": "см. files"
+    },
+    "width": 320,
+    "height": 48
+   }
+  ],
+  "image_size": {
+   "width": 320,
+   "height": 48
+  },
+  "description": "Image 1: three horizontal strips of old wooden ice rink boards seen from above on a dark background. Redraw them as the same boards many years later after a careful repair: the same wooden planks with the same joints, but freshly painted clean white, no scuffs, no chipped paint, the edge is bright teal #17a7b8; the bench board is new light wood with a teal edge. Keep exactly: the same three strips at the same positions with the same thickness and length, dark background, flat colours, big square pixels. No text, no letters.",
+  "no_background": false,
+  "seed": 61
+ }
+}

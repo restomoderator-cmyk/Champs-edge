@@ -1,0 +1,25 @@
+{
+ "endpoint": "/edit-images-v2",
+ "files": [
+  "/home/user/champs-edge-files/Рисунки (свои)/PixelLab арены (19.12.2026 10-24)/ответы/a3_gostiB_calm_00.png"
+ ],
+ "body": {
+  "method": "edit_with_text",
+  "edit_images": [
+   {
+    "image": {
+     "file": "см. files"
+    },
+    "width": 320,
+    "height": 64
+   }
+  ],
+  "image_size": {
+   "width": 320,
+   "height": 64
+  },
+  "description": "Image 1: the same stands with the same spectators on the same places, nothing moves, but now the spectators cheer a goal: every spectator raises both arms straight up above the head (thin arms in the colour of their sweater), six of them hold a teal scarf stretched between the raised hands. Seats, rails and background stay exactly as they are. Flat colours, big square pixels. No text.",
+  "no_background": false,
+  "seed": 32
+ }
+}

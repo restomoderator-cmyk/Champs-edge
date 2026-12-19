@@ -1,0 +1,25 @@
+{
+ "endpoint": "/edit-images-v2",
+ "files": [
+  "/home/user/champs-edge-files/Рисунки (свои)/PixelLab арены (19.12.2026 10-24)/ответы/a1_shkola_tribuny_00.png"
+ ],
+ "body": {
+  "method": "edit_with_text",
+  "edit_images": [
+   {
+    "image": {
+     "file": "см. files"
+    },
+    "width": 320,
+    "height": 64
+   }
+  ],
+  "image_size": {
+   "width": 320,
+   "height": 64
+  },
+  "description": "Image 1: the same small school rink stands, the same wall and the same three rows of benches at the same places, but many years later after a careful repair: the wooden benches are freshly painted teal #17a7b8, the lamps are new and bright white, on the wall hang three small children's drawings and a string of small triangular paper flags; the spectators are parents and grandparents with small children sitting next to them, about half of the seats are taken. Keep exactly: the same tiny blocky people (square head, square body) of the same size, flat colours, big square pixels, the strip tiles left to right. No text.",
+  "no_background": false,
+  "seed": 36
+ }
+}

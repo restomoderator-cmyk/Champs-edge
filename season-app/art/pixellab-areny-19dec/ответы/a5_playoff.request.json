@@ -1,0 +1,25 @@
+{
+ "endpoint": "/edit-images-v2",
+ "files": [
+  "/home/user/champs-edge-files/Рисунки (свои)/PixelLab арены (19.12.2026 10-24)/ответы/a3_stal_calm_00.png"
+ ],
+ "body": {
+  "method": "edit_with_text",
+  "edit_images": [
+   {
+    "image": {
+     "file": "см. files"
+    },
+    "width": 320,
+    "height": 64
+   }
+  ],
+  "image_size": {
+   "width": 320,
+   "height": 64
+  },
+  "description": "Image 1: the same full stands with the same spectators on the same seats, nothing moves, but it is the night of the playoff final. Add on top of the crowd: along the very top a dark lighting truss with a row of eight bright white spotlights; along the very bottom edge a row of long cloth banners hung on the front rail, white and gold #fee761 cloth with dark stripes, no letters; five big waving flags on poles above the heads, white with a gold stripe; several tiny white camera flashes in the crowd. Spectators, seats and beams stay exactly as they are. Flat colours, big square pixels. No text, no letters.",
+  "no_background": false,
+  "seed": 46
+ }
+}

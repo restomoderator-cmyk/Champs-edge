@@ -1,0 +1,25 @@
+{
+ "endpoint": "/edit-images-v2",
+ "files": [
+  "/home/user/champs-edge-files/Рисунки (свои)/PixelLab арены (19.12.2026 10-24)/вход/maket_playoff.png"
+ ],
+ "body": {
+  "method": "edit_with_text",
+  "edit_images": [
+   {
+    "image": {
+     "file": "см. files"
+    },
+    "width": 320,
+    "height": 64
+   }
+  ],
+  "image_size": {
+   "width": 320,
+   "height": 64
+  },
+  "description": "Image 1: full hockey stands with rough blocks drawn on top. Redraw only the rough blocks as finished pixel art at exactly the same place and size, the crowd stays as it is: the dark bar at the very top is a steel lighting truss with eight bright white spotlights; the four white blocks with a yellow line are big waving cloth flags on dark poles, white with a gold stripe, with folds; the four long blocks at the bottom are cloth banners hung on the front rail, white and gold, with two dark stripes and soft folds, no letters. Flat colours, big square pixels, dark navy outline #181425 one pixel thick. No text, no letters, no numbers.",
+  "no_background": false,
+  "seed": 54
+ }
+}
