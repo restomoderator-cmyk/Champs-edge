@@ -1,0 +1,9 @@
+{"lica": {}, "tela": {},
+ "istochnik": {
+  "cap/wow_c": ["cap_lica_d_l2", 0, 2], "cap/wow_o": ["cap_lica_d_l2", 1, 2],
+  "king/wow_c": ["king_lica_d_l2", 0, 2], "king/wow_o": ["king_lica_d_l2", 1, 2],
+  "anna/smirk_o": ["anna_lica_e_l2", 0, 2], "anna/stern_o": ["anna_lica_e_l2", 1, 2],
+  "prince/wow_c": ["prince_lica_c_l3", 0, 6], "prince/wow_o": ["prince_lica_c_l3", 1, 6], "prince/sad_o": ["prince_lica_c_l3", 2, 6],
+  "prince/smirk_o": ["prince_lica_c_l3", 3, 6], "prince/stern_o": ["prince_lica_c_l3", 4, 6],
+  "king/sad_o": ["king_lica_c_l3", 2, 6], "king/smirk_o": ["king_lica_c_l3", 3, 6], "king/stern_o": ["king_lica_c_l3", 4, 6]
+ }}
