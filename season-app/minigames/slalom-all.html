@@ -59,7 +59,7 @@ body.play #menu { display: none; } body.play #game { display: flex; }
   <div class="row"><button id="rule" type="button">ПОКАЗАТЬ ПРАВИЛО</button><button id="reset" type="button">СБРОСИТЬ ВСЁ</button></div>
 </main>
 <div id="game"><div id="mount"></div><button id="exit" type="button">ВЫЙТИ</button></div>
-<img id="hero" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAABUCAYAAADwHnXXAAAACXBIWXMAAC4jAAAuIwF4pT92AAAC50lEQVRoge2Zv0scQRTH38gVKS0SVishRQ5ChGsE8docbGMT0qaMsmWwyl+QSuxcxDJtsLHIgvXJgY1wIJhC2OpuiIXYhSRsGkf31pl5b35sbkLmC+Le3uybz7437827XVZVFYSshXkDYIqAroqAroqAroqAroqAroqArgoesGNz0eZa17ZHY8dnl2YXUPvBJtTNlKPXLC4l0vPHZ5eMNCkQAQUcBQqTgKZCooA+4YQantWGnZQkPuFM7SkBeZE/2VzrVibGFpeS+z8DaUNolcUUYZA3U066ER2gcSmhetvEw2QPfjn8RDZK0dv3H0njgt9JIqCr5gpISSolYJJmP8QxJUHK8Uh6rBI16YzrIGVy3biV1XWj+bR7MS/yn+V41JEZ7b3buz+efP8GvMiNx5TjEaysrldJmikjia1BqYfrEwMALD97YTXmTtquxmqrO//8wcsYiv6vMlOOR+QkogoFpGadaZmh2sbWIANiV2NaPhpzKKUE5EXeAYBfmHXMWw7gAIB4MEkzgLs75EUu9aQtQJJmpB9NOsDfJhM2PUkF50UuHCGVtqPGLrYBMhVaqGvb00xIkjRThr2pJM1Yc5uTbY0yBV+o2cbrLZPxWo9dT64AAODp8nN0XnFwtNPTLqPgPWgC6POtI9kWFbCNV6Ikm7I1aA1jsAaVGp4czFSLjguQqzb6L2c+nw4voD/YnuEJPklae3hE0enwAgAePFn3qPguWA8K2GABheYaYiERzrrIHhSlow1RbAcf4gjoqgjoqgjoqgjoqghoK3K75dK++7DNpl/3tS3/m91zXzxSHe30tN8HG2IhFBC7QxdRbJMa1vZ6wh46YgHg4dle8//flIqB5ME2MxmTr98kuse5Tg8G0CRps8xQbCtfJvYH2wD0u/fhQTY8OXh08t+vg/OWEtCk9l1Prh6Nl53DbMikzOJbXla3vKTarwCANcuRjY3myeBD7PXZTD0Lu68GXmwG78HgAf8AA3ATV8XUpFMAAAAASUVORK5CYIKC" alt="" hidden>
+<img id="hero" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAABUCAYAAADwHnXXAAADoUlEQVR4nO2aMWsbMRTHn4I/gIcE21NKIAmUBm5oIU6nQAvtUAyhQxcvhRba0kAoGNoP0ELAeChNKIUuWTqUQqYEOmRy7CHDgSFDAiaebBMPoV/gOjiydYqk93Q6N5dy/8UXn/Te7570dE+KWRAEkGRNXTcAphTQVSmgq1JAV6WArkoBXZV4wEyUToWZhUgVRvf8hNn2YTbVjAh295adr6OzsR8bUDIghxPBLnp9Ut9sPje65qBUSBKgCEeF0imbz1lBokkSJxzAMOp8FChzmZTFccFxiZBP7i0a2xqz2DZbxblGfaCjsyAAAO1QawEZY5Cfno8cPRFW1EWvD9l87jKKuVB2WwGKBqmitrWxab1Q//z2ybZLSE9fvLdqb/Wqc4WLYuNa38WUoU58sZB4QOsk+fj5u/L7D2+fR2qHSQsYBAEUZhYiO7AF0QmNIM86cXnwyrXRdff8BAozC+DvbIT6YW24XbGdSqQ52Gk1obpeUt5TRRlrU10vQafVpLimzcHZpeWQQTlaKmFtZpeWKa7xCFKfdFJCAUubDei0mlDabKDGOq0m6YG4TWz+oYC9wSnjBilwqmsTpOhDJ3QOcgP56XljXUSdU7JdTEbA3t4W5B+/NhrAooWB9/a2jPeNBavc2SvXYLdSDDm1iRx1Loc4dLs6xhiI9y4r7ABAvYTIkVSB86ToDU7J210rQIDxXJQjaZIYOT73uO3+/jbkHr2yB+zvbwMAjDpzQBESAF+QxaVETIzYAA2Og91KEZ1Tqjb+zkYog02A5HLLK9euPElpswG7lSLNwLM3w88fX8Ar1wIZUie28uAlyX7bPwjmvFVjm0G3DQAA04U5zBbMeasMAODXO88YQVI10/YPYv+HHtUmCsgNYdGzEbdFgQwNsa4DFY46xII/5ffiqReT37EukbIFVEmGzrhCuWjl/u3Q34f14xBL2z/4D7edceqwfgwA40iKEeX3EhtBDptYQK5rHWIuPpyiyBHkS8ckRLGd+CFOAV2VAroqBXRVCuiqFDCqyOWWS/keh+0MwHBvqtNa1Y/VoSyTb698A0p+FND0hK6i2CYVrJOrCT20xRTA+PBR/vyX0jGQIjjJTMYUy55Ed4QB4H4ogAJSlxl+nCYKOxxaq/poolw5m5GckuDE8z4Z0MaGShnd76ei/gTPRSqWm79QUyWvlXGtncYkMWWnrD/9jnI5srGhUuKHONazmfrvr6PrxTsPY7GZ+AgmHvAvRfKwLwgkA7AAAAAASUVORK5CYII=" alt="" hidden>
 <script>
   /* ---------- Слалом по пруду. Самостоятельный модуль: игру не трогает и от неё не зависит ----------
      Камера со спины, герой едет к горизонту по речке с плавными изгибами. Сверху 30% экрана пейзаж: 7 видов по дням недели.
@@ -543,7 +543,18 @@ body.play #menu { display: none; } body.play #game { display: flex; }
   // тёмный контур вокруг рисунка: так помеха с первого взгляда отличается от пятен и разметки на льду
   function slOut(c, col, t) { t = t || 2; var o = slCan(c.width + t * 2, c.height + t * 2), g = o.getContext('2d'), m = slCan(c.width, c.height), mx = m.getContext('2d'), dx, dy; mx.drawImage(c, 0, 0); mx.globalCompositeOperation = 'source-in'; mx.fillStyle = col || '#181425'; mx.fillRect(0, 0, c.width, c.height);
     for (dx = -t; dx <= t; dx++) for (dy = -t; dy <= t; dy++) if (Math.abs(dx) + Math.abs(dy) <= t + (t > 1 ? 1 : 0) && (dx || dy)) g.drawImage(m, t + dx, t + dy); g.drawImage(c, t, t); return o; }
-  var SLSP = null;
+  var SLSP = null, SLIMG = {};
+  /* рисунки PixelLab (19 декабря): слои берега sl<N>_far / _near / _lit и спрайты sl_<ключ>.png из вшитых файлов игры. Нет файла: рисует код, как раньше.
+     Герой остаётся кодом (12 трюков): кадры sl_hero_* лежат в запасе в art/ */
+  function slImg(n) { var a = (typeof window !== 'undefined' && window.__assets) || {}; if (!a[n] || typeof Image === 'undefined') return null; if (!SLIMG[n]) { SLIMG[n] = new Image(); SLIMG[n].src = a[n]; } var i = SLIMG[n]; return i.complete && i.naturalWidth ? i : null; }
+  try { (function () { var a = (typeof window !== 'undefined' && window.__assets) || {}, k; for (k in a) if (/^sl(\d_|_)/.test(k) && !/^sl_hero_/.test(k)) slImg(k); })(); } catch (e) {}
+  // подмена спрайтов кода рисунками: ключ файла sl_<ключ> или sl_<ключ>_<номер кадра или имя>. Возвращает false, пока какой-то рисунок ещё грузится
+  function slArt(S) {
+    var a = (typeof window !== 'undefined' && window.__assets) || {}, f, ok = true;
+    for (f in a) { var m = /^sl_([A-Za-z0-9]+)(?:_([A-Za-z0-9]+))?\.png$/.exec(f); if (!m || m[1] === 'hero') continue; var im = slImg(f), has = m[2] == null ? !!S[m[1]] : !!(S[m[1]] && S[m[1]][m[2]]); if (!has) continue; if (!im) { ok = false; continue; }
+      var c = slCan(im.naturalWidth, im.naturalHeight); c.getContext('2d').drawImage(im, 0, 0); if (m[2] == null) S[m[1]] = c; else S[m[1]][m[2]] = c; }
+    return ok;
+  }
   function slSprites() {
     if (SLSP) return SLSP; var S = {};
     /* язык рисунков. Перепрыгнуть можно низкое и тонкое: ветка, трещина, пустые санки (над ними зелёная стрелка).
@@ -598,7 +609,8 @@ body.play #menu { display: none; } body.play #game { display: flex; }
     S.lamp = [lamp(0), lamp(1)];
     S.jumpmark = slSpr(13, 13, function (B) { B('#181425', 4, 5, 5, 8); B('#181425', 0, 5, 13, 3); B('#181425', 2, 3, 9, 2); B('#181425', 4, 1, 5, 2); B('#181425', 5, 0, 3, 1); B('#63c74d', 5, 6, 3, 6); B('#63c74d', 1, 6, 11, 1); B('#63c74d', 3, 4, 7, 2); B('#63c74d', 5, 2, 3, 2); B('#63c74d', 6, 1, 1, 1); });
     slSprites2(S);
-    return (SLSP = S);
+    if (slArt(S)) SLSP = S;
+    return S;
   }
   // рисунки новых вещей: берега, трамплин, усиления, погоня, значки. Всё кодом, до рисунков художника
   function slSprites2(S) {
@@ -743,13 +755,17 @@ body.play #menu { display: none; } body.play #game { display: flex; }
     Bn('#8fb8e0', 0, HZ, LW, 1);
     // фонари на берегу
     var lp = [40, 150, 236, 344]; lp.forEach(function (lx) { Bn('#181425', lx, HZ - 26, 2, 24); Bn('#181425', lx - 2, HZ - 30, 6, 5); Bn('#8b9bb4', lx - 1, HZ - 29, 4, 3); Bn('#ffffff', lx - 3, HZ - 31, 8, 1); emit.lamps.push([lx + 1, HZ - 28, 1]); });
+    // рисунки слоёв берега вместо рисунка кода: низ картинки на линии горизонта (картинки сняты при высоте 230)
+    var artN = { 'ГОРЫ НА РАССВЕТЕ': 1, 'СОСНОВЫЙ ЛЕС': 2, 'ДЕРЕВНЯ': 3, 'СЕВЕРНОЕ СИЯНИЕ': 4, 'ОГНИ ГОРОДА': 5, 'МЕТЕЛЬ': 6 }[name] || 7, artF = slImg('sl' + artN + '_far.png'), artNr = slImg('sl' + artN + '_near.png'), art = !!(artF && artNr), artL = art ? slImg('sl' + artN + '_lit.png') : null;
+    if (art) { fx.clearRect(0, 0, LW, HZ); fx.drawImage(artF, 0, HZ - artF.naturalHeight); nx.clearRect(0, 0, LW, HZ + 6); nx.drawImage(artNr, 0, HZ + 6 - artNr.naturalHeight); }
     // свет времени суток, потом всё, что светится само
     var L = SLLIGHT[tod]; slTint(far, L.bg); slTint(near, L.bg); if (mist) { fx.fillStyle = night ? 'rgba(20,22,40,.35)' : 'rgba(220,226,234,.5)'; fx.globalCompositeOperation = 'source-atop'; fx.fillRect(0, 0, LW, HZ); fx.globalCompositeOperation = 'source-over'; }
-    if (emit.caps && tod !== 'day') { var cg = { morning: ['#ffd0bc', '#f09c88'], evening: ['#f8b07c', '#c9708a'], night: ['#9aa8d8', '#5a6aa0'] }[tod]; emit.caps.forEach(function (q) { Bf(cg[q[4] ? 1 : 0], q[0], q[1], q[2], q[3]); }); }
-    if (emit.caps && tod === 'day' && name === 'ГОРЫ НА РАССВЕТЕ') emit.caps.forEach(function (q) { if (!q[4]) Bf('#ffe9e0', q[0], q[1], q[2], Math.min(3, q[3])); });
+    if (emit.caps && !art && tod !== 'day') { var cg = { morning: ['#ffd0bc', '#f09c88'], evening: ['#f8b07c', '#c9708a'], night: ['#9aa8d8', '#5a6aa0'] }[tod]; emit.caps.forEach(function (q) { Bf(cg[q[4] ? 1 : 0], q[0], q[1], q[2], q[3]); }); }
+    if (emit.caps && !art && tod === 'day' && name === 'ГОРЫ НА РАССВЕТЕ') emit.caps.forEach(function (q) { if (!q[4]) Bf('#ffe9e0', q[0], q[1], q[2], Math.min(3, q[3])); });
     var wOn = tod === 'night' ? 0.75 : tod === 'evening' ? 0.9 : tod === 'morning' ? 0.35 : 0, wr = slRng(scene + 5);
-    wins.forEach(function (q) { if (wr() > wOn) return; var B = q[4] === 1 ? Bf : Bn, c = wr() < 0.8 ? '#fee761' : '#feae34'; B(c, q[0], q[1], q[2], q[3]); if (q[3] > 4) { B('#feae34', q[0], q[1] + q[3] - 2, q[2], 2); B('#181425', q[0] + Math.floor(q[2] / 2), q[1], 1, q[3]); nx.fillStyle = 'rgba(254,231,97,.16)'; nx.fillRect(q[0] - 2, q[1] - 2, q[2] + 4, q[3] + 4); } if (q[4] && wr() < 0.05) emit.blink.push([q[0], q[1], c, q[2]]); });
-    if (lit) emit.lamps.forEach(function (q) { Bn('#fee761', q[0] - (q[2] ? 2 : 1), q[1] - (q[2] ? 1 : 0), q[2] ? 4 : 2, q[2] ? 3 : 2); nx.fillStyle = 'rgba(254,231,97,.14)'; for (var r = 3; r <= 9; r += 3) slEll(function (c, bx, by, w2, h2) { nx.fillRect(bx, by, w2, h2); }, '', q[0], q[1], r, r); });
+    if (artL) { if (wOn > 0) { nx.globalAlpha = Math.min(1, wOn + 0.25); nx.drawImage(artL, 0, HZ + 6 - artL.naturalHeight); nx.globalAlpha = 1; } }
+    else wins.forEach(function (q) { if (wr() > wOn) return; var B = q[4] === 1 ? Bf : Bn, c = wr() < 0.8 ? '#fee761' : '#feae34'; B(c, q[0], q[1], q[2], q[3]); if (q[3] > 4) { B('#feae34', q[0], q[1] + q[3] - 2, q[2], 2); B('#181425', q[0] + Math.floor(q[2] / 2), q[1], 1, q[3]); nx.fillStyle = 'rgba(254,231,97,.16)'; nx.fillRect(q[0] - 2, q[1] - 2, q[2] + 4, q[3] + 4); } if (q[4] && wr() < 0.05) emit.blink.push([q[0], q[1], c, q[2]]); });
+    if (lit && !artL) emit.lamps.forEach(function (q) { Bn('#fee761', q[0] - (q[2] ? 2 : 1), q[1] - (q[2] ? 1 : 0), q[2] ? 4 : 2, q[2] ? 3 : 2); nx.fillStyle = 'rgba(254,231,97,.14)'; for (var r = 3; r <= 9; r += 3) slEll(function (c, bx, by, w2, h2) { nx.fillRect(bx, by, w2, h2); }, '', q[0], q[1], r, r); });
     if (emit.cityGlow && lit) { fx.globalCompositeOperation = 'destination-over'; for (i = 0; i < 4; i++) { fx.fillStyle = 'rgba(247,118,34,' + (0.07 + i * 0.05) + ')'; fx.fillRect(0, HZ - 80 + i * 18, LW, 80 - i * 18); } fx.globalCompositeOperation = 'source-over'; }
     return { top: pal[0], sky: sky, far: far, near: near, emit: emit, sun: sun, tod: tod, scene: scene, name: name, lit: lit, night: night, mist: mist };
   }

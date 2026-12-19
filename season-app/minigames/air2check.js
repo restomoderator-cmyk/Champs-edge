@@ -7,7 +7,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const D = 
   const checks = []; const ck = (n, ok, d) => checks.push([!!ok, n, d]);
   const src = fs.readFileSync(D + '/air2-next.js', 'utf8') + fs.readFileSync(D + '/air2.html', 'utf8'); ck('в текстах нет длинного тире', !src.includes(String.fromCharCode(8212)), '');
   ck('localStorage только в try/catch', (src.match(/localStorage\./g) || []).length === (src.match(/try \{[^}]*localStorage\./g) || []).length, (src.match(/localStorage\./g) || []).length + ' обращений');
-  ck('героя в подъезде нет, чужие спрайты не используются', !/ch_hero|\.png/.test(fs.readFileSync(D + '/air2-next.js', 'utf8')), '');
+  /* 19 декабря: стол, лица соперников и вратари рисунками PixelLab (air_table, air_face_*, air_keeper_*) по решению владельца; других картинок по-прежнему нет */ ck('героя в подъезде нет, чужие спрайты не используются', !/ch_hero|\.png/.test(fs.readFileSync(D + '/air2-next.js', 'utf8').replace(/air_(table|keeper_red|keeper_blue|face_)[^'"]*\.png|'\.png'|_norm\.png/g, '')), '');
   const b = await chromium.launch(); const errs = [];
   const open = async (w, h, q) => { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, deviceScaleFactor: 2 }); const p = await c.newPage(); p.on('pageerror', e => errs.push(w + 'x' + h + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(w + 'x' + h + ' консоль: ' + m.text()); });
     await p.goto('file://' + D + '/air2.html' + (q || '')); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300); return [c, p]; };
