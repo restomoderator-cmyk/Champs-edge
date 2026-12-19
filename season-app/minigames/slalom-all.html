@@ -545,9 +545,10 @@ body.play #menu { display: none; } body.play #game { display: flex; }
     for (dx = -t; dx <= t; dx++) for (dy = -t; dy <= t; dy++) if (Math.abs(dx) + Math.abs(dy) <= t + (t > 1 ? 1 : 0) && (dx || dy)) g.drawImage(m, t + dx, t + dy); g.drawImage(c, t, t); return o; }
   var SLSP = null, SLIMG = {};
   /* рисунки PixelLab (19 декабря): слои берега sl<N>_far / _near / _lit и спрайты sl_<ключ>.png из вшитых файлов игры. Нет файла: рисует код, как раньше.
-     Герой остаётся кодом (12 трюков): кадры sl_hero_* лежат в запасе в art/ */
+     Герой (19.12.2026 днём): целый кадр sl_hero_stand / step / nohat / wave 72 на 104, точка ног (36, 98); шапка sl_hero_hat отдельно (место в кадре 21, 17).
+     Трюки с отдельной клюшкой и ногами (пропеллер, гитара, шпагат) и герой не в красном остаются кодом */
   function slImg(n) { var a = (typeof window !== 'undefined' && window.__assets) || {}; if (!a[n] || typeof Image === 'undefined') return null; if (!SLIMG[n]) { SLIMG[n] = new Image(); SLIMG[n].src = a[n]; } var i = SLIMG[n]; return i.complete && i.naturalWidth ? i : null; }
-  try { (function () { var a = (typeof window !== 'undefined' && window.__assets) || {}, k; for (k in a) if (/^sl(\d_|_)/.test(k) && !/^sl_hero_/.test(k)) slImg(k); })(); } catch (e) {}
+  try { (function () { var a = (typeof window !== 'undefined' && window.__assets) || {}, k; for (k in a) if (/^sl(\d_|_)/.test(k)) slImg(k); })(); } catch (e) {}
   // подмена спрайтов кода рисунками: ключ файла sl_<ключ> или sl_<ключ>_<номер кадра или имя>. Возвращает false, пока какой-то рисунок ещё грузится
   function slArt(S) {
     var a = (typeof window !== 'undefined' && window.__assets) || {}, f, ok = true;
@@ -802,6 +803,12 @@ body.play #menu { display: none; } body.play #game { display: flex; }
     else if (fall >= 0) { var bounce = Math.abs(Math.sin(fall * Math.PI * 2)) * (1 - fall) * 22; x.translate(0, -bounce - 14 * Math.min(1, fall * 3)); x.rotate((fall < 0.75 ? fall / 0.75 : 1) * Math.PI * 2.5 * (a.hits % 2 ? 1 : -1)); x.translate(0, 30); }
     else x.transform(1, 0, -lean, 1, 0, 0);
     if (a.inv > 0 && a.fall <= 0 && Math.floor(T * 12) % 2) x.globalAlpha = 0.45;
+    var plF = tk !== 'prop' && tk !== 'guitar' && tk !== 'split' && shirt === '#e43b44' ? slImg(tk === 'hat' ? 'sl_hero_nohat.png' : tk === 'wave' ? 'sl_hero_wave.png' : air <= 0 && fall < 0 && st > 0.3 ? 'sl_hero_step.png' : 'sl_hero_stand.png') : null, plHat = tk === 'hat' ? slImg('sl_hero_hat.png') : null;
+    if (plF && (tk !== 'hat' || plHat) && slImg('sl_hero_stand.png')) {
+      x.drawImage(plF, -36, -98 - bob);
+      if (tk === 'hat') { var oy0 = -84 - bob; x.save(); x.translate(Math.sin(u * 6.283) * 12, oy0 + 16 - 50 * e); x.rotate(u * 12.57); x.translate(0, -oy0 - 16); x.drawImage(plHat, -15, -81 - bob); x.restore(); }
+      if (tk === 'super') { x.globalAlpha = 0.6 * hold; for (i = 0; i < 4; i++) B('#ffffff', -15 + i * 10, 8 + (i * 7) % 5 * 4, 2, 14 + (i * 5) % 3 * 5); x.globalAlpha = 1; }
+    } else {
     var lL = air > 0 ? -5 : st > 0.3 ? -2 : 0, lR = air > 0 ? -5 : st < -0.3 ? -2 : 0, oy = -84 - bob, rL = 0, rR = 0, dL = 0, dR = 0;
     // ноги в трюке: шпагат разводит, ласточка отводит одну, мячик поджимает, рыбка болтает
     if (tk === 'split') { rL = 1.25 * hold; rR = -1.25 * hold; dL = -13 * hold; dR = 13 * hold; lL = lR = -5 - 4 * hold; }
@@ -841,6 +848,7 @@ body.play #menu { display: none; } body.play #game { display: flex; }
     if (tk === 'guitar') { x.save(); x.translate(2, oy + 60); x.rotate(-0.8 + Math.sin(u * 18.85) * 0.12); x.translate(-27, 12 + (air > 0 ? 6 : 0) + bob); stick(); x.restore(); for (i = 0; i < 3; i++) { var nx2 = (i - 1) * 30 + Math.round(Math.sin(u * 9 + i * 2) * 4), ny2 = oy + 34 - Math.round(u * 34) - i * 9; B('#181425', nx2 - 1, ny2 - 1, 7, 11); B('#fee761', nx2 + 3, ny2, 2, 7); B('#fee761', nx2, ny2 + 5, 4, 3); B('#fee761', nx2 + 3, ny2, 3, 2); } }
     if (tk === 'super') { x.globalAlpha = 0.6 * hold; for (i = 0; i < 4; i++) B('#ffffff', -15 + i * 10, 8 + (i * 7) % 5 * 4, 2, 14 + (i * 5) % 3 * 5); x.globalAlpha = 1; }
     B('#181425', 12, oy + 66, 9, 9); B(shirt, 12, oy + 67, 8, 7); B('#ffffff', 12, oy + 66, 8, 2);
+    }
     x.restore(); x.globalAlpha = 1;
     // редкие трюки: искры вокруг героя; рыбка ещё и с брызгами
     if (tk === 'fish' || tk === 'hat') { for (i = 0; i < 7; i++) { var sa = i * 0.9 + T * 5, sr = 30 + (i * 13) % 14; B(i % 2 ? '#fee761' : '#ffffff', px + Math.round(Math.cos(sa) * sr) - 1, py - jy - 44 + Math.round(Math.sin(sa) * sr * 0.8) - 1, 3, 3); }
