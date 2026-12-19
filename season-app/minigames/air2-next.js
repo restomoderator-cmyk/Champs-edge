@@ -316,9 +316,14 @@
     var lim = v * dt, dx = tx - m.x, dy = F(ty) - m.y, d = Math.sqrt(dx * dx + dy * dy); if (d > lim) { m.tx = m.x + dx / d * lim; m.ty = m.y + dy / d * lim; } else { m.tx = tx; m.ty = F(ty); }
   }
   // вратарь: рисуется один раз на свой холст, потом ставится на лёд нужного размера
-  var A2KC = {};
+  var A2KC = {}, A2IMG = {};
+  // рисунки PixelLab (19 декабря): стол, лица соперников, вратари. Берутся из вшитых файлов игры; нет файла: рисует код, как раньше
+  function a2Img(n) { var a = (typeof window !== 'undefined' && window.__assets) || {}; if (!a[n] || typeof Image === 'undefined') return null; if (!A2IMG[n]) { A2IMG[n] = new Image(); A2IMG[n].src = a[n]; } var i = A2IMG[n]; return i.complete && i.naturalWidth ? i : null; }
+  try { ['air_table.png', 'air_keeper_red.png', 'air_keeper_blue.png'].forEach(a2Img); } catch (e) {}
   function a2Keeper(kc) {
     if (A2KC[kc]) return A2KC[kc]; var c = document.createElement('canvas'); c.width = 60; c.height = 40; var x = c.getContext('2d'), gx = 31, gy = 5;
+    var kred = kc === '#e43b44', kim = a2Img(kred ? 'air_keeper_red.png' : 'air_keeper_blue.png');
+    if (kim) { try { x.drawImage(kim, 0, 0); if (!kred && kc !== '#3b55b8' && /^#[0-9a-f]{6}$/i.test(kc)) { var kd = x.getImageData(0, 0, 60, 40), kq = kd.data, kr = parseInt(kc.slice(1, 3), 16), kg = parseInt(kc.slice(3, 5), 16), kb = parseInt(kc.slice(5, 7), 16), ki; for (ki = 0; ki < kq.length; ki += 4) if (kq[ki + 3] && kq[ki] === 0x3b && kq[ki + 1] === 0x55 && kq[ki + 2] === 0xb8) { kq[ki] = kr; kq[ki + 1] = kg; kq[ki + 2] = kb; } x.putImageData(kd, 0, 0); } return (A2KC[kc] = c); } catch (e) { x.clearRect(0, 0, 60, 40); } }
     function B(cl, rx, ry, w, h) { x.fillStyle = cl; x.fillRect(rx, ry, w, h); }
     B('#181425', gx - 18, gy + 6, 36, 22); B(kc, gx - 16, gy + 8, 32, 12); B('#f4f4f4', gx - 16, gy + 16, 32, 2);
     B('#181425', gx - 20, gy + 18, 13, 12); B('#f4f4f4', gx - 19, gy + 19, 11, 10); B(kc, gx - 19, gy + 22, 11, 2); B('#181425', gx + 7, gy + 18, 13, 12); B('#f4f4f4', gx + 8, gy + 19, 11, 10); B(kc, gx + 8, gy + 22, 11, 2);
@@ -346,6 +351,13 @@
     else { B(f.hair, hx, headTop + 2, hw, 1); B(f.hatc, hx - 1, headTop - 3, hw + 2, 4); B(f.hat2, hx - 1, headTop + 1, hw + 2, 2); B(f.hat2, cx - 2, headTop - 6, 4, 3); B(f.hatc, cx - 1, headTop - 6, 2, 1); }
   }
   // лицо соперника над столом: бюст кодом. e: norm, hot, joy, mad, tease, sig, wow, sad. x середина, y низ плеч
+  // лицо соперника рисунком 48 на 48 (середина по x, низ плеч на точке y). x2d: холст; нет файла: лицо из кода
+  function a2FaceArt(x2d, B, R, x, y, e, t) {
+    var im = R && R.id ? (a2Img('air_face_' + R.id + '_' + e + '.png') || a2Img('air_face_' + R.id + '_norm.png')) : null; if (!im) return a2Face(B, R.fig, x, y, e, t);
+    x = Math.round(x) + (e === 'mad' ? (Math.floor(t * 14) % 2 ? 1 : -1) : 0); y = Math.round(y) + (e === 'joy' && Math.floor(t * 6) % 2 ? -2 : 0);
+    if (e === 'sig' && Math.floor(t * 12) % 2) B('#fee761', x - 20, y - 48, 40, 48);
+    x2d.drawImage(im, x - 24, y - 47);
+  }
   function a2Face(B, f, x, y, e, t) {
     x = Math.round(x) + (e === 'mad' ? (Math.floor(t * 14) % 2 ? 1 : -1) : 0); y = Math.round(y) + (e === 'joy' && Math.floor(t * 6) % 2 ? -2 : 0);
     var hw = 26, hh = 24, hx = x - 13, hy = y - 10 - hh, ey = hy + 10, eL = hx + 5, eR = hx + hw - 9, dk = '#181425', skin = e === 'mad' ? '#f0a58c' : '#e8b796', i, blink = (t % 3.1) < 0.12;
@@ -395,7 +407,7 @@
     // болельщики
     var slots = two ? [34, 78, 160, 204, 248] : fans.length > 4 ? [166, 189, 212, 235, 258] : [172, 200, 228, 256], cw = a.cheer;
     for (i = 0; i < fans.length; i++) { var jp = cw && !sosOn ? Math.max(0, Math.sin(cw.t * 11 + i * 1.7)) * 4 : 0; a2Kid(B, A2RIV[fans[i]].fig, slots[i], -1 - Math.round(jp), T, i * 0.9, !!cw && !sosOn); }
-    if (R) a2Face(B, R.fig, 70, -1, a.emo.t > 0 ? a.emo.k : a.heat[1] > 0.6 ? 'hot' : 'norm', T);
+    if (R) a2FaceArt(x, B, R, 70, -1, a.emo.t > 0 ? a.emo.k : a.heat[1] > 0.6 ? 'hot' : 'norm', T);
     if (two && a.wins) { plate(tr(nm[0]) + ' ' + a.wins[0] + ' : ' + a.wins[1] + ' ' + tr(nm[1]), 160, -vt + 16, '#ffffff', false, 6); tx(tr('ДО 3 ПОБЕД'), 160, -vt + 31, '#3a4466', false, 6); }
     if (cw && !sosOn) for (i = 0; i < cw.w.length; i++) plate(tr(cw.w[i][1]), slots[cw.w[i][0] % slots.length], -52 - i * 9, cw.who === 0 || two ? '#fee761' : '#c0cbdc', false, 6);
     if (sosOn) { var sl = a2Wrap(tr(A2FAN.sos[a.sos.n]), 14), sw = 0, sh = sl.length * 9 + 6; for (i = 0; i < sl.length; i++) sw = Math.max(sw, tw(sl[i], 6)); sw += 10; var sx = 276 - sw, sy = -50;
@@ -404,11 +416,13 @@
     if (R && a.say && a.ph !== 'end') { var ls = a2Wrap(tr(a.say.x), 22), bw2 = 0, bh = ls.length * 9 + 7, by2 = -34 - bh; for (i = 0; i < ls.length; i++) bw2 = Math.max(bw2, tw(ls[i], 6)); bw2 += 10;
       B('#181425', 103, by2 - 1, bw2 + 2, bh + 2); B('#ffffff', 104, by2, bw2, bh); B('#181425', 97, by2 + bh - 9, 7, 5); B('#ffffff', 99, by2 + bh - 8, 6, 3); for (i = 0; i < ls.length; i++) tx(ls[i], 109, by2 + 8 + i * 9, '#181425', false, 6, 'left'); }
     // ---------- стол: лёд, сугробы вместо бортов, ворота из двух ботинок ----------
+    var tbl = a2Img('air_table.png'); if (tbl) x.drawImage(tbl, 0, 0, A2W, A2H); else {
     B('#dfe9f5', 0, 0, A2W, A2H); for (i = 0; i < 26; i++) B('#cfdcec', (i * 71) % 300 + 10, (i * 113) % 420 + 10, 14 + (i * 7) % 22, 1);
     B('#e43b44', A2WALL, A2H / 2 - 1, A2W - 2 * A2WALL, 2); x.strokeStyle = '#8fb8e0'; x.lineWidth = 2; x.beginPath(); x.arc(160, A2H / 2, 34, 0, 6.3); x.stroke();
     x.beginPath(); x.arc(160, A2WALL, 48, 0, Math.PI); x.stroke(); x.beginPath(); x.arc(160, A2H - A2WALL, 48, Math.PI, 0); x.stroke();
     B('#ffffff', 0, 0, A2W, A2WALL); B('#ffffff', 0, A2H - A2WALL, A2W, A2WALL); B('#ffffff', 0, 0, A2WALL, A2H); B('#ffffff', A2W - A2WALL, 0, A2WALL, A2H);
     for (i = 0; i < 22; i++) { B('#c0cbdc', i * 15 + 3, A2WALL - 2, 9, 2); B('#c0cbdc', i * 15 + 6, A2H - A2WALL, 9, 2); B('#c0cbdc', A2WALL - 2, i * 21 + 4, 2, 12); B('#c0cbdc', A2W - A2WALL, i * 21 + 9, 2, 12); }
+    }
     // ---------- пол под столом: сюда уходит палец нижнего игрока ----------
     B('#262b44', 0, A2H, A2W, vb); for (i = 0; i < 12; i++) for (s = 0; s * 28 < vb; s++) if ((i + s) % 2) B('#2e3552', i * 28 - 8, A2H + s * 28, 28, 28); B('#181425', 0, A2H, A2W, 2);
     if (!two && a.off > 0 && a.m[0].id == null && a.T < 6) tx(tr('ПАЛЕЦ ТУТ, БИТА ВЫШЕ'), 160, A2H + Math.min(vb / 2 + 1, 22), '#8b9bb4', false, 6);
@@ -638,7 +652,7 @@
     return out;
   }
   // лицо на свой холст: для проверки и для карточек
-  function a2FaceTo(c, riv, emo, t) { var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); a2Face(function (cl, bx, by, w, h) { x.fillStyle = cl; x.fillRect(Math.round(bx), Math.round(by), w, h); }, A2RIV[riv].fig, c.width / 2, c.height - 1, emo, t || 0.5); }
+  function a2FaceTo(c, riv, emo, t) { var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); a2FaceArt(x, function (cl, bx, by, w, h) { x.fillStyle = cl; x.fillRect(Math.round(bx), Math.round(by), w, h); }, A2RIV[riv], c.width / 2, c.height - 1, emo, t || 0.5); }
   var AIR2 = { run: air2Run, sim: air2Sim, rivals: A2RIV, ladder: A2N, boss: A2BOSS, bonuses: A2BON, en: A2EN, miss: [], fanWords: A2FAN, key: A2KEY, stickers: A2STICK, stickerKey: A2SKEY, sticker: a2StickTo, giveSticker: a2StickGive, make: a2New, step: a2Step, take: a2Take, R: a2R, gh: a2Gh, arm: a2Arm, fans: a2Fans, badName: a2BadName, wrap: a2Wrap, face: a2FaceTo, paint: a2Paint };
   if (typeof window !== 'undefined') window.__air2 = AIR2;
   if (typeof module !== 'undefined' && module.exports) module.exports = AIR2;

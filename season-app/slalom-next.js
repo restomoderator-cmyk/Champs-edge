@@ -480,7 +480,18 @@
   // тёмный контур вокруг рисунка: так помеха с первого взгляда отличается от пятен и разметки на льду
   function slOut(c, col, t) { t = t || 2; var o = slCan(c.width + t * 2, c.height + t * 2), g = o.getContext('2d'), m = slCan(c.width, c.height), mx = m.getContext('2d'), dx, dy; mx.drawImage(c, 0, 0); mx.globalCompositeOperation = 'source-in'; mx.fillStyle = col || '#181425'; mx.fillRect(0, 0, c.width, c.height);
     for (dx = -t; dx <= t; dx++) for (dy = -t; dy <= t; dy++) if (Math.abs(dx) + Math.abs(dy) <= t + (t > 1 ? 1 : 0) && (dx || dy)) g.drawImage(m, t + dx, t + dy); g.drawImage(c, t, t); return o; }
-  var SLSP = null;
+  var SLSP = null, SLIMG = {};
+  /* рисунки PixelLab (19 декабря): слои берега sl<N>_far / _near / _lit и спрайты sl_<ключ>.png из вшитых файлов игры. Нет файла: рисует код, как раньше.
+     Герой остаётся кодом (12 трюков): кадры sl_hero_* лежат в запасе в art/ */
+  function slImg(n) { var a = (typeof window !== 'undefined' && window.__assets) || {}; if (!a[n] || typeof Image === 'undefined') return null; if (!SLIMG[n]) { SLIMG[n] = new Image(); SLIMG[n].src = a[n]; } var i = SLIMG[n]; return i.complete && i.naturalWidth ? i : null; }
+  try { (function () { var a = (typeof window !== 'undefined' && window.__assets) || {}, k; for (k in a) if (/^sl(\d_|_)/.test(k) && !/^sl_hero_/.test(k)) slImg(k); })(); } catch (e) {}
+  // подмена спрайтов кода рисунками: ключ файла sl_<ключ> или sl_<ключ>_<номер кадра или имя>. Возвращает false, пока какой-то рисунок ещё грузится
+  function slArt(S) {
+    var a = (typeof window !== 'undefined' && window.__assets) || {}, f, ok = true;
+    for (f in a) { var m = /^sl_([A-Za-z0-9]+)(?:_([A-Za-z0-9]+))?\.png$/.exec(f); if (!m || m[1] === 'hero') continue; var im = slImg(f), has = m[2] == null ? !!S[m[1]] : !!(S[m[1]] && S[m[1]][m[2]]); if (!has) continue; if (!im) { ok = false; continue; }
+      var c = slCan(im.naturalWidth, im.naturalHeight); c.getContext('2d').drawImage(im, 0, 0); if (m[2] == null) S[m[1]] = c; else S[m[1]][m[2]] = c; }
+    return ok;
+  }
   function slSprites() {
     if (SLSP) return SLSP; var S = {};
     /* язык рисунков. Перепрыгнуть можно низкое и тонкое: ветка, трещина, пустые санки (над ними зелёная стрелка).
@@ -535,7 +546,8 @@
     S.lamp = [lamp(0), lamp(1)];
     S.jumpmark = slSpr(13, 13, function (B) { B('#181425', 4, 5, 5, 8); B('#181425', 0, 5, 13, 3); B('#181425', 2, 3, 9, 2); B('#181425', 4, 1, 5, 2); B('#181425', 5, 0, 3, 1); B('#63c74d', 5, 6, 3, 6); B('#63c74d', 1, 6, 11, 1); B('#63c74d', 3, 4, 7, 2); B('#63c74d', 5, 2, 3, 2); B('#63c74d', 6, 1, 1, 1); });
     slSprites2(S);
-    return (SLSP = S);
+    if (slArt(S)) SLSP = S;
+    return S;
   }
   // рисунки новых вещей: берега, трамплин, усиления, погоня, значки. Всё кодом, до рисунков художника
   function slSprites2(S) {
@@ -680,13 +692,17 @@
     Bn('#8fb8e0', 0, HZ, LW, 1);
     // фонари на берегу
     var lp = [40, 150, 236, 344]; lp.forEach(function (lx) { Bn('#181425', lx, HZ - 26, 2, 24); Bn('#181425', lx - 2, HZ - 30, 6, 5); Bn('#8b9bb4', lx - 1, HZ - 29, 4, 3); Bn('#ffffff', lx - 3, HZ - 31, 8, 1); emit.lamps.push([lx + 1, HZ - 28, 1]); });
+    // рисунки слоёв берега вместо рисунка кода: низ картинки на линии горизонта (картинки сняты при высоте 230)
+    var artN = { 'ГОРЫ НА РАССВЕТЕ': 1, 'СОСНОВЫЙ ЛЕС': 2, 'ДЕРЕВНЯ': 3, 'СЕВЕРНОЕ СИЯНИЕ': 4, 'ОГНИ ГОРОДА': 5, 'МЕТЕЛЬ': 6 }[name] || 7, artF = slImg('sl' + artN + '_far.png'), artNr = slImg('sl' + artN + '_near.png'), art = !!(artF && artNr), artL = art ? slImg('sl' + artN + '_lit.png') : null;
+    if (art) { fx.clearRect(0, 0, LW, HZ); fx.drawImage(artF, 0, HZ - artF.naturalHeight); nx.clearRect(0, 0, LW, HZ + 6); nx.drawImage(artNr, 0, HZ + 6 - artNr.naturalHeight); }
     // свет времени суток, потом всё, что светится само
     var L = SLLIGHT[tod]; slTint(far, L.bg); slTint(near, L.bg); if (mist) { fx.fillStyle = night ? 'rgba(20,22,40,.35)' : 'rgba(220,226,234,.5)'; fx.globalCompositeOperation = 'source-atop'; fx.fillRect(0, 0, LW, HZ); fx.globalCompositeOperation = 'source-over'; }
-    if (emit.caps && tod !== 'day') { var cg = { morning: ['#ffd0bc', '#f09c88'], evening: ['#f8b07c', '#c9708a'], night: ['#9aa8d8', '#5a6aa0'] }[tod]; emit.caps.forEach(function (q) { Bf(cg[q[4] ? 1 : 0], q[0], q[1], q[2], q[3]); }); }
-    if (emit.caps && tod === 'day' && name === 'ГОРЫ НА РАССВЕТЕ') emit.caps.forEach(function (q) { if (!q[4]) Bf('#ffe9e0', q[0], q[1], q[2], Math.min(3, q[3])); });
+    if (emit.caps && !art && tod !== 'day') { var cg = { morning: ['#ffd0bc', '#f09c88'], evening: ['#f8b07c', '#c9708a'], night: ['#9aa8d8', '#5a6aa0'] }[tod]; emit.caps.forEach(function (q) { Bf(cg[q[4] ? 1 : 0], q[0], q[1], q[2], q[3]); }); }
+    if (emit.caps && !art && tod === 'day' && name === 'ГОРЫ НА РАССВЕТЕ') emit.caps.forEach(function (q) { if (!q[4]) Bf('#ffe9e0', q[0], q[1], q[2], Math.min(3, q[3])); });
     var wOn = tod === 'night' ? 0.75 : tod === 'evening' ? 0.9 : tod === 'morning' ? 0.35 : 0, wr = slRng(scene + 5);
-    wins.forEach(function (q) { if (wr() > wOn) return; var B = q[4] === 1 ? Bf : Bn, c = wr() < 0.8 ? '#fee761' : '#feae34'; B(c, q[0], q[1], q[2], q[3]); if (q[3] > 4) { B('#feae34', q[0], q[1] + q[3] - 2, q[2], 2); B('#181425', q[0] + Math.floor(q[2] / 2), q[1], 1, q[3]); nx.fillStyle = 'rgba(254,231,97,.16)'; nx.fillRect(q[0] - 2, q[1] - 2, q[2] + 4, q[3] + 4); } if (q[4] && wr() < 0.05) emit.blink.push([q[0], q[1], c, q[2]]); });
-    if (lit) emit.lamps.forEach(function (q) { Bn('#fee761', q[0] - (q[2] ? 2 : 1), q[1] - (q[2] ? 1 : 0), q[2] ? 4 : 2, q[2] ? 3 : 2); nx.fillStyle = 'rgba(254,231,97,.14)'; for (var r = 3; r <= 9; r += 3) slEll(function (c, bx, by, w2, h2) { nx.fillRect(bx, by, w2, h2); }, '', q[0], q[1], r, r); });
+    if (artL) { if (wOn > 0) { nx.globalAlpha = Math.min(1, wOn + 0.25); nx.drawImage(artL, 0, HZ + 6 - artL.naturalHeight); nx.globalAlpha = 1; } }
+    else wins.forEach(function (q) { if (wr() > wOn) return; var B = q[4] === 1 ? Bf : Bn, c = wr() < 0.8 ? '#fee761' : '#feae34'; B(c, q[0], q[1], q[2], q[3]); if (q[3] > 4) { B('#feae34', q[0], q[1] + q[3] - 2, q[2], 2); B('#181425', q[0] + Math.floor(q[2] / 2), q[1], 1, q[3]); nx.fillStyle = 'rgba(254,231,97,.16)'; nx.fillRect(q[0] - 2, q[1] - 2, q[2] + 4, q[3] + 4); } if (q[4] && wr() < 0.05) emit.blink.push([q[0], q[1], c, q[2]]); });
+    if (lit && !artL) emit.lamps.forEach(function (q) { Bn('#fee761', q[0] - (q[2] ? 2 : 1), q[1] - (q[2] ? 1 : 0), q[2] ? 4 : 2, q[2] ? 3 : 2); nx.fillStyle = 'rgba(254,231,97,.14)'; for (var r = 3; r <= 9; r += 3) slEll(function (c, bx, by, w2, h2) { nx.fillRect(bx, by, w2, h2); }, '', q[0], q[1], r, r); });
     if (emit.cityGlow && lit) { fx.globalCompositeOperation = 'destination-over'; for (i = 0; i < 4; i++) { fx.fillStyle = 'rgba(247,118,34,' + (0.07 + i * 0.05) + ')'; fx.fillRect(0, HZ - 80 + i * 18, LW, 80 - i * 18); } fx.globalCompositeOperation = 'source-over'; }
     return { top: pal[0], sky: sky, far: far, near: near, emit: emit, sun: sun, tod: tod, scene: scene, name: name, lit: lit, night: night, mist: mist };
   }

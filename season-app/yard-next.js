@@ -66,12 +66,24 @@
     if (YD.game && typeof musicStop === 'function') try { musicStop(); } catch (e) {}
     return document.getElementById('ydmount');
   }
+  // рисунки двора (PixelLab, 19 декабря): задний план одной картинкой, ребята по 4 кадра (a стоит, b переминается, c и d машет и говорит), собака. Нет файлов: двор рисует кодом
+  function ydArt() {
+    var a = window.__assets || {}, o = {}, back = ydImg('yard_back.png'), kids = {}, n = 0;
+    function ok(i) { return i && i.complete && i.naturalWidth ? i : null; }
+    if (back) { o.back = back; o.sky = true; }
+    ['sht', 'val', 'push', 'rik', 'yula'].forEach(function (id) { if (!a['yk_' + id + '_a.png']) return; var f = ['a', 'b', 'c', 'd'].map(function (q) { return ydImg('yk_' + id + '_' + q + '.png'); }); n++;
+      kids[id] = function (k, t, say) { var i = say ? 2 + Math.floor(t * 6) % 2 : (Math.sin(t * 2.1 + (k.ph || 0)) > 0.55 ? 1 : 0); return ok(f[i]) || ok(f[0]); }; });
+    if (n) o.kids = kids;
+    if (a['yk_dog_sit.png']) { var d = { sit: ydImg('yk_dog_sit.png'), wag: ydImg('yk_dog_wag_a.png'), r0: ydImg('yk_dog_run_a.png'), r1: ydImg('yk_dog_run_b.png'), back: ydImg('yk_dog_back.png') };
+      o.dog = function (dog, t) { if (dog.back) return ok(d.back) || ok(d.sit); if (dog.run || dog.jump > 0) return ok(Math.floor(t * 9) % 2 ? d.r1 : d.r0) || ok(d.sit); return ok(Math.floor(t * 6) % 2 ? d.wag : d.sit) || ok(d.sit); }; }
+    return o;
+  }
   function ydGo() {
     var DV = window.__dvor; if (!DV || !ydOpenOk()) return home();
     var y = ydS(); ydSync(); log(0, 'yard_open', { n: ydMatches(), calm: ydCalm() }); view = 'yard';
     var mount = ydFrame('yard');
     if (!YD_GEO) y.dv.geo = 'no';
-    YD.run = DV.run({ mount: mount, matches: ydMatches(), calm: ydCalm(), lang: S.lang === 'en' ? 'en' : 'ru', hero: (window.__assets || {})['ch_hero_stand.png'] || '', noGeo: !YD_GEO,
+    YD.run = DV.run({ mount: mount, matches: ydMatches(), calm: ydCalm(), lang: S.lang === 'en' ? 'en' : 'ru', hero: (window.__assets || {})['ch_hero_stand.png'] || '', noGeo: !YD_GEO, art: ydArt(),
       store: { get: function () { return y.dv; }, set: function (v) { y.dv = v; if (!SIM) save(); } },
       getResult: function (ch) { var c = y.chal; return c && ch && c.day === ch.day && c.r ? c.r[ch.game] || '' : ''; },
       onSticker: function () { ydSync(); var b = document.getElementById('ydalb'); if (b) b.textContent = ydL('НАКЛЕЙКИ ', 'STICKERS ') + y.stk.length; },

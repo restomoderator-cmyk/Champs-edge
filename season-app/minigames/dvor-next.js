@@ -1340,7 +1340,7 @@
       if (img && art.back[tod]) { bc.drawImage(img, 0, 0, DVW, DVH); }
       else {
         var w = dvCanvas(), wc = w.getContext('2d');
-        if (img) wc.drawImage(img, 0, 0, DVW, DVH); else { dvSky(bc, tod); dvWorld(wc); }
+        if (img) { if (art.sky) dvSky(bc, tod); /* у рисунка небо прозрачное: небо, звёзды и облака рисует код */ wc.drawImage(img, 0, 0, DVW, DVH); } else { dvSky(bc, tod); dvWorld(wc); }
         if (DVTINT[tod]) { wc.globalCompositeOperation = 'source-atop'; wc.fillStyle = DVTINT[tod]; wc.fillRect(0, 0, DVW, DVH); wc.globalCompositeOperation = 'source-over'; }
         bc.drawImage(w, 0, 0); dvLights(bc, tod);
       }
@@ -1394,7 +1394,7 @@
       if (wave) { B(k.coat2, cx + 5 + wv, y + 8, 2, 9); B(k.mit, cx + 5 + wv, y + 5, 3, 3); }
     }
     function draw() {
-      var tod = curTod(), B = pen.B, D = pen.D, i, q, a, own = !art.back, dark = tod === 'evening' || tod === 'night', g, s, w, sg, k, n, bx, by, fl;
+      var tod = curTod(), B = pen.B, D = pen.D, i, q, a, own = !art.back || !!art.sky, dark = tod === 'evening' || tod === 'night', g, s, w, sg, k, n, bx, by, fl;
       if (tod !== planTod || today() !== planDay) plan(false);
       if (tod !== backTod) buildBack();
       c.drawImage(back, 0, 0);
@@ -1458,12 +1458,12 @@
         lpen.B('#733e39', bx - 2, by - 4, 5, 3); lpen.B('#e4a672', bx - 1, by - 2, 3, 1); lpen.B('#733e39', bx + 1, by - 6 + (!fl && ((t + i) % 2.3) < 0.2 ? 1 : 0), 3, 3); lpen.B('#feae34', bx + 4, by - 5, 1, 1); lpen.B('#181425', bx + 2, by - 5, 1, 1);
         if (fl) lpen.B('#3e2731', bx - 2, Math.floor(t * 12) % 2 ? by - 7 : by - 2, 4, 2);
       }
-      list.forEach(function (m) {
-        if (m.d) { if (art.dog) lc.drawImage(art.dog, Math.round(dog.x - art.dog.width / 2), Math.round(dog.y - dog.jump - art.dog.height)); else dvDog(lc, lpen, dog, t); }
+      var im; list.forEach(function (m) {
+        if (m.d) { var dim = typeof art.dog === 'function' ? art.dog(dog, t) : art.dog; /* art.dog: картинка или функция (собака, время) -> кадр, смотрит вправо */ if (dim && dim.width) { lpen.D('rgba(58,68,102,.3)', Math.round(dog.x), Math.round(dog.y), 9, 2); lc.save(); lc.translate(Math.round(dog.x), Math.round(dog.y - dog.jump)); lc.scale(dog.dir < 0 ? -1 : 1, 1); lc.drawImage(dim, -Math.round(dim.width / 2), -dim.height); if (dog.carry && !dog.back) { lc.fillStyle = '#181425'; lc.fillRect(Math.round(dim.width / 2) - 3, -10, 5, 2); lc.fillStyle = '#5a6988'; lc.fillRect(Math.round(dim.width / 2) - 2, -10, 3, 1); } lc.restore(); } else dvDog(lc, lpen, dog, t); }
         else if (m.sm) { if (sg.st !== 'gone') { dvSnowman(lpen, DVSNOW.x, DVSNOW.y, sg.st, sg.n); if (sv.snow && sv.snow.nose === 0) dvSnowNose(lpen, DVSNOW.x, DVSNOW.y, sg.st); } }
         else if (m.e) m.e.ev.draw(m.e, lpen, E);
         else if (m.it) { if (m.it.kind === 'puck') { lpen.B('rgba(58,68,102,.3)', m.it.x - 3, m.it.y, 7, 1); lpen.B('#181425', m.it.x - 3, m.it.y - 2, 6, 2); lpen.B('#5a6988', m.it.x - 2, m.it.y - 2, 4, 1); } else { lpen.D('#ffffff', m.it.x, m.it.y - 2, 3, 2); lpen.D('#c0cbdc', m.it.x + 1, m.it.y - 1, 1, 1); } }
-        else if (art.kids && art.kids[m.k.id]) { var im = art.kids[m.k.id]; lc.drawImage(im, Math.round(m.k.x - im.width / 2), Math.round(m.k.y) - im.height); }
+        else if (art.kids && art.kids[m.k.id] && (im = typeof art.kids[m.k.id] === 'function' ? art.kids[m.k.id](m.k, t, m.k.talk > t) : art.kids[m.k.id]) && im.width) { /* art.kids[id]: картинка или функция (фигурка, время, говорит) -> кадр */ lpen.D('rgba(58,68,102,.3)', Math.round(m.k.x), Math.round(m.k.y), 9, 2); lc.drawImage(im, Math.round(m.k.x - im.width / 2) + (m.k.hit > t ? Math.floor(t * 20) % 2 : 0), Math.round(m.k.y) - im.height); }
         else { var kx = m.k.x, ky = m.k.y; m.k.x = Math.round(kx) + (m.k.hit > t ? Math.floor(t * 20) % 2 : 0); m.k.y = Math.round(ky); dvKid(lpen, m.k, t + (m.k.goal ? t * 3 : 0), m.k.talk > t); m.k.x = kx; m.k.y = ky; }
       });
       if (DVTINTL[tod]) { lc.globalCompositeOperation = 'source-atop'; lc.fillStyle = DVTINTL[tod]; lc.fillRect(0, 0, DVW, DVH); }

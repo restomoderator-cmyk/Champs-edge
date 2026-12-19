@@ -46,3 +46,15 @@
 - Сцены: `fc_hero2_stern_o`, `fc_spark_stern_c/o`, `ch_cap_*_2`, `ch_king_*_2`, фоны `bg_away`, `bg_corridor`, `bg_night`, `bg_street`.
 - Лежат, но в игре не используются: `sp_jersey` (пустая рамка, на свитерах остались буквы CE), `sp_gift`, `ch_hero_sit_look`, позы финтов и празднований `ice_f_knee/ear/point/jump/lac/spin/fake/block/box` (по одному кадру, игре нужна анимация).
 - Ждём от художницы: пас героя, кадры финтов, «пятюня» партнёра, вратарь и соперники, своя зона катка, три раздевалки, исправленный файл защитника. Пока этого нет, стоит старое.
+
+## Графика PixelLab (встроена 19 декабря)
+
+Раскладка: `python3 tools/pl_install.py`, потом `python3 tools/pl_fix_faces.py` (берёт `art/pixellab-*-19dec/assets`, ленты `assets/anim` и `novye/`; прежние файлы один раз копирует в `art/assets-do-pixellab-19dec/`). Код: `pl-next.js`, крючки `patch-pl.py`. Проверка всех экранов: `tools/pl_tour.js`. Список найденного и исправленного: `docs/pravki-grafika-19dec.md`.
+
+- Заменены: все `ch_*` и `fc_*` (18 героев), `ice_f_* / ice_d_* / ice_b_*`. Новые лица рта: `fc_<герой>_norm_m`, `_norm_rot1/2`, `_norm_rot_*` (говорящий рот на спокойном лице).
+- Игроки: ленты кадров 64 на 64 `ice_<набор>_<skate|shot|pass|stop|joy>_<r|l>.png` и празднования `ice_hero_cele_*` (числа кадров и скорость в `pl-next.js`, таблица `PLA`). Ленты вправо зеркалить нельзя (хват).
+- Вратарь: `goalie_<cool|warm|hot>[_glove|_pad|_butterfly|_lost|_joy].png`. Шайба `puck.png`, золотая `puck_gold_shine.png` (9 кадров).
+- Эффекты `fx_*.png` (таблица `PLF`), интерфейс `ui_*.png` (9-срез), значки `ic_gear / ic_sound / ic_back / ic_play / ic_check / ic_lock / ic_up / ic_down`, звёзды `ui_star*`, подарок `gf_*`, `puck_gold_big`.
+- Фоны сюжета `bg_bus / bg_office / bg_home_ded / bg_flat_king / bg_rink_side / bg_stone` (камеры в `art/pixellab-minigry-fony-19dec/скрипты/kamery.json`).
+- Двор `yard_back`, `yk_*`; аэрохоккей `air_table`, `air_face_*`, `air_keeper_*`; слалом `sl<N>_far / _near / _lit`, `sl_<спрайт>`.
+- Лежат в запасе, в игре не показаны: `ice_hero_spinorama / pump_fake / lacrosse / five`, `goalie_ch_*`, `goalie_base_*`, `ice_goalie_own`, `fx_firework`, `fx_board`, `st_*`, `ui_slot*`, `gf_letter`, одиночные позы `ice_f_knee` и другие.

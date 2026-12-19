@@ -13,6 +13,8 @@ if os.path.exists(here + '/patch-art.py'): subprocess.check_call([sys.executable
 if os.path.exists(here + '/patch-r15.py'): subprocess.check_call([sys.executable, here + '/patch-r15.py'], cwd=tmp)
 if os.path.exists(here + '/patch-dvor.py'): subprocess.check_call([sys.executable, here + '/patch-dvor.py'], cwd=tmp)
 if os.path.exists(here + '/patch-gift.py'): subprocess.check_call([sys.executable, here + '/patch-gift.py'], cwd=tmp)
+_pl = os.environ.get('SEASON_PL') or here + '/patch-pl.py'
+if os.path.exists(_pl): subprocess.check_call([sys.executable, _pl], cwd=tmp)
 if os.path.exists(here + '/patch-en.py'): subprocess.check_call([sys.executable, here + '/patch-en.py'], cwd=tmp)
 src = open(tmp + '/mvp2.html', encoding='utf-8').read(); shutil.rmtree(tmp)
 main = open(repo + '/js/main.js', encoding='utf-8').read()
@@ -28,7 +30,7 @@ os.chdir(os.environ.get('SEASON_OUT') or here)
 # файлы художника и композитора из assets/ вшиваются в страницу; игра берёт их вместо заглушек
 import glob, json
 assets = {}
-for f in sorted(glob.glob(here + '/assets/*')):
+for f in sorted(glob.glob((os.environ.get('SEASON_ASSETS') or here + '/assets') + '/*')):
     ext = f.rsplit('.', 1)[-1].lower(); mime = {'png': 'image/png', 'wav': 'audio/wav', 'mp3': 'audio/mpeg'}.get(ext)
     if mime: assets[os.path.basename(f)] = 'data:%s;base64,%s' % (mime, base64.b64encode(open(f, 'rb').read()).decode())
 if assets:
