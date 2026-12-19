@@ -1,0 +1,244 @@
+{
+ "up": {
+  "files": [
+   "room_up_warm.png",
+   "room_up_cold.png"
+  ],
+  "locker_empty": [
+   "room_up_locker_empty.png",
+   "room_up_locker_empty_cold.png"
+  ],
+  "locker_xy": [
+   79,
+   73
+  ],
+  "jersey_center_x_top_bottom": [
+   [
+    99,
+    127,
+    169
+   ],
+   [
+    145,
+    127,
+    159
+   ],
+   [
+    189,
+    127,
+    159
+   ],
+   [
+    235,
+    127,
+    160
+   ]
+  ],
+  "number_xy": [
+   99.5,
+   135
+  ],
+  "sponsor_x": [
+   140,
+   184,
+   230
+  ],
+  "sponsor_y": 135,
+  "calendar_xy": [
+   271,
+   76
+  ],
+  "bench_seat_y": 184,
+  "recolor": false
+ },
+ "stal": {
+  "files": [
+   "room_stal_warm.png",
+   "room_stal_cold.png"
+  ],
+  "locker_empty": [
+   "room_stal_locker_empty.png",
+   "room_stal_locker_empty_cold.png"
+  ],
+  "locker_xy": [
+   79,
+   73
+  ],
+  "jersey_center_x_top_bottom": [
+   [
+    101,
+    107,
+    141
+   ],
+   [
+    146,
+    107,
+    141
+   ],
+   [
+    190,
+    107,
+    141
+   ],
+   [
+    234,
+    107,
+    141
+   ]
+  ],
+  "number_xy": [
+   101.5,
+   115
+  ],
+  "sponsor_x": [
+   141,
+   185,
+   229
+  ],
+  "sponsor_y": 115,
+  "calendar_xy": [
+   267,
+   76
+  ],
+  "bench_seat_y": 184,
+  "recolor": false
+ },
+ "med": {
+  "files": [
+   "room_med_warm.png",
+   "room_med_cold.png"
+  ],
+  "locker_empty": [
+   "room_med_locker_empty.png",
+   "room_med_locker_empty_cold.png"
+  ],
+  "locker_xy": [
+   79,
+   73
+  ],
+  "jersey_center_x_top_bottom": [
+   [
+    101,
+    111,
+    145
+   ],
+   [
+    145,
+    111,
+    145
+   ],
+   [
+    189,
+    111,
+    145
+   ],
+   [
+    234,
+    111,
+    145
+   ]
+  ],
+  "number_xy": [
+   101.5,
+   119
+  ],
+  "sponsor_x": [
+   140,
+   184,
+   229
+  ],
+  "sponsor_y": 119,
+  "calendar_xy": [
+   268,
+   69
+  ],
+  "bench_seat_y": 184,
+  "recolor": false
+ },
+ "ded": {
+  "files": [
+   "room_ded_warm.png",
+   "room_ded_cold.png"
+  ],
+  "locker_empty": [
+   "room_ded_locker_empty.png",
+   "room_ded_locker_empty_cold.png"
+  ],
+  "locker_xy": [
+   79,
+   73
+  ],
+  "jersey_center_x_top_bottom": [
+   [
+    101,
+    100,
+    127
+   ],
+   [
+    146,
+    100,
+    127
+   ],
+   [
+    190,
+    100,
+    127
+   ],
+   [
+    234,
+    100,
+    127
+   ]
+  ],
+  "number_xy": [
+   101.5,
+   108
+  ],
+  "sponsor_x": [
+   141,
+   185,
+   229
+  ],
+  "sponsor_y": 108,
+  "calendar_xy": [
+   267,
+   76
+  ],
+  "bench_seat_y": 184,
+  "recolor": false
+ },
+ "away2": {
+  "file": "bg_away2.png",
+  "camera_as": "ACAM.away",
+  "recolor": "kitTint(key), как bg_away.png",
+  "teal_px_jerseys": 1899,
+  "teal_px_removed": 0
+ },
+ "academy": {
+  "file": "bg_academy.png",
+  "camera_as": "ACAM.away",
+  "recolor": false
+ },
+ "farewell": {
+  "files": [
+   "room_farewell.png",
+   "room_farewell_ribbon.png"
+  ],
+  "size": [
+   80,
+   64
+  ],
+  "draw_xy": [
+   216,
+   128
+  ],
+  "face_xy": [
+   254,
+   152
+  ],
+  "candle_flame_xy": [
+   288,
+   170
+  ]
+ }
+}
