@@ -1,0 +1,30 @@
+"""Герои: кто, что сохранить, размеры лица в игре (h высота файла fc_, off ряд фигуры, где начинается лицо: стоя, сидя)."""
+G = {
+ "chief": dict(ru="Шеф", who="a hockey club boss, man about 40, black hair with a grey spiky tuft on top, black rectangular glasses, black suit, white shirt, red tie",
+               keep="hair, grey tuft, glasses, ears, nose", h=26, off=(0, 0), poses=("stand", "sit")),
+ "president": dict(ru="Президент", who="an elderly club president about 65, thick light grey hair, grey brows, clean shaven, brown-red jacket, white shirt, dark green tie",
+               keep="grey hair, grey brows, ears, nose, wrinkles", h=26, off=(0, 0), poses=("stand",)),
+ "father": dict(ru="Отец", who="a father about 40, short dark brown hair, dark stubble on the jaw and chin, khaki-grey sweater with a high collar",
+               keep="brown hair, stubble, ears, nose", h=25, off=(2, 2), poses=("stand",)),
+ "stand": dict(ru="Трибуна", who="a boy about 8, hockey kid, black hair, bright turquoise jersey with a teal square emblem on the chest",
+               keep="black hair, ears, nose, dark brown eyebrows that never touch the eyes, white glint in each eye", h=21, off=(22, 23), poses=("stand", "sit")),
+ "spark": dict(ru="Порох", who="a boy about 8, hockey kid, bright red spiky hair, bright turquoise jersey with a teal square emblem on the chest",
+               keep="red spiky hair, ears, nose", h=21, off=(20, 23), poses=("stand", "sit")),
+ "quiet": dict(ru="Тихий", who="a quiet boy about 8, hockey kid, short light brown (ginger-brown) hair, bright turquoise jersey with a teal square emblem on the chest",
+               keep="light brown hair, ears, nose", h=20, off=(21, 24), poses=("stand", "sit")),
+}
+EMO = {
+ "joy_c": "happy: wide closed-lip smile turning into a grin with a white row of teeth, eyes slightly narrowed but open, brows raised",
+ "sad_c": "sad: inner ends of the brows tilted up, mouth corners clearly down, eyes look down",
+ "smirk_c": "sly smirk: one mouth corner raised high, one brow raised, mouth closed",
+ "stern_c": "stern: dark brows low, slanted down to the nose, clearly angry, mouth a straight tight line, eyes look straight ahead",
+ "wow_c": "surprised (not shocked): brows raised high, eyes a little wider than normal, mouth closed and small",
+ "norm_o": "calm, speaking: mouth open medium, dark inside, brows and eyes exactly as in the source",
+ "rot1": "calm, speaking: mouth barely open, a thin dark level slot, brows and eyes as in the source",
+ "rot2": "calm, speaking: mouth wide open, dark inside with a white row of upper teeth, brows and eyes as in the source",
+ "joy_o": "happy, speaking: open smiling mouth with a white row of teeth, eyes slightly narrowed but open, brows raised",
+ "sad_o": "sad, speaking: inner ends of the brows tilted up, open mouth with corners down, dark inside, eyes look down",
+ "smirk_o": "sly smirk, speaking: mouth open on one side, one corner raised, one brow raised",
+ "stern_o": "stern, speaking: dark brows low, slanted down to the nose, mouth open in a hard rectangle, dark inside, lower teeth may show",
+ "wow_o": "surprised, speaking (not shocked): brows raised high, eyes a little wider than normal, mouth open as a level oval slot, dark inside",
+}
