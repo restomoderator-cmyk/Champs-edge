@@ -172,4 +172,98 @@
   function plGlyphs() { PLGQ = false; if (PLGBUSY || !document.body) return; PLGBUSY = true; try { var w = document.createTreeWalker(document.body, 4, null), l = [], t; while ((t = w.nextNode())) if (PLGRX.test(t.nodeValue)) l.push(t); l.forEach(plGlyphNode); } catch (e) {} PLGBUSY = false; }
   function plGlyphsOn() { if (!plOn() || typeof MutationObserver === 'undefined' || !plHas('ic_play')) return; new MutationObserver(function () { if (PLGBUSY || PLGQ) return; PLGQ = true; setTimeout(plGlyphs, 0); }).observe(document.body, { childList: true, subtree: true, characterData: true }); plGlyphs(); }
   try { if (plOn()) { plCss(); plGlyphsOn(); } } catch (e) {}
-  if (typeof window !== 'undefined') window.__pl = { fx: plFx, list: function () { return PLFXL; }, strips: function () { return Object.keys(PLSTR); } };
+  // ===== финты лентами PixelLab (19.12.2026): на льду (dkIceDraw) и на планшете (dkPaint) =====
+  // Расчёт финта не меняется: путь героя, время, исход и полёт шайбы считает игра. Здесь только картинка: кадр ленты
+  // выбирается по фазе финта, а шайба, пока она у героя, ставится на крюк этого кадра. Точки крюка нашёл tools/finty/kryuk.py
+  // по пикселям (assets/*.kryuk.json), сборка вшивает их сюда: PLHK[лента][кадр] = [x, y шайбы в кадре 64 на 64, 1 если кадр спиной (шайба за телом)].
+  // Нет ленты или точек, или идёт расчёт ботов: финт рисуется кодом, как раньше.
+  var PLHK = /*PLHK*/{}, PLDKP = null;
+  function plDkHas(n) { return plHas(n) && !!PLHK[n]; }
+  function plDkKit(o) { try { if (o && o.jersey) return { j: o.jersey, d: o.dark || o.jersey, t: o.trim || '#ffffff' }; var fk = figKit(); return { j: fk.j, d: fk.d, t: fk.t }; } catch (e) { return null; } }
+  // рисует кадр k ленты n, ноги на y + 15 z (как у poseFig). wm: мир уже отражён (планшет, лакросс с другой стороны), кадр рисуется без отражения.
+  // Возвращает точку шайбы на крюке в координатах холста и признак «за телом»
+  function plDkDraw(c, n, k, x, y, z, wm, kit) { var st = plStrip(n, kit), h = PLHK[n] && PLHK[n][k]; if (!st || !h) return null;
+    var fy = Math.round(y + 15 * z), ax = plDkAx(n); c.save(); c.imageSmoothingEnabled = false; c.translate(Math.round(x), fy); if (wm) c.scale(-1, 1); c.drawImage(st, k * 64, 0, 64, 64, ax, -61, 64, 64); c.restore();
+    var lx = ax + h[0] + 0.5; return [Math.round(x) + (wm ? -lx : lx), fy - 61 + h[1] + 0.5, h[2] || 0]; }
+  // ленты влево стоят на 1 точку правее (точка опоры 6, а не 7)
+  function plDkAx(n) { return /_l$/.test(n) ? -31 : -32; }
+  function plDkHook(n, k, x, y, z, wm) { var h = PLHK[n] && PLHK[n][k]; if (!h) return null; var lx = plDkAx(n) + h[0] + 0.5, fy = Math.round(y + 15 * z); return [Math.round(x) + (wm ? -lx : lx), fy - 61 + h[1] + 0.5]; }
+  function plDkL(a, b, v) { v = Math.max(0, Math.min(1, v)); return [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v]; }
+  function plDkSeq(sq, v) { return sq[Math.max(0, Math.min(sq.length - 1, Math.floor(v * sq.length)))]; }
+  var PLDK_SPIN = [0, 1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4], PLDK_SPINB = [4, 3, 2, 1, 0, 7, 6, 5, 4], PLDK_WIND = [0, 1, 2, 3, 4, 5], PLDK_REL = [6, 7, 8, 9], PLDK_LACREL = [7, 8];
+  function plDkLac(left) { return left ? 'ice_hero_lacrosse_l' : 'ice_hero_lacrosse'; }
+  function plDkSk(left, t) { return { n: left ? 'ice_f_skate_l' : 'ice_f_skate_r', k: Math.floor(t * 1000 / 70) % 16, m: 'hook' }; }
+  // нужные ленты есть? Для лакросса нужна лента той стороны, куда герой смотрит в броске
+  function plDkOk(k, finL) { if (!plOn() || !plDkHas('ice_f_skate_r') || !plDkHas('ice_f_skate_l')) return false;
+    if (k === 'lac') return plDkHas(plDkLac(finL)); return plDkHas('ice_hero_spinorama') && plDkHas('ice_f_shot_l') && (k === 'spin' || plDkHas('ice_hero_pump_fake')); }
+  // замах: кадры 0-5 ленты броска влево, шайба лежит на льду у крюка первого кадра; бросок: кадры 6-9, шайба летит от этой точки к цели игры
+  function plDkWind(v) { return { n: 'ice_f_shot_l', k: plDkSeq(PLDK_WIND, v), m: 'rest', from: ['ice_f_shot_l', 0] }; }
+  function plDkRel(v, T, arc) { return { n: 'ice_f_shot_l', k: plDkSeq(PLDK_REL, v), m: 'fly', from: ['ice_f_shot_l', 0], f: v, T: T, arc: arc || 0 }; }
+  // ложный замах: кадры 1-9 ленты; в кадрах 2-5 клюшка в воздухе, шайба на льду едет от крюка кадра 1 к крюку кадра 6 (игра толкает её вперёд)
+  function plDkPump(v) { var s = v * 9, k = Math.min(9, 1 + Math.floor(s)); if (k >= 2 && k <= 5) return { n: 'ice_hero_pump_fake', k: k, m: 'slide', a: ['ice_hero_pump_fake', 1], b: ['ice_hero_pump_fake', 6], f: Math.max(0, Math.min(1, (s - 1) / 5)) }; return { n: 'ice_hero_pump_fake', k: k, m: 'hook' }; }
+  // лакросс: подъём шайбы на крюке (кадры 2-6: крюк от льда до плеча) по lift игры. В кадрах 7-8 клюшка уходит вверх: это уже бросок
+  function plDkLift(left, lift) { return { n: plDkLac(left), k: 2 + Math.max(0, Math.min(4, Math.round(lift * 4))), m: 'hook' }; }
+  // бросок лакросса: шайба лежит на крюке у плеча (кадр 6), потом клюшка уходит вверх (кадры 7, 8), шайба летит от крюка к цели игры.
+  // scoop: за воротами шайбу не поднимали (нет ленты той стороны), подъём (кадры 2-6) в начале броска
+  function plDkLacShot(left, v, T, scoop) { var n = plDkLac(left); if (scoop) { if (v < 0.45) return { n: n, k: 2 + Math.min(4, Math.floor(v / 0.45 * 5)), m: 'hook' }; v = (v - 0.45) / 0.55; }
+    if (v < 0.3) return { n: n, k: 6, m: 'hook' }; var f = (v - 0.3) / 0.7; return { n: n, k: plDkSeq(PLDK_LACREL, f), m: 'fly', from: [n, 6], f: f, T: T, arc: 8 }; }
+  // шайба по выбору кадра: на крюке, лежит, едет по льду или летит
+  function plDkPuckAt(r, hk, x, y, z, wm) { if (!r || !hk) return null; if (r.m === 'hook') return [hk[0], hk[1]];
+    if (r.m === 'slide') { var a = plDkHook(r.a[0], r.a[1], x, y, z, wm), b = plDkHook(r.b[0], r.b[1], x, y, z, wm); return a && b ? plDkL(a, b, r.f) : null; }
+    var s = plDkHook(r.from[0], r.from[1], x, y, z, wm); if (!s) return null; if (r.m === 'rest') return s;
+    var p = plDkL(s, r.T, r.f); p[1] -= Math.sin(Math.max(0, Math.min(1, r.f)) * Math.PI) * (r.arc || 0); return p; }
+  function plDkPuckDraw(c, p, big) { var w = big ? 12 : 10, h = big ? 7 : 6; c.fillStyle = '#181425'; c.fillRect(Math.round(p[0] - w / 2), Math.round(p[1] - (big ? 4 : 3)), w, h); c.fillStyle = '#3a4466'; c.fillRect(Math.round(p[0] - w / 2 + 1), Math.round(p[1] - (big ? 3 : 2)), w - 2, 3); }
+  // --- на льду. q: g.dkI, o: поза игры (flip, lift), x, y: точка фигуры (как у poseFig), z: масштаб фигуры кода (ленты рисуются 1 к 1, как игроки на льду)
+  function plDkIce(g, q, o, x, y, z) {
+    if (!q || !o) return false; var L = !!o.flip, T = q.t, u = Math.min(1, q.t / q.D), r = null, a;
+    if (q.plOk == null) q.plOk = plDkOk(q.k, q.k === 'lac' ? !!q.mir : true); if (!q.plOk) return false;
+    if (q.k === 'lac') { var um = Math.min(1, q.t / q.mv), sh = Math.max(0, (q.t - q.mv) / (q.D - q.mv));
+      if (um < 1) { if ((o.lift || 0) > 0.08 && plDkHas(plDkLac(L))) { r = plDkLift(L, o.lift); if (o.lift > 0.6) q.plUp = 1; } else r = plDkSk(L, T); }
+      else { var F = !!q.mir, Tl = [q.sv ? (q.mir ? NET_R - 20 : NET_L + 20) : (q.mir ? NET_R - 9 : NET_L + 9), q.sv ? 68 : 52];
+        if (sh < 0.3) r = q.plUp ? { n: plDkLac(F), k: 6, m: 'hook' } : { n: plDkLac(F), k: 2 + Math.min(4, Math.floor(sh / 0.3 * 5)), m: 'hook' };
+        else { a = dkE((sh - 0.3) / 0.5); r = plDkLacShot(F, a, Tl, false); } } }
+    else if (q.k === 'fake') { var Tf = [NET_L + 8, GOAL_Y + 12];
+      if (u < 0.3) r = plDkSk(false, T);
+      else if (u < 0.6) r = plDkPump((u - 0.3) / 0.3);
+      else if (u < 0.84) { a = (u - 0.6) / 0.24; r = a < 0.5 ? { n: 'ice_hero_spinorama', k: 1 + Math.min(3, Math.floor(a / 0.5 * 4)), m: 'hook' } : plDkWind((a - 0.5) / 0.5); }
+      else r = plDkRel((u - 0.84) / 0.16, Tf, 0); }
+    else { var sd = q.side || 1, Ts = [NET_L + 8, GOAL_Y + 12];
+      if (u < 0.26) r = plDkSk(sd < 0, T);
+      else if (u < 0.72) r = { n: 'ice_hero_spinorama', k: plDkSeq(sd < 0 ? PLDK_SPINB : PLDK_SPIN, (u - 0.26) / 0.46), m: 'hook' };
+      else { a = (u - 0.72) / 0.28; r = a < 0.4 ? plDkWind(a / 0.4) : plDkRel((a - 0.4) / 0.6, Ts, 0); } }
+    if (!r) return false; var kit = plDkKit(o), hk = plDkHook(r.n, r.k, x, y, z, false), pk = plDkPuckAt(r, hk, x, y, z, false); if (!hk || !pk || !kit) return false;
+    var beh = PLHK[r.n][r.k][2] && r.m === 'hook';
+    if (beh) plDkPuckDraw(cx, pk, true);
+    if (!plDkDraw(cx, r.n, r.k, x, y, z, false, kit)) return false;
+    q.plHide = beh ? 1 : 0; q.plPk = [pk[0], pk[1], q.pk ? q.pk[2] : 0]; q.plFr = r.n + ':' + r.k; try { var tf = cx.getTransform(); q.plTf = [tf.a, tf.b, tf.c, tf.d, tf.e, tf.f]; } catch (e) {} return true;
+  }
+  // --- на планшете: dkPaint сообщает фазу (PLDKP), man() спрашивает здесь, puck() берёт точку шайбы отсюда
+  function plDkPad(k, t, u, mir, fail, sl) { PLDKP = { k: k, t: t, u: u, mir: !!mir, fail: !!fail, sl: sl || 0, pk: null, hide: 0, on: plDkOk(k, k === 'lac' ? !!mir : true) }; }
+  function plDkMan(c, x, y, o) { var P = PLDKP; if (!P || !P.on || !o) return false; P.pk = null; P.hide = 0;
+    var k = P.k, u = P.u, t = P.t, wm = P.mir, Lv = !!o.flip !== wm, r = null, s;
+    function sg(a, b) { return (u - a) / (b - a); }
+    if (o.arms === 'up') { if (typeof plFig === 'function' && plFig(c, x, y, o)) { P.cel = 1; return true; } return false; }
+    if (k === 'lac') {
+      if (u < 0.3) r = plDkSk(Lv, t);
+      else if (u < 0.62) { var lf = Math.max(0, Math.min(1, sg(0.42, 0.58))); if (lf > 0.08 && plDkHas(plDkLac(Lv))) r = plDkLift(Lv, lf); else r = plDkSk(Lv, t); }
+      else { s = sg(0.62, 0.84); r = plDkLacShot(Lv, s, [137, 70], !plDkHas(plDkLac(!Lv))); /* за воротами шайбу не поднимали (нет ленты той стороны): подъём в начале броска */ } }
+    else if (k === 'spin') {
+      if (u < 0.28) r = plDkSk(Lv, t);
+      else if (u < 0.62) r = { n: 'ice_hero_spinorama', k: plDkSeq(PLDK_SPIN, sg(0.28, 0.62)), m: 'hook' };
+      else if (u < 0.68) r = plDkWind(sg(0.62, 0.68));
+      else r = plDkRel(sg(0.68, 0.84), [138, 74], 0); }
+    else {
+      if (u < 0.22) r = plDkSk(Lv, t);
+      else if (u < 0.52) r = plDkPump(sg(0.22, 0.52));
+      else if (u < 0.58) r = { n: 'ice_hero_spinorama', k: 1 + Math.min(3, Math.floor(sg(0.52, 0.58) * 4)), m: 'hook' };
+      else if (u < 0.66) r = plDkWind(sg(0.58, 0.66));
+      else r = plDkRel(sg(0.66, 0.84), [138, 76], 0); }
+    var kit = plDkKit(o), hk = r && plDkHook(r.n, r.k, x, y, 1.5, wm), pk = plDkPuckAt(r, hk, x, y, 1.5, wm); if (!hk || !pk || !kit) return false;
+    c.fillStyle = 'rgba(58,68,102,.28)'; c.fillRect(Math.round(x - 17), Math.round(y + 26), 34, 4);
+    var beh = PLHK[r.n][r.k][2] && r.m === 'hook';
+    if (beh) plDkPuckDraw(c, [pk[0] + P.sl * 70, pk[1] + P.sl * 46], false);
+    if (!plDkDraw(c, r.n, r.k, x, y, 1.5, wm, kit)) return false;
+    P.pk = pk; P.hide = beh ? 1 : 0; P.fr = r.n + ':' + r.k; return true; }
+  // точка шайбы для puck() планшета: null: оставить точку игры; hide: шайба уже нарисована за телом
+  function plDkPuck() { var P = PLDKP; if (!P || !P.on || P.cel || !P.pk) return null; return P.hide ? { hide: 1 } : P.pk; }
+  if (typeof window !== 'undefined') window.__pl = { dk: function () { return PLDKP; }, hk: function () { return PLHK; }, fx: plFx, list: function () { return PLFXL; }, strips: function () { return Object.keys(PLSTR); } };

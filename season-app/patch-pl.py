@@ -7,8 +7,23 @@ def fin(a,b,n=1):
     assert s.count(a)==n,(s.count(a),a[:90]); s=s.replace(a,b)
 _d = _os.path.dirname(_os.path.abspath(__file__))
 _mod = open(_d + '/pl-next.js', encoding='utf-8').read(); assert chr(8212) not in _mod
+# точки крюка в кадрах лент финтов (tools/finty/kryuk.py пишет assets/*.kryuk.json): [x, y шайбы, 1 если кадр спиной]
+import glob as _glob
+_hk = {}
+for _f in sorted(_glob.glob((_os.environ.get('SEASON_ASSETS') or _d + '/assets') + '/*.kryuk.json')):
+    _j = _json.load(open(_f, encoding='utf-8')); _n = _j['lenta'][:-4]
+    if not _j['frames'] or not all(_q.get('est') for _q in _j['frames']): continue
+    _hk[_n] = [[_q['shayba'][0], _q['shayba'][1], 1 if _q.get('za_spinoy') else 0] for _q in _j['frames']]
+assert _mod.count('/*PLHK*/{}') == 1
+_mod = _mod.replace('/*PLHK*/{}', _json.dumps(_hk, separators=(',', ':')))
 _k2 = s.rfind("\n  pxHomeFix();\n  home();\n"); _k = _k2 if _k2 >= 0 else s.rindex("\n  home();\n")
 s = s[:_k] + "\n" + _mod + s[_k:]
+# ---- финты лентами: на льду и на планшете (шайба на крюке кадра) ----
+fin("cx.fillRect(Math.round(g.px - 20), Math.round(fy - 2), 40, 5); poseFig(cx, g.px, fy - 15 * z, o);", "cx.fillRect(Math.round(g.px - 20), Math.round(fy - 2), 40, 5); q.plPk = null; q.plHide = 0; if (!(typeof plDkIce === 'function' && plDkIce(g, q, o, g.px, fy - 15 * z, z))) poseFig(cx, g.px, fy - 15 * z, o);")
+fin("    if (pk) { q.tr = q.tr || [];", "    if (q.plHide) pk = null; else if (q.plPk) pk = q.plPk;\n    if (pk) { q.tr = q.tr || [];")
+fin("var mir = DKMIR && k === 'lac', u = fail ? Math.min(t, 1) / 3.4 : Math.max(0, Math.min(1, t / D)), me = spr.me, i, sl = fail ? Math.max(0, t - 1) : 0;", "var mir = DKMIR && k === 'lac', u = fail ? Math.min(t, 1) / 3.4 : Math.max(0, Math.min(1, t / D)), me = spr.me, i, sl = fail ? Math.max(0, t - 1) : 0; if (typeof plDkPad === 'function') plDkPad(k, t, u, mir, fail, sl);")
+fin("function man(x, y, ph, o) { if (typeof poseFig === 'function') {", "function man(x, y, ph, o) { if (typeof plDkMan === 'function' && plDkMan(c, x, y, o)) return; if (typeof poseFig === 'function') {")
+fin("function puck(x, y, hi) { x += sl * 70; y += sl * 46;", "function puck(x, y, hi) { var plq = typeof plDkPuck === 'function' ? plDkPuck() : null; if (plq && plq.hide) return; if (plq) { x = plq[0]; y = plq[1]; } x += sl * 70; y += sl * 46;")
 # ---- игроки: кто едет (сторона, торможение) ----
 fin("d.x, d.y - 12, d.ph || 0, !(d.hold > 0), d.y * 0.013);", "d.x, d.y - 12, d.ph || 0, !(d.hold > 0), d.y * 0.013, d);")
 fin("g.ch.x - 25, g.ch.y - 27, (g.an && g.an.ch.ph) || 0, !!(g.an && g.an.ch.on));", "g.ch.x - 25, g.ch.y - 27, (g.an && g.an.ch.ph) || 0, !!(g.an && g.an.ch.on), 0, g.an ? g.an.ch : null);")

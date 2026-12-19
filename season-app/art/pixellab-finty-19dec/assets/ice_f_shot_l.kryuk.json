@@ -1,0 +1,211 @@
+{
+ "lenta": "ice_f_shot_l.png",
+ "dir": "left",
+ "w": 64,
+ "h": 64,
+ "ax": 6,
+ "ay": 7,
+ "note": "Координаты в точках кадра 64x64 (от левого верхнего угла кадра). kryuk: середина крюка, konec: конец клюшки, shayba: центр шайбы на крюке (на льду: низ шайбы на уровне низа крюка; крюк поднят: шайба лежит на крюке сверху). Найдено по пикселям: tools/finty/kryuk.py.",
+ "frames": [
+  {
+   "k": 0,
+   "est": true,
+   "kryuk": [
+    10.1,
+    58.6
+   ],
+   "konec": [
+    7,
+    60
+   ],
+   "shayba": [
+    10.1,
+    58
+   ],
+   "na_ldu": true,
+   "za_spinoy": false,
+   "zamah": false,
+   "istochnik": "авто"
+  },
+  {
+   "k": 1,
+   "est": true,
+   "kryuk": [
+    10.2,
+    48.8
+   ],
+   "konec": [
+    7,
+    49
+   ],
+   "shayba": [
+    10.2,
+    43
+   ],
+   "na_ldu": false,
+   "za_spinoy": false,
+   "zamah": true,
+   "istochnik": "авто"
+  },
+  {
+   "k": 2,
+   "est": true,
+   "kryuk": [
+    59.7,
+    21.4
+   ],
+   "konec": [
+    62,
+    19
+   ],
+   "shayba": [
+    59.7,
+    15
+   ],
+   "na_ldu": false,
+   "za_spinoy": false,
+   "zamah": true,
+   "istochnik": "авто"
+  },
+  {
+   "k": 3,
+   "est": true,
+   "kryuk": [
+    59.1,
+    16.7
+   ],
+   "konec": [
+    61,
+    14
+   ],
+   "shayba": [
+    59.1,
+    10
+   ],
+   "na_ldu": false,
+   "za_spinoy": false,
+   "zamah": true,
+   "istochnik": "авто"
+  },
+  {
+   "k": 4,
+   "est": true,
+   "kryuk": [
+    58.8,
+    45.9
+   ],
+   "konec": [
+    62,
+    46
+   ],
+   "shayba": [
+    58.8,
+    40
+   ],
+   "na_ldu": false,
+   "za_spinoy": false,
+   "zamah": true,
+   "istochnik": "авто"
+  },
+  {
+   "k": 5,
+   "est": true,
+   "kryuk": [
+    55.8,
+    56.6
+   ],
+   "konec": [
+    59,
+    57
+   ],
+   "shayba": [
+    55.8,
+    57
+   ],
+   "na_ldu": true,
+   "za_spinoy": false,
+   "zamah": false,
+   "istochnik": "авто"
+  },
+  {
+   "k": 6,
+   "est": true,
+   "kryuk": [
+    11.1,
+    54.2
+   ],
+   "konec": [
+    8,
+    55
+   ],
+   "shayba": [
+    11.1,
+    54
+   ],
+   "na_ldu": true,
+   "za_spinoy": false,
+   "zamah": false,
+   "istochnik": "авто"
+  },
+  {
+   "k": 7,
+   "est": true,
+   "kryuk": [
+    4.3,
+    43.7
+   ],
+   "konec": [
+    1,
+    44
+   ],
+   "shayba": [
+    4.3,
+    38
+   ],
+   "na_ldu": false,
+   "za_spinoy": false,
+   "zamah": false,
+   "istochnik": "авто"
+  },
+  {
+   "k": 8,
+   "est": true,
+   "kryuk": [
+    4.1,
+    38.0
+   ],
+   "konec": [
+    1,
+    38
+   ],
+   "shayba": [
+    4.1,
+    32
+   ],
+   "na_ldu": false,
+   "za_spinoy": false,
+   "zamah": false,
+   "istochnik": "авто"
+  },
+  {
+   "k": 9,
+   "est": true,
+   "kryuk": [
+    6.0,
+    33.3
+   ],
+   "konec": [
+    3,
+    33
+   ],
+   "shayba": [
+    6.0,
+    27
+   ],
+   "na_ldu": false,
+   "za_spinoy": false,
+   "zamah": false,
+   "istochnik": "авто"
+  }
+ ]
+}

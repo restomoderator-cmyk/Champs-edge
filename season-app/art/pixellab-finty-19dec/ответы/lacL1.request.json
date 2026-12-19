@@ -1,0 +1,13 @@
+{
+ "first_frame": {
+  "file": "art/pixellab-finty-19dec/in/f_stoyka_l.png"
+ },
+ "description": "lacrosse move: he scoops the puck onto the blade and lifts the stick so the blade rises in front of him to shoulder height, flat like a tray, both gloves on the stick",
+ "frame_count": 4,
+ "seed": 8,
+ "no_background": true,
+ "direction": "west",
+ "view": "side",
+ "subject_description": "a left-handed ice hockey player facing left in a turquoise jersey, white helmet and navy gloves holding one dark hockey stick with both hands, the stick on the near side of his body in front of the legs",
+ "initial_pose": "hockey ready stance facing left, knees bent, both gloves on the stick, blade on the ice in front of him on the left"
+}

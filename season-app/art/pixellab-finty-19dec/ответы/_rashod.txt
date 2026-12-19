@@ -1,0 +1,2 @@
+lacL1	/animate-pixminimax	14328.12295375	14282.12295375
+lacL2	/animate-pixminimax	14147.12295375	14146.12295375
