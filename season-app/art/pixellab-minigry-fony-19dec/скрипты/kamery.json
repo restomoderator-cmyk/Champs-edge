@@ -1,0 +1,78 @@
+{
+ "away": {
+  "f": "bg_away.png",
+  "z": 1.35,
+  "ox": 62,
+  "oy": 62,
+  "fy": 45
+ },
+ "hall": {
+  "f": "bg_corridor.png",
+  "z": 1.2,
+  "ox": 34,
+  "oy": 80,
+  "fy": 216,
+  "stand": 1
+ },
+ "myroom": {
+  "f": "bg_night.png",
+  "z": 1.2,
+  "ox": 26,
+  "oy": 80,
+  "fy": 190
+ },
+ "bus": {
+  "f": "bg_bus.png",
+  "z": 1.4,
+  "ox": 46,
+  "oy": 120,
+  "fy": 156
+ },
+ "office": {
+  "f": "bg_office.png",
+  "z": 1.4,
+  "ox": 76,
+  "oy": 110,
+  "fy": 122
+ },
+ "home": {
+  "f": "bg_home_ded.png",
+  "z": 1.4,
+  "ox": 70,
+  "oy": 110,
+  "fy": 132
+ },
+ "flat": {
+  "f": "bg_flat_king.png",
+  "z": 1.4,
+  "ox": 70,
+  "oy": 110,
+  "fy": 126
+ },
+ "rink": {
+  "f": "bg_rink_side.png",
+  "z": 1.4,
+  "ox": 56,
+  "oy": 116,
+  "fy": 136
+ },
+ "stone": {
+  "z": 1.4,
+  "ox": 56,
+  "oy": 106,
+  "fy": 24,
+  "xs": [
+   70,
+   120,
+   170
+  ],
+  "ded": [
+   234,
+   191
+  ],
+  "med": [
+   231,
+   354
+  ]
+ }
+}

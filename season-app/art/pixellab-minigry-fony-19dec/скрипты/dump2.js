@@ -1,0 +1,14 @@
+const { chromium } = require('playwright'); const fs = require('fs'); const D = 'file:///home/user/Champs-edge/season-app/minigames/';
+const save = (n, u) => fs.writeFileSync('R/вход/' + n + '.png', Buffer.from(u.split(',')[1], 'base64'));
+(async () => { const b = await chromium.launch(); let p = await b.newPage(); p.on('pageerror', e => console.log('ОШ', e.message.slice(0, 200)));
+  await p.goto(D + 'dvor.html'); await p.waitForTimeout(600);
+  let r = await p.evaluate(() => { const out = {}; const mk = () => { const c = document.createElement('canvas'); c.width = 48; c.height = 48; const x = c.getContext('2d'); const pen = dvPen(x); return { c, x, p: { B: pen.B, R: pen.R, D: function (col) { if (String(col).indexOf('rgba') === 0) return; pen.D.apply(null, arguments); } } }; };
+    DVKIDS.forEach(k => { const q = Object.assign({}, k, { x: 24, y: 45, ph: 0 }); [['a', 2.0, 0], ['b', 0.5, 0], ['c', 2.0, 1], ['d', 2.2, 1]].forEach(f => { const m = mk(); dvKid(m.p, q, f[1], f[2]); out['dvor/yk_' + k.id + '_' + f[0]] = m.c.toDataURL(); }); });
+    [['sit', { run: 0 }, 0.0], ['wag_a', { run: 0 }, 0.2], ['run_a', { run: 1 }, 0.0], ['run_b', { run: 1 }, 0.12], ['back', { back: 1 }, 0]].forEach(f => { const m = mk(); dvDog(m.x, m.p, Object.assign({ x: 24, y: 44, jump: 0, dir: 1, wait: f[0] === 'sit' }, f[1]), f[2]); out['dvor/yk_dog_' + f[0]] = m.c.toDataURL(); });
+    out.ids = DVKIDS.map(k => k.id + ':' + k.name).join(','); return out; });
+  for (const k in r) if (r[k].startsWith('data:')) save(k, r[k]); else console.log(k, r[k]);
+  await p.goto(D + 'air2.html'); await p.waitForTimeout(600);
+  r = await p.evaluate(() => { const out = {}; A2RIV.forEach((v, i) => { ['norm', 'hot', 'joy', 'mad', 'tease', 'sig', 'wow', 'sad'].forEach(e => { const c = document.createElement('canvas'); c.width = 48; c.height = 48; try { a2FaceTo(c, i, e, 0.5); out['air/face_' + v.id + '_' + e] = c.toDataURL(); } catch (er) { out['err' + i + e] = er.message; } }); });
+    ['#e43b44', '#3b55b8'].forEach((kc, i) => { const g = a2Keeper(kc); out['air/keeper_' + i] = g.toDataURL(); }); out.ids = A2RIV.map(v => v.id + ':' + v.name + ':' + v.col).join(','); return out; });
+  for (const k in r) if (r[k].startsWith('data:')) save(k, r[k]); else console.log(k, r[k]);
+  await b.close(); })();
