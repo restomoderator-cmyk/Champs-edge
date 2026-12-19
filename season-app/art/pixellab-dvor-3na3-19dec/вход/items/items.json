@@ -1,0 +1,130 @@
+{
+ "rk_can_8": [
+  "an old tin can with a red label band, standing upright",
+  "центр (32,32) = центр мишени, полуширина 8"
+ ],
+ "rk_can_gold_8": [
+  "a shiny golden tin can with an orange band, sparkling",
+  "центр (32,32) = центр мишени, полуширина 8"
+ ],
+ "rk_can_7": [
+  "an old tin can with a red label band, standing upright",
+  "центр (32,32) = центр мишени, полуширина 7"
+ ],
+ "rk_can_gold_7": [
+  "a shiny golden tin can with an orange band, sparkling",
+  "центр (32,32) = центр мишени, полуширина 7"
+ ],
+ "rk_can_6": [
+  "an old tin can with a red label band, standing upright",
+  "центр (32,32) = центр мишени, полуширина 6"
+ ],
+ "rk_can_gold_6": [
+  "a shiny golden tin can with an orange band, sparkling",
+  "центр (32,32) = центр мишени, полуширина 6"
+ ],
+ "rk_can_5": [
+  "an old tin can with a red label band, standing upright",
+  "центр (32,32) = центр мишени, полуширина 5"
+ ],
+ "rk_can_gold_5": [
+  "a shiny golden tin can with an orange band, sparkling",
+  "центр (32,32) = центр мишени, полуширина 5"
+ ],
+ "rk_snow_7": [
+  "a round white snowball",
+  "центр (32,32), радиус 7"
+ ],
+ "rk_snow_6": [
+  "a round white snowball",
+  "центр (32,32), радиус 6"
+ ],
+ "rk_snow_5": [
+  "a round white snowball",
+  "центр (32,32), радиус 5"
+ ],
+ "rk_snow_4": [
+  "a round white snowball",
+  "центр (32,32), радиус 4"
+ ],
+ "rk_icicle": [
+  "a long pale-blue icicle hanging down, pointed at the bottom, with a white glint",
+  "верх сосульки (32,20) = точка (RKICE.x, 45)"
+ ],
+ "r3_boot": [
+  "a grey felt winter boot (Russian valenok) standing upright on the ice, toe pointing right, used as a goal post",
+  "точка (30,40) = (bx,by) в boot()"
+ ],
+ "rk_bucket": [
+  "a small grey metal bucket lying on the snow upside down",
+  "центр (32,32): упавшее ведро бабы"
+ ],
+ "rk_babahead": [
+  "the fallen head of a snowman lying on the snow: a snowball with two coal eyes and an orange carrot nose pointing right",
+  "центр (32,32): упавшая голова бабы"
+ ],
+ "rk_baba": [
+  "a snowman of big snowballs with twig arms, coal eyes, a carrot nose and a grey bucket as a hat",
+  "точка (32,62) = (RKBABA.x, 102): низ бабы"
+ ],
+ "rk_baba_nohead": [
+  "a snowman of big snowballs with twig arms; only the two lower snowballs, the head is knocked off",
+  "точка (32,62) = (RKBABA.x, 102): низ бабы"
+ ],
+ "rk_win": [
+  "a cosy lit window of a wooden house: warm yellow light, cream curtains on both sides, a green plant in a pot on the sill, snow on the ledge",
+  "центр (32,32) = (RKWIN.x, RKWIN.y)"
+ ],
+ "rk_win_broken": [
+  "the same window with a big jagged hole in the broken glass, dark inside, snow on the ledge",
+  "центр (32,32) = (RKWIN.x, RKWIN.y)"
+ ],
+ "rk_win_man_a": [
+  "the broken window with an angry old neighbour in a grey cap looking out and shaking his fist",
+  "центр (32,32) = (RKWIN.x, RKWIN.y)"
+ ],
+ "rk_win_man_b": [
+  "the broken window with the angry old neighbour, fist raised a little lower",
+  "центр (32,32) = (RKWIN.x, RKWIN.y)"
+ ],
+ "rk_win_planks": [
+  "the broken window boarded up with two crossed wooden planks, snow on the ledge",
+  "центр (32,32) = (RKWIN.x, RKWIN.y)"
+ ],
+ "rk_board": [
+  "an empty plain brown wooden plank sign board on a wooden post stuck in the snow, a little snow on top, no text",
+  "точка (32,6) = (64,210): дощечка рекорда, цифры пишет игра"
+ ],
+ "rk_board_gold": [
+  "an empty golden-orange painted sign board on a wooden post stuck in the snow, a little snow on top, no text",
+  "точка (32,6) = (64,210): дощечка рекорда, цифры пишет игра"
+ ],
+ "rk_keeper_gear": [
+  "goalie gear floating without a person: on the left a wooden goalie stick with a wide paddle blade lying along the ice, on the upper right a grey leather catching glove",
+  "точка (22,50) = (gx, RKGY): клюшка и ловушка вратаря двора, рисовать поверх фигурки"
+ ],
+ "r3_fan0_stand": [
+  "a small kid in a green knit hat with a pompom, grey jacket, green scarf and mittens, front view, whole body, standing and watching; small plain dark dot eyes, no blush",
+  "точка (32,60) = ноги (R3FANX[n], 97)"
+ ],
+ "r3_fan0_up": [
+  "a small kid in a green knit hat with a pompom, grey jacket, green scarf and mittens, front view, whole body, both arms raised up cheering, mouth open; small plain dark dot eyes, no blush",
+  "точка (32,60) = ноги (R3FANX[n], 97)"
+ ],
+ "r3_fan1_stand": [
+  "a small girl in a pink ushanka hat, blond braids, dark blue jacket, white scarf and mittens, front view, whole body, standing and watching; small plain dark dot eyes, no blush",
+  "точка (32,60) = ноги (R3FANX[n], 97)"
+ ],
+ "r3_fan1_up": [
+  "a small girl in a pink ushanka hat, blond braids, dark blue jacket, white scarf and mittens, front view, whole body, both arms raised up cheering, mouth open; small plain dark dot eyes, no blush",
+  "точка (32,60) = ноги (R3FANX[n], 97)"
+ ],
+ "r3_fan2_stand": [
+  "a small kid in a cyan knit hat with a pompom, black hair, brown jacket, cyan scarf and mittens, grin, front view, whole body, standing and watching; small plain dark dot eyes, no blush",
+  "точка (32,60) = ноги (R3FANX[n], 97)"
+ ],
+ "r3_fan2_up": [
+  "a small kid in a cyan knit hat with a pompom, black hair, brown jacket, cyan scarf and mittens, grin, front view, whole body, both arms raised up cheering, mouth open; small plain dark dot eyes, no blush",
+  "точка (32,60) = ноги (R3FANX[n], 97)"
+ ]
+}

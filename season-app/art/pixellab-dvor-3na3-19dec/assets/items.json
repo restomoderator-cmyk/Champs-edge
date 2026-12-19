@@ -1,0 +1,279 @@
+{
+ "rk_can_8": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32) = центр мишени, полуширина 8",
+  "what": "an old tin can with a red label band, standing upright"
+ },
+ "rk_can_7": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32) = центр мишени, полуширина 7",
+  "what": "an old tin can with a red label band, standing upright"
+ },
+ "rk_can_6": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32) = центр мишени, полуширина 6",
+  "what": "an old tin can with a red label band, standing upright"
+ },
+ "rk_can_5": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32) = центр мишени, полуширина 5",
+  "what": "an old tin can with a red label band, standing upright"
+ },
+ "rk_can_gold_8": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32) = центр мишени, полуширина 8",
+  "what": "a shiny golden tin can with an orange band, sparkling"
+ },
+ "rk_can_gold_7": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32) = центр мишени, полуширина 7",
+  "what": "a shiny golden tin can with an orange band, sparkling"
+ },
+ "rk_can_gold_6": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32) = центр мишени, полуширина 6",
+  "what": "a shiny golden tin can with an orange band, sparkling"
+ },
+ "rk_can_gold_5": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32) = центр мишени, полуширина 5",
+  "what": "a shiny golden tin can with an orange band, sparkling"
+ },
+ "rk_snow_7": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32), радиус 7",
+  "what": "a round white snowball"
+ },
+ "rk_snow_6": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32), радиус 6",
+  "what": "a round white snowball"
+ },
+ "rk_snow_5": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32), радиус 5",
+  "what": "a round white snowball"
+ },
+ "rk_snow_4": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32), радиус 4",
+  "what": "a round white snowball"
+ },
+ "rk_icicle": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "верх сосульки (32,20) = точка (RKICE.x, 45)",
+  "what": "a long pale-blue icicle hanging down, pointed at the bottom, with a white glint"
+ },
+ "r3_boot": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "точка (30,40) = (bx,by) в boot()",
+  "what": "a grey felt winter boot (Russian valenok) standing upright on the ice, toe pointing right, used as a goal post"
+ },
+ "rk_bucket": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32): упавшее ведро бабы",
+  "what": "a small grey metal bucket lying on the snow upside down"
+ },
+ "rk_babahead": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32): упавшая голова бабы",
+  "what": "the fallen head of a snowman lying on the snow: a snowball with two coal eyes and an orange carrot nose pointing right"
+ },
+ "rk_baba": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "точка (32,62) = (RKBABA.x, 102): низ бабы",
+  "what": "a snowman of big snowballs with twig arms, coal eyes, a carrot nose and a grey bucket as a hat"
+ },
+ "rk_baba_nohead": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "точка (32,62) = (RKBABA.x, 102): низ бабы",
+  "what": "a snowman of big snowballs with twig arms; only the two lower snowballs, the head is knocked off"
+ },
+ "rk_win": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32) = (RKWIN.x, RKWIN.y)",
+  "what": "a cosy lit window of a wooden house: warm yellow light, cream curtains on both sides, a green plant in a pot on the sill, snow on the ledge"
+ },
+ "rk_win_broken": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32) = (RKWIN.x, RKWIN.y)",
+  "what": "the same window with a big jagged hole in the broken glass, dark inside, snow on the ledge"
+ },
+ "rk_win_man_a": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32) = (RKWIN.x, RKWIN.y)",
+  "what": "the broken window with an angry old neighbour in a grey cap looking out and shaking his fist"
+ },
+ "rk_win_man_b": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32) = (RKWIN.x, RKWIN.y)",
+  "what": "the broken window with the angry old neighbour, fist raised a little lower"
+ },
+ "rk_win_planks": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "центр (32,32) = (RKWIN.x, RKWIN.y)",
+  "what": "the broken window boarded up with two crossed wooden planks, snow on the ledge"
+ },
+ "rk_board": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "точка (32,6) = (64,210): дощечка рекорда, цифры пишет игра",
+  "what": "an empty plain brown wooden plank sign board on a wooden post stuck in the snow, a little snow on top, no text"
+ },
+ "rk_board_gold": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "точка (32,6) = (64,210): дощечка рекорда, цифры пишет игра",
+  "what": "an empty golden-orange painted sign board on a wooden post stuck in the snow, a little snow on top, no text"
+ },
+ "rk_keeper_gear": {
+  "size": [
+   64,
+   64
+  ],
+  "place": "точка (22,50) = (gx, RKGY): клюшка и ловушка вратаря двора, рисовать поверх фигурки",
+  "what": "goalie gear floating without a person: on the left a wooden goalie stick with a wide paddle blade lying along the ice, on the upper right a grey leather catching glove"
+ },
+ "r3_fan0_stand": {
+  "size": [
+   16,
+   33
+  ],
+  "place": "ноги на нижней строке, середина по x: (R3FANX[n], 97)",
+  "what": "a small kid in a green knit hat with a pompom, grey jacket, green scarf and mittens, front view, whole body, standing and watching; small plain dark dot eyes, no blush"
+ },
+ "r3_fan0_up": {
+  "size": [
+   24,
+   33
+  ],
+  "place": "ноги на нижней строке, середина по x: (R3FANX[n], 97)",
+  "what": "a small kid in a green knit hat with a pompom, grey jacket, green scarf and mittens, front view, whole body, both arms raised up cheering, mouth open; small plain dark dot eyes, no blush"
+ },
+ "r3_fan1_stand": {
+  "size": [
+   16,
+   30
+  ],
+  "place": "ноги на нижней строке, середина по x: (R3FANX[n], 97)",
+  "what": "a small girl in a pink ushanka hat, blond braids, dark blue jacket, white scarf and mittens, front view, whole body, standing and watching; small plain dark dot eyes, no blush"
+ },
+ "r3_fan1_up": {
+  "size": [
+   24,
+   30
+  ],
+  "place": "ноги на нижней строке, середина по x: (R3FANX[n], 97)",
+  "what": "a small girl in a pink ushanka hat, blond braids, dark blue jacket, white scarf and mittens, front view, whole body, both arms raised up cheering, mouth open; small plain dark dot eyes, no blush"
+ },
+ "r3_fan2_stand": {
+  "size": [
+   16,
+   33
+  ],
+  "place": "ноги на нижней строке, середина по x: (R3FANX[n], 97)",
+  "what": "a small kid in a cyan knit hat with a pompom, black hair, brown jacket, cyan scarf and mittens, grin, front view, whole body, standing and watching; small plain dark dot eyes, no blush"
+ },
+ "r3_fan2_up": {
+  "size": [
+   24,
+   33
+  ],
+  "place": "ноги на нижней строке, середина по x: (R3FANX[n], 97)",
+  "what": "a small kid in a cyan knit hat with a pompom, black hair, brown jacket, cyan scarf and mittens, grin, front view, whole body, both arms raised up cheering, mouth open; small plain dark dot eyes, no blush"
+ },
+ "rk_goal": {
+  "size": [
+   160,
+   64
+  ],
+  "place": "рисовать в (80, 48): рама 88..232 x 52..104, как в rkPaint. rk_goal_net (сетка) рисовать до нижних мишеней и вратаря, rk_goal_frame (стойки, перекладина, снег) после них; rk_goal это оба слоя вместе"
+ },
+ "rk_lamp_on": {
+  "size": [
+   64,
+   112
+  ],
+  "place": "рисовать в (266, -4): столб 302..306, плафон 282..294 x 47..54, как в rkPaint"
+ },
+ "rk_lamp_off": {
+  "size": [
+   64,
+   112
+  ],
+  "place": "рисовать в (266, -4): столб 302..306, плафон 282..294 x 47..54, как в rkPaint"
+ }
+}
