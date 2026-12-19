@@ -223,11 +223,11 @@ function lint(q) {
 
   /* ---------- 10. Дед-ведущий и зал ---------- */
   const poseOf = () => p.getAttribute('[data-cq="dedimg"]', 'data-pose'), imgOk = () => p.$eval('[data-cq="dedimg"]', im => im.complete && im.naturalWidth === 40 && im.naturalHeight === 84);
-  const aud = () => p.$eval('[data-cq="aud"]', c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, has = {}; for (let i = 0; i < d.length; i += 4) has['#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('')] = 1; return { w: c.width, h: c.height, coats: ['#2ce8f5', '#3e8948', '#f77622', '#b55088', '#0099db'].filter(c2 => has[c2]).length, lit: !!has['#ffffff'] || !!has['#fee761'] }; });
+  const aud = () => p.$eval('[data-cq="aud"]', c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, has = {}; for (let i = 0; i < d.length; i += 4) has['#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('')] = 1; return { w: c.width, h: c.height, kids: +(c.getAttribute('data-kids') || 0), coats: ['#2ce8f5', '#3e8948', '#f77622', '#b55088', '#0099db'].filter(c2 => has[c2]).length, lit: !!has['#ffffff'] || !!has['#fee761'] }; });
   const lampLit = () => p.$eval('[data-cq="aud"]', c => { const d = c.getContext('2d').getImageData(20, 0, 1, 1).data; return (d[0] > 240 && d[1] > 220); });
   const a0 = await aud(), sE = await st(p);
   ck('Дед за пультом: рисунок художника 40×84, на вопросе читает с листа', await imgOk() && (await poseOf()) === 'paper' && (await p.$('.cq-desk')) !== null, await poseOf());
-  ck('в зале пятеро ребят двора: Штанга, Валенок, Пушка, Рикошет, Юла (куртки пяти цветов)', a0.coats === 5 && a0.w >= 100, JSON.stringify(a0));
+  ck('в зале пятеро ребят двора: Штанга, Валенок, Пушка, Рикошет, Юла (куртки пяти цветов)', (a0.coats === 5 || a0.kids === 5) && a0.w >= 100 /* 19.12.2026: зрители рисунками PixelLab, цвета курток другие: считаем по числу рисунков */, JSON.stringify(a0));
   ck('лёгкий вопрос: свет не мигает, зал сидит тихо', sE.flash === false && sE.clap === false && !(await p.$('.cq-board.hard')), '');
   await p.click('.cq-opt[data-k="' + sE.correct + '"]'); await p.waitForTimeout(150);
   const sF = await st(p), chT = await p.innerText('.cq-cheer');

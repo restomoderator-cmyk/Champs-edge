@@ -145,11 +145,12 @@
   function a2StickGive(id) { var a = a2StickRead(); if (!a || a.indexOf(id) >= 0) return false; a.push(id); try { localStorage.setItem(A2SKEY, JSON.stringify(a)); } catch (e) { return false; } return true; }
   // наклейка на холст 30 на 30, рамка как во дворе (dvSticker)
   function a2StickTo(c, id) {
-    var x = c.getContext('2d'), s = null, i; for (i = 0; i < A2STICK.length; i++) if (A2STICK[i].id === id) s = A2STICK[i]; if (!s) return; x.clearRect(0, 0, c.width, c.height);
+    var x = c.getContext('2d'), s = null, i; for (i = 0; i < A2STICK.length; i++) if (A2STICK[i].id === id) s = A2STICK[i]; if (!s) return; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); var u = Math.max(1, Math.floor(c.width / 30)); x.setTransform(u, 0, 0, u, 0, 0); x.imageSmoothingEnabled = false; /* 19.12.2026: наклейка во весь холст альбома (была в четверть) */
     function P(cl, bx, by, w, h) { x.fillStyle = cl; x.fillRect(Math.round(bx), Math.round(by), Math.round(w), Math.round(h)); }
     function Dd(cl, cx, cy, rx, ry) { x.fillStyle = cl; for (var dy = -ry; dy <= ry; dy++) { var w = Math.round(rx * Math.sqrt(1 - (dy * dy) / ((ry + 0.5) * (ry + 0.5)))); if (w > 0) x.fillRect(Math.round(cx - w), Math.round(cy + dy), w * 2, 1); } }
     function Rr(cl, bx, by, w, h, r) { x.fillStyle = cl; for (var k = 0; k < h; k++) { var d = k < r ? r - k : k >= h - r ? k - (h - r - 1) : 0, n = d ? Math.round(r - Math.sqrt(r * r - d * d)) : 0; x.fillRect(bx + n, by + k, w - n * 2, 1); } }
     Rr('#181425', 0, 0, 30, 30, 4); Rr(s.rare ? '#feae34' : '#fffbe0', 1, 1, 28, 28, 3); Rr(s.bg, 3, 3, 24, 24, 2);
+    var si = a2Pl('stk_' + s.id + '.png'); if (si) x.drawImage(si, 3, 3); else
     s.d(function (cl, bx, by, w, h) { P(cl, 3 + bx, 3 + by, w, h); }, function (cl, cx, cy, rx, ry) { Dd(cl, 3 + cx, 3 + cy, rx, ry); });
     if (s.rare) { P('#fffbe0', 5, 4, 1, 3); P('#fffbe0', 4, 5, 3, 1); }
   }
@@ -333,6 +334,8 @@
     return (A2KC[kc] = c);
   }
   // фигурка болельщика кодом, как ребята во дворе. x, y: точка ног. up: руки вверх
+  /* рисунки PixelLab (19.12.2026): картинка из assets по имени, если она есть и загрузилась (игра отдаёт их через window.__pl2). Нет: рисуется кодом */
+  function a2Pl(n) { var f = typeof window !== 'undefined' && window.__pl2 && window.__pl2.im; return f ? f(n) : null; }
   function a2Kid(B, f, x, y, t, ph, up) {
     var s = f.big || 0, sm = f.small ? 1 : 0, bw = 12 + s * 2 - sm * 2, x0 = Math.round(x - bw / 2), legs = 5 + s - sm * 2, coatH = 12 + s * 2 - sm * 2, hw = 10 + s - sm, hh = 9 + s - sm, cx = Math.round(x);
     var blink = ((t + ph * 3) % 3.4) < 0.13, coatTop = y - 4 - legs - coatH, headTop = coatTop - hh + 1, hx = Math.round(x - hw / 2), ey = headTop + 4 + (s ? 1 : 0);
@@ -405,8 +408,8 @@
       B('#181425', 290, -39, 2, 2); B('#181425', 297, -39, 2, 2); B('#181425', 289, -41, 4, 1); B('#181425', 296, -41, 4, 1); B('#a22633', 292, -35, 6, 2 + wg);
       B('#b55088', 280 - wg, -30, 6, 4); B('#e8b796', 277 - wg, -34 - wg, 5, 5); }
     // болельщики
-    var slots = two ? [34, 78, 160, 204, 248] : fans.length > 4 ? [166, 189, 212, 235, 258] : [172, 200, 228, 256], cw = a.cheer;
-    for (i = 0; i < fans.length; i++) { var jp = cw && !sosOn ? Math.max(0, Math.sin(cw.t * 11 + i * 1.7)) * 4 : 0; a2Kid(B, A2RIV[fans[i]].fig, slots[i], -1 - Math.round(jp), T, i * 0.9, !!cw && !sosOn); }
+    var fanArt = !!a2Pl('air_fan_shtanga_a.png'), slots = two ? [34, 78, 160, 204, 248] : fans.length > 4 ? (fanArt ? [136, 166, 196, 226, 256] : [166, 189, 212, 235, 258]) : (fanArt ? [166, 196, 226, 256] : [172, 200, 228, 256]), cw = a.cheer; /* рисунки болельщиков шире фигурок кода: шаг мест 30 */
+    for (i = 0; i < fans.length; i++) { var jp = cw && !sosOn ? Math.max(0, Math.sin(cw.t * 11 + i * 1.7)) * 4 : 0; var fi = a2Pl('air_fan_' + A2RIV[fans[i]].id + (cw && !sosOn ? '_b' : '_a') + '.png'); if (fi) x.drawImage(fi, slots[i] - 20, -1 - Math.round(jp) - fi.naturalHeight); else a2Kid(B, A2RIV[fans[i]].fig, slots[i], -1 - Math.round(jp), T, i * 0.9, !!cw && !sosOn); }
     if (R) a2FaceArt(x, B, R, 70, -1, a.emo.t > 0 ? a.emo.k : a.heat[1] > 0.6 ? 'hot' : 'norm', T);
     if (two && a.wins) { plate(tr(nm[0]) + ' ' + a.wins[0] + ' : ' + a.wins[1] + ' ' + tr(nm[1]), 160, -vt + 16, '#ffffff', false, 6); tx(tr('ДО 3 ПОБЕД'), 160, -vt + 31, '#3a4466', false, 6); }
     if (cw && !sosOn) for (i = 0; i < cw.w.length; i++) plate(tr(cw.w[i][1]), slots[cw.w[i][0] % slots.length], -52 - i * 9, cw.who === 0 || two ? '#fee761' : '#c0cbdc', false, 6);
@@ -451,7 +454,8 @@
     else { tx(tr(nm[0]), A2W - 14, A2H - 19, col[0], false, 7, 'right'); tx(tr(nm[1]), 14, 19, col[1], true, 7, 'right'); }
     // бонус на средней линии
     if (a.bon) { var bb = a.bon, pu = Math.sin(a.T * 7) > 0 ? 1 : 0, bl = bb.t < 2 && Math.sin(a.T * 22) > 0;
-      if (!bl) { B('#181425', bb.x - 12 - pu, bb.y - 12 - pu, 24 + 2 * pu, 24 + 2 * pu); B('#fee761', bb.x - 10, bb.y - 10, 20, 20); B('#181425', bb.x - 8, bb.y - 8, 16, 16);
+      var bi = a2Pl('air_bon_' + bb.k + '.png'); if (!bl && bi) { if (pu) B('#fee761', bb.x - 13, bb.y - 13, 26, 26); x.drawImage(bi, bb.x - 12, bb.y - 12); }
+      else if (!bl) { B('#181425', bb.x - 12 - pu, bb.y - 12 - pu, 24 + 2 * pu, 24 + 2 * pu); B('#fee761', bb.x - 10, bb.y - 10, 20, 20); B('#181425', bb.x - 8, bb.y - 8, 16, 16);
         if (bb.k === 'two') { disc('#fee761', bb.x - 3, bb.y + 2, 3); disc('#ffffff', bb.x + 4, bb.y - 3, 3); }
         else if (bb.k === 'big') { disc('#fee761', bb.x, bb.y, 6); B('#181425', bb.x - 3, bb.y - 1, 6, 2); B('#181425', bb.x - 1, bb.y - 3, 2, 6); }
         else { B('#fee761', bb.x - 6, bb.y - 5, 2, 10); B('#fee761', bb.x + 4, bb.y - 5, 2, 10); B('#ffffff', bb.x - 3, bb.y - 1, 2, 2); B('#ffffff', bb.x + 1, bb.y - 1, 2, 2); } } }

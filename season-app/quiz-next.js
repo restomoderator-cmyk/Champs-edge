@@ -299,8 +299,16 @@
     { id: 'yula', small: 1, hat: 'pom', hatc: '#ffffff', hat2: '#c0cbdc', hair: '#feae34', coat: '#0099db', coat2: '#124e89', scarf: '#fee761', mit: '#fee761', braids: 1 }
   ];
   // fx: { flash: свет мигает (трудный вопрос), clap: хлопают все, who: кто из ребят сейчас кричит }; f: номер кадра
+  /* рисунки PixelLab (19.12.2026): AUD[имя] зрители quiz_kid_<кто>_<a|b|c>.png (a сидит, b и c машет). Зал при них выше: 24 точки вместо 20, шаг мест 24. Нет рисунков: ребята кодом */
+  var AUD = null;
+  function audArt() { if (!AUD) return false; for (var i = 0; i < KIDS.length; i++) { var a = AUD[KIDS[i].id + '_a']; if (!a || !a.complete || !a.naturalWidth) return false; } return true; }
   function drawAud(cv, f, fx) {
-    var c = cv.getContext('2d'), W = Math.max(100, Math.ceil((cv.parentNode ? cv.parentNode.clientWidth : 200) / 2)), H = 20, i; if (cv.width !== W) { cv.width = W; cv.height = H; cv.style.width = W * 2 + 'px'; }
+    var art = audArt(), c = cv.getContext('2d'), W = Math.max(100, Math.ceil((cv.parentNode ? cv.parentNode.clientWidth : 200) / 2)), H = art ? 24 : 20, i; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; cv.style.width = W * 2 + 'px'; } cv.setAttribute('data-kids', art ? String(KIDS.length) : '0');
+    if (art) { c.fillStyle = '#141a30'; c.fillRect(0, 0, W, 4); c.fillStyle = '#1d2440'; c.fillRect(0, 4, W, 17);
+      for (i = 0; i * 20 - 1 < W; i++) { c.fillStyle = fx.flash ? ((f + i) % 2 ? '#fee761' : '#ffffff') : fx.clap ? ((f + i) % 3 ? '#fee761' : '#63c74d') : (i % 2 ? '#5a6988' : '#8b9bb4'); c.fillRect(i * 20 - 1, 0, 3, 2); }
+      if (fx.flash && f % 2) { c.fillStyle = 'rgba(254,231,97,.2)'; c.fillRect(0, 2, W, 19); }
+      KIDS.forEach(function (k, n) { var up = fx.clap || fx.who === k.id, im = AUD[k.id + '_' + (up ? ((f + n) % 2 ? 'b' : 'c') : 'a')]; if (!im || !im.complete || !im.naturalWidth) im = AUD[k.id + '_a']; c.drawImage(im, n * 24, -3); });
+      c.fillStyle = '#feae34'; c.fillRect(0, 21, W, 1); c.fillStyle = '#262b44'; c.fillRect(0, 22, W, 2); return; }
     function B(col, x, y, w, h) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); }
     B('#141a30', 0, 0, W, 4); B('#1d2440', 0, 4, W, 13);
     for (i = 0; i * 20 - 1 < W; i++) B(fx.flash ? ((f + i) % 2 ? '#fee761' : '#ffffff') : fx.clap ? ((f + i) % 3 ? '#fee761' : '#63c74d') : (i % 2 ? '#5a6988' : '#8b9bb4'), i * 20 - 1, 0, 3, 2);
@@ -370,16 +378,30 @@
       else { var fresh = sp.filter(function (q) { return !sv.seen[q.id] && !held[q.id]; }); if (!fresh.length) fresh = sp; supQ = fresh.length ? fresh[Math.floor(rnd() * fresh.length)] : null; }
     }
     var mount = o.mount || doc.body;
-    var stl = doc.getElementById('cq-style'); if (!stl) { stl = doc.createElement('style'); stl.id = 'cq-style'; doc.head.appendChild(stl); } if (stl.textContent !== CSS) stl.textContent = CSS;
+    var stl = doc.getElementById('cq-style'); if (!stl) { stl = doc.createElement('style'); stl.id = 'cq-style'; doc.head.appendChild(stl); } if (stl.textContent.indexOf(CSS) !== 0) stl.textContent = CSS;
     // Дед: только рисунки художника ch_grandfather_*. Поза меняется по ходу: читает вопрос, показывает, записывает, ждёт
     var A = root.__assets || {}, ded = {};
     POSES.forEach(function (p) { ded[p] = (o.ded && o.ded[p]) || A['ch_grandfather_' + p + '.png'] || ''; });
     var dedAny = o.dedSrc || ded.point || ded.cross || ded.paper || ded.note || '';
+    /* студия PixelLab (19.12.2026): фон блока ведущего, пульт, рамка табло, Дед-ведущий в своих позах, зрители. Имена поз в разметке (data-pose) прежние, меняется только рисунок.
+       Блок ведущего при рисунках выше: 160 точек экрана (на малом экране прежние 96: там важнее место под вопрос), иначе пульт закрывает руки Деда */
+    var hostOn = !!(A['ch_grandfather_host.png'] && A['quiz_studio.png'] && A['quiz_desk.png']) && !o.dedSrc && !(o.ded && Object.keys(o.ded).length), plCss = '';
+    function dedPic(p, move, no) { if (!hostOn) return ded[p]; var n = no ? 'host_no' : p === 'paper' ? 'host' : p === 'point' ? (move ? 'host_yes' : 'host_tell') : p === 'cross' ? 'host_hint' : 'host_no'; return A['ch_grandfather_' + n + '.png'] || ded[p]; }
+    if (hostOn) { ['host', 'host_tell', 'host_yes', 'host_no', 'host_hint'].forEach(function (n) { if (A['ch_grandfather_' + n + '.png'] && root.Image) { var im = new root.Image(); im.src = A['ch_grandfather_' + n + '.png']; } });
+      AUD = {}; if (root.Image) KIDS.forEach(function (k) { ['a', 'b', 'c'].forEach(function (v) { var u = A['quiz_kid_' + k.id + '_' + v + '.png']; if (u) { var im = new root.Image(); im.src = u; AUD[k.id + '_' + v] = im; } }); });
+      plCss = '.cq-studio.pl .cq-host{min-height:160px;background:#1d2138 url(' + A['quiz_studio.png'] + ') left bottom/auto 100% repeat-x;image-rendering:pixelated}.cq-studio.pl .cq-host:before{display:none}' +
+        '.cq-studio.pl .cq-ded{flex-basis:116px}.cq-studio.pl .cq-ded img,.cq-studio.pl .cq-ded canvas{left:20px;top:8px}' +
+        '.cq-studio.pl .cq-desk{width:120px;height:56px;border:0;box-shadow:none;background:url(' + A['quiz_desk.png'] + ') left top/120px 56px no-repeat;image-rendering:pixelated}.cq-studio.pl .cq-desk i,.cq-studio.pl .cq-desk b{display:none}' +
+        (A['quiz_kid_sht_a.png'] ? '.cq-studio.pl .cq-aud{height:48px;background:linear-gradient(#141a30 0 8px,#1d2440 8px 42px,#feae34 42px 44px,#262b44 44px)}.cq-studio.pl .cq-aud canvas{height:48px}.cq-studio.pl .cq-cheer{margin-left:246px}' : '') +
+        (A['quiz_board.png'] ? '@media (min-height:701px){.cq-pl .cq-board{border:24px solid transparent;border-image:url(' + A['quiz_board.png'] + ') 12 fill/24px round;box-shadow:none;background:none;padding:0 2px;image-rendering:pixelated}' + (A['quiz_board_on.png'] ? '.cq-pl .cq-board.hard{border-image-source:url(' + A['quiz_board_on.png'] + ')}' : '') + '}' : '') +
+        /* малый экран (высота до 700): места под вопрос столько же, сколько было до рисунков: блок ведущего 96, зал 40 (верх стены срезан), табло в прежней рамке */
+        '@media (max-height:700px){.cq-studio.pl .cq-host{min-height:96px;background-size:auto 128px' + (A['quiz_studio_low.png'] ? ';background-image:url(' + A['quiz_studio_low.png'] + ')' : '') + '}.cq-studio.pl .cq-ded img,.cq-studio.pl .cq-ded canvas{top:0}.cq-studio.pl .cq-desk{width:120px;height:30px}' + (A['quiz_kid_sht_a.png'] ? '.cq-studio.pl .cq-aud{height:40px}.cq-studio.pl .cq-aud canvas{top:-8px}' : '') + '}';
+      if (stl.textContent !== CSS + plCss) stl.textContent = CSS + plCss; } else AUD = null;
     POSES.forEach(function (p) { if (!ded[p]) ded[p] = dedAny; else if (root.Image) { var im = new root.Image(); im.src = ded[p]; } });
     var links = o.storyLinks || {}, reduce = false; try { reduce = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e0) {}
     var S = { i: 0, q: null, score: 0, correct: 0, streak: 0, best: 0, hints: CFG.hints, hintUsed: false, answers: [], phase: 'ask', order: [], hidden: {}, t0: 0, left: limit, raf: 0, tick: 0, dead: false,
       inSuper: false, sup: null, pose: 'point', talk: 0, fact: '', gate: null, frame: 0, fx: { flash: 0, clap: 0, who: '', whoTill: 0 } };
-    var el = doc.createElement('div'); el.className = 'cq'; el.lang = lang; mount.innerHTML = ''; mount.appendChild(el);
+    var el = doc.createElement('div'); el.className = 'cq' + (hostOn ? ' cq-pl' : ''); el.lang = lang; mount.innerHTML = ''; mount.appendChild(el);
     var resolve, promise = new Promise(function (r) { resolve = r; });
     function now() { return root.performance && root.performance.now ? root.performance.now() : Date.now(); }
     function stopClock() { if (S.raf) { root.clearInterval(S.raf); S.raf = 0; } }
@@ -407,11 +429,11 @@
     // студия: наверху зал с ребятами, ниже Дед за пультом и его реплика
     function hostHtml(inner, pose) {
       S.pose = pose || 'point';
-      return '<div class="cq-studio"><div class="cq-aud"><canvas data-cq="aud"></canvas><span class="cq-cheer" data-cq="cheer"></span></div>' +
-        '<div class="cq-host"><div class="cq-ded" data-cq="dedbox">' + (ded[S.pose] ? '<img alt="" data-cq="dedimg" data-pose="' + S.pose + '" src="' + esc(ded[S.pose]) + '">' : '<canvas data-cq="ded"></canvas>') + '</div><div class="cq-desk"><i></i><i></i><i></i><b>' + (lang === 'en' ? 'QUIZ' : 'КВИЗ') + '</b></div><div class="cq-bub" data-cq="bub">' + inner + '</div></div></div>';
+      return '<div class="cq-studio' + (hostOn ? ' pl' : '') + '"><div class="cq-aud"><canvas data-cq="aud"></canvas><span class="cq-cheer" data-cq="cheer"></span></div>' +
+        '<div class="cq-host"><div class="cq-ded" data-cq="dedbox">' + (ded[S.pose] ? '<img alt="" data-cq="dedimg" data-pose="' + S.pose + '" src="' + esc(dedPic(S.pose)) + '">' : '<canvas data-cq="ded"></canvas>') + '</div><div class="cq-desk"><i></i><i></i><i></i><b>' + (lang === 'en' ? 'QUIZ' : 'КВИЗ') + '</b></div><div class="cq-bub" data-cq="bub">' + inner + '</div></div></div>';
     }
-    function pose(p, move) {
-      S.pose = p; var im = $('dedimg'), box = $('dedbox'); if (im && ded[p]) { im.src = ded[p]; im.setAttribute('data-pose', p); }
+    function pose(p, move, no) {
+      S.pose = p; var im = $('dedimg'), box = $('dedbox'); if (im && ded[p]) { im.src = dedPic(p, move, no); im.setAttribute('data-pose', p); }
       if (box) { box.className = 'cq-ded'; if (move) { void box.offsetWidth; box.className = 'cq-ded ' + move; } }
     }
     function aud() { var c = $('aud'); if (!c) return; var t = now(), who = t < S.fx.whoTill ? S.fx.who : ''; drawAud(c, reduce ? 0 : S.frame, { flash: !reduce && t < S.fx.flash, clap: t < S.fx.clap, who: who }); if (!who) { var ch = $('cheer'); if (ch && ch.className !== 'cq-cheer') ch.className = 'cq-cheer'; } }
@@ -495,7 +517,7 @@
       // зал и Дед: на верном хлопают, на серии хлопают долго и Дед вместе с залом; после ошибки Дед записывает, кто-то из ребят подбадривает
       S.fx.flash = 0;
       if (ok) { pose('point', party ? 'party' : 'hop'); clap(party ? 2200 : 900); cheer(line(party ? L.cheer.streak : L.cheer.ok, 'c'), party ? 2200 : 1500); }
-      else { pose(k < 0 ? 'cross' : 'note'); cheer(line(L.cheer.bad, 'c'), 1800); }
+      else { pose(k < 0 ? 'cross' : 'note', '', 1); cheer(line(L.cheer.bad, 'c'), 1800); }
       var last = S.inSuper || (S.i >= qs.length - 1 && !canSuper()), url = storyUrl(q);
       el.querySelector('.cq-foot').innerHTML = (url ? '<div class="cq-row"><button class="cq-btn cq-story" data-cq="story">' + esc(L.story) + '</button><button class="cq-btn" data-cq="next">' + (last ? L.finish : L.next) + '</button></div>'
         : '<button class="cq-btn" data-cq="next">' + (last ? L.finish : L.next) + '</button>') + '<button class="cq-link" data-cq="report">' + esc(L.report) + '</button>';

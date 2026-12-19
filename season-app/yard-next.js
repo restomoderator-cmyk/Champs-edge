@@ -83,7 +83,7 @@
     var y = ydS(); ydSync(); log(0, 'yard_open', { n: ydMatches(), calm: ydCalm() }); view = 'yard';
     var mount = ydFrame('yard');
     if (!YD_GEO) y.dv.geo = 'no';
-    YD.run = DV.run({ mount: mount, matches: ydMatches(), calm: ydCalm(), lang: S.lang === 'en' ? 'en' : 'ru', hero: (window.__assets || {})['ch_hero_stand.png'] || '', noGeo: !YD_GEO, art: ydArt(),
+    YD.run = DV.run({ mount: mount, matches: ydMatches(), calm: ydCalm(), lang: S.lang === 'en' ? 'en' : 'ru', hero: (window.__assets || {})['ch_hero_stand.png'] || '', noGeo: !YD_GEO, art: ydArt(), events: (typeof window !== 'undefined' && window.__ydEvents) || undefined, tod: (typeof window !== 'undefined' && window.__ydTod) || undefined, date: (typeof window !== 'undefined' && window.__ydDate) || undefined, /* для обхода экранов tools/pl_tour2.js: жители двора по списку */
       store: { get: function () { return y.dv; }, set: function (v) { y.dv = v; if (!SIM) save(); } },
       getResult: function (ch) { var c = y.chal; return c && ch && c.day === ch.day && c.r ? c.r[ch.game] || '' : ''; },
       onSticker: function () { ydSync(); var b = document.getElementById('ydalb'); if (b) b.textContent = ydL('НАКЛЕЙКИ ', 'STICKERS ') + y.stk.length; },
@@ -104,7 +104,7 @@
     }
     if (id === 'r3' && window.run3na3) {
       mount = ydFrame('r3');
-      YD.run = window.run3na3({ mount: mount, state: y.r3, save: function () { if (!SIM) save(); }, hero: ydImg('ch_hero_stand.png'), heroUp: ydImg('ch_hero_up.png'), lang: lang, lefty: !!S.lefty, sound: ydSound, shake: function () { return true; },
+      YD.run = window.run3na3({ mount: mount, state: y.r3, save: function () { if (!SIM) save(); }, hero: ydImg('ch_hero_stand.png'), heroUp: ydImg('ch_hero_up.png'), lang: lang, lefty: !!S.lefty, sound: ydSound, shake: function () { return true; }, art8: typeof pl2R3Art === 'function' ? pl2R3Art(ydImg) : null,
         onSticker: function () { ydSync(); }, onDone: function (r) { ydSync(); log(0, 'yard_r3', { win: r.win ? 1 : 0, sc: r.sc, lv: y.r3.streak }); if (!SIM) save(); }, onExit: ydBackToYard });
     } else if (id === 'air' && window.__air2) {
       mount = ydFrame('air');
@@ -112,7 +112,7 @@
         onSticker: function () { ydSync(); }, onDone: function (r) { if (r.mode !== 'pvp' && r.win != null) ydChal('air', !!r.win); ydSync(); log(0, 'yard_air', { win: r.win ? 1 : 0, riv: r.rival }); if (!SIM) save(); }, onExit: ydBackToYard });
     } else if (id === 'rekord' && window.__rekord) {
       mount = ydFrame('rekord');
-      YD.run = window.__rekord.run({ mount: mount, rec: y.rk.rec || 0, rule: !y.rk.rule, limit: 60, untilCut: true, lang: lang, hero: ydImg('ch_hero_stand.png'), sound: ydSound,
+      YD.run = window.__rekord.run({ mount: mount, rec: y.rk.rec || 0, rule: !y.rk.rule, limit: 60, untilCut: true, lang: lang, hero: ydImg('ch_hero_stand.png'), sound: ydSound, art: typeof pl2RkArt === 'function' ? pl2RkArt(ydImg) : null, art8: typeof pl2R3Art === 'function' ? pl2R3Art(ydImg) : null,
         onDone: function (r) { if (r.isRec) y.rk.rec = r.rec; y.rk.n = (y.rk.n || 0) + 1; ydChal('rekord', !!(r.beatSht || r.isRec)); log(0, 'yard_rekord', { best: r.best, rec: r.rec }); if (!SIM) save(); }, onExit: ydBackToYard });
       y.rk.rule = 1;
     } else ydGo();
@@ -149,6 +149,7 @@
     return function (c) {
       var x = c.getContext('2d'), q = YDDAY[k] || ['#5a6988', '+'], u = c.width / 30; x.setTransform(u, 0, 0, u, 0, 0); x.imageSmoothingEnabled = false;
       x.fillStyle = '#181425'; x.fillRect(0, 0, 30, 30); x.fillStyle = '#fffbe0'; x.fillRect(1, 1, 28, 28); x.fillStyle = q[0]; x.fillRect(3, 3, 24, 24); x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(3, 3, 24, 3);
+      var si = window.__pl2 && window.__pl2.im ? window.__pl2.im('stk_' + k + '.png') : null; if (si) { x.drawImage(si, 3, 3); return; } /* наклейка рисунком PixelLab (19.12.2026) */
       x.fillStyle = '#ffffff'; x.fillRect(6, 8, 18, 3); x.fillStyle = '#181425'; x.fillRect(9, 6, 2, 4); x.fillRect(19, 6, 2, 4);
       x.fillStyle = '#ffffff'; x.font = (q[1].length > 1 ? 8 : 10) + 'px "Press Start 2P", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(q[1], 15.5, 19.5);
     };

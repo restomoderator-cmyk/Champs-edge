@@ -136,7 +136,7 @@
     function B(col, x, y, w, h) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
     function D(col, cx, cy, rx, ry) { c.fillStyle = col; for (var dy = -ry; dy <= ry; dy++) { var w = Math.round(rx * Math.sqrt(1 - (dy * dy) / ((ry + 0.5) * (ry + 0.5)))); if (w > 0) c.fillRect(Math.round(cx - w), Math.round(cy + dy), w * 2, 1); } }
     function R(col, x, y, w, h, r) { c.fillStyle = col; for (var i = 0; i < h; i++) { var d = i < r ? r - i : i >= h - r ? i - (h - r - 1) : 0, in_ = d ? Math.round(r - Math.sqrt(r * r - d * d)) : 0; c.fillRect(x + in_, y + i, w - in_ * 2, 1); } }
-    return { B: B, D: D, R: R };
+    return { B: B, D: D, R: R, c: c };
   }
 
   function dvSky(c, tod) {
@@ -661,6 +661,37 @@
       at: function (s) { return this.here(s) ? [s.x, 280] : null; }, y: function () { return 302; } }
   ];
   /* Праздники этого дня, ночное событие этого дня */
+  /* рисунки PixelLab (19.12.2026): картинка из assets по имени, если она есть и загрузилась (игра отдаёт их через window.__pl2). Нет: рисуется кодом */
+  function dvPl(n) { var f = typeof window !== 'undefined' && window.__pl2 && window.__pl2.im; return f ? f(n) : null; }
+  /* жители и гости двора рисунками (yd_*.png): точка опоры кадра (ax, ay из yd.json) встаёт на точку кода, смотрят вправо, влево отражаются.
+     Каждое событие сначала пробует рисунок; не вышло (нет файла): рисует код, как раньше. Расчёт событий (шаги, нажатия, зоны) не меняется */
+  function dvEA(p, n, x, y, flip) { var a = dvPl(n + '.png'), q = ((typeof window !== 'undefined' && window.__pl2 && window.__pl2.yd) || {})[n]; if (!a || !q || !p.c) return false; x = Math.round(x); y = Math.round(y);
+    if (flip) { p.c.save(); p.c.translate(x, 0); p.c.scale(-1, 1); p.c.drawImage(a, -q[0], y - q[1]); p.c.restore(); } else p.c.drawImage(a, x - q[0], y - q[1]); return true; }
+  var DVEART = {
+    janitor: function (s, p, E) { return dvEA(p, 'yd_janitor_' + (s.say > E.t() ? 'c' : s.p > 0 ? 'a' : Math.floor(E.t() / 0.4) % 2 ? 'b' : 'a'), s.x, 304, s.dir < 0); },
+    truck: function (s, p, E) { if (!dvPl('yd_truck.png')) return false; p.D('rgba(58,68,102,.3)', Math.round(s.x), 300, 25, 2); return dvEA(p, 'yd_truck', s.x, 300 - (s.ph % 2 === 0 && Math.floor(E.t() * 8) % 2 ? 1 : 0)); },
+    cat: function (s, p, E) { var y = DVCATY - Math.round(Math.sin(s.j * 3.14) * 10); return dvEA(p, s.hid ? 'yd_cat_hide' : 'yd_cat_' + (Math.floor(E.t() * 3) % 2 ? 'b' : 'a'), s.x, y); },
+    crow: function (s, p, E) { if (!dvPl('yd_crow_sit.png')) return false; if (s.m) dvEA(p, 'yd_crow_mitten', s.mx + 1, s.my); if (s.st === 'gone') return true;
+      return dvEA(p, s.st === 'sit' ? 'yd_crow_sit' : 'yd_crow_fly_' + (Math.floor(E.t() * 9) % 2 ? 'b' : 'a'), s.x, s.y + (s.st === 'sit' && (E.t() % 2.6) < 0.2 ? 1 : 0)); },
+    tree: function (s, p, E) { var t = E.t(); return dvEA(p, 'yd_tree_' + (s.mode === 0 ? ['a', 'b', 'c'][Math.floor(t * 2) % 3] : s.mode === 1 ? (Math.floor(t * 3) % 2 ? 'b' : 'c') : 'a'), s.x, s.y); },
+    blini: function (s, p) { return dvEA(p, 'yd_blini', s.x, s.y); },
+    bday: function (s, p) { if (!dvPl('yd_cake.png') || !dvPl('yd_balloons.png')) return false; dvEA(p, 'yd_balloons', 221, 327); return dvEA(p, 'yd_cake', 221, 327); },
+    neighbor: function (s, p, E) { if (!dvPl('yd_neighbor_a.png')) return false; if (s.ph !== 1 && s.ph !== 3) return true; var f = Math.floor(E.t() * 3) % 2;
+      return dvEA(p, s.say > E.t() ? 'yd_neighbor_c' : s.ph === 1 ? 'yd_neighbor_bag_' + (f ? 'b' : 'a') : 'yd_neighbor_a', s.x, s.y - (s.ph === 3 && f ? 1 : 0), s.ph === 3); },
+    snegir: function (s, p, E) { if (!dvPl('yd_snegir_sit.png')) return false; if (s.ph === 0) return true; return dvEA(p, s.ph === 2 ? 'yd_snegir_sit' : 'yd_snegir_fly_' + (Math.floor(E.t() * 10) % 2 ? 'b' : 'a'), s.x, s.y - (s.ph === 2 && (E.t() % 1.7) < 0.15 ? 1 : 0)); },
+    ezh: function (s, p, E) { if (!dvPl('yd_ezh_a.png')) return false; if (s.ph !== 1) return true; return dvEA(p, s.curl > E.t() ? 'yd_ezh_curl' : 'yd_ezh_' + (Math.floor(E.t() * 6) % 2 ? 'b' : 'a'), s.x, 364); },
+    horse: function (s, p, E) { if (!dvPl('yd_horse_a.png')) return false; if (s.ph !== 1) return true; return dvEA(p, 'yd_horse_' + (Math.floor(E.t() * (s.v > 40 ? 14 : 8)) % 2 ? 'b' : 'a'), s.x, 300); },
+    moroz: function (s, p, E) { if (!dvPl('yd_moroz_a.png')) return false; if (s.ph === 0) return true; var mv = s.ph === 1 || s.ph === 3 || s.ph === 4;
+      return dvEA(p, 'yd_moroz_' + (s.say > E.t() ? 'c' : mv && Math.floor(E.t() * 3) % 2 ? 'b' : 'a'), s.x, 302, s.ph === 1 || (s.ph === 4 && s.tx < s.x)); }
+  };
+  var DVEGLOW = {
+    tree: function (s, p, E) { if (!dvPl('yd_tree_lit.png')) return false; if (!E.dark()) return true; dvEA(p, 'yd_tree_lit', s.x, s.y); p.D('rgba(254,231,97,.2)', s.x, s.y - 48, 6, 5); return true; },
+    salut: function (s, p, E) { var nm = ['red', 'yellow', 'cyan', 'pink', 'green'], cols = this.cols, ok = true; if (!p.c) return false;
+      s.b.forEach(function (b) { var im = dvPl('yd_salut_' + nm[Math.max(0, cols.indexOf(b.c))] + '.png'); if (!im) { ok = false; return; } p.c.drawImage(im, Math.min(10, Math.floor(b.a / 1.4 * 11)) * 64, 0, 64, 64, Math.round(b.x) - 32, Math.round(b.y) - 32, 64, 64); }); return ok; }
+  };
+  DVEVENTS.forEach(function (e) { var d0 = e.draw, g0 = e.glow, da = DVEART[e.id], ga = DVEGLOW[e.id];
+    if (da && d0) e.draw = function (s, p, E) { var r = false; try { r = da.call(this, s, p, E); } catch (x) { r = false; } if (!r) d0.call(this, s, p, E); };
+    if (ga && g0) e.glow = function (s, p, E) { var r = false; try { r = ga.call(this, s, p, E); } catch (x) { r = false; } if (!r) g0.call(this, s, p, E); }; });
   function dvHolidays(day) { var out = []; DVEVENTS.forEach(function (e) { if ((e.from && dvInRange(day, e.from, e.to)) || (e.when && e.when(day))) out.push(e.id); }); return out; }
   function dvNightFor(day) {
     var pool = DVEVENTS.filter(function (e) { return e.night; }), sum = 0, x, i;
@@ -781,7 +812,7 @@
   function dvSticker(p, s) {
     function B(c, x, y, w, h) { p.B(c, 3 + x, 3 + y, w, h); } function D(c, x, y, rx, ry) { p.D(c, 3 + x, 3 + y, rx, ry); }
     p.R('#181425', 0, 0, 30, 30, 4); p.R(s.rare ? '#feae34' : '#fffbe0', 1, 1, 28, 28, 3); p.R(s.bg, 3, 3, 24, 24, 2);
-    s.d(B, D);
+    var si = dvPl('stk_' + s.id + '.png'); if (si && p.c) p.c.drawImage(si, 3, 3); else s.d(B, D); /* наклейка рисунком PixelLab (19.12.2026) */
     if (s.rare) { p.B('#fffbe0', 5, 4, 1, 3); p.B('#fffbe0', 4, 5, 3, 1); }
   }
   /* Шкафчик героя кодом (до рисунка художника): стена, скамейка, дверца с прорезями. Наклейки и пустые места встают поверх кнопками */

@@ -20,6 +20,7 @@
   var ITURL = {};
   function itIcon(k) {
     if (SIM || typeof document === 'undefined' || !ITPIX[k]) return '';
+    if (typeof AS !== 'undefined' && AS['it_' + k + '.png'] && typeof artOn === 'function' && artOn()) return '<img class="itic" src="' + AS['it_' + k + '.png'] + '" alt="" width="48" height="48">'; /* подарок рисунком PixelLab 24 на 24 (19.12.2026), показ в те же 48 */
     if (!ITURL[k]) { try { var c = document.createElement('canvas'), x = c.getContext('2d'), rows = ITPIX[k], i, j; c.width = c.height = 16; for (i = 0; i < rows.length && i < 16; i++) for (j = 0; j < rows[i].length && j < 16; j++) { var col = ITPAL[rows[i].charAt(j)]; if (col) { x.fillStyle = col; x.fillRect(j, i, 1, 1); } } ITURL[k] = c.toDataURL('image/png'); } catch (e) { return ''; } }
     return '<img class="itic" src="' + ITURL[k] + '" alt="" width="48" height="48">';
   }

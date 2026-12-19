@@ -387,32 +387,38 @@
     function tx(t, px, py, cl, sz, al) { x.font = (sz || 8) + 'px "Press Start 2P", monospace'; x.textAlign = al || 'center'; x.textBaseline = 'middle'; x.fillStyle = cl; x.fillText(t, px, py); }
     function tw(t, sz) { x.font = (sz || 8) + 'px "Press Start 2P", monospace'; return Math.ceil(x.measureText(t).width); }
     function plate(t, py, cl, sz, left) { var w = tw(t, sz) + 12, px = left != null ? left : Math.round(160 - w / 2); B('rgba(14,12,24,.86)', px, py - 8, w, 16); tx(t, px + w / 2, py + 1, cl, sz || 8); return px + w; }
-    function can(cx0, cy0, hw, gold) { var h = Math.round(1.3 * hw); B(RKOUT, cx0 - hw - 1, cy0 - h - 1, hw * 2 + 2, h * 2 + 2); B(gold ? '#fee761' : '#c0cbdc', cx0 - hw, cy0 - h, hw * 2, h * 2); B(gold ? '#feae34' : '#e43b44', cx0 - hw, cy0 - Math.round(h / 2), hw * 2, h); B('#ffffff', cx0 - hw, cy0 - h, Math.max(2, Math.round(hw / 2.5)), h * 2); B(gold ? '#f77622' : '#8b9bb4', cx0 - hw, cy0 - h, hw * 2, 2);
+    /* рисунки PixelLab (19.12.2026): V.a[имя] картинка из assets (rk_*), V.a8 фигурки 3 на 3 (ленты поз лицом). Нет картинки: рисуется кодом, как раньше */
+    function I(n) { var a = V.a && V.a[n]; return a && a.complete && a.naturalWidth ? a : null; }
+    function fig8(id, pose, fx, fy) { var a8 = V.a8, k = id + '_me', st = a8 && a8.strip[k], fg = a8 && a8.fig.chars[k], pi = a8 ? a8.fig.poses.indexOf(pose) : -1; if (!st || !fg || pi < 0 || !st.complete || !st.naturalWidth) return false; x.drawImage(st, pi * fg.c[0], 0, fg.c[0], fg.c[1], Math.round(fx) - fg.c[2], Math.round(fy) - fg.c[3], fg.c[0], fg.c[1]); return true; }
+    function can(cx0, cy0, hw, gold) { var ci = I('rk_can_' + (gold ? 'gold_' : '') + hw); if (ci) { x.drawImage(ci, cx0 - 32, cy0 - 32); if (gold) { var tk0 = Math.floor(T * 8) % 4; B('#ffffff', cx0 + hw + 2 - tk0, cy0 - Math.round(1.3 * hw) - 3 + tk0, 2, 2); B('#fee761', cx0 - hw - 4 + tk0, cy0 + 2 - tk0, 2, 2); } return; } var h = Math.round(1.3 * hw); B(RKOUT, cx0 - hw - 1, cy0 - h - 1, hw * 2 + 2, h * 2 + 2); B(gold ? '#fee761' : '#c0cbdc', cx0 - hw, cy0 - h, hw * 2, h * 2); B(gold ? '#feae34' : '#e43b44', cx0 - hw, cy0 - Math.round(h / 2), hw * 2, h); B('#ffffff', cx0 - hw, cy0 - h, Math.max(2, Math.round(hw / 2.5)), h * 2); B(gold ? '#f77622' : '#8b9bb4', cx0 - hw, cy0 - h, hw * 2, 2);
       if (gold) { var tk = Math.floor(T * 8) % 4; B('#ffffff', cx0 + hw + 2 - tk, cy0 - h - 3 + tk, 2, 2); B('#fee761', cx0 - hw - 4 + tk, cy0 + 2 - tk, 2, 2); B('#ffffff', cx0 + (tk - 2) * 2, cy0 - h - 5, 1, 3); } }
-    function ball(cx0, cy0, r) { D(RKOUT, cx0, cy0, r + 1, r + 1); D('#ffffff', cx0, cy0, r, r); B('#c0cbdc', cx0 - Math.round(r / 2), cy0 + Math.round(r / 3), r, 2); }
+    function ball(cx0, cy0, r) { var si = I('rk_snow_' + r); if (si) { x.drawImage(si, cx0 - 32, cy0 - 32); return; } D(RKOUT, cx0, cy0, r + 1, r + 1); D('#ffffff', cx0, cy0, r, r); B('#c0cbdc', cx0 - Math.round(r / 2), cy0 + Math.round(r / 3), r, 2); }
     function kid(k, fx, fy, say, sc) { x.save(); x.translate(Math.round(fx), Math.round(fy)); x.scale(sc || 1.5, sc || 1.5); var o = {}; for (var a in k) o[a] = k[a]; o.x = 0; o.y = 0; o.ph = k.sx * 0.07; rkKid(P, o, T, say); x.restore(); }
     // двор
-    x.drawImage(V.back, 0, 0, RKW, RKH);
+    var bkI = I('rk_yard'), im9; x.drawImage(bkI || V.back, 0, 0, RKW, RKH);
     // живое в окнах: телевизор, гирлянда, кот (как в игре)
     B(['#2ce8f5', '#0099db', '#8be9fd', '#3a5a80'][Math.floor(T * 5) % 4], 147 + 24, 6 + 5 + 11, 6, 6);
     var ph = Math.floor(T * 3); B('#0c0e1e', 240, 24, 40, 1); for (i = 0; i < 8; i++) B(['#e43b44', '#63c74d', '#fee761', '#2ce8f5'][(i + ph) % 4], 241 + i * 5, 25 + (i % 2), 2, 2);
     // окно соседа
     var wx = RKWIN.x - 13, wy = RKWIN.y - 13, wb = q.win.broken;
+    if ((im9 = I(!wb ? 'rk_win' : q.win.t > 0 ? (Math.floor(T * 9) % 2 ? 'rk_win_man_b' : 'rk_win_man_a') : 'rk_win_planks'))) x.drawImage(im9, RKWIN.x - 32, RKWIN.y - 32); else {
     B(RKOUT, wx - 2, wy - 2, 30, 30); B('#c0cbdc', wx - 1, wy - 1, 28, 28);
     if (!wb) { B('#fee761', wx, wy, 26, 26); B('#feae34', wx, wy + 20, 26, 6); B('#f6ca9f', wx, wy, 6, 26); B('#f6ca9f', wx + 20, wy, 6, 26); B('#e8b796', wx + 5, wy, 1, 26); B('#e8b796', wx + 20, wy, 1, 26); B('#3e8948', wx + 11, wy + 13, 5, 7); B('#265c42', wx + 13, wy + 10, 2, 4); B('#b86f50', wx + 10, wy + 19, 7, 3); }
     else { B('#fee761', wx, wy, 26, 26); B('#0e1228', wx + 5, wy + 4, 16, 17); B('#0e1228', wx + 2, wy + 9, 22, 7); B('#0e1228', wx + 9, wy + 1, 7, 24); B('#ffffff', wx + 4, wy + 3, 2, 2); B('#ffffff', wx + 20, wy + 20, 2, 2); B('#ffffff', wx + 21, wy + 5, 1, 3);
       if (q.win.t > 0) { var fs = Math.floor(T * 9) % 2; B('#181425', wx + 7, wy + 9, 12, 17); B('#e8b796', wx + 8, wy + 10, 10, 9); B('#8b9bb4', wx + 8, wy + 8, 10, 3); B('#181425', wx + 10, wy + 13, 2, 2); B('#181425', wx + 14, wy + 13, 2, 2); B('#a22633', wx + 11, wy + 16, 4, 2); B('#5a6988', wx + 7, wy + 19, 12, 7); B('#e8b796', wx + 19, wy + 2 + fs * 2, 5, 5); B('#5a6988', wx + 20, wy + 7 + fs * 2, 3, 8); }
       else if (wb) { B('#b86f50', wx + 2, wy + 10, 22, 3); B('#b86f50', wx + 11, wy + 2, 3, 22); } }
-    B(RKOUT, wx + 12, wy, 1, wb ? 0 : 26); B('#ffffff', wx - 3, wy + 27, 32, 3); B('#dfe9f5', wx - 1, wy + 26, 12, 1);
+    B(RKOUT, wx + 12, wy, 1, wb ? 0 : 26); B('#ffffff', wx - 3, wy + 27, 32, 3); B('#dfe9f5', wx - 1, wy + 26, 12, 1); }
     // сосулька на гараже
     B('#8be9fd', 61, 45, 3, 5); B('#ffffff', 61, 45, 1, 4); B('#8be9fd', 74, 45, 2, 4);
-    if (q.ice.up) { var il = q.ice.pop > 0 ? Math.round(16 * (1 - q.ice.pop / 0.4)) : 16; B(RKOUT, RKICE.x - 3, 45, 7, Math.min(il, 6) + 1); B('#8be9fd', RKICE.x - 2, 45, 5, Math.min(il, 6)); if (il > 6) { B(RKOUT, RKICE.x - 2, 51, 5, Math.min(il - 6, 6) + 1); B('#8be9fd', RKICE.x - 1, 51, 3, Math.min(il - 6, 6)); } if (il > 12) { B(RKOUT, RKICE.x - 1, 57, 3, il - 11); B('#ffffff', RKICE.x, 57, 1, il - 12); } B('#ffffff', RKICE.x - 2, 45, 1, Math.min(il, 5)); if (Math.floor(T * 2) % 3 === 0) B('#ffffff', RKICE.x + 2, 47, 1, 1); }
+    if (q.ice.up && !(q.ice.pop > 0) && (im9 = I('rk_icicle'))) x.drawImage(im9, RKICE.x - 32, 25); else if (q.ice.up) { var il = q.ice.pop > 0 ? Math.round(16 * (1 - q.ice.pop / 0.4)) : 16; B(RKOUT, RKICE.x - 3, 45, 7, Math.min(il, 6) + 1); B('#8be9fd', RKICE.x - 2, 45, 5, Math.min(il, 6)); if (il > 6) { B(RKOUT, RKICE.x - 2, 51, 5, Math.min(il - 6, 6) + 1); B('#8be9fd', RKICE.x - 1, 51, 3, Math.min(il - 6, 6)); } if (il > 12) { B(RKOUT, RKICE.x - 1, 57, 3, il - 11); B('#ffffff', RKICE.x, 57, 1, il - 12); } B('#ffffff', RKICE.x - 2, 45, 1, Math.min(il, 5)); if (Math.floor(T * 2) % 3 === 0) B('#ffffff', RKICE.x + 2, 47, 1, 1); }
     // свет фонаря и сам фонарь
-    x.globalAlpha = lamp; x.drawImage(V.light, 0, 0); x.globalAlpha = 1;
-    B(RKOUT, 302, 0, 5, 106); B('#3a4466', 303, 0, 2, 104); B(RKOUT, 286, 44, 20, 4); B('#3a4466', 287, 45, 18, 2); B(RKOUT, 282, 47, 12, 7); B(lamp > 0.5 ? '#fee761' : '#5a6988', 283, 49, 10, 4); if (lamp > 0.5) B('#ffffff', 285, 50, 6, 2);
+    x.globalAlpha = lamp; x.drawImage((bkI && I('rk_yard_light')) || V.light, 0, 0); x.globalAlpha = 1;
+    if ((im9 = I(lamp > 0.5 ? 'rk_lamp_on' : 'rk_lamp_off'))) x.drawImage(im9, 266, -4); else {
+    B(RKOUT, 302, 0, 5, 106); B('#3a4466', 303, 0, 2, 104); B(RKOUT, 286, 44, 20, 4); B('#3a4466', 287, 45, 18, 2); B(RKOUT, 282, 47, 12, 7); B(lamp > 0.5 ? '#fee761' : '#5a6988', 283, 49, 10, 4); if (lamp > 0.5) B('#ffffff', 285, 50, 6, 2); }
     // ворота: сетка
+    var netI = I('rk_goal_net'), frmI = netI && I('rk_goal_frame'); if (frmI) x.drawImage(netI, 80, 48); else {
     x.globalAlpha = 0.72; B('#131b33', RKNL, RKBAR + 4, RKNR - RKNL, RKGY - RKBAR - 4); x.globalAlpha = 1;
-    for (i = RKNL + 8; i < RKNR; i += 8) B('#3a4466', i, RKBAR + 4, 1, RKGY - RKBAR - 4); for (i = RKBAR + 12; i < RKGY; i += 8) B('#3a4466', RKNL, i, RKNR - RKNL, 1);
+    for (i = RKNL + 8; i < RKNR; i += 8) B('#3a4466', i, RKBAR + 4, 1, RKGY - RKBAR - 4); for (i = RKBAR + 12; i < RKGY; i += 8) B('#3a4466', RKNL, i, RKNR - RKNL, 1); }
     // мишени внизу и на верёвках
     var t, cx0, py;
     for (i = 0; i < q.tg.length; i++) { t = q.tg[i]; if (!t.up || !t.low) continue; cx0 = Math.round(rkTX(t, T)); py = t.y - (t.pop > 0 ? Math.round(t.pop * 20) : 0);
@@ -420,26 +426,30 @@
       can(cx0, py, t.hw, t.gold); }
     // вратарь двора: кто-то из ребят. Клюшка и ловушка вратаря как в игре
     if (q.gk) { var gx = Math.round(rkGX(q, T)), gj = Math.floor(T * 9) % 2;
+      var gearI = I('rk_keeper_gear'); if (gearI && fig8(q.gk.id, 'stand', gx, RKGY - 1 + gj)) x.drawImage(gearI, gx - 22, RKGY - 50 + gj); else {
       B(RKOUT, gx - 17, RKGY - 25, 4, 22); B('#b86f50', gx - 16, RKGY - 24, 2, 20); B(RKOUT, gx - 17, RKGY - 6, 20, 5); B('#b86f50', gx - 16, RKGY - 5, 18, 3);
       kid(RKKIDS[q.gk.id], gx, RKGY - 1 + gj, q.gk.say > 0);
-      B(RKOUT, gx + 10, RKGY - 36, 11, 12); B('#c0cbdc', gx + 11, RKGY - 35, 9, 10); B(RKOUT, gx + 14, RKGY - 33, 4, 5); B('#8b9bb4', gx + 15, RKGY - 32, 2, 3); }
+      B(RKOUT, gx + 10, RKGY - 36, 11, 12); B('#c0cbdc', gx + 11, RKGY - 35, 9, 10); B(RKOUT, gx + 14, RKGY - 33, 4, 5); B('#8b9bb4', gx + 15, RKGY - 32, 2, 3); } }
     // стойки и перекладина, снег на перекладине
+    if (frmI) x.drawImage(frmI, 80, 48); else {
     B('#9e2835', RKNL - 4, RKBAR, 4, RKGY - RKBAR); B('#9e2835', RKNR, RKBAR, 4, RKGY - RKBAR); B('#e43b44', RKNL - 4, RKBAR, RKNR - RKNL + 8, 4); B('#f6757a', RKNL - 4, RKBAR, RKNR - RKNL + 8, 1);
-    B('#e8eef8', RKNL + 40, RKBAR - 2, 24, 2); B('#e8eef8', RKNR - 30, RKBAR - 2, 16, 2);
+    B('#e8eef8', RKNL + 40, RKBAR - 2, 24, 2); B('#e8eef8', RKNR - 30, RKBAR - 2, 16, 2); }
     for (i = 0; i < q.tg.length; i++) { t = q.tg[i]; if (!t.up || t.low) continue; cx0 = Math.round(rkTX(t, T)); py = t.y - (t.pop > 0 ? Math.round(t.pop * 20) : 0);
       if (t.mv === 'ride') { B('#8b9bb4', cx0 - t.hw - 1, RKBAR - 1, t.hw * 2 + 2, 1); }
       if (t.k === 'can') can(cx0, py, t.hw, t.gold); else ball(cx0, py, t.hw); }
     // снежная баба
     var bx = RKBABA.x, bp = q.baba.pop > 0 ? Math.round(q.baba.pop * 20) : 0;
+    var babaI = I(q.baba.up ? 'rk_baba' : 'rk_baba_nohead'); if (babaI) x.drawImage(babaI, bx - 32, 40 - bp); else {
     D('rgba(24,20,37,.3)', bx, 101, 14, 2); D(RKOUT, bx, 90 - bp, 12, 11); D('#ffffff', bx, 90 - bp, 11, 10); D(RKOUT, bx, 75 - bp, 9, 8); D('#ffffff', bx, 75 - bp, 8, 7); B('#dfe9f5', bx - 7, 93 - bp, 13, 2); B(RKOUT, bx - 1, 74 - bp, 2, 2); B(RKOUT, bx - 1, 79 - bp, 2, 2); B('#733e39', bx - 15, 72 - bp, 7, 1); B('#733e39', bx + 9, 70 - bp, 7, 1); B('#733e39', bx + 14, 68 - bp, 1, 3);
-    if (q.baba.up) { D(RKOUT, bx, 62 - bp, 7, 6); D('#ffffff', bx, 62 - bp, 6, 5); B(RKOUT, bx - 3, 60 - bp, 2, 2); B(RKOUT, bx + 2, 60 - bp, 2, 2); B('#f77622', bx - 1, 62 - bp, 6, 2); B(RKOUT, bx - 6, 50 - bp, 12, 8); B('#5a6988', bx - 5, 51 - bp, 10, 6); B('#8b9bb4', bx - 5, 51 - bp, 10, 1); B(RKOUT, bx - 7, 56 - bp, 14, 2); }
+    if (q.baba.up) { D(RKOUT, bx, 62 - bp, 7, 6); D('#ffffff', bx, 62 - bp, 6, 5); B(RKOUT, bx - 3, 60 - bp, 2, 2); B(RKOUT, bx + 2, 60 - bp, 2, 2); B('#f77622', bx - 1, 62 - bp, 6, 2); B(RKOUT, bx - 6, 50 - bp, 12, 8); B('#5a6988', bx - 5, 51 - bp, 10, 6); B('#8b9bb4', bx - 5, 51 - bp, 10, 1); B(RKOUT, bx - 7, 56 - bp, 14, 2); } }
     // обломки и брызги
     for (i = 0; i < q.fl.length; i++) { var f = q.fl[i];
       if (f.k === 'can') { var rot = Math.floor(f.l * 12) % 2; if (rot) { B(RKOUT, f.x - 9, f.y - 7, 18, 14); B(f.gold ? '#fee761' : '#c0cbdc', f.x - 8, f.y - 6, 16, 12); B(f.gold ? '#feae34' : '#e43b44', f.x - 4, f.y - 6, 7, 12); } else can(Math.round(f.x), Math.round(f.y), f.s || 6, f.gold); }
-      else if (f.k === 'head') { var hy = Math.min(f.y, 97); D(RKOUT, f.x, hy, 7, 6); D('#ffffff', f.x, hy, 6, 5); B('#f77622', f.x + 2, hy, 5, 2); }
-      else if (f.k === 'bucket') { var uy = Math.min(f.y, 96); B(RKOUT, f.x - 6, uy - 4, 12, 9); B('#5a6988', f.x - 5, uy - 3, 10, 7); }
+      else if (f.k === 'head') { var hy = Math.min(f.y, 97); if ((im9 = I('rk_babahead'))) x.drawImage(im9, Math.round(f.x) - 32, Math.round(hy) - 32); else D(RKOUT, f.x, hy, 7, 6); D('#ffffff', f.x, hy, 6, 5); B('#f77622', f.x + 2, hy, 5, 2); }
+      else if (f.k === 'bucket') { var uy = Math.min(f.y, 96); if ((im9 = I('rk_bucket'))) x.drawImage(im9, Math.round(f.x) - 32, Math.round(uy) - 32); else B(RKOUT, f.x - 6, uy - 4, 12, 9); B('#5a6988', f.x - 5, uy - 3, 10, 7); }
       else if (f.k === 'ice') { var iy = Math.min(f.y, 78); B('#8be9fd', f.x - 1, iy, 3, 12); B('#ffffff', f.x, iy, 1, 10); } }
-    if (!q.baba.up && q.baba.f <= 0) { D(RKOUT, bx + 22, 97, 7, 6); D('#ffffff', bx + 22, 97, 6, 5); B('#f77622', bx + 24, 97, 5, 2); B(RKOUT, bx - 30, 94, 12, 9); B('#5a6988', bx - 29, 95, 10, 7); B('#8b9bb4', bx - 29, 95, 2, 7); }
+    if (!q.baba.up && q.baba.f <= 0 && I('rk_babahead') && I('rk_bucket')) { x.drawImage(I('rk_babahead'), bx + 22 - 32, 97 - 32); x.drawImage(I('rk_bucket'), bx - 24 - 32, 98 - 32); }
+    else if (!q.baba.up && q.baba.f <= 0) { D(RKOUT, bx + 22, 97, 7, 6); D('#ffffff', bx + 22, 97, 6, 5); B('#f77622', bx + 24, 97, 5, 2); B(RKOUT, bx - 30, 94, 12, 9); B('#5a6988', bx - 29, 95, 10, 7); B('#8b9bb4', bx - 29, 95, 2, 7); }
     for (i = 0; i < q.parts.length; i++) B(q.parts[i].c, q.parts[i].x - 1, q.parts[i].y - 1, 3, 3);
     // собака
     var d = q.dog; if (d.on) { x.save(); x.translate(Math.round(d.x), RKDOGY); x.scale(1.5, 1.5); rkDog(x, P, { x: 0, y: 0, jump: 0, dir: d.dir, run: d.sit <= 0, wait: 0 }, T); x.restore(); if (d.has) { B(RKOUT, d.x + d.dir * 17 - 4, RKDOGY - 17, 9, 5); B('#5a6988', d.x + d.dir * 17 - 3, RKDOGY - 17, 7, 2); } if (d.sit > 0 || d.n === 1 && !d.has) plate(tr(d.sit > 0 ? 'СОБАКА СЕЛА. ЖДИ' : 'СОБАКА! ЖДИ'), RKDOGY + 14, '#feae34', 6); }
@@ -454,9 +464,10 @@
     }
     // ребята смотрят. Дощечка Штанги
     var jump = q.cheer > 0 ? Math.round(Math.abs(Math.sin(T * 11)) * 6) : 0, mine = q.beat || q.wasBeat, num = mine ? Math.max(q.rec, q.best) : q.sht;
-    B(RKOUT, 62, 240, 4, 30); B('#733e39', 63, 240, 2, 29); B(RKOUT, 40, 212, 48, 30); B(mine ? '#feae34' : '#b86f50', 41, 213, 46, 28); B(mine ? '#f77622' : '#733e39', 41, 238, 46, 3); B(mine ? '#fee761' : '#e4a672', 41, 213, 46, 1);
-    tx(tr(mine ? 'ТЫ' : 'ШТАНГА'), 64, 220, RKOUT, 5); tx(String(num), 64, 231, mine ? RKOUT : '#ffffff', 10); B('#ffffff', 40, 210, 20, 2); B('#ffffff', 70, 211, 14, 1);
-    for (var id in RKKIDS) { var k = RKKIDS[id]; if (q.gk && q.gk.id === id) continue; var says = false; for (i = 0; i < q.bub.length; i++) if (q.bub[i].who === id) says = true; kid(k, k.sx, k.sy - (id === 'sht' && !q.beat ? 0 : jump), says || (q.cheer > 0 && (id !== 'sht' || q.beat))); }
+    if ((im9 = I(mine ? 'rk_board_gold' : 'rk_board'))) x.drawImage(im9, 32, 204); else {
+    B(RKOUT, 62, 240, 4, 30); B('#733e39', 63, 240, 2, 29); B(RKOUT, 40, 212, 48, 30); B(mine ? '#feae34' : '#b86f50', 41, 213, 46, 28); B(mine ? '#f77622' : '#733e39', 41, 238, 46, 3); B(mine ? '#fee761' : '#e4a672', 41, 213, 46, 1); }
+    tx(tr(mine ? 'ТЫ' : 'ШТАНГА'), 64, 220, RKOUT, 5); tx(String(num), 64, 231, mine ? RKOUT : '#ffffff', 10); if (!im9) { B('#ffffff', 40, 210, 20, 2); B('#ffffff', 70, 211, 14, 1); }
+    for (var id in RKKIDS) { var k = RKKIDS[id]; if (q.gk && q.gk.id === id) continue; var says = false; for (i = 0; i < q.bub.length; i++) if (q.bub[i].who === id) says = true; var up8 = q.cheer > 0 && (id !== 'sht' || q.beat); if (!fig8(id, up8 ? 'cheer' : 'stand', k.sx, k.sy - (id === 'sht' && !q.beat ? 0 : jump))) kid(k, k.sx, k.sy - (id === 'sht' && !q.beat ? 0 : jump), says || up8); }
     // герой и клюшка
     var him = V.hero || (p.s === 'fly' || p.s === 'wait' ? V.me1 : V.me0), hb = q.held && Math.floor(T * 3) % 2 ? 1 : 0;
     x.globalAlpha = 0.3; B('#000000', sx - 40, RKSY + 6, 34, 4); x.globalAlpha = 1;
@@ -577,7 +588,7 @@
     function fit() { if (!cv) return; var box = cv.parentNode, w = box.clientWidth, h = box.clientHeight, k = Math.min(w / RKW, h / RKH); if (!(k > 0)) k = 1; cv.style.width = Math.floor(RKW * k) + 'px'; cv.style.height = Math.floor(RKH * k) + 'px'; }
     function yard() {
       cancelAnimationFrame(raf); view = 'yard'; Q = rkNew({ rec: rec, shtRec: sht, limit: opts.limit, tries: opts.tries, untilCut: opts.untilCut, ev: ev, rnd: opts.rnd }); last = performance.now(); botS = {};
-      if (!V) { V = { tr: tr, back: rkBack(), light: rkLampLight(), hero: opts.hero || null, me0: rkHero(false), me1: rkHero(true), sn: [] }; for (var i = 0; i < 44; i++) V.sn.push([Math.random() * RKW, Math.random() * RKH, 14 + Math.random() * 22, Math.random() * 6]); }
+      if (!V) { V = { tr: tr, a: opts.art || null, a8: opts.art8 || null, back: rkBack(), light: rkLampLight(), hero: opts.hero || null, me0: rkHero(false), me1: rkHero(true), sn: [] }; for (var i = 0; i < 44; i++) V.sn.push([Math.random() * RKW, Math.random() * RKH, 14 + Math.random() * 22, Math.random() * 6]); }
       mount.innerHTML = '<div class="rk" data-view="yard"><div class="rk-yard"><canvas width="640" height="1000"></canvas></div><button class="rk-exit" type="button" data-rk="quit">' + T('ЗАКОНЧИТЬ') + '</button></div>';
       cv = mount.querySelector('canvas'); fit(); var c = cv, pid = null;
       function pos(e) { var r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * RKW, (e.clientY - r.top) / r.height * RKH]; }

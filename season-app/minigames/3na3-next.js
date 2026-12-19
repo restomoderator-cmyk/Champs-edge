@@ -1061,7 +1061,7 @@
   function r3Pen(c) {
     function B(col, x, y, w, h) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
     function D(col, cx, cy, rx, ry) { c.fillStyle = col; for (var dy = -ry; dy <= ry; dy++) { var w = Math.round(rx * Math.sqrt(1 - (dy * dy) / ((ry + 0.5) * (ry + 0.5)))); if (w > 0) c.fillRect(Math.round(cx - w), Math.round(cy + dy), w * 2, 1); } }
-    return { B: B, D: D };
+    return { B: B, D: D, c: c };
   }
   /* Фигурка двора: код из minigames/dvor-next.js (dvKid). Добавлено для катка: шаг на коньках (k.step), поднятые руки (k.up), метла и жилет дворника, тень убрана (её рисует каток).
      Круг 3: поза k.ps (её считает r3Limbs): ноги по отдельности, наклон корпуса и головы, присед, руки на клюшке, в стороны или вверх. Без k.ps фигурка рисуется как раньше (берег, выбор тройки) */
@@ -1185,9 +1185,23 @@
   }
   /* один игрок на льду: клюшка и фигурка в позе. Отдаёт { top: верх головы, bx, by: крюк клюшки (там лежит шайба), n: имя позы } */
   function r3Fig(x, P, V, q, s, T, say) {
-    var B = P.B, sx = Math.round(s.x), sy = Math.round(s.y), po = r3Pose(q, s), hero = !!s.hero, sd = hero ? 1 : -1, look = s.look, sc = hero ? 1 : look.tall ? 1.45 : 1.3, hs = hero ? 1.15 : sc;
+    var B = P.B, sx = Math.round(s.x), sy = Math.round(s.y), po = r3Pose(q, s), hero = !!s.hero, look = s.look, sc = hero ? 1 : look.tall ? 1.45 : 1.3, hs = hero ? 1.15 : sc;
+    /* рисунки PixelLab в 8 сторон (19.12.2026): атлас r3_<кто>_8dir.png, строка = сторона по направлению игрока, столбец = кадр; редкие позы из ленты «лицом» r3_<кто>_strip.png.
+       Хват левый: у кадров лицом клюшка справа на экране, поэтому sd = 1. Ключ набора свой у каждого соперника. Нет рисунка: фигурка кодом, как раньше */
+    var a8 = V.art8, k8 = hero || !a8 ? '' : look.id ? look.id + (look.team ? '_riv' : '_me') : s.id, at8 = k8 && a8.atlas[k8], fg8 = k8 && a8.fig.chars[k8]; if (!(at8 && fg8 && at8.complete && at8.naturalWidth)) at8 = null;
+    var sd = hero || at8 ? 1 : -1;
     var L = r3Limbs(po, s, sd, hs, T), h = hero ? 44 : Math.round((look.big ? 39 : look.small ? 30 : 35) * sc) + 2, key = hero ? 'hero' : look.id || q.tier, art = V.art && V.art[key], fr = art && (art[po.n] || art.stand), jy = L.jump || 0;
     var bl = L.b[0] - L.g[0] >= 0 ? 1 : -1, out = { top: sy - h - jy, bx: sx + L.b[0], by: sy + L.b[1], n: po.n, lift: L.lift, px: L.lift ? sx + sd * 8 + po.dx * 6 : sx + L.b[0] + bl * 3, py: L.lift ? sy - 1 + po.dy * 4 : sy + L.b[1] + 1 };
+    if (at8 && po.n !== 'pile' && !(po.n === 'bank')) {
+      var F8 = a8.fig, a0 = Math.atan2(s.fx || 0, s.fy == null ? 1 : s.fy), c8 = (s.r8 == null ? Math.round(a0 / (Math.PI / 4)) : s.r8) * Math.PI / 4, d8 = Math.atan2(Math.sin(a0 - c8), Math.cos(a0 - c8));
+      if (s.r8 == null || Math.abs(d8) > Math.PI / 6) s.r8 = (Math.round(a0 / (Math.PI / 4)) + 8) % 8; var row = (s.r8 + 8) % 8, fn = '', pn = po.n;
+      if (pn === 'stand' || pn === 'windup' || pn === 'shot' || pn === 'pass') fn = pn; else if (pn === 'skate_a' || pn === 'glide' || pn === 'skate_b') fn = 'run_' + (Math.floor((s.st || 0) * 0.085 * 8) % 8);
+      else if (pn === 'fall') fn = 'fall_' + (po.k < 0.3 ? Math.min(7, Math.floor(po.k / 0.3 * 8)) : po.k > 0.8 ? Math.max(0, Math.min(7, Math.floor((1 - po.k) / 0.2 * 8))) : 7);
+      var col = fn ? F8.frames.indexOf(fn) : -1;
+      if (col >= 0) { x.drawImage(at8, col * 96, row * 80, 96, 80, sx - 48, sy - 66 - jy, 96, 80); var hk = fg8.h[row], hi = (pn === 'windup' ? 0 : col) * 2; if (hk && pn.slice(0, 4) !== 'fall') { out.px = sx + hk[hi]; out.py = sy + hk[hi + 1]; } return out; }
+      var st8 = a8.strip[k8], pi = F8.poses.indexOf(pn); if (st8 && st8.complete && st8.naturalWidth && pi >= 0) { var cw = fg8.c[0], ch = fg8.c[1], tw8 = pn === 'spin' && L.tw != null ? (Math.abs(L.tw) < 0.2 ? (L.tw < 0 ? -0.2 : 0.2) : L.tw) : 1;
+        x.save(); x.translate(sx, sy - jy); if (tw8 !== 1) x.scale(tw8, 1); x.drawImage(st8, pi * cw, 0, cw, ch, -fg8.c[2], -fg8.c[3], cw, ch); x.restore(); return out; }
+    }
     if (fr && (fr.naturalWidth || fr.width)) { var fw = fr.naturalWidth || fr.width, fh = fr.naturalHeight || fr.height, kf = hero ? 0.5 : 1; x.drawImage(fr, sx - Math.round(fw * kf / 2), sy + 1 - Math.round(fh * kf) - jy, Math.round(fw * kf), Math.round(fh * kf)); return out; }
     function body() {
       if (hero) { r3HeroPic(x, po.n === 'cheer' ? V.heroUp : V.hero, 0, 0, L); if (po.blind) { x.fillStyle = po.blind === 'snow' ? '#ffffff' : '#fee761'; x.fillRect(-6 + L.hl, -37 + L.dip + L.hd, 12, 4); x.fillStyle = po.blind === 'snow' ? '#c0cbdc' : '#feae34'; x.fillRect(-6 + L.hl, -33 + L.dip + L.hd, 12, 1); } }
@@ -1388,6 +1402,7 @@
   function r3Sticker(P, id) {
     var B = P.B, D = P.D, s = R3STK[id]; if (!s) return;
     B('#ffffff', 0, 0, 30, 30); B(s.bg, 2, 2, 26, 26); B('rgba(255,255,255,.25)', 2, 2, 26, 3);
+    var si = typeof window !== 'undefined' && window.__pl2 && window.__pl2.im ? window.__pl2.im('stk_r3_' + id + '.png') : null; if (si && P.c) { P.c.drawImage(si, 3, 3); return; } /* наклейка рисунком PixelLab (19.12.2026) */
     if (id === 'own') { [7, 18].forEach(function (x) { B(R3OUT, x - 1, 7, 7, 15); B(R3OUT, x - 1, 17, 10, 6); B('#8b9bb4', x, 8, 5, 13); B('#c0cbdc', x, 8, 2, 12); B('#8b9bb4', x, 18, 8, 4); }); B('#ffffff', 4, 23, 22, 2); }
     else if (id === 'next') { B('#ffffff', 4, 18, 22, 6); B('#c0cbdc', 4, 22, 22, 2); B(R3OUT, 12, 6, 7, 5); B('#262b44', 13, 7, 5, 3); B('#5a6988', 14, 7, 3, 1); B('#b86f50', 8, 10, 1, 10); B('#b86f50', 21, 10, 1, 10); B('#fee761', 9, 10, 12, 2); B('#feae34', 9, 12, 12, 1); }
     else if (id === 'big') { D('#e8b796', 15, 16, 6, 6); B('#181425', 12, 15, 2, 2); B('#181425', 17, 15, 2, 2); B('#ffffff', 12, 19, 7, 2); B('#fee761', 8, 7, 14, 5); B('#feae34', 8, 11, 14, 2); B('#feae34', 13, 4, 4, 3); }
@@ -1408,20 +1423,20 @@
     function tx(t, px, py, cl, sz, al) { x.font = (sz || 8) + 'px "Press Start 2P", monospace'; x.textAlign = al || 'center'; x.textBaseline = 'middle'; x.fillStyle = cl; x.fillText(t, px, py); }
     function tw(t, sz) { x.font = (sz || 8) + 'px "Press Start 2P", monospace'; return Math.ceil(x.measureText(t).width); }
     function plate(t, py, cl, sz, cxp) { var w = tw(t, sz) + 12, px = Math.round((cxp == null ? 160 : cxp) - w / 2); px = r3Cl(px, 2, R3W - w - 2); B('rgba(14,12,24,.86)', px, py - 8, w, 16); tx(t, px + w / 2, py + 1, cl, sz || 8); }
-    function boot(bx, by) { B(R3OUT, bx - 4, by - 11, 8, 12); B(R3OUT, bx - 4, by - 4, 11, 5); B('#8b9bb4', bx - 3, by - 10, 6, 10); B('#c0cbdc', bx - 3, by - 10, 2, 9); B('#8b9bb4', bx - 3, by - 3, 9, 3); B('#262b44', bx - 3, by, 9, 1); B('#5a6988', bx - 3, by - 10, 6, 1); }
+    function boot(bx, by) { var bi = V.art8 && V.art8.boot; if (bi && bi.complete && bi.naturalWidth) { x.drawImage(bi, bx - 30, by - 40); return; } B(R3OUT, bx - 4, by - 11, 8, 12); B(R3OUT, bx - 4, by - 4, 11, 5); B('#8b9bb4', bx - 3, by - 10, 6, 10); B('#c0cbdc', bx - 3, by - 10, 2, 9); B('#8b9bb4', bx - 3, by - 3, 9, 3); B('#262b44', bx - 3, by, 9, 1); B('#5a6988', bx - 3, by - 10, 6, 1); }
     function talks(who) { return q.bub.some(function (b) { return b.who === who; }); }
-    x.drawImage(V.back, 0, 0, R3W, R3H);
+    var bk8 = V.art8 && V.art8.back, lt8 = V.art8 && V.art8.light; x.drawImage(bk8 && bk8.complete && bk8.naturalWidth ? bk8 : V.back, 0, 0, R3W, R3H);
     B(['#2ce8f5', '#0099db', '#8be9fd', '#3a5a80'][Math.floor(T * 5) % 4], 169, 22, 6, 6);
     // мама в окне зовёт домой
     if (q.mom > 0) { B('#fffbe0', 157, 23, 6, 6); B('#e8b796', 159, 24, 3, 3); B('#e43b44', 158, 27, 5, 2); }
     // свет фонаря
     B(lamp > 0.5 ? '#fee761' : '#5a6988', 281, 34, 8, 3); if (lamp > 0.5) B('#ffffff', 283, 34, 4, 2);
-    x.globalAlpha = lamp; x.drawImage(V.light, 0, 0); x.globalAlpha = 1;
+    x.globalAlpha = lamp; x.drawImage(bk8 && bk8.complete && bk8.naturalWidth && lt8 && lt8.complete && lt8.naturalWidth ? lt8 : V.light, 0, 0); x.globalAlpha = 1;
     // снег идёт, если погода дня такая
     if (q.wx === 'snow' || q.wx === 'blizzard') for (i = 0; i < (q.wx === 'blizzard' ? 46 : 22); i++) B('rgba(255,255,255,.75)', (i * 71 + T * (q.wx === 'blizzard' ? 90 : 14) * (1 + i % 3 * 0.3)) % R3W, (i * 53 + T * (30 + i % 5 * 9)) % R3H, 1 + i % 2, 1 + i % 2);
     // берег: малышня на сугробе за воротами и те из ребят, кто сейчас не на льду. Наши забили: руки вверх
     var party = q.ph === 'goal' && q.lastT === 0;
-    R3FANS.forEach(function (f, n) { var o = {}, a; for (a in f) o[a] = f[a]; o.x = R3FANX[n]; o.y = 97 - (party ? Math.abs(Math.round(Math.sin(T * 12 + n) * 3)) : 0); o.ph = n * 1.7; o.up = party ? 1 : 0; r3Kid(P, o, T, talks('fan' + n) || (q.hint && q.hint.who === n)); });
+    R3FANS.forEach(function (f, n) { var o = {}, a; for (a in f) o[a] = f[a]; o.x = R3FANX[n]; o.y = 97 - (party ? Math.abs(Math.round(Math.sin(T * 12 + n) * 3)) : 0); o.ph = n * 1.7; o.up = party ? 1 : 0; var fi = V.art8 && V.art8.fans && V.art8.fans[n] && V.art8.fans[n][party ? 1 : 0]; if (fi && fi.complete && fi.naturalWidth) x.drawImage(fi, o.x - Math.round(fi.naturalWidth / 2), o.y + 1 - fi.naturalHeight); else r3Kid(P, o, T, talks('fan' + n) || (q.hint && q.hint.who === n)); });
     if (q.tier !== 'own') q.rest.forEach(function (id, n) { var kd = R3KIDS[id], o = {}, a, sp = r3Spot(q, id); for (a in kd) o[a] = kd[a]; o.x = sp[0]; o.y = sp[1] - (party ? Math.abs(Math.round(Math.sin(T * 12 + n) * 3)) : 0); o.ph = n * 2.1; o.stick = 0; o.up = party ? 1 : 0;
       D('rgba(58,68,102,.3)', sp[0], sp[1], 9, 2); r3Kid(P, o, T, talks(id)); });
     // скользко: лёд блестит. Сугроб на льду
@@ -1939,7 +1954,7 @@
       if (!Q) Q = r3New({ level: S.streak, pair: S.pair, mode: S.mode, ui: S.ui, ev: ev, rnd: opts.rnd, lamp: opts.lamp, to: opts.to, tip: !S.tip, weather: weather(), plan: opts.plan, events: opts.events });
       delete S.saved; last = performance.now(); botS = {}; KEYS = {}; mus = 0.5; beat = 0;
       if (!S.tip) S.tip = 1; save();
-      if (!V) V = { tr: tr, back: r3Back(), light: r3LampLight(), hero: img(opts.hero, 'ch_hero_stand.png'), heroUp: img(opts.heroUp, 'ch_hero_up.png'), PL: null, lefty: lefty, art: opts.frames || null };
+      if (!V) V = { tr: tr, back: r3Back(), light: r3LampLight(), hero: img(opts.hero, 'ch_hero_stand.png'), heroUp: img(opts.heroUp, 'ch_hero_up.png'), PL: null, lefty: lefty, art: opts.frames || null, art8: opts.art8 || null };
       V.PL = null; V.fx = r3FxNew(); V.btnT = null;
       Q.ui = S.ui; var dk = Q.ui === 'deck';
       mount.innerHTML = '<div class="r3" data-view="rink" data-mode="' + Q.mode + '" data-ui="' + Q.ui + '"><div class="r3-rink"><canvas width="640" height="1000"></canvas></div><div class="r3-bar' + (dk ? ' r3-deck' : '') + (lefty ? ' lefty' : '') + '">' +
