@@ -31,15 +31,15 @@
    "k": 1,
    "est": true,
    "kryuk": [
-    14.1,
+    10.1,
     58.6
    ],
    "konec": [
-    11,
+    7,
     60
    ],
    "shayba": [
-    14.1,
+    10.1,
     58
    ],
    "na_ldu": true,
@@ -51,16 +51,16 @@
    "k": 2,
    "est": true,
    "kryuk": [
-    15.2,
-    54.5
+    6.4,
+    57.5
    ],
    "konec": [
-    12,
-    55
+    3,
+    58
    ],
    "shayba": [
-    15.2,
-    54
+    6.4,
+    57
    ],
    "na_ldu": true,
    "za_spinoy": false,
@@ -71,16 +71,16 @@
    "k": 3,
    "est": true,
    "kryuk": [
-    9.3,
-    39.0
+    6.2,
+    37.8
    ],
    "konec": [
-    6,
-    39
+    3,
+    37
    ],
    "shayba": [
-    9.3,
-    35
+    6.2,
+    32
    ],
    "na_ldu": false,
    "za_spinoy": false,
@@ -91,16 +91,16 @@
    "k": 4,
    "est": true,
    "kryuk": [
-    9.3,
-    31.0
+    6.0,
+    35.5
    ],
    "konec": [
-    6,
-    31
+    3,
+    35
    ],
    "shayba": [
-    9.3,
-    27
+    6.0,
+    29
    ],
    "na_ldu": false,
    "za_spinoy": false,
@@ -111,16 +111,16 @@
    "k": 5,
    "est": true,
    "kryuk": [
-    9.3,
-    31.0
+    5.0,
+    34.4
    ],
    "konec": [
-    6,
-    31
+    2,
+    34
    ],
    "shayba": [
-    9.3,
-    27
+    5.0,
+    28
    ],
    "na_ldu": false,
    "za_spinoy": false,
@@ -131,16 +131,16 @@
    "k": 6,
    "est": true,
    "kryuk": [
-    9.3,
-    31.0
+    3.6,
+    27.9
    ],
    "konec": [
-    6,
-    31
+    1,
+    26
    ],
    "shayba": [
-    9.3,
-    27
+    3.6,
+    22
    ],
    "na_ldu": false,
    "za_spinoy": false,
@@ -151,16 +151,16 @@
    "k": 7,
    "est": true,
    "kryuk": [
-    9.0,
-    21.5
+    11.4,
+    11.8
    ],
    "konec": [
-    6,
-    20
+    10,
+    9
    ],
    "shayba": [
-    9.0,
-    17
+    11.4,
+    5
    ],
    "na_ldu": false,
    "za_spinoy": false,
@@ -171,16 +171,16 @@
    "k": 8,
    "est": true,
    "kryuk": [
-    21.3,
-    7.2
+    23.8,
+    5.1
    ],
    "konec": [
-    20,
-    4
+    24,
+    2
    ],
    "shayba": [
-    21.3,
-    1
+    23.8,
+    -1
    ],
    "na_ldu": false,
    "za_spinoy": false,
