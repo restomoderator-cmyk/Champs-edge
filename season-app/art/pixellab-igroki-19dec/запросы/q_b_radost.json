@@ -1,0 +1,16 @@
+{
+ "first_frame": {
+  "file": "frames/b_up.png"
+ },
+ "description": "goal celebration loop: he bounces with joy, bends the knees and jumps a little, pumps the hockey stick up and down above his head with both arms twice, happy, ends in the starting pose",
+ "frame_count": 8,
+ "seed": 8,
+ "no_background": true,
+ "direction": "east",
+ "view": "side",
+ "subject_description": "an ice hockey player in a turquoise jersey, white helmet and navy gloves holding one dark hockey stick with both hands",
+ "initial_pose": "standing with both arms raised above the head holding the hockey stick horizontally in the air",
+ "last_frame": {
+  "file": "frames/b_up.png"
+ }
+}

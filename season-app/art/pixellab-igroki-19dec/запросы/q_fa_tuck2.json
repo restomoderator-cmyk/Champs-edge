@@ -1,0 +1,16 @@
+{
+ "first_frame": {
+  "file": "frames/f_tuck.png"
+ },
+ "description": "he lands from the jump onto his skates, knees bend to absorb the landing, both arms stay raised holding the stick above the head",
+ "frame_count": 4,
+ "seed": 8,
+ "no_background": true,
+ "direction": "east",
+ "view": "side",
+ "subject_description": "an ice hockey player in a turquoise jersey, white helmet and navy gloves holding one dark hockey stick with both hands",
+ "initial_pose": "in the air, knees tucked, both arms up, stick in one raised hand",
+ "last_frame": {
+  "file": "frames/f_up.png"
+ }
+}

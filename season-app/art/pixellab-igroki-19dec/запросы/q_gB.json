@@ -1,0 +1,40 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/g_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/g_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/g_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/g_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Keep exactly the same ice hockey goalie, same size, same front view facing the camera, same chunky pixel art style with dark navy 1-pixel outline, same colours: white mask with dark cage and cyan stripe, turquoise jersey with white hem stripe, big white leg pads with cyan bands, light grey blocker and goalie stick on the LEFT side of the picture, navy catching glove on the RIGHT side. Feet at the same ground level. No net, no ice, transparent background, no shadow, no text, not anime.\nImage 1: celebration after a win: he stands tall, both arms raised up in a V, the stick lifted high in the blocker hand, the catching glove up, compact so everything stays inside the frame.\nImage 2: he was just scored on: shoulders dropped, head hanging down, both arms hanging low, stick blade resting on the ice, knees slightly bent, sad defeated posture.\nImage 3: sideways shuffle to the right side of the picture: body leaning to the right, the right leg pad pushed out to the right, the left pad dragging, gloves ready, stick blade on the ice.\nImage 4: the same goalie seen from BEHIND, his back to the camera: back of the white mask, the back of the turquoise jersey with white hem stripe, the backs of the leg pads, the catching glove on the LEFT and the blocker with the stick on the RIGHT, ready stance.",
+ "no_background": true,
+ "seed": 7
+}

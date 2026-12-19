@@ -1,0 +1,40 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Keep exactly the same character, same size, same chunky pixel art style with dark navy 1-pixel outline, same colours: white helmet with cyan stripe, turquoise jersey with white hem stripe, navy pants, navy gloves, one dark navy hockey stick with one blade. Skates stay at the same ground level. Compact pose, everything stays inside the frame. Calm face, small dot eye, not anime. Transparent background, no shadow, no text. Side view, he faces right. He is a LEFT-handed shooter: the stick is on the FAR side of his body (away from the camera), the shaft passes BEHIND his torso and legs; his near right glove grips the top end of the shaft, his far left glove grips lower.\nImage 1: goal celebration, compact: standing with knees slightly bent, both arms raised, elbows bent, both gloves hold the stick horizontally just above the helmet, almost touching it, body turned toward the camera, happy open smile.\nImage 2: goal celebration jump: he jumps straight up, both knees tucked up under him, skates off the ground, both arms up, the stick in one raised glove held close to the body, big happy smile.\nImage 3: goal celebration at the glass seen from behind: he stands with his BACK to the camera, we see the back of the helmet and the back of the jersey, both arms raised up in a V, the stick in one raised glove pointing up, feet apart.\nImage 4: lacrosse move finish: he stands tall, both gloves lift the stick so the blade is high in front of him above shoulder height at helmet level, blade flat like a tray tilted forward, a small black puck flying off the blade to the right.",
+ "no_background": true,
+ "seed": 7
+}

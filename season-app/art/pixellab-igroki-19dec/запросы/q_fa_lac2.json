@@ -1,0 +1,16 @@
+{
+ "first_frame": {
+  "file": "frames/f_lac.png"
+ },
+ "description": "lacrosse move finish: he lifts the stick blade higher, above shoulder height, and flings it forward",
+ "frame_count": 4,
+ "seed": 8,
+ "no_background": true,
+ "direction": "east",
+ "view": "side",
+ "subject_description": "a left-handed ice hockey player in a turquoise jersey, white helmet and navy gloves holding one dark hockey stick with both hands, the stick on the far side of his body",
+ "initial_pose": "slightly crouched, the stick lifted with the blade flat at shoulder height in front",
+ "last_frame": {
+  "file": "frames/f_lac2.png"
+ }
+}

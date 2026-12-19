@@ -1,0 +1,40 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Keep exactly the same character, same size, same chunky pixel art style with dark navy 1-pixel outline, same colours: white helmet with cyan stripe, turquoise jersey with white hem stripe, navy pants, navy gloves, one dark navy hockey stick with one blade. Skates stay at the same ground level. Compact pose, everything stays inside the frame. Calm face, small dot eye, not anime. Transparent background, no shadow, no text. Side view, he faces right. He is a LEFT-handed shooter: the stick is on the FAR side of his body (away from the camera), the shaft passes BEHIND his torso and legs; his near right glove grips the top end of the shaft, his far left glove grips lower.\nImage 1: wrist shot release, very compact: both skates stay flat on the ice close together under him, knees bent, both gloves on the stick pushed forward, the blade on the ice right in front of his front skate, the stick short and steep.\nImage 2: short pass, compact: both skates on the ice, knees bent, both gloves on the stick, the blade swept forward along the ice and turned open, arms slightly extended, head up looking right.\nImage 3: shot block, very compact: he lies curled on his side on the ice, body horizontal, knees bent and pulled up, helmet to the right with the face visible, arms tucked, the stick flat on the ice under him. The whole figure is short, not longer than his standing height.\nImage 4: penalty box: he sits on a low dark wooden bench, facing right, shoulders slumped, head hanging down looking at the ice, elbows on knees, the stick held upright between his knees with the blade on the ground.",
+ "no_background": true,
+ "seed": 7
+}

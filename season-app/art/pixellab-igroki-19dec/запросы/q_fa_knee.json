@@ -1,0 +1,16 @@
+{
+ "first_frame": {
+  "file": "frames/f_knee.png"
+ },
+ "description": "goal celebration loop: sliding on one knee he pumps his near fist up and down twice, happy, ends in the starting pose",
+ "frame_count": 8,
+ "seed": 8,
+ "no_background": true,
+ "direction": "east",
+ "view": "side",
+ "subject_description": "an ice hockey player in a turquoise jersey, white helmet and navy gloves holding one dark hockey stick with both hands",
+ "initial_pose": "sliding on one knee on the ice, fist raised at chest level, stick held low in the other hand",
+ "last_frame": {
+  "file": "frames/f_knee.png"
+ }
+}

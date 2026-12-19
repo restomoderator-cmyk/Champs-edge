@@ -1,0 +1,40 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/f_south_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_south_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_south_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_south_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Same chunky pixel art style, same dark navy 1-pixel outline, same flat colours and palette, same scale as the reference hockey player. Turn him into an ice hockey GOALIE seen from the FRONT, facing the camera, standing in front of the net. White goalie mask with a dark cage grille over the face and a cyan stripe on top, turquoise jersey with white hem stripe, very big white leg pads with a cyan band, dark navy skates. On the LEFT side of the picture: a rectangular blocker glove (light grey) and the goalie stick with a wide paddle, blade on the ice. On the RIGHT side of the picture: a big catching glove (trapper, navy with light pocket). Wide blocky figure, the whole figure about 44 pixels wide in the 64 frame, feet at the same ground level. No net, no ice. Transparent background, no shadow, no text, not anime.\nImage 1: ready stance: knees bent, pads apart in a slight V, gloves out at the sides at hip height, stick blade on the ice between the pads.\nImage 2: glove save: the catching glove on the right is thrown up high to the side at head height with a black puck in its pocket, body leaning that way, the other arm low.\nImage 3: pad save: he slides, one leg pad stretched far out along the ice to the left side, toe pointing out, the other knee down on the ice, blocker and stick low next to the stretched pad.\nImage 4: butterfly: he drops on both knees, both leg pads flared flat on the ice to the sides forming a wide wall, gloves at the sides just above the pads, stick blade covering the gap between the knees, body upright.",
+ "no_background": true,
+ "seed": 7
+}

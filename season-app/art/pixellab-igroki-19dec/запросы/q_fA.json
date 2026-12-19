@@ -1,0 +1,40 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Keep exactly the same character, same size, same chunky pixel art style with dark navy 1-pixel outline, same colours: white helmet with cyan stripe, turquoise jersey with white hem stripe, navy pants, navy gloves, one dark navy hockey stick with one blade. Skates stay at the same ground level. Compact pose, everything stays inside the frame. Calm face, small dot eye, not anime. Transparent background, no shadow, no text. Side view, he faces right. He is a LEFT-handed shooter: the stick is on the FAR side of his body (away from the camera), the shaft passes BEHIND his torso and legs; his near right glove grips the top end of the shaft, his far left glove grips lower.\nImage 1: very low crouched ready stance for a shot: knees bent deep, torso leaning far forward, head low, both gloves on the stick, the blade flat on the ice in front of him to the right.\nImage 2: compact slap shot wind-up: torso twisted away from the camera so we see his back, the stick raised steeply up behind his head on the far side, almost vertical, blade above the helmet, head looks right.\nImage 3: wrist shot release, compact: both gloves on the stick, arms pushed forward, the stick low, blade on the ice just in front of his front skate, weight on the front leg, back skate lifted slightly behind.\nImage 4: high five to the bench behind him: he stands upright facing right, his near right arm is stretched straight back to the LEFT, horizontal at shoulder height, open glove; the other glove holds the stick upright next to him with the blade on the ice.",
+ "no_background": true,
+ "seed": 7
+}

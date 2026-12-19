@@ -1,0 +1,16 @@
+{
+ "first_frame": {
+  "file": "frames/f_back.png"
+ },
+ "description": "goal celebration loop seen from behind: with his back to the camera he pumps both raised arms up and down twice and bounces, ends in the starting pose",
+ "frame_count": 8,
+ "seed": 8,
+ "no_background": true,
+ "direction": "east",
+ "view": "side",
+ "subject_description": "an ice hockey player in a turquoise jersey, white helmet and navy gloves holding one dark hockey stick with both hands",
+ "initial_pose": "standing with his back to the camera, both arms raised in a V, the stick in one raised hand",
+ "last_frame": {
+  "file": "frames/f_back.png"
+ }
+}

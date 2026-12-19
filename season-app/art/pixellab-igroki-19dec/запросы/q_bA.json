@@ -1,0 +1,40 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/b_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/b_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/b_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/b_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Keep exactly the same character, same size, same chunky pixel art style with dark navy 1-pixel outline, same colours: white helmet with RED stripe on top, yellow blond hair tuft over the forehead, turquoise jersey with white hem stripe, navy pants, navy gloves, one dark navy hockey stick with one blade. Skates stay at the same ground level. Compact pose, everything stays inside the frame. Calm face, small dot eye, not anime. Transparent background, no shadow, no text. Side view, he faces right. He is a LEFT-handed shooter: the stick is on the FAR side of his body (away from the camera), the shaft passes BEHIND his torso and legs; his near right glove grips the top end of the shaft, his far left glove grips lower.\nImage 1: very low crouched ready stance for a shot: knees bent deep, torso leaning far forward, head low, both gloves on the stick, the blade flat on the ice in front of him to the right.\nImage 2: short pass, compact: both skates on the ice, knees bent, both gloves on the stick, the blade swept forward along the ice and turned open, arms slightly extended, head up looking right.\nImage 3: goal celebration, compact: standing with knees slightly bent, both arms raised, elbows bent, both gloves hold the stick horizontally just above the helmet, almost touching it, body turned toward the camera, happy open smile.\nImage 4: high five to the bench behind him: he stands upright facing right, his near right arm is stretched straight back to the LEFT, horizontal at shoulder height, open glove; the other glove holds the stick upright next to him with the blade on the ice.",
+ "no_background": true,
+ "seed": 7
+}

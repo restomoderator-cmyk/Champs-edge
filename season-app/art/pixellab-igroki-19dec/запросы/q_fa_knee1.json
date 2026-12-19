@@ -1,0 +1,16 @@
+{
+ "first_frame": {
+  "file": "frames/f_stoyka.png"
+ },
+ "description": "goal celebration: he drops down onto one knee and slides on the ice, pumping his fist",
+ "frame_count": 4,
+ "seed": 8,
+ "no_background": true,
+ "direction": "east",
+ "view": "side",
+ "subject_description": "a left-handed ice hockey player in a turquoise jersey, white helmet and navy gloves holding one dark hockey stick with both hands, the stick on the far side of his body",
+ "initial_pose": "hockey ready stance facing right, knees bent, both gloves on the stick, the stick on the far side of the body behind the legs, blade on the ice in front",
+ "last_frame": {
+  "file": "frames/f_knee.png"
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Keep exactly the same pose, same size, same side view facing right, same chunky pixel art style with dark navy 1-pixel outline, same stick position (left-handed shooter, the stick on the far side of the body, blade on the ice in front), turquoise jersey with white hem stripe, navy pants, navy gloves, dark navy stick. Skates stay at the same ground level. Calm face, small dot eye, not anime. Transparent background, no shadow, no text. Change only what is listed.\nImage 1: a different player, a heavy defenseman: noticeably broader shoulders and chest, thicker arms and legs, bigger gloves, same height. The helmet is unchanged: white with the bright cyan (#2ce8f5) stripe on the front above the face.\nImage 2: the same heavy broad-shouldered defenseman as in Image 1, identical in every pixel except the mouth: a tiny determined frown.",
+ "no_background": true,
+ "seed": 7
+}

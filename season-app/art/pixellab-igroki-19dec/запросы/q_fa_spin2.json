@@ -1,0 +1,16 @@
+{
+ "first_frame": {
+  "file": "frames/f_spin.png"
+ },
+ "description": "spin-o-rama deke, second half: from back to the camera he keeps turning the same way and comes around to face right again in a hockey ready stance, the stick blade sweeps on the ice from behind to the front",
+ "frame_count": 4,
+ "seed": 8,
+ "no_background": true,
+ "direction": "east",
+ "view": "side",
+ "subject_description": "an ice hockey player in a turquoise jersey, white helmet and navy gloves holding one dark hockey stick with both hands",
+ "initial_pose": "standing with his back to the camera, stick blade on the ice to the left",
+ "last_frame": {
+  "file": "frames/f_stoyka.png"
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Keep exactly the same character, same size, same chunky pixel art style with dark navy 1-pixel outline, same colours: white helmet with cyan stripe, turquoise jersey with white hem stripe, navy pants, navy gloves, one dark navy hockey stick with one blade. Skates stay at the same ground level. Compact pose, everything stays inside the frame. Calm face, small dot eye, not anime. Transparent background, no shadow, no text. Side view, he faces right. He is a LEFT-handed shooter: the stick is on the FAR side of his body (away from the camera), the shaft passes BEHIND his torso and legs; his near right glove grips the top end of the shaft, his far left glove grips lower.\nImage 1: lacrosse move (Michigan): he stands slightly crouched, the stick lifted so the blade is at shoulder height in front of him, blade flat and horizontal like a tray, a small black puck lies on the blade, both gloves on the shaft.\nImage 2: spin-o-rama deke, middle of a 360 turn: his body is turned with the back to the camera, we see the back of the helmet and the back of the jersey, knees bent, the stick low with the blade on the ice to the left behind him.\nImage 3: pump fake: the stick is lifted back for a shot only half way, blade at hip height behind him, then frozen; he looks forward, knees bent, a small black puck lies on the ice in front of his skates.\nImage 4: shot block: he lies on the ice on his side, body horizontal along the ground, head to the right facing the camera, legs stretched to the left with skates together, arms tucked in front of the chest, stick lying flat on the ice along the body.",
+ "no_background": true,
+ "seed": 7
+}

@@ -1,0 +1,40 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Keep exactly the same character, same size, same chunky pixel art style with dark navy 1-pixel outline, same colours: white helmet with cyan stripe, turquoise jersey with white hem stripe, navy pants, navy gloves, one dark navy hockey stick with one blade. Skates stay at the same ground level. Compact pose, everything stays inside the frame. Calm face, small dot eye, not anime. Transparent background, no shadow, no text. Side view, he faces right. He is a LEFT-handed shooter: the stick is on the FAR side of his body (away from the camera), the shaft passes BEHIND his torso and legs; his near right glove grips the top end of the shaft, his far left glove grips lower.\nImage 1: goal celebration knee slide: he slides on one knee on the ice (near knee down, far leg bent in front), body upright, near fist pumping at chest level, the stick in the other glove held low, happy smile.\nImage 2: goal celebration 'I can't hear you': standing upright, his near right glove is cupped behind his ear on the helmet, elbow out, the stick held in the far glove pointing down with the blade on the ice, smirk.\nImage 3: goal celebration pointing at a teammate: standing upright, his near right arm is stretched straight forward to the RIGHT at shoulder height, glove pointing, the stick held in the far glove pointing down with the blade on the ice, smile.\nImage 4: goal celebration jump into the glass: he is in the air, whole body leaning diagonally forward to the right, both arms thrown up and forward, legs bent back off the ground, the stick in one raised glove, big happy smile.",
+ "no_background": true,
+ "seed": 7
+}

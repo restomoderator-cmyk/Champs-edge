@@ -1,0 +1,16 @@
+{
+ "first_frame": {
+  "file": "frames/f_fake.png"
+ },
+ "description": "pump fake, second half: he does not shoot, brings the stick blade back down to the ice in front of him and returns to the ready stance",
+ "frame_count": 4,
+ "seed": 8,
+ "no_background": true,
+ "direction": "east",
+ "view": "side",
+ "subject_description": "a left-handed ice hockey player in a turquoise jersey, white helmet and navy gloves holding one dark hockey stick with both hands, the stick on the far side of his body",
+ "initial_pose": "stick pulled back behind him at hip height, knees bent, facing right",
+ "last_frame": {
+  "file": "frames/f_stoyka.png"
+ }
+}

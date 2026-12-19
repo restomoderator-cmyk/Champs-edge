@@ -1,0 +1,16 @@
+{
+ "first_frame": {
+  "file": "frames/f_point.png"
+ },
+ "description": "goal celebration loop: arm stretched forward pointing, he shakes the pointing arm twice and nods, ends in the starting pose",
+ "frame_count": 8,
+ "seed": 8,
+ "no_background": true,
+ "direction": "east",
+ "view": "side",
+ "subject_description": "an ice hockey player in a turquoise jersey, white helmet and navy gloves holding one dark hockey stick with both hands",
+ "initial_pose": "standing upright, one arm stretched forward pointing, the stick in the other hand pointing down",
+ "last_frame": {
+  "file": "frames/f_point.png"
+ }
+}

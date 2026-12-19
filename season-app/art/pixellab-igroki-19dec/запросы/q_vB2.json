@@ -1,0 +1,26 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Keep exactly the same pose, same size, same side view facing right, same chunky pixel art style with dark navy 1-pixel outline, same stick position (left-handed shooter, the stick on the far side of the body, blade on the ice in front), turquoise jersey with white hem stripe, navy pants, navy gloves, dark navy stick. Skates stay at the same ground level. Calm face, small dot eye, not anime. Transparent background, no shadow, no text. Change only what is listed.\nImage 1: the same player with two changes: 1) the stripe on the front of the helmet is bright RED (#e43b44) instead of cyan; 2) a tuft of bright YELLOW (#fee761) blond hair sticks out from under the helmet over the forehead, clearly visible above the eye.\nImage 2: the same as Image 1 (red helmet stripe, yellow blond hair tuft over the forehead), plus yellow blond hair also visible at the back of the neck under the helmet.",
+ "no_background": true,
+ "seed": 7
+}

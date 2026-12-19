@@ -1,0 +1,27 @@
+{
+ "start_image": {
+  "image": {
+   "file": "frames/d_stoyka.png"
+  },
+  "size": {
+   "width": 64,
+   "height": 64
+  }
+ },
+ "end_image": {
+  "image": {
+   "file": "frames/d_zamah.png"
+  },
+  "size": {
+   "width": 64,
+   "height": 64
+  }
+ },
+ "action": "left-handed ice hockey player winds up for a slap shot: he turns his back to the camera and swings the single hockey stick smoothly back and up behind him in one arc, both gloves stay on the stick, the head keeps looking right",
+ "image_size": {
+  "width": 64,
+  "height": 64
+ },
+ "no_background": true,
+ "seed": 5
+}
