@@ -17,6 +17,11 @@ capabilities сохраняются. Проверено 18 декабря 2026: 
   - сервер «Матча дня» не подключён (DN_SERVER ready: false);
   - нет длинного тире, размер меньше 32 МБ.
 Публикация: Artifact publish, url тестеров, БЕЗ capabilities и contract.
+
+Режим «картинки отдельными файлами» (19.12.2026): SEASON_FILES=1 python3 tools/vykladka/mk_tester.py 100 <папка>
+Пишет <папка>/index.html, <папка>/img/ (картинки и атласы) и <папка>/fonts/; те же проверки плюс:
+в html нет data: картинок и шрифтов, все пути из таблицы картинок есть в папке, файлов не больше 255,
+всего меньше 256 МБ. Публикуется index.html, а img/ и fonts/ идут через files.
 """
 import os, re, subprocess, sys
 
@@ -33,6 +38,7 @@ def main():
     if not m or m.group(1) != ver:
         sys.exit('VER5 в fx5-next.js = %s, а выкладываем %s: сначала поправь номер' % (m and m.group(1), ver))
     env = dict(os.environ, ONLY_P3='1', SEASON_OUT=out)
+    files = os.environ.get('SEASON_FILES') == '1'
     env.pop('ONLY_P2', None); env.pop('SEASON_EN', None); env.pop('SEASON_GIFT_TEST', None)
     subprocess.check_call([sys.executable, os.path.join(app, 'build_next.py')], env=env, cwd=app)
     page = open(os.path.join(out, 'season-next.html'), encoding='utf-8').read()
@@ -44,7 +50,25 @@ def main():
     if '\u2014' in page: bad.append('длинное тире')
     size = len(page.encode('utf-8'))
     if size >= 32 * 1024 * 1024: bad.append('больше 32 МБ')
+    if files:
+        if re.search(r'data:(image|font)/', page): bad.append('в html остались data: картинки или шрифты')
+        import json
+        m = re.search(r'window\.__assets = (\{.*?\});\nwindow\.__assetsPack = (\[.*?\]);</script>', page)
+        if not m: bad.append('нет таблицы картинок')
+        else:
+            paths = set(json.loads(m.group(1)).values()) | {a['f'] for a in json.loads(m.group(2))}
+            paths |= set(re.findall(r'url\("(fonts/[^"]+)"\)', page))
+            miss = [q for q in paths if not os.path.exists(os.path.join(out, q))]
+            if miss: bad.append('нет файлов: ' + ', '.join(miss[:5]))
+            if len(paths) > 255: bad.append('файлов больше 255: %d' % len(paths))
+            size += sum(os.path.getsize(os.path.join(out, q)) for q in paths if os.path.exists(os.path.join(out, q)))
+            if size >= 256 * 1024 * 1024: bad.append('больше 256 МБ')
     if bad: sys.exit('НЕ ГОТОВО: ' + '; '.join(bad))
+    if files:
+        for f in ('season-next.html', 'test-next.html', 'check-next.js'):
+            if os.path.exists(os.path.join(out, f)): os.remove(os.path.join(out, f))
+        dst = os.path.join(out, 'index.html'); open(dst, 'w', encoding='utf-8').write(page)
+        print('готово:', dst, '+ img/ и fonts/: %d файлов, всего %.2f МБ' % (len(paths) + 1, size / 1048576)); return
     dst = os.path.join(out, 'tester-%s.html' % ver)
     open(dst, 'w', encoding='utf-8').write(page)
     print('готово:', dst, '%.2f МБ' % (size / 1048576))

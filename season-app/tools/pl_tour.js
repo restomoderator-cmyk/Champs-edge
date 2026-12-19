@@ -1,8 +1,8 @@
 // Обход всех экранов игры со снимками (проверка графики PixelLab, 19.12.2026).
-// Запуск: NODE_PATH=/opt/node-tools/node_modules node tools/pl_tour.js <test-next.html> <папка> [ширина] [высота] [ru|en] [разделы через запятую]
+// Запуск: NODE_PATH=/opt/node-tools/node_modules node tools/pl_tour.js <test-next.html или http://адрес (сборка SEASON_FILES=1)> <папка> [ширина] [высота] [ru|en] [разделы через запятую]
 // Разделы: menu, scenes, match, day, yard. Печатает список снимков, горизонтальную прокрутку, обрезанный текст кнопок и ошибки страницы.
 const { chromium } = require('playwright'); const path = require('path'), fs = require('fs');
-const PAGE = path.resolve(process.argv[2]), OUT = path.resolve(process.argv[3]), VW = +(process.argv[4] || 390), VH = +(process.argv[5] || 844), LANG = process.argv[6] || 'ru', ONLY = (process.argv[7] || 'menu,scenes,match,day,yard').split(',');
+const PAGE = /^https?:/.test(process.argv[2]) ? process.argv[2] : 'file://' + path.resolve(process.argv[2]), OUT = path.resolve(process.argv[3]), VW = +(process.argv[4] || 390), VH = +(process.argv[5] || 844), LANG = process.argv[6] || 'ru', ONLY = (process.argv[7] || 'menu,scenes,match,day,yard').split(',');
 fs.mkdirSync(OUT, { recursive: true });
 const SAVE = (n, extra) => { n = Math.max(n, 8); const d = {}, st = {}, pre = {}, rs = {}; for (let i = 1; i <= n; i++) { d[i] = true; st[i] = 2; rs[i] = 1; } for (let i = 1; i <= 61; i++) pre[i] = { heat: 0 };
   return Object.assign({ pre, res: rs, reset: { g: 'x', w: 'Здесь' }, short: true, allm: true, mirTaught: true, oneTaught: true, firstTop: true, life: {}, fix: true, tips: { coreBtn: 1, flow: 1, oneT: 1, mate: 1, mirror: 1, noise: 1, aim: 1, p20: 1, p21: 1, preb: 1, deke5: 1, night5: 1, pd5: 1, rew5: 1, air: 1, duel5: 1, prolog: 1, reel1: 1, reel2: 1 } },
@@ -14,7 +14,7 @@ const NEWBG = ['27a', '37a', '54k', '34a', '16c', '41a', '45a', '35a', '41c', '3
     if (o.scenes) await c.addInitScript(() => { window.__scenes = 1; });
     p.on('pageerror', e => errs.push(sec + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/net::|Failed to load resource/.test(m.text())) errs.push(sec + ' console: ' + m.text()); });
     await p.route('https://**', r => r.abort());
-    await p.goto('file://' + PAGE); await p.evaluate(s => { localStorage.clear(); if (s) localStorage.setItem('ce-season-mvp-3', JSON.stringify(s)); }, save); await p.reload(); await p.waitForTimeout(1200); return p; };
+    await p.goto(PAGE); await p.evaluate(s => { localStorage.clear(); if (s) localStorage.setItem('ce-season-mvp-3', JSON.stringify(s)); }, save); await p.reload(); await p.waitForFunction(() => !!window.__mvp, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(1200); return p; };
   const act = (p, a, m, extra) => p.evaluate(([a, m, extra]) => { const e = document.createElement('button'); e.setAttribute('data-act', a); if (m) { e.setAttribute('data-m', m); e.setAttribute('data-k', m); } if (extra) for (const k in extra) e.setAttribute(k, extra[k]); e.style.display = 'none'; document.getElementById('app').appendChild(e); e.click(); }, [a, m || '', extra || null]);
   // что не влезло: горизонтальная прокрутка; кнопки и плашки, у которых текст шире или выше самой кнопки; кнопки за краем экрана
   const probe = p => p.evaluate(() => { const W = innerWidth, bad = []; if (document.documentElement.scrollWidth > W + 1) bad.push('горизонтальная прокрутка ' + document.documentElement.scrollWidth);
