@@ -1,0 +1,16 @@
+{
+ "seed": 8,
+ "no_background": true,
+ "direction": "north-west",
+ "view": "side",
+ "subject_description": "a small child ice hockey player with a big helmet, in a turquoise jersey and navy gloves, holding one dark hockey stick with both hands, left-handed",
+ "first_frame": {
+  "file": "frames/k_nw_stoyka.png"
+ },
+ "description": "short forehand pass: he sweeps the blade along the ice forward up-left, away from the camera with a quick push, bending the knees, the blade stays on the ice, both gloves stay on the stick, he keeps seen from behind in three-quarter back view, facing up-left",
+ "frame_count": 4,
+ "initial_pose": "hockey ready stance seen from behind in three-quarter back view, facing up-left, knees bent, both gloves on the stick, blade on the ice at the left side of the picture",
+ "last_frame": {
+  "file": "frames/k_nw_pas.png"
+ }
+}

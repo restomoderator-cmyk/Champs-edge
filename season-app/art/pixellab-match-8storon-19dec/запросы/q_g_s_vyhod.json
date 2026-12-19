@@ -1,0 +1,13 @@
+{
+ "first_frame": {
+  "file": "frames/g_s_rot.png"
+ },
+ "seed": 8,
+ "no_background": true,
+ "direction": "south",
+ "view": "side",
+ "subject_description": "an ice hockey goalie in a turquoise jersey, white mask, big white leg pads, a grey blocker glove holding a goalie stick and a dark catching glove",
+ "initial_pose": "goalie ready stance facing the camera, knees bent, pads apart, gloves out to the sides, stick blade on the ice between the skates",
+ "frame_count": 4,
+ "description": "goalie comes out of the net to challenge the shooter: staying facing the camera he pushes forward with short skate strides, the pads alternate one ahead of the other, body low and leaning forward, gloves out to the sides, the stick blade stays on the ice, same size, ends in the starting pose"
+}

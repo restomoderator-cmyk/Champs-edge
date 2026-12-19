@@ -1,0 +1,1 @@
+{"side": {"s": "RIGHT", "se": "RIGHT", "sw": "RIGHT", "n": "LEFT", "ne": "LEFT", "nw": "LEFT"}, "fwd": {"s": "toward the camera, down the picture", "se": "down-right", "sw": "down-left", "n": "up the picture, away from the camera", "ne": "up-right, away from the camera", "nw": "up-left, away from the camera"}}

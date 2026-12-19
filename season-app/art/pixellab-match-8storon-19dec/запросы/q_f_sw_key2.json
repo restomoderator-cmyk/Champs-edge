@@ -1,0 +1,26 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/f_sw_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_sw_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Keep exactly the same character, same size and height, same chunky pixel art style with dark navy 1-pixel outline, same colours: white helmet with cyan stripe, turquoise jersey with white hem stripe, navy pants, navy gloves, one dark navy hockey stick with one blade. Skates stay at the same ground level. Compact pose, everything stays inside the frame. Calm face, small dot eyes, not anime. Transparent background, no shadow, no text. Same camera and same body direction as the input: the player is facing down-left in three-quarter front view. He is a LEFT-handed shooter: the stick always stays on HIS left side, which is the RIGHT side of the picture; it never moves to the other side.\nImage 1: goal celebration: he stands upright, both arms raised straight up above the head, and the glove on the RIGHT side of the picture holds the hockey stick up high in the air, the whole stick is clearly visible above and beside him at the right, happy smile.\nImage 2: the same as Image 1.",
+ "no_background": true,
+ "seed": 5
+}

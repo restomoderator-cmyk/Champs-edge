@@ -1,0 +1,16 @@
+{
+ "seed": 8,
+ "no_background": true,
+ "direction": "north-east",
+ "view": "side",
+ "subject_description": "a left-handed ice hockey player in a turquoise jersey, white helmet and navy gloves holding one dark hockey stick with both hands",
+ "first_frame": {
+  "file": "frames/f_ne_zamah.png"
+ },
+ "description": "slap shot: the single hockey stick swings down from above in one arc on the left side, the blade strikes the ice near the skates and follows through forward up-right, away from the camera, both gloves stay on the stick, he keeps seen from behind in three-quarter back view, facing up-right",
+ "frame_count": 4,
+ "initial_pose": "slap shot wind-up seen from behind in three-quarter back view, facing up-right, stick raised high on the left side of the picture",
+ "last_frame": {
+  "file": "frames/f_ne_brosok.png"
+ }
+}

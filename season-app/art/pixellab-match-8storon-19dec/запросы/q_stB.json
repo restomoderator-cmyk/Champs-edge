@@ -1,0 +1,40 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/f_w_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/rot_north_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/rot_north-east_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/rot_north-west_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Four views of the SAME ice hockey player, one view per image. Keep exactly the same character, same height and size, same chunky pixel art style with dark navy 1-pixel outline, same colours: white helmet with cyan stripe, turquoise jersey with white hem stripe, navy pants, navy gloves, one dark navy hockey stick with one blade. Skates stay at the same ground level. Calm face, small dot eyes, not anime. Transparent background, no shadow, no text. Each image keeps its own facing direction.\nImage 1: keep unchanged. It shows the target pose: hockey ready stance, knees bent, torso leaning forward, both gloves on the stick, the blade flat on the ice.\nImages 2 to 4: put the player into this same hockey ready stance (knees bent, leaning forward, both gloves on the stick, blade flat on the ice), seen from that image's direction. He is a LEFT-handed shooter: his right glove grips the top end of the shaft, his left glove grips lower, the blade lies on the ice on HIS left side, a little ahead of his skates.\nImage 2: seen from behind, he faces away from the camera. The blade is on the ice at the LEFT side of the picture.\nImage 3: seen from behind, he faces up-right, three-quarter back view. The blade is on the ice at the upper left, beyond his skates, partly hidden behind his legs.\nImage 4: seen from behind, he faces up-left, three-quarter back view. The blade is on the ice at the LEFT side of the picture, beside his skates.",
+ "no_background": true,
+ "seed": 7
+}

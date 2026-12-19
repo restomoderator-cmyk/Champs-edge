@@ -1,0 +1,26 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/g_n_rot_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/g_nw_rot_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Two views of the same ice hockey goalie in ready stance. Keep the same character, same size, same chunky pixel art style with dark navy 1-pixel outline, same colours. Transparent background.\nImage 1: keep unchanged. Seen from behind: the dark navy round catching glove is on the LEFT side of the picture, the grey rectangular blocker glove with the goalie stick is on the RIGHT side of the picture.\nImage 2: the same goalie seen from behind in three-quarter back view, his body and helmet turned a little toward the upper LEFT. Fix the gloves so they match Image 1: the dark navy round catching glove on the LEFT side of the picture, the grey rectangular blocker glove holding the goalie stick on the RIGHT side of the picture. Nothing else changes.",
+ "no_background": true,
+ "seed": 7
+}

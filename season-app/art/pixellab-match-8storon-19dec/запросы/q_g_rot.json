@@ -1,0 +1,32 @@
+{
+ "method": "rotate_character",
+ "image_size": {
+  "width": 64,
+  "height": 64
+ },
+ "reference_image": {
+  "image": {
+   "file": "frames/g_s_stoyka.png"
+  },
+  "width": 64,
+  "height": 64
+ },
+ "description": "ice hockey goalie in ready stance: white goalie mask with cage, turquoise jersey with white stripe, big white leg pads, grey blocker glove holding a dark goalie stick, dark navy catching glove, chunky pixel art with dark navy 1-pixel outline",
+ "view": "side",
+ "no_background": true,
+ "seed": 7,
+ "target_palette": {
+  "colors": [
+   "#181425",
+   "#262b44",
+   "#17a7b8",
+   "#0b5f6b",
+   "#2ce8f5",
+   "#ffffff",
+   "#c0cbdc",
+   "#e8b796",
+   "#c98a5e",
+   "#8b9bb4"
+  ]
+ }
+}

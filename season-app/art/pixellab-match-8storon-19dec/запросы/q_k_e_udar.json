@@ -1,0 +1,16 @@
+{
+ "seed": 8,
+ "no_background": true,
+ "direction": "east",
+ "view": "side",
+ "subject_description": "a small child ice hockey player with a big helmet, in a turquoise jersey and navy gloves, holding one dark hockey stick with both hands, left-handed",
+ "first_frame": {
+  "file": "frames/k_e_zamah.png"
+ },
+ "description": "slap shot: the single hockey stick swings down from above in one arc on the far side, the blade strikes the ice near the skates and follows through forward to the right, both gloves stay on the stick, he keeps facing right in side view",
+ "frame_count": 4,
+ "initial_pose": "slap shot wind-up facing right in side view, stick raised high on the far side",
+ "last_frame": {
+  "file": "frames/k_e_brosok.png"
+ }
+}

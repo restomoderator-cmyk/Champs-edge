@@ -1,0 +1,40 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/k_e_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_s_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_se_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_sw_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Image 1 shows a small CHILD ice hockey player (about 8 years old): short body, big head, white helmet with cyan stripe, turquoise jersey, navy pants, navy gloves, one dark navy hockey stick. Keep Image 1 unchanged.\nThe other images show a taller teenage player in the same uniform, each from a different direction. Redraw the player in each of these images as the SAME small child from Image 1: exactly the same small height as the child in Image 1 (clearly shorter than now, the top of the helmet much lower), the same big head and short legs, the same helmet, face, colours and chunky pixel art style with dark navy 1-pixel outline. Keep each image's own facing direction, the same ready stance, and the stick on the same side of the picture with the blade flat on the ice. Skates stay at the same ground level at the bottom. Calm face, small dot eyes, not anime. Transparent background, no shadow, no text.",
+ "no_background": true,
+ "seed": 7
+}

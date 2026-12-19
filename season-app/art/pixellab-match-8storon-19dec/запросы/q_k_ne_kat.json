@@ -1,0 +1,13 @@
+{
+ "seed": 8,
+ "no_background": true,
+ "direction": "north-east",
+ "view": "side",
+ "subject_description": "a small child ice hockey player with a big helmet, in a turquoise jersey and navy gloves, holding one dark hockey stick with both hands, left-handed",
+ "first_frame": {
+  "file": "frames/k_ne_stoyka.png"
+ },
+ "description": "smooth looping ice skating stride up-right, away from the camera, staying in place: deep knee bend, one leg pushes off to the side and back then glides back under the body, legs alternate, body leans forward and sways slightly, both gloves stay on the hockey stick, the blade stays flat on the ice at the left side of the picture and does not lift, the stick does not change hands or sides and stays fully visible, the head stays level, the child keeps seen from behind in three-quarter back view, facing up-right, same small size, ends in the starting pose",
+ "frame_count": 16,
+ "initial_pose": "hockey ready stance seen from behind in three-quarter back view, facing up-right, knees bent, both gloves on the stick, blade on the ice at the left side of the picture"
+}

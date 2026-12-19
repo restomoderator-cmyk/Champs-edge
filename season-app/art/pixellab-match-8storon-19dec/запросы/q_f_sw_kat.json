@@ -1,0 +1,13 @@
+{
+ "first_frame": {
+  "file": "frames/f_sw_stoyka.png"
+ },
+ "description": "smooth looping ice skating stride down-left, staying in place: deep knee bend, one leg pushes off to the side and back then glides back under the body, legs alternate, body leans forward and sways slightly, both gloves stay on the hockey stick, the blade stays flat on the ice at the bottom right of the picture and does not lift, the stick does not change hands or sides, the head stays level, the player keeps facing down-left in three-quarter front view, same size, ends in the starting pose",
+ "frame_count": 16,
+ "seed": 8,
+ "no_background": true,
+ "direction": "south-west",
+ "view": "side",
+ "subject_description": "a left-handed ice hockey player in a turquoise jersey, white helmet and navy gloves holding one dark hockey stick with both hands",
+ "initial_pose": "hockey ready stance facing down-left in three-quarter front view, knees bent, both gloves on the stick, blade on the ice at the bottom right of the picture"
+}

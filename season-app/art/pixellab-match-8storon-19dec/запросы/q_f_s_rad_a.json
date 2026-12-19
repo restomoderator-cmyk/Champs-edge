@@ -1,0 +1,16 @@
+{
+ "seed": 8,
+ "no_background": true,
+ "direction": "south",
+ "view": "side",
+ "subject_description": "a left-handed ice hockey player in a turquoise jersey, white helmet and navy gloves holding one dark hockey stick with both hands",
+ "first_frame": {
+  "file": "frames/f_s_stoyka.png"
+ },
+ "description": "goal celebration: he straightens up and throws both arms up above the head, lifting the hockey stick high in the air, happy",
+ "frame_count": 4,
+ "initial_pose": "hockey ready stance facing the camera, knees bent, both gloves on the stick, blade on the ice at the right side of the picture",
+ "last_frame": {
+  "file": "frames/f_s_up.png"
+ }
+}

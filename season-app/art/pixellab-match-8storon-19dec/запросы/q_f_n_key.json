@@ -1,0 +1,40 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/f_n_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_n_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_n_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/f_n_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Keep exactly the same character, same size and height, same chunky pixel art style with dark navy 1-pixel outline, same colours: white helmet with cyan stripe, turquoise jersey with white hem stripe, navy pants, navy gloves, one dark navy hockey stick with one blade. Skates stay at the same ground level. Compact pose, everything stays inside the frame. Calm face, small dot eyes, not anime. Transparent background, no shadow, no text. Same camera and same body direction as the input: the player is seen from behind, facing away from the camera. He is a LEFT-handed shooter: the stick always stays on HIS left side, which is the LEFT side of the picture; it never moves to the other side.\nImage 1: slap shot wind-up: knees bent, torso twisted toward the LEFT side of the picture, the stick raised high in the air on the LEFT side, shaft steep, the blade up in the air above shoulder height, both gloves on the stick, the head keeps looking up the picture, away from the camera.\nImage 2: slap shot follow-through: weight on the front leg, both arms pushed out, the stick swung forward up the picture, away from the camera, the blade low just above the ice ahead of his skates, pointing up the picture, away from the camera.\nImage 3: short pass: knees bent deep, the blade swept along the ice up the picture, away from the camera, the blade stays flat on the ice ahead of the skates, both gloves on the stick.\nImage 4: goal celebration: he stands upright, both arms raised straight up above the head, the stick held up high in the air in the glove on the LEFT side of the picture, seen from behind.",
+ "no_background": true,
+ "seed": 7
+}

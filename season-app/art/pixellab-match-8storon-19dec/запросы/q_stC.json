@@ -1,0 +1,40 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "file": "in/f_w_stoyka_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/rot_south-west_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/rot_south-west_128.png"
+   },
+   "width": 128,
+   "height": 128
+  },
+  {
+   "image": {
+    "file": "in/rot_south-west_128.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Views of the SAME ice hockey player, one view per image. Keep exactly the same character, same height and size, same chunky pixel art style with dark navy 1-pixel outline, same colours: white helmet with cyan stripe, turquoise jersey with white hem stripe, navy pants, navy gloves, one dark navy hockey stick with one blade. Skates stay at the same ground level. Calm face, small dot eyes, not anime. Transparent background, no shadow, no text.\nImage 1: keep unchanged. It shows the target pose facing left: hockey ready stance, knees bent, torso leaning forward, both gloves on the stick, the stick is on the NEAR side of his body (between him and the camera), the shaft crosses in FRONT of his legs, blade flat on the ice.\nImages 2 to 4: the same player in the same ready stance, but turned to face DOWN-LEFT (three-quarter front view, we see his face and chest). He is a LEFT-handed shooter, so the stick stays on the NEAR side, on the RIGHT half of the picture: both gloves hold the shaft in front of his right-of-picture hip, the shaft crosses in front of his legs.\nImage 2: the blade lies flat on the ice at the BOTTOM of the picture, directly below his body, closer to the camera than his skates.\nImage 3: the blade lies flat on the ice at the bottom RIGHT of the picture, below and to the right of his skates.\nImage 4: the shaft goes diagonally from his gloves at the right down to the blade at the bottom centre, the blade points left along the bottom edge, in front of both skates.",
+ "no_background": true,
+ "seed": 11
+}

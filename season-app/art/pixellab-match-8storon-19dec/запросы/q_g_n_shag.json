@@ -1,0 +1,13 @@
+{
+ "first_frame": {
+  "file": "frames/g_n_rot.png"
+ },
+ "seed": 8,
+ "no_background": true,
+ "direction": "north",
+ "view": "side",
+ "subject_description": "an ice hockey goalie in a turquoise jersey, white mask, big white leg pads, a grey blocker glove holding a goalie stick and a dark catching glove",
+ "initial_pose": "goalie ready stance seen from behind, facing away from the camera, knees bent, pads apart, gloves out to the sides, stick blade on the ice between the skates",
+ "frame_count": 4,
+ "description": "goalie shuffle in the crease: staying in the low ready stance he pushes off one skate and slides a short step sideways, then brings the other pad back under him, the pads open and close, the body bobs slightly, gloves stay out to the sides, the stick blade stays on the ice, he keeps seen from behind, facing away from the camera, same size, ends in the starting pose"
+}
