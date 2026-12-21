@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Матч 5 на 5: проба</title>
+<style>
+/*FONTS*/
+@font-face { font-family: "Press Start 2P"; src: url("../../fonts/press-start-2p-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Press Start 2P"; src: url("../../fonts/press-start-2p-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Handjet"; src: url("../../fonts/handjet-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Handjet"; src: url("../../fonts/handjet-latin-500-normal.woff2") format("woff2"); }
+/*/FONTS*/
+:root { --ink: #181425; --navy: #262b44; --slate: #3a4466; --steel: #5a6988; --mist: #c0cbdc; --yellow: #fee761; --gold: #feae34; --head: "Press Start 2P", "Courier New", monospace; --body: "Handjet", "Arial Narrow", sans-serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--ink); color: #fff; font-family: var(--body); font-size: 19px; letter-spacing: .03em; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+#menu { max-width: 430px; margin: 0 auto; padding: 14px 14px 20px; display: flex; flex-direction: column; gap: 10px; min-height: 100%; }
+.tag { align-self: flex-start; background: var(--yellow); color: var(--ink); font: 8px var(--head); padding: 5px 7px; }
+h1 { font: 15px/1.3 var(--head); margin: 0; color: var(--yellow); }
+p { margin: 0; line-height: 1.1; color: var(--mist); }
+.panel { background: var(--navy); box-shadow: inset 0 0 0 2px var(--slate); padding: 10px 12px; }
+.panel h2 { font: 8px var(--head); color: var(--yellow); margin: 0 0 6px; font-weight: 400; }
+table { border-collapse: collapse; width: 100%; font-size: 17px; line-height: 1.05; color: var(--mist); }
+td, th { padding: 3px 4px 3px 0; text-align: left; vertical-align: top; font-weight: 400; }
+th { color: #fff; }
+tr + tr td, tr + tr th { border-top: 1px solid var(--slate); }
+.btn { min-height: 58px; border: 0; background: var(--yellow); color: var(--ink); font: 13px var(--head); box-shadow: inset 0 -5px 0 var(--gold); cursor: pointer; }
+.row { display: flex; gap: 8px; }
+.row button.on { background: var(--yellow); color: var(--ink); box-shadow: inset 0 -4px 0 var(--gold); }
+.row button { flex: 1 1 0; min-height: 44px; border: 0; background: none; color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 16px var(--body); letter-spacing: .03em; cursor: pointer; }
+#last:empty { display: none; }
+#game { position: fixed; inset: 0; display: none; background: var(--ink); }
+#mount { width: 100%; height: 100%; max-width: 430px; margin: 0 auto; }
+#quit { position: fixed; right: 6px; top: 4px; z-index: 30; min-height: 22px; padding: 0 7px; border: 0; background: var(--navy); color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 6px var(--head); display: none; }
+body.play #menu { display: none; } body.play #game { display: block; } body.play #quit { display: block; }
+</style>
+</head>
+<body>
+<main id="menu">
+  <span class="tag">ПРОБА · НЕ ДЛЯ ТЕСТЕРОВ</span>
+  <h1>МАТЧ 5 НА 5</h1>
+  <p>Полный матч в обе стороны. Ты Малой, центр: жёлтое кольцо под коньками. Мы атакуем вверх. Три периода по минуте, играешь сменами.</p>
+  <button class="btn" id="go" type="button">НА ЛЁД</button>
+  <p id="last"></p>
+  <section class="panel"><h2>УПРАВЛЕНИЕ</h2>
+    <p style="font-size:17px">Левый палец ведёт Малого. Правый делает одно действие:</p>
+    <table>
+      <tr><th>Шайба</th><th>Тап</th><th>Держать</th><th>Мазок</th></tr>
+      <tr><th>у тебя</th><td>пас</td><td>прицел, отпустил: бросок</td><td>финт</td></tr>
+      <tr><th>у партнёра</th><td>«дай!»</td><td>жду, бью с лёта</td><td>рывок</td></tr>
+      <tr><th>у соперника</th><td>тычок клюшкой</td><td>перекрыть пас</td><td>силовой</td></tr>
+    </table>
+    <p style="font-size:17px;margin-top:6px">В защите терпи: встань между ним и воротами, подъедь вплотную и только тогда тычь. Бросился издалека: проехал мимо. Ошибся: 5 секунд, чтобы вернуться назад.</p>
+  </section>
+  <div class="row"><button id="off" type="button"></button><button id="ice" type="button"></button></div>
+  <div class="row"><button id="man" type="button"></button></div>
+  <div class="row"><button id="snd" type="button"></button><button id="hand" type="button"></button></div>
+  <p style="font-size:16px">С клавиатуры: стрелки ведут, пробел это правый палец, K или Shift это мазок.</p>
+</main>
+<div id="game"><div id="mount"></div></div>
+<button id="quit" type="button">ВЫЙТИ</button>
+<script src="5na5-atlas.js"></script>
+<script src="5na5-next.js"></script>
+<script>
+(function () {
+  var KEY = 'ce-5na5-proba', S = { sound: true, lefty: false, off: false, ice: false, manner: 'wait' }, run = null, last = null;
+  try { var q = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in q) S[k] = q[k]; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  var P = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
+  if (P.has('off')) S.off = P.get('off') === '1'; if (P.has('ice')) S.ice = P.get('ice') === '1'; if (P.has('manner')) S.manner = P.get('manner') === 'press' ? 'press' : 'wait';
+  function menu() {
+    $('off').textContent = 'ОФСАЙД: ' + (S.off ? 'СВИСТЯТ' : 'НЕ СВИСТЯТ'); $('off').className = S.off ? 'on' : '';
+    $('ice').textContent = 'ПРОБРОС: ' + (S.ice ? 'СВИСТЯТ' : 'НЕ СВИСТЯТ'); $('ice').className = S.ice ? 'on' : '';
+    $('man').textContent = 'СОПЕРНИК: ' + (S.manner === 'press' ? 'ПРЕССИНГУЕТ (ТРУДНЕЕ)' : 'ЖДЁТ В СРЕДНЕЙ ЗОНЕ');
+    $('snd').textContent = S.sound ? 'ЗВУК: ДА' : 'ЗВУК: НЕТ'; $('hand').textContent = S.lefty ? 'РУКА: ЛЕВАЯ' : 'РУКА: ПРАВАЯ';
+    $('last').textContent = last ? 'Последний матч: ' + (last.win ? 'победа ' : last.draw ? 'ничья ' : 'поражение ') + last.sc[0] + ':' + last.sc[1] + '.' : '';
+  }
+  $('off').addEventListener('click', function () { S.off = !S.off; save(); menu(); });
+  $('ice').addEventListener('click', function () { S.ice = !S.ice; save(); menu(); });
+  $('man').addEventListener('click', function () { S.manner = S.manner === 'press' ? 'wait' : 'press'; save(); menu(); });
+  $('snd').addEventListener('click', function () { S.sound = !S.sound; save(); menu(); });
+  $('hand').addEventListener('click', function () { S.lefty = !S.lefty; save(); menu(); });
+  function back() { if (run) run.stop(); run = null; window.__run = null; document.body.classList.remove('play'); menu(); }
+  function start(extra) {
+    if (run) run.stop(); document.body.classList.add('play'); var a = window.__a5 || { map: {} };
+    var o = { mount: $('mount'), art: { src: a.src || '5na5-atlas.png', map: a.map }, off: S.off, ice: S.ice, manner: S.manner, lefty: S.lefty, sound: function () { return S.sound; }, onDone: function (r) { window.__last = last = r; }, onExit: back };
+    for (var k in (extra || {})) o[k] = extra[k];
+    run = window.run5na5(o); window.__run = run;
+  }
+  $('go').addEventListener('click', function () { start(); });
+  $('quit').addEventListener('click', back);
+  window.__sandbox = { start: start, back: back, S: S, menu: menu };
+  menu();
+  if (P.get('go')) { var ex = {}; if (P.get('bot')) ex.bot = P.get('bot'); if (P.has('speed')) ex.speed = +P.get('speed'); if (P.has('seed')) ex.seed = +P.get('seed'); start(ex); }
+})();
+</script>
+</body>
+</html>
