@@ -1,0 +1,714 @@
+/* ---------- Проба «Двор с коробкой» (22.12.2026): дворовый хоккей 3 на 3 в хоккейной коробке. Отдельный модуль: игру и нынешний дворовый 3 на 3 не трогает ----------
+   Из нынешнего двора (3na3-next.js) взяты дух и состав: ребята с характерами, двое партнёров из пяти, серия из четырёх команд, снежок, шапка на глаза, куча-мала, мама, собака, погода, наклейки, матч до 5 голов или до фонаря.
+   Из пробы «матч с защитой» (3x3m-next.js) взяты идеи, код свой: у каждого свой соперник, «терпеть или бросаться», холодная и горячая голова, причина пропущенного гола, партнёры открываются.
+   Новое: коробка с бортами (отскок, пас от борта, обводка через борт, прижать, перелететь через борт, шайба за бортом), место за воротами, у каждой команды свои ворота, управление кнопками.
+   Сцена 320 на 608, лёд 24..296 на 100..566, наши (команда 0) атакуют вверх. Игроки: 0 Малой, 1 и 2 партнёры, 3..5 соперники, 6 и 7 вратари (только со «старшими»). Малой держит соперника 3: он «ТВОЙ».
+   Вход: runKorobka(opts) -> { stop(), m, ... }. Для замеров: KOR.sim(n, style, tier, opts). Описание и замеры: docs/dvor-korobka-proba-22dec.md */
+(function (root) {
+  'use strict';
+  var W = 320, H = 608, XL = 24, XR = 296, YT = 100, YB = 566, CX = 160, CY = 333, GLT = 150, GLB = 516, CORN = 28;
+  var FLY = 600, PASSV = 390, HSPEED = 158, BREATH = 0.9, HOT = 0.66, COOL = 0.33, PICK = 12, TO = 5, LAMP = 150, FIN = 30, ZONE = 126;   // ZONE: черта, из-за которой гол не считается
+  var POKEN = 21, POKEF = 40, DASHCD = 3, DEKECD = 2.2;
+  /* Команды серии. v скорость, err разброс броска (радианы), wind замах перед броском, teleP сколько видно пас заранее, pass охота пасовать, hold сколько держит шайбу до паса,
+     steal удача тычка вплотную, pokeE пауза между тычками, deke как часто уходит финтом, thr с какого шанса бьёт, press как близко садится на игрока с шайбой, sag насколько свободный защитник оттянут к воротам,
+     reach длина клюшки (у дворников метла), cut удача перехвата паса, rough толкается ли, guard как трудно отнять у него шайбу */
+  var TIERS = [
+    { id: 'own', name: 'СВОЙ ДВОР', short: 'СВОИ', goal: { kind: 'boots', hw: 20 }, hi: 'Свои своих не жалеют. Играем!', win: 'Свой двор обыгран. Соседи уже лезут через борт.', lose: 'Свои обыграли. Бывает. Ещё раз?',
+      how: 'Ворота: два валенка, у них сторож. Свои возятся с шайбой и почти не пасуют: дождись и тычь вплотную.', stk: { id: 'kor_own', name: 'ДВА ВАЛЕНКА' },
+      cfg: { v: 133, err: 0.16, wind: 0.45, teleP: 0.45, pass: 0.4, hold: 0.8, steal: 0.46, pokeE: 1.3, deke: 0.18, thr: 0.17, press: 26, sag: 0.9, reach: 9, cut: 0.4, rough: 0, guard: 0, pow: 0.85 } },
+    { id: 'next', name: 'СОСЕДНИЙ ДВОР', short: 'СОСЕДИ', goal: { kind: 'mini', hw: 11, net: 1 }, hi: 'Ваша коробка будет наша.', win: 'Соседи ушли к себе. Коробка наша.', lose: 'Соседний двор сегодня сильнее.',
+      how: 'Воротца маленькие, вратаря нет: нужен точный бросок вблизи или пас на пустой угол. Соседи играют в пас: перекрывай линию. Могут натянуть шапку на глаза.', stk: { id: 'kor_next', name: 'КОРОБКА НАША' },
+      cfg: { v: 140, err: 0.075, wind: 0.42, teleP: 0.33, pass: 1.2, hold: 0.4, steal: 0.52, pokeE: 1.0, deke: 0.18, thr: 0.36, press: 22, sag: 0.6, reach: 10, cut: 0.7, rough: 0, guard: 0.2, pow: 0.9, fake: 0.25, hat: 1, patient: 0.5 } },
+    { id: 'big', name: 'СТАРШИЕ РЕБЯТА', short: 'СТАРШИЕ', goal: { kind: 'real', hw: 25, net: 1, gk: 1 }, hi: 'Малышня, на пять минут. Потом лёд наш.', win: 'Старшие молча ушли. Такого двор не видел.', lose: 'Старшие забрали лёд. Вернём.',
+      how: 'Настоящие ворота с вратарём: издалека ловит, бей вблизи, после паса поперёк или с лёта. Старшие идут напролом и толкают у борта: уходи финтом.', stk: { id: 'kor_big', name: 'МАЛЫШНЯ СИЛЬНЕЕ' },
+      cfg: { v: 152, err: 0.13, wind: 0.36, teleP: 0.3, pass: 0.5, hold: 0.7, steal: 0.65, pokeE: 0.9, deke: 0.28, thr: 0.2, press: 20, sag: 0.15, reach: 10, cut: 0.6, rough: 1, guard: 0.34, pow: 1.1, patient: 0.9 } },
+    { id: 'jan', name: 'ДВОРНИКИ С МЁТЛАМИ', short: 'ДВОРНИКИ', goal: { kind: 'shov', hw: 14, tilt: 0.42, off: 16 }, hi: 'Нам лёд чистить. Проиграете: берёте лопаты!', win: 'Дворники сняли шапки. Лёд ваш до утра.', lose: 'Дворники победили. Лопаты в руки.',
+      how: 'Ворота из двух лопат: узкие и стоят криво, с одного края их видно лучше. У дворников мётлы длинные: пас напрямую перехватят, отдавай от борта. Сами бьют редко, но метко.', stk: { id: 'kor_jan', name: 'ЗОЛОТАЯ МЕТЛА' },
+      cfg: { v: 155, err: 0.075, wind: 0.3, teleP: 0.24, pass: 0.8, hold: 0.55, steal: 0.74, pokeE: 0.9, deke: 0.25, thr: 0.3, press: 20, sag: 0.6, reach: 15, cut: 0.8, rough: 0, guard: 0.42, pow: 1, sweep: 1, patient: 1 } }
+  ];
+  // ребята двора: характер к общим числам партнёра MATE
+  var KIDS = {
+    sht: { id: 'sht', name: 'ШТАНГА', what: 'шайбу не отнять, толкает через борт', tr: { guard: 0.5, strong: 1, v: 138, err: 0.12 } },
+    val: { id: 'val', name: 'ВАЛЕНОК', what: 'сторож: стоит у ворот как шкаф', tr: { sag: 0.95, reach: 14, v: 126, cut: 0.85, thr: 0.5 } },
+    push: { id: 'push', name: 'ПУШКА', what: 'бьёт сам, издалека и сильно', tr: { pow: 1.2, err: 0.11, pass: 0.2, thr: 0.17, hold: 0.9 } },
+    rik: { id: 'rik', name: 'РИКОШЕТ', what: 'хитрит: пас от борта, точный бросок', tr: { err: 0.08, wall: 1, pass: 1, hold: 0.35 } },
+    yula: { id: 'yula', name: 'ЮЛА', what: 'самая быстрая, сразу отдаёт', tr: { v: 168, steal: 0.7, pass: 1.1, hold: 0.3, guard: -0.1 } }
+  };
+  var IDS = ['sht', 'val', 'push', 'rik', 'yula'];
+  var MATE = { v: 144, err: 0.14, wind: 0.36, teleP: 0.2, pass: 0.7, hold: 0.5, steal: 0.5, pokeE: 1.2, deke: 0.2, thr: 0.3, press: 22, sag: 0.4, reach: 11, cut: 0.6, rough: 0, guard: 0.15, pow: 1 };
+  var WHY = { let: 'Забил твой: ты его отпустил.', near: 'Твой бросил у тебя из-под носа. Вплотную и тычок в замах.', pass: 'Пас отдал твой: линию не перекрыл.', lunge: 'Ты бросился и провалился. Терпи и тычь вплотную.',
+    give: 'Ты потерял шайбу, отсюда и гол.', out: 'Тебя перекинули через борт: втроём против двоих.', pile: 'Из кучи-малы они встали первыми.', team: 'Твоей ошибки нет: не удержал ' };
+  var WEATHER = { clear: 'ясно', snow: 'снегопад: шайба вязнет', frost: 'мороз: лёд скользкий' };
+
+  function rng(s) { s = (s >>> 0) || 1; return function () { s += 0x6D2B79F5; var t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function cl(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function hyp(x, y) { return Math.sqrt(x * x + y * y); }
+  function dist(a, b) { return hyp(a.x - b.x, a.y - b.y); }
+  function gauss(m) { return (m.rnd() + m.rnd() + m.rnd() + m.rnd() - 2) * 0.87; }
+  function seg(px, py, ax, ay, bx, by) { var dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? cl(((px - ax) * dx + (py - ay) * dy) / l, 0, 1) : 0; return hyp(px - ax - dx * t, py - ay - dy * t); }
+  function ev(m, k, a, b) { if (m.view) m.evq.push({ k: k, a: a, b: b, T: m.T }); }
+
+  /* ---------- ворота. t: чья команда их защищает. n смотрит за ворота (к торцевому борту), d вдоль створа ---------- */
+  function mkGoal(t, sp) {
+    var a = sp.tilt || 0, off = sp.off || 0, s = t ? 1 : -1;
+    return { t: t, kind: sp.kind, hw: sp.hw, net: !!sp.net, dep: sp.kind === 'real' ? 13 : 9, cx: CX + off * s, cy: t ? GLT : GLB, dx: Math.cos(a) * s, dy: Math.sin(a) * s, nx: Math.sin(a) * s, ny: -Math.cos(a) * s, shift: 0 };
+  }
+  function gU(g, x, y) { return (x - g.cx) * g.dx + (y - g.cy) * g.dy; }
+  function gS(g, x, y) { return (x - g.cx) * g.nx + (y - g.cy) * g.ny; }
+  function gP(g, u, s) { return [g.cx + g.dx * u + g.nx * s, g.cy + g.dy * u + g.ny * s]; }
+
+  /* ---------- матч ---------- */
+  function mk(o) {
+    o = o || {}; var ti = cl(o.tier | 0, 0, 3), T = TIERS[ti], pair = o.pair && o.pair.length === 2 && o.pair[0] !== o.pair[1] && KIDS[o.pair[0]] && KIDS[o.pair[1]] ? o.pair : ['sht', 'yula'], rest = IDS.filter(function (k) { return pair.indexOf(k) < 0; }), i, k;
+    var m = { T: 0, ph: 'start', phT: 1.1, sc: [0, 0], tier: ti, tr: T, pl: [], gk: [null, null], G: [mkGoal(0, T.goal), mkGoal(1, T.goal)], rnd: o.rnd || rng(o.seed || (Date.now() & 0xffffff) + 1), view: !!o.view, bot: o.bot || '', evq: [],
+      heat: 0.2, inp: { jx: 0, jy: 0 }, hold: 0, cover: false, one: false, callT: -9, help: [null, null], weather: WEATHER[o.weather] ? o.weather : 'clear', pile: null, pileCd: 8, dog: null, snow: 1, hats: 2, rude: 0, ball: null,
+      lastGive: -99, lastLunge: -99, lastOut: -99, lastPile: -99, decider: false, why: '', ms: '', plan: [], lastSh: null, idle: 0,
+      st: { shots: [0, 0], touch: 0, poke: 0, pokeOk: 0, pokeMiss: 0, shove: 0, over: [0, 0], pass: [0, 0], passOk: [0, 0], bank: 0, cut: 0, steal: 0, hg: 0, ha: 0, why: [], mine: 0, outs: 0, pile: 0, stuck: 0, give: 0, sv: [0, 0], deke: 0, mg: 0 } };
+    for (i = 0; i < 6; i++) { var t = i < 3 ? 0 : 1, kk = i % 3, c = {}, id, nm;
+      if (i === 0) { for (k in MATE) c[k] = MATE[k]; c.v = HSPEED; c.reach = 11; id = 'hero'; nm = 'МАЛОЙ'; }
+      else if (t === 0) { var kid = KIDS[pair[kk - 1]]; for (k in MATE) c[k] = MATE[k]; for (k in kid.tr) c[k] = kid.tr[k]; if (c.strong) c.rough = 1; id = kid.id + '_me'; nm = kid.name; }
+      else { for (k in T.cfg) c[k] = T.cfg[k]; if (ti === 0) { id = rest[kk] + '_riv'; nm = KIDS[rest[kk]].name; var tr = KIDS[rest[kk]].tr; if (tr.strong) { c.strong = 1; c.rough = 1; } if (tr.wall) c.wall = 1; } else { id = T.id + kk; nm = T.short; } if (kk === 0) c.v *= 1.04; if (kk !== 2) c.sag *= 0.3; }
+      if (t === 0 && kk === 1) c.sag *= 0.3;
+      if (o.cfg && t === 1) for (k in o.cfg) c[k] = o.cfg[k]; if (o.mcfg && t === 0 && i > 0) for (k in o.mcfg) c[k] = o.mcfg[k];
+      m.pl.push({ i: i, t: t, k: kk, id: id, name: nm, cfg: c, hero: i === 0, x: CX, y: CY, vx: 0, vy: 0, wx: 0, wy: 0, fx: 0, fy: t ? 1 : -1, max: c.v, st: 0, stun: 0, fall: 0, commit: 0, out: 0, blind: 0, pile: 0, dekeT: 0, dekeCd: 0, dashT: 0, dashCd: 0, pokeCd: 0, tele: null, holdT: 0, think: 0, spot: null, spotT: 0, act: '', actT: 0, nb: null, nbT: 0, hat: 0 }); }
+    if (T.goal.gk) for (i = 0; i < 2; i++) { var g = m.G[i]; m.gk[i] = { i: 6 + i, t: i, gk: true, u: 0, x: g.cx, y: g.cy, fx: 0, fy: i ? 1 : -1, vx: 0, vy: 0, holdT: 0, act: '', actT: 0, name: 'ВРАТАРЬ', cfg: { reach: 9 }, stun: 0, fall: 0, out: 0, pile: 0, commit: 0 }; }
+    m.hero = m.pl[0];
+    m.puck = { x: CX, y: CY, vx: 0, vy: 0, own: null, mode: 'free', to: null, by: null, byT: -1, noP: null, noT: 0, tested: {}, out: 0, shot: null, prev: null, bank: 0 };
+    m.fr = m.weather === 'snow' ? 1.5 : m.weather === 'frost' ? 0.6 : 0.95;
+    if (!o.calm) { if (m.rnd() < 0.45) m.plan.push({ k: 'mom', T: 35 + m.rnd() * 70 }); if (m.rnd() < 0.45) m.plan.push({ k: 'dog', T: 20 + m.rnd() * 95 }); }
+    place(m, -1); return m;
+  }
+  function all(m) { return m.gk[0] ? m.pl.concat(m.gk) : m.pl; }
+  function markOf(m, p) { return m.pl[(1 - p.t) * 3 + p.k]; }
+  function busy(p) { return p.stun > 0 || p.fall > 0 || p.out > 0 || p.pile > 0; }
+  function poss(m) { var pk = m.puck; return pk.own ? pk.own.t : pk.mode === 'pass' && pk.to ? pk.to.t : -1; }
+  function heat(m, d) { m.heat = cl(m.heat + d, 0, 1); }
+  function hot(m) { return m.heat >= HOT; }
+  function place(m, t) {   // расстановка: t начинает с шайбой (пропустил: начинаешь с шайбой), -1: шайба в центре
+    var P = [[0, 70], [-70, 120], [64, 150]], i;
+    for (i = 0; i < 6; i++) { var p = m.pl[i], s = p.t ? -1 : 1; p.x = CX + P[p.k][0] * s; p.y = CY + P[p.k][1] * s; p.vx = p.vy = 0; p.fx = 0; p.fy = -s; p.stun = p.fall = p.commit = p.out = p.pile = p.blind = 0; p.tele = null; p.act = ''; p.spot = null; p.pokeCd = 0.8; p.holdT = 0; p.home = 0; }
+    for (i = 0; i < 2; i++) if (m.gk[i]) { m.gk[i].u = 0; m.gk[i].holdT = 0; }
+    var pk = m.puck; pk.own = null; pk.mode = 'free'; pk.vx = pk.vy = 0; pk.x = CX; pk.y = CY; pk.to = null; pk.out = 0; pk.shot = null; pk.tested = {}; pk.noT = 0;
+    m.pile = null; m.dog = null; m.ball = null; m.hold = 0; m.one = false; m.cover = false; m.help = [null, null];
+    if (t >= 0) { var c = m.pl[t * 3]; c.x = CX; c.y = CY + (t ? -1 : 1) * 96; take(m, c, 'start'); }
+  }
+
+  /* ---------- шайба: взять, отпустить, пас, бросок ---------- */
+  function take(m, p, how) {
+    var pk = m.puck, was = pk.by; pk.own = p; pk.mode = 'own'; pk.to = null; pk.vx = pk.vy = 0; pk.shot = null; pk.tested = {}; p.holdT = 0; p.tele = null;
+    if (was && was !== p && was.t === p.t && how === 'pass') { p.from = was; p.fromT = m.T; p.nb = was; p.nbT = m.T + 2.4; m.st.passOk[p.t]++; } else if (!was || was.t !== p.t) { p.from = null; if (was && how !== 'start') { m.help = [null, null]; if (p.hero) m.st.steal++; } }
+    pk.by = p; pk.byT = m.T; if (p.hero) { m.st.touch++; m.cover = false; if (m.one && how === 'pass') { m.one = false; heroShot(m, 0.75, true); } m.one = false; }
+    if (!p.gk) p.gkFrom = null;
+  }
+  function loose(m, vx, vy, by) { var pk = m.puck; if (pk.own) { pk.x = pk.own.x + pk.own.fx * 9; pk.y = pk.own.y + pk.own.fy * 9; } pk.own = null; pk.mode = 'free'; pk.vx = vx; pk.vy = vy; pk.to = null; pk.shot = null; pk.tested = {}; if (by) { pk.noP = by; pk.noT = 0.3; } }
+  function release(m, p, tx, ty, v, mode, to) { var pk = m.puck; pk.x = p.x + p.fx * 6; pk.y = p.y + p.fy * 6; var d = hyp(tx - pk.x, ty - pk.y) || 1; pk.own = null; pk.mode = mode; pk.to = to || null; pk.vx = (tx - pk.x) / d * v; pk.vy = (ty - pk.y) / d * v; pk.by = p; pk.byT = m.T; pk.noP = p; pk.noT = 0.3; pk.tested = {}; pk.bank = 0; pk.ox = p.x; pk.oy = p.y; p.fx = (tx - p.x) / (hyp(tx - p.x, ty - p.y) || 1); p.fy = (ty - p.y) / (hyp(tx - p.x, ty - p.y) || 1); }
+  // свободна ли линия от (ax,ay) до (bx,by) для команды t
+  function lane(m, t, ax, ay, bx, by, add) { for (var i = 0; i < 6; i++) { var o = m.pl[i]; if (o.t === t || busy(o) || o.commit > 0.3) continue; if (seg(o.x, o.y, ax, ay, bx, by) < (o.cfg.reach || 10) + (add || 2) + (o.hero && m.cover ? 9 : 0)) return false; } return true; }
+  function nearOpp(m, t, x, y) { var b = 999, i; for (i = 0; i < 6; i++) { var o = m.pl[i]; if (o.t === t || busy(o)) continue; var d = hyp(o.x - x, o.y - y); if (d < b) b = d; } return b; }
+  // куда отдать: напрямую или от бокового борта (зеркало цели). Отдаёт [tx, ty, от борта?] или null
+  function passLine(m, p, to, wall) {
+    var lt = cl(dist(p, to) / PASSV, 0, 0.6) * 0.8, tx = cl(to.x + to.vx * lt, XL + 10, XR - 10), ty = cl(to.y + to.vy * lt, YT + 10, YB - 10);
+    if (lane(m, p.t, p.x, p.y, tx, ty)) return [tx, ty, 0];
+    for (var s = 0; s < 2; s++) { var bx = s ? XR - 2 : XL + 2, mx = 2 * bx - tx, k = (bx - p.x) / ((mx - p.x) || 1), hy = p.y + (ty - p.y) * k; if (k <= 0.08 || k >= 0.92 || hy < YT + CORN || hy > YB - CORN) continue; if (hyp(mx - p.x, ty - p.y) > 330) continue;
+      if (lane(m, p.t, p.x, p.y, bx, hy, wall ? 0 : 2) && lane(m, p.t, bx, hy, tx, ty, wall ? 0 : 2)) return [mx, ty, 1]; }
+    return null;
+  }
+  function passTo(m, p, to, line, errA) {
+    line = line || passLine(m, p, to) || [to.x, to.y, 0]; var a = Math.atan2(line[1] - p.y, line[0] - p.x) + (errA || 0) * gauss(m), d = hyp(line[0] - p.x, line[1] - p.y);
+    release(m, p, p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, PASSV * (line[2] ? 1.12 : 1) * (m.weather === 'snow' ? 1.08 : 1), 'pass', to); m.puck.bank = line[2]; m.st.pass[p.t]++; if (line[2]) m.st.bank++; p.act = 'pass'; p.actT = 0.25; ev(m, 'pass', p, line[2]);
+  }
+  /* шанс гола с места (x,y) для команды t: попасть в створ (ширина видна под углом), не попасть в защитника, обыграть вратаря */
+  function xg(m, t, x, y, sig, one) {
+    var g = m.G[1 - t], s = gS(g, x, y), d = hyp(g.cx - x, g.cy - y) || 1; if (s > -3 || Math.abs(y - g.cy) > ZONE - 2) return 0; var hwE = g.hw * (-s / d) - 1.5; if (hwE <= 0.5) return 0;
+    var hit = cl(Math.atan(hwE / d) / ((sig || 0.14) * 1.15), 0, 0.96), ln = 1, i, o;
+    for (i = 0; i < 6; i++) { o = m.pl[i]; if (o.t === t || busy(o)) continue; var ds = seg(o.x, o.y, x, y, g.cx, g.cy); if (ds < 9) ln *= 0.4; else if (ds < 15) ln *= 0.75; }
+    for (i = 0; i < 6; i++) { o = m.pl[i]; if (o.t === t || busy(o) || hyp(o.x - g.cx, o.y - g.cy) > 32) continue; ln *= cl(0.22 + (70 - d) / 110 + (one ? 0.2 : 0) + Math.abs(gU(g, x, y) - gU(g, o.x, o.y)) / 90, 0.12, 1); break; }
+    var gk = m.gk[1 - t], pg = gk ? cl(0.16 + (95 - d) / 150 + (one ? 0.25 : 0) + Math.abs(gU(g, x, y) - gk.u) / 120, 0.08, 0.8) : 1;
+    return hit * ln * pg;
+  }
+  // точка прицела: угол подальше от вратаря и защитников
+  function aimAt(m, p, side) {
+    var g = m.G[1 - p.t], best = 0, bv = -9, k, gk = m.gk[1 - p.t], lim = Math.max(1, g.hw - 5);
+    if (side) best = side * lim; else for (k = -1; k <= 1; k++) { var u = k * lim, q = gP(g, u, 0), v = -Math.abs(k) * 0.15, i; if (gk) v += Math.abs(u - gk.u) / 20;
+      for (i = 0; i < 6; i++) { var o = m.pl[i]; if (o.t === p.t || busy(o)) continue; var ds = seg(o.x, o.y, p.x, p.y, q[0], q[1]); if (ds < 12) v -= (12 - ds) / 6; } if (v > bv) { bv = v; best = u; } }
+    return gP(g, best, 2);
+  }
+  function shoot(m, p, tx, ty, sig, pow, one) {
+    var no = nearOpp(m, p.t, p.x, p.y); if (no < 17) sig *= 1.5; else if (no < 27) sig *= 1.2; var a = Math.atan2(ty - p.y, tx - p.x) + sig * gauss(m); release(m, p, p.x + Math.cos(a) * 100, p.y + Math.sin(a) * 100, FLY * (pow || 1), 'shot', null);
+    m.puck.shot = { by: p, one: !!one, T: m.T, from: p.from && m.T - p.fromT < 6 ? p.from : null, hd: dist(m.hero, p) }; m.st.shots[p.t]++; p.act = 'shot'; p.actT = 0.3; p.tele = null; ev(m, 'shot', p, one);
+  }
+  function heroShot(m, focus, one) {
+    var h = m.hero, side = Math.abs(m.inp.jx) > 0.35 && Math.abs(m.inp.jx) > Math.abs(m.inp.jy) ? (m.inp.jx > 0 ? 1 : -1) * (m.G[1].dx > 0 ? 1 : -1) : 0, a = aimAt(m, h, side);
+    var sig = (0.34 - 0.24 * focus) * (1 + m.heat * 0.7) * (hot(m) ? 1.25 : 1) * (one ? 0.7 : 1); heat(m, -0.1 * focus); shoot(m, h, a[0], a[1], sig, 1, one); m.hold = 0; m.shotQ = focus;
+  }
+
+  /* ---------- действия Малого ---------- */
+  function ctx(m) { var pk = m.puck, h = m.hero; if (m.ph !== 'play' && m.ph !== 'start') return 'wait'; if (h.pile > 0) return 'pile'; if (h.out > 0) return 'out'; if (h.fall > 0 || h.stun > 0) return 'down'; if (pk.own === h) return 'puck'; var ps = poss(m); return ps === 0 ? (pk.mode === 'pass' && pk.to === h ? 'recv' : 'mate') : ps === 1 ? 'opp' : 'loose'; }
+  function nearestOpp(m, p, needPuck) { var b = null, bd = 999, i; for (i = 3; i < 6; i++) { var o = m.pl[i]; if (o.out > 0 || o.pile > 0 || (needPuck && m.puck.own !== o)) continue; var d = dist(o, p); if (d < bd) { bd = d; b = o; } } return b ? { p: b, d: bd } : null; }
+  // до трёх кнопок под правый палец: что сейчас можно сделать
+  function buttons(m) {
+    var c = ctx(m), h = m.hero, no = h.commit > 0, B = [], n;
+    if (c === 'pile') return [{ id: 'tap', t: 'ТАПАЙ!', on: 1, big: 1 }]; if (c === 'out') return [{ id: 'tap', t: 'ВЫЛЕЗАЙ!', on: 1, big: 1 }]; if (c === 'wait' || c === 'down') return [{ id: '', t: c === 'down' ? 'ВСТАЮ…' : '', on: 0 }];
+    if (c === 'puck') return [{ id: 'pass', t: 'ПАС', on: 1 }, { id: 'shot', t: 'БРОСОК', hold: 1, on: 1 }, { id: 'deke', t: 'ФИНТ', on: h.dekeCd <= 0 }];
+    if (c === 'recv') B.push({ id: 'one', t: 'С ЛЁТА', on: !m.one }); else if (c === 'mate') B.push({ id: 'call', t: 'ДАЙ!', on: m.callT < m.T }); else if (c === 'loose') B.push({ id: '', t: '', on: 0 }); if (c === 'recv' || c === 'mate' || c === 'loose') { B.push({ id: 'dash', t: 'РЫВОК', on: h.dashCd <= 0 && !no });
+      n = nearestOpp(m, h); if (c !== 'loose' && m.hats > 0 && n && n.d < 44 && !(n.p.blind > 0)) B.push({ id: 'hat', t: 'ШАПКА', on: !no, yard: 1 }); else if (c === 'loose') B.push({ id: 'shove', t: 'ТОЛЧОК', on: !no && n && n.d < 50 }); return B; }
+    n = nearestOpp(m, h, true); B.push({ id: 'poke', t: 'ТЫЧОК', on: !no && h.pokeCd <= 0 }); B.push({ id: 'cover', t: 'ПЕРЕКРЫТЬ', hold: 1, on: !no });
+    if (m.snow > 0 && n && n.d > 80 && !m.ball) B.push({ id: 'snow', t: 'СНЕЖОК', on: 1, yard: 1 }); else B.push({ id: 'shove', t: 'ТОЛЧОК', on: !no }); return B;
+  }
+  function press(m, id) {
+    var h = m.hero, pk = m.puck, c = ctx(m), i, o, n;
+    if (id === 'tap') { if (h.pile > 0) { h.pile = Math.max(0.05, h.pile - 0.14); m.pile && (m.pile.taps = (m.pile.taps || 0) + 1); } else if (h.out > 0 && !h.home) h.out = Math.max(0.05, h.out - 0.16); return; }
+    if (m.ph !== 'play' || busy(h) || h.commit > 0) return;
+    if (id === 'pass' && c === 'puck') { var best = null, bv = -9, jl = hyp(m.inp.jx, m.inp.jy);
+      for (i = 1; i < 3; i++) { o = m.pl[i]; if (busy(o)) continue; var ln = passLine(m, h, o, 1), d = dist(o, h) || 1, v = (ln ? 1 : 0) + (jl > 0.3 ? 1.6 * ((o.x - h.x) * m.inp.jx + (o.y - h.y) * m.inp.jy) / d / jl : xg(m, 0, o.x, o.y) + Math.min(nearOpp(m, 0, o.x, o.y), 50) / 100); if (v > bv) { bv = v; best = [o, ln]; } }
+      if (best) passTo(m, h, best[0], best[1], hot(m) ? 0.11 : 0.02); m.hold = 0; }
+    else if (id === 'shot' && c === 'puck') { if (m.hold <= 0) m.hold = 0.001; }
+    else if (id === 'deke' && c === 'puck' && h.dekeCd <= 0) heroDeke(m);
+    else if (id === 'call' && c === 'mate') { m.callT = m.T + 1.3; ev(m, 'call', h); }
+    else if (id === 'one' && c === 'recv') { m.one = true; }
+    else if (id === 'dash' && h.dashCd <= 0) { var jx = m.inp.jx, jy = m.inp.jy, l = hyp(jx, jy); if (l < 0.3) { jx = pk.x - h.x; jy = pk.y - h.y; l = hyp(jx, jy) || 1; } h.vx = jx / l * 300; h.vy = jy / l * 300; h.dashT = 0.26; h.dashCd = DASHCD; h.act = 'dash'; h.actT = 0.26; ev(m, 'dash', h); }
+    else if (id === 'poke' && c === 'opp' && h.pokeCd <= 0) heroPoke(m);
+    else if (id === 'cover' && c === 'opp') m.cover = true;
+    else if (id === 'shove') { n = nearestOpp(m, h); if (n && n.d < 50) { var dd = n.d || 1; h.vx = (n.p.x - h.x) / dd * 300; h.vy = (n.p.y - h.y) / dd * 300; h.commit = 0.24; h.shv = { p: n.p, d0: n.d }; h.act = 'shove'; h.actT = 0.3; m.st.shove++; ev(m, 'shv', h); } }
+    else if (id === 'snow' && m.snow > 0 && pk.own && pk.own.t === 1) { m.snow--; m.ball = { x: 60 + m.rnd() * 200, y: YT - 14, to: pk.own, t: 0.45, d: 0.45 }; ev(m, 'ball', pk.own); }
+    else if (id === 'hat' && m.hats > 0) { n = nearestOpp(m, h); if (n && n.d < 44 && pk.own !== n.p) { m.hats--; n.p.blind = 2.6; n.p.hat = 2.6; ev(m, 'hat', n.p, h); } }
+  }
+  function unpress(m, id) {
+    if (id === 'shot') { if (m.hold > 0 && m.puck.own === m.hero && m.ph === 'play') heroShot(m, cl(m.hold / (BREATH * (m.heat < COOL ? 0.75 : 1)), 0, 1)); m.hold = 0; }
+    if (id === 'cover') m.cover = false;
+  }
+  function heroDeke(m) {
+    var h = m.hero, jx = m.inp.jx, jy = m.inp.jy, l = hyp(jx, jy), n = nearestOpp(m, h), wall = h.x < XL + 34 ? -1 : h.x > XR - 34 ? 1 : 0;
+    h.dekeCd = DEKECD; m.st.deke++;
+    if (wall && n && n.d < 60 && n.p.y < h.y + 10) {   // обводка через борт: шайба от борта вперёд, сам мимо соперника
+      var pk = m.puck; release(m, h, wall < 0 ? XL + 1 : XR - 1, h.y - 30, 330, 'free', null); pk.noP = null; pk.self = m.T + 0.9; h.vx = -wall * 120; h.vy = -250; h.dashT = 0.3; h.dekeT = 0.4; m.st.bank++; ev(m, 'wall', h); return; }
+    if (l < 0.3) { if (n) { jx = -(n.p.y - h.y); jy = n.p.x - h.x; if (jx * (CX - h.x) < 0) { jx = -jx; jy = -jy; } } else { jx = 1; jy = 0; } l = hyp(jx, jy) || 1; }
+    h.vx = h.vx * 0.4 + jx / l * 250; h.vy = h.vy * 0.4 + jy / l * 250; h.dekeT = hot(m) ? 0.22 : 0.34; h.dashT = 0.18; h.act = 'deke'; h.actT = 0.3; ev(m, 'deke', h);
+  }
+  /* тычок: вплотную надёжен, издалека нет; в замах соперника проходит всегда; после промаха проносит мимо */
+  function heroPoke(m) {
+    var h = m.hero, pk = m.puck, c = pk.own; if (!c) return; var d = hyp(pk.x - h.x, pk.y - h.y), wind = c.tele && c.tele.k === 'shot', p, H = hot(m);
+    m.st.poke++; h.act = 'poke'; h.actT = 0.3; h.pokeCd = 0.5; h.fx = (pk.x - h.x) / (d || 1); h.fy = (pk.y - h.y) / (d || 1);
+    if (d > POKEF) p = 0; else if (c.dekeT > 0) p = 0; else if (wind && d <= 30) p = 1; else if (d <= POKEN) p = (H ? 0.5 : m.heat < COOL ? 0.9 : 0.75) * (1 - (c.cfg.guard || 0)); else p = 0.14 * (1 - (c.cfg.guard || 0));
+    if (m.rnd() < p) { m.st.pokeOk++; heat(m, -0.07); c.stun = 0.35; c.tele = null; if (d <= POKEN + 4 && m.rnd() < 0.7) take(m, h, 'steal'); else { loose(m, h.fx * 90 + gauss(m) * 60, h.fy * 90 + gauss(m) * 60, c); m.st.steal++; } ev(m, 'pokeOk', h); }
+    else { m.st.pokeMiss++; heat(m, 0.11); var k = H ? 300 : 230; h.vx = h.fx * k; h.vy = h.fy * k; h.commit = H ? 1.25 : 0.95; h.pokeCd = 1.4; m.lastLunge = m.T; m.cover = false; c.boost = 1.6; ev(m, 'pokeMiss', h); }
+  }
+  /* толчок дошёл до соперника: у борта прижал, сильный у борта: через борт в сугроб */
+  function shoveHit(m, a, b, strong) {
+    var pk = m.puck, had = pk.own === b, dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy) || 1, wx = b.x < XL + 22 ? -1 : b.x > XR - 22 ? 1 : 0, wy = b.y < YT + 22 ? -1 : b.y > YB - 22 ? 1 : 0, toW = wx * dx / d + wy * dy / d;
+    if (b.dekeT > 0) { a.stun = 0.7; a.act = 'miss'; a.actT = 0.7; if (a.hero) { heat(m, 0.08); m.lastLunge = m.T; } ev(m, 'shvMiss', a); return; }
+    if (had) { loose(m, dx / d * 110 + gauss(m) * 50, dy / d * 110 + gauss(m) * 50, b); if (a.hero) m.st.steal++; }
+    if (a.hero && !had) { m.rude++; if (m.rude === 2) ev(m, 'warn'); else if (m.rude >= 3) { m.rude = 0; ev(m, 'foul'); if (pk.own && pk.own.t === 0) { loose(m, 0, 0, pk.own); } var o = m.pl[3]; if (!busy(o) && !pk.own) { pk.x = o.x; pk.y = o.y; take(m, o, 'foul'); } } }
+    if ((wx || wy) && toW > 0.35 && (strong || a.cfg.strong) && !(b.cfg.guard >= 0.5) && pileTry(m, b.x, b.y) === false) { overBoard(m, b, wx, wy, a); return; }
+    b.vx = dx / d * 150; b.vy = dy / d * 150; b.stun = (wx || wy) && toW > 0.2 ? 0.85 : 0.5; b.tele = null; ev(m, 'shvOk', b, (wx || wy) ? 1 : 0);
+  }
+  function overBoard(m, b, wx, wy, by) { b.out = b.hero ? 2.3 : 2.6; b.ox = wx ? (wx < 0 ? XL - 13 : XR + 13) : cl(b.x, XL + 20, XR - 20); b.oy = wx ? cl(b.y, YT + 24, YB - 24) : (wy < 0 ? YT - 12 : YB + 16); b.vx = b.vy = 0; b.tele = null; b.home = 0; m.st.over[b.t]++; if (b.hero) m.lastOut = m.T; ev(m, 'over', b, by); }
+  function pileTry(m, x, y) {   // куча-мала у борта: трое и больше рядом
+    if (m.pileCd > 0 || m.pile) return false; var near = [], i; for (i = 0; i < 6; i++) { var p = m.pl[i]; if (p.out > 0) continue; if (hyp(p.x - x, p.y - y) < 34) near.push(p); } if (near.length < 3) return false;
+    var pk = m.puck; if (hyp(pk.x - x, pk.y - y) > 60) return false; if (pk.own) loose(m, 0, 0, null); pk.vx = pk.vy = 0; pk.x = cl(x, XL + 8, XR - 8); pk.y = cl(y, YT + 8, YB - 8); pk.mode = 'pile';
+    m.pile = { x: pk.x, y: pk.y, taps: 0, who: near }; m.pileCd = 30; m.st.pile++;
+    for (i = 0; i < near.length; i++) { p = near[i]; p.pile = p.hero ? 1.75 : p.t === 0 ? 1.5 + m.rnd() * 0.2 : 1.52 - m.tier * 0.09 + m.rnd() * 0.2; p.tele = null; p.vx = p.vy = 0; p.stun = 0; p.commit = 0; p.x += (pk.x - p.x) * 0.5; p.y += (pk.y - p.y) * 0.5; }
+    m.cover = false; m.hold = 0; ev(m, 'pile'); return true;
+  }
+
+  /* ---------- игра команд ---------- */
+  var CUR = null;
+  function go(p, tx, ty, k, stop) {
+    // ворота с сеткой на пути: объехать через ближний к цели край
+    if (CUR) for (var gi = 0; gi < 2; gi++) { var g = CUR.G[gi]; if (!g.net) continue; var u0 = gU(g, p.x, p.y), s0 = gS(g, p.x, p.y), u1 = gU(g, tx, ty), s1 = gS(g, tx, ty), md = g.dep / 2;
+      if ((s0 - md) * (s1 - md) < 0 || (Math.abs(s0 - md) < md + 8 && Math.abs(s1 - md) < md + 8 && u0 * u1 < 0)) { var kk = (md - s0) / ((s1 - s0) || 1), uc = Math.abs(s1 - s0) < 1 ? 0 : u0 + (u1 - u0) * kk; if (Math.abs(uc) < g.hw + 9) { var sd = Math.abs(u1) > 4 ? (u1 < 0 ? -1 : 1) : (u0 < 0 ? -1 : 1), q = gP(g, sd * (g.hw + 15), Math.abs(u0) < g.hw + 10 ? (s0 < md ? -8 : g.dep + 12) : md); if (hyp(q[0] - p.x, q[1] - p.y) > 5) { tx = q[0]; ty = q[1]; stop = 1; } } } }
+    var dx = tx - p.x, dy = ty - p.y, d = hyp(dx, dy); if (d < (stop || 4)) { p.wx = p.wy = 0; return d; } var s = p.max * (k || 1) * Math.min(1, d / 14 + 0.25); p.wx = dx / d * s; p.wy = dy / d * s; return d; }
+  function aiPoke(m, q, c) {
+    var d = hyp(m.puck.x - q.x, m.puck.y - q.y), dx = (m.puck.x - q.x) / (d || 1), dy = (m.puck.y - q.y) / (d || 1); q.act = 'poke'; q.actT = 0.3; q.pokeCd = q.cfg.pokeE * (0.7 + m.rnd() * 0.6); q.fx = dx; q.fy = dy;
+    var p = d > 27 || c.dekeT > 0 ? 0 : q.cfg.steal * (1 - (c.cfg.guard || 0)) * (c.hero && hot(m) ? 1.25 : 1) * (c.tele ? 1.3 : 1); if (p > 0 && c.hero && m.hold > 0.2) p = Math.max(p, 0.8);
+    if (m.rnd() < p) { c.stun = 0.3; c.tele = null; if (c.hero) { m.st.give++; m.lastGive = m.T; heat(m, 0.1); m.hold = 0; } if (m.rnd() < 0.6) take(m, q, 'steal'); else loose(m, dx * 80 + gauss(m) * 60, dy * 80 + gauss(m) * 60, c); ev(m, 'aiPoke', q, c); }
+    else { q.vx = dx * 210; q.vy = dy * 210; q.commit = 0.75; if (c.hero) heat(m, -0.03); ev(m, 'aiMiss', q, c); }
+  }
+  function carry(m, p) {
+    var c = p.cfg, g = m.G[1 - p.t], dG = hyp(g.cx - p.x, g.cy - p.y), q0 = xg(m, p.t, p.x, p.y, c.err), i, o, tick = 0.12;
+    p.think -= 1 / 60; if (p.tele || p.think > 0) return; p.think = tick;
+    var s = gS(g, p.x, p.y), no = nearOpp(m, p.t, p.x, p.y), best = null, bv = -9, need = p.t === 0 && m.callT > m.T;
+    // бросок: шанс хороший, или держит слишком долго
+    if (p.holdT > 0.25 && !need && (q0 > c.thr * (p.holdT > 3 ? 0.6 : 1) || (p.holdT > 5.5 && s < -10 && Math.abs(p.y - g.cy) < ZONE - 4))) { var hx = m.hero; if (!(p.t === 0 && !busy(hx) && xg(m, 0, hx.x, hx.y, 0.1) > q0 + 0.08 && passLine(m, p, hx) && q0 < 0.5)) { var a = aimAt(m, p, 0); p.tele = { k: 'shot', t: c.wind, d: c.wind, tx: a[0], ty: a[1] }; ev(m, 'wind', p); return; } }
+    for (i = 0; i < 3; i++) { o = m.pl[p.t * 3 + i]; if (o === p || busy(o)) continue; var ln = passLine(m, p, o, c.wall || c.sweep); if (!ln) continue; if (ln[2] && !(c.wall || c.sweep || o.hero || m.rnd() < 0.5)) continue;
+      var v = xg(m, p.t, o.x, o.y, o.hero ? 0.1 : o.cfg.err, 1) * 1.7 + (gS(g, o.x, o.y) - s) / 420 + Math.min(nearOpp(m, p.t, o.x, o.y), 50) / 130 - (p.nb === o && p.nbT > m.T ? 0.55 : 0) - (ln[2] ? 0.08 : 0) + (o.hero ? 0.12 + (need ? 2 : 0) : 0);
+      if (v > bv) { bv = v; best = [o, ln]; } }
+    var cv = q0 * 1.7 + 0.42 - (no < 24 ? 0.25 : 0) - (p.holdT > 3.5 ? 0.3 : 0) - c.pass * 0.12;
+    if (best && (need && best[0].hero || (bv > cv && p.holdT >= c.hold))) {
+      if (c.fake && !p.faked && m.rnd() < c.fake) { p.faked = 1; p.tele = { k: 'fake', t: c.teleP, d: c.teleP, to: best[0] }; return; }
+      p.faked = 0; p.tele = { k: 'pass', t: need ? 0.12 : c.teleP, d: c.teleP, to: best[0], ln: best[1] }; return; }
+    // дворники: под нажимом на своей половине выметают шайбу вдоль борта
+    if (c.sweep && no < 26 && s < -250 && p.holdT > 0.3) { var sx = p.x < CX ? XL + 2 : XR - 2; release(m, p, sx, p.y + (p.t ? 1 : -1) * 90, 380, 'free', null); m.puck.noT = 0.5; ev(m, 'sweep', p); return; }
+    if (no < 34 && p.dekeCd <= 0 && m.rnd() < c.deke) { var n = null, nd = 99; for (i = 0; i < 6; i++) { o = m.pl[i]; if (o.t !== p.t && !busy(o) && dist(o, p) < nd) { nd = dist(o, p); n = o; } } if (n) { var px = -(n.y - p.y), py = n.x - p.x, l = hyp(px, py) || 1; if (px * (CX - p.x) < 0) { px = -px; py = -py; } p.vx += px / l * 200; p.vy += py / l * 200; p.dekeT = 0.3; p.dekeCd = 2.6; p.tell = 0.18; ev(m, 'aiDeke', p); } }
+  }
+  function carryMove(m, p) {
+    var g = m.G[1 - p.t], side = p.x < g.cx ? -1 : 1, s = gS(g, p.x, p.y), tp = gP(g, (g.kind === 'shov' ? 1 : side) * (s > -70 ? 10 : 26) * (g.kind === 'shov' ? (g.dx > 0 ? -1 : 1) * 0.6 : g.dx > 0 ? 1 : -1), -(g.gkd || 44)), dx = tp[0] - p.x, dy = tp[1] - p.y, d = hyp(dx, dy) || 1, i;
+    if (s > -6) { tp = gP(g, side * (g.hw + 34) * (g.dx > 0 ? 1 : -1), -30); dx = tp[0] - p.x; dy = tp[1] - p.y; d = hyp(dx, dy) || 1; }
+    dx /= d; dy /= d; for (i = 0; i < 6; i++) { var o = m.pl[i]; if (o.t === p.t || busy(o)) continue; var ox = p.x - o.x, oy = p.y - o.y, od = hyp(ox, oy) || 1; if (od < 52) { var w = (52 - od) / 52 * 1.5, cr = dx * oy - dy * ox; dx += (ox / od * 0.5 + (cr > 0 ? -dy : dy) * 0.8) * w; dy += (oy / od * 0.5 + (cr > 0 ? dx : -dx) * 0.8) * w; } }
+    d = hyp(dx, dy) || 1; var k = p.tele ? (p.tele.k === 'shot' ? 0.3 : 0.75) : d < 0.2 ? 0 : 0.96; if (hyp(tp[0] - p.x, tp[1] - p.y) < 8 && !p.tele) k = 0.2; p.wx = dx / d * p.max * k; p.wy = dy / d * p.max * k;
+  }
+  // партнёр без шайбы ищет открытое место: линия от хозяина шайбы свободна, рядом никого, оттуда можно забить
+  var SPOTS = [[-62, -52], [62, -52], [-40, -104], [40, -104], [0, -150], [-74, 24], [74, 24], [0, -66]];
+  function openSpot(m, p, c) {
+    if (p.spot && p.spotT > m.T) return p.spot; var g = m.G[1 - p.t], best = null, bv = -9, i, other = null;
+    for (i = 0; i < 3; i++) { var o = m.pl[p.t * 3 + i]; if (o !== p && o !== c) other = o; }
+    for (i = 0; i < SPOTS.length; i++) { var q = gP(g, SPOTS[i][0], SPOTS[i][1]); q[0] = cl(q[0], XL + 12, XR - 12); q[1] = cl(q[1], YT + 12, YB - 12);
+      var v = (lane(m, p.t, c.x, c.y, q[0], q[1], 3) ? 1 : 0) + Math.min(nearOpp(m, p.t, q[0], q[1]), 60) / 70 + xg(m, p.t, q[0], q[1], p.cfg.err, 1) * 1.6 - hyp(q[0] - p.x, q[1] - p.y) / 260 - (hyp(q[0] - c.x, q[1] - c.y) < 56 ? 0.8 : 0) + m.rnd() * 0.25;
+      if (other && other.spot && hyp(other.spot[0] - q[0], other.spot[1] - q[1]) < 56) v -= 1; if (other && other.hero && hyp(other.x - q[0], other.y - q[1]) < 50) v -= 0.8; if (p.spot && p.spot[2] === i) v += 0.3; if (v > bv) { bv = v; best = [q[0], q[1], i]; } }
+    p.spot = best; p.spotT = m.T + 0.7 + m.rnd() * 0.5; return best;
+  }
+  function defend(m, t) {
+    var pk = m.puck, c = pk.own && pk.own.t !== t ? pk.own : pk.mode === 'pass' && pk.to && pk.to.t !== t ? pk.to : null, g = m.G[t], gf = gP(g, 0, -10), i, p, hp = m.help[t];
+    // твоего обыграли: ближний партнёр бросает своего и идёт на шайбу
+    if (c && !c.gk) { var mk = m.pl[t * 3 + c.k], beat = busy(mk) || mk.commit > 0.25 || (hyp(mk.x - gf[0], mk.y - gf[1]) > hyp(c.x - gf[0], c.y - gf[1]) + 14 && dist(mk, c) > 24);
+      if (beat && !hp) { var b = null, bd = 9e9; for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p === mk || p.hero || busy(p)) continue; var d = dist(p, c) + hyp(p.x - gf[0], p.y - gf[1]) * 0.3; if (d < bd) { bd = d; b = p; } } if (b) { m.help[t] = hp = b; hp.helpC = c; hp.helpT = m.T; } }
+      else if (hp && (!beat && m.T - hp.helpT > 0.6 || busy(hp) || hp.helpC !== c)) m.help[t] = hp = null; } else m.help[t] = hp = null;
+    for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p.hero && !m.allAI || busy(p) || p.commit > 0) continue;
+      var mkp = hp === p ? c : markOf(m, p), onC = mkp === c && c, gx = gf[0] - mkp.x, gy = gf[1] - mkp.y, gd = hyp(gx, gy) || 1, gap = onC ? p.cfg.press : 20, tx, ty;
+      if (mkp.out > 0) { mkp = c || mkp; onC = !!c; gx = gf[0] - mkp.x; gy = gf[1] - mkp.y; gd = hyp(gx, gy) || 1; }
+      gap = Math.min(gap, gd * 0.6); tx = mkp.x + gx / gd * gap + mkp.vx * 0.12; ty = mkp.y + gy / gd * gap + mkp.vy * 0.12;
+      if (!onC) { var sag = p.cfg.sag * cl((gd - 60) / 120, 0, 1), kp = gP(g, cl(gU(g, pk.x, pk.y) * 0.4, -g.hw, g.hw), -12); tx += (kp[0] - tx) * sag; ty += (kp[1] - ty) * sag; if (c) { tx += (c.x - tx) * 0.12; ty += (c.y - ty) * 0.12; } }
+      if (onC && pk.own === c) { if (gS(m.G[c.t], c.x, c.y) > -8 || c.holdT > 4.5) { tx = pk.x; ty = pk.y; } else if ((c.sp || 0) < 40) { tx = pk.x + gx / gd * 10; ty = pk.y + gy / gd * 10; } }   // стоит с шайбой или спрятался за своими воротами: идти прямо на шайбу
+      go(p, tx, ty, 1, 3);
+      // сторож: бросок летит, а он у своих ворот: шагает под шайбу
+      if (pk.mode === 'shot' && pk.by.t !== t && hyp(p.x - g.cx, p.y - g.cy) < 36) { var vs = pk.vx * g.nx + pk.vy * g.ny, s0 = gS(g, pk.x, pk.y); if (vs > 1 && s0 < 0) { var cu = cl(gU(g, pk.x + pk.vx * (-s0 / vs), pk.y + pk.vy * (-s0 / vs)), -g.hw, g.hw), kq = gP(g, cu, -6); go(p, kq[0], kq[1], 1, 1); } }
+      if (onC && pk.own === c && !p.tele && p.pokeCd <= 0) { var dp = hyp(pk.x - p.x, pk.y - p.y);
+        if (p.cfg.rough && dp < 24 && (c.x < XL + 30 || c.x > XR - 30 || c.y < YT + 30 || c.y > YB - 30) && m.rnd() < 0.05) p.tele = { k: 'shove', t: 0.36, d: 0.36, c: c };
+        else if (dp < 23 && m.rnd() < (c.tele ? 0.2 : 0.07)) p.tele = { k: 'poke', t: 0.26, d: 0.26, c: c }; }
+      else if (!onC && c && pk.own === c && !p.tele && p.pokeCd <= 0 && (c.tele && c.tele.k === 'shot' || c.hero && m.hold > 0.15) && hyp(pk.x - p.x, pk.y - p.y) < 21 && m.rnd() < 0.12) p.tele = { k: 'poke', t: 0.2, d: 0.2, c: c };
+      // соседи: шапка на глаза Малому, раз за матч
+      if (p.cfg.hat && !m.hatDone && m.T > 18 && pk.own !== m.hero && !busy(m.hero) && dist(p, m.hero) < 17 && m.rnd() < 0.03) { m.hatDone = 1; m.hero.blind = 1.9; m.hero.hat = 1.9; ev(m, 'hat', m.hero, p); }
+    }
+  }
+  function offense(m, t) {
+    var pk = m.puck, c = pk.own && pk.own.t === t ? pk.own : pk.to, i, p; if (!c) return;
+    for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p.hero && !m.allAI || busy(p) || p.commit > 0) continue;
+      if (p === pk.own) { carry(m, p); if (pk.own === p) carryMove(m, p); continue; }
+      if (pk.mode === 'pass' && pk.to === p) { var k = ((p.x - pk.x) * pk.vx + (p.y - pk.y) * pk.vy) / (pk.vx * pk.vx + pk.vy * pk.vy || 1); if (pk.bank) go(p, p.x, p.y, 0); else go(p, pk.x + pk.vx * Math.max(0, k), pk.y + pk.vy * Math.max(0, k), 1, 2); continue; }
+      if (p.k === 2) { var og = m.G[t], hq = gP(og, cl(gU(og, pk.x, pk.y) * 0.45, -60, 60), -(40 + (1 - p.cfg.sag) * 105)); go(p, hq[0], hq[1], 0.9, 4); continue; }   // третий страхует сзади: сторож у ворот, остальные у черты
+      var s = openSpot(m, p, c.gk ? p : c); go(p, s[0], s[1], 0.95, 5); }
+  }
+  function chase(m) {   // шайба ничья: от каждой команды ближний идёт на неё, остальные занимают места
+    var pk = m.puck, t, i, p, lead = 0.25, px = cl(pk.x + pk.vx * lead, XL + 4, XR - 4), py = cl(pk.y + pk.vy * lead, YT + 4, YB - 4);
+    for (t = 0; t < 2; t++) { var b = null, bd = 9e9; for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (busy(p) || p.commit > 0) continue; var d = hyp(p.x - px, p.y - py) / p.max; if (d < bd) { bd = d; b = p; } }
+      for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p.hero && !m.allAI || busy(p) || p.commit > 0) continue; if (p === b || (b && b.hero && !m.allAI && bd > 0.5 && i === 1)) go(p, px, py, 1, 1);
+        else { var g = m.G[t], own = gS(g, pk.x, pk.y) > -230, q = own ? gP(g, (p.k === 1 ? -1 : 1) * 34, -46) : gP(m.G[1 - t], (p.k === 1 ? -1 : 1) * 56, -80 - p.k * 30); go(p, q[0], q[1], 0.85, 6); } } }
+  }
+  function teleStep(m, p, dt) {
+    var tl = p.tele, pk = m.puck; if (!tl) return; tl.t -= dt; if (tl.k === 'shot' || tl.k === 'pass' || tl.k === 'fake') { if (pk.own !== p) { p.tele = null; return; } }
+    if (tl.t > 0) return; p.tele = null;
+    if (tl.k === 'shot') shoot(m, p, tl.tx, tl.ty, p.cfg.err, p.cfg.pow, false);
+    else if (tl.k === 'pass') { if (!busy(tl.to)) { var ln = passLine(m, p, tl.to, 1); passTo(m, p, tl.to, ln || tl.ln, 0.03); } }
+    else if (tl.k === 'fake') { p.think = 0.25; p.holdT = Math.max(p.holdT, 0.3); }
+    else if (tl.k === 'poke') { if (pk.own === tl.c && !(hyp(pk.x - p.x, pk.y - p.y) > 27 && m.rnd() < (p.cfg.patient || 0))) aiPoke(m, p, tl.c); else p.pokeCd = 0.4; }
+    else if (tl.k === 'shove') { var c = tl.c; if (pk.own === c && dist(p, c) < 26 && !busy(c)) { p.act = 'shove'; p.actT = 0.3; p.pokeCd = 1.6; if (c.dekeT > 0) { p.stun = 0.7; ev(m, 'shvMiss', p); } else { if (c.hero) { m.st.give++; m.lastGive = m.T; heat(m, 0.12); m.hold = 0; } shoveHit(m, p, c, m.rnd() < 0.55); } } }
+  }
+  function goalie(m, g, dt) {
+    var gl = m.G[g.t], pk = m.puck, lim = gl.hw - 6, tu;
+    if (pk.own === g) { g.holdT -= dt; if (g.holdT <= 0) { var b = null, bv = -9, i; for (i = 0; i < 3; i++) { var o = m.pl[g.t * 3 + i]; if (busy(o)) continue; var v = nearOpp(m, g.t, o.x, o.y) - dist(o, g) * 0.15 + (lane(m, g.t, g.x, g.y, o.x, o.y) ? 40 : 0); if (v > bv) { bv = v; b = o; } } if (b) passTo(m, g, b, [b.x, b.y, 0], 0.02); else loose(m, 0, gl.ny * -120, g); } return; }
+    if (pk.mode === 'shot' && pk.shot && m.T - pk.shot.T > 0.09) { var s0 = gS(gl, pk.x, pk.y), vs = pk.vx * gl.nx + pk.vy * gl.ny; tu = vs > 1 ? gU(gl, pk.x + pk.vx * (-s0 / vs), pk.y + pk.vy * (-s0 / vs)) : g.u; }
+    else tu = gU(gl, pk.x, pk.y) * cl(1 - (-gS(gl, pk.x, pk.y)) / 260, 0.25, 0.8);
+    tu = cl(tu, -lim, lim); var sp = (g.t ? 100 + m.tier * 0 : 96) * dt; g.mv = Math.abs(tu - g.u) > 1 ? (tu > g.u ? 1 : -1) : 0; g.u += cl(tu - g.u, -sp, sp); var q = gP(gl, g.u, -5); g.x = q[0]; g.y = q[1];
+  }
+
+  /* ---------- движение ---------- */
+  function movePl(m, p, dt) {
+    if (p.out > 0) { p.out -= dt; if (p.out <= 0) { p.x = cl(p.ox, XL + 10, XR - 10); p.y = cl(p.oy, YT + 10, YB - 10); p.vx = p.vy = 0; p.stun = 0.25; p.home = 0; ev(m, 'back', p); } return; }
+    if (p.pile > 0) { p.pile -= dt; if (p.pile <= 0 && m.pile && m.puck.mode === 'pile') { m.puck.mode = 'free'; m.puck.x = p.x; m.puck.y = p.y; take(m, p, 'pile'); if (p.t === 1) m.lastPile = m.T; ev(m, 'pileUp', p); } return; }
+    var H = p.hero && !m.allAI, acc = (m.weather === 'frost' ? 380 : 560) * (H && hot(m) ? 0.6 : 1), mx = p.max, has = m.puck.own === p;
+    if (p.stun > 0 || p.fall > 0) { p.stun -= dt; p.fall -= dt; p.wx = p.wy = 0; acc = 420; }
+    if (has) mx *= H ? 0.87 : 0.9; if (p.boost > 0) { p.boost -= dt; if (has) mx *= 1.25; } if (H) { if (m.hold > 0) mx *= 0.45; if (m.cover) mx *= 0.62; if (p.blind > 0) mx *= 0.7; var jl = hyp(m.inp.jx, m.inp.jy), jk = jl > 1 ? 1 / jl : 1, bx = 0, by = 0; if (p.blind > 0) { bx = Math.sin(m.T * 5) * 0.6; by = Math.cos(m.T * 3.7) * 0.6; } p.wx = (m.inp.jx * jk + bx) * mx; p.wy = (m.inp.jy * jk + by) * mx; if (p.stun > 0 || m.ph !== 'play') p.wx = p.wy = 0; }
+    else if (p.blind > 0) { p.wx = Math.sin(m.T * 4 + p.i) * mx * 0.5; p.wy = Math.cos(m.T * 3 + p.i * 2) * mx * 0.5; }
+    if (p.commit > 0) { p.commit -= dt; var dr = Math.exp(-1.6 * dt); p.vx *= dr; p.vy *= dr; }
+    else if (p.dashT > 0) { p.dashT -= dt; }
+    else { var dvx = p.wx - p.vx, dvy = p.wy - p.vy, dv = hyp(dvx, dvy), st = acc * dt; if (dv <= st) { p.vx = p.wx; p.vy = p.wy; } else { p.vx += dvx / dv * st; p.vy += dvy / dv * st; } }
+    p.x += p.vx * dt; p.y += p.vy * dt; var sp = hyp(p.vx, p.vy); p.st += sp * dt; p.sp = sp;
+    if (sp > 22 && !(p.actT > 0) && !(H && (m.hold > 0 || m.cover))) { var k = Math.min(1, dt * 12); p.fx += (p.vx / sp - p.fx) * k; p.fy += (p.vy / sp - p.fy) * k; }
+    else if ((H && (m.hold > 0 || m.cover)) || (p.tele && p.tele.k === 'shot')) { var tx = H && m.hold > 0 ? m.G[1].cx : p.tele ? p.tele.tx : m.puck.x, ty = H && m.hold > 0 ? m.G[1].cy : p.tele ? p.tele.ty : m.puck.y, dd = hyp(tx - p.x, ty - p.y) || 1; p.fx += ((tx - p.x) / dd - p.fx) * 0.3; p.fy += ((ty - p.y) / dd - p.fy) * 0.3; }
+    var fl = hyp(p.fx, p.fy) || 1; p.fx /= fl; p.fy /= fl;
+    if (p.dekeT > 0) p.dekeT -= dt; if (p.dekeCd > 0) p.dekeCd -= dt; if (p.dashCd > 0) p.dashCd -= dt; if (p.pokeCd > 0) p.pokeCd -= dt; if (p.actT > 0) p.actT -= dt; if (p.blind > 0) p.blind -= dt; if (p.hat > 0) p.hat -= dt; if (p.tell > 0) p.tell -= dt;
+    bound(p, 7, 0);
+    // чужие ворота с сеткой: не проехать насквозь
+    for (var gi = 0; gi < 2; gi++) { var g = m.G[gi]; if (!g.net) continue; var u = gU(g, p.x, p.y), s = gS(g, p.x, p.y); if (Math.abs(u) < g.hw + 5 && s > -4 && s < g.dep + 5) { var eu = g.hw + 5 - Math.abs(u), e0 = s + 4, e1 = g.dep + 5 - s, q; if (eu < e0 && eu < e1) q = gP(g, (u < 0 ? -1 : 1) * (g.hw + 5), s); else if (e0 < e1) q = gP(g, u, -4); else q = gP(g, u, g.dep + 5); p.x = q[0]; p.y = q[1]; } }
+  }
+  // борт коробки: прямые стенки и скруглённые углы. Отдаёт скорость удара о борт (0: не задел)
+  function bound(o, r, rest) {
+    var hit = 0, cx = o.x < XL + CORN ? XL + CORN : o.x > XR - CORN ? XR - CORN : 0, cy = o.y < YT + CORN ? YT + CORN : o.y > YB - CORN ? YB - CORN : 0, vn;
+    if (cx && cy) { var dx = o.x - cx, dy = o.y - cy, d = hyp(dx, dy), R = CORN - r; if (d > R) { dx /= d; dy /= d; o.x = cx + dx * R; o.y = cy + dy * R; vn = o.vx * dx + o.vy * dy; if (vn > 0) { o.vx -= (1 + rest) * vn * dx; o.vy -= (1 + rest) * vn * dy; hit = vn; } } return hit; }
+    if (o.x < XL + r) { o.x = XL + r; if (o.vx < 0) { hit = -o.vx; o.vx = -o.vx * rest; } } else if (o.x > XR - r) { o.x = XR - r; if (o.vx > 0) { hit = o.vx; o.vx = -o.vx * rest; } }
+    if (o.y < YT + r) { o.y = YT + r; if (o.vy < 0) { hit = Math.max(hit, -o.vy); o.vy = -o.vy * rest; } } else if (o.y > YB - r) { o.y = YB - r; if (o.vy > 0) { hit = Math.max(hit, o.vy); o.vy = -o.vy * rest; } }
+    return hit;
+  }
+  function collide(m) {
+    var i, j, a, b; for (i = 0; i < 6; i++) { a = m.pl[i]; if (a.out > 0 || a.pile > 0) continue; for (j = i + 1; j < 6; j++) { b = m.pl[j]; if (b.out > 0 || b.pile > 0) continue; var dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy); if (d < 13 && d > 0.01) { var k = (13 - d) / 2 / d; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; } } }
+    var h = m.hero; if (h.shv && h.commit > 0) { var t = h.shv.p, dd = dist(h, t); if (dd < 15 && !busy(t)) { var strong = h.shv.d0 > 20 || !!h.cfg.strong; h.shv = null; h.commit = 0; h.vx *= 0.3; h.vy *= 0.3; shoveHit(m, h, t, strong); } } else if (h.shv) { h.shv = null; h.stun = 0.45; heat(m, 0.05); ev(m, 'shvMiss', h); }
+  }
+  function goalIn(m, g, u) {
+    var pk = m.puck, t = 1 - g.t, sh = pk.shot, by = sh ? sh.by : pk.by, gk = m.gk[g.t];
+    if (gk && pk.own !== gk) { var gap = Math.abs(u - gk.u), ps = gap < 9 ? 0.94 : gap < 15 ? 0.6 : gap < 21 ? 0.22 : 0; if (sh && sh.one) ps *= 0.8; if (hyp(pk.vx, pk.vy) < 200) ps = gap < 15 ? 1 : ps;
+      if (m.rnd() < ps) { m.st.sv[g.t]++; gk.act = gap < 9 ? 'pad' : 'glove'; gk.actT = 0.5; ev(m, 'save', gk, by); if (sh && sh.by.hero) heat(m, 0.03); if (m.rnd() < 0.55) { pk.x = gk.x; pk.y = gk.y; take(m, gk, 'save'); gk.holdT = 0.7; } else { var sp = 150 + m.rnd() * 90, a = (m.rnd() - 0.5) * 2.2; loose(m, -g.nx * sp * Math.cos(a) + g.dx * sp * Math.sin(a), -g.ny * sp * Math.cos(a) + g.dy * sp * Math.sin(a), null); var q = gP(g, u, -6); pk.x = q[0]; pk.y = q[1]; pk.noP = gk; } return; } gk.act = 'lost'; gk.actT = 1.2; }
+    // издалека не считается: бросок был из-за черты
+    if (pk.ox != null && Math.abs(pk.oy - g.cy) > ZONE && pk.mode !== 'own') { m.st.far = (m.st.far || 0) + 1; ev(m, 'far', by); var dq = m.pl[g.t * 3 + 2]; if (busy(dq)) dq = m.pl[g.t * 3 + 1]; var fq = gP(g, 0, -30); loose(m, 0, 0, null); pk.x = fq[0]; pk.y = fq[1]; if (!busy(dq) && !(dq.hero && !m.allAI)) { dq.x = fq[0]; dq.y = fq[1]; take(m, dq, 'far'); } return; }
+    m.sc[t]++; m.ph = 'goal'; m.phT = 2; m.goalT = t; m.scorer = by; pk.vx *= 0.15; pk.vy *= 0.15; pk.mode = 'in'; m.hold = 0; m.cover = false;
+    if (t === 0) { if (by && by.hero) { m.st.hg++; heat(m, -0.18); } else { m.st.mg++; if (sh && sh.from && sh.from.hero) m.st.ha++; heat(m, -0.08); } m.why = ''; }
+    else { var w = 'team', h = m.hero, mine = m.pl[3], near = null; if (m.T - m.lastOut < 4 || h.out > 0) w = 'out'; else if (m.T - m.lastPile < 4) w = 'pile'; else if (m.T - m.lastLunge < 3.2) w = 'lunge'; else if (m.T - m.lastGive < 5) w = 'give'; else if (by === mine) w = sh && sh.hd < 32 ? 'near' : 'let'; else if (sh && sh.from === mine) w = 'pass';
+      if (w === 'team') { var mk = by && by.t === 1 && !by.gk ? m.pl[by.k] : m.pl[1]; near = mk.hero ? m.pl[1].name : mk.name; }
+      m.why = WHY[w] + (w === 'team' ? near + '.' : ''); m.st.why.push(w); if (w !== 'team') m.st.mine++; heat(m, w === 'team' ? 0.12 : 0.24); }
+    ev(m, 'goal', t, by);
+  }
+  function puckStep(m, dt) {
+    var pk = m.puck, i, p, g, gi, A = all(m);
+    if (pk.out > 0) { pk.out -= dt; if (pk.out <= 0) { var ix = cl(pk.x, XL + 20, XR - 20), iy = cl(pk.y, YT + 20, YB - 20); var d = hyp(CX - ix, CY - iy) || 1; pk.x = ix; pk.y = iy; pk.vx = (CX - ix) / d * 170 + gauss(m) * 60; pk.vy = (CY - iy) / d * 170 + gauss(m) * 60; pk.mode = 'free'; pk.tested = {}; pk.noP = null; ev(m, 'thrown'); } return; }
+    if (pk.mode === 'pile' || pk.mode === 'in' || pk.mode === 'dog') return;
+    if (pk.own) { p = pk.own; pk.x = p.x + p.fx * 9; pk.y = p.y + p.fy * 9; pk.vx = p.vx; pk.vy = p.vy; if (!p.gk) p.holdT += dt; if (busy(p)) loose(m, p.vx * 0.5, p.vy * 0.5, p);
+      // завёз шайбу в ворота сам
+      for (gi = 0; gi < 2; gi++) { g = m.G[gi]; if (pk.own && !pk.own.gk && pk.px != null) { var s0 = gS(g, pk.px, pk.py), s1 = gS(g, pk.x, pk.y); if (s0 <= 0 && s1 > 0 && Math.abs(gU(g, pk.x, pk.y)) < g.hw - 1 && !m.gk[gi]) { var by = pk.own; loose(m, 0, 0, null); pk.by = by; goalIn(m, g, gU(g, pk.x, pk.y)); } } }
+      pk.px = pk.x; pk.py = pk.y; return; }
+    if (pk.noT > 0) pk.noT -= dt;
+    var x0 = pk.x, y0 = pk.y; pk.x += pk.vx * dt; pk.y += pk.vy * dt;
+    if (pk.mode !== 'shot') { var f = Math.exp(-m.fr * (pk.mode === 'pass' ? 0.45 : 1) * dt); pk.vx *= f; pk.vy *= f; }
+    var sp = hyp(pk.vx, pk.vy);
+    // ворота: гол, сетка сзади и сбоку, штанги
+    for (gi = 0; gi < 2; gi++) { g = m.G[gi]; var a0 = gS(g, x0, y0), a1 = gS(g, pk.x, pk.y), u = gU(g, pk.x, pk.y), q;
+      if (a0 <= 0 && a1 > 0) { var k = a0 === a1 ? 0 : -a0 / (a1 - a0), uc = gU(g, x0 + (pk.x - x0) * k, y0 + (pk.y - y0) * k); if (Math.abs(uc) < g.hw - 1.5) { goalIn(m, g, uc); if (m.ph === 'goal') return; continue; } if (Math.abs(uc) < g.hw + 2.5) { pk.vx = -pk.vx * 0.5 + g.dx * (uc < 0 ? -1 : 1) * sp * 0.4; pk.vy = -pk.vy * 0.5 + g.dy * (uc < 0 ? -1 : 1) * sp * 0.4; pk.x = x0; pk.y = y0; if (pk.mode === 'shot') { pk.mode = 'free'; ev(m, 'post'); } pk.tested = {}; continue; } }
+      if (g.net && Math.abs(u) < g.hw + 1 && a1 > 0 && a1 < g.dep) { var eu = g.hw + 1 - Math.abs(u), eb = g.dep - a1; if (eu < eb) { q = gP(g, (u < 0 ? -1 : 1) * (g.hw + 1.5), a1); var vu = pk.vx * g.dx + pk.vy * g.dy; pk.vx -= 1.5 * vu * g.dx; pk.vy -= 1.5 * vu * g.dy; } else { q = gP(g, u, g.dep + 0.5); var vn = pk.vx * g.nx + pk.vy * g.ny; pk.vx -= 1.5 * vn * g.nx; pk.vy -= 1.5 * vn * g.ny; } pk.x = q[0]; pk.y = q[1]; if (pk.mode !== 'free') { pk.mode = 'free'; pk.to = null; } } }
+    // борт: отскок; сильный бросок мимо ворот иногда улетает за борт
+    var hit = bound(pk, 3, pk.mode === 'shot' ? 0.45 : 0.72);
+    if (hit > 0) { if (pk.mode === 'shot') { if (hit > 330 && m.rnd() < 0.16) { pk.out = 1.5; pk.mode = 'out'; pk.vx = pk.vy = 0; pk.y += pk.y < CY ? -14 : 14; if (pk.x < XL + 8) pk.x -= 14; else if (pk.x > XR - 8) pk.x += 14; m.st.outs++; ev(m, 'out'); return; } pk.mode = 'free'; pk.shot = null; ev(m, 'board'); } else if (hit > 120) ev(m, 'board'); pk.tested = {}; if (pk.mode === 'pass') pk.bank = 2; }
+    if (pk.mode === 'shot' && sp < 200) pk.mode = 'free'; if (pk.mode === 'pass' && sp < 110) { pk.mode = 'free'; pk.to = null; }
+    // кто дотянулся
+    var best = null, bd = 99;
+    for (i = 0; i < A.length; i++) { p = A[i]; if (busy(p) || (p === pk.noP && pk.noT > 0) || pk.tested[p.i]) continue; var d2 = hyp(p.x - pk.x, p.y - pk.y), H = p.hero && !m.allAI, rc = p.cfg.reach || 10;
+      if (p.gk) { if (pk.mode !== 'shot' && d2 < 10 && sp < 260) { take(m, p, 'gk'); p.holdT = 0.6; return; } continue; }
+      if (pk.self > m.T && !p.hero && d2 < 30) continue;
+      if (pk.mode === 'pass') { if (p === pk.to) { if (d2 < 15 && !(p.blind > 0 && m.rnd() < 0.5)) { take(m, p, 'pass'); return; } }
+        else if (p.t !== pk.by.t) { var r = H ? (m.cover ? 22 : 11) : rc; if (d2 < r) { pk.tested[p.i] = 1; if (m.rnd() < (H ? (m.cover ? 0.95 : 0.6) : p.commit > 0 ? 0.15 : p.cfg.cut)) { if (pk.by.hero) { m.st.give++; m.lastGive = m.T; heat(m, 0.1); } if (H) { m.st.cut++; heat(m, -0.06); } take(m, p, 'cut'); ev(m, 'cut', p); return; } } }
+        else if (d2 < 8) { take(m, p, 'pass'); return; } }
+      else if (pk.mode === 'shot') { var kp = hyp(p.x - m.G[p.t].cx, p.y - m.G[p.t].cy) < 32; if (p.t !== pk.by.t && d2 < (H && m.cover ? 14 : kp ? 12 : 9.5)) { pk.tested[p.i] = 1; if (m.rnd() < (H ? (m.cover ? 0.85 : 0.5) : kp ? 0.85 : 0.8)) { var a = m.rnd() * 6.28; pk.mode = 'free'; pk.vx = Math.cos(a) * 120; pk.vy = Math.sin(a) * 120; pk.shot = null; pk.tested = {}; ev(m, 'block', p); if (H) heat(m, -0.05); return; } } }
+      else if (d2 < PICK + (p.dashT > 0 ? 4 : 0) && d2 < bd && !(p.commit > 0.3)) { if (sp > 430 && m.rnd() < 0.5) { pk.tested[p.i] = 1; continue; } bd = d2; best = p; } }
+    if (best) take(m, best, 'free');
+  }
+  /* ---------- двор: мама, собака, снежок ---------- */
+  function yard(m, dt) {
+    var i, pk = m.puck; if (m.pileCd > 0) m.pileCd -= dt;
+    for (i = 0; i < m.plan.length; i++) { var e = m.plan[i]; if (e.done || m.T < e.T || m.ph !== 'play') continue; e.done = 1;
+      if (e.k === 'mom') { var c = [1, 2, 4, 5].filter(function (k) { return !busy(m.pl[k]) && pk.own !== m.pl[k]; }); if (c.length) { var p = m.pl[c[Math.floor(m.rnd() * c.length)]]; p.out = 7.5; p.home = 1; p.ox = p.x < CX ? XL - 13 : XR + 13; p.oy = cl(p.y, YT + 30, YB - 30); p.tele = null; ev(m, 'mom', p); } }
+      else if (e.k === 'dog') { m.dog = { x: CX + (m.rnd() - 0.5) * 120, y: YB + 20, t: 6, has: 0, fx: 0, fy: -1 }; ev(m, 'dog'); } }
+    var dg = m.dog; if (dg) { dg.t -= dt; var tx, ty; if (dg.has > 0) { dg.has -= dt; tx = dg.tx; ty = dg.ty; pk.x = dg.x + dg.fx * 8; pk.y = dg.y + dg.fy * 8; if (dg.has <= 0) { pk.mode = 'free'; pk.vx = pk.vy = 0; pk.tested = {}; pk.noP = null; dg.t = Math.min(dg.t, 1.5); dg.done = 1; ev(m, 'dogDrop'); } } else if (dg.done || dg.t < 1.5) { tx = dg.x; ty = YB + 40; } else { tx = pk.x; ty = pk.y; }
+      var d = hyp(tx - dg.x, ty - dg.y) || 1; dg.fx = (tx - dg.x) / d; dg.fy = (ty - dg.y) / d; dg.x += dg.fx * 215 * dt; dg.y += dg.fy * 215 * dt;
+      if (!dg.has && !dg.done && dg.t >= 1.5 && d < 10 && pk.mode !== 'pile' && pk.mode !== 'out' && !(pk.own && pk.own.gk) && m.ph === 'play') { if (pk.own) loose(m, 0, 0, null); pk.mode = 'dog'; pk.to = null; pk.shot = null; dg.has = 1.5; dg.tx = cl(CX + (m.rnd() - 0.5) * 180, XL + 20, XR - 20); dg.ty = cl(CY + (m.rnd() - 0.5) * 200, YT + 30, YB - 30); m.hold = 0; ev(m, 'dogGot'); }
+      if (dg.t <= 0 && !(dg.has > 0)) m.dog = null; }
+    var b = m.ball; if (b) { b.t -= dt; if (b.t <= 0) { m.ball = null; var o = b.to; if (!busy(o)) { o.stun = 1; o.tele = null; if (pk.own === o) loose(m, gauss(m) * 70, gauss(m) * 70, o); ev(m, 'ballHit', o); } } }
+  }
+  function step(m, dt) {
+    var i, p, pk = m.puck, A; m.T += dt; CUR = m;
+    if (m.ph === 'end') return;
+    if (m.ph === 'start') { m.phT -= dt; if (m.phT <= 0) m.ph = 'play'; }
+    if (m.ph === 'goal') { m.phT -= dt; for (i = 0; i < 6; i++) { p = m.pl[i]; p.wx = p.wy = 0; p.vx *= 0.9; p.vy *= 0.9; p.x += p.vx * dt; p.y += p.vy * dt; bound(p, 7, 0); if (p.out > 0) p.out -= dt; } if (m.phT <= 0) { if (m.sc[0] >= TO || m.sc[1] >= TO || m.decider || m.T >= LAMP) { if (m.sc[0] !== m.sc[1]) { m.ph = 'end'; ev(m, 'end'); return; } m.decider = true; } place(m, 1 - m.goalT); m.ph = 'start'; m.phT = 0.9; } return; }
+    if (m.ph === 'play' && m.T >= LAMP && !m.decider) { if (m.sc[0] !== m.sc[1]) { m.ph = 'end'; m.lamp = 1; ev(m, 'end'); return; } m.decider = true; ev(m, 'decider'); }
+    if (m.bot && !m.allAI) botStep(m, dt);
+    var H = !m.allAI; if (H) { if (m.hold > 0) { if (pk.own === m.hero) { m.hold += dt; heat(m, -0.05 * dt); } else m.hold = 0; } if (m.cover) { if (poss(m) === 1 && !busy(m.hero)) heat(m, -0.07 * dt); else m.cover = false; } heat(m, -0.012 * dt); }
+    if (m.ph === 'play') { var ps = poss(m); if (pk.mode === 'pile' || pk.mode === 'dog' || pk.mode === 'out') { for (i = 0; i < 6; i++) { p = m.pl[i]; if (!(p.hero && H) && !busy(p)) go(p, p.x, p.y, 0); } } else if (ps < 0) chase(m); else { offense(m, ps); defend(m, 1 - ps); }
+      for (i = 0; i < 6; i++) teleStep(m, m.pl[i], dt); } else for (i = 0; i < 6; i++) { m.pl[i].wx = m.pl[i].wy = 0; }
+    for (i = 0; i < 6; i++) movePl(m, m.pl[i], dt); collide(m);
+    for (i = 0; i < 2; i++) if (m.gk[i]) { goalie(m, m.gk[i], dt); if (m.gk[i].actT > 0) m.gk[i].actT -= dt; }
+    if (m.pile) { var any = false; for (i = 0; i < 6; i++) if (m.pl[i].pile > 0) any = true; if (!any || pk.mode !== 'pile') { if (pk.mode === 'pile') pk.mode = 'free'; for (i = 0; i < 6; i++) if (m.pl[i].pile > 0) { m.pl[i].pile = Math.min(m.pl[i].pile, 0.5); } if (!any) m.pile = null; } }
+    if (m.ph === 'play') { puckStep(m, dt / 2); if (m.ph === 'play') puckStep(m, dt / 2); yard(m, dt);
+      // шайба стоит, и никто не едет: подтолкнуть к ближнему (страховка от застревания)
+      if (!pk.own && pk.mode === 'free' && hyp(pk.vx, pk.vy) < 8) { m.idle += dt; if (m.idle > 3) { m.idle = 0; m.st.stuck++; if (m.dbg) console.log('stuck', pk.x | 0, pk.y | 0, m.pl.map(function (p) { return (p.x | 0) + ',' + (p.y | 0) + (busy(p) ? 'b' : '') + (p.commit > 0 ? 'c' : ''); }).join(' ')); pk.vx = (CX - pk.x) * 0.8; pk.vy = (CY - pk.y) * 0.8; } } else m.idle = 0; }
+  }
+  function result(m) { return { sc: m.sc.slice(), win: m.sc[0] > m.sc[1], lamp: !!m.lamp, sec: m.T, st: m.st, heat: m.heat, tier: m.tier }; }
+
+  /* ---------- боты за Малого: «стоит», «разумный», «бросается на всё» ---------- */
+  function botStep(m, dt) {
+    var h = m.hero, pk = m.puck, c = ctx(m), b = m.bb || (m.bb = { t: 0, tap: 0 }), st = m.bot, g = m.G[1], og = m.G[0], mine = m.pl[3], i, o;
+    m.inp.jx = m.inp.jy = 0; if (st === 'stand') return;
+    function to(x, y, stop) { var dx = x - h.x, dy = y - h.y, d = hyp(dx, dy); if (d < (stop || 5)) return; m.inp.jx = dx / d; m.inp.jy = dy / d; }
+    if (c === 'pile' || c === 'out') { b.tap -= dt; if (b.tap <= 0) { b.tap = 1 / 6; press(m, 'tap'); } return; }
+    if (c === 'wait' || c === 'down') return; b.t -= dt;
+    if (st === 'lunge') {
+      if (c === 'puck') { if (Math.abs(h.y - g.cy) < ZONE - 2) { press(m, 'shot'); unpress(m, 'shot'); } else to(g.cx, g.cy + 30); }
+      else if (c === 'opp') { to(pk.x, pk.y, 1); var d0 = hyp(pk.x - h.x, pk.y - h.y); if (d0 < 60 && h.pokeCd <= 0 && h.commit <= 0) press(m, 'poke'); else if (d0 < 46 && b.t <= 0 && h.commit <= 0) { b.t = 1.2; press(m, 'shove'); } }
+      else { to(pk.x, pk.y, 1); if (c === 'mate' && b.t <= 0) { b.t = 1; press(m, 'call'); } } return; }
+    // разумный
+    if (c === 'puck') { var q = xg(m, 0, h.x, h.y, 0.15), n = nearestOpp(m, h), best = null, bq = 0;
+      if (m.hold > 0) { if (m.hold >= 0.5 || (n && n.d < 20)) unpress(m, 'shot'); return; }
+      for (i = 1; i < 3; i++) { o = m.pl[i]; if (busy(o)) continue; var oq = xg(m, 0, o.x, o.y, o.cfg.err, 1); if (oq > bq && passLine(m, h, o)) { bq = oq; best = o; } }
+      if (q > 0.3 && q >= bq - 0.05 && h.holdT > 0.15) { press(m, 'shot'); return; }
+      if (best && bq > q + 0.12 && h.holdT > 0.3) { m.inp.jx = best.x - h.x; m.inp.jy = best.y - h.y; press(m, 'pass'); return; }
+      if (n && n.d < 26 && h.dekeCd <= 0 && (n.p.tele && n.p.tele.k !== 'pass' && !hot(m) && !n.p.tele.seen && (n.p.tele.seen = 1) && m.rnd() < 0.35 || m.rnd() < 0.01)) { var sx = h.x < CX ? 1 : -1; m.inp.jx = sx; m.inp.jy = -0.4; press(m, 'deke'); return; }
+      if (n && n.d < 22 && h.holdT > 1.2 && best) { m.inp.jx = best.x - h.x; m.inp.jy = best.y - h.y; press(m, 'pass'); return; }
+      var tp = gP(g, (h.x < g.cx ? -1 : 1) * 16 * (g.kind === 'shov' ? 0 : 1) - (g.kind === 'shov' ? g.nx * 60 : 0), -42), ax = tp[0] - h.x, ay = tp[1] - h.y, ad = hyp(ax, ay) || 1; ax /= ad; ay /= ad;
+      for (i = 3; i < 6; i++) { o = m.pl[i]; if (busy(o)) continue; var ox = h.x - o.x, oy = h.y - o.y, od = hyp(ox, oy) || 1; if (od < 46) { var w = (46 - od) / 46 * 1.4, cr = ax * oy - ay * ox; ax += (ox / od * 0.5 + (cr > 0 ? -ay : ay) * 0.8) * w; ay += (oy / od * 0.5 + (cr > 0 ? ax : -ax) * 0.8) * w; } }
+      if (ad > 6) { m.inp.jx = ax; m.inp.jy = ay; } else if (h.holdT > 0.2) press(m, 'shot'); return; }
+    if (c === 'recv') { var k = ((h.x - pk.x) * pk.vx + (h.y - pk.y) * pk.vy) / (pk.vx * pk.vx + pk.vy * pk.vy || 1); if (!pk.bank) to(pk.x + pk.vx * Math.max(0, k), pk.y + pk.vy * Math.max(0, k), 2); if (!m.one && xg(m, 0, h.x, h.y, 0.15, 1) > 0.28) press(m, 'one'); return; }
+    if (c === 'mate') { var s = openSpot(m, h, pk.own || h); to(s[0], s[1], 6); if (b.t <= 0 && pk.own && !pk.own.gk && xg(m, 0, h.x, h.y, 0.15, 1) > 0.22 && lane(m, 0, pk.own.x, pk.own.y, h.x, h.y)) { b.t = 1.4; press(m, 'call'); } return; }
+    if (c === 'loose') { var me = hyp(pk.x - h.x, pk.y - h.y), near = true; for (i = 1; i < 3; i++) if (!busy(m.pl[i]) && hyp(pk.x - m.pl[i].x, pk.y - m.pl[i].y) < me - 20) near = false; if (near) to(pk.x + pk.vx * 0.2, pk.y + pk.vy * 0.2, 1); else { var gs = gP(og, gU(og, mine.x, mine.y) * 0.5, -60); to((gs[0] + mine.x) / 2, (gs[1] + mine.y) / 2); } return; }
+    // соперник с шайбой: держать своего со стороны ворот, тычок только вплотную или в замах, пас перекрывать
+    var gf = gP(og, 0, -8), car = pk.own, isMine = car === mine || (!car && pk.to === mine), gx = gf[0] - mine.x, gy = gf[1] - mine.y, gd = hyp(gx, gy) || 1, gap = isMine ? 15 : 22;
+    var tx = mine.x + gx / gd * gap + mine.vx * 0.15, ty = mine.y + gy / gd * gap + mine.vy * 0.15; if (!isMine && car) { tx += (car.x - tx) * 0.15; ty += (car.y - ty) * 0.15; }
+    to(tx, ty, 3);
+    if (car === mine) { var dp = hyp(pk.x - h.x, pk.y - h.y), tl = mine.tele && !hot(m) && mine.tele.k === 'shot'; if (b.pk > 0) { b.pk -= dt; if (b.pk <= 0) press(m, 'poke'); } else if (h.pokeCd <= 0 && h.commit <= 0 && (dp <= POKEN - 2 || (tl && dp <= 29))) b.pk = 0.22; if (m.cover) unpress(m, 'cover'); }
+    else if (car && !car.gk) { var ds = seg(h.x, h.y, car.x, car.y, mine.x, mine.y); if (!m.cover && ds < 26) press(m, 'cover'); else if (m.cover && ds > 34) unpress(m, 'cover'); }
+  }
+  function match(style, tier, o) { o = o || {}; o.bot = style; o.tier = tier; var m = mk(o); if (style === 'ai') m.allAI = true; var n = 0; while (m.ph !== 'end' && n++ < 60 * 400) step(m, 1 / 60); var r = result(m); r.steps = n; r.dead = m.ph !== 'end'; return r; }
+  function sim(n, style, tier, o) {
+    o = o || {}; var a = { n: n, style: style, tier: tier, w: 0, l: 0, gf: 0, ga: 0, sh0: 0, sh1: 0, mine: 0, conc: 0, touch: 0, poke: 0, pokeOk: 0, pokeMiss: 0, shove: 0, hg: 0, ha: 0, mg: 0, sec: 0, lamp: 0, pass0: 0, pass1: 0, bank: 0, over0: 0, over1: 0, outs: 0, pile: 0, stuck: 0, dead: 0, cut: 0, steal: 0, give: 0, why: {} }, i, k;
+    for (i = 0; i < n; i++) { var oo = {}; for (k in o) oo[k] = o[k]; oo.seed = (o.seed || 1000) + i * 7919; if (!o.pair) oo.pair = [['sht', 'yula'], ['push', 'val'], ['rik', 'yula'], ['sht', 'push'], ['val', 'rik']][i % 5]; if (!o.weather) oo.weather = ['clear', 'clear', 'snow', 'frost'][i % 4];
+      var r = match(style, tier, oo), s = r.st; if (r.win) a.w++; else a.l++; a.gf += r.sc[0]; a.ga += r.sc[1]; a.sh0 += s.shots[0]; a.sh1 += s.shots[1]; a.mine += s.mine; a.conc += s.why.length; a.touch += s.touch; a.poke += s.poke; a.pokeOk += s.pokeOk; a.pokeMiss += s.pokeMiss; a.shove += s.shove; a.hg += s.hg; a.ha += s.ha; a.mg += s.mg; a.sec += r.sec; a.lamp += r.lamp ? 1 : 0;
+      a.pass0 += s.pass[0]; a.pass1 += s.pass[1]; a.bank += s.bank; a.over0 += s.over[0]; a.over1 += s.over[1]; a.outs += s.outs; a.pile += s.pile; a.stuck += s.stuck; a.dead += r.dead ? 1 : 0; a.cut += s.cut; a.steal += s.steal; a.give += s.give; for (k = 0; k < s.why.length; k++) a.why[s.why[k]] = (a.why[s.why[k]] || 0) + 1; }
+    return a;
+  }
+
+  var KOR = { W: W, H: H, TIERS: TIERS, KIDS: KIDS, IDS: IDS, WEATHER: WEATHER, mk: mk, step: step, sim: sim, match: match, press: press, unpress: unpress, buttons: buttons, ctx: ctx, xg: xg, result: result, take: take, loose: loose, box: { XL: XL, XR: XR, YT: YT, YB: YB, CORN: CORN } };
+  /* ---------- вид: рисует коробку и двор, слушает пальцы. Кнопки под коробкой: слева джойстик, справа до трёх кнопок действий ---------- */
+  var OUT = '#181425', YAY = ['ГОООЛ!', 'Ура-а-а!', 'Красота!'], JEER = ['Мазила!', 'Дырка!', 'Горячая голова!', 'Клюшку переверни!'];
+  var HINT = { puck: 'Держи БРОСОК: линия сужается, бросок точнее. Открытому партнёру лучше отдать.', mate: 'Откройся и жми ДАЙ! РЫВОК: оторваться от своего.', recv: 'Пас идёт тебе. С ЛЁТА: бросишь сразу, как примешь.',
+    opp: 'ТВОЙ помечен. Встань между ним и воротами. ТЫЧОК только вплотную или в его замах.', loose: 'Шайба ничья: успей первым.', pile: 'Куча-мала! Тапай, чтобы встать первым.', out: 'Ты в сугробе. Тапай, чтобы вылезти быстрее.', down: 'Встаёшь…', wait: '' };
+  var CSS = '.kor{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;background:#181425;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}' +
+    '.kor canvas{display:block;image-rendering:pixelated;touch-action:none;flex:0 0 auto}' +
+    '.kor-hint{flex:0 0 auto;width:100%;height:26px;padding:0 6px;display:flex;align-items:center;justify-content:center;text-align:center;color:#c0cbdc;font:14px/0.95 "Handjet","Arial Narrow",sans-serif;letter-spacing:.03em;overflow:hidden}' +
+    '.kor-pad{flex:1 1 auto;width:100%;min-height:78px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 4px;gap:6px;touch-action:none}.kor-pad.lefty{flex-direction:row-reverse}' +
+    '.kor-joy{position:relative;flex:0 0 auto;width:92px;height:76px;touch-action:none}.kor-joy b{position:absolute;left:8px;top:0;width:76px;height:76px;border-radius:50%;background:#262b44;box-shadow:inset 0 0 0 3px #5a6988}' +
+    '.kor-joy i{position:absolute;left:27px;top:19px;width:38px;height:38px;border-radius:50%;background:#fee761;box-shadow:inset 0 -4px 0 #feae34;pointer-events:none}' +
+    '.kor-btns{display:flex;gap:6px;flex:0 1 auto;justify-content:flex-end}.kor-btns button{width:74px;height:64px;min-width:58px;padding:0 1px;border:0;background:#fee761;color:#181425;box-shadow:inset 0 -5px 0 #feae34;font:8px/1.25 "Press Start 2P","Courier New",monospace;touch-action:none;flex:0 1 auto;overflow:hidden}' +
+    '.kor-btns button.off{background:#3a4466;color:#8b9bb4;box-shadow:inset 0 -5px 0 #262b44}.kor-btns button.yard{background:#2ce8f5;box-shadow:inset 0 -5px 0 #0099db}.kor-btns button.held{background:#feae34;box-shadow:inset 0 5px 0 #f77622}.kor-btns button.big{width:160px;background:#e43b44;color:#fff;box-shadow:inset 0 -5px 0 #a22633;font-size:11px}.kor-btns button.hid{visibility:hidden}' +
+    '.kor-btns button small{display:block;font:13px/1 "Handjet","Arial Narrow",sans-serif;letter-spacing:.02em;margin-top:3px;opacity:.75}' +
+    '.kor-end{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(24,20,37,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:14px;text-align:center;color:#c0cbdc;font:19px/1.1 "Handjet","Arial Narrow",sans-serif;letter-spacing:.03em;z-index:5}' +
+    '.kor-end h2{font:16px/1.3 "Press Start 2P",monospace;color:#fee761;margin:0;font-weight:400}.kor-end h3{font:22px/1 "Press Start 2P",monospace;color:#fff;margin:0;font-weight:400}.kor-end button{min-height:52px;width:250px;border:0;background:#fee761;color:#181425;box-shadow:inset 0 -5px 0 #feae34;font:11px "Press Start 2P",monospace}.kor-end button.b2{background:none;color:#c0cbdc;box-shadow:inset 0 0 0 2px #5a6988}.kor-end .stk{background:#0099db;color:#fff;font:8px "Press Start 2P",monospace;padding:7px 9px}';
+  var SUB = { shot: 'держи', cover: 'держи' };
+
+  function runKorobka(o) {
+    o = o || {}; var mount = o.mount, A = root.__kor || { im: {}, hk: {}, cols: [] }, IM = {}, nIm = 0, okIm = 0, dead = false, raf = 0, m = null, T = 0, last = 0, acc = 0, tier = o.tier | 0;
+    if (!document.getElementById('kor-css')) { var stl = document.createElement('style'); stl.id = 'kor-css'; stl.textContent = CSS; document.head.appendChild(stl); }
+    mount.innerHTML = '<div class="kor"><canvas></canvas><div class="kor-hint"></div><div class="kor-pad' + (o.lefty ? ' lefty' : '') + '"><div class="kor-joy"><b></b><i></i></div><div class="kor-btns"><button></button><button></button><button></button></div></div></div>';
+    var rootEl = mount.firstChild, cv = rootEl.querySelector('canvas'), x = cv.getContext('2d'), hintEl = rootEl.querySelector('.kor-hint'), padEl = rootEl.querySelector('.kor-pad'), joyEl = rootEl.querySelector('.kor-joy'), knob = joyEl.querySelector('i'), btnEl = [].slice.call(rootEl.querySelectorAll('.kor-btns button'));
+    var Z = 2, cssW = 320, cssH = 608, bgA = null, bgB = null, fgB = null, ban = null, why = null, bub = [], parts = [], shake = 0, snowP = [], stat = { frames: 0, ms: 0, worst: 0, t0: 0 }, AC = null, flash = 0, endEl = null, btnSig = '', curB = [], held = {}, hintSig = '', joy = null, keys = {}, taps = 0;
+    for (var kI in A.im) { nIm++; IM[kI] = new Image(); IM[kI].onload = function () { okIm++; if (okIm === nIm) paintBg(); }; IM[kI].src = A.im[kI]; }
+    function ok(n) { var i = IM[n]; return i && i.complete && i.naturalWidth ? i : null; }
+    function sndOn() { return typeof o.sound === 'function' ? o.sound() : o.sound !== false; }
+    function beep(f, d, type, v, sl) { if (!sndOn() || o.bot) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var os = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; os.type = type || 'square'; os.frequency.setValueAtTime(f, t); if (sl) os.frequency.exponentialRampToValueAtTime(sl, t + d); g.gain.setValueAtTime(v || 0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); os.connect(g); g.connect(AC.destination); os.start(t); os.stop(t + d); } catch (e) {} }
+    function fit() {
+      var r = mount.getBoundingClientRect(), w = Math.min(r.width || 320, 480), h = r.height || 608, padH = h < 700 ? 84 : 100, s = Math.min(w / W, (h - padH - 26) / H); cssW = Math.floor(W * s); cssH = Math.floor(H * s);
+      Z = Math.max(2, Math.min(4, Math.ceil(s * (window.devicePixelRatio || 1)))); cv.width = W * Z; cv.height = H * Z; cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px'; x.imageSmoothingEnabled = false;
+    }
+    /* ---------- фон: двор сверху, снег, коробка. Рисуется один раз в три слоя: двор, лёд с бортами, ближний борт поверх игроков ---------- */
+    function inset(y, R, top, bot) { var d = y < top + R ? top + R - y : y > bot - R ? y - (bot - R) : 0; return d > 0 ? R - Math.sqrt(Math.max(0, R * R - d * d)) : 0; }
+    function paintBg() {
+      var c, b, y, i, r = rng(77 + tier), G = m ? m.G : null;
+      bgA = document.createElement('canvas'); bgA.width = W; bgA.height = H; c = bgA.getContext('2d'); c.fillStyle = '#dae3eb'; c.fillRect(0, 0, W, H); if (ok('yard')) c.drawImage(IM.yard, 0, 0);
+      c.fillStyle = '#dae3eb'; c.fillRect(0, 78, W, H - 78); if (ok('yard')) c.drawImage(IM.yard, 296, 30, 12, 60, 296, 30, 12, 60);
+      for (i = 0; i < 150; i++) { var sx = Math.floor(r() * W), sy = 80 + Math.floor(r() * (H - 82)); c.fillStyle = r() < 0.5 ? '#c4d1de' : r() < 0.6 ? '#ffffff' : '#b9c8d6'; c.fillRect(sx, sy, 2 + Math.floor(r() * 5), 1 + Math.floor(r() * 2)); }
+      // сугробы за бортом: туда летят через борт
+      for (i = 0; i < 44; i++) { var sd0 = i % 2, by = YT + 4 + Math.floor(r() * (YB - YT - 10)), w0 = 7 + Math.floor(r() * 8), h0 = 4 + Math.floor(r() * 5), x0 = sd0 ? W - 3 - w0 - Math.floor(r() * 3) : 2 + Math.floor(r() * 3); c.fillStyle = '#b9c8d6'; c.fillRect(x0, by + h0, w0, 2); c.fillStyle = '#ffffff'; c.fillRect(x0 + 1, by, w0 - 2, 1); c.fillRect(x0, by + 1, w0, h0 - 1); }
+      bgB = document.createElement('canvas'); bgB.width = W; bgB.height = H; b = bgB.getContext('2d');
+      var BW = 6, FH = 13;   // толщина борта сверху и высота дальней стенки
+      // сетка за воротами (дальняя)
+      b.fillStyle = 'rgba(58,64,90,.55)'; for (i = 0; i <= 140; i += 4) b.fillRect(CX - 70 + i, YT - FH - 30, 1, 30); for (i = 0; i < 30; i += 4) b.fillRect(CX - 70, YT - FH - 30 + i, 141, 1); b.fillStyle = '#3a4466'; b.fillRect(CX - 72, YT - FH - 32, 2, 34); b.fillRect(CX + 70, YT - FH - 32, 2, 34); b.fillRect(CX - 72, YT - FH - 32, 144, 2);
+      // борт: доски по контуру льда
+      for (y = YT - BW - FH; y <= YB + BW; y++) { var io = inset(y + (y < CY ? FH : 0), CORN + BW, YT - BW, YB + BW), lx = XL - BW + Math.round(io), rx = XR + BW - Math.round(io); if (y < YT - BW) { io = inset(YT - BW + 1, CORN + BW, YT - BW, YB + BW); continue; } b.fillStyle = '#b86f50'; b.fillRect(lx, y, rx - lx, 1); }
+      // лёд
+      for (y = YT; y < YB; y++) { var ii = Math.round(inset(y, CORN, YT, YB)); b.fillStyle = '#3a405a'; b.fillRect(XL + ii, y, XR - XL - ii * 2, 1); b.fillStyle = '#494f6e'; if (y > YT + 1 && y < YB - 2) b.fillRect(XL + ii + 2, y, XR - XL - ii * 2 - 4, 1); }
+      for (i = 0; i < 260; i++) { var ix = XL + 8 + Math.floor(r() * (XR - XL - 30)), iy = YT + 8 + Math.floor(r() * (YB - YT - 16)); if (ix < XL + CORN && (iy < YT + CORN || iy > YB - CORN) || ix > XR - CORN - 14 && (iy < YT + CORN || iy > YB - CORN)) continue; b.fillStyle = r() < 0.7 ? '#545b7b' : '#5e6687'; b.fillRect(ix, iy, 3 + Math.floor(r() * 10), 1); }
+      // черта, из-за которой гол не считается, и точка в центре
+      for (i = XL + 4; i < XR - 6; i += 8) { b.fillStyle = '#8a5a7a'; b.fillRect(i, GLT + ZONE, 5, 1); b.fillRect(i, GLB - ZONE, 5, 1); } b.fillStyle = '#5e6687'; b.fillRect(CX - 2, CY - 2, 4, 4);
+      if (G) for (i = 0; i < 2; i++) { var g = G[i], a; b.fillStyle = '#5e6687'; for (a = 0; a <= 32; a++) { var an = Math.PI * a / 32, q = gP(g, Math.cos(an) * (g.hw + 12), -Math.sin(an) * (g.hw + 6)); b.fillRect(Math.round(q[0]), Math.round(q[1]), 1, 1); } }
+      // дальняя стенка борта: видна изнутри, доски стоймя
+      for (i = XL + 6; i < XR - 6; i++) { var top = YT - FH + Math.round(inset(YT + 1 + 0, CORN, YT, YB) * 0), kx = Math.min(i - XL, XR - i), up = kx < CORN ? Math.round(CORN - Math.sqrt(Math.max(0, CORN * CORN - (CORN - kx) * (CORN - kx)))) : 0; var seam = (i - XL) % 12 === 0, tone = Math.floor((i - XL) / 12) % 3;
+        b.fillStyle = seam ? '#733e39' : tone === 0 ? '#a05b3f' : tone === 1 ? '#b86f50' : '#a9643f'; b.fillRect(i, YT - FH + up, 1, FH); b.fillStyle = '#e8b796'; b.fillRect(i, YT - FH + up - 2, 1, 2); b.fillStyle = '#733e39'; b.fillRect(i, YT + up - 1, 1, 1); if ((i * 7 + tier) % 23 < 9) { b.fillStyle = '#ffffff'; b.fillRect(i, YT - FH + up - 3, 1, 2); } }
+      // боковые борта сверху: швы досок и снег
+      for (y = YT + 4; y < YB - 2; y++) { var is = Math.round(inset(y, CORN + BW, YT - BW, YB + BW)), ii2 = Math.round(inset(y, CORN, YT, YB)); b.fillStyle = y % 14 === 0 ? '#733e39' : '#c98a62'; b.fillRect(XL - BW + is, y, BW + ii2 - is, 1); b.fillRect(XR - ii2, y, BW + ii2 - is, 1); b.fillStyle = '#8f563b'; b.fillRect(XL + ii2 - 1, y, 1, 1); b.fillRect(XR - ii2, y, 1, 1); if ((y * 5) % 31 < 8) { b.fillStyle = '#ffffff'; b.fillRect(XL - BW + is, y, 3, 1); b.fillRect(XR + BW - is - 3, y, 3, 1); } }
+      // ближний борт: верх и стенка наружу, рисуется поверх игроков
+      fgB = document.createElement('canvas'); fgB.width = W; fgB.height = H; var f = fgB.getContext('2d');
+      for (i = XL + 2; i < XR - 2; i++) { var kx2 = Math.min(i - XL, XR - i), dn = kx2 < CORN ? Math.round(CORN - Math.sqrt(Math.max(0, CORN * CORN - (CORN - kx2) * (CORN - kx2)))) : 0, seam2 = (i - XL) % 12 === 6; f.fillStyle = '#c98a62'; f.fillRect(i, YB - dn, 1, 4); f.fillStyle = seam2 ? '#3e2731' : '#733e39'; f.fillRect(i, YB - dn + 4, 1, 9); f.fillStyle = '#3e2731'; f.fillRect(i, YB - dn + 13, 1, 1); if ((i * 3) % 19 < 7) { f.fillStyle = '#ffffff'; f.fillRect(i, YB - dn - 1, 1, 2); } }
+      f.fillStyle = 'rgba(58,64,90,.4)'; for (i = 0; i <= 140; i += 4) f.fillRect(CX - 70 + i, YB - 14, 1, 14); for (i = 0; i < 14; i += 4) f.fillRect(CX - 70, YB - 14 + i, 141, 1); f.fillStyle = '#3a4466'; f.fillRect(CX - 72, YB - 16, 2, 20); f.fillRect(CX + 70, YB - 16, 2, 20); f.fillRect(CX - 72, YB - 16, 144, 1);
+    }
+    /* ---------- матч ---------- */
+    function start(t) {
+      if (t != null) tier = t; var st = o.state || {}; m = mk({ tier: tier, pair: o.pair, weather: o.weather, view: true, bot: o.bot || '', seed: o.seed, calm: o.calm }); api.m = m; ban = { a: m.tr.name, b: m.tr.hi, c: '#fee761', t: 2.2 }; why = null; bub = []; parts = []; acc = 0; flash = 0; taps = 0; held = {}; joy = null; m.inp.jx = m.inp.jy = 0; knob.style.transform = '';
+      if (endEl) { endEl.remove(); endEl = null; } snowP = []; if (m.weather !== 'clear') for (var i = 0; i < (m.weather === 'snow' ? 70 : 24); i++) snowP.push({ x: Math.random() * W, y: Math.random() * H, v: 30 + Math.random() * 50, d: Math.random() * 6 }); paintBg(); stat.t0 = performance.now(); stat.frames = 0; stat.ms = 0; stat.worst = 0;
+    }
+    function say(who, t) { bub = bub.filter(function (b) { return b.who !== who; }); bub.push({ who: who, x: t, t: 2 }); }
+    function fanSay(t) { say('fan' + Math.floor(Math.random() * 3), t); }
+    function puff(px, py, n, col) { for (var i = 0; i < n && parts.length < 140; i++) parts.push({ x: px, y: py, vx: (Math.random() - 0.5) * 90, vy: -Math.random() * 70 - 10, t: 0.5 + Math.random() * 0.3, c: col || '#ffffff' }); }
+    function events() {
+      for (var i = 0; i < m.evq.length; i++) { var e = m.evq[i], k = e.k, a = e.a;
+        if (k === 'goal') { var our = a === 0, by = e.b; ban = { a: our ? YAY[0] : 'ПРОПУСТИЛИ', b: by ? by.name : '', c: our ? '#fee761' : '#e43b44', t: 1.9 }; flash = our ? 0.5 : 0; shake = 0.3; if (!our && m.why) why = { x: m.why, t: 5.5 }; if (our) { fanSay(YAY[1 + Math.floor(Math.random() * 2)]); beep(523, 0.12); setTimeout(function () { beep(784, 0.25); }, 120); } else beep(160, 0.4, 'sawtooth', 0.05, 80); if (o.buzz) o.buzz(our ? 40 : 90); }
+        else if (k === 'far') { ban = { a: 'НЕ СЧИТАЕТСЯ', b: 'бросок из-за черты', c: '#c0cbdc', t: 1.4 }; beep(200, 0.2); }
+        else if (k === 'shot') beep(a.hero ? 330 : 240, 0.06, 'square', 0.04);
+        else if (k === 'pass') beep(440, 0.03, 'square', 0.025);
+        else if (k === 'post') { ban = { a: 'ШТАНГА!', b: '', c: '#c0cbdc', t: 0.8 }; beep(900, 0.08, 'triangle', 0.06); }
+        else if (k === 'board') beep(120, 0.04, 'triangle', 0.05);
+        else if (k === 'save') { say(a.i, 'Взял!'); beep(300, 0.08, 'triangle'); }
+        else if (k === 'pokeOk') { puff(m.puck.x, m.puck.y, 5); beep(620, 0.05); }
+        else if (k === 'pokeMiss') { say(0, 'Мимо!'); if (hot(m)) fanSay(JEER[Math.floor(Math.random() * JEER.length)]); beep(180, 0.12, 'sawtooth', 0.04); }
+        else if (k === 'aiPoke') { if (e.b && e.b.hero) { say(0, 'Эй!'); beep(200, 0.1, 'sawtooth', 0.04); } }
+        else if (k === 'cut') { if (a.hero) say(0, 'Перехват!'); }
+        else if (k === 'block') { if (a.hero) say(0, 'Закрыл!'); }
+        else if (k === 'shvOk') { puff(a.x, a.y, 6); shake = 0.15; beep(110, 0.1, 'triangle', 0.07); if (e.b) say(a.i, 'Ой!'); }
+        else if (k === 'shvMiss') { if (a.hero) say(0, 'Мимо!'); }
+        else if (k === 'over') { puff(a.ox, a.oy, 14); shake = 0.3; say(a.i, a.hero ? 'А-а-а!' : 'Ай!'); fanSay('Через борт!'); beep(90, 0.25, 'triangle', 0.08, 50); if (o.buzz) o.buzz(60); }
+        else if (k === 'back') { if (a.hero) say(0, 'Я тут!'); }
+        else if (k === 'out') { ban = { a: 'ШАЙБА В СУГРОБЕ', b: 'сейчас выбросят', c: '#c0cbdc', t: 1.3 }; }
+        else if (k === 'thrown') fanSay('Лови!');
+        else if (k === 'pile') { ban = { a: 'КУЧА-МАЛА!', b: m.hero.pile > 0 ? 'тапай, чтобы встать первым' : '', c: '#fee761', t: 1.5 }; shake = 0.3; beep(100, 0.3, 'sawtooth', 0.05); }
+        else if (k === 'pileUp') say(a.i, a.hero ? 'Моя!' : 'Есть!');
+        else if (k === 'mom') { ban = { a: 'ДААА-МООООЙ!', b: a.name + (a.t === 0 ? ': нас двое' : ': их двое'), c: '#f77622', t: 2 }; say(a.i, 'Ну ма-ам!'); beep(660, 0.3, 'triangle', 0.05, 440); }
+        else if (k === 'dog') { fanSay('Шарик, фу!'); beep(500, 0.06); setTimeout(function () { beep(500, 0.06); }, 110); }
+        else if (k === 'dogGot') { ban = { a: 'ШАРИК УНЁС ШАЙБУ', b: '', c: '#c0cbdc', t: 1.3 }; }
+        else if (k === 'ball' ) { fanSay('Получай!'); }
+        else if (k === 'ballHit') { puff(a.x, a.y - 30, 10); say(a.i, 'Тьфу!'); beep(150, 0.1, 'triangle', 0.06); }
+        else if (k === 'hat') { say(a.i, a.hero ? 'Не вижу!' : 'Эй, шапка!'); if (a.hero) ban = { a: 'ШАПКА НА ГЛАЗА', b: '', c: '#e43b44', t: 1.2 }; }
+        else if (k === 'warn') { fanSay('Эй, полегче!'); }
+        else if (k === 'foul') { ban = { a: 'ГРУБО!', b: 'двор отдал шайбу сопернику', c: '#e43b44', t: 1.6 }; }
+        else if (k === 'wall') { say(0, 'От борта!'); }
+        else if (k === 'call') { say(0, 'Дай!'); beep(700, 0.05); }
+        else if (k === 'decider') { ban = { a: 'ФОНАРЬ МИГНУЛ', b: 'ничья: играем до гола', c: '#fee761', t: 2 }; }
+        else if (k === 'end') finish(); }
+      m.evq.length = 0;
+    }
+    function finish() {
+      var r = result(m), s = m.st, st = o.state || {}, stk = '', T2 = m.tr, next = r.win && tier < 3 ? TIERS[tier + 1] : null;
+      if (r.win) { try { var got = JSON.parse(localStorage.getItem('kor_stickers') || '[]'); if (got.indexOf(T2.stk.id) < 0) { got.push(T2.stk.id); localStorage.setItem('kor_stickers', JSON.stringify(got)); stk = T2.stk.name; } } catch (e) {} }
+      endEl = document.createElement('div'); endEl.className = 'kor-end';
+      endEl.innerHTML = '<h2>' + (r.win ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ') + '</h2><h3>' + r.sc[0] + ' : ' + r.sc[1] + '</h3><div>' + (r.win ? T2.win : T2.lose) + (r.lamp ? ' Фонарь мигнул.' : '') + '</div>' + (stk ? '<div class="stk">НАКЛЕЙКА: ' + stk + '</div>' : '') +
+        '<div>Твои голы: ' + s.hg + ', передачи: ' + s.ha + '. Голы партнёров: ' + s.mg + '.<br>Отборы: ' + s.steal + ', перехваты: ' + s.cut + '. Тычков: ' + s.poke + ', мимо: ' + s.pokeMiss + '.<br>' + (s.why.length ? 'Пропущено по твоей ошибке: ' + s.mine + ' из ' + s.why.length + '.' : 'Не пропустили ни разу.') + '</div>' +
+        (next ? '<button data-k="next">ДАЛЬШЕ: ' + next.short + '</button>' : '') + '<button data-k="again"' + (next ? ' class="b2"' : '') + '>ЕЩЁ РАЗ</button><button data-k="menu" class="b2">В МЕНЮ</button>';
+      rootEl.appendChild(endEl); endEl.addEventListener('click', function (e) { var k = e.target && e.target.getAttribute && e.target.getAttribute('data-k'); if (k === 'again') start(); else if (k === 'next') { start(tier + 1); if (o.onTier) o.onTier(tier); } else if (k === 'menu' && o.onExit) o.onExit(); });
+      beep(r.win ? 660 : 200, 0.4, 'square', 0.05, r.win ? 990 : 100); if (o.onDone) o.onDone(r);
+    }
+    /* ---------- рисование ---------- */
+    function B(c, px, py, w, h) { x.fillStyle = c; x.fillRect(Math.round(px), Math.round(py), w, h); }
+    function txt(s, px, py, c, sz, al, fam) { x.font = (sz || 6) + 'px ' + (fam || '"Press Start 2P", monospace'); x.textAlign = al || 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = OUT; x.fillText(s, px + 1, py + 1); x.fillText(s, px - 1, py + 1); x.fillText(s, px + 1, py - 1); x.fillText(s, px - 1, py - 1); x.fillStyle = c || '#fff'; x.fillText(s, px, py); }
+    function ring(px, py, col, rx, dash) { x.fillStyle = col; var n = 28, i; for (i = 0; i < n; i++) { if (dash && (i + Math.floor(T * 8)) % 4 > 1) continue; var a = i / n * 6.283; x.fillRect(Math.round(px + Math.cos(a) * rx), Math.round(py + Math.sin(a) * rx * 0.5), 2, 1); } }
+    function rowOf(p) { var a0 = Math.atan2(p.fx, p.fy), c8 = (p.r8 == null ? Math.round(a0 / (Math.PI / 4)) : p.r8) * Math.PI / 4, d8 = Math.atan2(Math.sin(a0 - c8), Math.cos(a0 - c8)); if (p.r8 == null || Math.abs(d8) > Math.PI / 5.2) p.r8 = (Math.round(a0 / (Math.PI / 4)) + 8) % 8; return p.r8; }
+    function drawGoal(g, front) {
+      var p1 = gP(g, -g.hw, 0), p2 = gP(g, g.hw, 0), b1 = gP(g, -g.hw * 0.8, g.dep), b2 = gP(g, g.hw * 0.8, g.dep), i, hgt = g.kind === 'real' ? 15 : 8;
+      if (g.kind === 'boots') { var bt = ok('boot'); for (i = 0; i < 2; i++) { var q = i ? p2 : p1; if (bt) x.drawImage(bt, Math.round(q[0]) - 30, Math.round(q[1]) - 40); else B('#8b9bb4', q[0] - 3, q[1] - 10, 6, 11); } return; }
+      if (g.kind === 'shov') { for (i = 0; i < 2; i++) { q = i ? p2 : p1; var lean = (i ? 1 : -1) * (g.t ? 1 : -1) * 2; B('#ffffff', q[0] - 5, q[1] - 1, 10, 3); B('#c0cbdc', q[0] - 4, q[1] + 2, 8, 1); B(OUT, q[0] - 4, q[1] - 9, 8, 9); B('#8b9bb4', q[0] - 3, q[1] - 8, 6, 7); B('#c0cbdc', q[0] - 3, q[1] - 8, 2, 6); for (var k2 = 0; k2 < 16; k2++) { B(OUT, q[0] - 1 + Math.round(lean * k2 / 16) - 1, q[1] - 10 - k2, 4, 1); B('#b86f50', q[0] - 1 + Math.round(lean * k2 / 16), q[1] - 10 - k2, 2, 1); } B(OUT, q[0] - 3 + lean, q[1] - 28, 7, 3); B('#733e39', q[0] - 2 + lean, q[1] - 27, 5, 1); } return; }
+      function net() { x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1; x.beginPath(); for (i = 0; i <= 6; i++) { var k = i / 6; x.moveTo(p1[0] + (p2[0] - p1[0]) * k, p1[1] - hgt); x.lineTo(b1[0] + (b2[0] - b1[0]) * k, b1[1] - 2); } for (i = 1; i <= 3; i++) { var kk = i / 3; x.moveTo(p1[0] + (b1[0] - p1[0]) * kk, p1[1] - hgt + (b1[1] - 2 - p1[1] + hgt) * kk); x.lineTo(p2[0] + (b2[0] - p2[0]) * kk, p2[1] - hgt + (b2[1] - 2 - p2[1] + hgt) * kk); } x.moveTo(p1[0], p1[1]); x.lineTo(b1[0], b1[1]); x.lineTo(b2[0], b2[1]); x.lineTo(p2[0], p2[1]); x.stroke(); }
+      function frame() { B(OUT, p1[0] - 2, p1[1] - hgt - 1, 4, hgt + 2); B(OUT, p2[0] - 2, p2[1] - hgt - 1, 4, hgt + 2); B(OUT, p1[0] - 2, p1[1] - hgt - 2, p2[0] - p1[0] + 4, 4); B('#e43b44', p1[0] - 1, p1[1] - hgt, 2, hgt); B('#e43b44', p2[0] - 1, p2[1] - hgt, 2, hgt); B('#e43b44', Math.min(p1[0], p2[0]) - 1, p1[1] - hgt - 1, Math.abs(p2[0] - p1[0]) + 2, 2); }
+      if (g.t === 1) { net(); frame(); } else { frame(); net(); }
+    }
+    function heroPic(p, sx, sy) {
+      var im = ok(m.ph === 'goal' && m.goalT === 0 ? 'hero_up' : 'hero'), mv = p.sp > 25, bob = mv ? (Math.floor(p.st * 0.09) % 2) : 0, dir = p.fx >= 0 ? 1 : -1, bx = sx + Math.round(p.fx * 11) + (Math.abs(p.fx) < 0.4 ? 7 : 0), by = sy + Math.round(p.fy * 5) + (p.fy < -0.3 ? -4 : 1), hx = sx + 6 * (Math.abs(p.fx) < 0.4 ? 1 : dir), hy = sy - 17 - bob, i, n;
+      if (p.fall > 0) { x.save(); x.translate(sx, sy - 6); x.rotate(Math.PI / 2 * dir); if (im) x.drawImage(im, -10, -36, 20, 42); x.restore(); return { px: sx, py: sy, top: sy - 16 }; }
+      if (p.actT > 0 && (p.act === 'poke' || p.act === 'pass' || p.act === 'shove')) { bx = sx + Math.round(p.fx * 19); by = sy + Math.round(p.fy * 12); } if (m.hold > 0 && m.puck.own === p) { bx = sx - dir * 13; by = sy - 9 - Math.round(Math.min(1, m.hold / BREATH) * 6); }
+      n = Math.max(Math.abs(bx - hx), Math.abs(by - hy)) || 1; if (p.fy >= 0) { for (i = 0; i <= n; i++) B(OUT, hx + (bx - hx) * i / n - 1, hy + (by - hy) * i / n - 1, 3, 3); for (i = 0; i <= n; i++) B('#b86f50', hx + (bx - hx) * i / n, hy + (by - hy) * i / n, 1, 1); B(OUT, bx - 3, by - 1, 7, 3); B('#3e2731', bx - 2, by, 5, 1); }
+      if (im) x.drawImage(im, 0, 0, 40, 84, sx - 10, sy - 41 - bob, 20, 42);
+      if (p.fy < 0) { for (i = 0; i <= n; i++) B(OUT, hx + (bx - hx) * i / n - 1, hy + (by - hy) * i / n - 1, 3, 3); for (i = 0; i <= n; i++) B('#b86f50', hx + (bx - hx) * i / n, hy + (by - hy) * i / n, 1, 1); B(OUT, bx - 3, by - 1, 7, 3); B('#3e2731', bx - 2, by, 5, 1); }
+      if (p.blind > 0) { B(OUT, sx - 7, sy - 39 - bob, 14, 7); B('#e43b44', sx - 6, sy - 38 - bob, 12, 5); }
+      return { px: bx, py: by, top: sy - 43 };
+    }
+    function figPic(p, sx, sy) {
+      var at = ok(p.id), row = rowOf(p), fn = 'stand', C = A.cols, col, cheer = m.ph === 'goal' ? (m.goalT === p.t ? 'cheer' : 'sad') : '', jy = 0;
+      if (!at) { B(p.t ? '#e43b44' : '#fee761', sx - 5, sy - 30, 10, 30); return { px: sx + p.fx * 10, py: sy + p.fy * 6, top: sy - 32 }; }
+      if (cheer && !(p.fall > 0)) { col = C.indexOf(cheer); if (cheer === 'cheer') jy = Math.abs(Math.sin(T * 9 + p.i)) * 5; x.drawImage(at, col * 96, 640, 96, 80, sx - 48, sy - 66 - Math.round(jy), 96, 80); return { px: sx, py: sy, top: sy - 50 }; }
+      if (p.fall > 0) fn = 'fall_7'; else if (p.stun > 0) fn = Math.floor(T * 10) % 2 ? 'fall_3' : 'stand'; else if (p.tele && p.tele.k === 'shot') fn = 'windup'; else if (p.actT > 0 && p.act === 'shot') fn = 'shot'; else if (p.actT > 0 && (p.act === 'pass' || p.act === 'poke' || p.act === 'shove')) fn = 'pass'; else if (p.sp > 20) fn = 'run_' + (Math.floor(p.st * 0.085 * 8) % 8);
+      if (p.stun > 0 && fn === 'fall_3') fn = 'stand'; col = C.indexOf(fn); var wob = p.stun > 0 ? Math.round(Math.sin(T * 30) * 1.5) : 0;
+      x.drawImage(at, col * 96, row * 80, 96, 80, sx - 48 + wob, sy - 66, 96, 80); var hk = A.hk[p.id] && A.hk[p.id][row], h = hk ? [hk[col * 2], hk[col * 2 + 1]] : [p.fx * 12, p.fy * 6]; if (fn === 'windup' && hk) h = [hk[0], hk[1]];
+      if (p.blind > 0) { B(OUT, sx - 7, sy - 50, 14, 6); B('#fee761', sx - 6, sy - 49, 12, 4); }
+      return { px: sx + h[0], py: sy + h[1], top: sy - (p.fall > 0 ? 22 : /^(big|jan)/.test(p.id) ? 60 : 50) };
+    }
+    function outPic(p) {   // за бортом: ноги из сугроба, потом вылезает. Маму послушал: стоит за бортом
+      var sx = Math.round(p.ox), sy = Math.round(p.oy), wg = Math.sin(T * 15) > 0 ? 1 : 0, col = p.t ? '#a22633' : '#124e89';
+      if (p.home) { var at = ok(p.id); if (at) x.drawImage(at, A.cols.indexOf('sad') * 96, 640, 96, 80, sx - 48, sy - 60, 96, 80); else if (p.hero && ok('hero')) x.drawImage(IM.hero, sx - 10, sy - 41, 20, 42); return sy - 46; }
+      B('#b9c8d6', sx - 9, sy + 1, 18, 5); B('#ffffff', sx - 8, sy - 3, 16, 6); B(OUT, sx - 7 - wg, sy - 22, 6, 19); B(col, sx - 6 - wg, sy - 15, 4, 12); B('#262b44', sx - 6 - wg, sy - 21, 4, 6); B(OUT, sx + 1 + wg, sy - 20, 6, 17); B(col, sx + 2 + wg, sy - 13, 4, 10); B('#262b44', sx + 2 + wg, sy - 19, 4, 6); B('#ffffff', sx - 6, sy - 4, 12, 3); return sy - 26;
+    }
+    function draw() {
+      var i, p, pk = m.puck, h = m.hero, H = hot(m), cold = m.heat < COOL, ents = [], tops = {}, lampOn = !(m.T > LAMP - FIN && Math.floor(T * (m.T > LAMP - 8 ? 8 : 3)) % 2);
+      x.setTransform(Z, 0, 0, Z, 0, 0); x.fillStyle = OUT; x.fillRect(0, 0, W, H); if (!bgA) return;
+      var sk = shake > 0 ? Math.round((Math.random() - 0.5) * 4) : 0; x.translate(sk, 0);
+      x.drawImage(bgA, 0, 0);
+      // малышня за дальним бортом
+      for (i = 0; i < 3; i++) { var up = m.ph === 'goal' && m.goalT === 0, fi = ok('fan' + i + (up ? 'u' : 's')), fx = [52, 84, 246][i], fy = YT - 12 - (up ? Math.round(Math.abs(Math.sin(T * 10 + i)) * 4) : 0); if (fi) x.drawImage(fi, fx - (fi.naturalWidth >> 1), fy - fi.naturalHeight); tops['fan' + i] = [fx, fy - 36]; }
+      x.drawImage(bgB, 0, 0);
+      // след паса и подсказки холодной головы
+      if (m.ph === 'play' || m.ph === 'start') {
+        for (i = 3; i < 6; i++) { p = m.pl[i]; if (p.tele && (p.tele.k === 'pass' || p.tele.k === 'fake') && !H && (cold || p.tele.t < p.tele.d * 0.4)) { var to = p.tele.to, n = 12, j; for (j = 1; j < n; j++) if ((j + Math.floor(T * 14)) % 2) B('#fee761', p.x + (to.x - p.x) * j / n - 1, p.y + (to.y - p.y) * j / n - 1, 3, 2); } }
+        if (m.hold > 0 && pk.own === h) { var foc = cl(m.hold / (BREATH * (cold ? 0.75 : 1)), 0, 1), sg = (0.34 - 0.24 * foc) * (1 + m.heat * 0.7), g1 = m.G[1], side = Math.abs(m.inp.jx) > 0.35 && Math.abs(m.inp.jx) > Math.abs(m.inp.jy) ? (m.inp.jx > 0 ? 1 : -1) * (g1.dx > 0 ? 1 : -1) : 0, aim = gP(g1, side * Math.max(1, g1.hw - 5), 2), a0 = Math.atan2(aim[1] - h.y, aim[0] - h.x), dl = Math.min(170, hyp(aim[0] - h.x, aim[1] - h.y) + 12), s2;
+          for (s2 = -1; s2 <= 1; s2 += 2) for (j = 2; j < 14; j++) B(foc >= 1 ? '#fee761' : '#ffffff', h.x + Math.cos(a0 + sg * s2) * dl * j / 14, h.y + Math.sin(a0 + sg * s2) * dl * j / 14, 2, 2); }
+        if (m.cover) ring(h.x, h.y, '#2ce8f5', 22, 1);
+      }
+      // игроки, вратари, ворота, собака: по глубине
+      for (i = 0; i < 6; i++) { p = m.pl[i]; if (p.pile > 0) continue; ents.push({ y: p.out > 0 ? p.oy : p.y, p: p }); }
+      for (i = 0; i < 2; i++) { ents.push({ y: m.G[i].cy + (i ? -m.G[i].dep : m.G[i].dep), g: m.G[i] }); if (m.gk[i]) ents.push({ y: m.gk[i].y + (i ? 1 : -1), k: m.gk[i] }); }
+      if (m.dog) ents.push({ y: m.dog.y, d: m.dog }); if (!pk.own && pk.mode !== 'out' && pk.mode !== 'pile') ents.push({ y: pk.y - 2, puck: 1 });
+      ents.sort(function (a, b) { return a.y - b.y; });
+      var hook = null;
+      for (i = 0; i < ents.length; i++) { var e = ents[i];
+        if (e.g) drawGoal(e.g);
+        else if (e.puck) { B('rgba(24,20,37,.35)', pk.x - 3, pk.y, 7, 3); B(OUT, pk.x - 3, pk.y - 2, 6, 4); B('#3a4466', pk.x - 2, pk.y - 2, 4, 1); if (pk.mode === 'shot') { B('#ffffff', pk.x - pk.vx * 0.012, pk.y - pk.vy * 0.012, 2, 2); B('#c0cbdc', pk.x - pk.vx * 0.024, pk.y - pk.vy * 0.024, 2, 2); } }
+        else if (e.d) { var di = ok('dog' + (Math.floor(T * 10) % 2)); x.save(); x.translate(Math.round(e.d.x), Math.round(e.d.y)); if (e.d.fx > 0) x.scale(-1, 1); if (di) x.drawImage(di, -22, -26); else B('#b86f50', -8, -10, 16, 10); x.restore(); tops.dog = [e.d.x, e.d.y - 30]; }
+        else if (e.k) { var k = e.k, top = k.t === 1, nm = k.actT > 0 && top ? (k.act === 'pad' ? 'gk_pad' : k.act === 'glove' ? 'gk_glove' : 'gk_lost') : '', gi = nm && ok(nm); ring(k.x, k.y, top ? '#e43b44' : '#fee761', 11);
+          if (gi) x.drawImage(gi, Math.round(k.x) - 31, Math.round(k.y) - 47); else { gi = ok(top ? (k.mv ? 'gk_ms' : 'gk_s') : (k.mv ? 'gk_mn' : 'gk_n')); if (gi) x.drawImage(gi, k.mv ? (Math.floor(T * 8) % 4) * 64 : 0, 0, 64, 64, Math.round(k.x) - 32, Math.round(k.y) - 59, 64, 64); } tops[k.i] = [k.x, k.y - 58]; if (pk.own === k) hook = [k.x, k.y + (top ? 4 : -4)]; }
+        else { p = e.p; if (p.out > 0) { tops[p.i] = [p.ox, outPic(p)]; continue; } var sx = Math.round(p.x), sy = Math.round(p.y), col = p.t === 0 ? '#fee761' : m.tr.id === 'jan' ? '#f77622' : '#e43b44';
+          if (p.hero) { ring(sx, sy, '#fee761', 12); ring(sx, sy, '#ffffff', 10); } else ring(sx, sy, col, 10); if (p === m.pl[3] && !H && m.ph !== 'goal') ring(sx, sy, '#fee761', 14, 1);
+          var r = p.hero ? heroPic(p, sx, sy) : figPic(p, sx, sy); tops[p.i] = [sx, r.top]; if (pk.own === p) hook = [r.px, r.py];
+          if (p.tele && !H && p.t === 1) { if (p.tele.k === 'shot' && (cold || p.tele.t < p.tele.d * 0.5)) txt('БРОСОК!', sx, r.top - 3, '#e43b44', 6); else if ((p.tele.k === 'poke' || p.tele.k === 'shove') && p.tele.c === h) txt('!', sx, r.top - 2, p.tele.k === 'shove' ? '#e43b44' : '#fee761', 10); }
+          if (p.tell > 0 && cold && p.t === 1) txt('!', sx, r.top - 2, '#2ce8f5', 8);
+          if (p.dekeT > 0) { B('#ffffff', sx - 14, sy - 2, 4, 1); B('#ffffff', sx + 10, sy - 1, 4, 1); } } }
+      if (hook) { B(OUT, hook[0] - 3, hook[1] - 2, 6, 4); B('#3a4466', hook[0] - 2, hook[1] - 2, 4, 1); }
+      if (m.pile) { var P = m.pile; for (i = 0; i < 9; i++) { var a = i * 0.7 + T * 3, rr = 12 + (i % 3) * 5; B(i % 2 ? '#ffffff' : '#c0cbdc', P.x + Math.cos(a) * rr - 5, P.y - 8 + Math.sin(a) * rr * 0.5 - 5, 10, 9); } B(OUT, P.x - 12, P.y - 16, 24, 14); B('#5a6988', P.x - 11, P.y - 15, 22, 12); B('#fee761', P.x - 8 + Math.round(Math.sin(T * 12) * 3), P.y - 22, 4, 7); B('#e43b44', P.x + 5 + Math.round(Math.cos(T * 10) * 3), P.y - 21, 4, 6); txt('КУЧА-МАЛА', P.x < 80 ? 80 : P.x > 240 ? 240 : P.x, P.y - 30, '#fee761', 6); }
+      if (m.ball) { var bb = m.ball, kb = 1 - bb.t / bb.d; B(OUT, bb.x + (bb.to.x - bb.x) * kb - 3, bb.y + (bb.to.y - 30 - bb.y) * kb - Math.sin(kb * 3.14) * 26 - 3, 7, 7); B('#ffffff', bb.x + (bb.to.x - bb.x) * kb - 2, bb.y + (bb.to.y - 30 - bb.y) * kb - Math.sin(kb * 3.14) * 26 - 2, 5, 5); }
+      x.drawImage(fgB, 0, 0);
+      if (pk.mode === 'out') { B(OUT, pk.x - 3, pk.y - 2, 6, 4); txt('?', pk.x, pk.y - 6, '#fff', 6); }
+      // метки
+      if (m.ph !== 'goal' && tops[3] && !H && !(m.pl[3].out > 0)) txt('ТВОЙ', tops[3][0], tops[3][1] - (m.pl[3].tele ? 11 : 2), '#fee761', 5);
+      if (tops[0] && m.ph === 'start') txt('ТЫ', tops[0][0], tops[0][1] - 2, '#fee761', 6);
+      for (i = 0; i < parts.length; i++) B(parts[i].c, parts[i].x, parts[i].y, 2, 2);
+      if (lampOn && ok('light')) { x.globalAlpha = 0.9; x.drawImage(IM.light, A.lightAt ? A.lightAt[0] : 0, A.lightAt ? A.lightAt[1] : 0); x.globalAlpha = 1; } if (!lampOn) { x.fillStyle = 'rgba(24,20,37,.28)'; x.fillRect(0, 0, W, H); }
+      for (i = 0; i < snowP.length; i++) B('#ffffff', snowP[i].x, snowP[i].y, m.weather === 'snow' && i % 3 === 0 ? 2 : 1, 1);
+      if (H) { x.fillStyle = 'rgba(228,59,68,' + (0.1 + 0.05 * Math.sin(T * 8)) + ')'; x.fillRect(0, 0, W, 6); x.fillRect(0, H - 6, W, 6); x.fillRect(0, 0, 6, H); x.fillRect(W - 6, 0, 6, H); }
+      if (h.blind > 0) { x.fillStyle = 'rgba(24,20,37,.82)'; x.fillRect(0, 24, W, h.y - 60); x.fillRect(0, h.y + 40, W, H); x.fillRect(0, h.y - 36, h.x - 50, 76); x.fillRect(h.x + 50, h.y - 36, W, 76); }
+      for (i = 0; i < bub.length; i++) { var bq = bub[i], tp = tops[bq.who]; if (!tp) continue; x.font = '12px "Handjet", sans-serif'; var tw = Math.ceil(x.measureText(bq.x).width) + 8, bx = cl(Math.round(tp[0] - tw / 2), 2, W - tw - 2), byy = Math.max(26, Math.round(tp[1]) - 14); B(OUT, bx - 1, byy - 1, tw + 2, 14); B('#ffffff', bx, byy, tw, 12); x.fillStyle = OUT; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillText(bq.x, bx + 4, byy + 10); }
+      x.setTransform(Z, 0, 0, Z, 0, 0);
+      // шапка: счёт, время до фонаря, голова
+      B(OUT, 0, 0, W, 24); B('#262b44', 0, 22, W, 2); txt('МЫ', 132, 11, '#fee761', 6, 'right'); txt(m.sc[0] + ':' + m.sc[1], CX, 19, '#fff', 12); txt(m.tr.short, 190, 11, m.tr.id === 'jan' ? '#f77622' : '#e43b44', 6, 'left');
+      var left = Math.max(0, LAMP - m.T), hw2 = 58; B('#3a4466', 4, 4, hw2, 5); B(m.heat >= HOT ? '#e43b44' : m.heat < COOL ? '#2ce8f5' : '#feae34', 4, 4, Math.round(hw2 * m.heat), 5); B('#fff', 4 + Math.round(hw2 * COOL), 3, 1, 7); B('#fff', 4 + Math.round(hw2 * HOT), 3, 1, 7); txt(H ? 'ГОЛОВА КИПИТ' : cold ? 'ГОЛОВА ХОЛОДНАЯ' : 'ГОЛОВА', 4, 19, H ? '#e43b44' : cold ? '#2ce8f5' : '#c0cbdc', 5, 'left');
+      txt(m.decider ? 'ДО ГОЛА' : 'ФОНАРЬ ' + Math.floor(left / 60) + ':' + ('0' + Math.floor(left % 60)).slice(-2), W - 46, 20, left < FIN ? '#e43b44' : '#c0cbdc', 5, 'right'); txt('ДО ' + TO, 132, 20, '#8b9bb4', 5, 'right');
+      if (ban) { var by0 = 250; B('rgba(24,20,37,.72)', 0, by0 - 20, W, ban.b ? 42 : 28); txt(ban.a, CX, by0, ban.c, ban.a.length > 14 ? 9 : 12); if (ban.b) { x.font = '15px "Handjet", sans-serif'; x.textAlign = 'center'; x.fillStyle = '#fff'; x.fillText(ban.b, CX, by0 + 15); } }
+      if (why) { B('rgba(24,20,37,.85)', 8, 300, W - 16, 34); B('#e43b44', 8, 300, 3, 34); txt('ПОЧЕМУ ПРОПУСТИЛИ', 18, 312, '#e43b44', 5, 'left'); x.font = '15px "Handjet", sans-serif'; x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText(why.x, 18, 327); }
+      if (flash > 0) { x.fillStyle = 'rgba(254,231,97,' + Math.min(0.35, flash) + ')'; x.fillRect(0, 0, W, H); }
+      if (nIm && okIm < nIm) txt('ГРУЖУ ДВОР…', CX, 200, '#fff', 8);
+    }
+    /* ---------- кнопки и пальцы ---------- */
+    function syncBtns() {
+      var b = buttons(m), i, sig = b.map(function (q) { return q.id + q.t + (q.on ? 1 : 0); }).join('|') + '|' + JSON.stringify(held); curB = b; if (sig === btnSig) return; btnSig = sig;
+      for (i = 0; i < 3; i++) { var q = b.length === 1 ? (i === 1 ? b[0] : null) : b[i], el = btnEl[i]; if (b.length === 1 && b[0].big) q = i === 2 ? b[0] : null; if (!q || !q.t) { el.className = 'hid'; el.textContent = ''; el._id = ''; continue; } el._id = q.id; el._hold = !!q.hold;
+        el.className = (q.on ? '' : 'off') + (q.yard ? ' yard' : '') + (q.big ? ' big' : '') + (held[q.id] ? ' held' : ''); el.innerHTML = q.t + (SUB[q.id] ? '<small>' + SUB[q.id] + '</small>' : ''); }
+      for (var k in held) { var still = false; for (i = 0; i < b.length; i++) if (b[i].id === k) still = true; if (!still) { delete held[k]; if (k === 'cover') unpress(m, k); } }
+      var c = ctx(m), hs = HINT[c] || ''; if (c === 'opp' && hot(m)) hs = 'Голова кипит: подсказок нет, тычок несёт мимо. Держи ПЕРЕКРЫТЬ или целься: голова остынет.'; if (hs !== hintSig) { hintSig = hs; hintEl.textContent = hs; }
+    }
+    function bDown(i, e) { if (e) { e.preventDefault(); e.stopPropagation(); } var el = btnEl[i], id = el._id; if (!id || !m || m.ph === 'end') return; if (id === 'tap') taps++; press(m, id); if (el._hold) { held[id] = 1; try { if (e && e.pointerId != null) el.setPointerCapture(e.pointerId); } catch (er) {} } btnSig = ''; if (o.buzz) o.buzz(8); }
+    function bUp(i, e) { if (e) { e.preventDefault(); } for (var id in held) { if (!e || e.type === 'pointerup') unpress(m, id); else { if (id === 'shot') m.hold = 0; if (id === 'cover') m.cover = false; } delete held[id]; } btnSig = ''; }   // палец ушёл с кнопки: бросок или конец перекрытия; сорвался (cancel): без броска
+    btnEl.forEach(function (el, i) { el.addEventListener('pointerdown', function (e) { bDown(i, e); }); el.addEventListener('pointerup', function (e) { if (el._hold || Object.keys(held).length) bUp(i, e); }); el.addEventListener('pointercancel', function (e) { bUp(i, e); }); el.addEventListener('contextmenu', function (e) { e.preventDefault(); }); });
+    function jSet(px, py) { var dx = px - joy.ox, dy = py - joy.oy, d = hyp(dx, dy), R = joy.R; if (d > R) { dx *= R / d; dy *= R / d; } m.inp.jx = dx / R; m.inp.jy = dy / R; if (hyp(m.inp.jx, m.inp.jy) < 0.14) m.inp.jx = m.inp.jy = 0; knob.style.transform = joy.float ? '' : 'translate(' + Math.round(dx * 0.62) + 'px,' + Math.round(dy * 0.62) + 'px)'; }
+    function jDown(e) { if (joy || !m || m.ph === 'end') return; e.preventDefault(); var r = joyEl.getBoundingClientRect(), onPad = e.currentTarget === joyEl; joy = { id: e.pointerId, ox: onPad ? r.left + 46 : e.clientX, oy: onPad ? r.top + 38 : e.clientY, R: onPad ? 34 : 40, float: !onPad }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} jSet(e.clientX, e.clientY); }
+    function jMove(e) { if (joy && e.pointerId === joy.id) { e.preventDefault(); jSet(e.clientX, e.clientY); } }
+    function jUp(e) { if (joy && e.pointerId === joy.id) { joy = null; m.inp.jx = m.inp.jy = 0; knob.style.transform = ''; } }
+    [joyEl, cv].forEach(function (el) { el.addEventListener('pointerdown', jDown); el.addEventListener('pointermove', jMove); el.addEventListener('pointerup', jUp); el.addEventListener('pointercancel', jUp); });
+    var KEY = { j: 0, k: 1, l: 2, z: 0, x: 1, c: 2 };
+    function kd(e) { var k = e.key.toLowerCase(); if (keys[k]) return; keys[k] = 1; if (KEY[k] != null) bDown(KEY[k]); else if (k === ' ') { e.preventDefault(); bDown(curB.length > 1 ? 1 : 2); } }
+    function ku(e) { var k = e.key.toLowerCase(); keys[k] = 0; if (KEY[k] != null || k === ' ') bUp(KEY[k] != null ? KEY[k] : 1, { type: 'pointerup', preventDefault: function () {} }); }
+    function keyTick() { if (joy || o.bot) return; var kx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), ky = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0); if (kx || ky || m.inp.kb) { m.inp.jx = kx; m.inp.jy = ky; m.inp.kb = !!(kx || ky); } }
+    function loop(t) {
+      if (dead) return; raf = requestAnimationFrame(loop); var dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; var t0 = performance.now(), i; T += dt;
+      keyTick(); acc += dt * (o.speed || 1); var n = 0; while (acc >= 1 / 60 && n++ < 600) { if (m.ph !== 'end') step(m, 1 / 60); acc -= 1 / 60; events(); if (m.ph === 'end') { acc = 0; break; } }
+      if (ban && (ban.t -= dt) <= 0) ban = null; if (why && (why.t -= dt) <= 0) why = null; if (shake > 0) shake -= dt; if (flash > 0) flash -= dt;
+      for (i = bub.length - 1; i >= 0; i--) if ((bub[i].t -= dt) <= 0) bub.splice(i, 1);
+      for (i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 200 * dt; if ((q.t -= dt) <= 0) parts.splice(i, 1); }
+      for (i = 0; i < snowP.length; i++) { var s = snowP[i]; s.y += s.v * dt; s.x += Math.sin(T + s.d) * 8 * dt; if (s.y > H) { s.y = 24; s.x = Math.random() * W; } }
+      syncBtns(); draw(); var ms = performance.now() - t0; stat.frames++; stat.ms += ms; if (ms > stat.worst) stat.worst = ms;
+    }
+    var api = { m: null, stop: function () { dead = true; cancelAnimationFrame(raf); window.removeEventListener('resize', fit); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); mount.innerHTML = ''; },
+      stat: function () { var s = (performance.now() - stat.t0) / 1000; return { fps: stat.frames / s, ms: stat.ms / Math.max(1, stat.frames), worst: stat.worst, frames: stat.frames }; },
+      view: function () { var c = cv.getBoundingClientRect(), p = padEl.getBoundingClientRect(), j = joyEl.getBoundingClientRect(); return { cv: [c.left, c.top, c.right, c.bottom], pad: [p.left, p.top, p.right, p.bottom], joy: [j.left, j.top, j.right, j.bottom], btn: btnEl.map(function (b) { var r = b.getBoundingClientRect(); return { t: b.textContent, id: b._id, on: b.className.indexOf('off') < 0 && b.className.indexOf('hid') < 0, hid: b.className.indexOf('hid') >= 0, r: [r.left, r.top, r.right, r.bottom] }; }), art: nIm > 0 && okIm === nIm, over: !!endEl, taps: taps, tier: tier, Z: Z }; },
+      restart: start, tier: function () { return tier; } };
+    window.addEventListener('resize', fit); window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+    fit(); start(); last = performance.now(); raf = requestAnimationFrame(loop); if (!nIm) paintBg();
+    return api;
+  }
+  KOR.run = runKorobka; if (typeof window !== 'undefined') window.runKorobka = runKorobka;
+  if (typeof module !== 'undefined' && module.exports) module.exports = KOR; else root.KOR = KOR;
+})(typeof window !== 'undefined' ? window : this);

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Двор с коробкой: проба</title>
+<style>
+/*FONTS*/
+@font-face { font-family: "Press Start 2P"; src: url("../../fonts/press-start-2p-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Press Start 2P"; src: url("../../fonts/press-start-2p-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Handjet"; src: url("../../fonts/handjet-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Handjet"; src: url("../../fonts/handjet-latin-500-normal.woff2") format("woff2"); }
+/*/FONTS*/
+:root { --ink: #181425; --navy: #262b44; --slate: #3a4466; --steel: #5a6988; --mist: #c0cbdc; --yellow: #fee761; --gold: #feae34; --head: "Press Start 2P", "Courier New", monospace; --body: "Handjet", "Arial Narrow", sans-serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--ink); color: #fff; font-family: var(--body); font-size: 18px; letter-spacing: .03em; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+#menu { max-width: 430px; margin: 0 auto; padding: 10px 12px 20px; display: flex; flex-direction: column; gap: 8px; min-height: 100%; }
+.tag { align-self: flex-start; background: var(--yellow); color: var(--ink); font: 8px var(--head); padding: 5px 7px; }
+h1 { font: 15px/1.3 var(--head); margin: 0; color: var(--yellow); }
+p { margin: 0; line-height: 1.05; color: var(--mist); }
+.panel { background: var(--navy); box-shadow: inset 0 0 0 2px var(--slate); padding: 8px 10px; }
+.panel h2 { font: 8px var(--head); color: var(--yellow); margin: 0 0 6px; font-weight: 400; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; line-height: 1.05; color: var(--mist); }
+td, th { padding: 3px 4px 3px 0; text-align: left; vertical-align: top; font-weight: 400; }
+th { color: #fff; }
+tr + tr td, tr + tr th { border-top: 1px solid var(--slate); }
+.btn { min-height: 56px; border: 0; background: var(--yellow); color: var(--ink); font: 13px var(--head); box-shadow: inset 0 -5px 0 var(--gold); cursor: pointer; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; }
+.row button { flex: 1 1 0; min-height: 44px; border: 0; background: none; color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 16px/1 var(--body); letter-spacing: .03em; cursor: pointer; padding: 4px 2px; }
+.row button.on { background: var(--yellow); color: var(--ink); box-shadow: inset 0 -4px 0 var(--gold); }
+.row button b { display: block; font: 7px var(--head); margin-bottom: 3px; font-weight: 400; }
+#kids button { flex: 1 1 18%; min-width: 0; font-size: 14px; }
+#kids button.on2 { background: #2ce8f5; color: var(--ink); box-shadow: inset 0 -4px 0 #0099db; }
+#how, #who { font-size: 16px; min-height: 32px; }
+#last:empty { display: none; }
+#game { position: fixed; inset: 0; display: none; background: var(--ink); }
+#mount { width: 100%; height: 100%; max-width: 430px; margin: 0 auto; }
+#quit { position: fixed; right: 4px; top: 3px; z-index: 30; min-height: 20px; padding: 0 6px; border: 0; background: var(--navy); color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 6px var(--head); display: none; }
+body.play #menu { display: none; } body.play #game { display: block; } body.play #quit { display: block; }
+</style>
+</head>
+<body>
+<main id="menu">
+  <span class="tag">ПРОБА · НЕ ДЛЯ ТЕСТЕРОВ</span>
+  <h1>ДВОР С КОРОБКОЙ</h1>
+  <p>Трое на трое в хоккейной коробке. Ты Малой, мы атакуем вверх. До пяти голов или пока не мигнёт фонарь.</p>
+  <button class="btn" id="go" type="button">НА ЛЁД</button>
+  <p id="last"></p>
+  <section class="panel"><h2>СОПЕРНИК</h2><div class="row" id="tiers"></div><p id="how" style="margin-top:6px"></p></section>
+  <section class="panel"><h2>ДВА ПАРТНЁРА ИЗ ПЯТИ</h2><div class="row" id="kids"></div><p id="who" style="margin-top:6px"></p></section>
+  <section class="panel"><h2>КНОПКИ</h2>
+    <p style="font-size:16px">Слева джойстик: ведёт Малого. Справа до трёх кнопок, подписи меняются сами:</p>
+    <table>
+      <tr><th>шайба у тебя</th><td>ПАС · БРОСОК (держи: точнее) · ФИНТ</td></tr>
+      <tr><th>у партнёра</th><td>ДАЙ! · РЫВОК · ШАПКА (сопернику на глаза)</td></tr>
+      <tr><th>у соперника</th><td>ТЫЧОК · ПЕРЕКРЫТЬ (держи) · ТОЛЧОК или СНЕЖОК</td></tr>
+    </table>
+    <p style="font-size:16px;margin-top:6px">Борт работает: шайба и пас от него отскакивают, ФИНТ у борта это обводка через борт, ТОЛЧОК у борта с разгона отправляет соперника в сугроб. Гол считается только из-за черты (пунктир на льду) и ближе. В защите у тебя один соперник, он подписан «ТВОЙ»: терпи, тычь вплотную или в его замах. Промахнулся: проносит мимо. Холодная голова показывает его пас и бросок, горячая прячет подсказки.</p>
+  </section>
+  <div class="row"><button id="wth" type="button"></button><button id="snd" type="button"></button><button id="hand" type="button"></button></div>
+  <p style="font-size:15px">С клавиатуры: стрелки ведут, J K L три кнопки, пробел средняя.</p>
+</main>
+<div id="game"><div id="mount"></div></div>
+<button id="quit" type="button">МЕНЮ</button>
+<script src="korobka-assets.js"></script>
+<script src="korobka-next.js"></script>
+<script>
+(function () {
+  var Q = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); }, K = window.KOR, run = null;
+  var S = { tier: 0, pair: ['sht', 'yula'], weather: 'auto', sound: true, lefty: false };
+  try { var sv = JSON.parse(localStorage.getItem('kor_menu') || 'null'); if (sv) for (var k in sv) S[k] = sv[k]; } catch (e) {}
+  if (Q.get('tier') != null) S.tier = +Q.get('tier') || 0;
+  function save() { try { localStorage.setItem('kor_menu', JSON.stringify(S)); } catch (e) {} }
+  function paint() {
+    $('tiers').innerHTML = K.TIERS.map(function (t, i) { return '<button type="button" data-i="' + i + '" class="' + (i === S.tier ? 'on' : '') + '"><b>' + (i + 1) + '</b>' + t.short + '</button>'; }).join('');
+    $('how').textContent = K.TIERS[S.tier].name + '. ' + K.TIERS[S.tier].how;
+    $('kids').innerHTML = K.IDS.map(function (id) { var n = S.pair.indexOf(id); return '<button type="button" data-id="' + id + '" class="' + (n === 0 ? 'on' : n === 1 ? 'on2' : '') + '">' + K.KIDS[id].name + '</button>'; }).join('');
+    $('who').textContent = 'В атаке с тобой: ' + K.KIDS[S.pair[0]].name + ' (' + K.KIDS[S.pair[0]].what + '). Сзади страхует: ' + K.KIDS[S.pair[1]].name + ' (' + K.KIDS[S.pair[1]].what + '). Остальные трое играют за «свой двор».';
+    $('wth').textContent = 'Погода: ' + (S.weather === 'auto' ? 'как выйдет' : K.WEATHER[S.weather]); $('snd').textContent = 'Звук: ' + (S.sound ? 'есть' : 'нет'); $('hand').textContent = S.lefty ? 'Джойстик справа' : 'Джойстик слева';
+  }
+  $('tiers').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.tier = +b.getAttribute('data-i'); save(); paint(); });
+  $('kids').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var id = b.getAttribute('data-id'); if (S.pair.indexOf(id) >= 0) return; S.pair = [S.pair[1], id]; save(); paint(); });
+  $('wth').addEventListener('click', function () { var o = ['auto', 'clear', 'snow', 'frost']; S.weather = o[(o.indexOf(S.weather) + 1) % 4]; save(); paint(); });
+  $('snd').addEventListener('click', function () { S.sound = !S.sound; save(); paint(); });
+  $('hand').addEventListener('click', function () { S.lefty = !S.lefty; save(); paint(); });
+  function quit() { if (run) { run.stop(); run = null; window.__run = null; } document.body.classList.remove('play'); paint(); }
+  function go() {
+    document.body.classList.add('play'); var w = S.weather === 'auto' ? ['clear', 'clear', 'snow', 'frost'][Math.floor(Math.random() * 4)] : S.weather;
+    run = window.__run = window.runKorobka({ mount: $('mount'), tier: S.tier, pair: S.pair, weather: w, lefty: S.lefty, sound: function () { return S.sound; }, bot: Q.get('bot') || '', speed: +Q.get('speed') || 1, seed: Q.get('seed') ? +Q.get('seed') : undefined, calm: Q.get('calm') === '1',
+      buzz: function (ms) { try { if (navigator.vibrate && !Q.get('bot') && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} },
+      onTier: function (t) { S.tier = t; save(); },
+      onDone: function (r) { $('last').textContent = 'Прошлый матч: ' + r.sc[0] + ':' + r.sc[1] + ' против «' + K.TIERS[r.tier].short + '», ' + (r.win ? 'победа' : 'поражение') + '.'; },
+      onExit: quit });
+  }
+  $('go').addEventListener('click', go); $('quit').addEventListener('click', quit);
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  paint(); if (Q.get('go') === '1') go();
+})();
+</script>
+</body>
+</html>
