@@ -89,7 +89,7 @@
   function heat(m, d) { m.heat = cl(m.heat + d, 0, 1); }
   function hot(m) { return m.heat >= HOT; }
   function place(m, t) {   // расстановка: t начинает с шайбой (пропустил: начинаешь с шайбой), -1: шайба в центре
-    var P = [[0, 70], [-92, 120], [80, 165]], i;
+    var P = CORR ? [[0, 70], [-100, 112], [100, 150]] : [[0, 70], [-92, 120], [80, 165]], i;
     for (i = 0; i < 6; i++) { var p = m.pl[i], s = p.t ? -1 : 1; p.x = CX + P[p.k][0] * s; p.y = CY + P[p.k][1] * s; p.vx = p.vy = 0; p.fx = 0; p.fy = -s; p.stun = p.fall = p.commit = p.out = p.pile = p.blind = 0; p.tele = null; p.act = ''; p.spot = null; p.pokeCd = 0.8; p.holdT = 0; p.home = 0; }
     for (i = 0; i < 2; i++) if (m.gk[i]) { m.gk[i].u = 0; m.gk[i].holdT = 0; }
     var pk = m.puck; pk.own = null; pk.mode = 'free'; pk.vx = pk.vy = 0; pk.x = CX; pk.y = CY; pk.to = null; pk.out = 0; pk.shot = null; pk.tested = {}; pk.noT = 0;
@@ -293,16 +293,18 @@
     if (c && !c.gk) { var mk = m.pl[t * 3 + c.k], beat = busy(mk) || mk.commit > 0.25 || (hyp(mk.x - gf[0], mk.y - gf[1]) > hyp(c.x - gf[0], c.y - gf[1]) + 14 && dist(mk, c) > 24);
       if (beat && !hp) { var b = null, bd = 9e9; for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p === mk || p.hero || busy(p)) continue; var d = dist(p, c) + hyp(p.x - gf[0], p.y - gf[1]) * 0.3; if (d < bd) { bd = d; b = p; } } if (b) { m.help[t] = hp = b; hp.helpC = c; hp.helpT = m.T; } }
       else if (hp && (!beat && m.T - hp.helpT > 0.6 || busy(hp) || hp.helpC !== c)) m.help[t] = hp = null; } else m.help[t] = hp = null;
+    // версия 6: встречает игрока с шайбой тот, кто ближе и со стороны своих ворот, а не «его» опекун через пол-площадки. Подопечного Малого встречает Малой
+    var pr = null; if (CORR && c && !c.gk && !(t === 0 && c.k === 0 && !m.allAI)) { var pb = 9e9, cg0 = hyp(c.x - gf[0], c.y - gf[1]); for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p.hero && !m.allAI || busy(p) || p.commit > 0) continue; var pv = dist(p, c) + (hyp(p.x - gf[0], p.y - gf[1]) > cg0 ? 45 : 0) - (p.prC === c && m.T - p.prT < 0.3 ? 28 : 0); if (pv < pb) { pb = pv; pr = p; } } if (pr) { pr.prC = c; pr.prT = m.T; } }
     for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p.hero && !m.allAI || busy(p) || p.commit > 0) continue;
-      var mkp = hp === p ? c : markOf(m, p), onC = mkp === c && c, gx = gf[0] - mkp.x, gy = gf[1] - mkp.y, gd = hyp(gx, gy) || 1, gap = onC ? p.cfg.press : 20, tx, ty, eng = false;
+      var mkp = pr ? (p === pr ? c : markOf(m, p) === c ? markOf(m, pr) : markOf(m, p)) : hp === p ? c : markOf(m, p), onC = mkp === c && c, gx = gf[0] - mkp.x, gy = gf[1] - mkp.y, gd = hyp(gx, gy) || 1, gap = onC ? p.cfg.press : CORR ? 42 : 20, tx, ty, eng = false;
       if (mkp.out > 0) { mkp = c || mkp; onC = !!c; gx = gf[0] - mkp.x; gy = gf[1] - mkp.y; gd = hyp(gx, gy) || 1; }
       gap = Math.min(gap, gd * 0.6); tx = mkp.x + gx / gd * gap + mkp.vx * 0.12; ty = mkp.y + gy / gd * gap + mkp.vy * 0.12;
       if (onC) p.dz = m.T;
       else if (ZONES && c && !c.gk) {   // зоны: нижний держит опасного у ворот, второй закрывает середину и линию паса; за своим через всю площадку не бегут
-        var f = t ? -1 : 1, oth = null, j, ch = hp || m.pl[t * 3 + c.k]; for (j = 0; j < 3; j++) { var q = m.pl[t * 3 + j]; if (q !== p && q !== ch) oth = q; }
+        var f = t ? -1 : 1, oth = null, j, ch = pr || hp || m.pl[t * 3 + c.k]; for (j = 0; j < 3; j++) { var q = m.pl[t * 3 + j]; if (q !== p && q !== ch) oth = q; }
         var low = !oth || oth === ch ? true : oth.hero && !m.allAI ? Math.abs(oth.y - g.cy) > 130 : Math.abs(p.y - g.cy) < Math.abs(oth.y - g.cy) - (p.zl ? -24 : 24), A = [], dng = null, far = null; p.zl = low ? 1 : 0;
         for (j = 0; j < 3; j++) { q = m.pl[(1 - t) * 3 + j]; if (q !== c && !(q.out > 0)) A.push(q); } A.sort(function (u, v) { return Math.abs(u.y - g.cy) - Math.abs(v.y - g.cy); }); dng = A[0]; far = A[1] || A[0];
-        if (low) { if (dng && Math.abs(dng.y - g.cy) < 150) { var ux = g.cx - dng.x, uy = g.cy - dng.y, ud = hyp(ux, uy) || 1, gp2 = Math.min(18, ud * 0.5); tx = cl(dng.x + ux / ud * gp2, CX - 84, CX + 84); ty = dng.y + uy / ud * gp2; var cdg = hyp(c.x - g.cx, c.y - g.cy); if (cdg < 170) { var wS = cl((170 - cdg) / 110, 0, 0.7), lx2 = g.cx + (c.x - g.cx) / cdg * 34, ly2 = g.cy + (c.y - g.cy) / cdg * 34; tx += (lx2 - tx) * wS; ty += (ly2 - ty) * wS; if (cdg < 100 && pk.own === c && !hp) { eng = true; p.dz = m.T; tx = c.x + (g.cx - c.x) / cdg * 16; ty = c.y + (g.cy - c.y) / cdg * 16; } } } else { tx = g.cx + cl((pk.x - g.cx) * 0.35, -40, 40); ty = g.cy - f * -1 * 0 + (t ? 46 : -46); } }
+        if (low) { if (dng && Math.abs(dng.y - g.cy) < 150) { var ux = g.cx - dng.x, uy = g.cy - dng.y, ud = hyp(ux, uy) || 1, gp2 = Math.min(CORR ? 38 : 18, ud * 0.5); tx = cl(dng.x + ux / ud * gp2, CX - 84, CX + 84); ty = dng.y + uy / ud * gp2; var cdg = hyp(c.x - g.cx, c.y - g.cy); if (cdg < 170) { var wS = cl((170 - cdg) / 110, 0, 0.7), lx2 = g.cx + (c.x - g.cx) / cdg * 34, ly2 = g.cy + (c.y - g.cy) / cdg * 34; tx += (lx2 - tx) * wS; ty += (ly2 - ty) * wS; if (cdg < 100 && pk.own === c && !hp) { eng = true; p.dz = m.T; tx = c.x + (g.cx - c.x) / cdg * 16; ty = c.y + (g.cy - c.y) / cdg * 16; } } } else { tx = g.cx + cl((pk.x - g.cx) * 0.35, -40, 40); ty = g.cy - f * -1 * 0 + (t ? 46 : -46); } }
         else { var rc = far || c; tx = rc.x + (c.x - rc.x) * 0.38; ty = rc.y + (c.y - rc.y) * 0.38; tx += (CX - tx) * 0.25; ty = t ? Math.min(ty, CY - 6) : Math.max(ty, CY + 6); ty += (g.cy + (t ? 80 : -80) - ty) * 0.25; var cd3 = hyp(c.x - g.cx, c.y - g.cy); if (cd3 < 130) { var w3 = cl((130 - cd3) / 90, 0, 0.6), mx3 = (c.x + g.cx) / 2, my3 = (c.y + g.cy) / 2; tx += (mx3 - tx) * w3; ty += (my3 - ty) * w3; } }
         var dc = hyp(tx - ch.x, ty - ch.y); if (dc < 46) { var sx2 = tx - ch.x || (p.x < ch.x ? -1 : 1), sy2 = ty - ch.y, sd2 = hyp(sx2, sy2) || 1; tx = ch.x + sx2 / sd2 * 46; ty = ch.y + sy2 / sd2 * 46; }
         if (oth && !low && hyp(tx - oth.x, ty - oth.y) < 44) tx += (tx < oth.x ? -1 : 1) * 30; tx = cl(tx, XL + 14, XR - 14); ty = cl(ty, YT + 16, YB - 16); }
@@ -327,10 +329,10 @@
     else { back = a.k === 2 ? a : b.k === 2 ? b : dep(a) < dep(b) ? a : b; wing = back === a ? b : a; }
     var cu = px - CX, side = cu > 25 ? -1 : cu < -25 ? 1 : wing.zs || (wing.x < CX ? -1 : 1), dG = Math.abs(py - g.cy), wide = Math.abs(cu) > 60; wing.zs = side;
     // крайний: далеко от ворот — широко по другому краю чуть впереди шайбы; близко — к дальней штанге. Малой ушёл на край: закрыть середину
-    var c1 = dG < 140 ? [CX + side * 40, g.cy + f * 40] : [CX + side * (wide ? 60 : 104), (t ? Math.min : Math.max)(py - f * 36, g.cy + f * 52)], c2 = dG < 140 ? [CX + side * 96, g.cy + f * 78] : [CX + side * 104, (t ? Math.min : Math.max)(py - f * 80, g.cy + f * 52)];
+    var c1 = dG < 140 ? [CX + side * (CORR && Math.abs(cu) < 50 ? 92 : 40), g.cy + f * 40] : [CX + side * (wide ? 60 : 104), (t ? Math.min : Math.max)(py - f * 36, g.cy + f * 52)], c2 = dG < 140 ? [CX + side * 96, g.cy + f * 78] : [CX + side * 104, (t ? Math.min : Math.max)(py - f * 80, g.cy + f * 52)];
     var o1 = lane(m, t, px, py, c1[0], c1[1], 3), o2 = lane(m, t, px, py, c2[0], c2[1], 3), pick = wing.zp && m.T < wing.zpT ? wing.zp : !o1 && o2 ? 2 : 1; if (pick !== wing.zp) { wing.zp = pick; wing.zpT = m.T + 0.9; } wing.zt = pick === 2 ? c2 : c1;
     // страхующий: позади шайбы, у центральной линии, сдвинут в сторону шайбы
-    var by = t ? Math.max(py - 105, Math.min(CY - 12, py - 60)) : Math.min(py + 105, Math.max(CY + 12, py + 60)); back.zt = [CX + cu * 0.45, cl(by, YT + 50, YB - 50)];
+    var by = t ? Math.max(py - 105, Math.min(CY - 12, py - 60)) : Math.min(py + 105, Math.max(CY + 12, py + 60)); back.zt = [CORR ? (Math.abs(cu) > 50 ? CX : CX - side * 96) : CX + cu * 0.45, cl(by, YT + 50, YB - 50)];
     for (i = 0; i < 2; i++) { p = oth[i]; if (hum(p) || busy(p) || p.commit > 0) continue; if (m.puck.mode === 'pass' && m.puck.to === p) continue; go(p, cl(p.zt[0], XL + 14, XR - 14), p.zt[1], 0.95, 5); }
   }
   function offense(m, t) {
@@ -349,6 +351,35 @@
         else if (!ZONES) { var g = m.G[t], own = gS(g, pk.x, pk.y) > -230, q = own ? gP(g, (p.k === 1 ? -1 : 1) * 60, -56) : gP(m.G[1 - t], (p.k === 1 ? -1 : 1) * 96, -90 - p.k * 30); go(p, q[0], q[1], 0.85, 6); } }
       if (ZONES && b) { var mine = t === 0 ? py < CY : py > CY; if (mine) attackShape(m, t, b2 || b, px, py); else { var g2 = m.G[t], sd = px < CX ? 1 : -1, lowP = null, ld = 9e9; for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p === b || p === b2) continue; if (Math.abs(p.y - g2.cy) < ld) { ld = Math.abs(p.y - g2.cy); lowP = p; } }
           for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p === b || p === b2 || p.hero && !m.allAI || busy(p) || p.commit > 0) continue; if (p === lowP) go(p, g2.cx + (px - CX) * 0.3, g2.cy + (t ? 48 : -48), 0.9, 5); else go(p, CX + sd * 64, g2.cy + (t ? 120 : -120), 0.9, 5); } } } }
+  }
+  /* версия 6: КОРИДОРЫ И ДИСТАНЦИЯ (CORR = false: как в версии 5, для сравнения).
+     К шайбе от команды идёт один («ведущий»: с шайбой, принимает пас, идёт на ничью шайбу или встречает соперника). Остальные:
+     не ближе MATE_D к партнёру, не ближе PUCK_D к шайбе, не ближе OPP_D к чужому игроку без шайбы, каждый в своём продольном коридоре (левый, середина, правый). */
+  var FIG = 0.88, CORR = true, MATE_D = 80, PUCK_D = 70, OPP_D = 42, OPP_2 = 60, LANE = 100;
+  function laneOf(x) { return x < CX - LANE / 2 ? 0 : x > CX + LANE / 2 ? 2 : 1; }
+  function space(m) {
+    var pk = m.puck, t, i, j, p, q; if (pk.mode === 'pile' || pk.mode === 'dog') return;
+    for (t = 0; t < 2; t++) {
+      var act = null, ad = 9e9, free = [], used = [0, 0, 0], poss2 = poss(m) === t;
+      if (pk.own && pk.own.t === t && !pk.own.gk) act = pk.own; else if (pk.mode === 'pass' && pk.to && pk.to.t === t && !pk.to.gk) act = pk.to;
+      else for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p.out > 0 || p.pile > 0) continue; var hm = p.hero && !m.allAI, d0 = hyp(p.x - pk.x, p.y - pk.y); if ((p.dz === m.T || (hm && d0 < 46)) && d0 < ad) { ad = d0; act = p; } }
+      m.act = m.act || [null, null]; m.act[t] = act;
+      for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p.out > 0 || p.pile > 0) continue; if (p === act || (p.hero && !m.allAI)) used[laneOf(p.x)]++; else if (!busy(p) && !(p.commit > 0)) free.push(p); }
+      // коридоры свободным: те, что не заняты ведущим и Малым; ближний, с запасом за тот, что уже держит
+      var av = [0, 1, 2].filter(function (l) { return !used[l]; }); if (av.length < free.length) av = [0, 1, 2];
+      if (free.length === 1) { p = free[0]; var bl = av[0], bc = 9e9; for (j = 0; j < av.length; j++) { var c1 = Math.abs(p.x - (CX + (av[j] - 1) * LANE)) - (p.ln === av[j] ? 30 : 0); if (c1 < bc) { bc = c1; bl = av[j]; } } p.ln = bl; }
+      else if (free.length >= 2) { var best = null, bv = 9e9, a2, b2, c2; for (a2 = 0; a2 < av.length; a2++) for (b2 = 0; b2 < av.length; b2++) { if (a2 === b2) continue; for (c2 = 0; c2 < (free.length > 2 ? av.length : 1); c2++) { if (free.length > 2 && (c2 === a2 || c2 === b2)) continue; var L3 = [av[a2], av[b2], av[c2]], v = 0; for (j = 0; j < free.length; j++) v += Math.abs(free[j].x - (CX + (L3[j] - 1) * LANE)) - (free[j].ln === L3[j] ? 30 : 0); if (v < bv) { bv = v; best = L3; } } } for (j = 0; j < free.length; j++) free[j].ln = best[j]; }
+      for (i = 0; i < free.length; i++) { p = free[i]; if (pk.mode === 'shot' && pk.by && pk.by.t !== t && hyp(p.x - m.G[t].cx, p.y - m.G[t].cy) < 40) continue;   // сторож шагает под бросок
+        var wx = p.wx, wy = p.wy, mx = p.max, src = [], k;
+        if (!(pk.mode === 'out' || pk.out > 0)) { src.push([pk.x, pk.y, poss2 ? MATE_D : PUCK_D, 1.4]); if (pk.mode === 'pass' && pk.to && !pk.to.gk) src.push([pk.to.x, pk.to.y, poss2 ? MATE_D : PUCK_D, 1.4]); else if (pk.own && !pk.own.gk) src.push([pk.x + pk.own.vx * 0.3, pk.y + pk.own.vy * 0.3, poss2 ? MATE_D : PUCK_D, 1.4]); }
+        for (j = 0; j < 3; j++) { q = m.pl[t * 3 + j]; if (q !== p && !(q.out > 0) && !(q.pile > 0)) src.push([q.x, q.y, MATE_D, q === act || (q.hero && !m.allAI) ? 1.4 : 1]); }
+        for (j = 0; j < 3; j++) { q = m.pl[(1 - t) * 3 + j]; if (!(q.out > 0) && !(q.pile > 0) && pk.own !== q) { var dq = dist(p, q), dbl = false, r3; for (r3 = 0; r3 < 3; r3++) { var tm = m.pl[t * 3 + r3]; if (tm !== p && !(tm.out > 0) && dist(tm, q) < dq) dbl = true; } src.push([q.x, q.y, dbl ? OPP_2 : OPP_D, dbl ? 1 : 0.7]); } }   // у чужого игрока уже стоит мой партнёр: вторым не подходить
+        for (k = 0; k < src.length; k++) { var S = src[k], dx = p.x - S[0], dy = p.y - S[1], d = hyp(dx, dy); if (d >= S[2]) continue; if (d < 0.5) { dx = p.i % 2 ? 1 : -1; dy = t ? -1 : 1; d = hyp(dx, dy); } dx /= d; dy /= d; var vin = wx * dx + wy * dy; if (vin < 0) { wx -= dx * vin; wy -= dy * vin; } var f = mx * S[3] * Math.min(1, (S[2] - d) / 22 + 0.1); wx += dx * f; wy += dy * f; }
+        // свой коридор: в атаке всегда, в обороне когда в том же коридоре на той же высоте стоит партнёр
+        var lx = CX + (p.ln - 1) * LANE, off = lx - p.x, clash = false; for (j = 0; j < 3; j++) { q = m.pl[t * 3 + j]; if (q !== p && !(q.out > 0) && laneOf(q.x) === laneOf(p.x) && Math.abs(q.y - p.y) < 110) clash = true; }
+        if (Math.abs(off) > (poss2 ? 34 : 46) && (poss2 || clash)) { var lf = mx * (clash ? 0.9 : 0.6) * (off > 0 ? 1 : -1); if (wx * lf < 0) wx = 0; wx += lf; }
+        var wl = hyp(wx, wy), cap = mx * 1.12; if (wl > cap) { wx *= cap / wl; wy *= cap / wl; } if (wl < mx * 0.12) wx = wy = 0; p.wx = wx; p.wy = wy; }
+    }
   }
   // не больше двух из одной команды рядом с шайбой: лишний (не тот, кто с шайбой, идёт на неё или встречает) отходит на своё место
   function uncrowd(m) {
@@ -475,7 +506,7 @@
     if (m.ph === 'play' && m.T - m.t0 >= LAMP && !m.decider && !m.tut) { if (m.sc[0] !== m.sc[1]) { m.ph = 'end'; m.lamp = 1; ev(m, 'end'); return; } m.decider = true; ev(m, 'decider'); }
     if (m.bot && !m.allAI) botStep(m, dt);
     var H = !m.allAI; if (H) { if (m.hold > 0) { if (pk.own === m.hero) { m.hold += dt; heat(m, -0.05 * dt); } else m.hold = 0; } if (m.cover) { if (poss(m) === 1 && !busy(m.hero)) heat(m, -0.07 * dt); else m.cover = false; } heat(m, -0.012 * dt); }
-    if (m.ph === 'play') { var ps = poss(m); if (pk.mode === 'pile' || pk.mode === 'dog' || pk.mode === 'out') { for (i = 0; i < 6; i++) { p = m.pl[i]; if (!(p.hero && H) && !busy(p)) go(p, p.x, p.y, 0); } } else if (m.tut) { for (i = 1; i < 6; i++) { p = m.pl[i]; if (pk.mode === 'pass' && pk.to === p && pk.bank !== 1 && !busy(p)) { var tk = ((p.x - pk.x) * pk.vx + (p.y - pk.y) * pk.vy) / (pk.vx * pk.vx + pk.vy * pk.vy || 1); go(p, pk.x + pk.vx * Math.max(0, tk), pk.y + pk.vy * Math.max(0, tk), 1, 2); } else go(p, p.x, p.y, 0); } } else if (ps < 0) { chase(m); if (ZONES) uncrowd(m); } else { offense(m, ps); defend(m, 1 - ps); if (ZONES) uncrowd(m); }
+    if (m.ph === 'play') { var ps = poss(m); if (pk.mode === 'pile' || pk.mode === 'dog' || pk.mode === 'out') { for (i = 0; i < 6; i++) { p = m.pl[i]; if (!(p.hero && H) && !busy(p)) go(p, p.x, p.y, 0); } } else if (m.tut) { for (i = 1; i < 6; i++) { p = m.pl[i]; if (pk.mode === 'pass' && pk.to === p && pk.bank !== 1 && !busy(p)) { var tk = ((p.x - pk.x) * pk.vx + (p.y - pk.y) * pk.vy) / (pk.vx * pk.vx + pk.vy * pk.vy || 1); go(p, pk.x + pk.vx * Math.max(0, tk), pk.y + pk.vy * Math.max(0, tk), 1, 2); } else go(p, p.x, p.y, 0); } } else if (ps < 0) { chase(m); if (ZONES) uncrowd(m); if (CORR) space(m); } else { offense(m, ps); defend(m, 1 - ps); if (ZONES) uncrowd(m); if (CORR) space(m); }
       for (i = 0; i < 6; i++) teleStep(m, m.pl[i], dt); } else for (i = 0; i < 6; i++) { m.pl[i].wx = m.pl[i].wy = 0; }
     for (i = 0; i < 6; i++) movePl(m, m.pl[i], dt); collide(m);
     for (i = 0; i < 2; i++) if (m.gk[i]) { goalie(m, m.gk[i], dt); if (m.gk[i].actT > 0) m.gk[i].actT -= dt; }
@@ -484,6 +515,9 @@
     // замер кучи: сколько полевых рядом с шайбой, как далеко друг от друга партнёры, как широко стоит команда
     if (m.ph === 'play' && !m.tut && !m.pile && (m.zc = (m.zc || 0) + 1) % 6 === 0) { var Z = m.st.z || (m.st.z = { n: 0, all: 0, team: 0, dist: 0, wid: 0, all70: 0 }), n0 = 0, n1 = 0, n70 = 0, t2; Z.n++;
       for (i = 0; i < 6; i++) { p = m.pl[i]; if (p.out > 0) continue; var zd = hyp(p.x - pk.x, p.y - pk.y); if (zd < 70) n70++; if (zd < 45) { if (p.t) n1++; else n0++; } } if (n70 > 4) Z.all70++; if (n0 + n1 > 3) Z.all++; if (n0 > 2 || n1 > 2) Z.team++;
+      var L6 = m.pl.filter(function (q) { return !(q.out > 0); }), n60 = 0, tri = false, a3, b3, c3; for (i = 0; i < L6.length; i++) if (hyp(L6[i].x - pk.x, L6[i].y - pk.y) < 60) n60++; if (n60 > 2) Z.p2 = (Z.p2 || 0) + 1; if (n60 > 3) Z.p3 = (Z.p3 || 0) + 1;
+      for (a3 = 0; a3 < L6.length && !tri; a3++) for (b3 = a3 + 1; b3 < L6.length && !tri; b3++) for (c3 = b3 + 1; c3 < L6.length; c3++) { var mx3 = (L6[a3].x + L6[b3].x + L6[c3].x) / 3, my3 = (L6[a3].y + L6[b3].y + L6[c3].y) / 3; if (hyp(L6[a3].x - mx3, L6[a3].y - my3) < 40 && hyp(L6[b3].x - mx3, L6[b3].y - my3) < 40 && hyp(L6[c3].x - mx3, L6[c3].y - my3) < 40) { tri = true; break; } } if (tri) Z.tri = (Z.tri || 0) + 1;
+      for (t2 = 0; t2 < 2; t2++) { var T6 = L6.filter(function (q) { return q.t === t2; }), mn = 999, lu = [0, 0, 0]; for (a3 = 0; a3 < T6.length; a3++) { lu[laneOf(T6[a3].x)] = 1; for (b3 = a3 + 1; b3 < T6.length; b3++) mn = Math.min(mn, dist(T6[a3], T6[b3])); } if (T6.length > 1) { Z.mdN = (Z.mdN || 0) + 1; Z.md = (Z.md || 0) + mn; if (mn < 50) Z.mlow = (Z.mlow || 0) + 1; } if (poss(m) === t2 && T6.length === 3) { Z.lnN = (Z.lnN || 0) + 1; if (lu[0] + lu[1] + lu[2] === 3) Z.ln = (Z.ln || 0) + 1; } }
       for (t2 = 0; t2 < 2; t2++) { var q0 = m.pl[t2 * 3], q1 = m.pl[t2 * 3 + 1], q2 = m.pl[t2 * 3 + 2], mx = (q0.x + q1.x + q2.x) / 3; Z.dist += (dist(q0, q1) + dist(q1, q2) + dist(q0, q2)) / 6; Z.wid += Math.sqrt(((q0.x - mx) * (q0.x - mx) + (q1.x - mx) * (q1.x - mx) + (q2.x - mx) * (q2.x - mx)) / 3) / 2; } }
     if (m.ph === 'play') { puckStep(m, dt / 2); if (m.ph === 'play') puckStep(m, dt / 2); if (!m.tut) yard(m, dt);
       // шайба стоит, и никто не едет: подтолкнуть к ближнему (страховка от застревания)
@@ -526,14 +560,14 @@
   }
   function match(style, tier, o) { o = o || {}; o.bot = style; o.tier = tier; var m = mk(o); if (style === 'ai') m.allAI = true; var n = 0; while (m.ph !== 'end' && n++ < 60 * 400 / TEMPO) step(m, 1 / 60); var r = result(m); r.steps = n; r.dead = m.ph !== 'end'; return r; }
   function sim(n, style, tier, o) {
-    o = o || {}; var a = { n: n, style: style, tier: tier, w: 0, l: 0, gf: 0, ga: 0, sh0: 0, sh1: 0, mine: 0, conc: 0, touch: 0, poke: 0, pokeOk: 0, pokeMiss: 0, shove: 0, hg: 0, ha: 0, mg: 0, sec: 0, lamp: 0, pass0: 0, pass1: 0, bank: 0, over0: 0, over1: 0, outs: 0, pile: 0, stuck: 0, dead: 0, cut: 0, steal: 0, give: 0, why: {}, z: { n: 0, all: 0, team: 0, dist: 0, wid: 0, all70: 0 } }, i, k;
+    o = o || {}; var a = { n: n, style: style, tier: tier, w: 0, l: 0, gf: 0, ga: 0, sh0: 0, sh1: 0, mine: 0, conc: 0, touch: 0, poke: 0, pokeOk: 0, pokeMiss: 0, shove: 0, hg: 0, ha: 0, mg: 0, sec: 0, lamp: 0, pass0: 0, pass1: 0, bank: 0, over0: 0, over1: 0, outs: 0, pile: 0, stuck: 0, dead: 0, cut: 0, steal: 0, give: 0, why: {}, z: { n: 0, all: 0, team: 0, dist: 0, wid: 0, all70: 0, p2: 0, p3: 0, tri: 0, md: 0, mdN: 0, mlow: 0, ln: 0, lnN: 0 } }, i, k;
     for (i = 0; i < n; i++) { var oo = {}; for (k in o) oo[k] = o[k]; oo.seed = (o.seed || 1000) + i * 7919; if (!o.pair) oo.pair = [['sht', 'yula'], ['push', 'val'], ['rik', 'yula'], ['sht', 'push'], ['val', 'rik']][i % 5]; if (!o.weather) oo.weather = ['clear', 'clear', 'snow', 'frost'][i % 4];
       var r = match(style, tier, oo), s = r.st; if (r.win) a.w++; else a.l++; a.gf += r.sc[0]; a.ga += r.sc[1]; a.sh0 += s.shots[0]; a.sh1 += s.shots[1]; a.mine += s.mine; a.conc += s.why.length; a.touch += s.touch; a.poke += s.poke; a.pokeOk += s.pokeOk; a.pokeMiss += s.pokeMiss; a.shove += s.shove; a.hg += s.hg; a.ha += s.ha; a.mg += s.mg; a.sec += r.sec; a.lamp += r.lamp ? 1 : 0;
-      a.pass0 += s.pass[0]; a.pass1 += s.pass[1]; a.bank += s.bank; a.over0 += s.over[0]; a.over1 += s.over[1]; a.outs += s.outs; a.pile += s.pile; a.stuck += s.stuck; a.dead += r.dead ? 1 : 0; a.cut += s.cut; a.steal += s.steal; a.give += s.give; if (s.z) for (var zk in a.z) a.z[zk] += s.z[zk]; for (k = 0; k < s.why.length; k++) a.why[s.why[k]] = (a.why[s.why[k]] || 0) + 1; }
+      a.pass0 += s.pass[0]; a.pass1 += s.pass[1]; a.bank += s.bank; a.over0 += s.over[0]; a.over1 += s.over[1]; a.outs += s.outs; a.pile += s.pile; a.stuck += s.stuck; a.dead += r.dead ? 1 : 0; a.cut += s.cut; a.steal += s.steal; a.give += s.give; if (s.z) for (var zk in a.z) a.z[zk] += s.z[zk] || 0; for (k = 0; k < s.why.length; k++) a.why[s.why[k]] = (a.why[s.why[k]] || 0) + 1; }
     return a;
   }
 
-  var KOR = { TEMPO: TEMPO, W: W, H: H, TIERS: TIERS, KIDS: KIDS, IDS: IDS, WEATHER: WEATHER, mk: mk, step: step, sim: sim, match: match, press: press, unpress: unpress, zones: function (v) { ZONES = !!v; }, pad: pad, stealTap: stealTap, passPick: passPick, passTo: passTo, setBox: setBox, geo: function () { return { H: H, XL: XL, XR: XR, YT: YT, YB: YB, CY: CY, GLT: GLT, GLB: GLB }; }, ctx: ctx, xg: xg, result: result, take: take, loose: loose, hot: hot, place: place };
+  var KOR = { TEMPO: TEMPO, W: W, H: H, TIERS: TIERS, KIDS: KIDS, IDS: IDS, WEATHER: WEATHER, mk: mk, step: step, sim: sim, match: match, press: press, unpress: unpress, zones: function (v) { ZONES = !!v; }, corr: function (v) { CORR = !!v; }, pad: pad, stealTap: stealTap, passPick: passPick, passTo: passTo, setBox: setBox, geo: function () { return { H: H, XL: XL, XR: XR, YT: YT, YB: YB, CY: CY, GLT: GLT, GLB: GLB }; }, ctx: ctx, xg: xg, result: result, take: take, loose: loose, hot: hot, place: place };
   /* ---------- вид: рисует коробку и двор, слушает пальцы. Кнопки под коробкой: слева джойстик, справа до трёх кнопок действий ---------- */
   var OUT = '#181425', YAY = ['ГОООЛ!', 'Ура-а-а!', 'Красота!'], JEER = ['Мазила!', 'Дырка!', 'Горячая голова!', 'Клюшку переверни!'];
   var TUT = [
@@ -773,7 +807,7 @@
           tops[k.i] = [k.x, k.y - 58]; if (pk.own === k) hook = [k.x, k.y + (top ? 6 : -6)]; }
         else { p = e.p; if (p.out > 0) { tops[p.i] = [p.ox, outPic(p)]; continue; } var sx = Math.round(p.x), sy = Math.round(p.y), col = p.t === 0 ? '#fee761' : '#e43b44';
           if (p.hero) { x.fillStyle = 'rgba(44,232,245,.3)'; x.beginPath(); x.ellipse(sx, sy, 19, 9.5, 0, 0, 6.283); x.fill(); ring(sx, sy, '#ffffff', 19); ring(sx, sy + 1, '#ffffff', 19); ring(sx, sy, '#2ce8f5', 17); ring(sx, sy + 1, '#2ce8f5', 16); } else ring(sx, sy, col, 10); if (p === m.pl[3] && !H && m.ph !== 'goal') ring(sx, sy, '#fee761', 14, 1);
-          var r = p.hero ? heroPic(p, sx, sy) : figPic(p, sx, sy); tops[p.i] = [sx, r.top]; if (pk.own === p) hook = [r.px, r.py];
+          var r; if (p.hero) r = heroPic(p, sx, sy); else if (p.gk || !CORR) r = figPic(p, sx, sy); else { x.save(); x.translate(sx, sy); x.scale(FIG, FIG); x.translate(-sx, -sy); r = figPic(p, sx, sy); x.restore(); r = { px: sx + (r.px - sx) * FIG, py: sy + (r.py - sy) * FIG, top: sy + (r.top - sy) * FIG }; }   // версия 6: полевые чуть меньше, Малой и вратари прежние tops[p.i] = [sx, r.top]; if (pk.own === p) hook = [r.px, r.py];
           if (p.tele && !H && p.t === 1) { if (p.tele.k === 'shot' && (cold || p.tele.t < p.tele.d * 0.5)) txt('БРОСОК!', sx, r.top - 3, '#e43b44', 6); else if ((p.tele.k === 'poke' || p.tele.k === 'shove') && p.tele.c === h) txt('!', sx, r.top - 2, p.tele.k === 'shove' ? '#e43b44' : '#fee761', 10); }
           if (p.tell > 0 && cold && p.t === 1) txt('!', sx, r.top - 2, '#2ce8f5', 8);
           if (p.dekeT > 0) { B('#ffffff', sx - 14, sy - 2, 4, 1); B('#ffffff', sx + 10, sy - 1, 4, 1); } } }
