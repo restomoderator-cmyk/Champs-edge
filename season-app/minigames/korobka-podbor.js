@@ -1,0 +1,18 @@
+// Замер «не проезжает ли игрок мимо шайбы»: node korobka-podbor.js [попыток, по умолчанию 200]. Три вида: Малой едет на свободную шайбу (курс с ошибкой до 15 градусов, шайба стоит или катится),
+// Малой принимает пас (стоит или едет в случайную сторону, пас под разными углами), партнёр принимает пас Малого (с ошибкой паса). Остальные игроки стоят в углах.
+const K = require('./korobka-next.js'); const MAIN = require.main === module, N = MAIN ? +process.argv[2] || 200 : 200;
+function rng(s) { return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function setup(seed) { const m = K.mk({ tier: 0, seed, calm: 1, weather: 'clear' }), G = K.geo(); m.tut = 1; m.ph = 'play'; m.pl.forEach((p, i) => { if (i) { p.x = i < 3 ? G.XL + 14 + i * 16 : G.XR - 14 - (i - 3) * 16; p.y = G.YT + 30; p.vx = p.vy = 0; } }); return { m, G }; }
+function run(kind) { let ok = 0, miss = 0, slow = 0; const r = rng(kind.length * 7919 + 5);
+  for (let n = 0; n < N; n++) { const { m, G } = setup(100 + n), h = m.hero, pk = m.puck, cx = 160, cy = G.CY; let got = false, min = 999, passed = false;
+    if (kind === 'free') { K.loose(m, 0, 0, null); pk.own = null; pk.mode = 'free'; pk.x = cx + (r() - 0.5) * 160; pk.y = cy + (r() - 0.5) * 220; const a = r() * 6.283, v = r() < 0.3 ? 0 : r() * 240; pk.vx = Math.cos(a) * v; pk.vy = Math.sin(a) * v; pk.noP = null; pk.by = null;
+      const b = r() * 6.283, d = 60 + r() * 110; h.x = Math.max(G.XL + 12, Math.min(G.XR - 12, pk.x + Math.cos(b) * d)); h.y = Math.max(G.YT + 40, Math.min(G.YB - 40, pk.y + Math.sin(b) * d)); h.vx = h.vy = 0; const e = (r() - 0.5) * 0.52, sp = 0.5 + r() * 0.5;
+      for (let t = 0; t < 300 && !got; t++) { const dx = pk.x - h.x, dy = pk.y - h.y, dd = Math.hypot(dx, dy) || 1, c = Math.cos(e), s = Math.sin(e); m.inp.jx = (dx * c - dy * s) / dd * sp; m.inp.jy = (dx * s + dy * c) / dd * sp; K.step(m, 1 / 60); const q = Math.hypot(pk.x - h.x, pk.y - h.y); if (pk.own === h) got = true; else { if (q < min) min = q; if (min < 30 && q > min + 15) passed = true; } if (pk.own && pk.own !== h) break; } }
+    else { const mt = m.pl[1], a = r() * 6.283, d = 80 + r() * 130; const A = kind === 'recv' ? mt : h, Bp = kind === 'recv' ? h : mt; A.x = cx + (r() - 0.5) * 120; A.y = cy + (r() - 0.5) * 160; Bp.x = Math.max(G.XL + 14, Math.min(G.XR - 14, A.x + Math.cos(a) * d)); Bp.y = Math.max(G.YT + 40, Math.min(G.YB - 40, A.y + Math.sin(a) * d)); A.vx = A.vy = Bp.vx = Bp.vy = 0; pk.x = A.x; pk.y = A.y; K.take(m, A, 'start');
+      const ja = r() * 6.283, js = kind === 'recv' ? (r() < 0.25 ? 0 : 0.3 + r() * 0.7) : 0; m.inp.jx = Math.cos(ja) * js; m.inp.jy = Math.sin(ja) * js; if (kind === 'recv') for (let t = 0; t < 12; t++) { K.step(m, 1 / 60); if (pk.own !== A) break; }
+      if (pk.own === A) K.passTo(m, A, Bp, null, kind === 'recv' ? 0.03 : 0.05);
+      for (let t = 0; t < 200 && !got; t++) { K.step(m, 1 / 60); const q = Math.hypot(pk.x - Bp.x, pk.y - Bp.y); if (pk.own === Bp) got = true; else { if (q < min) min = q; if (min < 30 && q > min + 15) passed = true; } if (pk.own && pk.own !== Bp && pk.own !== A) break; if (pk.mode === 'free' && Math.hypot(pk.vx, pk.vy) < 5 && kind !== 'recv') break; } }
+    if (got) ok++; else if (passed) miss++; else slow++; }
+  return { ok, miss, other: slow }; }
+const out = [['free', 'Малой едет на свободную шайбу'], ['recv', 'Малой принимает пас'], ['give', 'партнёр принимает пас Малого']].map(([k, t]) => { const a = run(k); return t + ': взял ' + a.ok + ' из ' + N + ', проехал мимо ' + a.miss + ', не дошло (пас ушёл в сторону или далеко) ' + a.other; });
+if (MAIN) console.log(out.join('\n')); module.exports = out;
