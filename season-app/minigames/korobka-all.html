@@ -83,16 +83,16 @@ body.play #menu { display: none; } body.play #game { display: block; } body.play
   var TIERS = [
     { id: 'own', name: 'СВОЙ ДВОР', short: 'СВОИ', goal: { kind: 'real', hw: 21, net: 1, gk: { sp: 74, a: 8, b: 13, c: 18, id: 'next1' } }, hi: 'Свои своих не жалеют. Играем!', win: 'Свой двор обыгран. Соседи уже лезут через борт.', lose: 'Свои обыграли. Бывает. Ещё раз?',
       how: 'В воротах соседский мальчишка: ловит плохо. Свои возятся с шайбой и почти не пасуют: дождись и отбирай вплотную.', stk: { id: 'kor_own', name: 'ДВА ВАЛЕНКА' },
-      cfg: { v: 140, err: 0.15, wind: 0.45, teleP: 0.45, pass: 0.4, hold: 0.8, steal: 0.48, pokeE: 1.3, deke: 0.18, thr: 0.16, press: 26, sag: 0.9, reach: 9, cut: 0.4, rough: 0, guard: 0, pow: 0.85 } },
-    { id: 'next', name: 'СОСЕДНИЙ ДВОР', short: 'СОСЕДИ', goal: { kind: 'real', hw: 21, net: 1, gk: { sp: 88, a: 8, b: 14, c: 19, id: 'next1' } }, hi: 'Ваша коробка будет наша.', win: 'Соседи ушли к себе. Коробка наша.', lose: 'Соседний двор сегодня сильнее.',
+      cfg: { v: 140, err: 0.15, wind: 0.45, teleP: 0.45, pass: 0.4, hold: 0.8, steal: 0.48, pokeE: 1.3, deke: 0.18, thr: 0.16, press: 26, sag: 0.9, reach: 9, cut: 0.4, rough: 0, guard: 0.12, pow: 0.85 } },
+    { id: 'next', name: 'СОСЕДНИЙ ДВОР', short: 'СОСЕДИ', goal: { kind: 'real', hw: 21, net: 1, gk: { sp: 96, a: 8, b: 14, c: 19, id: 'next1' } }, hi: 'Ваша коробка будет наша.', win: 'Соседи ушли к себе. Коробка наша.', lose: 'Соседний двор сегодня сильнее.',
       how: 'Вратарь у них получше. Соседи играют в быстрый пас и показывают ложный: держи ОТБОР, перекрывай линию. Могут натянуть шапку на глаза.', stk: { id: 'kor_next', name: 'КОРОБКА НАША' },
-      cfg: { v: 142, err: 0.085, wind: 0.42, teleP: 0.36, pass: 1.2, hold: 0.4, steal: 0.44, pokeE: 1.0, deke: 0.18, thr: 0.36, press: 22, sag: 0.74, reach: 10, cut: 0.7, rough: 0, guard: 0.2, pow: 0.9, fake: 0.25, hat: 1, patient: 0.5 } },
+      cfg: { v: 146, err: 0.085, wind: 0.42, teleP: 0.36, pass: 1.2, hold: 0.4, steal: 0.5, pokeE: 1.0, deke: 0.18, thr: 0.36, press: 22, sag: 0.74, reach: 10, cut: 0.7, rough: 0, guard: 0.34, pow: 0.9, fake: 0.25, hat: 1, patient: 0.5 } },
     { id: 'big', name: 'СТАРШИЕ РЕБЯТА', short: 'СТАРШИЕ', goal: { kind: 'real', hw: 21, net: 1, gk: { sp: 100, a: 8, b: 14, c: 19, id: 'gk' } }, hi: 'Малышня, на пять минут. Потом лёд наш.', win: 'Старшие молча ушли. Такого двор не видел.', lose: 'Старшие забрали лёд. Вернём.',
       how: 'В воротах настоящий вратарь: издалека ловит, бей вблизи, после паса поперёк или с лёта. Старшие идут напролом и толкают у борта.', stk: { id: 'kor_big', name: 'МАЛЫШНЯ СИЛЬНЕЕ' },
-      cfg: { v: 155, err: 0.12, wind: 0.36, teleP: 0.3, pass: 0.5, hold: 0.7, steal: 0.65, pokeE: 0.9, deke: 0.28, thr: 0.2, press: 20, sag: 0.15, reach: 10, cut: 0.6, rough: 1, guard: 0.34, pow: 1.1, patient: 0.9 } },
-    { id: 'jan', name: 'ДВОРНИКИ С МЁТЛАМИ', short: 'ДВОРНИКИ', goal: { kind: 'real', hw: 21, net: 1, gk: { sp: 66, a: 12, b: 17, c: 21, shov: 1, id: 'jan1' } }, hi: 'Нам лёд чистить. Проиграете: берёте лопаты!', win: 'Дворники сняли шапки. Лёд ваш до утра.', lose: 'Дворники победили. Лопаты в руки.',
+      cfg: { v: 155, err: 0.12, wind: 0.36, teleP: 0.3, pass: 0.5, hold: 0.7, steal: 0.65, pokeE: 0.9, deke: 0.28, thr: 0.2, press: 20, sag: 0.15, reach: 10, cut: 0.6, rough: 1, guard: 0.45, pow: 1.1, patient: 0.9 } },
+    { id: 'jan', name: 'ДВОРНИКИ С МЁТЛАМИ', short: 'ДВОРНИКИ', goal: { kind: 'real', hw: 21, net: 1, gk: { sp: 72, a: 12, b: 17, c: 21, shov: 1, id: 'jan1' } }, hi: 'Нам лёд чистить. Проиграете: берёте лопаты!', win: 'Дворники сняли шапки. Лёд ваш до утра.', lose: 'Дворники победили. Лопаты в руки.',
       how: 'В воротах дворник с лопатой: широкий, но медленный. Раскачай его пасом поперёк. Мётлы у дворников длинные: пас напрямую перехватят, отдавай от борта.', stk: { id: 'kor_jan', name: 'ЗОЛОТАЯ МЕТЛА' },
-      cfg: { v: 155, err: 0.075, wind: 0.3, teleP: 0.24, pass: 0.8, hold: 0.55, steal: 0.74, pokeE: 0.9, deke: 0.25, thr: 0.3, press: 20, sag: 0.6, reach: 15, cut: 0.8, rough: 0, guard: 0.42, pow: 1, sweep: 1, patient: 1 } }
+      cfg: { v: 158, err: 0.075, wind: 0.3, teleP: 0.24, pass: 0.8, hold: 0.55, steal: 0.8, pokeE: 0.9, deke: 0.25, thr: 0.3, press: 20, sag: 0.6, reach: 15, cut: 0.8, rough: 0, guard: 0.52, pow: 1, sweep: 1, patient: 1 } }
   ];
   // ребята двора: характер к общим числам партнёра MATE
   var KIDS = {
@@ -326,7 +326,7 @@ body.play #menu { display: none; } body.play #game { display: block; } body.play
     for (i = 0; i < 3; i++) { o = m.pl[p.t * 3 + i]; if (o === p || busy(o)) continue; var ln = passLine(m, p, o, c.wall || c.sweep); if (!ln) continue; if (ln[2] && !(c.wall || c.sweep || o.hero || m.rnd() < 0.5)) continue;
       var v = xg(m, p.t, o.x, o.y, o.hero ? 0.1 : o.cfg.err, 1) * 1.7 + (gS(g, o.x, o.y) - s) / 420 + Math.min(nearOpp(m, p.t, o.x, o.y), 50) / 130 - (p.nb === o && p.nbT > m.T ? 0.55 : 0) - (ln[2] ? 0.08 : 0) + (o.hero ? 0.12 + (need ? 2 : 0) : 0);
       if (v > bv) { bv = v; best = [o, ln]; } }
-    var cv = q0 * 1.7 + 0.42 - (no < 24 ? 0.25 : 0) - (p.holdT > 3.5 ? 0.3 : 0) - c.pass * 0.12;
+    var cv = q0 * 1.7 + 0.42 - (no < 32 ? (ZONES ? 0.5 : 0.25) : 0) - (p.holdT > 3.5 ? 0.3 : 0) - c.pass * 0.12;
     if (best && (need && best[0].hero || (bv > cv && p.holdT >= c.hold))) {
       if (c.fake && !p.faked && m.rnd() < c.fake) { p.faked = 1; p.tele = { k: 'fake', t: c.teleP, d: c.teleP, to: best[0] }; return; }
       p.faked = 0; p.tele = { k: 'pass', t: need ? 0.12 : c.teleP, d: c.teleP, to: best[0], ln: best[1] }; return; }
@@ -341,6 +341,7 @@ body.play #menu { display: none; } body.play #game { display: block; } body.play
     d = hyp(dx, dy) || 1; var k = p.tele ? (p.tele.k === 'shot' ? 0.3 : 0.75) : d < 0.2 ? 0 : 0.96; if (hyp(tp[0] - p.x, tp[1] - p.y) < 8 && !p.tele) k = 0.2; p.wx = dx / d * p.max * k; p.wy = dy / d * p.max * k;
   }
   // партнёр без шайбы ищет открытое место: линия от хозяина шайбы свободна, рядом никого, оттуда можно забить
+  var ZONES = true;   // версия 4: расстановка по зонам (false: как в версии 3, для сравнения)
   var SPOTS = [[-96, -44], [96, -44], [-70, -110], [70, -110], [-112, -160], [112, -160], [0, -78], [-118, -14], [118, -14]];
   function openSpot(m, p, c) {
     if (p.spot && p.spotT > m.T) return p.spot; var g = m.G[1 - p.t], best = null, bv = -9, i, other = null;
@@ -357,15 +358,24 @@ body.play #menu { display: none; } body.play #game { display: block; } body.play
       if (beat && !hp) { var b = null, bd = 9e9; for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p === mk || p.hero || busy(p)) continue; var d = dist(p, c) + hyp(p.x - gf[0], p.y - gf[1]) * 0.3; if (d < bd) { bd = d; b = p; } } if (b) { m.help[t] = hp = b; hp.helpC = c; hp.helpT = m.T; } }
       else if (hp && (!beat && m.T - hp.helpT > 0.6 || busy(hp) || hp.helpC !== c)) m.help[t] = hp = null; } else m.help[t] = hp = null;
     for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p.hero && !m.allAI || busy(p) || p.commit > 0) continue;
-      var mkp = hp === p ? c : markOf(m, p), onC = mkp === c && c, gx = gf[0] - mkp.x, gy = gf[1] - mkp.y, gd = hyp(gx, gy) || 1, gap = onC ? p.cfg.press : 20, tx, ty;
+      var mkp = hp === p ? c : markOf(m, p), onC = mkp === c && c, gx = gf[0] - mkp.x, gy = gf[1] - mkp.y, gd = hyp(gx, gy) || 1, gap = onC ? p.cfg.press : 20, tx, ty, eng = false;
       if (mkp.out > 0) { mkp = c || mkp; onC = !!c; gx = gf[0] - mkp.x; gy = gf[1] - mkp.y; gd = hyp(gx, gy) || 1; }
       gap = Math.min(gap, gd * 0.6); tx = mkp.x + gx / gd * gap + mkp.vx * 0.12; ty = mkp.y + gy / gd * gap + mkp.vy * 0.12;
-      if (!onC) { var sag = p.cfg.sag * cl((gd - 60) / 120, 0, 1), kp = gP(g, cl(gU(g, pk.x, pk.y) * 0.4, -g.hw, g.hw), -12); tx += (kp[0] - tx) * sag; ty += (kp[1] - ty) * sag; if (c) { tx += (c.x - tx) * 0.12; ty += (c.y - ty) * 0.12; } }
+      if (onC) p.dz = m.T;
+      else if (ZONES && c && !c.gk) {   // зоны: нижний держит опасного у ворот, второй закрывает середину и линию паса; за своим через всю площадку не бегут
+        var f = t ? -1 : 1, oth = null, j, ch = hp || m.pl[t * 3 + c.k]; for (j = 0; j < 3; j++) { var q = m.pl[t * 3 + j]; if (q !== p && q !== ch) oth = q; }
+        var low = !oth || oth === ch ? true : oth.hero && !m.allAI ? Math.abs(oth.y - g.cy) > 130 : Math.abs(p.y - g.cy) < Math.abs(oth.y - g.cy) - (p.zl ? -24 : 24), A = [], dng = null, far = null; p.zl = low ? 1 : 0;
+        for (j = 0; j < 3; j++) { q = m.pl[(1 - t) * 3 + j]; if (q !== c && !(q.out > 0)) A.push(q); } A.sort(function (u, v) { return Math.abs(u.y - g.cy) - Math.abs(v.y - g.cy); }); dng = A[0]; far = A[1] || A[0];
+        if (low) { if (dng && Math.abs(dng.y - g.cy) < 150) { var ux = g.cx - dng.x, uy = g.cy - dng.y, ud = hyp(ux, uy) || 1, gp2 = Math.min(18, ud * 0.5); tx = cl(dng.x + ux / ud * gp2, CX - 84, CX + 84); ty = dng.y + uy / ud * gp2; var cdg = hyp(c.x - g.cx, c.y - g.cy); if (cdg < 170) { var wS = cl((170 - cdg) / 110, 0, 0.7), lx2 = g.cx + (c.x - g.cx) / cdg * 34, ly2 = g.cy + (c.y - g.cy) / cdg * 34; tx += (lx2 - tx) * wS; ty += (ly2 - ty) * wS; if (cdg < 100 && pk.own === c && !hp) { eng = true; p.dz = m.T; tx = c.x + (g.cx - c.x) / cdg * 16; ty = c.y + (g.cy - c.y) / cdg * 16; } } } else { tx = g.cx + cl((pk.x - g.cx) * 0.35, -40, 40); ty = g.cy - f * -1 * 0 + (t ? 46 : -46); } }
+        else { var rc = far || c; tx = rc.x + (c.x - rc.x) * 0.38; ty = rc.y + (c.y - rc.y) * 0.38; tx += (CX - tx) * 0.25; ty = t ? Math.min(ty, CY - 6) : Math.max(ty, CY + 6); ty += (g.cy + (t ? 80 : -80) - ty) * 0.25; var cd3 = hyp(c.x - g.cx, c.y - g.cy); if (cd3 < 130) { var w3 = cl((130 - cd3) / 90, 0, 0.6), mx3 = (c.x + g.cx) / 2, my3 = (c.y + g.cy) / 2; tx += (mx3 - tx) * w3; ty += (my3 - ty) * w3; } }
+        var dc = hyp(tx - ch.x, ty - ch.y); if (dc < 46) { var sx2 = tx - ch.x || (p.x < ch.x ? -1 : 1), sy2 = ty - ch.y, sd2 = hyp(sx2, sy2) || 1; tx = ch.x + sx2 / sd2 * 46; ty = ch.y + sy2 / sd2 * 46; }
+        if (oth && !low && hyp(tx - oth.x, ty - oth.y) < 44) tx += (tx < oth.x ? -1 : 1) * 30; tx = cl(tx, XL + 14, XR - 14); ty = cl(ty, YT + 16, YB - 16); }
+      else if (!onC) { var sag = p.cfg.sag * cl((gd - 60) / 120, 0, 1), kp = gP(g, cl(gU(g, pk.x, pk.y) * 0.4, -g.hw, g.hw), -12); tx += (kp[0] - tx) * sag; ty += (kp[1] - ty) * sag; if (c) { tx += (c.x - tx) * 0.12; ty += (c.y - ty) * 0.12; } }
       if (onC && pk.own === c) { if (gS(m.G[c.t], c.x, c.y) > -8 || c.holdT > 4.5) { tx = pk.x; ty = pk.y; } else if ((c.sp || 0) < 40) { tx = pk.x + gx / gd * 10; ty = pk.y + gy / gd * 10; } }   // стоит с шайбой или спрятался за своими воротами: идти прямо на шайбу
       go(p, tx, ty, 1, 3);
       // сторож: бросок летит, а он у своих ворот: шагает под шайбу
       if (pk.mode === 'shot' && pk.by.t !== t && hyp(p.x - g.cx, p.y - g.cy) < 36) { var vs = pk.vx * g.nx + pk.vy * g.ny, s0 = gS(g, pk.x, pk.y); if (vs > 1 && s0 < 0) { var cu = cl(gU(g, pk.x + pk.vx * (-s0 / vs), pk.y + pk.vy * (-s0 / vs)), -g.hw, g.hw), kq = gP(g, cu, -6); go(p, kq[0], kq[1], 1, 1); } }
-      if (onC && pk.own === c && !p.tele && p.pokeCd <= 0) { var dp = hyp(pk.x - p.x, pk.y - p.y);
+      if ((onC || eng) && pk.own === c && !p.tele && p.pokeCd <= 0) { var dp = hyp(pk.x - p.x, pk.y - p.y);
         if (p.cfg.rough && dp < 24 && (c.x < XL + 30 || c.x > XR - 30 || c.y < YT + 30 || c.y > YB - 30) && m.rnd() < 0.05) p.tele = { k: 'shove', t: 0.36, d: 0.36, c: c };
         else if (dp < 23 && m.rnd() < (c.tele ? 0.2 : 0.07)) p.tele = { k: 'poke', t: 0.26, d: 0.26, c: c }; }
       else if (!onC && c && pk.own === c && !p.tele && p.pokeCd <= 0 && (c.tele && c.tele.k === 'shot' || c.hero && m.hold > 0.15) && hyp(pk.x - p.x, pk.y - p.y) < 21 && m.rnd() < 0.12) p.tele = { k: 'poke', t: 0.2, d: 0.2, c: c };
@@ -373,19 +383,42 @@ body.play #menu { display: none; } body.play #game { display: block; } body.play
       if (p.cfg.hat && !m.hatDone && m.T > 18 && pk.own !== m.hero && !busy(m.hero) && dist(p, m.hero) < 17 && m.rnd() < 0.03) { m.hatDone = 1; m.hero.blind = 1.9; m.hero.hat = 1.9; ev(m, 'hat', m.hero, p); }
     }
   }
+  /* расстановка в атаке: один с шайбой, второй на другом краю или у дальней штанги, третий страхует сзади у центральной линии. px, py: где шайба; c: кто с ней (или кто идёт на неё) */
+  function attackShape(m, t, c, px, py) {
+    var g = m.G[1 - t], f = t ? -1 : 1, i, p, oth = [], back, wing, hum = function (q) { return q.hero && !m.allAI; }, dep = function (q) { return Math.abs(q.y - m.G[t].cy); };
+    for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p !== c) oth.push(p); } if (oth.length < 2) return;
+    var a = oth[0], b = oth[1]; if (hum(a) || hum(b)) { var h = hum(a) ? a : b, o = hum(a) ? b : a; if (dep(h) < Math.abs(py - m.G[t].cy) - 50) { back = h; wing = o; } else { back = o; wing = h; } }
+    else { back = a.k === 2 ? a : b.k === 2 ? b : dep(a) < dep(b) ? a : b; wing = back === a ? b : a; }
+    var cu = px - CX, side = cu > 25 ? -1 : cu < -25 ? 1 : wing.zs || (wing.x < CX ? -1 : 1), dG = Math.abs(py - g.cy), wide = Math.abs(cu) > 60; wing.zs = side;
+    // крайний: далеко от ворот — широко по другому краю чуть впереди шайбы; близко — к дальней штанге. Малой ушёл на край: закрыть середину
+    var c1 = dG < 140 ? [CX + side * 40, g.cy + f * 40] : [CX + side * (wide ? 60 : 104), (t ? Math.min : Math.max)(py - f * 36, g.cy + f * 52)], c2 = dG < 140 ? [CX + side * 96, g.cy + f * 78] : [CX + side * 104, (t ? Math.min : Math.max)(py - f * 80, g.cy + f * 52)];
+    var o1 = lane(m, t, px, py, c1[0], c1[1], 3), o2 = lane(m, t, px, py, c2[0], c2[1], 3), pick = wing.zp && m.T < wing.zpT ? wing.zp : !o1 && o2 ? 2 : 1; if (pick !== wing.zp) { wing.zp = pick; wing.zpT = m.T + 0.9; } wing.zt = pick === 2 ? c2 : c1;
+    // страхующий: позади шайбы, у центральной линии, сдвинут в сторону шайбы
+    var by = t ? Math.max(py - 105, Math.min(CY - 12, py - 60)) : Math.min(py + 105, Math.max(CY + 12, py + 60)); back.zt = [CX + cu * 0.45, cl(by, YT + 50, YB - 50)];
+    for (i = 0; i < 2; i++) { p = oth[i]; if (hum(p) || busy(p) || p.commit > 0) continue; if (m.puck.mode === 'pass' && m.puck.to === p) continue; go(p, cl(p.zt[0], XL + 14, XR - 14), p.zt[1], 0.95, 5); }
+  }
   function offense(m, t) {
     var pk = m.puck, c = pk.own && pk.own.t === t ? pk.own : pk.to, i, p; if (!c) return;
     for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p.hero && !m.allAI || busy(p) || p.commit > 0) continue;
-      if (p === pk.own) { carry(m, p); if (pk.own === p) carryMove(m, p); continue; }
-      if (pk.mode === 'pass' && pk.to === p) { var k = ((p.x - pk.x) * pk.vx + (p.y - pk.y) * pk.vy) / (pk.vx * pk.vx + pk.vy * pk.vy || 1); if (pk.bank === 1) go(p, p.x, p.y, 0); else go(p, pk.x + pk.vx * Math.max(0, k), pk.y + pk.vy * Math.max(0, k), 1, 2); continue; }
-      if (p.k === 2) { var og = m.G[t], hq = gP(og, cl(gU(og, pk.x, pk.y) * 0.6, -90, 90), -(Math.abs(CY - og.cy) + 10 - p.cfg.sag * 60)); go(p, hq[0], hq[1], 0.9, 4); continue; }   // третий страхует сзади: сторож у ворот, остальные у черты
-      var s = openSpot(m, p, c.gk ? p : c); go(p, s[0], s[1], 0.95, 5); }
+      if (p === pk.own) { p.dz = m.T; carry(m, p); if (pk.own === p) carryMove(m, p); continue; }
+      if (pk.mode === 'pass' && pk.to === p) { p.dz = m.T; var k = ((p.x - pk.x) * pk.vx + (p.y - pk.y) * pk.vy) / (pk.vx * pk.vx + pk.vy * pk.vy || 1); if (pk.bank === 1) go(p, p.x, p.y, 0); else go(p, pk.x + pk.vx * Math.max(0, k), pk.y + pk.vy * Math.max(0, k), 1, 2); continue; }
+      if (!ZONES) { if (p.k === 2) { var og = m.G[t], hq = gP(og, cl(gU(og, pk.x, pk.y) * 0.6, -90, 90), -(Math.abs(CY - og.cy) + 10 - p.cfg.sag * 60)); go(p, hq[0], hq[1], 0.9, 4); continue; } var s = openSpot(m, p, c.gk ? p : c); go(p, s[0], s[1], 0.95, 5); } }
+    if (ZONES) { if (c.gk) { var g0 = m.G[t], f0 = t ? 1 : -1; for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p.hero && !m.allAI || busy(p) || p.commit > 0 || (pk.mode === 'pass' && pk.to === p)) continue; go(p, CX + (p.k === 1 ? -96 : p.k === 2 ? 96 : 0), g0.cy + f0 * (p.k === 0 ? 150 : 90), 0.9, 6); } } else attackShape(m, t, c, c.x, c.y); }
   }
-  function chase(m) {   // шайба ничья: от каждой команды ближний идёт на неё, остальные занимают места
+  function chase(m) {   // шайба ничья: от каждой команды на неё идёт один, остальные занимают зоны
     var pk = m.puck, t, i, p, lead = 0.25, px = cl(pk.x + pk.vx * lead, XL + 4, XR - 4), py = cl(pk.y + pk.vy * lead, YT + 4, YB - 4);
-    for (t = 0; t < 2; t++) { var b = null, bd = 9e9; for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (busy(p) || p.commit > 0) continue; var d = hyp(p.x - px, p.y - py) / p.max; if (d < bd) { bd = d; b = p; } }
-      for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p.hero && !m.allAI || busy(p) || p.commit > 0) continue; if (p === b || (b && b.hero && !m.allAI && bd > 0.5 && i === 1)) go(p, px, py, 1, 1);
-        else { var g = m.G[t], own = gS(g, pk.x, pk.y) > -230, q = own ? gP(g, (p.k === 1 ? -1 : 1) * 60, -56) : gP(m.G[1 - t], (p.k === 1 ? -1 : 1) * 96, -90 - p.k * 30); go(p, q[0], q[1], 0.85, 6); } } }
+    for (t = 0; t < 2; t++) { var b = null, bd = 9e9; for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (busy(p) || p.commit > 0) continue; var d = hyp(p.x - px, p.y - py) / p.max - (p.zc === 1 && m.T - p.zcT < 0.2 ? 0.15 : 0); if (d < bd) { bd = d; b = p; } }
+      var hb = b && b.hero && !m.allAI, b2 = null; if (hb && bd > 0.5) { var d2 = 9e9; for (i = 1; i < 3; i++) { p = m.pl[i]; if (!busy(p) && hyp(p.x - px, p.y - py) < d2) { d2 = hyp(p.x - px, p.y - py); b2 = p; } } }   // Малой далеко: подстраховать ближним партнёром
+      for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; p.zc = 0; if (p.hero && !m.allAI || busy(p) || p.commit > 0) continue; if (p === b || p === b2) { p.zc = 1; p.zcT = m.T; p.dz = m.T; go(p, px, py, 1, 1); }
+        else if (!ZONES) { var g = m.G[t], own = gS(g, pk.x, pk.y) > -230, q = own ? gP(g, (p.k === 1 ? -1 : 1) * 60, -56) : gP(m.G[1 - t], (p.k === 1 ? -1 : 1) * 96, -90 - p.k * 30); go(p, q[0], q[1], 0.85, 6); } }
+      if (ZONES && b) { var mine = t === 0 ? py < CY : py > CY; if (mine) attackShape(m, t, b2 || b, px, py); else { var g2 = m.G[t], sd = px < CX ? 1 : -1, lowP = null, ld = 9e9; for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p === b || p === b2) continue; if (Math.abs(p.y - g2.cy) < ld) { ld = Math.abs(p.y - g2.cy); lowP = p; } }
+          for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p === b || p === b2 || p.hero && !m.allAI || busy(p) || p.commit > 0) continue; if (p === lowP) go(p, g2.cx + (px - CX) * 0.3, g2.cy + (t ? 48 : -48), 0.9, 5); else go(p, CX + sd * 64, g2.cy + (t ? 120 : -120), 0.9, 5); } } } }
+  }
+  // не больше двух из одной команды рядом с шайбой: лишний (не тот, кто с шайбой, идёт на неё или встречает) отходит на своё место
+  function uncrowd(m) {
+    var pk = m.puck, t, i, p; if (pk.mode === 'pile') return;
+    for (t = 0; t < 2; t++) { var n = 0, ex = []; for (i = 0; i < 3; i++) { p = m.pl[t * 3 + i]; if (p.out > 0 || p.pile > 0) continue; var d = hyp(p.x - pk.x, p.y - pk.y); if (d < 50) { n++; if (!(p.hero && !m.allAI) && !busy(p) && !(p.commit > 0) && p.dz !== m.T && pk.own !== p) ex.push([d, p]); } }
+      ex.sort(function (a, b) { return a[0] - b[0]; }); while (n > 2 && ex.length) { var e = ex.pop(); p = e[1]; var dd = e[0] || 1, ax = (p.x - pk.x) / dd, ay = (p.y - pk.y) / dd; if (p.zt) { ax += (p.zt[0] - p.x) / 80; ay += (p.zt[1] - p.y) / 80; } go(p, p.x + ax * 50, p.y + ay * 50, 1, 1); n--; } }
   }
   function teleStep(m, p, dt) {
     var tl = p.tele, pk = m.puck; if (!tl) return; tl.t -= dt; if (tl.k === 'shot' || tl.k === 'pass' || tl.k === 'fake') { if (pk.own !== p) { p.tele = null; return; } }
@@ -506,12 +539,16 @@ body.play #menu { display: none; } body.play #game { display: block; } body.play
     if (m.ph === 'play' && m.T - m.t0 >= LAMP && !m.decider && !m.tut) { if (m.sc[0] !== m.sc[1]) { m.ph = 'end'; m.lamp = 1; ev(m, 'end'); return; } m.decider = true; ev(m, 'decider'); }
     if (m.bot && !m.allAI) botStep(m, dt);
     var H = !m.allAI; if (H) { if (m.hold > 0) { if (pk.own === m.hero) { m.hold += dt; heat(m, -0.05 * dt); } else m.hold = 0; } if (m.cover) { if (poss(m) === 1 && !busy(m.hero)) heat(m, -0.07 * dt); else m.cover = false; } heat(m, -0.012 * dt); }
-    if (m.ph === 'play') { var ps = poss(m); if (pk.mode === 'pile' || pk.mode === 'dog' || pk.mode === 'out') { for (i = 0; i < 6; i++) { p = m.pl[i]; if (!(p.hero && H) && !busy(p)) go(p, p.x, p.y, 0); } } else if (m.tut) { for (i = 1; i < 6; i++) { p = m.pl[i]; if (pk.mode === 'pass' && pk.to === p && pk.bank !== 1 && !busy(p)) { var tk = ((p.x - pk.x) * pk.vx + (p.y - pk.y) * pk.vy) / (pk.vx * pk.vx + pk.vy * pk.vy || 1); go(p, pk.x + pk.vx * Math.max(0, tk), pk.y + pk.vy * Math.max(0, tk), 1, 2); } else go(p, p.x, p.y, 0); } } else if (ps < 0) chase(m); else { offense(m, ps); defend(m, 1 - ps); }
+    if (m.ph === 'play') { var ps = poss(m); if (pk.mode === 'pile' || pk.mode === 'dog' || pk.mode === 'out') { for (i = 0; i < 6; i++) { p = m.pl[i]; if (!(p.hero && H) && !busy(p)) go(p, p.x, p.y, 0); } } else if (m.tut) { for (i = 1; i < 6; i++) { p = m.pl[i]; if (pk.mode === 'pass' && pk.to === p && pk.bank !== 1 && !busy(p)) { var tk = ((p.x - pk.x) * pk.vx + (p.y - pk.y) * pk.vy) / (pk.vx * pk.vx + pk.vy * pk.vy || 1); go(p, pk.x + pk.vx * Math.max(0, tk), pk.y + pk.vy * Math.max(0, tk), 1, 2); } else go(p, p.x, p.y, 0); } } else if (ps < 0) { chase(m); if (ZONES) uncrowd(m); } else { offense(m, ps); defend(m, 1 - ps); if (ZONES) uncrowd(m); }
       for (i = 0; i < 6; i++) teleStep(m, m.pl[i], dt); } else for (i = 0; i < 6; i++) { m.pl[i].wx = m.pl[i].wy = 0; }
     for (i = 0; i < 6; i++) movePl(m, m.pl[i], dt); collide(m);
     for (i = 0; i < 2; i++) if (m.gk[i]) { goalie(m, m.gk[i], dt); if (m.gk[i].actT > 0) m.gk[i].actT -= dt; }
     if (m.pile) { var any = false; for (i = 0; i < 6; i++) if (m.pl[i].pile > 0) any = true; if (!any || pk.mode !== 'pile') { if (pk.mode === 'pile') pk.mode = 'free'; for (i = 0; i < 6; i++) if (m.pl[i].pile > 0) { m.pl[i].pile = Math.min(m.pl[i].pile, 0.5); } if (!any) m.pile = null; } }
     m.auto = m.stDown != null && m.T - m.stDown >= 0.18; if (m.auto) autoSteal(m);
+    // замер кучи: сколько полевых рядом с шайбой, как далеко друг от друга партнёры, как широко стоит команда
+    if (m.ph === 'play' && !m.tut && !m.pile && (m.zc = (m.zc || 0) + 1) % 6 === 0) { var Z = m.st.z || (m.st.z = { n: 0, all: 0, team: 0, dist: 0, wid: 0, all70: 0 }), n0 = 0, n1 = 0, n70 = 0, t2; Z.n++;
+      for (i = 0; i < 6; i++) { p = m.pl[i]; if (p.out > 0) continue; var zd = hyp(p.x - pk.x, p.y - pk.y); if (zd < 70) n70++; if (zd < 45) { if (p.t) n1++; else n0++; } } if (n70 > 4) Z.all70++; if (n0 + n1 > 3) Z.all++; if (n0 > 2 || n1 > 2) Z.team++;
+      for (t2 = 0; t2 < 2; t2++) { var q0 = m.pl[t2 * 3], q1 = m.pl[t2 * 3 + 1], q2 = m.pl[t2 * 3 + 2], mx = (q0.x + q1.x + q2.x) / 3; Z.dist += (dist(q0, q1) + dist(q1, q2) + dist(q0, q2)) / 6; Z.wid += Math.sqrt(((q0.x - mx) * (q0.x - mx) + (q1.x - mx) * (q1.x - mx) + (q2.x - mx) * (q2.x - mx)) / 3) / 2; } }
     if (m.ph === 'play') { puckStep(m, dt / 2); if (m.ph === 'play') puckStep(m, dt / 2); if (!m.tut) yard(m, dt);
       // шайба стоит, и никто не едет: подтолкнуть к ближнему (страховка от застревания)
       if (!pk.own && pk.mode === 'free' && hyp(pk.vx, pk.vy) < 8) { m.idle += dt; if (m.idle > 3) { m.idle = 0; m.st.stuck++; if (m.dbg) console.log('stuck', pk.x | 0, pk.y | 0, m.pl.map(function (p) { return (p.x | 0) + ',' + (p.y | 0) + (busy(p) ? 'b' : '') + (p.commit > 0 ? 'c' : ''); }).join(' ')); pk.vx = (CX - pk.x) * 0.8; pk.vy = (CY - pk.y) * 0.8; } } else m.idle = 0; }
@@ -534,8 +571,8 @@ body.play #menu { display: none; } body.play #game { display: block; } body.play
     if (c === 'puck') { var q = xg(m, 0, h.x, h.y, 0.15), n = nearestOpp(m, h), best = null, bq = 0;
       if (m.hold > 0) { if (m.hold >= 0.5 || (n && n.d < 20)) unpress(m, 'shot'); return; }
       for (i = 1; i < 3; i++) { o = m.pl[i]; if (busy(o)) continue; var oq = xg(m, 0, o.x, o.y, o.cfg.err, 1); if (oq > bq && passLine(m, h, o)) { bq = oq; best = o; } }
-      if (q > 0.3 && q >= bq - 0.05 && h.holdT > 0.15) { press(m, 'shot'); return; }
-      if (best && bq > q + 0.12 && h.holdT > 0.3) { m.inp.jx = best.x - h.x; m.inp.jy = best.y - h.y; press(m, 'pass'); return; }
+      if (q > 0.3 && q >= bq + 0.02 && h.holdT > 0.15) { press(m, 'shot'); return; }
+      if (best && bq > q + 0.04 && bq > 0.2 && h.holdT > 0.3) { m.inp.jx = best.x - h.x; m.inp.jy = best.y - h.y; press(m, 'pass'); return; }
       if (n && n.d < 26 && h.dekeCd <= 0 && (n.p.tele && n.p.tele.k !== 'pass' && !hot(m) && !n.p.tele.seen && (n.p.tele.seen = 1) && m.rnd() < 0.35 || m.rnd() < 0.01)) { var sx = h.x < CX ? 1 : -1; m.inp.jx = sx; m.inp.jy = -0.4; press(m, 'deke'); return; }
       if (n && n.d < 22 && h.holdT > 1.2 && best) { m.inp.jx = best.x - h.x; m.inp.jy = best.y - h.y; press(m, 'pass'); return; }
       var tp = gP(g, (h.x < g.cx ? -1 : 1) * 16 * (g.kind === 'shov' ? 0 : 1) - (g.kind === 'shov' ? g.nx * 60 : 0), -42), ax = tp[0] - h.x, ay = tp[1] - h.y, ad = hyp(ax, ay) || 1; ax /= ad; ay /= ad;
@@ -553,14 +590,14 @@ body.play #menu { display: none; } body.play #game { display: block; } body.play
   }
   function match(style, tier, o) { o = o || {}; o.bot = style; o.tier = tier; var m = mk(o); if (style === 'ai') m.allAI = true; var n = 0; while (m.ph !== 'end' && n++ < 60 * 400) step(m, 1 / 60); var r = result(m); r.steps = n; r.dead = m.ph !== 'end'; return r; }
   function sim(n, style, tier, o) {
-    o = o || {}; var a = { n: n, style: style, tier: tier, w: 0, l: 0, gf: 0, ga: 0, sh0: 0, sh1: 0, mine: 0, conc: 0, touch: 0, poke: 0, pokeOk: 0, pokeMiss: 0, shove: 0, hg: 0, ha: 0, mg: 0, sec: 0, lamp: 0, pass0: 0, pass1: 0, bank: 0, over0: 0, over1: 0, outs: 0, pile: 0, stuck: 0, dead: 0, cut: 0, steal: 0, give: 0, why: {} }, i, k;
+    o = o || {}; var a = { n: n, style: style, tier: tier, w: 0, l: 0, gf: 0, ga: 0, sh0: 0, sh1: 0, mine: 0, conc: 0, touch: 0, poke: 0, pokeOk: 0, pokeMiss: 0, shove: 0, hg: 0, ha: 0, mg: 0, sec: 0, lamp: 0, pass0: 0, pass1: 0, bank: 0, over0: 0, over1: 0, outs: 0, pile: 0, stuck: 0, dead: 0, cut: 0, steal: 0, give: 0, why: {}, z: { n: 0, all: 0, team: 0, dist: 0, wid: 0, all70: 0 } }, i, k;
     for (i = 0; i < n; i++) { var oo = {}; for (k in o) oo[k] = o[k]; oo.seed = (o.seed || 1000) + i * 7919; if (!o.pair) oo.pair = [['sht', 'yula'], ['push', 'val'], ['rik', 'yula'], ['sht', 'push'], ['val', 'rik']][i % 5]; if (!o.weather) oo.weather = ['clear', 'clear', 'snow', 'frost'][i % 4];
       var r = match(style, tier, oo), s = r.st; if (r.win) a.w++; else a.l++; a.gf += r.sc[0]; a.ga += r.sc[1]; a.sh0 += s.shots[0]; a.sh1 += s.shots[1]; a.mine += s.mine; a.conc += s.why.length; a.touch += s.touch; a.poke += s.poke; a.pokeOk += s.pokeOk; a.pokeMiss += s.pokeMiss; a.shove += s.shove; a.hg += s.hg; a.ha += s.ha; a.mg += s.mg; a.sec += r.sec; a.lamp += r.lamp ? 1 : 0;
-      a.pass0 += s.pass[0]; a.pass1 += s.pass[1]; a.bank += s.bank; a.over0 += s.over[0]; a.over1 += s.over[1]; a.outs += s.outs; a.pile += s.pile; a.stuck += s.stuck; a.dead += r.dead ? 1 : 0; a.cut += s.cut; a.steal += s.steal; a.give += s.give; for (k = 0; k < s.why.length; k++) a.why[s.why[k]] = (a.why[s.why[k]] || 0) + 1; }
+      a.pass0 += s.pass[0]; a.pass1 += s.pass[1]; a.bank += s.bank; a.over0 += s.over[0]; a.over1 += s.over[1]; a.outs += s.outs; a.pile += s.pile; a.stuck += s.stuck; a.dead += r.dead ? 1 : 0; a.cut += s.cut; a.steal += s.steal; a.give += s.give; if (s.z) for (var zk in a.z) a.z[zk] += s.z[zk]; for (k = 0; k < s.why.length; k++) a.why[s.why[k]] = (a.why[s.why[k]] || 0) + 1; }
     return a;
   }
 
-  var KOR = { W: W, H: H, TIERS: TIERS, KIDS: KIDS, IDS: IDS, WEATHER: WEATHER, mk: mk, step: step, sim: sim, match: match, press: press, unpress: unpress, pad: pad, stealTap: stealTap, passPick: passPick, passTo: passTo, setBox: setBox, geo: function () { return { H: H, XL: XL, XR: XR, YT: YT, YB: YB, CY: CY, GLT: GLT, GLB: GLB }; }, ctx: ctx, xg: xg, result: result, take: take, loose: loose, hot: hot, place: place };
+  var KOR = { W: W, H: H, TIERS: TIERS, KIDS: KIDS, IDS: IDS, WEATHER: WEATHER, mk: mk, step: step, sim: sim, match: match, press: press, unpress: unpress, zones: function (v) { ZONES = !!v; }, pad: pad, stealTap: stealTap, passPick: passPick, passTo: passTo, setBox: setBox, geo: function () { return { H: H, XL: XL, XR: XR, YT: YT, YB: YB, CY: CY, GLT: GLT, GLB: GLB }; }, ctx: ctx, xg: xg, result: result, take: take, loose: loose, hot: hot, place: place };
   /* ---------- вид: рисует коробку и двор, слушает пальцы. Кнопки под коробкой: слева джойстик, справа до трёх кнопок действий ---------- */
   var OUT = '#181425', YAY = ['ГОООЛ!', 'Ура-а-а!', 'Красота!'], JEER = ['Мазила!', 'Дырка!', 'Горячая голова!', 'Клюшку переверни!'];
   var TUT = [
@@ -683,7 +720,7 @@ body.play #menu { display: none; } body.play #game { display: block; } body.play
     function puff(px, py, n, col) { for (var i = 0; i < n && parts.length < 140; i++) parts.push({ x: px, y: py, vx: (Math.random() - 0.5) * 90, vy: -Math.random() * 70 - 10, t: 0.5 + Math.random() * 0.3, c: col || '#ffffff' }); }
     function events() {
       for (var i = 0; i < m.evq.length; i++) { var e = m.evq[i], k = e.k, a = e.a;
-        if (k === 'goal') { var our = a === 0, by = e.b; ban = { a: our ? YAY[0] : 'ПРОПУСТИЛИ', b: by ? by.name : '', c: our ? '#fee761' : '#e43b44', t: 1.9 }; flash = our ? 0.5 : 0; shake = 0.3; if (!our && m.why && !tut) why = { x: m.why, t: 5.5 }; if (our) { fanSay(YAY[1 + Math.floor(Math.random() * 2)]); beep(523, 0.12); setTimeout(function () { beep(784, 0.25); }, 120); } else beep(160, 0.4, 'sawtooth', 0.05, 80); if (o.buzz) o.buzz(our ? 40 : 90); }
+        if (k === 'goal') { var our = a === 0, by = e.b; ban = { a: our ? YAY[0] : 'ПРОПУСТИЛИ', b: by ? by.name : '', c: our ? '#fee761' : '#e43b44', t: 1.9 }; flash = our ? 0.5 : 0; shake = 0.3; if (!our && m.why && !tut) why = { x: m.why, t: 3.6 }; if (our) { fanSay(YAY[1 + Math.floor(Math.random() * 2)]); beep(523, 0.12); setTimeout(function () { beep(784, 0.25); }, 120); } else beep(160, 0.4, 'sawtooth', 0.05, 80); if (o.buzz) o.buzz(our ? 40 : 90); }
         else if (k === 'far') { ban = { a: 'НЕ СЧИТАЕТСЯ', b: 'со своей половины гол не считается', c: '#c0cbdc', t: 1.6 }; beep(200, 0.2); }
         else if (k === 'shot') beep(a.hero ? 330 : 240, 0.06, 'square', 0.04);
         else if (k === 'pass') beep(440, 0.03, 'square', 0.025);
