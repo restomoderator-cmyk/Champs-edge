@@ -34,7 +34,7 @@ tr + tr td, tr + tr th { border-top: 1px solid var(--slate); }
 #how, #who { font-size: 16px; min-height: 32px; }
 #last:empty { display: none; }
 #game { position: fixed; inset: 0; display: none; background: var(--ink); }
-#mount { width: 100%; height: 100%; max-width: 430px; margin: 0 auto; }
+#mount { width: 100%; height: 100%; max-width: 520px; margin: 0 auto; }
 #quit { position: fixed; right: 4px; top: 3px; z-index: 30; min-height: 20px; padding: 0 6px; border: 0; background: var(--navy); color: var(--mist); box-shadow: inset 0 0 0 2px var(--steel); font: 6px var(--head); display: none; }
 body.play #menu { display: none; } body.play #game { display: block; } body.play #quit { display: block; }
 </style>
@@ -43,22 +43,22 @@ body.play #menu { display: none; } body.play #game { display: block; } body.play
 <main id="menu">
   <span class="tag">ПРОБА · НЕ ДЛЯ ТЕСТЕРОВ</span>
   <h1>ДВОР С КОРОБКОЙ</h1>
-  <p>Трое на трое в хоккейной коробке. Ты Малой, мы атакуем вверх. До пяти голов или пока не мигнёт фонарь.</p>
+  <p>Трое на трое в хоккейной коробке. Ты Малой в жёлтой куртке, мы атакуем вверх. До пяти голов или пока не мигнёт фонарь.</p>
   <button class="btn" id="go" type="button">НА ЛЁД</button>
   <p id="last"></p>
   <section class="panel"><h2>СОПЕРНИК</h2><div class="row" id="tiers"></div><p id="how" style="margin-top:6px"></p></section>
   <section class="panel"><h2>ДВА ПАРТНЁРА ИЗ ПЯТИ</h2><div class="row" id="kids"></div><p id="who" style="margin-top:6px"></p></section>
-  <section class="panel"><h2>КНОПКИ</h2>
-    <p style="font-size:16px">Слева джойстик: ведёт Малого. Справа до трёх кнопок, подписи меняются сами:</p>
+  <section class="panel"><h2>УПРАВЛЕНИЕ</h2>
+    <p style="font-size:16px">Левый палец кладёшь на лёд слева и тянешь: Малой едет туда же. Справа две круглые кнопки, всегда на своих местах:</p>
     <table>
-      <tr><th>шайба у тебя</th><td>ПАС · БРОСОК (держи: точнее) · ФИНТ</td></tr>
-      <tr><th>у партнёра</th><td>ДАЙ! · РЫВОК · ШАПКА (сопернику на глаза)</td></tr>
-      <tr><th>у соперника</th><td>ТЫЧОК · ПЕРЕКРЫТЬ (держи) · ТОЛЧОК или СНЕЖОК</td></tr>
+      <tr><th>шайба у тебя</th><td>ПАС · БРОСОК (держи: точнее, отпусти: бросок)</td></tr>
+      <tr><th>шайбы нет</th><td>ОТБОР (вплотную; держи: закрыть линию) · РЫВОК</td></tr>
     </table>
-    <p style="font-size:16px;margin-top:6px">Борт работает: шайба и пас от него отскакивают, ФИНТ у борта это обводка через борт, ТОЛЧОК у борта с разгона отправляет соперника в сугроб. Гол считается только из-за черты (пунктир на льду) и ближе. В защите у тебя один соперник, он подписан «ТВОЙ»: терпи, тычь вплотную или в его замах. Промахнулся: проносит мимо. Холодная голова показывает его пас и бросок, горячая прячет подсказки.</p>
+    <p style="font-size:16px;margin-top:6px">Маленькая голубая кнопка появляется сама: ФИНТ, СНЕЖОК, ШАПКА. В защите у тебя один соперник, он подписан «ТВОЙ». ОТБОР издалека мимо, и тебя проносит: терпи и отбирай вплотную. С разгона вплотную ОТБОР толкает, у борта соперник летит в сугроб.</p>
   </section>
-  <div class="row"><button id="wth" type="button"></button><button id="snd" type="button"></button><button id="hand" type="button"></button></div>
-  <p style="font-size:15px">С клавиатуры: стрелки ведут, J K L три кнопки, пробел средняя.</p>
+  <div class="row"><button id="wth" type="button"></button><button id="snd" type="button"></button></div>
+  <div class="row"><button id="hand" type="button"></button><button id="tut" type="button"></button></div>
+  <p style="font-size:15px">С клавиатуры: стрелки ведут, J нижняя кнопка, K верхняя, L маленькая.</p>
 </main>
 <div id="game"><div id="mount"></div></div>
 <button id="quit" type="button">МЕНЮ</button>
@@ -67,26 +67,27 @@ body.play #menu { display: none; } body.play #game { display: block; } body.play
 <script>
 (function () {
   var Q = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); }, K = window.KOR, run = null;
-  var S = { tier: 0, pair: ['sht', 'yula'], weather: 'auto', sound: true, lefty: false };
+  var S = { tier: 0, pair: ['sht', 'yula'], weather: 'auto', sound: true, lefty: false, tut: true };
   try { var sv = JSON.parse(localStorage.getItem('kor_menu') || 'null'); if (sv) for (var k in sv) S[k] = sv[k]; } catch (e) {}
-  if (Q.get('tier') != null) S.tier = +Q.get('tier') || 0;
+  if (Q.get('tier') != null) S.tier = +Q.get('tier') || 0; if (Q.get('tut') != null) S.tut = Q.get('tut') === '1';
   function save() { try { localStorage.setItem('kor_menu', JSON.stringify(S)); } catch (e) {} }
   function paint() {
     $('tiers').innerHTML = K.TIERS.map(function (t, i) { return '<button type="button" data-i="' + i + '" class="' + (i === S.tier ? 'on' : '') + '"><b>' + (i + 1) + '</b>' + t.short + '</button>'; }).join('');
     $('how').textContent = K.TIERS[S.tier].name + '. ' + K.TIERS[S.tier].how;
     $('kids').innerHTML = K.IDS.map(function (id) { var n = S.pair.indexOf(id); return '<button type="button" data-id="' + id + '" class="' + (n === 0 ? 'on' : n === 1 ? 'on2' : '') + '">' + K.KIDS[id].name + '</button>'; }).join('');
     $('who').textContent = 'В атаке с тобой: ' + K.KIDS[S.pair[0]].name + ' (' + K.KIDS[S.pair[0]].what + '). Сзади страхует: ' + K.KIDS[S.pair[1]].name + ' (' + K.KIDS[S.pair[1]].what + '). Остальные трое играют за «свой двор».';
-    $('wth').textContent = 'Погода: ' + (S.weather === 'auto' ? 'как выйдет' : K.WEATHER[S.weather]); $('snd').textContent = 'Звук: ' + (S.sound ? 'есть' : 'нет'); $('hand').textContent = S.lefty ? 'Джойстик справа' : 'Джойстик слева';
+    $('wth').textContent = 'Погода: ' + (S.weather === 'auto' ? 'как выйдет' : K.WEATHER[S.weather]); $('snd').textContent = 'Звук: ' + (S.sound ? 'есть' : 'нет'); $('hand').textContent = S.lefty ? 'Кнопки слева' : 'Кнопки справа'; $('tut').textContent = 'Обучение: ' + (S.tut ? 'перед матчем' : 'нет');
   }
   $('tiers').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.tier = +b.getAttribute('data-i'); save(); paint(); });
   $('kids').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var id = b.getAttribute('data-id'); if (S.pair.indexOf(id) >= 0) return; S.pair = [S.pair[1], id]; save(); paint(); });
   $('wth').addEventListener('click', function () { var o = ['auto', 'clear', 'snow', 'frost']; S.weather = o[(o.indexOf(S.weather) + 1) % 4]; save(); paint(); });
   $('snd').addEventListener('click', function () { S.sound = !S.sound; save(); paint(); });
   $('hand').addEventListener('click', function () { S.lefty = !S.lefty; save(); paint(); });
+  $('tut').addEventListener('click', function () { S.tut = !S.tut; save(); paint(); });
   function quit() { if (run) { run.stop(); run = null; window.__run = null; } document.body.classList.remove('play'); paint(); }
   function go() {
-    document.body.classList.add('play'); var w = S.weather === 'auto' ? ['clear', 'clear', 'snow', 'frost'][Math.floor(Math.random() * 4)] : S.weather;
-    run = window.__run = window.runKorobka({ mount: $('mount'), tier: S.tier, pair: S.pair, weather: w, lefty: S.lefty, sound: function () { return S.sound; }, bot: Q.get('bot') || '', speed: +Q.get('speed') || 1, seed: Q.get('seed') ? +Q.get('seed') : undefined, calm: Q.get('calm') === '1',
+    document.body.classList.add('play'); var w = Q.get('w') ? Q.get('w') : S.weather === 'auto' ? ['clear', 'clear', 'snow', 'frost'][Math.floor(Math.random() * 4)] : S.weather;
+    run = window.__run = window.runKorobka({ mount: $('mount'), tier: S.tier, pair: S.pair, weather: w, lefty: S.lefty, tut: S.tut && !Q.get('bot'), onTut: function () { S.tut = false; save(); }, sound: function () { return S.sound; }, bot: Q.get('bot') || '', speed: +Q.get('speed') || 1, seed: Q.get('seed') ? +Q.get('seed') : undefined, calm: Q.get('calm') === '1',
       buzz: function (ms) { try { if (navigator.vibrate && !Q.get('bot') && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} },
       onTier: function (t) { S.tier = t; save(); },
       onDone: function (r) { $('last').textContent = 'Прошлый матч: ' + r.sc[0] + ':' + r.sc[1] + ' против «' + K.TIERS[r.tier].short + '», ' + (r.win ? 'победа' : 'поражение') + '.'; },
