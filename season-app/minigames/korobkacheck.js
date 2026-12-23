@@ -41,7 +41,7 @@ const f = (x, d = 1) => x.toFixed(d).replace('.', ',');
     say(''); const pb = require('./korobka-podbor.js'); pb.forEach(l => say(l)); ok(pb.every(l => / проехал мимо [0-2],/.test(l)), 'проездов мимо шайбы нет (не больше 2 из 200 в каждом виде)'); say(''); }
   // 2-5. страница
   const b = await chromium.launch(), errs = [];
-  const open = async (w, h, q) => { const pg = await b.newPage({ viewport: { width: w, height: h }, hasTouch: true }); pg.on('pageerror', e => errs.push('' + e)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); await pg.goto(URL + (q || '')); await pg.waitForTimeout(400); return pg; };
+  const open = async (w, h, q) => { const pg = await b.newPage({ viewport: { width: w, height: h }, hasTouch: true }); pg.on('pageerror', e => errs.push('' + e)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); await pg.goto(URL + (q || '?') + (/ctl=/.test(q || '') ? '' : '&ctl=a&slow=0')); await pg.waitForTimeout(400); return pg; };
   const view = pg => pg.evaluate(() => window.__run.view());
   const set = (pg, k) => pg.evaluate(k => { const m = window.__run.m, K = window.KOR, h = m.hero, pk = m.puck, G = K.geo(); m.ph = 'play'; for (const p of m.pl) { p.stun = p.fall = p.commit = p.out = p.pile = 0; p.tele = null; p.pokeCd = 0; p.dashCd = 0; p.dekeCd = 0; p.vx = p.vy = 0; } m.pile = null; m.hold = 0; m.cover = false; m.stDown = null; h.shv = null; m.snow = 1; m.hats = 2; const Y = G.CY;
     h.x = 160; h.y = Y + 40; m.pl[3].x = 160; m.pl[3].y = Y + 16; m.pl[1].x = 70; m.pl[1].y = Y - 40; m.pl[4].x = 250; m.pl[4].y = Y - 140; m.pl[5].x = 90; m.pl[5].y = Y - 160; m.pl[2].x = 220; m.pl[2].y = Y + 110; m.pl[3].cfg.guard = 0; m.heat = 0.1;
