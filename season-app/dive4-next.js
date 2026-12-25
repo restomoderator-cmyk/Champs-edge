@@ -20,8 +20,9 @@
   function dvNightHud(g) { if (!DVBASE || !g.night || !g.night.sn) return false; cx.save(); cx.globalAlpha = 1; cx.fillStyle = 'rgba(255,255,255,.8)'; g.night.sn.forEach(function (f, k) { cx.fillRect(Math.round(f[0]), Math.round(f[1]), k % 3 ? 2 : 3, k % 3 ? 2 : 3); }); cx.restore(); return true; }
   // строка под двором: видна, только когда нырок включён и работает
   function dvnShow() { return dvOn() && !S.short && !!DVBL && !!DVBL.yard_night && typeof nightGo === 'function'; }
-  function dvnRow() { return dvnShow() ? '<div class="ydbar ydbar--dvn"><button type="button" id="ydnight"><b>' + tr('НОЧНОЙ КАТОК ▶') + '</b><span>' + tr('Один под фонарём, без счёта. Вид из головы.') + '</span></button></div>' : ''; }
-  function dvnBind() { var b = document.getElementById('ydnight'); if (b) b.onclick = function () { dvnGo(true); }; }
+  /* волна 4Б: в той же строке ещё две кнопки, «Буллит дня» и «Играй за Штангу» (dive5-next.js). Высота строки прежняя, поэтому у каждой кнопки короткое название и одна строка пояснения */
+  function dvnRow() { return dvnShow() ? '<div class="ydbar ydbar--dvn"><button type="button" id="ydnight"><b>' + tr('НОЧНОЙ КАТОК') + '</b><span>' + tr('Без счёта') + '</span></button>' + (typeof dv5Row === 'function' ? dv5Row() : '') + '</div>' : ''; }
+  function dvnBind() { var b = document.getElementById('ydnight'); if (b) b.onclick = function () { dvnGo(true); }; if (typeof dv5Bind === 'function') dv5Bind(); }
   function dvnGo(from) { if (typeof nightGo !== 'function') return; if (typeof ydClose === 'function') ydClose(); log(0, 'yard_game', { k: 'night' }); DVN.from = !!from; nightGo(true); if (!G) { DVN.from = false; if (from && typeof ydGo === 'function') ydGo(); } }
   function dvnEndBtn() { return DVN.from ? '<button class="btn" type="button" data-act="dvnyard">ВО ДВОР</button>' : '<button class="btn" type="button" data-act="home">В РАЗДЕВАЛКУ</button>'; }
   function dvnAct(a) {
@@ -74,7 +75,7 @@
     var bd = DVR.bd; if (!bd) { bd = DVR.bd = document.createElement('canvas'); bd.width = 239; bd.height = 24; DVR.bdN = -99; }
     if (DVR.bdN < 0 || (DVR.n - DVR.bdN >= 6 && !(q.shake > 0)) || DVR.n - DVR.bdN >= 60) { try { var bx2 = bd.getContext('2d'); bx2.imageSmoothingEnabled = false; bx2.drawImage(cv, 12, 14, 478, 48, 0, 0, 239, 24); DVR.bdN = DVR.n; } catch (e) {} }
     if (DVR.bdN >= 0) { hc.drawImage(bd, 0, 0, 76, 24, 6, 7, 76, 24); hc.drawImage(bd, 85, 0, 154, 24, 91, 7, 154, 24); }
-    if (!has) t = ''; else if (!(man.dashCd > 0) && q.s.some(function (o) { return o.t === 1 && o.wind > 0 && o.windTo === man.i; })) t = 'МАЗОК: ВЕРТУШКА!';
+    if (!has || S.dvPro) t = ''; else if (!(man.dashCd > 0) && q.s.some(function (o) { return o.t === 1 && o.wind > 0 && o.windTo === man.i; })) t = 'МАЗОК: ВЕРТУШКА!';
     else if (man.y >= R.mid) { t = 'СО СВОЕЙ ПОЛОВИНЫ ГОЛ НЕ СЧИТАЕТСЯ'; c = '#feae34'; }
     else if (q.lone > 0 && Math.floor(q.T * 5) % 2) { t = 'ОТДАЙ ПАС!'; c = '#e43b44'; }
     else if (q.onet > 0 && Math.floor(q.T * 10) % 2) { t = 'БЕЙ С ЛЁТА!'; c = '#ffffff'; }
@@ -95,7 +96,7 @@
       if (want) DVR.who = q.ctl; else if (!(DV3.stat().s > 0)) DVR.who = -1;   /* чья голова: запоминается на весь нырок. После броска 3 на 3 может сразу отдать управление партнёру, а камера ещё провожает шайбу из прежней головы */
       var vw = { cv: DVR.px, g: g, EX: 0, W: 320, H: 500, WH: 468, cam: -DVRY, s: [sx, sy], A: A && P ? A : null, want: want, ok: !hard, hard: hard, rec: dvR3Sheet(q, V, DVR.cam, DVR.who >= 0 ? DVR.who : q.ctl), PRon: !!P, GOAL_Y: 84, NET_L: mo[0], NET_R: mo[1], CLOCK: 9, pdy: 0, kit: DVRKIT, blind: false,
         key: 'r3na3|' + DVR.runs, ground: dvR3Ground, crowd: function () {}, net: null, warm: true, yard: true, yardLen: 0, yardY: 100 - DVRY, yardGoal: false, quiet: true, noCrit: true, dark: [0.86, 0.88, 1], parts: null, zoneA: 0, GW: 44, gold: false, hudY: 462, ghostT: '', labels: [], mate: null,
-        arena: 'yard', rv: null, noisy: false, hands: +S.dvHands === 1, fx: dvFxK(), lefty: !!V.lefty, defs: null, ch: null, calm: null, critT: null, ded: null, early: false, etx: 160, et: -1, egk: null, pks: [], pass: null, oneK: 0, oneT: '', tun: false, tapN: 0, cover: null, gkT: '', cnHold: 0, goalT: null, sv: 0, riv: 0, wk: null, bz: 0, dk: null, bench: null, mem: null, les: -1 };
+        arena: 'yard', rv: null, noisy: false, hands: +S.dvHands === 1, fx: dvFxK(), lefty: !!V.lefty, defs: null, ch: null, calm: null, critT: null, ded: null, early: false, etx: 160, et: -1, egk: null, pks: [], pass: null, oneK: 0, oneT: '', tun: false, tapN: 0, cover: null, gkT: '', cnHold: 0, goalT: null, sv: 0, riv: 0, wk: null, bz: 0, dk: null, bench: null, mem: null, les: -1, pro: !!S.dvPro };
       var hc = DV3.frame(vw), st = DV3.stat(), cq = hc ? DV3.peek().cam : null; DVR.deep = !!hc && st.s > 0.3; DVR.cam = cq ? [cq.x, cq.y + DVRY] : null; DVR.n++; if (want && !DVR.was) DVR.dives++; DVR.was = want;
       if (hc && st.k > 0.5) dvR3Hud(hc, q, V, cv, man, Math.min(1, (st.k - 0.5) / 0.4), has);
       return !!hc;
