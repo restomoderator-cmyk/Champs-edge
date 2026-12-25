@@ -153,6 +153,7 @@
       if (q.ph === 'gone') { if (!q.down) q.breath = Math.max(0, q.breath - dt * 3); if (!q.down && q.t >= 4.5) { q.ph = 'run'; q.t = 0; } return; }   /* четыре секунды тишины: критик пишет, игрок смотрит на шайбу */
       if (q.ph === 'done') { q.breath = Math.max(0, q.breath - dt); if (q.t >= 2.6) dv6Card('end'); return; } } }
   function dv6Loop(now) { var D = DV6; if (!D) return; D.raf = requestAnimationFrame(dv6Loop); if (D.manual) return; var dt = D.last ? Math.min(0.1, (now - D.last) / 1000) : 0, k = 0; D.last = now;
+    if (typeof UIMQ !== 'undefined' && UIMQ && UIMQ.matches) dv6Act('pause');   /* телефон боком: «ПОВЕРНИ ТЕЛЕФОН», как в матче, и пауза */
     if (D.q && !D.card) { D.acc += dt; while (D.acc >= DV6DT && k++ < 6) { D.acc -= DV6DT; dv6Step(D.q, DV6DT); if (!DV6) return; } if (k >= 6) D.acc = 0; } else if (D.q) D.q.T += dt;
     dv6Draw(); }
   // ---------- рисование: тот же слой нырка, двор из Blender

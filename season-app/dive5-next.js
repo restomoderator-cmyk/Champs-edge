@@ -111,6 +111,7 @@
         else if (++q.n >= DV5N) { var st = dv5St(), o = st.post = st.post || { rec: 0, n: 0 }; o.n = (o.n || 0) + 1; if (q.hits > (o.rec || 0)) { o.rec = q.hits; q.isRec = true; } dv5Put(); log(0, 'yard_dvpost', { hits: q.hits, rec: o.rec }); q.n = DV5N - 1; q.ph = 'idle'; q.puck = { s: 'ready' }; dv5Card('pend'); }
         else { dv5Spot(q); q.ph = 'intro'; q.t = 0; q.puck = { s: 'ready' }; q.clock = q.CL; q.res = ''; q.trail = []; } } } }
   function dv5Loop(now) { var D = DV5; if (!D) return; D.raf = requestAnimationFrame(dv5Loop); if (D.manual) return; var dt = D.last ? Math.min(0.1, (now - D.last) / 1000) : 0, k = 0; D.last = now;
+    if (typeof UIMQ !== 'undefined' && UIMQ && UIMQ.matches) dv5Act('pause');   /* телефон боком: «ПОВЕРНИ ТЕЛЕФОН», как в матче, и пауза */
     if (D.q && (!D.card || D.q.ph === 'idle')) { D.acc += dt; while (D.acc >= DV5DT && k++ < 6) { D.acc -= DV5DT; dv5Step(D.q, DV5DT); if (!DV5) return; } if (k >= 6) D.acc = 0; }
     dv5Draw(); }
   // ---------- рисование: слой нырка, а если его нет (видеокарта сбросила рисунок), простой вид сверху

@@ -147,6 +147,9 @@
       // ворота модели: все треугольники в коробке ворот выбрасываются
       var sh = part.shell, gs = [an.goal_far ? [an.goal_far, 1] : null, an.goal_near ? [an.goal_near, -1] : null];
       if (sh) for (i = sh.i0; i < sh.i0 + sh.ic; i += 3) { gs.forEach(function (q) { if (!q) return; var G0 = q[0], sg = q[1], in3 = true; for (j = 0; j < 3; j++) { var v = I[i + j], dy = (G0[1] - Y(v)) * sg; if (Math.abs(X(v) - G0[0]) > G0[3] + 4 || dy < -3 || dy > 17 || Z(v) > G0[4] + 4) { in3 = false; break; } } if (in3) I[i + 1] = I[i + 2] = I[i]; }); }
+      /* итоговая проверка: камера стоит в 56 точках позади шайбы, и у своего края катка она оказывалась за дальним от ворот забором: столб и сетка забора закрывали лёд, ворота и прицел
+         («Буллит дня» в первую секунду попытки). Назад камера не смотрит, поэтому всё, что стоит у своего края и позади него, не рисуется. Земля остаётся */
+      A.parts.forEach(function (q) { if (!q.ic || q.n === 'ice') return; for (var t = q.i0; t < q.i0 + q.ic; t += 3) { if (Math.min(Y(I[t]), Y(I[t + 1]), Y(I[t + 2])) >= yb - 1 && Math.max(Z(I[t]), Z(I[t + 1]), Z(I[t + 2])) > 2) I[t + 1] = I[t + 2] = I[t]; } });
       if (ext > 0) {
         var lamps = an.lamps || [], sn = an.snowman, near = function (y) { var best = null, bd = 1e9; lamps.forEach(function (q) { var d = Math.abs(q[1] - y); if (d < bd) { bd = d; best = q; } }); return best; };
         A.parts.forEach(function (q) { if (!q.ic || q.n === 'ice') return; var rigid = q.n === 'lights' || q.n === 'glow';

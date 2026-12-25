@@ -47,6 +47,8 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
         for _w in ('NHL', 'KHL', 'USD'): _z = _z.replace(_w, _w[0] + ' ' + _w[1:])   # как в записи голоса: случайные сочетания букв разрываются пробелом, при чтении он пропускается
         assert '</script' not in _z and chr(8212) not in _z and _m.count('/*DVBL*/null') == 1; _m = _m.replace('/*DVBL*/null', _z); print('модели из Blender в нырке: %d, %d КБ' % (len(_B), len(_z) // 1024))
     # модуль встаёт последним: его обёртка над рисованием игрока должна быть самой внешней
+    # итоговая проверка: на английском в шапке ночного катка оставалось название рекордного матча «PRACTICE: RECORD» (подмена искала только русское слово). Вход на каток есть лишь с нырком, поэтому правка здесь
+    fin("/ТРЕНИРОВКА/.test(hl[j].textContent)) hl[j].textContent = 'ДВОР ЗА ГАРАЖАМИ';", "/ТРЕНИРОВКА|PRACTICE/.test(hl[j].textContent)) hl[j].textContent = S.lang === 'en' ? 'BACKYARD' : 'ДВОР ЗА ГАРАЖАМИ';")
     fin("\n  pxHomeFix();\n  home();\n})();", "\n" + _m + "\n  pxHomeFix();\n  home();\n})();")
     # начало кадра: запись того, что игра рисует; если прошлый кадр оборвался, холст возвращается на место
     fin("    recFrame(G); u3Begin(G);\n", "    if (DVBASE) { cx = DVBASE; DVBASE = null; } DVREC = dvOn() ? [] : null; DVA = null; DVL = [];\n    recFrame(G); u3Begin(G);\n")
@@ -141,6 +143,12 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
 .ydbar--dvn button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; overflow: hidden; padding: 0; min-width: 0; letter-spacing: 0; }
 .ydbar--dvn button b { font: 400 7px/1.2 "Press Start 2P", monospace; color: #fee761; max-width: 100%; }
 .ydbar--dvn button span { font-size: 13px; line-height: 0.95; color: #c0cbdc; white-space: nowrap; max-width: 100%; }
+/* телефон боком (итоговая проверка): игра идёт вертикально. Во дворе строка новых режимов убирается, двор в прежнем размере; сами режимы открывают экран игры «ПОВЕРНИ ТЕЛЕФОН» и стоят на паузе */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  .ydov--dvn #ydmount, .ydov--dvn .ydbar { width: min(100%, 430px, calc((100vh - 60px) * 0.6667)); width: min(100%, 430px, calc((100dvh - 60px) * 0.6667)); }
+  .ydov .ydbar--dvn { display: none; }
+  .dv5 { opacity: 0; pointer-events: none; }
+}
 /* ===== «Буллит дня» и «Играй за Штангу» (нырок, волна 4Б): свой экран поверх двора ===== */
 .dv5 { position: fixed; inset: 0; z-index: 395; background: #0e0c18; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-family: var(--body); }
 .dv5-top, .dv5-box { width: min(100%, 430px, calc((100vh - 44px) * 0.64)); width: min(100%, 430px, calc((100dvh - 44px) * 0.64)); }

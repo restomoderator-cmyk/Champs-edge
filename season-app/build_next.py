@@ -45,7 +45,8 @@ if assets and os.environ.get('SEASON_FILES') == '1':
 elif assets:
     k = out.rindex('<script>'); out = out[:k] + '<script>window.__assets = ' + json.dumps(assets) + ';</script>\n' + out[k:]
     print('вшито файлов из assets:', len(assets))
-open('season-next.html', 'w', encoding='utf-8').write(out)
+# doctype и кодировка в самом начале файла (первые 1024 байта): иначе браузер угадывает кодировку сам и изредка показывает кракозябры (25 декабря 2026)
+open('season-next.html', 'w', encoding='utf-8').write('<!doctype html>\n<meta charset="utf-8">\n' + out)
 open('check-next.js', 'w').write(js)
 open('test-next.html', 'w', encoding='utf-8').write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + out + '</body></html>')
 print(len(out))
