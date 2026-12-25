@@ -9,7 +9,11 @@ def fin(a,b,n=1):
     assert s.count(a)==n,(s.count(a),a[:90]); s=s.replace(a,b)
 _d = _os.path.dirname(_os.path.abspath(__file__))
 if _os.environ.get('SEASON_DIVE', '1') != '0':
-    _m = open(_d + '/dive-next.js', encoding='utf-8').read() + open(_d + '/dive3-next.js', encoding='utf-8').read(); assert chr(8212) not in _m and '</script' not in _m   # часть 3 (волна 3): скамейка, вспышки памяти, экраны после матча
+    _m = open(_d + '/dive-next.js', encoding='utf-8').read() + open(_d + '/dive3-next.js', encoding='utf-8').read() + open(_d + '/dive4-next.js', encoding='utf-8').read(); assert chr(8212) not in _m and '</script' not in _m   # часть 3 (волна 3): скамейка, вспышки памяти, экраны после матча; часть 4 (волна 4А): ночной каток и «3 на 3» от первого лица
+    # волна 4А: лёд ночного катка для слоя рисуется теми же строками, что у игры в виде сверху (разметка кодом). Строки берутся из игры как есть, игра не меняется
+    _i0 = s.index("      R('#dfe9f5', 8 - EX, -28, W - 16 + 2 * EX, WH() + 20); for (var my = 300;"); _i1 = s.index("\n      }\n      if (typeof spIce === 'function') spIce(g); bench(g);", _i0)
+    _j0 = s.index("    R('#dfe9f5', 8 - EX, 8, W - 16 + 2 * EX, (WH() > H ? 300 : H) - 16);"); _j1 = s.index("\n", _j0)
+    assert 0 < _i1 - _i0 < 2500 and 0 < _j1 - _j0 < 800 and _m.count('/*DVN-ICE*/') == 1; _m = _m.replace('/*DVN-ICE*/', s[_i0:_i1].strip() + '\n    ' + s[_j0:_j1].strip())
     # волна 1: записанная реплика Деда «Голову остуди!» вшивается в модуль (12 КБ). Нет файла: реплика идёт только текстом
     _v = _d + '/audio-draft/voice/ru/ded/ded_led_conceded_01.mp3'
     if _os.path.exists(_v):
@@ -35,6 +39,9 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
     for _k, _ks in (('goal', ('scale', 'uvScale', 'parts', 'vb', 'ib')), ('hands', ('scale', 'uvScale', 'parts', 'vb', 'ib', 'poses')), ('critic', ('w', 'h', 'cellW', 'cellH'))):
         _x = _bl(_k)
         if _x: _B[_k] = dict(_pick(_x, _ks), tex=_tex(_x))
+    for _k in ('yard', 'yard_night'):   # волна 4А: двор в сумерках («3 на 3») и ночной каток. Часть ice модели не нужна: лёд рисует игра
+        _x = _bl(_k)
+        if _x: _B[_k] = dict(_pick(_x, ('scale', 'uvScale', 'parts', 'vb', 'ib', 'anchors')), tex=_tex(_x), meta=_pick(_x['meta'], ('rect', 'sky')))
     if _os.environ.get('SEASON_BL', '1') != '0' and 'goal' in _B:
         _z = _json.dumps(_B, ensure_ascii=False, separators=(',', ':'))
         for _w in ('NHL', 'KHL', 'USD'): _z = _z.replace(_w, _w[0] + ' ' + _w[1:])   # как в записи голоса: случайные сочетания букв разрываются пробелом, при чтении он пропускается
@@ -122,5 +129,26 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
     # экран итога: необязательные кнопки «Что было в голове» и «Повтор гола от первого лица» (очков и наград не дают)
     fin("      resMore(uiPlanQuiet(g, r, m) + fxResult(g, r, m) +", "      dvResult(g, r, m) + resMore(uiPlanQuiet(g, r, m) + fxResult(g, r, m) +")
     fin("    if (p3Act(a) || giftAct(a, el) ||", "    if (dvAct(a, el) || p3Act(a) || giftAct(a, el) ||")
+    # ---------- волна 4А «Двор» (25 декабря 2026): ночной каток и «3 на 3» от первого лица. Только картинка и вход со двора ----------
+    # строка «Ночной каток» под двором на экране «Выйти во двор» (все игры двора живут там). Видна, только когда нырок включён
+    fin("YD.el.className = 'ydov ydov--' + kind;", "YD.el.className = 'ydov ydov--' + kind + (kind === 'yard' && dvnShow() ? ' ydov--dvn' : '');")
+    fin("ydSync().length + '</button></div>' + (YDT ?", "ydSync().length + '</button></div>' + dvnRow() + (YDT ?")
+    fin("if (kind === 'yard') { document.getElementById('ydexit').onclick = ydExit;", "if (kind === 'yard') { dvnBind(); document.getElementById('ydexit').onclick = ydExit;")
+    fin("</style>", """
+/* ===== ночной каток под двором (нырок, волна 4А) ===== */
+.ydov--dvn #ydmount, .ydov--dvn .ydbar { width: min(100%, 430px, calc((100vh - 154px) * 0.6667)); width: min(100%, 430px, calc((100dvh - 154px) * 0.6667)); }
+.ydbar--dvn { padding-top: 0; }
+.ydbar--dvn button { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; text-align: left; overflow: hidden; }
+.ydbar--dvn button b { font: 400 9px/1.4 "Press Start 2P", monospace; color: #fee761; white-space: nowrap; }
+.ydbar--dvn button span { font-size: 15px; line-height: 1; color: #c0cbdc; white-space: nowrap; }
+</style>""")
+    # ночной каток: пока слой нырка на экране, дома, гаражи, сугробы и фонарь вида сверху не рисуются (они стоят в модели), остаётся снег
+    fin("  function nightDraw(g) {\n", "  function nightDraw(g) {\n    if (dvNightHud(g)) return;\n")
+    # после ночного катка, открытого со двора, кнопка ведёт обратно во двор
+    fin("Или чтобы она такой стала».') + '</p>',\n      '<button class=\"btn\" type=\"button\" data-act=\"home\">В РАЗДЕВАЛКУ</button>');", "Или чтобы она такой стала».') + '</p>',\n      dvnEndBtn());")
+    # 3 на 3 во дворе: после рисования кадра мост нырка рисует свой слой поверх холста; когда матч уходит с экрана, слой снимается. Шаги матча, ввод и случайные числа 3 на 3 не трогаются
+    fin("actBtn(); r3Paint(q, cv, V); if (q.ph === 'done') return finish(); raf = requestAnimationFrame(loop);", "actBtn(); r3Paint(q, cv, V); if (window.__r3dive) window.__r3dive(q, cv, V, paused); if (q.ph === 'done') return finish(); raf = requestAnimationFrame(loop);")
+    fin("var q = Q; cancelAnimationFrame(raf); if (!q) return; Q = null; cv = null; paused = false;", "var q = Q; cancelAnimationFrame(raf); if (window.__r3dive) window.__r3dive(null); if (!q) return; Q = null; cv = null; paused = false;")
+    fin("function stop() { if (dead) return; keep(); dead = true; cancelAnimationFrame(raf); Q = null;", "function stop() { if (dead) return; keep(); dead = true; cancelAnimationFrame(raf); if (window.__r3dive) window.__r3dive(null); Q = null;")
 assert chr(8212) not in s
 open(p,'w',encoding='utf-8').write(s)

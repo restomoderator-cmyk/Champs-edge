@@ -110,7 +110,7 @@
 
   /* ================= экраны после матча (необязательные): кнопки на экране итога ================= */
   function dvResult(g, r, m) {
-    DVW3.res = null; if (!g || !g.dvw || S.dive === false || !dvGlOk() || g.night) return '';
+    DVW3.res = null; DVW3.resAt = performance.now(); if (!g || !g.dvw || S.dive === false || !dvGlOk() || g.night) return '';
     var R = DVW3, sn = R.snap && R.snap.ref === g.best ? R.snap : R.pend && R.pend.ref === g.best && R.pend.fr.length > R.pend.n0 + 8 ? R.pend : null, who = typeof uiCoachName === 'function' ? uiCoachName() : 'ДЕД';
     R.res = { st: g.dvw, crit: g.crit || { n: 0, off: 0 }, hl: (g.hl || []).slice(), ev: (g.ev || []).slice(), r: { you: r.you, riv: r.riv, shots: r.shots, goals: r.goals, hot: r.hot }, snap: g.best && sn ? sn : null, best: g.best || null, who: DVANS[who] || who === 'БАТЯ' ? who : 'ДЕД', kit: (g.kit && g.kit.me) || null, num: S.num || '9' };
     dvCss();
@@ -205,6 +205,8 @@
     function plain() { try { var l = document.createElement('a'); l.href = URL.createObjectURL(P.blob); l.setAttribute('down' + 'load', name); document.body.appendChild(l); l.click(); l.remove(); tell('Готово. Ролик сохранён на это устройство.'); } catch (e) { tell('Ролик не сохранился.'); } }
     if (window.claude && window.claude.use) window.claude.use('downloads').then(function (d) { if (!d) return plain(); d.save({ filename: name, data: P.blob }).then(function () { tell('Готово. Ролик сохранён на это устройство.'); }, function () { tell('Ролик не сохранился.'); }); }, plain); else plain(); }
   function dvAct(a, el) {
+    /* палец, который ещё был на экране в конце матча, попадал на новую кнопку итога, и поверх итога сам открывался экран (так зависала проверка на телефоне). Первые полсекунды после появления итога эти две кнопки нажатие не принимают */
+    if ((a === 'dvhead' || a === 'dvrep') && performance.now() - (DVW3.resAt || 0) < 500) return true;
     if (a === 'dvhead') { dvHeadOpen(); return true; }
     if (a === 'dvrep' || a === 'dvrepagain') { dvRepOpen(false); return true; }
     if (a === 'dvvid') { dvRepOpen(true); return true; }
