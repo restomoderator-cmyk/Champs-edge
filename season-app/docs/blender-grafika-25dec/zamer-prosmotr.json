@@ -1,0 +1,126 @@
+{
+ "rows": [
+  {
+   "scene": "arena_shkola",
+   "mood": 0,
+   "avg": 4.06,
+   "worst": 57.9,
+   "fps": 60,
+   "tris": 1516,
+   "draws": 23,
+   "colors": 271,
+   "ok": true
+  },
+  {
+   "scene": "arena_shkola",
+   "mood": 1,
+   "avg": 3.98,
+   "worst": 25.2,
+   "fps": 60,
+   "tris": 1516,
+   "draws": 23,
+   "colors": 275,
+   "ok": true
+  },
+  {
+   "scene": "arena_stal",
+   "mood": 0,
+   "avg": 4.45,
+   "worst": 11.2,
+   "fps": 60,
+   "tris": 2242,
+   "draws": 23,
+   "colors": 503,
+   "ok": true
+  },
+  {
+   "scene": "arena_stal",
+   "mood": 1,
+   "avg": 4.43,
+   "worst": 6.7,
+   "fps": 60,
+   "tris": 2242,
+   "draws": 23,
+   "colors": 497,
+   "ok": true
+  },
+  {
+   "scene": "arena_zvezda",
+   "mood": 0,
+   "avg": 4.86,
+   "worst": 6.5,
+   "fps": 60,
+   "tris": 2694,
+   "draws": 23,
+   "colors": 623,
+   "ok": true
+  },
+  {
+   "scene": "arena_zvezda",
+   "mood": 1,
+   "avg": 4.34,
+   "worst": 7.3,
+   "fps": 60,
+   "tris": 2694,
+   "draws": 23,
+   "colors": 632,
+   "ok": true
+  },
+  {
+   "scene": "yard",
+   "mood": 0,
+   "avg": 3.74,
+   "worst": 5.6,
+   "fps": 60,
+   "tris": 1622,
+   "draws": 17,
+   "colors": 92,
+   "ok": true
+  },
+  {
+   "scene": "yard",
+   "mood": 1,
+   "avg": 3.72,
+   "worst": 5.8,
+   "fps": 60,
+   "tris": 1622,
+   "draws": 17,
+   "colors": 92,
+   "ok": true
+  },
+  {
+   "scene": "yard_night",
+   "mood": 0,
+   "avg": 3.96,
+   "worst": 5.1,
+   "fps": 60,
+   "tris": 1706,
+   "draws": 17,
+   "colors": 96,
+   "ok": true
+  },
+  {
+   "scene": "yard_night",
+   "mood": 1,
+   "avg": 3.66,
+   "worst": 5.7,
+   "fps": 60,
+   "tris": 1706,
+   "draws": 17,
+   "colors": 96,
+   "ok": true
+  }
+ ],
+ "errs": [],
+ "poses": [
+  "ведение",
+  "замах",
+  "бросок",
+  "дрожь (сжал клюшку)",
+  "Северный Ветер",
+  "Звезда Столицы",
+  "Малая Медведица",
+  "Сталевары"
+ ],
+ "yaw": 0.81
+}

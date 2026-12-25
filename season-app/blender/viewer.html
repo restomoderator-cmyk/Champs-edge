@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Сезон: просмотр моделей из Blender</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #181425; color: #c0cbdc; font: 12px/1.3 monospace; overflow: hidden; -webkit-user-select: none; user-select: none; }
+  #wrap { position: absolute; left: 0; right: 0; top: 0; bottom: 150px; display: flex; align-items: center; justify-content: center; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; background: #0e0c18; touch-action: none; }
+  #ui { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; padding: 4px 6px; box-sizing: border-box; overflow: auto; }
+  button { font: 11px monospace; background: #262b44; color: #fff; border: 1px solid #5a6988; padding: 5px 6px; margin: 2px 2px 2px 0; }
+  button.on { background: #17a7b8; border-color: #2ce8f5; color: #181425; }
+  #stat { color: #fee761; white-space: pre; }
+  .row { white-space: nowrap; overflow-x: auto; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="cv" width="320" height="470"></canvas></div>
+<div id="ui">
+  <div id="stat">загрузка…</div>
+  <div class="row" id="scenes"></div>
+  <div class="row" id="moods"></div>
+  <div class="row" id="opts"></div>
+  <div class="row" id="poses"></div>
+</div>
+<script src="out/index.js"></script>
+<script>
+/* Просмотрщик моделей «Сезона» из Blender. WebGL 1 без библиотек и без расширений.
+   Камера стоит на льду на высоте глаз игрока в нырке (49,5), тянуть пальцем или мышью: поворот; кнопки: шаг.
+   Формат модели (out/*.js, window.BL3D[имя]): vb: 14 байт на вершину (место int16 x3, нормаль int8 x3, свет uint8, UV int16 x2),
+   ib: индексы uint16, parts: части с диапазоном индексов и способом рисования, tex: текстуры PNG внутри файла. */
+(function () {
+  'use strict';
+  var cv = document.getElementById('cv'), gl = cv.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true });
+  var stat = document.getElementById('stat');
+  if (!gl) { stat.textContent = 'WebGL не работает на этом устройстве'; return; }
+  var EYE = 49.5, PITCH = 0.16, FOV = 75;
+  var S = { scene: '', mood: 0, moodAway: 2, frame: 0, anim: true, hands: true, pose: 'carry', goal: true, cards: true, kit: 0, yaw: 0, pitch: PITCH, x: 176, y: 560, z: EYE, fov: FOV, top: false, spin: false };
+  var KITS = [['#17a7b8', 'Северный Ветер', '#ffffff'], ['#e43b44', 'Звезда Столицы', '#ffffff'], ['#7a4bc4', 'Малая Медведица', '#fee761'], ['#f77622', 'Сталевары', '#17a7b8']];
+  function fit() { var w = document.getElementById('wrap'), k = Math.min(w.clientWidth / 320, w.clientHeight / 470); k = k >= 1 ? Math.floor(k * 4) / 4 : k; cv.style.width = Math.round(320 * k) + 'px'; cv.style.height = Math.round(470 * k) + 'px'; }
+  window.addEventListener('resize', fit); fit();
+
+  // ---------- шейдер: один на всё
+  var VS = 'attribute vec3 aPos;attribute vec3 aNrm;attribute float aSh;attribute vec2 aUV;uniform mat4 uVP,uM;uniform float uScale,uUVS;varying vec2 vUV;varying float vS;varying vec3 vN;' +
+    'void main(){vec4 w=uM*vec4(aPos*uScale,1.);vUV=aUV*uUVS;vS=aSh;vN=aNrm;gl_Position=uVP*w;}';
+  var FS = 'precision mediump float;varying vec2 vUV;varying float vS;varying vec3 vN;uniform sampler2D uT;uniform float uMode;uniform vec3 uCrowd;uniform vec4 uTint;' +
+    'void main(){vec2 uv=vUV;if(uMode>3.5)uv=vec2((fract(uv.x)+uCrowd.y)/uCrowd.x,uv.y+uCrowd.z);vec4 c=texture2D(uT,uv);' +
+    'if(uMode>1.5&&uMode<2.5||uMode>3.5){if(c.a<.5)discard;c.a=1.;}float s=(uMode>.5&&uMode<1.5)?1.:vS;gl_FragColor=vec4(c.rgb*s*uTint.rgb,c.a*uTint.a);}';
+  function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
+  var P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P);
+  if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P));
+  gl.useProgram(P);
+  var A = {}, U = {}; ['aPos', 'aNrm', 'aSh', 'aUV'].forEach(function (n) { A[n] = gl.getAttribLocation(P, n); }); ['uVP', 'uM', 'uScale', 'uUVS', 'uT', 'uMode', 'uCrowd', 'uTint'].forEach(function (n) { U[n] = gl.getUniformLocation(P, n); });
+  var MODE = { opaque: 0, emit: 1, cutout: 2, blend: 3, crowd: 4 };
+
+  function b64(s) { var b = atob(s), a = new Uint8Array(b.length), i; for (i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function texOf(src, done) { var t = gl.createTexture(), im = new Image(); t.ready = false; im.onload = function () { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); t.ready = true; t.w = im.width; t.h = im.height; if (done) done(t); }; im.src = src; return t; }
+  var white = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, white); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255])); white.ready = true;
+  var M = {};      // готовые модели
+  function model(key) {
+    if (M[key]) return M[key]; var d = (window.BL3D || {})[key]; if (!d) return null;
+    var m = M[key] = { d: d, tex: {} }, k;
+    if (d.vb) { m.vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bufferData(gl.ARRAY_BUFFER, b64(d.vb), gl.STATIC_DRAW); m.ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, b64(d.ib), gl.STATIC_DRAW); }
+    if (d.poses) { m.pose = {}; for (k in d.poses) { m.pose[k] = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.pose[k]); gl.bufferData(gl.ARRAY_BUFFER, b64(d.poses[k]), gl.STATIC_DRAW); } }
+    for (k in (d.tex || {})) m.tex[k] = texOf(d.tex[k]);
+    return m;
+  }
+  var ID = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  var DRAWS = 0, TRIS = 0;
+  // нарисовать части модели одного способа рисования. o: { M, tex: {имя: текстура}, crowd: {часть: [кадр, настроение]}, tint: {часть: [r,g,b,a]}, pose, skip }
+  function draw(m, modes, o) {
+    o = o || {}; var d = m.d, i, p; if (!m.vb) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, o.pose && m.pose && m.pose[o.pose] ? m.pose[o.pose] : m.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib);
+    gl.enableVertexAttribArray(A.aPos); gl.vertexAttribPointer(A.aPos, 3, gl.SHORT, false, 14, 0);
+    if (A.aNrm >= 0) { gl.enableVertexAttribArray(A.aNrm); gl.vertexAttribPointer(A.aNrm, 3, gl.BYTE, true, 14, 6); }
+    gl.enableVertexAttribArray(A.aSh); gl.vertexAttribPointer(A.aSh, 1, gl.UNSIGNED_BYTE, true, 14, 9);
+    gl.enableVertexAttribArray(A.aUV); gl.vertexAttribPointer(A.aUV, 2, gl.SHORT, false, 14, 10);
+    gl.uniform1f(U.uScale, d.scale); gl.uniform1f(U.uUVS, d.uvScale); gl.uniformMatrix4fv(U.uM, false, o.M || ID);
+    for (i = 0; i < d.parts.length; i++) { p = d.parts[i]; if (modes.indexOf(p.mode) < 0 || !p.ic || (o.skip && o.skip[p.n])) continue;
+      var t = (o.tex && o.tex[p.tex]) || m.tex[p.tex] || white; if (!t.ready) continue;
+      gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1f(U.uMode, MODE[p.mode]);
+      var tint = (o.tint && o.tint[p.n]) || [1, 1, 1, 1]; gl.uniform4f(U.uTint, tint[0], tint[1], tint[2], tint[3]);
+      if (p.mode === 'crowd') { var c = (o.crowd && o.crowd[p.n]) || [0, 0], cm = o.crowdMeta; gl.uniform3f(U.uCrowd, cm.cols, c[0], c[1] * cm.moodH / cm.h); }
+      gl.drawElements(gl.TRIANGLES, p.ic, gl.UNSIGNED_SHORT, p.i0 * 2); DRAWS++; TRIS += p.ic / 3; }
+  }
+  // карточки (зрители в первых рядах, критик): плоские прямоугольники, повёрнутые к камере вокруг вертикали
+  var dynB = gl.createBuffer(), dynI = gl.createBuffer();
+  function cards(list, tex, cam) {
+    if (!list.length || !tex.ready) return; var v = new Float32Array(list.length * 4 * 6), ix = new Uint16Array(list.length * 6), n = 0, i;
+    for (i = 0; i < list.length; i++) { var c = list[i], hw = c.w / 2, rx = cam.r[0] * hw, ry = cam.r[1] * hw, q = [[-1, c.h, c.u0, c.v0], [1, c.h, c.u1, c.v0], [1, 0, c.u1, c.v1], [-1, 0, c.u0, c.v1]], k;
+      for (k = 0; k < 4; k++) { v.set([c.x + q[k][0] * rx, c.y + q[k][0] * ry, c.z + q[k][1], q[k][2], q[k][3], c.sh || 1], (n * 4 + k) * 6); } ix.set([n * 4, n * 4 + 1, n * 4 + 2, n * 4, n * 4 + 2, n * 4 + 3], n * 6); n++; }
+    gl.bindBuffer(gl.ARRAY_BUFFER, dynB); gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, dynI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(A.aPos); gl.vertexAttribPointer(A.aPos, 3, gl.FLOAT, false, 24, 0); if (A.aNrm >= 0) gl.disableVertexAttribArray(A.aNrm);
+    gl.enableVertexAttribArray(A.aUV); gl.vertexAttribPointer(A.aUV, 2, gl.FLOAT, false, 24, 12); gl.enableVertexAttribArray(A.aSh); gl.vertexAttribPointer(A.aSh, 1, gl.FLOAT, false, 24, 20);
+    gl.uniform1f(U.uScale, 1); gl.uniform1f(U.uUVS, 1); gl.uniformMatrix4fv(U.uM, false, ID); gl.uniform1f(U.uMode, 2); gl.uniform4f(U.uTint, 1, 1, 1, 1); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.drawElements(gl.TRIANGLES, n * 6, gl.UNSIGNED_SHORT, 0); DRAWS++; TRIS += n * 2;
+  }
+
+  // ---------- камера: оси игры (x поперёк, y вдоль, z вверх), yaw 0 смотрит к чужим воротам
+  function camOf() { var cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), cp = Math.cos(S.pitch), sp = Math.sin(S.pitch), f = [sy * cp, -cy * cp, -sp], r = [cy, sy, 0], u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]]; return { x: S.x, y: S.y, z: S.z, f: f, r: r, u: u }; }
+  function viewM(c) { var r = c.r, u = c.u, f = c.f, m = new Float32Array(16); m[0] = r[0]; m[1] = u[0]; m[2] = -f[0]; m[4] = r[1]; m[5] = u[1]; m[6] = -f[1]; m[8] = r[2]; m[9] = u[2]; m[10] = -f[2]; m[12] = -(r[0] * c.x + r[1] * c.y + r[2] * c.z); m[13] = -(u[0] * c.x + u[1] * c.y + u[2] * c.z); m[14] = f[0] * c.x + f[1] * c.y + f[2] * c.z; m[15] = 1; return m; }
+  function persp(th, asp, n, f) { var m = new Float32Array(16); m[0] = 1 / (th * asp); m[5] = 1 / th; m[10] = -(f + n) / (f - n); m[11] = -1; m[14] = -2 * f * n / (f - n); return m; }
+  function mul(a, b) { var o = new Float32Array(16), i, j, k; for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) { var s = 0; for (k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+  function hex(h) { return [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255, 1]; }
+
+  // ---------- сцены
+  var SYNC = /[?&]sync=1/.test(location.search), PX = new Uint8Array(4);
+  var IDX = window.BL3D_INDEX || [], SC = [], loaded = 0, need = IDX.length;
+  IDX.forEach(function (r) { var s = document.createElement('script'); s.src = 'out/' + r.file; s.onload = s.onerror = function () { if (++loaded >= need) start(); }; document.head.appendChild(s); });
+  if (!need) stat.textContent = 'в out/ пусто: запусти python build_all.py';
+  function btns(id, list, cur, fn) { var el = document.getElementById(id); el.innerHTML = ''; list.forEach(function (q) { var b = document.createElement('button'); b.textContent = q[1]; b.className = q[0] === cur() ? 'on' : ''; b.onclick = function () { fn(q[0]); ui(); }; el.appendChild(b); }); }
+  function ui() {
+    btns('scenes', SC.map(function (s) { return [s.key, s.title]; }), function () { return S.scene; }, function (k) { S.scene = k; var s = scene(); if (s.cam) { S.x = s.cam[0]; S.y = s.cam[1]; S.yaw = 0; S.pitch = PITCH; } });
+    btns('moods', [[0, 'сидят'], [1, 'радуются'], [2, 'расстроены']], function () { return S.mood; }, function (k) { S.mood = k; S.moodAway = k === 1 ? 2 : k === 2 ? 1 : 0; });
+    var el = document.getElementById('opts'); el.innerHTML = '';
+    [['hands', 'руки'], ['goal', 'ворота'], ['cards', 'карточки'], ['anim', 'движение'], ['spin', 'облёт'], ['top', 'сверху']].forEach(function (q) { var b = document.createElement('button'); b.textContent = q[1]; b.className = S[q[0]] ? 'on' : ''; b.onclick = function () { S[q[0]] = !S[q[0]]; if (q[0] === 'top') { S.pitch = S.top ? 1.2 : PITCH; S.z = S.top ? 420 : EYE; } ui(); }; el.appendChild(b); });
+    [['◄', -1, 0], ['▲', 0, -1], ['▼', 0, 1], ['►', 1, 0]].forEach(function (q) { var b = document.createElement('button'); b.textContent = q[0]; b.onclick = function () { var c = Math.cos(S.yaw), s = Math.sin(S.yaw); S.x += (q[1] * c - q[2] * s) * 40; S.y += (q[1] * s + q[2] * c) * 40; }; el.appendChild(b); });
+    var hm = (window.BL3D || {}).hands, pl = hm && hm.poses ? Object.keys(hm.poses) : [];
+    btns('poses', pl.map(function (k) { return [k, (hm.poseTitles || {})[k] || k]; }).concat(KITS.map(function (k, i) { return ['kit' + i, k[1]]; })), function () { return S.pose; }, function (k) { if (String(k).indexOf('kit') === 0) S.kit = +k.slice(3); else S.pose = k; });
+  }
+  function scene() { for (var i = 0; i < SC.length; i++) if (SC[i].key === S.scene) return SC[i]; return SC[0]; }
+  function start() {
+    IDX.forEach(function (r) { if (r.kind === 'arena') SC.push({ key: r.key, title: r.title, arena: r.key, crowd: 'crowd_' + r.key.slice(6), cam: [176, 560] }); });
+    IDX.forEach(function (r) { if (r.kind === 'yard') SC.push({ key: r.key, title: r.title, yard: r.key, cam: (BL3D[r.key].meta || {}).cam || [160, 380] }); });
+    if (!SC.length) { stat.textContent = 'нет сцен'; return; }
+    var q = /[?&]scene=([^&]+)/.exec(location.search); S.scene = q && SC.some(function (s) { return s.key === q[1]; }) ? q[1] : SC[SC.length > 2 ? 2 : 0].key;
+    var s0 = scene(); if (s0.cam) { S.x = s0.cam[0]; S.y = s0.cam[1]; }
+    ui(); requestAnimationFrame(frame);
+  }
+  // ---------- управление: тянуть = поворот
+  var drag = null;
+  cv.addEventListener('pointerdown', function (e) { drag = [e.clientX, e.clientY, S.yaw, S.pitch]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', function (e) { if (!drag) return; S.yaw = drag[2] - (e.clientX - drag[0]) * 0.006; S.pitch = Math.max(-1.2, Math.min(1.4, drag[3] - (e.clientY - drag[1]) * 0.005)); });
+  cv.addEventListener('pointerup', function () { drag = null; }); cv.addEventListener('pointercancel', function () { drag = null; });
+
+  // ---------- кадр
+  var T0 = 0, acc = [], worst = 0, last = 0, fpsN = 0, fpsT = 0, fps = 0;
+  function frame(ts) {
+    requestAnimationFrame(frame); if (!T0) T0 = ts; var T = (ts - T0) / 1000, t1 = performance.now(); DRAWS = 0; TRIS = 0;
+    if (S.anim) S.frame = Math.floor(T * (S.mood === 1 ? 7 : 3)) % 4; if (S.spin) S.yaw = T * 0.5;
+    var sc = scene(), cam = camOf(), th = Math.tan(S.fov * Math.PI / 360), VP = mul(persp(th, 320 / 470, 4, 6000), viewM(cam));
+    gl.viewport(0, 0, 320, 470); var sky = sc.yard ? ((BL3D[sc.yard].meta || {}).sky || [0.05, 0.05, 0.1]) : [0.055, 0.047, 0.094]; gl.clearColor(sky[0], sky[1], sky[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true); gl.useProgram(P); gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform1i(U.uT, 0); gl.activeTexture(gl.TEXTURE0);
+    var list = [], o;
+    if (sc.arena) { var cr = model(sc.crowd), ar = model(sc.arena); o = { tex: { crowd: cr && cr.tex.main }, crowdMeta: cr && cr.d, crowd: { crowd_home: [S.frame, S.mood], crowd_away: [S.frame, S.moodAway] } }; list.push([ar, o]); var ice = model('ice'); if (ice) list.push([ice, {}]); if (S.goal && model('goal')) list.push([model('goal'), {}]); }
+    if (sc.yard) list.push([model(sc.yard), {}]);
+    list.forEach(function (q) { draw(q[0], ['opaque', 'emit'], q[1]); });
+    list.forEach(function (q) { draw(q[0], ['cutout', 'crowd'], q[1]); });
+    // карточки: зрители первых рядов встают на гол, критик пишет
+    if (S.cards && sc.arena) { var an = BL3D[sc.arena].anchors || {}, fs = model('fans_' + sc.arena.slice(6)), cl = [];
+      if (fs && fs.d.frames) { (an.fans || []).forEach(function (f, i) { var fd = fs.d, who = i % fd.people, up = (f[5] ? S.moodAway : S.mood) === 1, col = !up ? 0 : 1 + (Math.floor(T * 6 + i) % 2), cw = fd.cellW, ch = fd.cellH, W = fd.w, H = fd.h; cl.push({ x: f[0], y: f[1], z: f[2], w: cw * fd.unitsPerTexel, h: ch * fd.unitsPerTexel, u0: col * cw / W, u1: (col + 1) * cw / W, v0: who * ch / H, v1: (who + 1) * ch / H }); }); cards(cl, fs.tex.main, cam); }
+      var kr = model('critic'); if (kr && an.critic && kr.d.frames) { var kd = kr.d, kf = Math.floor(T * 1.2) % kd.frames.length; cards([{ x: an.critic[0], y: an.critic[1], z: an.critic[2], w: kd.cellW * kd.unitsPerTexel, h: kd.cellH * kd.unitsPerTexel, u0: kf * kd.cellW / kd.w, u1: (kf + 1) * kd.cellW / kd.w, v0: 0, v1: kd.cellH / kd.h }], kr.tex.main, cam); } }
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    list.forEach(function (q) { draw(q[0], ['blend'], q[1]); });
+    gl.depthMask(true); gl.disable(gl.BLEND);
+    // руки с клюшкой: стоят в голове игрока, рисуются поверх со своей глубиной
+    var hm = model('hands');
+    if (S.hands && hm && !S.top) { gl.clear(gl.DEPTH_BUFFER_BIT); var c = Math.cos(S.yaw), s = Math.sin(S.yaw), HS = 1.15, Mh = new Float32Array(16);
+      Mh[0] = c * HS; Mh[1] = s * HS; Mh[4] = -s * HS; Mh[5] = c * HS; Mh[10] = HS; Mh[12] = S.x; Mh[13] = S.y; Mh[14] = S.z - 43 * HS; Mh[15] = 1;
+      var pv = mul(persp(Math.tan(75 * Math.PI / 360), 320 / 470, 2, 600), viewM({ x: S.x, y: S.y, z: S.z, f: cam.f, r: cam.r, u: cam.u })); gl.uniformMatrix4fv(U.uVP, false, pv);
+      var tense = S.pose === 'tense', tk = tense ? Math.sin(T * 37) * 0.5 : 0; Mh[12] += c * tk; Mh[13] += s * tk; Mh[14] += tense ? Math.sin(T * 43) * 0.4 : 0;
+      draw(hm, ['opaque', 'emit', 'cutout'], { M: Mh, pose: S.pose, tint: { kit: hex(KITS[S.kit][0]), trim: hex(KITS[S.kit][2]) } });
+      var pk = model('puck'); if (pk && (S.pose === 'carry' || tense)) { var Mp = new Float32Array(Mh); Mp[12] += (c * -2 - s * -56) * HS; Mp[13] += (s * -2 + c * -56) * HS; draw(pk, ['opaque'], { M: Mp }); } }
+    gl.finish(); if (SYNC) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, PX);   // ?sync=1: ждать видеокарту, чтобы замер кадра был честным
+    var dt = performance.now() - t1; acc.push(dt); if (acc.length > 120) acc.shift(); worst = Math.max(worst * 0.995, dt); fpsN++; if (ts - fpsT > 1000) { fps = fpsN * 1000 / (ts - fpsT); fpsN = 0; fpsT = ts; }
+    var avg = acc.reduce(function (a, b) { return a + b; }, 0) / acc.length;
+    window.__stats = { avg: avg, worst: worst, fps: fps, tris: TRIS, draws: DRAWS, scene: sc.key, frames: acc.length };
+    if (ts - last > 400) { last = ts; stat.textContent = sc.title + '\nкадр ' + avg.toFixed(2) + ' мс (худший ' + worst.toFixed(1) + '), ' + fps.toFixed(0) + ' к/с, треугольников ' + TRIS + ', вызовов ' + DRAWS; }
+  }
+  window.__view = S;
+})();
+</script>
+</body>
+</html>

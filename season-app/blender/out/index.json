@@ -1,0 +1,221 @@
+[
+ {
+  "key": "arena_shkola",
+  "file": "arena_shkola.js",
+  "kind": "arena",
+  "tris": 790,
+  "verts": 1580,
+  "js": 40959,
+  "tex": {
+   "atlas": [
+    2165,
+    512,
+    128
+   ]
+  },
+  "title": "Школьный каток «Северного Ветра»",
+  "glb": 69116
+ },
+ {
+  "key": "crowd_shkola",
+  "file": "crowd_shkola.js",
+  "kind": "crowd",
+  "js": 5090,
+  "png": 3490,
+  "title": "Зрители: Школьный каток «Северного Ветра»"
+ },
+ {
+  "key": "arena_stal",
+  "file": "arena_stal.js",
+  "kind": "arena",
+  "tris": 1502,
+  "verts": 3004,
+  "js": 73518,
+  "tex": {
+   "atlas": [
+    1998,
+    512,
+    128
+   ]
+  },
+  "title": "Арена «Сталеваров»",
+  "glb": 119456
+ },
+ {
+  "key": "crowd_stal",
+  "file": "crowd_stal.js",
+  "kind": "crowd",
+  "js": 6880,
+  "png": 4855,
+  "title": "Зрители: Арена «Сталеваров»"
+ },
+ {
+  "key": "arena_zvezda",
+  "file": "arena_zvezda.js",
+  "kind": "arena",
+  "tris": 1954,
+  "verts": 3908,
+  "js": 94194,
+  "tex": {
+   "atlas": [
+    1990,
+    512,
+    128
+   ]
+  },
+  "title": "Большой лёд «Звезды Столицы»",
+  "glb": 151940
+ },
+ {
+  "key": "crowd_zvezda",
+  "file": "crowd_zvezda.js",
+  "kind": "crowd",
+  "js": 6758,
+  "png": 4747,
+  "title": "Зрители: Большой лёд «Звезды Столицы»"
+ },
+ {
+  "key": "goal",
+  "file": "goal.js",
+  "kind": "prop",
+  "tris": 86,
+  "verts": 170,
+  "js": 4705,
+  "tex": {
+   "atlas": [
+    183,
+    64,
+    64
+   ]
+  },
+  "title": "Ворота",
+  "glb": 8380
+ },
+ {
+  "key": "ice",
+  "file": "ice.js",
+  "kind": "viewer-only",
+  "tris": 2,
+  "verts": 4,
+  "js": 9643,
+  "tex": {
+   "ice": [
+    6880,
+    320,
+    820
+   ]
+  },
+  "title": "ice",
+  "glb": 8288
+ },
+ {
+  "key": "yard",
+  "file": "yard.js",
+  "kind": "yard",
+  "tris": 1016,
+  "verts": 2130,
+  "js": 64528,
+  "tex": {
+   "atlas": [
+    2519,
+    512,
+    256
+   ],
+   "ice": [
+    9044,
+    284,
+    382
+   ]
+  },
+  "title": "Двор в сумерках (коробка 3 на 3)",
+  "glb": 92976
+ },
+ {
+  "key": "yard_night",
+  "file": "yard_night.js",
+  "kind": "yard",
+  "tris": 1100,
+  "verts": 2310,
+  "js": 60012,
+  "tex": {
+   "atlas": [
+    2610,
+    512,
+    256
+   ],
+   "ice": [
+    2524,
+    312,
+    420
+   ]
+  },
+  "title": "Ночной каток (за гаражами)",
+  "glb": 93140
+ },
+ {
+  "key": "hands",
+  "file": "hands.js",
+  "kind": "hands",
+  "tris": 582,
+  "verts": 1164,
+  "js": 115112,
+  "tex": {
+   "atlas": [
+    241,
+    64,
+    64
+   ]
+  },
+  "title": "Руки в крагах и клюшка (левый хват)",
+  "glb": 50176
+ },
+ {
+  "key": "puck",
+  "file": "puck.js",
+  "kind": "prop",
+  "tris": 24,
+  "verts": 45,
+  "js": 1700,
+  "tex": {
+   "atlas": [
+    98,
+    16,
+    16
+   ]
+  },
+  "title": "Шайба",
+  "glb": 3144
+ },
+ {
+  "key": "fans_shkola",
+  "file": "fans_shkola.js",
+  "kind": "sprites",
+  "js": 2250,
+  "png": 1381,
+  "title": "Зрители-карточки для первых рядов"
+ },
+ {
+  "key": "fans_stal",
+  "file": "fans_stal.js",
+  "kind": "sprites",
+  "js": 2326,
+  "png": 1443,
+  "title": "Зрители-карточки для первых рядов"
+ },
+ {
+  "key": "fans_zvezda",
+  "file": "fans_zvezda.js",
+  "kind": "sprites",
+  "js": 2130,
+  "png": 1291,
+  "title": "Зрители-карточки для первых рядов"
+ },
+ {
+  "key": "critic",
+  "file": "critic.js",
+  "kind": "sprites",
+  "js": 1164,
+  "png": 588,
+  "title": "Критик с блокнотом"
+ }
+]
