@@ -627,5 +627,8 @@
 "Голова кипела {} с. {} счёт ушёл там, где она красная.": "Your head boiled for {0} sec. {1} the score got away where it's red.",
 "Матч {} «{}». Голова кипела {} с.": "Game {0} \"{1}.\" Your head boiled for {2} sec.",
 "Голова кипела {} с.": "Head boiled for {0} s.",
-"ГОЛОВА КИПЕЛА {} С": "HEAD BOILED {0} SEC"
+"ГОЛОВА КИПЕЛА {} С": "HEAD BOILED {0} SEC",
+"НЫРОК КАМЕРЫ: ВКЛЮЧЁН. Когда целишься, камера уходит в голову игрока": "CAMERA DIVE: ON. When you aim, the camera drops into the player's head",
+"НЫРОК КАМЕРЫ: ВЫКЛЮЧЕН. Матч всегда в виде сверху": "CAMERA DIVE: OFF. The game stays in the top-down view",
+"НЫРОК КАМЕРЫ: НЕДОСТУПЕН. На этом устройстве матч идёт в виде сверху": "CAMERA DIVE: NOT AVAILABLE. On this device the game stays in the top-down view"
 }

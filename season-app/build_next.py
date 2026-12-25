@@ -17,6 +17,7 @@ _pl = os.environ.get('SEASON_PL') or here + '/patch-pl.py'
 if os.path.exists(_pl): subprocess.check_call([sys.executable, _pl], cwd=tmp)
 _pl2 = os.environ.get('SEASON_PL2') or here + '/patch-pl2.py'
 if os.path.exists(_pl2) and os.path.exists(_pl): subprocess.check_call([sys.executable, _pl2], cwd=tmp)
+if os.path.exists(here + '/patch-dive.py'): subprocess.check_call([sys.executable, here + '/patch-dive.py'], cwd=tmp)
 if os.path.exists(here + '/patch-en.py'): subprocess.check_call([sys.executable, here + '/patch-en.py'], cwd=tmp)
 src = open(tmp + '/mvp2.html', encoding='utf-8').read(); shutil.rmtree(tmp)
 main = open(repo + '/js/main.js', encoding='utf-8').read()
