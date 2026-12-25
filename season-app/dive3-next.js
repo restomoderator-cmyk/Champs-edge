@@ -213,6 +213,7 @@
     if (a === 'dvvidsave') { dvVidSave(el); return true; }
     if (a === 'dvcard') { dvCard(); return true; }
     if (a === 'dvclose') { dvOvClose(); return true; }
+    if (a === 'dv6gear') { dv6Open('gear'); return true; }   // волна 5: экран «Клюшка и краги»
     return false;
   }
   if (typeof window !== 'undefined' && window.__dive) { window.__dive.w3 = function () { var R = DVW3, o = DV3.w3(), P = R.rep; o.ring = R.ring.length; o.snap = R.snap ? { n: R.snap.fr.length, n0: R.snap.n0, heat: R.snap.heat, breath: R.snap.breath, left: R.snap.left } : null; o.pend = !!R.pend; o.memWhy = R.mem ? R.mem.why : ''; o.memNext = Math.max(0, R.memAt - performance.now()); o.memId = R.mem ? R.mem.id : ''; o.memTot = R.memN; o.bn = !!R.bn; o.les = !!R.cls; o.res = R.res ? { ex: R.res.st.ex, sh: R.res.st.sh.length, seg: R.res.st.seg.length, hl: R.res.hl.length, crit: [R.res.crit.n || 0, R.res.crit.off || 0], w: R.res.crit.w || {}, snap: !!R.res.snap, who: R.res.who } : null;

@@ -31,12 +31,12 @@ PRESETS = {
     'shkola': dict(title='Школьный каток «Северного Ветра»', size='маленькая', club=('#17a7b8', '#0b5f6b', '#ffffff'), away=RK[0],
                    seat='#b86f50', benchseats=True, style='school', d0=16, c0=0, roof=128, cube=False, fill=0.62, away_fill=0.35, seed=3,
                    tiers=[dict(rows=4, rise=11, tread=14, segs='NE')], gap=dict(N=40, E=20, S=40, W=44), glass=(16, 30), pnet=70,
-                   wall='#7a3b33', wall2='#a8553f', roofc='#3e2731', trussc='#733e39', lampc='#feae34', aisles=dict(E=[218, 546], N=[122])),
+                   wall='#7a3b33', wall2='#a8553f', roofc='#733e39', trussc='#b86f50', lampc='#feae34', rooflit=0.92, garland=True, pennants=True, aisles=dict(E=[218, 546], N=[122])),
     # бабушкин домашний каток Деда: как школьный, но бирюзовые лавки с трёх сторон и гирлянды
     'ded': dict(title='Каток Деда', size='маленькая', club=('#17a7b8', '#0b5f6b', '#ffffff'), away=RK[4],
                 seat='#17a7b8', benchseats=True, style='school', d0=16, c0=0, roof=136, cube=False, fill=0.8, away_fill=0.3, seed=5,
                 tiers=[dict(rows=4, rise=11, tread=14, segs='NEW')], gap=dict(N=40, E=20, S=40, W=44), glass=(16, 30), pnet=70,
-                wall='#3a4466', wall2='#5a6988', roofc='#262b44', trussc='#5a6988', lampc='#ffffff', garland=True, aisles=dict(E=[218, 546], W=[218], N=[122])),
+                wall='#3a4466', wall2='#5a6988', roofc='#3a4466', trussc='#8b9bb4', lampc='#ffffff', rooflit=0.92, garland=True, pennants=True, aisles=dict(E=[218, 546], W=[218], N=[122])),
     # старая бетонная арена «Малой Медведицы»: один ярус, почти пусто
     'medved': dict(title='Бетонная арена «Малой Медведицы»', size='средняя', club=('#7a4bc4', '#45287a', '#fee761'), away=RK[2],
                    seat='#8b9bb4', benchseats=True, style='concrete', d0=22, c0=24, roof=190, cube=False, fill=0.14, away_fill=0.06, seed=9,
@@ -448,7 +448,7 @@ def build(name, p=None, treads_all=False):
             n = max(1, int(round(L / 128))) if school else 1
             for j in range(n):
                 m.wall('shell', lerp2(a, b, j / n), lerp2(a, b, (j + 1) / n), 0, ZR, wall_uv, inward, sh=0.62 * dark)
-    m.floor('shell', x0, y0, x1, y1, ZR, R('roof', (0, 2, 32, 5)), up=False, flat=0.62 * dark)
+    m.floor('shell', x0, y0, x1, y1, ZR, R('roof', (0, 2, 32, 5)), up=False, flat=p.get('rooflit', 0.62) * dark)   # rooflit: на Школе и катке Деда крыша светлее (волна 5: верх кадра в нырке был тёмным)
 
     # ---- фермы и прожекторы
     lights = []
@@ -491,9 +491,11 @@ def build(name, p=None, treads_all=False):
         m.anchors['cube'] = [cx, round(wy + 3.2, 1), ZR - 38, 40.0, 40.0]
 
     # ---- вымпелы под крышей
-    if not school:
+    if not school or p.get('pennants'):
         for i in range(6):
             bx = RX0 + 34 + i * 47
+            if school and i in (2, 3):      # на маленьких аренах табло висит на дальней стене: вымпелы его не закрывают
+                continue
             for yy in (RY0 + 60, RY1 - 60):
                 m.wall('cutout', (bx - 9, yy), (bx + 9, yy), ZR - 62, ZR - 22, R('banner%d' % (i % 3)), (0, 1 if yy < 400 else -1), flat=0.9)
     if p.get('garland'):

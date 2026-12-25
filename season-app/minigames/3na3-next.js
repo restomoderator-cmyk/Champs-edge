@@ -1801,7 +1801,7 @@
     '.r3-stk{display:flex;gap:12px;align-items:center}.r3-stk canvas{flex:none;width:60px;height:60px;transform:rotate(-4deg)}.r3-ask h2{color:#fee761;margin:0}';
 
   function run3na3(opts) {
-    var mount = opts.mount, en = opts.lang === 'en', Q = null, raf = 0, cv = null, dead = false, view = '', AC = null, last = 0, bot = opts.bot || '', botS = {}, V = null, lefty = !!opts.lefty, KEYS = {}, paused = false, mus = 0, beat = 0, autoT = 4;
+    var mount = opts.mount, en = opts.lang === 'en', Q = null, raf = 0, cv = null, dead = false, view = '', AC = null, last = 0, bot = opts.bot || '', botS = {}, V = null, lefty = !!opts.lefty, KEYS = {}, paused = false, askDown = false, mus = 0, beat = 0, autoT = 4;
     var S = opts.state || {}; S.streak = S.streak || 0; S.best = S.best || 0; S.n = S.n || 0; S.pts = S.pts || 0; S.won = S.won || {};
     S.mode = S.mode === 'A' || S.mode === 'B' ? S.mode : opts.mode === 'B' ? 'B' : 'A'; if (opts.ui === 'old' || opts.ui === 'deck') S.ui = opts.ui; if (S.ui !== 'old') S.ui = 'deck'; S.pair = r3Pair(S.pair); if (!S.tips || typeof S.tips !== 'object') S.tips = {};
     // обучение: подсказки по шагам. Бот в них не нуждается (opts.tut === true включает и для бота, false выключает совсем). Тряска: opts.shake (true/false или функция)
@@ -2038,6 +2038,7 @@
     function pause() {
       if (!Q || paused || view !== 'rink') return; paused = true; if (Q.PR) r3Up(Q, true); if (V) V.PL = null; var el = document.createElement('div'); el.className = 'r3-ask'; el.setAttribute('data-r3-ask', '1');
       el.innerHTML = '<h2>' + T('ПАУЗА') + '</h2><p>' + T('Можно выйти: матч сохранится, доиграешь потом.') + '</p><button class="r3-btn" type="button" data-r3="stay">' + T('ИГРАТЬ ДАЛЬШЕ') + '</button><button class="r3-opt" type="button" data-r3="leave">' + T('ВЫЙТИ. МАТЧ СОХРАНИТСЯ') + '</button>'; mount.firstChild.appendChild(el);
+      askDown = false; el.addEventListener('pointerdown', function () { askDown = true; });   // окно встаёт под палец, который держит прицел: его кнопки слушают только палец, который опустился уже на окно
     }
     // сохранить матч на паузу. Матч уже решён (идёт надпись «победа»): он просто засчитывается
     function keep() {
@@ -2049,6 +2050,7 @@
     function stop() { if (dead) return; keep(); dead = true; cancelAnimationFrame(raf); Q = null; mount.removeEventListener('click', click); window.removeEventListener('resize', fit); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('pagehide', keep); document.removeEventListener('visibilitychange', hide); mount.innerHTML = ''; }
     function click(e) {
       var el = e.target.closest ? e.target.closest('[data-r3]') : null; if (!el || dead) return; var k = el.getAttribute('data-r3');
+      if ((k === 'stay' || k === 'leave') && e.detail > 0 && !askDown) return;   // отпущенный палец прицела не жмёт кнопку окна паузы (клавиши и нажатие без пальца идут как раньше)
       if (k === 'go' || k === 'next') { if (k === 'next' && view === 'end') pre(false); else rink(false); }
       else if (k === 'resume') rink(true);
       else if (k === 'giveup') { Q = r3Wake(S.saved, { ev: null }); delete S.saved; if (Q) finish(true); else { save(); pre(false); } }

@@ -82,56 +82,6 @@
   "title": "Критик с блокнотом"
  },
  {
-  "key": "arena_shkola",
-  "file": "arena_shkola.js",
-  "kind": "arena",
-  "tris": 872,
-  "verts": 1744,
-  "js": 45336,
-  "tex": {
-   "atlas": [
-    2232,
-    512,
-    256
-   ]
-  },
-  "title": "Школьный каток «Северного Ветра»",
-  "glb": 73596
- },
- {
-  "key": "crowd_shkola",
-  "file": "crowd_shkola.js",
-  "kind": "crowd",
-  "js": 5090,
-  "png": 3490,
-  "title": "Зрители: Школьный каток «Северного Ветра»"
- },
- {
-  "key": "arena_ded",
-  "file": "arena_ded.js",
-  "kind": "arena",
-  "tris": 972,
-  "verts": 1944,
-  "js": 50044,
-  "tex": {
-   "atlas": [
-    2204,
-    512,
-    256
-   ]
-  },
-  "title": "Каток Деда",
-  "glb": 81156
- },
- {
-  "key": "crowd_ded",
-  "file": "crowd_ded.js",
-  "kind": "crowd",
-  "js": 5350,
-  "png": 3722,
-  "title": "Зрители: Каток Деда"
- },
- {
   "key": "arena_medved",
   "file": "arena_medved.js",
   "kind": "arena",
@@ -257,40 +207,6 @@
   "title": "Зрители: Чужая арена Б"
  },
  {
-  "key": "goal",
-  "file": "goal.js",
-  "kind": "prop",
-  "tris": 86,
-  "verts": 170,
-  "js": 4705,
-  "tex": {
-   "atlas": [
-    183,
-    64,
-    64
-   ]
-  },
-  "title": "Ворота",
-  "glb": 8380
- },
- {
-  "key": "ice",
-  "file": "ice.js",
-  "kind": "viewer-only",
-  "tris": 2,
-  "verts": 4,
-  "js": 9643,
-  "tex": {
-   "ice": [
-    6880,
-    320,
-    820
-   ]
-  },
-  "title": "ice",
-  "glb": 8288
- },
- {
   "key": "yard",
   "file": "yard.js",
   "kind": "yard",
@@ -333,5 +249,89 @@
   },
   "title": "Ночной каток (за гаражами)",
   "glb": 93180
+ },
+ {
+  "key": "arena_shkola",
+  "file": "arena_shkola.js",
+  "kind": "arena",
+  "tris": 912,
+  "verts": 1824,
+  "js": 47144,
+  "tex": {
+   "atlas": [
+    2227,
+    512,
+    256
+   ]
+  },
+  "title": "Школьный каток «Северного Ветра»",
+  "glb": 76812
+ },
+ {
+  "key": "crowd_shkola",
+  "file": "crowd_shkola.js",
+  "kind": "crowd",
+  "js": 5090,
+  "png": 3490,
+  "title": "Зрители: Школьный каток «Северного Ветра»"
+ },
+ {
+  "key": "arena_ded",
+  "file": "arena_ded.js",
+  "kind": "arena",
+  "tris": 988,
+  "verts": 1976,
+  "js": 50752,
+  "tex": {
+   "atlas": [
+    2188,
+    512,
+    256
+   ]
+  },
+  "title": "Каток Деда",
+  "glb": 82260
+ },
+ {
+  "key": "crowd_ded",
+  "file": "crowd_ded.js",
+  "kind": "crowd",
+  "js": 5350,
+  "png": 3722,
+  "title": "Зрители: Каток Деда"
+ },
+ {
+  "key": "goal",
+  "file": "goal.js",
+  "kind": "prop",
+  "tris": 86,
+  "verts": 170,
+  "js": 4705,
+  "tex": {
+   "atlas": [
+    183,
+    64,
+    64
+   ]
+  },
+  "title": "Ворота",
+  "glb": 8380
+ },
+ {
+  "key": "ice",
+  "file": "ice.js",
+  "kind": "viewer-only",
+  "tris": 2,
+  "verts": 4,
+  "js": 9643,
+  "tex": {
+   "ice": [
+    6880,
+    320,
+    820
+   ]
+  },
+  "title": "ice",
+  "glb": 8288
  }
 ]

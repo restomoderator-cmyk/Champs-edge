@@ -9,12 +9,14 @@
 //   волна 3 «Вне броска» (часть w3): скамейка между периодами, вспышки памяти, урок выдоха в нырке, экраны после матча («Что было в голове», разбор с критиком, повтор гола, карточка, ролик), пути 2 и 3.
 //   волна 4А «Двор» (часть w4a): хвосты волны 3 (палец на экране итога, «промах» с добиванием, память на 100 нырках и 10 повторах), ночной каток и 3 на 3 во дворе от первого лица, закон «тот же ввод» для обоих.
 //   волна 4Б (часть w4b): «Буллит дня» и «Играй за Штангу» во дворе от первого лица (три экрана, английский), режим мастера (настройка, матч, закон «тот же ввод»). Её части W5=row,day,post,once,pro,law.
-//   ONLY=phone,small,desk,det,perf,misc,head,w1,w2a,w2b,w3,w4a,w4b   часть проверок (head: состояния головы в нырке, этап 2а; w1: волна 1; w2a: модели из Blender; w2b: волна 2Б; w3: волна 3, её части W3=bench,mem,les,res,vid,path,set; w4a: волна 4А, её части W4=tail,mem,night,r3,law)     SHOTS=1 снять серии кадров (вход, прицел, бросок, гол, возврат)     MATCHES=3,7,12 матчи для обхода
+//   волна 5 (часть w5): вещи (клюшки и краги), вывески на бортах, «Холодная голова», пауза 3 на 3 под пальцем, руки Б и кнопка «Характер», верх кадра на Школе и катке Деда.
+//     W5P=pause,gear,ads,ex,row,hb,law   части волны 5; W5VIEWS=phone,small,desk; W5F=кадров в прогонах «тот же ввод» с вещами (по умолчанию 6000)
+//   ONLY=phone,small,desk,det,perf,misc,head,w1,w2a,w2b,w3,w4a,w4b,w5   часть проверок (head: состояния головы в нырке, этап 2а; w1: волна 1; w2a: модели из Blender; w2b: волна 2Б; w3: волна 3, её части W3=bench,mem,les,res,vid,path,set; w4a: волна 4А, её части W4=tail,mem,night,r3,law)     SHOTS=1 снять серии кадров (вход, прицел, бросок, гол, возврат)     MATCHES=3,7,12 матчи для обхода
 // Сборка: SEASON_GEO=0 SEASON_OUT=<папка> python3 build_next.py; DIR=<папка> node divecheck.js
 // Итог: строка «НЫРОК: ВСЁ В ПОРЯДКЕ» или список того, что не прошло; код выхода 1 при ошибках.
 const { chromium } = require('/opt/node-tools/node_modules/playwright'); const fs = require('fs');
 const D = process.env.DIR || __dirname, OUT = process.argv[2] || '/tmp/season-divecheck', PAGE = 'file://' + D + '/season-next.html';
-const ONLY = (process.env.ONLY || 'phone,small,desk,misc,head,w1,w2a,w2b,w3,w4a,w4b,det,perf').split(','), SHOTS = process.env.SHOTS === '1', MATCHES = (process.env.MATCHES || '3,7,12').split(',').map(Number);
+const ONLY = (process.env.ONLY || 'phone,small,desk,misc,head,w1,w2a,w2b,w3,w4a,w4b,w5,det,perf').split(','), SHOTS = process.env.SHOTS === '1', MATCHES = (process.env.MATCHES || '3,7,12').split(',').map(Number);
 fs.mkdirSync(OUT, { recursive: true });
 let fail = 0, n = 0; const notes = [];
 function ck(name, ok, d) { n++; if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + name + (d && (!ok || process.env.V) ? ' :: ' + (typeof d === 'string' ? d : JSON.stringify(d)) : '')); }
@@ -28,6 +30,7 @@ async function open(br, o) {
   o = o || {}; const v = o.view || VIEWS.phone;
   const ctx = await br.newContext({ viewport: { width: v.w, height: v.h }, hasTouch: !!v.touch, deviceScaleFactor: v.dpr || 1, locale: o.locale || 'ru-RU' });
   if (o.init) await ctx.addInitScript(o.init);
+  if (o.init2) await ctx.addInitScript(o.init2);   // волна 5: второй скрипт до загрузки (вещи, надетые заранее)
   const p = await ctx.newPage(), errs = [], cons = [], leaks = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { let t; try { t = m.text(); } catch (e) { return; } if (t.indexOf('ENLEAK\t') === 0) { leaks.push(t.split('\t')[1]); return; } if ((m.type() === 'error' || m.type() === 'warning') && !/GPU stall due to ReadPixels|willReadFrequently/.test(t)) cons.push(m.type() + ': ' + t.slice(0, 200)); });
@@ -211,7 +214,8 @@ const VCLOCK = () => {
     if (each) each(k); const c = q; q = []; c.forEach(function (e) { e[1](vt); }); } };
 };
 async function detRun(br, dive, frames, mid, opt) {
-  opt = opt || {}; const T = await open(br, { view: { w: 390, h: 844, dpr: 1, touch: true }, init: VCLOCK, state: Object.assign({ dive: dive, nofight: false, dvIntro: true, dvBench: true, dvMem: true }, opt.state || {}) }), p = T.p;   // выход на лёд (волна 2Б) в этих прогонах включён, как у игрока
+  opt = opt || {}; const T = await open(br, { view: { w: 390, h: 844, dpr: 1, touch: true }, init: VCLOCK, init2: opt.init2, state: Object.assign({ dive: dive, nofight: false, dvIntro: true, dvBench: true, dvMem: true }, opt.state || {}) }), p = T.p;   // выход на лёд (волна 2Б) в этих прогонах включён, как у игрока
+  if (opt.pre) await p.evaluate(opt.pre);   // волна 5: вещи надеваются до матча, одинаково в обоих прогонах
   await p.evaluate(() => window.__step(30)); if (opt.night) await p.evaluate(() => { window.__dive.night(true); window.__step(10); });   /* волна 4А: ночной каток за гаражами, вход тот же при включённом и выключенном нырке */
   else { if (await p.$('.hs[data-act="matches"]')) await p.click('.hs[data-act="matches"]'); await p.evaluate(() => window.__step(10));
   await p.click(`.node[data-act="match"][data-m="${mid}"]`); await p.evaluate(() => window.__step(10)); }
@@ -242,7 +246,7 @@ async function detRun(br, dive, frames, mid, opt) {
     // сохранение игрока без выключателей нырка: прогресс, награды, звёзды, очки
     const sortd = v => Array.isArray(v) ? v.map(sortd) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => { o[k] = sortd(v[k]); return o; }, {}) : v; let save = ''; try { const s = JSON.parse(localStorage.getItem('ce-season-mvp-3')); Object.keys(s).forEach(k => { if (/^dv/.test(k) || k === 'dive') delete s[k]; }); save = JSON.stringify(sortd(s)); } catch (e) { save = 'нет: ' + e; }
     const L = window.__mvp.log();
-    return { save, scr, w3end, nightEnd: !!document.querySelector('[data-act="dvnyard"]'), seenScr: Object.keys(seenScr), bench, memWhy: Object.keys(memWhy), les, lesMax, dives, calmIn, calms, crit, snap, rnd: window.__rndN, final: !!document.querySelector('.final'), score: (document.querySelector('.final') || {}).textContent || '', derr: window.__dive ? window.__dive.err() : '', bl: window.__dive && window.__dive.bl ? window.__dive.bl() : null, soShots, early, cnHold, glance, model, peeks: window.__dive ? window.__dive.stat().peeks || 0 : 0, w2b: window.__dive && window.__dive.w2b ? window.__dive.w2b() : null,
+    return { save, scr, w3end, nightEnd: !!document.querySelector('[data-act="dvnyard"]'), seenScr: Object.keys(seenScr), bench, memWhy: Object.keys(memWhy), les, lesMax, dives, calmIn, calms, crit, snap, rnd: window.__rndN, final: !!document.querySelector('.final'), score: (document.querySelector('.final') || {}).textContent || '', derr: window.__dive ? window.__dive.err() : '', bl: window.__dive && window.__dive.bl ? window.__dive.bl() : null, soShots, early, cnHold, glance, model, peeks: window.__dive ? window.__dive.stat().peeks || 0 : 0, w2b: window.__dive && window.__dive.w2b ? window.__dive.w2b() : null, w5: window.__dive && window.__dive.w5 ? window.__dive.w5() : null,
       log: L.map(r => r.e + ':' + JSON.stringify(Object.keys(r).filter(k => k !== 'ts' && !/^\d\d:\d\d:\d\d$/.test(String(r[k]))).sort().map(k => r[k]))) };
   }, [frames, !!opt.long, opt.so || 0, !!opt.screens, !!opt.clicks]);
   res.errs = T.errs; await T.close(); return res;
@@ -994,8 +998,8 @@ async function wave3(br) {
 const R3ST = { yard: { r3: { tips: { move: 1, shoot: 1, pass: 1, steal: 1, swap: 1, call: 1, cut: 1, dash: 1, spin: 1 } } } };
 const SORTD = v => Array.isArray(v) ? v.map(SORTD) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => { o[k] = SORTD(v[k]); return o; }, {}) : v;
 // 3 на 3 на виртуальных часах: один и тот же записанный ввод (пульт слева, главная кнопка справа, кнопка «ПАС / СМЕНА»), раз в цикл шайба отдаётся тому, кого ведёшь (одинаково в обоих прогонах)
-async function r3Law(br, dive, frames) {
-  const T = await open(br, { view: { w: 390, h: 844, dpr: 1, touch: true }, init: VCLOCK, state: Object.assign({ dive: dive }, R3ST) }), p = T.p;
+async function r3Law(br, dive, frames, pre) {
+  const T = await open(br, { view: { w: 390, h: 844, dpr: 1, touch: true }, init: VCLOCK, state: Object.assign({ dive: dive }, R3ST) }), p = T.p; if (pre) await p.evaluate(pre);
   await p.evaluate(() => { window.__step(30); window.__yard.go(); window.__step(20); window.__yard.play('r3'); window.__step(20); window.__yard.run().go(false); window.__step(5); });
   const res = await p.evaluate(frames => { const run = () => window.__yard.run(), snap = [], st = { shots: 0, goals: 0, mine: 0, ends: 0, deep: 0 }; let was = false, sc0 = [0, 0];
     const ev = (sel, type, id, x, y) => { const e = document.querySelector(sel); if (!e) return; const r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent(type, { pointerId: id, clientX: r.left + r.width / 2 + x, clientY: r.top + r.height / 2 + y, bubbles: true, cancelable: true, pointerType: 'touch' })); };
@@ -1011,7 +1015,7 @@ async function r3Law(br, dive, frames) {
     window.__step(frames, each);
     let save = ''; try { const s = JSON.parse(localStorage.getItem('ce-season-mvp-3')); Object.keys(s).forEach(k => { if (/^dv/.test(k) || k === 'dive') delete s[k]; }); save = JSON.stringify(s); } catch (e) { save = 'нет: ' + e; }
     const w4 = window.__dive && window.__dive.w4 ? window.__dive.w4().r3 : null, L = window.__mvp.log();
-    return { snap, st, save, rnd: window.__rndN, w4, derr: window.__dive ? window.__dive.err() : '', gl: !!document.querySelector('.r3-rink .dive-gl'), log: L.map(r => r.e + ':' + JSON.stringify(Object.keys(r).filter(k => k !== 'ts' && !/^\d\d:\d\d:\d\d$/.test(String(r[k]))).sort().map(k => r[k]))) };
+    return { snap, st, save, rnd: window.__rndN, w4, w5: window.__dive && window.__dive.w5 ? window.__dive.w5() : null, derr: window.__dive ? window.__dive.err() : '', gl: !!document.querySelector('.r3-rink .dive-gl'), log: L.map(r => r.e + ':' + JSON.stringify(Object.keys(r).filter(k => k !== 'ts' && !/^\d\d:\d\d:\d\d$/.test(String(r[k]))).sort().map(k => r[k]))) };
   }, frames);
   res.errs = T.errs.concat(T.cons); await T.close(); return res;
 }
@@ -1359,6 +1363,141 @@ async function wave4b(br) {
     ck(tag + 'тот же ввод, матч 20 (комбинации с пасом, бросок в касание, «Стоп, дышим», звук включён), без нырка и с нырком в режиме мастера: всё совпало', cmp(a2, b2) === '' && b2.dives >= 5 && !b2.derr && !b2.errs.length, [cmp(a2, b2), b2.dives, b2.derr, b2.errs.slice(0, 2)]);
     note('режим мастера, тот же ввод: матч 3, ' + f + ' кадров, итог «' + a.score.trim().slice(0, 12) + '», бросков ' + shots + ', голов ' + goals + ', нырков ' + b.dives + ', случайных чисел ' + a.rnd + '; матч 20, ' + f2 + ' кадров, нырков ' + b2.dives + ', из них до приёма паса ' + b2.early + ', случайных чисел ' + a2.rnd); }
 }
+// ---------- волна 5 «Вещи и рисунки»: вещи, вывески, «Холодная голова», пауза 3 на 3, руки Б, верх кадра ----------
+async function wave5(br) {
+  const tag = 'волна 5: ', KEYS = (process.env.W5VIEWS || 'phone,small,desk').split(','), PART = (process.env.W5P || 'pause,gear,ads,ex,row,hb,law').split(','), has = k => PART.indexOf(k) >= 0;
+  const seas = T => T.G(() => { const s = JSON.parse(localStorage.getItem('ce-season-mvp-3')); delete s.ts; return JSON.stringify(s); });
+  const CYR = /[А-Яа-яЁё]/, res1 = { 1: 1, 2: 1 };
+  // цвет на снимке: сколько точек в прямоугольнике подходит под правило (снимок страницы читается в самой странице)
+  const pix = async (T, clip, rule) => { const b = await T.p.screenshot({ clip }); return T.G(([b64, rule]) => new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data, f = new Function('r', 'g', 'b', 'return ' + rule); let n = 0, lum = 0; for (let i = 0; i < d.length; i += 4) { if (f(d[i], d[i + 1], d[i + 2])) n++; lum += d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; } res({ n, all: d.length / 4, lum: lum / (d.length / 4) }); }; im.src = 'data:image/png;base64,' + b64; }), [b.toString('base64'), rule]); };
+  const rinkClip = async (T, x0, y0, x1, y1) => { const b = await T.box(); return { x: b.x + (x0 + b.ex) / (320 + 2 * b.ex) * b.w, y: b.y + y0 / 470 * b.h, width: (x1 - x0) / (320 + 2 * b.ex) * b.w, height: (y1 - y0) / 470 * b.h }; };
+
+  // --- пауза 3 на 3 под пальцем (хвост волны 4А)
+  if (has('pause')) for (const key of ['small', 'phone']) { const T = await open(br, { view: VIEWS[key], state: R3ST }), p = T.p;
+    await T.G(() => window.__yard.go()); await T.wait(500); await T.G(() => window.__yard.play('r3')); await T.wait(400); await T.G(() => window.__yard.run().go(false));
+    await p.waitForFunction(() => { const q = window.__yard.run().state(); return q && q.ph === 'play'; }, null, { timeout: 15000 });
+    const z = await T.G(() => { const r = document.querySelector('.r3-zone').getBoundingClientRect(); return [(r.left + r.right) / 2, (r.top + r.bottom) / 2]; });
+    const tp = (type, x, y) => T.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 5 }] });
+    const ask = () => T.G(() => ({ ask: !!document.querySelector('[data-r3-ask]'), game: window.__yard.game(), run: !!window.__yard.run(), btn: [].map.call(document.querySelectorAll('[data-r3-ask] button'), b => { const q = b.getBoundingClientRect(); return [b.getAttribute('data-r3'), q.left, q.top, q.right, q.bottom]; }) }));
+    let bad = [], under = 0;
+    for (const hold of [80, 400]) for (const dx of [0, 14]) { await tp('touchStart', z[0], z[1]); await T.wait(120); if (dx) await tp('touchMove', z[0] + dx, z[1]); await T.wait(60); await T.G(() => window.__yard.run().pause()); await T.wait(60);
+      const a0 = await ask(); if (a0.btn.some(b => z[0] + dx >= b[1] && z[0] + dx <= b[3] && z[1] >= b[2] && z[1] <= b[4])) under++;
+      await T.wait(hold); await tp('touchEnd'); await T.wait(450); const a1 = await ask(); if (!a0.ask || !a1.ask || a1.game !== 'r3') bad.push({ hold, dx, a0: a0.ask, a1 });
+      if (a1.ask) { const b = a1.btn.filter(b => b[0] === 'stay')[0]; if (b) await p.touchscreen.tap((b[1] + b[3]) / 2, (b[2] + b[4]) / 2); await T.wait(300); const a2 = await ask(); if (a2.ask || a2.game !== 'r3') bad.push({ hold, dx, stay: a2 }); } }
+    ck(tag + VIEWS[key].name + ': пауза 3 на 3 встала под палец прицела (' + under + ' раз из 4): отпущенный палец кнопку не жмёт, окно остаётся; новое нажатие по «Остаться» окно закрывает', bad.length === 0 && under >= 1, { bad, under });
+    // кнопка окна без пальца (клавиатура, нажатие из кода) и «Выйти» настоящим пальцем работают как раньше
+    await T.G(() => window.__yard.run().pause()); await T.wait(80); await T.G(() => { const e = document.querySelector('[data-r3-ask] [data-r3="stay"]'); if (e) e.click(); }); await T.wait(200); const k1 = await ask();
+    await T.G(() => window.__yard.run().pause()); await T.wait(80); const k2 = await ask(), lv = k2.btn.filter(b => b[0] === 'leave')[0]; if (lv) await p.touchscreen.tap((lv[1] + lv[3]) / 2, (lv[2] + lv[4]) / 2); await T.wait(600); const k3 = await ask();
+    ck(tag + VIEWS[key].name + ': пауза 3 на 3: нажатие без пальца закрывает окно, «Выйти» пальцем выходит из матча, ошибок нет', !k1.ask && k1.game === 'r3' && k2.ask && !!lv && !k3.ask && k3.game !== 'r3' && !T.errs.length, { k1, k2: k2.ask, k3, errs: T.errs }); await T.close(); }
+
+  // --- вещи: таблица, условия, выбор, вид в нырке
+  if (has('gear')) {
+    { const T = await open(br, { view: VIEWS.phone, state: { done: {}, res: {}, calmN: 0, nightN: 0, night: false } }), it = await T.G(() => window.__dv6.items()), opn = it.s.concat(it.g).filter(q => q.open).map(q => q.id), keys = { played: 1, wins: 1, night: 1, post: 1, daygoal: 1, calm: 1, cold: 1, r3: 1 };
+      ck(tag + 'вещи: клюшек не меньше 4, пар краг не меньше 3; у новой игры открыты только первые; у каждой закрытой условие из того, что игра считает сама', it.s.length >= 4 && it.g.length >= 3 && opn.join() === 's0,g0' && it.s.concat(it.g).every(q => !q.need || (keys[q.need[0]] && q.need[1] >= 1)), { s: it.s.length, g: it.g.length, opn });
+      const s0 = await seas(T), r = await T.G(() => [window.__dv6.set('s4', 's4'), window.__dv6.set('s', 's4'), window.__dv6.set('g', 'g5'), window.__dv6.pick(), window.__dv6.gear()]);
+      ck(tag + 'вещи: закрытую вещь надеть нельзя, выбор остаётся прежним, в нырок идут руки по умолчанию', r[0] === false && r[1] === false && r[2] === false && r[3].join() === 's0,g0' && r[4] === null, r); await T.close(); }
+    { const T = await open(br, { view: VIEWS.phone, state: { res: res1, nightN: 2, night: true } }), s0 = await seas(T), it = await T.G(() => window.__dv6.items()), opn = it.s.concat(it.g).filter(q => q.open).map(q => q.id);
+      const r = await T.G(() => [window.__dv6.set('s', 's2'), window.__dv6.set('g', 'g3'), window.__dv6.pick(), JSON.parse(localStorage.getItem('ce-season-dv5-1') || '{}').gear, window.__dv6.set('s', 's4')]), s1 = await seas(T);
+      ck(tag + 'вещи: сыгранные матчи, победа, ночной каток и холодная голова открывают свои вещи; закрытые (рекорды двора) закрыты', ['s1', 's2', 's3', 's5', 'g1', 'g2', 'g3', 'g5'].every(k => opn.indexOf(k) >= 0) && opn.indexOf('s4') < 0 && opn.indexOf('s6') < 0 && opn.indexOf('g4') < 0, opn);
+      ck(tag + 'вещи: выбор запоминается рядом с записями двора; сохранение сезона не меняется', r[0] && r[1] && r[2].join() === 's2,g3' && r[3] && r[3].s === 's2' && r[3].g === 'g3' && r[4] === false && s0 === s1, { r, same: s0 === s1 });
+      // в матче: палитра рук А перекрашена, у полосатой клюшки своя сетка, ошибок нет; на снимке краги белые (были тёмно-синие)
+      await T.G(() => { window.__dv6.set('s', 's1'); window.__dv6.set('g', 'g0'); }); await T.start(3); await T.freeze(); await T.aim(10, 200); await T.deep(); await T.wait(600);
+      const clipH = await rinkClip(T, 60, 380, 260, 470), w0 = await T.G(() => window.__dive.w5()), p0 = await pix(T, clipH, 'r > 190 && g > 190 && b > 200');
+      await T.G(() => { window.__dv6.set('s', 's2'); window.__dv6.set('g', 'g3'); }); await T.wait(1500); const w1 = await T.G(() => window.__dive.w5()), p1 = await pix(T, clipH, 'r > 190 && g > 190 && b > 200'); if (SHOTS) await T.shot('volna5-veshi-ruki-a');
+      ck(tag + 'вещи в матче (руки А): надетое видно в нырке (палитра и сетка древка сменились, белых точек у рук стало больше), ошибок нет', w0.pal.indexOf('s1g0') > 0 && w0.hst === 0 && w1.pal.indexOf('s2g3') > 0 && w1.hst === 2 && p1.n > p0.n * 1.5 + 200 && !(await T.stat()).err && !T.errs.length, { w0, w1, p0: p0.n, p1: p1.n, errs: T.errs }); await T.allUp(); await T.close(); }
+    { const T = await open(br, { view: VIEWS.phone, state: { res: res1, nightN: 2, night: true, dvHands: 1 } }); await T.G(() => { window.__dv6.set('s', 's3'); window.__dv6.set('g', 'g2'); }); await T.start(3); await T.freeze(); await T.aim(10, 200); await T.deep(); await T.wait(900);
+      const w = await T.G(() => [window.__dive.w5(), window.__dive.bl()]); if (SHOTS) await T.shot('volna5-veshi-ruki-b');
+      ck(tag + 'вещи в матче (руки Б): лист модели перекрашен под надетое, ошибок нет', w[1].hands === 1 && String(w[0].hbk).indexOf('s3g2') === 0 && !w[1].err && !(await T.stat()).err && !T.errs.length, { w, errs: T.errs }); await T.allUp(); await T.close(); }
+    // экран «Клюшка и краги»: из настроек, влезает, примерка закрытой вещи не надевает её
+    for (const key of KEYS) for (const lang of ['ru', 'en']) { const T = await open(br, { view: VIEWS[key], state: { lang, res: res1, nightN: 1 } }), p = T.p;
+      await p.click('[data-act="settings"]').catch(() => {}); await T.wait(300); const btn = await p.$('[data-act="dv6gear"]'), bt = btn ? await btn.innerText() : ''; if (btn) { await btn.scrollIntoViewIfNeeded(); await btn.click(); } await T.wait(900);
+      const fit = () => T.G(() => { const r = e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }, box = document.getElementById('dv6box'), g = document.getElementById('dv6gear'); if (!box || !g) return null; const its = [].slice.call(g.querySelectorAll('.dv6-it')), inf = g.querySelector('.dv6-info');
+        return { vw: innerWidth, vh: innerHeight, box: r(box), gear: r(g), its: its.map(e => ({ r: r(e), sw: e.scrollWidth, cw: e.clientWidth, sp: (function (q) { const a = q.getBoundingClientRect(), b = e.getBoundingClientRect(); return a.right <= b.right + 0.5 && a.bottom <= b.bottom + 0.5 && a.top >= b.top - 0.5; })(e.querySelector('span')) })), inf: r(inf), txt: document.getElementById('dv6').innerText, st: window.__dv6.st(), pick: window.__dv6.pick() }; });
+      const ok = f => !!f && f.box[0] >= -0.5 && f.box[2] <= f.vw + 0.5 && f.box[3] <= f.vh + 0.5 && f.its.length >= 7 && f.its.every(q => q.sp && q.r[3] - q.r[1] >= 24 && q.r[0] >= f.gear[0] - 0.5 && q.r[2] <= f.gear[2] + 0.5) && f.inf[3] <= f.gear[3] + 0.5;
+      const f0 = await fit(); if (btn) { await p.click('[data-g="s4"]'); await T.wait(300); } const f1 = await fit(); if (btn) { await p.click('[data-g="s2"]'); await p.click('[data-g="g1"]'); await T.wait(400); } const f2 = await fit(); if (SHOTS) await p.screenshot({ path: OUT + '/volna5-' + key + '-' + lang + '-veshi.png' });
+      ck(tag + VIEWS[key].name + ' ' + lang + ': «Клюшка и краги» открывается из настроек, список и подпись влезают, вид от первого лица идёт', !!btn && ok(f0) && ok(f1) && ok(f2) && f0.st.deep && !f0.st.err, { btn: !!btn, f0: f0 && { box: f0.box, gear: f0.gear, inf: f0.inf, bad: f0.its.filter(q => !q.sp).length }, f1: ok(f1), f2: f2 && { inf: f2.inf, gear: f2.gear } });
+      ck(tag + VIEWS[key].name + ' ' + lang + ': закрытую клюшку можно примерить, но не надеть; открытые надеваются и видны в настройках', !!f1 && f1.st.try.indexOf('s4') === 0 && f1.pick[0] !== 's4' && !!f2 && f2.pick.join() === 's2,g1' && f2.st.try === 's2g1', { f1: f1 && [f1.st.try, f1.pick], f2: f2 && [f2.st.try, f2.pick] });
+      if (lang === 'en') ck(tag + VIEWS[key].name + ' en: на экране вещей и в строке настроек нет русских букв', !!f2 && !CYR.test(f0.txt + f1.txt + f2.txt + bt), (f0 ? f0.txt + f1.txt + f2.txt + bt : '').split('\n').filter(l => CYR.test(l)).slice(0, 4));
+      if (btn) { await p.click('#dv6x'); await T.wait(400); } const aft = await T.G(() => ({ dv6: !!document.getElementById('dv6'), gl: (document.querySelector('.dive-gl') || { style: {} }).style.visibility || '', row: (document.querySelector('[data-act="dv6gear"]') || {}).innerText || '' }));
+      ck(tag + VIEWS[key].name + ' ' + lang + ': экран вещей закрывается обратно в настройки, строка показывает надетое, ошибок нет', !aft.dv6 && aft.row.length > 10 && !CYR.test(lang === 'en' ? aft.row : '') && !T.errs.length, { aft, errs: T.errs }); await T.close(); }
+    { const T = await open(br, { view: VIEWS.phone, state: { dive: false } }); await T.p.click('[data-act="settings"]').catch(() => {}); await T.wait(300); const b = await T.p.$('[data-act="dv6gear"]'); ck(tag + 'нырок выключен: строки вещей в настройках нет', !b); await T.close(); }
+  }
+
+  // --- вывески на бортах
+  if (has('ads')) { const BADW = /ставк|букмек|казино|пиво|водк|вино|энергет|bet|casino|beer|vodka|wine|energy|poker/i;
+    for (const lang of ['ru', 'en']) { const T = await open(br, { view: VIEWS.phone, state: { lang } }); await T.start(3); await T.freeze(); await T.aim(10, 200); await T.deep(); await T.wait(700);
+      const a = await T.G(() => ({ w5: window.__dive.w5(), ads: window.__dv6.ads(), tbl: window.__dv6.adsTable, bl: window.__dive.bl() })), txt = a.tbl.signs.map(q => q.ru + ' ' + q.en).join(' '), side = a.tbl.places.filter(q => q[0] === 'R' || q[0] === 'L').map(q => q[0] + q[1]).sort().join();
+      if (SHOTS) await T.shot('volna5-vyveski-' + lang);
+      ck(tag + lang + ': вывески стоят на бортах модели арены: на боковых бортах те же места, что у рекламы в виде сверху (справа 190, 440, 690, слева 190), и торец за воротами', a.w5.ads >= a.tbl.signs.length && !!a.ads && side === 'L190,R190,R440,R690' && a.tbl.places.every(q => q[2] < a.tbl.signs.length) && !a.bl.err && !T.errs.length, { w5: a.w5, side, errs: T.errs });
+      ck(tag + lang + ': на вывесках нет ставок, алкоголя и энергетиков; английские подписи без русских букв, без длинного тире', !BADW.test(txt) && a.tbl.signs.every(q => !CYR.test(q.en) && q.ru && q.en) && txt.indexOf('\u2014') < 0, txt);
+      // содержимое меняется одной таблицей: строка таблицы поменялась, вывески собраны заново
+      const k0 = a.w5.adk; await T.G(() => { window.__dv6.adsTable.signs[1].ru = 'ПРОВЕРКА'; window.__dv6.adsTable.signs[1].en = 'CHECK'; window.__dv6.adsReset(); }); await T.wait(600); const k1 = (await T.G(() => window.__dive.w5())).adk;
+      ck(tag + lang + ': вывеска меняется одной строкой таблицы (слой собрал вывески заново), ошибок нет', k0 !== k1 && !!k1 && !(await T.stat()).err, { k0, k1 }); await T.allUp(); await T.close(); }
+    { const T = await open(br, { view: VIEWS.phone, state: {} }); await T.G(() => window.__dive.night(true)); await T.wait(600); for (let i = 0; i < 30 && !(await T.G(() => !!window.__mvp.g() && !!document.getElementById('rink'))); i++) { const b = await T.p.$('[data-act="go"]'); if (b) await b.click().catch(() => {}); await T.wait(150); }
+      await T.box(); await T.wait(500); await T.aim(10, 200); const dp = await T.deep(); await T.wait(500); const w = await T.G(() => window.__dive.w5()); ck(tag + 'ночной каток: вывесок нет (это двор), нырок идёт', dp && w.ads === 0 && w.adk === '', w); await T.allUp(); await T.close(); }
+  }
+
+  // --- «Холодная голова»: три упражнения
+  if (has('ex')) {
+    for (const key of KEYS) for (const lang of ['ru', 'en']) { const T = await open(br, { view: VIEWS[key], state: { lang } }), p = T.p; await T.G(() => window.__yard.go()); await T.wait(800); const s0 = await seas(T);
+      await T.G(() => { window.__rn5 = 0; const r = Math.random; Math.random = function () { window.__rn5++; return r(); }; });
+      await p.click('#ydhead'); await T.wait(700);
+      const fit = () => T.G(() => { const r = e => { if (!e) return null; const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }, c = document.getElementById('dv6card'), box = document.getElementById('dv6box'), t = document.getElementById('dv6t');
+        return { vw: innerWidth, vh: innerHeight, box: r(box), card: c && !c.hidden ? { sh: c.scrollHeight, ch: c.clientHeight, sw: c.scrollWidth, cw: c.clientWidth } : null, bs: [].slice.call(document.querySelectorAll('#dv6card .btn')).map(r), tw: [t.scrollWidth, t.clientWidth], txt: document.getElementById('dv6').innerText, st: window.__dv6.st() }; });
+      const fok = f => !!f && f.box[0] >= -0.5 && f.box[2] <= f.vw + 0.5 && f.box[3] <= f.vh + 0.5 && Math.abs((f.box[3] - f.box[1]) / (f.box[2] - f.box[0]) - 500 / 320) < 0.02 && f.tw[0] <= f.tw[1] + 1 && (!f.card || (f.card.sh <= f.card.ch + 1 && f.card.sw <= f.card.cw + 1 && f.bs.every(b => b[0] >= f.box[0] - 0.5 && b[2] <= f.box[2] + 0.5 && b[3] <= f.box[3] + 0.5 && b[3] - b[1] >= 40)));
+      const st = () => T.G(() => window.__dv6.st()), step = (n, nd) => T.G(([n, nd]) => window.__dv6.step(n, nd), [n, !!nd]), txts = [];
+      const f0 = await fit(); txts.push(f0.txt); if (SHOTS) await p.screenshot({ path: OUT + '/volna5-' + key + '-' + lang + '-golova-menu.png' });
+      ck(tag + VIEWS[key].name + ' ' + lang + ': «Холодная голова» открывается со двора, карточка с тремя упражнениями влезает', f0.st && f0.st.card === 'menu' && f0.bs.length === 4 && fok(f0), { st: f0.st && f0.st.card, card: f0.card, bs: f0.bs.length, box: f0.box });
+      // дышим: пять длинных выдохов (свои шаги, 60 в секунду)
+      await p.click('[data-d="ex:breath"]'); await T.wait(300); await T.G(() => window.__dv6.manual(true)); await step(80); const b0 = await st(); let bn = [];
+      for (let i = 0; i < 5; i++) { await T.G(() => window.__dv6.down()); await step(90); if (i === 0) { txts.push((await fit()).txt); if (SHOTS) await p.screenshot({ path: OUT + '/volna5-' + key + '-' + lang + '-dyshim.png' }); } await step(95); await T.G(() => window.__dv6.up()); bn.push((await st()).q.n); await step(185); }
+      await step(120); const b1 = await st(), fb = await fit(); txts.push(fb.txt);
+      ck(tag + VIEWS[key].name + ' ' + lang + ': «Дышим»: пять выдохов по три секунды, голова остывает с горячей до холодной, итог влезает; идёт от 30 до 60 секунд', b0.q.ex === 'breath' && b0.q.heat > 0.8 && bn.join() === '1,2,3,4,5' && b1.card === 'end' && b1.q.heat <= 0.11 && b1.q.T >= 29.5 && b1.q.T <= 60 && fok(fb) && b1.deep && !b1.err, { b0: b0.q, bn, b1: b1.q, card: b1.card });
+      // перезагрузка: промах, движение, выдох, слово
+      await T.G(() => window.__dv6.manual(false)); await p.click('[data-d="menu"]'); await T.wait(200); await p.click('[data-d="ex:reset"]'); await T.wait(200); await T.G(() => window.__dv6.manual(true)); let rs = [], word = '';
+      for (let i = 0; i < 5; i++) { for (let k = 0; k < 60 && (await st()).q.ph !== 'move'; k++) await step(10); const m = await st(); await step(30); await T.G(() => window.__dv6.down()); await step(1); await T.G(() => window.__dv6.up()); const o = await st(); await T.G(() => window.__dv6.down()); await step(90); const w = await st(); if (i === 0) { txts.push((await fit()).txt); if (SHOTS) await p.screenshot({ path: OUT + '/volna5-' + key + '-' + lang + '-reset.png' }); } await T.G(() => window.__dv6.up()); await step(2); const r = await st(); if (i === 0) { word = r.q.word; txts.push((await fit()).txt); } rs.push([m.q.ph, m.q.heat > 0.7, o.q.ph, w.q.ph, r.q.ph, r.q.heat < 0.2, r.q.n].join(':')); await step(120); }
+      await step(30); const r1 = await st(), fr = await fit(); txts.push(fr.txt);
+      ck(tag + VIEWS[key].name + ' ' + lang + ': «Перезагрузка»: после промаха голова горячая; стук клюшкой, выдох, своё слово игрока: голова холодная; пять раз, итог влезает; от 30 до 60 секунд', rs.every((q, i) => q === 'move:true:out:word:rest:true:' + (i + 1)) && word === (lang === 'en' ? 'HERE!' : 'ЗДЕСЬ!') && r1.card === 'end' && r1.q.best > 1 && r1.q.T >= 29.5 && r1.q.T <= 60 && fok(fr) && !r1.err, { rs, word, card: r1.card, T: r1.q.T, best: r1.q.best });
+      // критик: идёт в настоящем времени (мысли летят по часам слоя); на остальных экранах только первый круг
+      await T.G(() => window.__dv6.manual(false)); await p.click('[data-d="menu"]'); await T.wait(200); await p.click('[data-d="ex:critic"]'); const full = key === 'phone' && lang === 'ru', need = full ? 6 : 1; let cn = 0, ok = true;
+      for (let i = 0; i < need && ok; i++) { ok = await T.until(() => { const s = window.__dv6.st(); return s.q.ph === 'run' && s.q.critN > s.q.off; }, 12000); if (i === 0) { txts.push((await fit()).txt); if (SHOTS) await p.screenshot({ path: OUT + '/volna5-' + key + '-' + lang + '-kritik.png' }); } await T.G(() => window.__dv6.down()); ok = ok && await T.until(n => { const s = window.__dv6.st(); return s.q.n > n; }, 8000, cn); cn = (await st()).q.n; if (i === 0) txts.push((await fit()).txt); await T.G(() => window.__dv6.up()); await T.wait(300); }
+      const rn = await T.G(() => window.__rn5);   /* счётчик читается, пока упражнение на экране: двор после выхода берёт свои числа на снег */
+      if (full) { await T.until(() => window.__dv6.st().card === 'end', 6000); } const c1 = await st(), fc = await fit(); txts.push(fc.txt);
+      ck(tag + VIEWS[key].name + ' ' + lang + ': «Критик, на трибуну»: мысли прилетают, выдох отправляет их к человеку с блокнотом' + (full ? '; шесть раз, итог влезает, от 30 до 60 секунд' : ''), ok && cn >= need && c1.q.off >= need && (!full || (c1.card === 'end' && c1.q.T >= 29.5 && c1.q.T <= 60 && c1.q.heat < 0.2)) && fok(fc) && c1.deep && !c1.err, { ok, cn, c1 });
+      if (lang === 'en') ck(tag + VIEWS[key].name + ' en: в «Холодной голове» нет русских букв', !CYR.test(txts.join('\n')) && (await T.G(() => window.__dv6.texts().filter(q => /[А-Яа-яЁё]/.test(q[1])).map(q => q[0]))).length === 0, txts.join('\n').split('\n').filter(l => CYR.test(l)).slice(0, 5));
+      if (!(await st()).card) { await p.click('#dv6x'); await T.wait(200); } await p.click('[data-d="exit"]'); await T.wait(800); const s1 = await seas(T), end = await T.G(() => ({ yard: !!document.querySelector('.ydov'), row: !!document.getElementById('ydhead'), dv6: !!document.getElementById('dv6'), gl: (document.querySelector('.dive-gl') || { style: {} }).style.visibility || '' }));
+      ck(tag + VIEWS[key].name + ' ' + lang + ': упражнения ничего не дают и не берут: сохранение сезона то же, случайных чисел страницы не взято, выход ведёт во двор, ошибок нет', s0 === s1 && rn === 0 && end.yard && end.row && !end.dv6 && !T.errs.length, { same: s0 === s1, rn, end, errs: T.errs }); await T.close(); }
+  }
+
+  // --- строка двора с четырьмя кнопками
+  if (has('row')) for (const key of KEYS) for (const lang of ['ru', 'en']) { const T = await open(br, { view: VIEWS[key], state: { lang } }); await T.G(() => window.__yard.go()); await T.wait(800);
+    const r = await T.G(() => { const bar = document.querySelector('.ydbar--dvn'), m = document.getElementById('ydmount').getBoundingClientRect(), bs = [].slice.call(bar.querySelectorAll('button')); return { vw: innerWidth, vh: innerHeight, mount: [m.left, m.top, m.right, m.bottom], bs: bs.map(b => { const q = b.getBoundingClientRect(), k = [].slice.call(b.children).map(c => { const a = c.getBoundingClientRect(); return a.left >= q.left - 0.5 && a.right <= q.right + 0.5 && a.top >= q.top - 0.5 && a.bottom <= q.bottom + 0.5 && c.scrollWidth <= c.clientWidth + 1; }); return { id: b.id, r: [q.left, q.top, q.right, q.bottom], in: k.every(Boolean), t: b.innerText.replace(/\s+/g, ' ') }; }) }; });
+    if (SHOTS) await T.p.screenshot({ path: OUT + '/volna5-' + key + '-' + lang + '-dvor.png' });
+    ck(tag + VIEWS[key].name + ' ' + lang + ': строка под двором: четыре кнопки в одну строку на экране, подписи не обрезаны, кнопки не ниже 44 точек, двор той же ширины, что был, и не уезжает за верх экрана', r.bs.length === 4 && r.bs.map(b => b.id).join() === 'ydnight,yddaily,ydpost,ydhead' && r.bs.every(b => b.in && b.r[0] >= -0.5 && b.r[2] <= r.vw + 0.5 && b.r[3] <= r.vh + 0.5 && b.r[3] - b.r[1] >= 43.5) && r.mount[2] - r.mount[0] >= (key === 'small' ? 323.5 : key === 'phone' ? 389.5 : 429.5) && r.mount[1] >= -0.5 && (lang !== 'en' || !CYR.test(r.bs.map(b => b.t).join(' '))), r); await T.close(); }
+
+  // --- руки Б и кнопка «Характер»; верх кадра на Школе и катке Деда
+  if (has('hb')) { for (const key of ['phone', 'small']) { const T = await open(br, { view: VIEWS[key], state: { dvHands: 1 } }); await T.start(3); await T.freeze(); await T.G(() => { const g = window.__mvp.g(); g.core = 1; g.coreT = 0; }); await T.aim(10, 200); await T.deep(); await T.wait(900);
+      const clip = await rinkClip(T, 264, 420, 316, 453), dark = 'r < 75 && g < 80 && b < 110', a = await pix(T, clip, dark); if (SHOTS) await T.shot('volna5-ruki-b-' + key);
+      await T.G(() => { window.__dive.opt('hbYaw', 0); window.__dive.opt('hbK', 1); }); await T.wait(700); const b = await pix(T, clip, dark), w = await T.G(() => [window.__dive.w5(), window.__dive.bl()]);
+      ck(tag + VIEWS[key].name + ': руки Б не лежат под кнопкой «Характер» (рамка кнопки заметно светлее, чем при прежнем положении рук: краги под ней нет)', w[1].hands === 1 && a.lum - b.lum >= 12, { now: a.lum, was: b.lum, n: [a.n, b.n] }); await T.allUp(); await T.close(); }
+    for (const ar of ['shkola', 'ded']) { const T = await open(br, { view: VIEWS.phone, state: {} }); await T.start(1); await T.G(a => { window.__mvp.g().pl2Ar = a; }, ar); await T.freeze(); await T.aim(10, 200); await T.deep(); await T.wait(900);
+      const clip = await rinkClip(T, 0, 0, 320, 70), q = await pix(T, clip, 'r + g + b < 150'), bl = await T.G(() => window.__dive.bl()); if (SHOTS) await T.shot('volna5-verh-' + ar);
+      ck(tag + 'арена «' + ar + '»: верх кадра в нырке не тёмный (средняя яркость верхней полосы и доля тёмных точек)', bl.model === ar && !bl.err && q.lum >= (ar === 'shkola' ? 92 : 70) && q.n <= q.all * 0.12, { lum: q.lum, dark: q.n / q.all, model: bl.model }); await T.allUp(); await T.close(); } }
+
+  // --- закон нырка с надетыми вещами: матч, ночной каток, 3 на 3
+  if (has('law')) { const F = +process.env.W5F || 6000, GEAR = () => { window.__dv6.force('s2', 'g5'); }, stt = {};
+    const cmp = (x, y) => { for (let i = 0; i < Math.max(x.snap.length, y.snap.length); i++) if (JSON.stringify(x.snap[i]) !== JSON.stringify(y.snap[i])) return 'состояние расходится с кадра ' + (x.snap[i] || y.snap[i])[0] + ': ' + JSON.stringify(x.snap[i]).slice(0, 300) + ' / ' + JSON.stringify(y.snap[i]).slice(0, 300);
+      for (let i = 0; i < Math.max(x.log.length, y.log.length); i++) if (x.log[i] !== y.log[i]) return 'журнал расходится, строка ' + i + ': ' + x.log[i] + ' / ' + y.log[i]; return x.save !== y.save ? 'сохранение расходится' : x.rnd !== y.rnd ? 'разное число случайных чисел' : (x.score || '') !== (y.score || '') ? 'счёт расходится' : ''; };
+    { const a = await detRun(br, false, F, 3, { state: stt, pre: GEAR }), c = await detRun(br, true, F, 3, { state: stt, pre: GEAR }), d = await detRun(br, true, F, 3, { state: stt });
+      ck(tag + 'тот же ввод, матч 3 с надетыми вещами: с нырком были нырки, вещи надеты (клубная клюшка в полоску, краги с золотом), ошибок нет', c.dives >= 3 && !!c.w5 && c.w5.pal.indexOf('s2g5') > 0 && c.w5.hst === 2 && c.w5.ads > 0 && !c.derr && !c.errs.length && !!d.w5 && d.w5.pal.indexOf('s2g5') < 0, { dives: c.dives, w5: c.w5, d: d.w5, err: c.derr, errs: c.errs });
+      ck(tag + 'тот же ввод, матч 3: с нырком и вещами то же, что без нырка (счёт, журнал, состояние, случайные числа, сохранение)', cmp(a, c) === '', cmp(a, c));
+      ck(tag + 'тот же ввод, матч 3: с вещами и без вещей то же самое (вещи только внешний вид)', cmp(c, d) === '', cmp(c, d)); }
+    { const a = await detRun(br, false, Math.min(F, 4000), 0, { night: true, state: stt, pre: GEAR }), c = await detRun(br, true, Math.min(F, 4000), 0, { night: true, state: stt, pre: GEAR });
+      ck(tag + 'тот же ввод, ночной каток с надетыми вещами: с нырком и без то же самое; нырки были, вывесок на катке нет, ошибок нет', cmp(a, c) === '' && c.dives >= 2 && !!c.w5 && c.w5.pal.indexOf('s2g5') > 0 && c.w5.ads === 0 && !c.derr && !c.errs.length, { cmp: cmp(a, c), dives: c.dives, w5: c.w5, err: c.derr, errs: c.errs }); }
+    { const a = await r3Law(br, false, Math.min(F, 4000), GEAR), c = await r3Law(br, true, Math.min(F, 4000), GEAR);
+      ck(tag + 'тот же ввод, 3 на 3 с надетыми вещами: с нырком и без то же самое; нырки были, вещи надеты, ошибок нет', cmp(a, c) === '' && c.st.deep >= 2 && !!c.w5 && c.w5.pal.indexOf('s2g5') > 0 && !c.derr && !c.errs.length, { cmp: cmp(a, c), st: c.st, w5: c.w5, err: c.derr, errs: c.errs }); }
+  }
+}
 async function perf(br) {
   const tag = 'скорость: ';
   for (const key of ['phone', 'small', 'desk']) {
@@ -1395,6 +1534,7 @@ async function perf(br) {
     if (ONLY.indexOf('w3') >= 0) await wave3(br);
     if (ONLY.indexOf('w4a') >= 0) await wave4a(br);
     if (ONLY.indexOf('w4b') >= 0) await wave4b(br);
+    if (ONLY.indexOf('w5') >= 0) await wave5(br);
     if (SHOTS) await shots(br);
   } catch (e) { fail++; console.log('FAIL проверка оборвалась :: ' + (e && e.stack || e)); }
   await br.close();

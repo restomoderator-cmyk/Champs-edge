@@ -9,7 +9,7 @@ def fin(a,b,n=1):
     assert s.count(a)==n,(s.count(a),a[:90]); s=s.replace(a,b)
 _d = _os.path.dirname(_os.path.abspath(__file__))
 if _os.environ.get('SEASON_DIVE', '1') != '0':
-    _m = open(_d + '/dive-next.js', encoding='utf-8').read() + open(_d + '/dive3-next.js', encoding='utf-8').read() + open(_d + '/dive4-next.js', encoding='utf-8').read() + open(_d + '/dive5-next.js', encoding='utf-8').read(); assert chr(8212) not in _m and '</script' not in _m   # часть 3 (волна 3): скамейка, вспышки памяти, экраны после матча; часть 4 (волна 4А): ночной каток и «3 на 3» от первого лица; часть 5 (волна 4Б): «Буллит дня», «Играй за Штангу», режим мастера
+    _m = open(_d + '/dive-next.js', encoding='utf-8').read() + open(_d + '/dive3-next.js', encoding='utf-8').read() + open(_d + '/dive4-next.js', encoding='utf-8').read() + open(_d + '/dive5-next.js', encoding='utf-8').read() + open(_d + '/dive6-next.js', encoding='utf-8').read(); assert chr(8212) not in _m and '</script' not in _m   # часть 3 (волна 3): скамейка, вспышки памяти, экраны после матча; часть 4 (волна 4А): ночной каток и «3 на 3» от первого лица; часть 5 (волна 4Б): «Буллит дня», «Играй за Штангу», режим мастера
     # волна 4А: лёд ночного катка для слоя рисуется теми же строками, что у игры в виде сверху (разметка кодом). Строки берутся из игры как есть, игра не меняется
     _i0 = s.index("      R('#dfe9f5', 8 - EX, -28, W - 16 + 2 * EX, WH() + 20); for (var my = 300;"); _i1 = s.index("\n      }\n      if (typeof spIce === 'function') spIce(g); bench(g);", _i0)
     _j0 = s.index("    R('#dfe9f5', 8 - EX, 8, W - 16 + 2 * EX, (WH() > H ? 300 : H) - 16);"); _j1 = s.index("\n", _j0)
@@ -90,7 +90,7 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
     fin("if (M.mateHead && g.mate && g.mheat >= 0.5 && !g.r12out) { var mx = g.mate.x, my = g.mate.y - cam - 58;", "if (M.mateHead && g.mate && g.mheat >= 0.5 && !g.r12out && !DVDEEP) { var mx = g.mate.x, my = g.mate.y - cam - 58;")
     fin("if (g.play && !g.play.pass && g.puck.s === 'ready' && g.mate && M.mateHead && r12Ask() && g.mheat < 0.5) { var ax =", "if (g.play && !g.play.pass && g.puck.s === 'ready' && g.mate && M.mateHead && r12Ask() && g.mheat < 0.5 && !DVDEEP) { var ax =")
     # настройки: выключатель
-    fin("tg('short', !S.short, 'ПЛОЩАДКА: ДЛИННАЯ. Камера едет за игроком', 'ПЛОЩАДКА: КОРОТКАЯ, как раньше') +", "tg('short', !S.short, 'ПЛОЩАДКА: ДЛИННАЯ. Камера едет за игроком', 'ПЛОЩАДКА: КОРОТКАЯ, как раньше') + dvSetBtn() +")
+    fin("tg('short', !S.short, 'ПЛОЩАДКА: ДЛИННАЯ. Камера едет за игроком', 'ПЛОЩАДКА: КОРОТКАЯ, как раньше') +", "tg('short', !S.short, 'ПЛОЩАДКА: ДЛИННАЯ. Камера едет за игроком', 'ПЛОЩАДКА: КОРОТКАЯ, как раньше') + dvSetBtn() + dv6SetBtn() +")
     # ---------- волна 1 «Голова от первого лица» (25 декабря 2026): только картинка, звук и подсказки ----------
     # общий выход звука: на выдохе в нырке глохнет весь звук игры сразу
     fin("function ac() { if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();", "function ac() { if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); dvMaster(audio); }")
@@ -161,6 +161,27 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
 .dv5-big--goal, .dv5-big--post { color: #63c74d; } .dv5-big--save { color: #2ce8f5; } .dv5-big--dpost { color: #feae34; }
 .dv5-face { width: 72px; height: 72px; image-rendering: pixelated; align-self: center; }
 .dv5-card .btn { min-height: 46px; padding: 10px 12px; flex: 0 0 auto; }
+/* ===== «Клюшка и краги» и «Холодная голова» (нырок, волна 5) ===== */
+/* строка под двором: с четвёртой кнопкой («Холодная голова») рамка кнопок в один размер рисунка (была вдвое толще), подпись на точку мельче: четыре кнопки стоят в ту же строку той же высоты, двор не уменьшается */
+.ydbar--dvn { gap: 4px; }
+.ydbar--dvn button { border-width: 10px !important; }
+.ydbar--dvn button span { font-size: 12px; }
+.ydbar--dvn #ydhead b { color: #2ce8f5; }
+.dv6 .dv5-card { gap: 5px; padding: 8px 16px; }
+.dv6 .dv5-card .btn { min-height: 44px; padding: 8px 12px; }
+.dv6-gear { position: absolute; left: 0; right: 0; top: 0; height: 58%; z-index: 6; background: rgba(14,12,24,.93); display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; touch-action: manipulation; box-shadow: 0 2px 0 #3a4466; }
+.dv6-gear[hidden] { display: none; }
+.dv6-cols { flex: 1 1 auto; min-height: 0; display: flex; gap: 8px; }
+.dv6-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.dv6-col h4 { margin: 0; font: 400 8px/1.5 "Press Start 2P", monospace; color: #fee761; text-align: center; }
+.dv6-it { flex: 1 1 0; min-height: 0; max-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 6px; border: 0; background: #262b44; color: #fff; box-shadow: inset 0 0 0 2px #3a4466; text-align: left; overflow: hidden; }
+.dv6-it canvas { flex: 0 0 22px; width: 22px; height: 22px; image-rendering: pixelated; }
+.dv6-it span { font: 400 7px/1.3 "Press Start 2P", monospace; min-width: 0; }
+.dv6-it--lock { background: #181425; } .dv6-it--lock span { color: #8b9bb4; } .dv6-it--lock canvas { opacity: .55; }
+.dv6-it--try { box-shadow: inset 0 0 0 2px #2ce8f5; }
+.dv6-it[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #63c74d; } .dv6-it[aria-pressed="true"] span { color: #fee761; }
+.dv6-info { flex: 0 0 auto; margin: 0; min-height: 34px; font-size: 16px; line-height: 1.05; color: #c0cbdc; text-align: center; }
+.dv6-info b { font-weight: 400; color: #fee761; } .dv6-info i { font-style: normal; color: #feae34; }
 </style>""")
     # ночной каток: пока слой нырка на экране, дома, гаражи, сугробы и фонарь вида сверху не рисуются (они стоят в модели), остаётся снег
     fin("  function nightDraw(g) {\n", "  function nightDraw(g) {\n    if (dvNightHud(g)) return;\n")
