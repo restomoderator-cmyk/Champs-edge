@@ -17,6 +17,28 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
         _z = _b64.b64encode(open(_v, 'rb').read()).decode()
         for _w in ('NHL', 'KHL'): _z = _z.replace(_w, _w[0] + ' ' + _w[1:])   # в записи случайно сложились буквы названия лиги (их ловит textcheck.py): пробел разрывает их, при чтении записи пробелы пропускаются
         assert _m.count("'/*DEDMP3*/'") == 1; _m = _m.replace("'/*DEDMP3*/'", "'" + _z + "'")
+    # волна 2А: модели из Blender (blender/out/*.js) вшиваются в модуль одним словарём, без полей, нужных только просмотрщику. Нет файлов: нырок рисует прежнюю сцену
+    import json as _json, re as _re
+    def _bl(k):
+        f = _d + '/blender/out/' + k + '.js'
+        if not _os.path.exists(f): return None
+        t = open(f, encoding='utf-8').read(); return _json.loads(t[t.index(']=') + 2:].rstrip().rstrip(';'))
+    def _pick(d, ks): return {k: d[k] for k in ks if k in d}
+    _B, _tex = {}, lambda d: {'main': list(d['tex'].values())[0]}
+    for _a in ('shkola', 'ded', 'medved', 'stal', 'zvezda', 'gosti_a', 'gosti_b'):
+        _A, _C, _F = _bl('arena_' + _a), _bl('crowd_' + _a), _bl('fans_' + _a) if _a in ('shkola', 'ded', 'medved') else None
+        if not _A or not _C: continue
+        _q = _pick(_A, ('scale', 'uvScale', 'parts', 'vb', 'ib')); _q['tex'] = _tex(_A); _q['anchors'] = _pick(_A['anchors'], ('critic',) + (('fans',) if _F else ()))
+        _q['meta'] = _pick(_A['meta'], ('hall', 'roof', 'trusses', 'lamps', 'reg', 'club', 'away', 'north')); _q['meta']['big'] = _A['meta']['size'] == 'большая'
+        _B['arena_' + _a] = _q; _B['crowd_' + _a] = dict(_pick(_C, ('w', 'h', 'cols', 'cellW', 'cellH', 'moodH')), tex=_tex(_C))
+        if _F: _B['fans_' + _a] = dict(_pick(_F, ('w', 'h', 'cellW', 'cellH', 'people')), tex=_tex(_F))
+    for _k, _ks in (('goal', ('scale', 'uvScale', 'parts', 'vb', 'ib')), ('hands', ('scale', 'uvScale', 'parts', 'vb', 'ib', 'poses')), ('critic', ('w', 'h', 'cellW', 'cellH'))):
+        _x = _bl(_k)
+        if _x: _B[_k] = dict(_pick(_x, _ks), tex=_tex(_x))
+    if _os.environ.get('SEASON_BL', '1') != '0' and 'goal' in _B:
+        _z = _json.dumps(_B, ensure_ascii=False, separators=(',', ':'))
+        for _w in ('NHL', 'KHL', 'USD'): _z = _z.replace(_w, _w[0] + ' ' + _w[1:])   # как в записи голоса: случайные сочетания букв разрываются пробелом, при чтении он пропускается
+        assert '</script' not in _z and chr(8212) not in _z and _m.count('/*DVBL*/null') == 1; _m = _m.replace('/*DVBL*/null', _z); print('модели из Blender в нырке: %d, %d КБ' % (len(_B), len(_z) // 1024))
     # модуль встаёт последним: его обёртка над рисованием игрока должна быть самой внешней
     fin("\n  pxHomeFix();\n  home();\n})();", "\n" + _m + "\n  pxHomeFix();\n  home();\n})();")
     # начало кадра: запись того, что игра рисует; если прошлый кадр оборвался, холст возвращается на место
@@ -74,7 +96,7 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
     # в рисунок трибун для нырка красный рисунок ложится поверх спокойного наполовину. Вид сверху и сам шум не тронуты
     fin("    if (nzOn) strip(boo, -(Math.floor((g.nzT || 0) / 0.225) % 2) * 2, 1);", "    if (nzOn && DVCRW) { strip(calm, 0, 1); strip(boo, -(Math.floor((g.nzT || 0) / 0.225) % 2) * 2, 0.34); } else if (nzOn) strip(boo, -(Math.floor((g.nzT || 0) / 0.225) % 2) * 2, 1);")
     # настройки: сила эффектов (три значения по кругу) и «нырок только на полном фокусе»
-    fin("var tk = el.getAttribute('data-k'); if (tk === 'lang')", "var tk = el.getAttribute('data-k'); if (tk === 'dvfx') S.dvFx = ((S.dvFx == null ? 1 : +S.dvFx) + 1) % 3; else if (tk === 'dvfull') S.dvFull = !S.dvFull; else if (tk === 'lang')")
+    fin("var tk = el.getAttribute('data-k'); if (tk === 'lang')", "var tk = el.getAttribute('data-k'); if (tk === 'dvhands') S.dvHands = +S.dvHands === 1 ? 0 : 1; else if (tk === 'dvfx') S.dvFx = ((S.dvFx == null ? 1 : +S.dvFx) + 1) % 3; else if (tk === 'dvfull') S.dvFull = !S.dvFull; else if (tk === 'lang')")
     # плашки у нижнего края в нырке полупрозрачные, как «ХАРАКТЕР»: строка «заряд характера» и кнопка «ФИНТ», пока её рано жать. Места нажатия те же
     fin("R('#181425', 8 - EX, hy, w, 29); R('#2ce8f5', 8 - EX, hy, w, 1); cx.fillStyle = '#2ce8f5';", "if (DVDEEP) { cx.globalAlpha = 0.4; R('#181425', 8 - EX, hy, w, 29); R('#2ce8f5', 8 - EX, hy, w, 1); cx.globalAlpha = 0.85; cx.fillStyle = '#181425'; ls.forEach(function (l, i) { cx.fillText(l, W / 2 + 1, hy + (ls.length === 1 ? 10 : 4 + i * 13) + 1, w - 6); }); cx.globalAlpha = 1; } else { R('#181425', 8 - EX, hy, w, 29); R('#2ce8f5', 8 - EX, hy, w, 1); } cx.fillStyle = '#2ce8f5';")
     fin("cx.save(); cx.font = '10px \"Press Start 2P\", monospace'; cx.textAlign = 'center'; R(OUT, x - 3, DKB.y - 3, DKB.w + 6, DKB.h + 6);", "cx.save(); cx.font = '10px \"Press Start 2P\", monospace'; cx.textAlign = 'center'; if (DVDEEP && !ok) cx.globalAlpha = 0.34; R(OUT, x - 3, DKB.y - 3, DKB.w + 6, DKB.h + 6);")

@@ -3,7 +3,7 @@
 import os, shutil, sys
 import lib, bl, scene, export, arena
 
-DEFAULT = ['shkola', 'stal', 'zvezda']     # маленькая, средняя, большая. Остальные: python build_all.py arenas ded medved gosti_a gosti_b
+DEFAULT = ['shkola', 'ded', 'medved', 'stal', 'zvezda', 'gosti_a', 'gosti_b']     # все семь арен игры (волна 2А)
 
 
 def run(names=None, work=None):

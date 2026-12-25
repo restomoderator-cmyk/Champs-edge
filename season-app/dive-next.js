@@ -3,6 +3,8 @@
      Подключает patch-dive.py; выключатель в настройках (S.dive); без WebGL и при любой ошибке слоя матч рисуется как раньше.
      Описание, список исправленных ошибок и замеры: docs/nyrok-kamery-25dec.md. Проверка: node divecheck.js.
      Часть 1: 3D-слой на WebGL 1 (DV3). Часть 2: связка с рисованием матча (dv*). ===== */
+  /* модели из Blender (волна 2А): арены, зрители, ворота, критик, руки. Файлы season-app/blender/out/*.js, вшивает patch-dive.py. Нет моделей: нырок рисует прежнюю сцену, собранную кодом */
+  var DVBL = /*DVBL*/null;
   var DV3 = (function () {
     var DIVE = { ok: false, why: '', st: { n: 0, ms: 0, worst: 0, dives: 0, bakeMs: 0, tris: 0 }, opt: { sound: function () { return true; }, ac: null, finish: false, hold: null, keep: false } };
     var PI = Math.PI;
@@ -71,6 +73,13 @@
     var VS_TEX = 'attribute vec3 aPos;attribute vec2 aUV;attribute vec4 aCol;uniform mat4 uVP,uM;varying vec2 vUV;varying vec4 vC;varying float vW;void main(){vUV=aUV;vC=aCol;gl_Position=uVP*(uM*vec4(aPos,1.));vW=gl_Position.w;}';
     var FS_TEX = HP + 'varying vec2 vUV;varying vec4 vC;varying float vW;uniform sampler2D uTex;uniform float uBlend,uPass;uniform vec2 uLF;uniform vec3 uTint;void main(){vec4 t=texture2D(uTex,vUV);vec4 c=t*vC;c.rgb=min(c.rgb*uTint,vec3(1.));if(uBlend>.5){gl_FragColor=c;return;}if(t.a<.5)discard;'
       + 'if(vC.a<.99){vec2 q=floor(mod(gl_FragCoord.xy,2.));float th=q.y<.5?(q.x<.5?.125:.625):(q.x<.5?.875:.375);if(vC.a<th)discard;}if(uPass>.5){' + PACK + '}else gl_FragColor=vec4(c.rgb,0.);}';
+    /* модели из Blender: вершины целые, свет запечён. uStep: стены, потолок и ступени получают ступенчатый свет от ламп крупными клетками (8 единиц площадки), как у остальной игры.
+       uCut: пока камера спускается, всё высокое, что висит между ней и льдом (крыша, фермы, табло), не рисуется */
+    var VS_MOD = 'attribute vec3 aPos;attribute vec2 aUV;attribute vec3 aNrm;attribute float aSh;attribute vec3 aPos2;uniform mat4 uVP,uM;uniform float uScale,uUVS,uMix;varying vec2 vUV;varying float vS;varying vec3 vP;varying float vZ;varying float vW;void main(){vec3 p=mix(aPos,aPos2,uMix)*uScale;vec4 w=uM*vec4(p,1.);vUV=aUV*uUVS;vS=aSh;vP=p-aNrm*.5;vZ=w.z;gl_Position=uVP*w;vW=gl_Position.w;}';
+    var FS_MOD = HP + 'varying vec2 vUV;varying float vS;varying vec3 vP;varying float vZ;varying float vW;uniform sampler2D uTex;uniform float uMode,uPass,uId,uCut,uBias,uStep,uUp;uniform vec3 uTint;uniform vec4 uHall;uniform vec2 uLF;\nvoid main(){if(vP.z>58.&&vZ<uCut&&(vP.z>uHall.w-9.||vP.x>-16.&&vP.x<336.&&vP.y>-44.))discard;vec4 c=texture2D(uTex,vec2(vUV.x,vUV.y+uUp),uBias);if(uMode>1.5&&uMode<2.5&&c.a<.5)discard;if(uPass>.5){' + PACK + 'return;}'
+      + 'float s=uMode>.5&&uMode<1.5?1.:vS;if(uStep>.5&&(vP.z>21.||vP.z<0.)){vec3 q=floor(vP/8.)*8.+4.;float g=304./uHall.z,x=clamp(q.x,8.,312.);vec3 d=vec3(abs(fract((x-8.01)/g)-.5)*g+abs(q.x-x),abs(fract((q.y-uHall.x)/uHall.y)-.5)*uHall.y,(uHall.w-20.-q.z)*.55);'
+      + 'float l=clamp(1.-length(d)/125.,0.,1.),h=fract(sin(dot(q,vec3(.129898,.78233,.37719)))*43758.5453)-.5,k=.74+.72*l+h*.13*clamp(1.25-vW/800.,0.,1.);s*=floor(k*7.+.5)/7.;}'
+      + 'vec3 o=min(c.rgb*s*uTint,vec3(1.));gl_FragColor=uMode>2.5?vec4(o,c.a):vec4(o,uId/255.);}';
     var VS_POST = 'attribute vec2 aP;void main(){gl_Position=vec4(aP,0.,1.);}';
     var FS_POST = HP + 'uniform sampler2D uC,uD;uniform vec2 uPx;uniform float uThr;\nfloat dep(vec2 uv){vec4 d=texture2D(uD,uv);return d.r+d.g/255.;}\n' +
       'float edge(vec2 q,float a,float z){float b=floor(texture2D(uC,q).a*255.+.5);if(b>.5&&abs(b-a)>.5&&dep(q)<z-(a>.5?uThr:0.))return 1.;return 0.;}\n' +
@@ -92,32 +101,67 @@
     Batch.prototype.up = function () { gl.bindBuffer(gl.ARRAY_BUFFER, this.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.a), this.dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); this.n = this.a.length / 9; this.a = []; return this; };
     function bindBatch(b) { gl.bindBuffer(gl.ARRAY_BUFFER, b.b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 36, 12); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 36, 20); }
     function mkc(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-    /* человечек с блокнотом на трибуне (волна 1): туда улетают мысли критика. Рисунка нет, собран кодом в цветах игры; сиреневое пальто, чтобы не путался с болельщиками.
-       Три кадра по 22x26: смотрит на лёд (карандаш у подбородка), пишет, пишет */
-    var MAN = { x: 196, z: 50, w: 33, h: 39, fw: 22, fh: 26 };
-    function mkCritic() { var c = mkc(MAN.fw * 3, MAN.fh), q = c.getContext('2d'), f, O = '#181425', R = function (col, x, y, w, h) { q.fillStyle = col; q.fillRect(x + f * MAN.fw, y, w, h); };
-      for (f = 0; f < 3; f++) { var wr = f > 0, hd = wr ? 1 : 0;
-        R('#0e0c18', 0, 2, 22, 24); R('#262b44', 0, 12, 4, 10); R('#3a4466', 0, 12, 4, 1); R('#262b44', 18, 12, 4, 10); R('#3a4466', 18, 12, 4, 1);   // свободные кресла вокруг: он сидит один
-        R(O, 3, 10, 16, 15); R('#68386c', 4, 11, 14, 14); R('#b55088', 4, 11, 14, 1); R('#b55088', 9, 11, 4, 3); R('#ffffff', 10, 11, 2, 2);   // пальто, воротник
-        R(O, 6, hd, 10, 5); R('#3a4466', 7, 1 + hd, 8, 2); R('#5a6988', 6, 3 + hd, 10, 1);   // шляпа
-        R(O, 7, 4 + hd, 8, 7); R('#e8b796', 8, 4 + hd, 6, 6); R(O, 8, 6 + hd, 6, 1); R('#c0cbdc', 9, 6 + hd, 1, 1); R('#c0cbdc', 12, 6 + hd, 1, 1); R('#9e5a4a', 10, 9 + hd, 2, 1);   // лицо, очки
-        R(O, 5, 14, 12, 9); R('#ffffff', 6, 15, 10, 7); R('#8b9bb4', 6, 15, 10, 1); R('#c0cbdc', 7, 17, 8, 1); R('#c0cbdc', 7, 19, 8, 1);   // блокнот
-        R('#e8b796', 4, 18, 2, 2);
-        if (!wr) { R('#e8b796', 16, 12, 2, 2); R(O, 16, 7, 1, 5); R('#fee761', 17, 7, 1, 5); }   // карандаш у подбородка
-        else { var hxp = f === 1 ? 11 : 13; R('#e8b796', hxp, 19, 2, 2); R(O, hxp - 1, 15, 3, 1); R('#fee761', hxp, 16, 1, 3); R(O, 7, 17, f === 1 ? 4 : 6, 1); R(O, 7, 19, f === 1 ? 2 : 4, 1); }   // пишет: строчки в блокноте растут
-      }
-      return tex(c); }
+    /* ================= модели из Blender (волна 2А) ================= */
+    var BL = DVBL, MD = null, HB2 = null, PIXC = {}, BLB = {}, blT = 0, cwO = 0, MOOD = [0, 0], ARX = [1, 1], CP = null, FANN = 0, MODEN = { opaque: 0, emit: 1, cutout: 2, crowd: 2, blend: 3 }, INK3 = [24, 20, 37];
+    /* критик с блокнотом: одно и то же место на всех аренах, низкий помост с тёмной спинкой за воротами чуть правее. Карточка 32x40, пять кадров: сидит, смотрит, пишет, пишет, думает. В прежней сцене (без модели) он сидит на трибуне */
+    var MAN = { x: 196, y: -29, z: 50, w: 48, h: 60 };
+    function b64u(t) { var b = atob(t.replace(/ /g, '')), a = new Uint8Array(b.length), i; for (i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+    // картинка модели раскодируется заранее, вне кадра: { w, h, d } или null, пока не готова
+    function blPix(k) { var o = PIXC[k]; if (o) return o.d ? o : null; o = PIXC[k] = { bad: false, d: null }; var im = new Image(), q = BL[k].tex, src; for (src in q) break;
+      im.onload = function () { try { var c = mkc(im.width, im.height), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); o.w = im.width; o.h = im.height; o.d = x.getImageData(0, 0, o.w, o.h).data; } catch (e) { o.bad = true; } }; im.onerror = function () { o.bad = true; }; im.src = q[src].replace(/base64,(.*)$/, function (m, z) { return 'base64,' + z.replace(/ /g, ''); }); return null; }
+    /* что рисовать в этом матче: имя модели арены, '' (модели нет, прежняя сцена) или null (картинки ещё готовятся) */
+    function blArena(view) { var b = String(view.arena || '').replace(/_k\d+$/, ''), i, all = true; if (!BL || !P.mod || !b || BLB[b] || !BL['arena_' + b] || !BL['crowd_' + b] || !BL.goal) return '';
+      var L = ['arena_' + b, 'crowd_' + b, 'goal']; if (BL['fans_' + b]) L.push('fans_' + b); for (i = 0; i < L.length; i++) { if (!blPix(L[i])) all = false; if (PIXC[L[i]].bad) { BLB[b] = 1; return ''; } }
+      if (all) { blT = 0; return b; } var now = performance.now(); if (!blT) blT = now; if (now - blT > 4000) { BLB[b] = 1; blT = 0; return ''; } return null; }
+    function shd(c, k) { var t = k <= 1 ? INK3 : [255, 255, 255], q = k <= 1 ? 1 - k : k - 1; return [0, 1, 2].map(function (i) { return Math.round(c[i] + (t[i] - c[i]) * q); }); }
+    function hx3(h) { return hex(h).map(function (v) { return Math.round(v * 255); }); }
+    /* перекраска листа: три опорных цвета (и все их тени, которые кладёт Blender) меняются на цвета клуба. y0..y1: только эта полоса листа */
+    function recol(d, w, from, to, y0, y1) { var mp = {}, i, j, r, g, b, KS = [0.42, 0.5, 0.6, 0.7, 0.72, 0.8, 1, 1.18, 1.22, 1.25, 1.3], n; for (i = 0; i < 3; i++) for (j = 0; j < KS.length; j++) { var a = shd(hx3(from[i]), KS[j]), t = shd(hx3(to[i]), KS[j]); for (r = -1; r < 2; r++) for (g = -1; g < 2; g++) for (b = -1; b < 2; b++) { n = (a[0] + r) << 16 | (a[1] + g) << 8 | (a[2] + b); if (!mp[n] || (!r && !g && !b)) mp[n] = t; } }
+      for (i = y0 * w * 4; i < y1 * w * 4; i += 4) if (d[i + 3]) { n = mp[d[i] << 16 | d[i + 1] << 8 | d[i + 2]]; if (n) { d[i] = n[0]; d[i + 1] = n[1]; d[i + 2] = n[2]; } } }
+    /* текстура с уменьшенными копиями, чтобы даль не рябила. Копии собираются вручную: точка усредняется только внутри своего кусочка листа (id), соседние кусочки не подмешиваются.
+       Кусочки «да или нет» (люди, фермы) остаются с чёткими краями. Стороны листов степени двойки: WebGL 1 иначе копий не даёт */
+    function mipTex(d, w, h, id, rep) { var t = gl.createTexture(), L = 0, nw = w, nh = h, i, x, y, soft = {}; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      for (i = 0; i < w * h; i++) { var al = d[i * 4 + 3]; if (al > 0 && al < 255) soft[id[i]] = 1; }
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, d instanceof Uint8Array ? d : new Uint8Array(d.buffer, d.byteOffset, d.length));
+      while (nw > 1 || nh > 1) { L++; nw = Math.max(1, w >> L); nh = Math.max(1, h >> L); var o = new Uint8Array(nw * nh * 4), sx = w / nw, sy = h / nh, st = L > 3 ? 1 << (L - 3) : 1;
+        for (y = 0; y < nh; y++) for (x = 0; x < nw; x++) { var c = id[Math.floor((y + .5) * sy) * w + Math.floor((x + .5) * sx)], r = 0, g = 0, b = 0, a = 0, n = 0, xx, yy; for (yy = y * sy | 0; yy < (y + 1) * sy; yy += st) for (xx = x * sx | 0; xx < (x + 1) * sx; xx += st) { i = yy * w + xx; if (id[i] !== c) continue; var q = d[i * 4 + 3]; n++; if (!q) continue; r += d[i * 4] * q; g += d[i * 4 + 1] * q; b += d[i * 4 + 2] * q; a += q; }
+          i = (y * nw + x) * 4; if (a) { o[i] = r / a; o[i + 1] = g / a; o[i + 2] = b / a; a = a / n; o[i + 3] = soft[c] ? a : a > 96 ? 255 : 0; } }
+        gl.texImage2D(gl.TEXTURE_2D, L, gl.RGBA, nw, nh, 0, gl.RGBA, gl.UNSIGNED_BYTE, o); }
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, rep ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
+    function blBuf(t, kind) { var b = gl.createBuffer(); gl.bindBuffer(kind, b); gl.bufferData(kind, b64u(t), gl.STATIC_DRAW); return b; }
+    function blGeo(d) { return { d: d, vb: blBuf(d.vb, gl.ARRAY_BUFFER), ib: blBuf(d.ib, gl.ELEMENT_ARRAY_BUFFER) }; }
+    function gridId(w, h, cw, ch) { var a = new Int16Array(w * h), i; for (i = 0; i < a.length; i++) a[i] = Math.floor(i % w / cw) + 64 * Math.floor(Math.floor(i / w) / ch); return a; }
+    function blFree() { if (!MD) return; [MD.geo, MD.goal].forEach(function (g) { if (g) { gl.deleteBuffer(g.vb); gl.deleteBuffer(g.ib); } }); MD.crowd.concat([MD.atlas, MD.goalT, MD.fansT]).forEach(function (t) { if (t) gl.deleteTexture(t); }); MD = null; }
+    /* модель арены матча: один раз в начале матча. Прошлая удаляется, раскодированные листы других арен тоже */
+    function blBuild(b, view) {
+      blFree(); var A = BL['arena_' + b], C = BL['crowd_' + b], pa = PIXC['arena_' + b], pc = PIXC['crowd_' + b], F = BL['fans_' + b], i, x, y, k, m = A.meta, rv = view.rv, me = view.kit, guest = b.indexOf('gosti_') === 0;
+      Object.keys(PIXC).forEach(function (q) { if (/^(arena|crowd|fans)_/.test(q) && q.slice(q.indexOf('_') + 1) !== b) delete PIXC[q]; });
+      var o = { name: b, geo: null, goal: null, crowd: [], fansT: null, C: C, m: m, an: A.anchors }, da = new Uint8Array(pa.d), dc = new Uint8Array(pc.d), tri = function (c) { return [c.j, c.d || c.j, c.t || '#ffffff']; };
+      if (guest && rv) { recol(da, pa.w, m.club, tri(rv), 0, pa.h); for (i = 0; i < 3; i++) recol(dc, pc.w, m.club, tri(rv), i * C.moodH, i * C.moodH + 2 * C.cellH); }   // чужая арена: в цветах соперника
+      var aw = guest ? me : rv; if (aw && m.big) for (i = 0; i < 3; i++) recol(dc, pc.w, m.away, tri(aw), i * C.moodH + 2 * C.cellH, (i + 1) * C.moodH);   // сектор гостей: в цветах гостей этого матча
+      var id = new Int16Array(pa.w * pa.h).fill(-1); m.reg.forEach(function (q, n) { for (y = q[1]; y < q[1] + q[3]; y++) for (x = q[0]; x < q[0] + q[2]; x++) id[y * pa.w + x] = n; });
+      // зазор между кусочками листа закрашивается крайними точками соседа: иначе на стыке борта и льда проскакивали чёрные точки
+      m.reg.forEach(function (q, n) { for (y = Math.max(0, q[1] - 4); y < Math.min(pa.h, q[1] + q[3] + 4); y++) for (x = Math.max(0, q[0] - 4); x < Math.min(pa.w, q[0] + q[2] + 4); x++) { var j = y * pa.w + x; if (id[j] >= 0) continue; id[j] = n; var e = (cl(y, q[1], q[1] + q[3] - 1) * pa.w + cl(x, q[0], q[0] + q[2] - 1)) * 4; for (i = 0; i < 4; i++) da[j * 4 + i] = da[e + i]; } });
+      MD = o; o.atlas = mipTex(da, pa.w, pa.h, id);
+      // четыре кадра движения рядов: четыре отдельные текстуры, у каждой своё повторение по ширине. Так у дальних рядов работают уменьшенные копии и нет швов
+      var fw = C.cellW, ids = new Int16Array(fw * pc.h); for (i = 0; i < ids.length; i++) ids[i] = Math.floor(Math.floor(i / fw) / C.cellH); for (k = 0; k < C.cols; k++) { var fr = new Uint8Array(fw * pc.h * 4); for (y = 0; y < pc.h; y++) fr.set(dc.subarray((y * pc.w + k * fw) * 4, (y * pc.w + (k + 1) * fw) * 4), y * fw * 4); o.crowd.push(mipTex(fr, fw, pc.h, ids, true)); }
+      if (F) { var pf = PIXC['fans_' + b]; o.fansT = mipTex(new Uint8Array(pf.d), pf.w, pf.h, gridId(pf.w, pf.h, F.cellW, F.cellH)); o.F = F; o.fans = (A.anchors.fans || []).filter(function (q, i) { return b !== 'medved' || i % 3 === 1; }); }
+      o.geo = blGeo(A); o.goal = blGeo(BL.goal); var pg = PIXC.goal; o.goalT = mipTex(new Uint8Array(pg.d), pg.w, pg.h, gridId(pg.w, pg.h, 8, 8));
+      ARX = [(152 + view.EX) / 152, (view.WH - 8 + 28) / 820]; CP = A.anchors.critic; }
+    // руки из Blender (вариант Б): грузятся, когда выбраны; карточка критика
+    function blHands() { if (HB2) return HB2.t ? HB2 : null; if (!BL || !BL.hands || !P.mod) return null; var p = blPix('hands'); if (!p) return null; try { var d = BL.hands, h = blGeo(d), k; h.pose = {}; for (k in d.poses) h.pose[k] = blBuf(d.poses[k], gl.ARRAY_BUFFER); h.t = tex(null, p.w, p.h, new Uint8Array(p.d)); return (HB2 = h); } catch (e) { HB2 = { t: null }; DIVE.blErr = String(e && e.stack || e); return null; } }   // не собрались: остаются руки А
+    function blCritic() { if (TX.critic || !BL || !BL.critic) return; var p = blPix('critic'); if (p) try { TX.critic = mipTex(new Uint8Array(p.d), p.w, p.h, gridId(p.w, p.h, BL.critic.cellW, 64)); } catch (e) { TX.critic = null; BL.critic = null; DIVE.blErr = String(e && e.stack || e); } }
 
     function glInit() {
-      P = {}; TX = {}; MESH = {}; ST = []; FB = null; RW = 0; RH = 0; stKey = ''; palKey = ''; crowdC = null; warmKey = ''; if (SPR) SPR.clear();
-      P.fig = prog(VS_FIG, FS_FIG, ['aPos', 'aNrm', 'aMI']); P.tex = prog(VS_TEX, FS_TEX, ['aPos', 'aUV', 'aCol']); P.post = prog(VS_POST, FS_POST, ['aP']);
+      P = {}; TX = {}; MESH = {}; ST = []; MD = null; HB2 = null; FB = null; RW = 0; RH = 0; stKey = ''; palKey = ''; crowdC = null; warmKey = ''; if (SPR) SPR.clear();
+      P.fig = prog(VS_FIG, FS_FIG, ['aPos', 'aNrm', 'aMI']); P.tex = prog(VS_TEX, FS_TEX, ['aPos', 'aUV', 'aCol']); P.post = prog(VS_POST, FS_POST, ['aP']); try { P.mod = BL && prog(VS_MOD, FS_MOD, ['aPos', 'aUV', 'aNrm', 'aSh', 'aPos2']); } catch (e) { P.mod = null; DIVE.blErr = String(e && e.message || e); }   // шейдер моделей не собрался: остаётся прежняя сцена
       gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.enableVertexAttribArray(2);
       QB = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, QB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       PALW = NM * 3; TX.pal = tex(null, PALW, PALH, new Uint8Array(PALW * PALH * 4)); TX.white = tex(null, 1, 1, new Uint8Array([255, 255, 255, 255]));
       // борт вблизи: белая стенка, жёлтая полоса у льда, красная кромка сверху (как полосы торцевого борта в игре)
       var c = mkc(8, 16), q = c.getContext('2d'); q.fillStyle = '#ffffff'; q.fillRect(0, 0, 8, 16); q.fillStyle = '#c0cbdc'; q.fillRect(0, 0, 8, 2); q.fillStyle = '#e43b44'; q.fillRect(0, 2, 8, 1); q.fillStyle = '#fee761'; q.fillRect(0, 12, 8, 4); q.fillStyle = '#c0cbdc'; q.fillRect(0, 11, 8, 1); TX.board = tex(c);
       var t0 = performance.now(); MESH.hands = figMesh(bake(hands)); DIVE.st.bakeMs = performance.now() - t0;
-      DYN = new Batch(true); DYN2 = new Batch(true); TX.critic = mkCritic();
+      DYN = new Batch(true); DYN2 = new Batch(true);
     }
     function init() {
       glc = mkc(8, 8); glc.className = 'dive-gl'; hud = mkc(8, 8); hud.className = 'dive-hud';
@@ -146,12 +190,15 @@
         try { var par = cv.parentNode, cr = cv.getBoundingClientRect(), pr = par.getBoundingClientRect(), zk = cv.offsetWidth ? cr.width / cv.offsetWidth : 1; if (zk > 0 && isFinite(zk)) { L = (cr.left - pr.left) / zk - par.clientLeft + cv.clientLeft; T = (cr.top - pr.top) / zk - par.clientTop + cv.clientTop; L = Math.round(L * 100) / 100; T = Math.round(T * 100) / 100; } } catch (x) {}   /* место считается по настоящим рамкам на экране (с долями точки и с масштабом страницы): целые offsetLeft давали сдвиг до полутора точек */ [glc, hud].forEach(function (c) { var s = c.style; if (s.left !== L + 'px') s.left = L + 'px'; if (s.top !== T + 'px') s.top = T + 'px'; if (s.width !== cw + 'px') s.width = cw + 'px'; if (s.height !== ch + 'px') s.height = ch + 'px'; }); }
     }
     /* неподвижная сцена: лёд (рисунок игры), борта, дальние ряды трибун. Пересобирается на новый матч или новую ширину */
-    var stKey = '', GY0 = -30, WALL = 20, NETH = 44, NETF = 82, CRH = 105, CRF = -32;
-    function build(view) {
-      var EX = view.EX, W = view.W, WHh = view.WH, x0 = -EX, x1 = W + EX, b, i; ST.forEach(function (s) { gl.deleteBuffer(s.b.b); }); ST = []; if (SPR) { SPR.forEach(function (v) { gl.deleteTexture(v); }); SPR.clear(); }
+    var stKey = '', stModel = '', GY0 = -30, WALL = 20, NETH = 44, NETF = 82, CRH = 105, CRF = -32;
+    function build(view, mdl, key) {
+      blFree(); stModel = ''; CP = null; ARX = [1, 1]; if (mdl) { try { blBuild(mdl, view); stModel = mdl; } catch (e) { blFree(); BLB[mdl] = 1; CP = null; ARX = [1, 1]; DIVE.blErr = String(e && e.stack || e); } }   // модель не собралась: прежняя сцена, матч идёт дальше
+      var EX = view.EX, W = view.W, WHh = view.WH, x0 = -EX, x1 = W + EX, b, i; stKey = key; ST.forEach(function (s) { gl.deleteBuffer(s.b.b); }); ST = []; if (SPR) { SPR.forEach(function (v) { gl.deleteTexture(v); }); SPR.clear(); }
       ['ground', 'net'].forEach(function (k) { if (TX[k]) { gl.deleteTexture(TX[k]); TX[k] = null; } });
-      var gc = mkc(W + 2 * EX, WHh - GY0 + 2); view.ground(gc.getContext('2d'), GY0); TX.ground = tex(gc);
-      b = new Batch(); b.quad([[x0, GY0, 0], [x1, GY0, 0], [x1, GY0 + gc.height, 0], [x0, GY0 + gc.height, 0]]); ST.push({ b: b.up(), t: 'ground' });
+      var gc = mkc(W + 2 * EX, WHh - GY0 + 2); view.ground(gc.getContext('2d'), GY0);
+      if (stModel) { var g9 = gc.getContext('2d'), gW = gc.width, gH = gc.height; g9.drawImage(gc, 12, 0, 1, gH, 0, 0, 10, gH); g9.drawImage(gc, gW - 13, 0, 1, gH, gW - 10, 0, 10, gH); g9.drawImage(gc, 0, 5, gW, 1, 0, 0, gW, 5); }   // нарисованный сверху борт под моделью закрашивается льдом: его тёмная кромка вылезала точками вдоль настоящего борта
+      TX.ground = tex(gc);
+      b = new Batch(); b.quad([[x0, GY0, 0], [x1, GY0, 0], [x1, GY0 + gc.height, 0], [x0, GY0 + gc.height, 0]]); ST.push({ b: b.up(), t: 'ground' }); if (stModel) return;   // лёд игровой, всё остальное из модели арены. Ниже прежняя сцена, собранная кодом: для матчей без модели
       // ворота: рисунок игры, вырезанный из льда
       if (view.net) { var nc = mkc(112, 34); nc.getContext('2d').drawImage(view.net, 104, 44, 112, 34, 0, 0, 112, 34); TX.net = tex(nc); }
       // борта: внутренние стенки вдоль льда и за воротами
@@ -168,7 +215,7 @@
       b.quad([[cx0, cy0, CZ], [cx1, cy0, CZ], [cx1, cy1, CZ], [cx0, cy1, CZ]], cc); b.quad([[cx0, cy0, CZ], [cx1, cy0, CZ], [cx1, cy0, 0], [cx0, cy0, 0]], cwl); b.quad([[cx0, cy1, CZ], [cx0, cy0, CZ], [cx0, cy0, 0], [cx0, cy1, 0]], cwl); b.quad([[cx1, cy0, CZ], [cx1, cy1, CZ], [cx1, cy1, 0], [cx1, cy0, 0]], cwl);
       for (ly2 = cy0 + 60; ly2 < cy1 - 20; ly2 += 96) { b.quad([[cx0, ly2 - 3, CZ - 6], [cx1, ly2 - 3, CZ - 6], [cx1, ly2 + 3, CZ - 6], [cx0, ly2 + 3, CZ - 6]], [.13, .12, .22, 1]);   // ферма
         for (lxk = 0; lxk < 4; lxk++) { var lx0 = lerp(x0 - 60, x1 + 60, (lxk + 0.5) / 4); b.quad([[lx0 - 15, ly2 - 5, CZ - 8], [lx0 + 15, ly2 - 5, CZ - 8], [lx0 + 15, ly2 + 5, CZ - 8], [lx0 - 15, ly2 + 5, CZ - 8]], [1, .96, .78, 1]); b.quad([[lx0 - 19, ly2 - 8, CZ - 7], [lx0 + 19, ly2 - 8, CZ - 7], [lx0 + 19, ly2 + 8, CZ - 7], [lx0 - 19, ly2 + 8, CZ - 7]], [.42, .4, .5, 1]); } }
-      ST.push({ b: b.up(), t: null });
+      ST.push({ b: b.up(), t: null, top: CZ });
       b = new Batch(); var cw = W + 2 * EX;
       for (i = 0; i < 2; i++) { var off = 6 + i * 46, z0 = WALL + 4 + i * 78, z1 = z0 + CRH, sh2 = i ? .72 : .86, y, n = 0;
         var yEnd = WHh + 80; for (y = yt - 60; y < yEnd; y += cw * 1.5) { var ya = y, yb2 = Math.min(yEnd, y + cw * 1.5), u1 = (yb2 - ya) / (cw * 1.5);
@@ -177,11 +224,10 @@
       // дальние ряды за воротами, выше и дальше первого
       for (i = 1; i < 3; i++) { var yy = CRF - i * 46, zz = WALL + 4 + i * 78, wd = 40 * i, sh3 = 1 - i * .14; b.quad([[x0 - wd, yy - 30, zz + CRH], [x1 + wd, yy - 30, zz + CRH], [x1 + wd, yy, zz], [x0 - wd, yy, zz]], [sh3, sh3, sh3, 1]); }
       ST.push({ b: b.up(), t: 'crowd' });
-      stKey = view.key;
     }
 
     /* ================= кадр ================= */
-    var sCur = 0, lastT = 0, camNow = null, VP = null, ZT = 900, heroYaw = 0, AC = null, pkZ = 0, phase = '', holdT = 0, wasWant = false, crowdC = null, crowdN = 0, SPR = typeof Map !== 'undefined' ? new Map() : null, lastA = null, lastS = null, swingT = 0, hintN = 0, flyFrom = null, you0 = 0, hS = 0, bS = 0, coreWas = null, heatWas = 0, flashT = 0, netP = null, lastEX = 0, HUM = null;
+    var sCur = 0, lastT = 0, camNow = null, VP = null, ZT = 900, heroYaw = 0, AC = null, pkZ = 0, phase = '', holdT = 0, wasWant = false, crowdC = null, crowdN = 0, SPR = typeof Map !== 'undefined' ? new Map() : null, lastA = null, lastS = null, swingT = 0, hintN = 0, flyFrom = null, you0 = 0, hS = 0, bS = 0, coreWas = null, heatWas = 0, flashT = 0, netP = null, lastEX = 0, HUM = null, HANDS = 0;
     /* волна 1 «Голова от первого лица»: ворота сжимаются и растут, свободный лёд, звук головы, внутренний критик, голос со скамейки, выдох «Стоп, дышим» внутри нырка.
        Всё это только картинка, звук и подсказки: из состояния матча слой только читает; единственное, что он пишет, это счёт критика g.crit (матч его не читает) */
     var fxK = 1, tt = 0, sqS = 0, glS = 0, gkS = 1, chS = 0, sqHold = 0, ICE = null, iceKey = '', iceN = 0, markP = null, calmK = 0,
@@ -225,12 +271,16 @@
       b.quad(F.map(function (p, i) { return [lerp(p[0], U[i][0], k), lerp(p[1], U[i][1], k), lerp(p[2], U[i][2], k)]; }), col, uv);
     }
     function runCmds(cmds, pass, lf) {
-      var cur = '', i, c, U, vpNow = null, vpW;
-      for (i = 0; i < cmds.length; i++) { c = cmds[i]; if (pass && c.blend) continue;
-        if (c.k !== cur) { cur = c.k; U = P[cur].u; gl.useProgram(P[cur].p); vpNow = null; gl.uniform1f(U.uPass, pass); gl.uniform2f(U.uLF, lf[0], lf[1]); gl.activeTexture(gl.TEXTURE0); if (cur === 'fig') { gl.bindTexture(gl.TEXTURE_2D, TX.pal); gl.uniform1i(U.uPal, 0); gl.uniform2f(U.uPalSz, PALW, PALH); } else gl.uniform1i(U.uTex, 0); }
+      var cur = '', i, c, U, vpNow = null, vpW, mdl = null, vb1, vb2;
+      for (i = 0; i < cmds.length; i++) { c = cmds[i]; if (pass && (c.blend || c.k === 'mod' && !c.id)) continue;   /* второй проход нужен только контуру рук */
+        if (c.k !== cur) { if (c.k === 'mod') { gl.enableVertexAttribArray(3); gl.enableVertexAttribArray(4); mdl = null; } else if (cur === 'mod') { gl.disableVertexAttribArray(3); gl.disableVertexAttribArray(4); } cur = c.k; U = P[cur].u; gl.useProgram(P[cur].p); vpNow = null; gl.uniform1f(U.uPass, pass); gl.uniform2f(U.uLF, lf[0], lf[1]); gl.activeTexture(gl.TEXTURE0); if (cur === 'fig') { gl.bindTexture(gl.TEXTURE_2D, TX.pal); gl.uniform1i(U.uPal, 0); gl.uniform2f(U.uPalSz, PALW, PALH); } else gl.uniform1i(U.uTex, 0); }
         vpW = c.VP || VP; if (vpW !== vpNow) { gl.uniformMatrix4fv(U.uVP, false, vpW); vpNow = vpW; }
         if (c.k === 'tex') { var cnt = c.n == null ? c.b.n : c.n; if (!cnt) continue; if (c.blend) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); } gl.uniform1f(U.uBlend, c.blend ? 1 : 0); if (c.tint) gl.uniform3f(U.uTint, c.tint[0], c.tint[1], c.tint[2]); else gl.uniform3f(U.uTint, 1, 1, 1); gl.bindTexture(gl.TEXTURE_2D, c.t || TX.white); gl.uniformMatrix4fv(U.uM, false, ID4); bindBatch(c.b); gl.drawArrays(gl.TRIANGLES, c.o || 0, cnt); if (c.blend) { gl.disable(gl.BLEND); gl.depthMask(true); } if (!pass) DIVE.st.tris += cnt / 3; }
+        else if (c.k === 'mod') { vb1 = c.vb || c.m.vb; vb2 = c.vb2 || vb1; if (mdl !== vb1) { mdl = vb1; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, c.m.ib); gl.bindBuffer(gl.ARRAY_BUFFER, vb2); gl.vertexAttribPointer(4, 3, gl.SHORT, false, 14, 0); gl.bindBuffer(gl.ARRAY_BUFFER, vb1); gl.vertexAttribPointer(0, 3, gl.SHORT, false, 14, 0); gl.vertexAttribPointer(1, 2, gl.SHORT, false, 14, 10); gl.vertexAttribPointer(2, 3, gl.BYTE, true, 14, 6); gl.vertexAttribPointer(3, 1, gl.UNSIGNED_BYTE, true, 14, 9); gl.uniform1f(U.uScale, c.m.d.scale); gl.uniform1f(U.uUVS, c.m.d.uvScale); }
+          if (c.blend) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); } gl.uniformMatrix4fv(U.uM, false, c.M); gl.uniform1f(U.uMix, c.mix || 0); gl.uniform1f(U.uMode, MODEN[c.q.mode]); gl.uniform1f(U.uId, c.id || 0); gl.uniform1f(U.uCut, c.cut || 0); gl.uniform1f(U.uBias, c.bias || 0); gl.uniform1f(U.uUp, c.up || 0); gl.uniform1f(U.uStep, c.step ? 1 : 0); if (c.hall) gl.uniform4f(U.uHall, c.hall[0], c.hall[1], c.hall[2], c.hall[3]); if (c.tint) gl.uniform3f(U.uTint, c.tint[0], c.tint[1], c.tint[2]); else gl.uniform3f(U.uTint, 1, 1, 1);
+          gl.bindTexture(gl.TEXTURE_2D, c.t); gl.drawElements(gl.TRIANGLES, c.q.ic, gl.UNSIGNED_SHORT, c.q.i0 * 2); if (c.blend) { gl.disable(gl.BLEND); gl.depthMask(true); } if (!pass) DIVE.st.tris += c.q.ic / 3; }
         else { gl.uniformMatrix4fv(U.uM, false, c.M); gl.uniform1f(U.uRow, 0); gl.uniform1f(U.uIdB, c.idB); bindFig(c.mesh); gl.drawArrays(gl.TRIANGLES, 0, c.mesh.n); if (!pass) DIVE.st.tris += c.mesh.n / 3; } }
+      if (cur === 'mod') { gl.disableVertexAttribArray(3); gl.disableVertexAttribArray(4); }
     }
     function rgb(s, a) { var q = String(s).split(','); return [(+q[0] || 0) / 255, (+q[1] || 0) / 255, (+q[2] || 0) / 255, a]; }
     function hide() { shown = false; if (glc && glc.style.visibility !== 'hidden') { glc.style.visibility = hud.style.visibility = 'hidden'; glc.style.opacity = hud.style.opacity = '0'; } }
@@ -311,16 +361,17 @@
       wasWant = want;
       var tgt = phase === 'aim' || phase === 'fly' || phase === 'hold' || phase === 'calm' ? 1 : 0;
       sCur = cl(sCur + (tgt ? rdt / 0.34 : -rdt / 0.36), 0, 1); if (DIVE.opt.hold != null) { sCur = DIVE.opt.hold; tgt = 1; }
-      var warm = false; if (sCur <= 0 && !tgt) { phase = ''; hide(); if (!view.warm || warmKey === view.key) return null; warm = true; }   // прогрев: лёд, трибуны и шейдеры готовятся в первом кадре матча, пока камера наверху, чтобы первый нырок не дёргался
-      if (!warm) { if (!shown) layN = 0; shown = true; } var t0 = performance.now(); place(view); if (!DIVE.ok) return null; if (stKey !== view.key) build(view); setKit(view.kit); warmKey = view.key;
+      blCritic(); if (view.hands) blHands(); var mdl = blArena(view), wKey = view.key + '|' + (mdl || '');   // листы арены раскодируются доли секунды: прогрев их ждёт. Если нырок начался раньше, он идёт в прежней сцене, модель встанет, когда камера вернётся наверх
+      var warm = false; if (sCur <= 0 && !tgt) { phase = ''; hide(); if (!view.warm || mdl == null || warmKey === wKey) return null; warm = true; }   // прогрев: лёд, трибуны и шейдеры готовятся в первом кадре матча, пока камера наверху, чтобы первый нырок не дёргался
+      if (!warm) { if (!shown) layN = 0; shown = true; } var t0 = performance.now(); place(view); if (!DIVE.ok) return null; if (stKey !== wKey && (warm || stKey.indexOf(view.key + '|') !== 0)) build(view, mdl || '', wKey); setKit(view.kit); warmKey = wKey;
       // трибуны за воротами живые: перерисовываются игрой в запасной холст раз в несколько кадров
-      var EX = view.EX, W = view.W, H = view.H, cw = W + 2 * EX; if (!crowdC || crowdC.width !== cw) { crowdC = mkc(cw, 70); if (TX.crowd) gl.deleteTexture(TX.crowd); TX.crowd = null; crowdN = 0; }
-      if (crowdN-- <= 0) { crowdN = 3; view.crowd(crowdC.getContext('2d')); if (TX.crowd) retex(TX.crowd, crowdC); else TX.crowd = tex(crowdC); }
+      var EX = view.EX, W = view.W, H = view.H, cw = W + 2 * EX; if (!stModel && (!crowdC || crowdC.width !== cw)) { crowdC = mkc(cw, 70); if (TX.crowd) gl.deleteTexture(TX.crowd); TX.crowd = null; crowdN = 0; }
+      if (!stModel && crowdN-- <= 0) { crowdN = 3; view.crowd(crowdC.getContext('2d')); if (TX.crowd) retex(TX.crowd, crowdC); else TX.crowd = tex(crowdC); }
       var A = view.A || lastA || { a: 0, sp: 0.03, xc: 160, x1: 150, x2: 170, col: '99,199,77', mxc: 160 }, s = phase === 'aim' ? view.s : (lastS || view.s), GY = view.GOAL_Y, e = sm(sCur), k2 = sm((sCur - 0.3) / 0.7);
       // --- камера: сверху как у игры; внизу в голове героя, за клюшкой, взгляд между центром ворот и меткой
       var tx = lerp(160, cl(A.xc == null ? 160 : A.xc, view.NET_L - 16, view.NET_R + 16), 0.5), yawT = Math.atan2(tx - s[0], s[1] - GY); if ((phase === 'fly') && p.s === 'fly') { var yd = Math.hypot(p.x - s[0], p.y - s[1]), yw = 0.6 * cl((yd - 70) / 130, 0, 1), yp = Math.atan2(p.x - s[0], s[1] - p.y); yawT = yawT * (1 - yw) + yp * yw; }   // взгляд идёт за шайбой, только когда она уже далеко: у самой клюшки это дёргало камеру вбок
       heroYaw += Math.atan2(Math.sin(yawT - heroYaw), Math.cos(yawT - heroYaw)) * Math.min(1, rdt * 12); if (sCur < 0.05) heroYaw = yawT;
-      var fwd = [Math.sin(heroYaw), -Math.cos(heroYaw)], rgt = [Math.cos(heroYaw), Math.sin(heroYaw)], pk0 = [s[0], s[1] + (view.pdy || 0)], bo = -(BLADE[0] - 5) * HS, bf = (-BLADE[1] + 2) * HS;
+      var fwd = [Math.sin(heroYaw), -Math.cos(heroYaw)], rgt = [Math.cos(heroYaw), Math.sin(heroYaw)], pk0 = [s[0], s[1] + (view.pdy || 0)], hB = !!(view.hands && HB2 && HB2.t), bo = hB ? -2 * HS : -(BLADE[0] - 5) * HS, bf = hB ? 56 * HS : (-BLADE[1] + 2) * HS;   /* где лежит шайба перед глазами: у каждого варианта рук крюк в своём месте */
       // состояние головы: сглаженная шкала головы и выдох. hot растёт плавно от 0,2 до 1; в матчах без шкалы головы эффектов нет
       fxK = view.fx || 1; tt += rdt; var calm = phase === 'calm' ? cIn : null; if (calm) calmK += rdt;   /* на «Стоп, дышим» матч стоит и его часы тоже: дрожь и пульс идут по своим часам */
       var T = (g.T || 0) + calmK, hh0 = view.blind ? 0 : cl(g.heat || 0, 0, 1), br0 = phase === 'aim' ? cl(g.breath || 0, 0, 1) : calm ? (calm.done ? 1 : cl(calm.hold, 0, 1)) : 0; if (calm && calm.done) hh0 = Math.min(hh0, 0.3);
@@ -332,24 +383,38 @@
       var ex = cl(pk0[0] - rgt[0] * bo - fwd[0] * bf, 14 - EX, W - 14 + EX), ey = cl(pk0[1] - rgt[1] * bo - fwd[1] * bf, -20, view.WH - 14), ez = EYE * HS * (1 - 0.03 * bS), blade = [ex + rgt[0] * bo + fwd[0] * bf, ey + rgt[1] * bo + fwd[1] * bf];
       var th0 = (H / 2) / ZT, th1 = Math.tan((75 - 13 * hot * Math.min(1.3, fxK) - 4 * bS) * PI / 360);
       var cam = camOf(lerp(W / 2, ex, e), lerp(view.cam + H / 2, ey, e), ZT * Math.pow(ez / ZT, e), heroYaw * k2, lerp(PI / 2, PITCH, k2), lerp(th0, th1, e)); if (g.shake > 0 && k2 > 0.5) { var shT = (g.T || 0) * 60; cam.x += Math.sin(shT * 1.7) * 1.4; cam.z += Math.sin(shT * 2.3 + 1) * 1.1; }
-      camNow = cam; NEAR = cl(cam.z * 0.4, 4, 300); VP = mul(persp(cam.th, RW / RH, NEAR, FAR), viewM(cam)); netP = proj(160, GY - 2, NETH * 0.5); var VPH = hot > 0.005 || bS > 0.005 ? mul(persp(lerp(th0, Math.tan(75 * PI / 360), e), RW / RH, NEAR, FAR), viewM(cam)) : null;   /* руки с клюшкой и шайба на крюке рисуются со своим постоянным углом зрения: когда поле зрения сужается (горячая голова, выдох), они остаются на месте, а не уезжают за край */ lastEX = EX; headSnd(hot, k2, now); CR.man = proj(MAN.x, CRF + 3, MAN.z + MAN.h * 0.45); CR.top = proj(MAN.x, CRF + 3, MAN.z + MAN.h + 2); critStep(view, g, hot, k2, rdt, calm); dedStep(view, k2, rdt, now, calm);
+      camNow = cam; NEAR = cl(cam.z * (stModel ? 0.16 : 0.4), 4, 300); VP = mul(persp(cam.th, RW / RH, NEAR, FAR), viewM(cam)); netP = proj(160, GY - 2, NETH * 0.5); var VPH = hot > 0.005 || bS > 0.005 ? mul(persp(lerp(th0, Math.tan(75 * PI / 360), e), RW / RH, NEAR, FAR), viewM(cam)) : null;   /* руки с клюшкой и шайба на крюке рисуются со своим постоянным углом зрения: когда поле зрения сужается (горячая голова, выдох), они остаются на месте, а не уезжают за край */ lastEX = EX; headSnd(hot, k2, now); var ax = function (x) { return 160 + (x - 160) * ARX[0]; }, ay = function (y) { return -28 + (y + 28) * ARX[1]; }, MP = CP ? [ax(CP[0]), CP[1], CP[2]] : [MAN.x, MAN.y, MAN.z]; CR.man = proj(MP[0], MP[1], MP[2] + MAN.h * 0.4); CR.top = proj(MP[0], MP[1], MP[2] + MAN.h + 1); critStep(view, g, hot, k2, rdt, calm); dedStep(view, k2, rdt, now, calm);
       // --- список рисования
       var cmds = [], i, sh = DYN, op = DYN2, zf = 0.3; DIVE.st.tris = 0;
       var ctint = hot > 0.01 ? [1 + 0.07 * hot, 1 + 0.03 * hot, 1 + 0.03 * hot] : null;   /* трибуны при горячей голове чуть ярче, но своего цвета не меняют */
-      ST.forEach(function (q) { cmds.push({ k: 'tex', b: q.b, t: q.t ? TX[q.t] : null, tint: q.t === 'crowd' ? ctint : null }); });
+      ST.forEach(function (q) { if (q.top && cam.z > q.top - 12) return; /* камера ещё выше потолка: он закрыл бы лёд тёмным */ cmds.push({ k: 'tex', b: q.b, t: q.t ? TX[q.t] : null, tint: q.t === 'crowd' ? ctint : null }); });
       var seg = function (t, f) { var o = op.cnt(); f(); cmds.push({ k: 'tex', b: op, t: t, o: o, n: op.cnt() - o }); };
-      // первый ряд трибун за воротами и торцевой борт перед ним
-      seg(TX.crowd, function () { popup(op, -EX, -98, cw, 70, k2, 0.1, false, cam, null, CRH / 70, CRF, WALL + 2); }); cmds[cmds.length - 1].tint = ctint;
-      if (TX.critic) seg(TX.critic, function () { var mf = CR.wr > 0 ? 1 + Math.floor(tt * 7) % 2 : 0, u0 = mf / 3, u1 = (mf + 1) / 3, fh = MAN.h / (CRH / 70); popup(op, MAN.x - MAN.w / 2, -28 - (MAN.z - WALL - 2) / (CRH / 70) - fh, MAN.w, fh, k2, 0.14, false, cam, null, CRH / 70, CRF + 3, MAN.z, [[u0, 0], [u1, 0], [u1, 1], [u0, 1]]); });
-      // ворота
-      var nk = g.net > 0 ? Math.round(Math.sin(g.net * 40) * 2) : 0; if (TX.net) seg(TX.net, function () { popup(op, 104 + nk, 44, 112, 34, k2, 0.2, false, cam, null, NETH / 34, NETF, 0); });
+      var nk = g.net > 0 ? Math.round(Math.sin(g.net * 40) * 2) : 0, card = function (x, y, z, w, h, uv, sh) { var a = x - cam.r[0] * w / 2, b = y - cam.r[1] * w / 2, c = x + cam.r[0] * w / 2, d = y + cam.r[1] * w / 2; op.quad([[a, b, (z + h) * kz], [c, d, (z + h) * kz], [c, d, z * kz], [a, b, z * kz]], [sh, sh, sh, 1], uv); }, kz = stModel ? Math.max(0.02, k2) : 1, blendCmds = [];
+      if (stModel) {
+        // арена из Blender. Пока камера наверху, модель «лежит» на льду и встаёт вместе с фигурками (kz)
+        var D = MD.geo.d, gM = function (kx, ky, dx, dy) { return new Float32Array([kx, 0, 0, 0, 0, ky, 0, 0, 0, 0, kz, 0, dx, dy, 0, 1]); }, AM = gM(ARX[0], ARX[1], 160 * (1 - ARX[0]), -28 * (1 - ARX[1])), FM = new Float32Array(AM), cut = cam.z, hall = D.meta.hall, dyT = (hall[3] - hall[1]) / D.meta.trusses, HA = [hall[1], dyT, D.meta.lamps, D.meta.roof];
+        FM[14] = -0.5 - 4 * (1 - k2);   // пол зала под льдом: пока модель «лежит», он опущен, иначе закрывал бы лёд
+        /* настроение трибун: тот же признак, что и у полосок в виде сверху (g.cw: больше нуля хозяева арены радуются, меньше притихли; шум; «своё слово»). Сглаживание своё, состояние матча только читается. Сектор гостей наоборот */
+        cwO += ((g.cw || 0) - cwO) * Math.min(1, rdt * 6); var nz = g.noise > 0, hush = !nz && g.shield > 0 && view.noisy && cwO <= 0.06 && !(g.jump > 0) && !g.done, mh = nz || cwO > 0.06 || g.jump > 0 ? 1 : cwO < -0.06 ? 2 : 0, ma = nz ? 0 : mh ? 3 - mh : 0; MOOD = [mh, ma];
+        D.parts.forEach(function (q) { if (!q.ic) return; var cr = q.mode === 'crowd', aw = q.n === 'crowd_away', md = aw ? ma : mh, c = { k: 'mod', m: MD.geo, q: q, M: q.n === 'floor' ? FM : AM, t: cr ? MD.crowd[Math.floor(tt * (md === 1 ? 7 : 3)) % MD.crowd.length] : MD.atlas, up: cr ? md * MD.C.moodH / MD.C.h : 0, cut: cut, hall: HA, step: q.n === 'shell' || q.n === 'floor', bias: cr ? -0.6 : -1, tint: cr ? (md === 1 ? nz && !aw ? [1.02, .84, .84] : [1, 1, 1] : md === 2 ? [.74, .74, .8] : hush ? [.55, .55, .62] : [.86, .86, .9]) : null, blend: q.mode === 'blend' };
+          if (cr && ctint) c.tint = c.tint.map(function (v, i) { return v * ctint[i]; }); (c.blend ? blendCmds : cmds).push(c); });
+        // ворота: рама и сетка. На гол сетка дёргается и выгибается назад
+        MD.goal.d.parts.forEach(function (q) { var nt = q.n === 'net'; cmds.push({ k: 'mod', m: MD.goal, q: q, M: nt && nk ? gM(1, 1, nk, -Math.abs(nk) * 1.5) : gM(1, 1, 0, 0), t: MD.goalT, up: 0, cut: 0, bias: -1 }); });
+        // фигурки первого ряда: на маленьких и полупустых аренах, встают на гол
+        if (MD.fansT) { var FF = MD.F, fw0 = FF.cellW / FF.w, fh0 = FF.cellH / FF.h; seg(MD.fansT, function () { MD.fans.forEach(function (q, i) { var up = mh === 1 && (i * 5 + 2) % 7 > 0, c = up ? 1 + (Math.floor(tt * 6) + i) % 2 : 0, w = i % FF.people, sh = up ? 1 : mh === 2 ? .78 : .92; card(ax(q[0]), ay(q[1]), q[2], FF.cellW * 1.1, FF.cellH * 1.1, [[c * fw0, w * fh0], [(c + 1) * fw0, w * fh0], [(c + 1) * fw0, (w + 1) * fh0], [c * fw0, (w + 1) * fh0]], sh); }); }); FANN = MD.fans.length; } else FANN = 0;
+      } else {
+        // прежняя сцена: первый ряд трибун за воротами и торцевой борт перед ним, ворота рисунком игры
+        seg(TX.crowd, function () { popup(op, -EX, -98, cw, 70, k2, 0.1, false, cam, null, CRH / 70, CRF, WALL + 2); }); cmds[cmds.length - 1].tint = ctint;
+        if (TX.net) seg(TX.net, function () { popup(op, 104 + nk, 44, 112, 34, k2, 0.2, false, cam, null, NETH / 34, NETF, 0); }); }
+      // критик с блокнотом: мысли долетели, он пишет; иначе сидит, смотрит на лёд, думает
+      if (TX.critic && k2 > 0.02) seg(TX.critic, function () { var KD = BL.critic, f = CR.wr > 0 ? 2 + Math.floor(tt * 6) % 2 : [0, 1, 1, 4][Math.floor(tt / 2.3) % 4], u = KD.cellW / KD.w; card(MP[0], MP[1], MP[2] * (stModel ? 1 : k2), MAN.w, MAN.h * (stModel ? 1 : k2), [[f * u, 0], [(f + 1) * u, 0], [(f + 1) * u, KD.cellH / KD.h], [f * u, KD.cellH / KD.h]], 1); });
       // вратарь и игроки: те же кадры, что игра нарисовала в этом кадре сверху. Кто ближе к камере, тот рисуется «решёткой», чтобы не закрывать ворота; вплотную не рисуется совсем
       var rec = view.rec || [], gkP = null;
       for (i = 0; i < rec.length; i++) { (function (r) { var kind = r[0], f = r[1]; if (!f || !(f.width || f.naturalWidth)) return; if (kind === 'gk') { if (!r[6]) return; gkP = r; }
         var col = null, std = true, fy0 = null, fz0 = 0;
         if (kind === 'me') { if (k2 > 0.55) return; }
         else if (kind === 'sk' && k2 > 0.4) { var fd = (r[2] + r[4] / 2 - ex) * fwd[0] + (r[3] + r[5] - ey) * fwd[1]; if (fd < bf * 0.92) return; var na = cl((fd - bf * 0.92) / 70, 0, 1); if (na < 1) col = [1, 1, 1, lerp(1, 0.3 + 0.7 * na, cl((k2 - 0.4) / 0.3, 0, 1))]; }   // кто стоит вплотную за клюшкой или сбоку у самого лица, того от первого лица не видно
-        else if (kind === 'fx') { if (r[3] + r[5] < -4) { fy0 = CRF; fz0 = WALL + 6 + (-4 - r[3] - r[5]) * (CRH / 70); } else if (r[3] + r[5] < GY + 12) { fy0 = GY + 2; fz0 = Math.max(0, GY - 2 - r[3] - r[5] / 2); } }   // вспышки фотокамер на трибунах встают на трибуну, всплеск гола в створ ворот
+        else if (kind === 'fx') { if (r[3] + r[5] < -4) { if (stModel && !MD.m.north) return; /* за воротами нет трибун: вспыхивать некому */ fy0 = stModel ? -58 : CRF; fz0 = WALL + 6 + (-4 - r[3] - r[5]) * (CRH / 70); } else if (r[3] + r[5] < GY + 12) { fy0 = GY + 2; fz0 = Math.max(0, GY - 2 - r[3] - r[5] / 2); } }   // вспышки фотокамер на трибунах встают на трибуну, всплеск гола в створ ворот
         zf += 0.04; var uv = null, fw = f.naturalWidth || f.width, fh = f.naturalHeight || f.height; if (r[7] != null) uv = [[r[7] / fw, r[8] / fh], [(r[7] + r[9]) / fw, r[8] / fh], [(r[7] + r[9]) / fw, (r[8] + r[10]) / fh], [r[7] / fw, (r[8] + r[10]) / fh]];
         var gz = kind === 'gk' ? 1 + (gkS - 1) * k2 : 1;   /* кипящая голова: вратарь кажется крупнее (растёт от своих коньков) */
         seg(sprTex(f), function () { popup(op, r[2] - r[4] * (gz - 1) / 2, r[3] - r[5] * (gz - 1), r[4] * gz, r[5] * gz, k2, zf, true, cam, col, 1, fy0, fz0, uv); }); })(rec[i]); }
@@ -369,7 +434,7 @@
       }
       // след шайбы в полёте
       var flying = p.s === 'fly'; if (flying && g.trail) g.trail.forEach(function (q, k) { sh.quad([[q[0] - 2, q[1], 1.2], [q[0] + 2, q[1], 1.2], [q[0] + 2, q[1] + 4 + k, 1.2], [q[0] - 2, q[1] + 4 + k, 1.2]], p.top ? [.17, .91, .96, .8] : [.55, .61, .71, .7]); });
-      sh.up(); cmds.push({ k: 'tex', b: sh, t: null, blend: true });
+      sh.up(); cmds.push({ k: 'tex', b: sh, t: null, blend: true }); cmds = cmds.concat(blendCmds);
       // шайба: на крюке, пока у героя; в полёте чуть приподнята
       var showPk = p.s === 'ready' || flying, ux = px, uy = py; if (flying) { ux = p.x; uy = p.y; if (flyFrom && phase === 'fly') { var dfl = Math.hypot(p.x - flyFrom[0], p.y - flyFrom[1]), kb = cl(1 - dfl / 90, 0, 1) * k2; ux = lerp(p.x, blade[0] + fwd[0] * dfl, kb); uy = lerp(p.y, blade[1] + fwd[1] * dfl, kb); } }
       pkZ = flying ? Math.min(11, pkZ + rdt * 60) : Math.max(0, pkZ - rdt * 40);
@@ -377,7 +442,10 @@
       op.up();
       // свои руки с клюшкой: выезжают снизу, когда камера уже в голове; на броске клюшка идёт вперёд
       if (e > 0.8 && (p.s === 'ready' || phase === 'fly' || phase === 'hold')) { var hk = sm((e - 0.8) / 0.2), sw = phase === 'fly' || phase === 'hold' ? cl(swingT / 0.12, 0, 1) * cl(1.6 - swingT / 0.5, 0, 1) : 0, hy = heroYaw + 0.1 * sw + Math.sin(T * 29) * 0.014 * shk, M = new Float32Array(16), cyw = Math.cos(hy) * HS, syw = Math.sin(hy) * HS;
-        M[0] = cyw; M[1] = syw; M[4] = -syw; M[5] = cyw; M[10] = HS; M[12] = cam.x + fwd[0] * 6 * sw; M[13] = cam.y + fwd[1] * 6 * sw; M[14] = -(1 - hk) * 30 + (cam.z - EYE * HS) + 2 * sw; M[15] = 1; if (shk > 0.001) { M[12] += rgt[0] * (Math.sin(T * 37) + Math.sin(T * 53 + 1)) * 0.55 * shk; M[13] += rgt[1] * (Math.sin(T * 37) + Math.sin(T * 53 + 1)) * 0.55 * shk; M[14] += (Math.sin(T * 43 + 2) + Math.sin(T * 61)) * 0.4 * shk; } cmds.push({ k: 'fig', mesh: MESH.hands, M: M, idB: 0, VP: VPH }); }
+        M[0] = cyw; M[1] = syw; M[4] = -syw; M[5] = cyw; M[10] = HS; M[12] = cam.x + fwd[0] * 6 * sw; M[13] = cam.y + fwd[1] * 6 * sw; M[14] = -(1 - hk) * 30 + (cam.z - EYE * HS) + 2 * sw; M[15] = 1; if (shk > 0.001) { M[12] += rgt[0] * (Math.sin(T * 37) + Math.sin(T * 53 + 1)) * 0.55 * shk; M[13] += rgt[1] * (Math.sin(T * 37) + Math.sin(T * 53 + 1)) * 0.55 * shk; M[14] += (Math.sin(T * 43 + 2) + Math.sin(T * 61)) * 0.4 * shk; } var h2 = view.hands ? blHands() : null; HANDS = h2 ? 1 : 0;
+        if (!h2) cmds.push({ k: 'fig', mesh: MESH.hands, M: M, idB: 0, VP: VPH });
+        else { var ht = swingT, shot = phase === 'fly' || phase === 'hold', pa = 'carry', pb = shot ? 'shot' : 'tense', mx = shot ? sm(ht / 0.1) * (1 - sm((ht - 0.42) / 0.25)) : cl(shk * 1.1, 0, 1), kj = hex((view.kit && view.kit.j) || '#17a7b8'), kt = hex((view.kit && view.kit.t) || '#ffffff');   // бросок: клюшка уходит вперёд и возвращается; кипит: сжал клюшку
+          h2.d.parts.forEach(function (q, i) { cmds.push({ k: 'mod', m: h2, q: q, vb: h2.pose[pa], vb2: h2.pose[pb], mix: mx, M: M, t: h2.t, up: 0, cut: 0, bias: 0, id: 40 + i * 8, tint: q.n === 'kit' ? kj : q.n === 'trim' ? kt : null, VP: VPH }); }); } }
       // --- два прохода в буферы (цвет с номером части, глубина), потом контур рук и вывод
       var lf = [NEAR, 1 / Math.log(FAR / NEAR)], pass;
       for (pass = 0; pass < 2; pass++) { gl.bindFramebuffer(gl.FRAMEBUFFER, FB[pass].f); gl.viewport(0, 0, RW, RH); if (pass) gl.clearColor(1, 1, 0, 1); else gl.clearColor(SKY[0], SKY[1], SKY[2], 0); gl.clearDepth(1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); runCmds(cmds, pass, lf); }
@@ -429,6 +497,7 @@
     DIVE.head = function () { return { hot: sm((hS - 0.2) / 0.8), breath: bS, flash: flashT > 0 ? flashT : 0, hum: !!HUM, sq: sqS, gl: glS, gk: gkS, ch: chS, ice: iceN, fx: fxK }; };
     DIVE.markPt = function () { return markP; };   // где на экране метка в воротах (в координатах льда игры): вокруг неё кольцо выдоха «Стоп, дышим»
     DIVE.crit = function () { return { on: CR.on, vis: CR.ph.length, fly: CR.fly.length, wr: CR.wr > 0 ? CR.wr : 0, man: CR.man, texts: CR.ph.map(function (q) { return q.lines.join(' '); }), box: CR.ph.map(function (q) { return [q.x, q.y, q.w, q.h]; }) }; };
+    DIVE.bl = function () { return { has: !!BL, model: stModel, err: DIVE.blErr || '', mood: MOOD.slice(), fans: FANN, hands: HANDS, critic: !!TX.critic, pix: Object.keys(PIXC), arx: ARX.slice() }; };   // модели из Blender: что стоит в сцене сейчас
     DIVE.ded = function () { return { t: DD.t > 0 ? DD.t : 0, txt: DD.txt, who: DD.who, n: DD.n, voice: DD.voice, hot: DD.hot }; };
     DIVE.snd = function () { return { beats: SND.beats, lp: SND.lp, hum: SND.hum, low: SND.low, br: SND.br, vib: SND.vib, humG: HUM ? HUM.g.gain.value : 0, lowG: HUM ? HUM.g2.gain.value : 0, brG: BRN ? BRN.g.gain.value : 0 }; };
     return DIVE;
@@ -480,6 +549,7 @@
     var fxv = S.dvFx == null ? 1 : +S.dvFx, h = '<button class="opt" type="button" data-act="tgl" data-k="dive"><b>' + (S.dive !== false ? 'НЫРОК КАМЕРЫ: ВКЛЮЧЁН. Когда целишься, камера уходит в голову игрока' : 'НЫРОК КАМЕРЫ: ВЫКЛЮЧЕН. Матч всегда в виде сверху') + '</b></button>';
     if (S.dive !== false) h += '<button class="opt" type="button" data-act="tgl" data-k="dvfx"><b>' + (fxv === 0 ? 'НЫРОК, СИЛА ЭФФЕКТОВ: СЛАБО. Красные края, дрожь и стук сердца едва заметны' : fxv === 2 ? 'НЫРОК, СИЛА ЭФФЕКТОВ: СИЛЬНО. Голова кипит: красные края и дрожь заметнее' : 'НЫРОК, СИЛА ЭФФЕКТОВ: СРЕДНЕ. Красные края, дрожь рук, стук сердца') + '</b></button>' +
       '<button class="opt" type="button" data-act="tgl" data-k="dvfull"><b>' + (S.dvFull ? 'НЫРОК ТОЛЬКО НА ПОЛНОМ ФОКУСЕ: ВКЛЮЧЕНО. Камера уходит в голову, когда фокус полный' : 'НЫРОК ТОЛЬКО НА ПОЛНОМ ФОКУСЕ: ВЫКЛЮЧЕНО. Камера уходит в голову, как только начал целиться') + '</b></button>';
+    if (S.dive !== false && DVBL && DVBL.hands) h += '<button class="opt" type="button" data-act="tgl" data-k="dvhands"><b>' + (+S.dvHands === 1 ? 'РУКИ: Б. Угловатые краги, клюшка в левом хвате' : 'РУКИ: А. Гладкие руки с обводкой') + '</b></button>';   // проба на выбор владельца (волна 2А)
     return h + dvVibBtn(); }
   function dvVibBtn() { var can = false; try { can = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'; } catch (e) {} if (!can) return '';
     return '<button class="opt" type="button" data-act="tgl" data-k="vib"><b>' + (S.vib !== false ? 'ВИБРАЦИЯ: ВКЛЮЧЕНА. Стук сердца, штанга, гол. Работает вместе со звуком' : 'ВИБРАЦИЯ: ВЫКЛЮЧЕНА') + '</b></button>'; }
@@ -495,10 +565,14 @@
   var DVCRW = false;   // идёт рисование трибун для нырка: шум чужих трибун красит их слабее, чем в виде сверху
   function dvCrowd(c2) { var cx0 = cx; cx = c2; DVCRW = true; try { dvPure(function () { cx.setTransform(1, 0, 0, 1, EX, 62); cx.textBaseline = 'top'; cx.imageSmoothingEnabled = false; cx.globalAlpha = 1; crowd(G); }); } finally { cx = cx0; DVCRW = false; } }
   // лёд и игроки нарисованы, дальше игра рисует надписи и кнопки: здесь решается, ныряет ли камера, и надписи уходят на слой поверх 3D
+  function dvArena(g) { return typeof pl2Arena === 'function' ? pl2Arena(g) : ''; }   // какая арена в этом матче: тот же выбор, что у вида сверху
   function dvNet() { return DV3.netPt(); }
+  /* вратарь: игра вырезает кадр вратаря (кроме стойки) с девятой строки, и у высоких кадров пропадал верх шлема. Вблизи это видно, поэтому нырок берёт кадр целиком */
+  function dvGk(f) { if (f.dvAll !== undefined) return f.dvAll; f.dvAll = null; try { if (typeof P8GK !== 'object' || f.width !== 62 || f.height !== 52) return null; for (var q in P8GK) if (P8GK[q] === f) { var i = q.lastIndexOf(':'), im = img(q.slice(0, i) + '.png'), c; if (!im) return null; c = document.createElement('canvas'); c.width = 62; c.height = 61; c.getContext('2d').drawImage(im, +q.slice(i + 1) * 64 + 1, 0, 62, 61, 0, 0, 62, 61); f.dvAll = c; break; } } catch (e) { f.dvAll = null; } return f.dvAll; }
   function dvSplit(g, cam) {
     var rec = DVREC, A = DVA; DVREC = null;
     if (!rec) { DVDEEP = false; return; }
+    rec.forEach(function (r) { var c = r[0] === 'gk' && r[7] == null && r[1] && dvGk(r[1]); if (c) { r[1] = c; r[3] -= r[5] * 9 / 52; r[5] *= 61 / 52; } });
     var art = typeof artRinkOn === 'function' && artRinkOn(g), hard = !art || g.pause > 0 || !!g.fight || !!g.la || !!g.dkI || !!g.cn || !!g.dk, ok = !hard && !g.cele;
     var want = ok && !!A && A.armed && !!PR && PR.id !== -1 && g.puck.s === 'ready' && (!S.dvFull || !!g.wasFull), hc = null, hudY = H - 26, i;   /* настройка «нырок только на полном фокусе»: до полного фокуса прицел идёт в виде сверху */
     if (A && PR) A.gk = g.empty ? null : [g.gx + GW / 2, saveHalf(A.top, stick()[1], false)];   // где вратарь достаёт шайбу: те же числа, по которым игра ставит крестик на метке
@@ -510,11 +584,11 @@
     if (typeof r12On === 'function' && r12On() && M.mateHead && g.mate && !g.r12out && !g.fight && !g.so) { if (g.mheat >= 0.5) DVL.push(['hot']); else if (g.play && !g.play.pass && g.puck.s === 'ready' && typeof r12Ask === 'function' && r12Ask()) DVL.push(['tag', 'mate', tr('МАЛОЙ: «ДАЙ!»'), Math.floor(g.T * 5) % 2 ? '#fee761' : '#ffffff']); }
     // шкалы головы и времени на бросок встают над плашками, которые игра рисует у нижнего края
     if (g.strip) hudY = 342; else if (SID(M.id) >= 2 && S.values && S.values.length && !g.core && !M.noHints) hudY = 372;
-    try { DV3.opt.finish = DVDBG.finish; hc = DV3.frame({ cv: cv, g: g, EX: EX, W: W, H: H, WH: WH(), cam: cam, s: stick(), A: A && PR ? A : null, want: want, ok: ok, hard: hard, rec: rec, PRon: !!PR, GOAL_Y: GOAL_Y, NET_L: NET_L, NET_R: NET_R, CLOCK: CLOCK, pdy: typeof artPuckDy === 'function' ? artPuckDy() : 0, kit: g.kit && g.kit.me, blind: !!M.blind, key: M.id + '|' + EX + '|' + WH(), ground: dvGround, crowd: dvCrowd, net: img('rink_long.png'), warm: art, parts: g.parts, zoneA: zoneA, GW: GW, gold: typeof giftGoldIce === 'function' && giftGoldIce(), hudY: hudY, ghostT: tr('БУДЕТ ТУТ'), labels: DVL, mate: g.mate && !g.so && !(g.night && g.night.solo) && !g.la ? [g.mate.x, g.mate.y] : null,
-      fx: dvFxK(), lefty: !!S.lefty, defs: g.defs, ch: g.ch, calm: cIn, critT: dvWords(), ded: dvDed(g) }); }
+    try { DV3.opt.finish = DVDBG.finish; hc = DV3.frame({ cv: cv, g: g, EX: EX, W: W, H: H, WH: WH(), cam: cam, s: stick(), A: A && PR ? A : null, want: want, ok: ok, hard: hard, rec: rec, PRon: !!PR, GOAL_Y: GOAL_Y, NET_L: NET_L, NET_R: NET_R, CLOCK: CLOCK, pdy: typeof artPuckDy === 'function' ? artPuckDy() : 0, kit: g.kit && g.kit.me, blind: !!M.blind, key: M.id + '|' + EX + '|' + WH() + '|' + dvArena(g) + (g.kit && g.kit.rv ? g.kit.rv.j : ''), ground: dvGround, crowd: dvCrowd, net: img('rink_long.png'), warm: art, parts: g.parts, zoneA: zoneA, GW: GW, gold: typeof giftGoldIce === 'function' && giftGoldIce(), hudY: hudY, ghostT: tr('БУДЕТ ТУТ'), labels: DVL, mate: g.mate && !g.so && !(g.night && g.night.solo) && !g.la ? [g.mate.x, g.mate.y] : null,
+      arena: dvArena(g), rv: g.kit && g.kit.rv, noisy: !!M.noise, hands: +S.dvHands === 1, fx: dvFxK(), lefty: !!S.lefty, defs: g.defs, ch: g.ch, calm: cIn, critT: dvWords(), ded: dvDed(g) }); }
     catch (e) { hc = null; DVERR = String(e && e.stack || e); try { DV3.stop(); } catch (x) {} }
     DVDEEP = !!hc && DV3.stat().s > 0.3;
     if (DVDEEP) U3Q = U3Q.filter(function (q) { return q[2]; });   // подписи, привязанные к местам на льду в виде сверху (над игроками), от первого лица не рисуются
     if (hc) { DVBASE = cx; hc.setTransform(1, 0, 0, 1, EX, 0); hc.textBaseline = 'top'; hc.textAlign = cx.textAlign; hc.font = cx.font; hc.globalAlpha = 1; hc.lineWidth = 1; cx = hc; }
   }
-  if (typeof window !== 'undefined') window.__dive = { on: dvOn, err: function () { return DVERR; }, deep: function () { return DVDEEP; }, stat: function () { return DV3.stat(); }, head: function () { return DV3.head(); }, crit: function () { return DV3.crit(); }, ded: function () { return DV3.ded(); }, snd: function () { return DV3.snd(); }, calmIn: function () { return !!G && !!G.calm && G.calm === DVCALM; }, master: function () { return !!DV3.opt.master(); }, labels: function () { return DVL.map(function (q) { return q.join('|'); }); }, peek: function () { return DV3.peek(); }, dbg: DVDBG, opt: DV3.opt, reset: function () { DV3.reset(); } };
+  if (typeof window !== 'undefined') window.__dive = { on: dvOn, err: function () { return DVERR; }, deep: function () { return DVDEEP; }, stat: function () { return DV3.stat(); }, head: function () { return DV3.head(); }, crit: function () { return DV3.crit(); }, bl: function () { return DV3.bl(); }, ded: function () { return DV3.ded(); }, snd: function () { return DV3.snd(); }, calmIn: function () { return !!G && !!G.calm && G.calm === DVCALM; }, master: function () { return !!DV3.opt.master(); }, labels: function () { return DVL.map(function (q) { return q.join('|'); }); }, peek: function () { return DV3.peek(); }, dbg: DVDBG, opt: DV3.opt, reset: function () { DV3.reset(); } };

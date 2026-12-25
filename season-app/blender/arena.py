@@ -16,6 +16,7 @@ SEG = 82.0                  # длина секции борта и стекла
 TILE_U = 192.0              # сколько единиц площадки занимает одна полоса зрителей (128 точек по 1,5)
 CARD_H = 30.0               # высота карточки ряда (20 точек по 1,5)
 BENCH = (466.0, 702.0)      # скамейка своих вдоль левого борта (как в виде сверху)
+CRITIC = (260.0, -44.0, 36.0)  # критик с блокнотом: x, y, высота помоста
 PBOX = (500.0, 668.0)       # штрафные и судейский столик у правого борта
 SIDES = 'NaEbScWd'          # обход по часовой: дальний торец, угол, правая сторона, угол, ближний торец, угол, левая, угол
 NORMALS = {'N': (0, -1), 'a': (.7071, -.7071), 'E': (1, 0), 'b': (.7071, .7071), 'S': (0, 1), 'c': (-.7071, .7071), 'W': (-1, 0), 'd': (-.7071, -.7071)}
@@ -23,17 +24,19 @@ NORMALS = {'N': (0, -1), 'a': (.7071, -.7071), 'E': (1, 0), 'b': (.7071, .7071),
 RK = [('#3b55b8', '#1b2a6b', '#feae34'), ('#e43b44', '#9e2835', '#ffffff'), ('#3e8948', '#265c42', '#ffffff'), ('#262b44', '#181425', '#f77622'),
       ('#b55088', '#68386c', '#fee761'), ('#8b9bb4', '#5a6988', '#e43b44'), ('#feae34', '#b86f50', '#181425'), ('#fee761', '#c28a28', '#124e89')]
 
+GUEST = ('#3b55b9', '#1b2a6c', '#fdad33')     # опорные цвета чужих арен: набор соперника 0 со сдвигом на единицу. Слой нырка узнаёт их и меняет на цвета соперника
+
 PRESETS = {
-    # маленький каток первой команды: деревянные лавки с одной стороны, кирпичная стена с окнами, низкая крыша, табло на стене
+    # маленький каток первой команды: деревянные лавки справа и за воротами, кирпичная стена с окнами, низкая крыша, табло на стене
     'shkola': dict(title='Школьный каток «Северного Ветра»', size='маленькая', club=('#17a7b8', '#0b5f6b', '#ffffff'), away=RK[0],
                    seat='#b86f50', benchseats=True, style='school', d0=16, c0=0, roof=128, cube=False, fill=0.62, away_fill=0.35, seed=3,
-                   tiers=[dict(rows=4, rise=11, tread=14, segs='E')], gap=dict(N=40, E=20, S=40, W=44), glass=(16, 30), pnet=70,
-                   wall='#7a3b33', wall2='#a8553f', roofc='#3e2731', trussc='#733e39', lampc='#feae34', aisles=dict(E=[218, 546])),
-    # бабушкин домашний каток Деда: как школьный, но бирюзовые лавки с двух сторон и гирлянды
+                   tiers=[dict(rows=4, rise=11, tread=14, segs='NE')], gap=dict(N=40, E=20, S=40, W=44), glass=(16, 30), pnet=70,
+                   wall='#7a3b33', wall2='#a8553f', roofc='#3e2731', trussc='#733e39', lampc='#feae34', aisles=dict(E=[218, 546], N=[122])),
+    # бабушкин домашний каток Деда: как школьный, но бирюзовые лавки с трёх сторон и гирлянды
     'ded': dict(title='Каток Деда', size='маленькая', club=('#17a7b8', '#0b5f6b', '#ffffff'), away=RK[4],
                 seat='#17a7b8', benchseats=True, style='school', d0=16, c0=0, roof=136, cube=False, fill=0.8, away_fill=0.3, seed=5,
-                tiers=[dict(rows=4, rise=11, tread=14, segs='EW')], gap=dict(N=40, E=20, S=40, W=44), glass=(16, 30), pnet=70,
-                wall='#262b44', wall2='#3a4466', roofc='#181425', trussc='#3a4466', lampc='#ffffff', garland=True, aisles=dict(E=[218, 546], W=[218])),
+                tiers=[dict(rows=4, rise=11, tread=14, segs='NEW')], gap=dict(N=40, E=20, S=40, W=44), glass=(16, 30), pnet=70,
+                wall='#3a4466', wall2='#5a6988', roofc='#262b44', trussc='#5a6988', lampc='#ffffff', garland=True, aisles=dict(E=[218, 546], W=[218], N=[122])),
     # старая бетонная арена «Малой Медведицы»: один ярус, почти пусто
     'medved': dict(title='Бетонная арена «Малой Медведицы»', size='средняя', club=('#7a4bc4', '#45287a', '#fee761'), away=RK[2],
                    seat='#8b9bb4', benchseats=True, style='concrete', d0=22, c0=24, roof=190, cube=False, fill=0.14, away_fill=0.06, seed=9,
@@ -52,13 +55,13 @@ PRESETS = {
                    wall='#262b44', wall2='#3a4466', roofc='#181425', trussc='#8b9bb4', lampc='#ffffff',
                    aisles=dict(E=[136, 300, 464, 628], W=[136, 300, 464, 628], N=[100, 220], S=[100, 220])),
     # чужая арена, вид А: средняя, бирюзовые кресла (цвет хозяев задаётся набором соперника)
-    'gosti_a': dict(title='Чужая арена А', size='средняя', club=RK[0], away=('#17a7b8', '#0b5f6b', '#ffffff'),
+    'gosti_a': dict(title='Чужая арена А', size='средняя', club=GUEST, away=('#17a7b8', '#0b5f6b', '#ffffff'),
                     seat='#2c3038', style='pro', d0=24, c0=26, roof=220, cube=True, fill=0.9, away_fill=0.5, seed=21,
                     tiers=[dict(rows=9, rise=12, tread=14, segs='NaEbScWd')], glass=(24, 36), pnet=100,
                     wall='#262b44', wall2='#3a4466', roofc='#181425', trussc='#5a6988', lampc='#fff4c7',
                     aisles=dict(E=[136, 300, 464, 628], W=[136, 300, 464, 628], N=[160], S=[160])),
     # чужая арена, вид Б: большая тёмная чаша в три яруса с флагами
-    'gosti_b': dict(title='Чужая арена Б', size='большая', club=RK[3], away=('#17a7b8', '#0b5f6b', '#ffffff'),
+    'gosti_b': dict(title='Чужая арена Б', size='большая', club=GUEST, away=('#17a7b8', '#0b5f6b', '#ffffff'),
                     seat='#181425', style='pro', d0=24, c0=30, roof=350, cube=True, fill=1.0, away_fill=0.7, seed=23, dark=0.86,
                     tiers=[dict(rows=6, rise=12, tread=14, segs='NaEbScWd'), dict(rows=5, rise=13, tread=13, segs='NaEbScWd'), dict(rows=5, rise=15, tread=12, segs='NEWS')],
                     glass=(24, 36), pnet=110, wall='#181425', wall2='#262b44', roofc='#0e0c18', trussc='#3a4466', lampc='#c0cbdc',
@@ -76,7 +79,7 @@ def with_rival(p, k):
 # ---------------------------------------------------------------- текстура арены
 def paint_atlas(p):
     c1, c2, c3 = p['club']
-    A = Atlas(512, 256)
+    A = Atlas(512, 512)
     rnd = Rnd(p.get('seed', 1))
     W, S, Y, R = '#ffffff', '#c0cbdc', '#fee761', '#e43b44'
     school = p['style'] == 'school'
@@ -113,9 +116,9 @@ def paint_atlas(p):
     # защитное стекло: почти прозрачное, блики, стойка и верхняя планка
     for name, hgt in (('glass', 24), ('glass_end', 36)):
         t = Tex(40, hgt)
-        t.rect(0, 0, 40, hgt, '#dfe9f5', 26)
-        for i in range(0, hgt, 2):
-            t.rect(8 + (hgt - i) // 2, i, 3, 1, W, 70); t.rect(24 + (hgt - i) // 2, i, 1, 1, W, 60)
+        t.rect(0, 0, 40, hgt, '#dfe9f5', 18)
+        for i in range(3):      # блик мелкий: три точки лесенкой у верхнего края (крупные полосы вблизи закрывали лёд)
+            t.px(31 - i, 3 + i, W, 90)
         t.rect(0, 0, 40, 1, S, 230); t.rect(0, 0, 2, hgt, '#8b9bb4', 255); t.rect(2, 0, 1, hgt, W, 140)
         A.add(name, t)
     # сетка за воротами: редкая клетка
@@ -195,6 +198,8 @@ def paint_atlas(p):
     A.add('screen', t)
     t = Tex(16, 16, '#262b44'); t.rect(0, 0, 16, 1, '#5a6988'); t.rect(0, 15, 16, 1, '#181425'); t.rect(0, 7, 16, 2, '#3a4466'); A.add('cubebody', t)
     t = Tex(32, 4, c1); t.rect(0, 0, 32, 1, shadec(c1, 1.3)); t.rect(8, 1, 6, 2, c3); t.rect(24, 1, 6, 2, c3); A.add('ring', t)
+    # ложа критика: тёмная доска с жёлтой каймой сверху
+    t = Tex(18, 20, '#181425'); t.rect(0, 0, 18, 1, '#fee761'); t.rect(0, 1, 18, 1, '#b86f50'); t.rect(0, 2, 1, 18, '#3a4466'); t.rect(17, 2, 1, 18, '#3a4466'); t.rect(2, 5, 14, 1, '#262b44'); t.rect(2, 11, 14, 1, '#262b44'); A.add('booth', t)
     # вымпелы под крышей (без номеров и букв)
     for k, (a, b) in enumerate(((c1, c3), (c3, c1), (c2, c3))):
         t = Tex(12, 24, a); t.rect(0, 0, 12, 2, '#fee761'); t.rect(2, 5, 8, 3, b); t.rect(2, 10, 8, 8, b); t.rect(4, 12, 4, 4, a)
@@ -301,13 +306,18 @@ def build(name, p=None, treads_all=False):
     far = 60 + sum(t['rows'] * t['tread'] for t in p['tiers']) + d0
     m.floor('floor', RX0 - BT - far - 40, RY0 - BT - far - 40, RX1 + BT + far + 40, RY1 + BT + far + 40, -0.5, R('floor'), flat=0.8)
 
+    # ---- место критика: низкий помост за воротами соперника чуть правее, одинаковый на всех аренах
+    kx, ky, kz = CRITIC
+    m.box('shell', kx - 27, kx + 27, ky - 7, ky + 8, 0, kz, R('standfront'), R('tread'), faces='xXyYZ', sh=0.95)
+    m.wall('shell', (kx - 27, ky - 7), (kx + 27, ky - 7), kz, kz + 60, R('booth'), (0, 1), flat=1.0)       # тёмная спинка: на ней его видно на фоне любой толпы
+
     # ---- трибуны: ярусы, ряды, проходы
     crowd_tile = 512.0     # ширина текстуры зрителей в точках: u в «полосах» умножается на неё
     side_depth = {k: 0.0 for k in 'NESW'}
     top_z = {k: 0.0 for k in 'NESW'}
     d, z = d0, 16.0 if not school else 12.0
     row_no = 0
-    fans, critic = [], None
+    fans, critic = [], [CRITIC[0], CRITIC[1], CRITIC[2], 0, 1]
     away_y = 54.0
     for ti, t in enumerate(p['tiers']):
         segs = t['segs']
@@ -371,8 +381,8 @@ def build(name, p=None, treads_all=False):
                     pa, pb = lerp2(ca, cb, sa / L), lerp2(ca, cb, sb / L)
                     mid_y = (pa[1] + pb[1]) / 2
                     away = (sname == 'E' and mid_y < away_y and len(p['tiers'][0]['segs']) > 1 and ti == 0) or (sname == 'a')
-                    if school:
-                        away = sname == 'E' and mid_y < 218
+                    if p['size'] != 'большая':     # сектор гостей только на больших аренах
+                        away = False
                     ua, ub = uoff + sa / TILE_U, uoff + sb / TILE_U
                     vv = 40 if away else v0
                     # u растёт слева направо, если смотреть с площадки
@@ -388,8 +398,6 @@ def build(name, p=None, treads_all=False):
                             if not (sname == 'W' and BENCH[0] - 20 < y < BENCH[1] + 60) and not (sname == 'E' and abs(y - 410) < 30):
                                 fans.append([round(pa[0] + inward[0] * 3, 1), round(y, 1), zi, inward[0], 0, 1 if away else 0])
                             y += 54
-                    if ti == 0 and i == 0 and sname == 'E' and critic is None and min(pa[1], pb[1]) < 410 < max(pa[1], pb[1]):
-                        critic = [round(pa[0] + inward[0] * 3, 1), 410.0, zi, inward[0], 0]
                 # торцы яруса, если соседней секции нет
                 for (kk, end, endpt2) in ((SIDES[(k - 1) % 8], a, a2), (SIDES[(k + 1) % 8], b, b2)):
                     if kk not in segs:
@@ -433,9 +441,9 @@ def build(name, p=None, treads_all=False):
             n = int(round(L / 64))
             for j in range(n):
                 pa, pb = lerp2(a, b, j / n), lerp2(a, b, (j + 1) / n)
-                m.wall('shell', pa, pb, 0, 64, R('wall'), inward, sh=0.78)
+                m.wall('shell', pa, pb, 0, 64, R('wall'), inward, sh=1.0)
                 win = j % 3 == 1 and abs(inward[0]) > abs(inward[1])
-                m.wall('shell', pa, pb, 64, ZR, R('window') if win else R('wall'), inward, sh=0.7 if not win else 0.95)
+                m.wall('shell', pa, pb, 64, ZR, R('window') if win else R('wall'), inward, sh=1.0)
         else:
             n = max(1, int(round(L / 128))) if school else 1
             for j in range(n):
@@ -538,7 +546,7 @@ def build(name, p=None, treads_all=False):
         m.anchors['critic'] = critic
     m.anchors['lights'] = lights
     m.anchors['goal'] = [160.0, 82.0, 0.0]
-    m.meta.update(title=p['title'], size=p['size'], roof=ZR, hall=[round(x0, 1), round(y0, 1), round(x1, 1), round(y1, 1)],
+    m.meta.update(title=p['title'], size=p['size'], north='N' in ''.join(t['segs'] for t in p['tiers']), trusses=ny, lamps=nl, reg=[list(q) for q in A.reg.values()], roof=ZR, hall=[round(x0, 1), round(y0, 1), round(x1, 1), round(y1, 1)],
                   club=[lib.hexc(c) for c in p['club']], away=[lib.hexc(c) for c in p['away']],
                   tiers=[dict(rows=t['rows'], segs=t['segs']) for t in p['tiers']], rink=[RX0, RY0, RX1, RY1], boardH=BH)
     cp = dict(club=p['club'], away=p['away'], seat=p['seat'], fill=p['fill'], seed=p.get('seed', 1), bench=bool(p.get('benchseats')), away_fill=p.get('away_fill'))

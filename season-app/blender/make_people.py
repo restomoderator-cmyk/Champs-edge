@@ -3,7 +3,7 @@
 import os
 import lib, export, people, arena
 
-DEFAULT = ['shkola', 'stal', 'zvezda']
+DEFAULT = ['shkola', 'ded', 'medved', 'stal', 'zvezda']     # в игре карточки стоят на маленьких и полупустых: shkola, ded, medved
 
 
 def run(names=None):

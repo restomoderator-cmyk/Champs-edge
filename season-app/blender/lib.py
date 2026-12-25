@@ -257,20 +257,22 @@ class Tex:
 
 
 class Atlas(Tex):
-    """Лист текстуры: кусочки кладутся полками, между ними 1 точка зазора."""
+    """Лист текстуры: кусочки кладутся полками по сетке 8 точек, между ними не меньше 8 точек зазора.
+    Зазор нужен уменьшенным копиям текстуры в игре: слой закрашивает его крайними точками соседа, и вдали чужой кусочек не подмешивается."""
 
     def __init__(s, w, h):
         super().__init__(w, h)
         s.reg = {}
-        s.cx, s.cy, s.rowh = 1, 1, 0
+        s.cx, s.cy, s.rowh = 8, 8, 0
 
     def add(s, name, t):
-        if s.cx + t.w + 1 > s.w:
-            s.cx, s.cy, s.rowh = 1, s.cy + s.rowh + 1, 0
-        assert s.cy + t.h + 1 <= s.h, 'лист текстуры переполнен: ' + name
+        up = lambda v: (v + 7) // 8 * 8
+        if s.cx + t.w + 8 > s.w:
+            s.cx, s.cy, s.rowh = 8, up(s.cy + s.rowh + 8), 0
+        assert s.cy + t.h + 4 <= s.h, 'лист текстуры переполнен: ' + name
         s.blit(t, s.cx, s.cy, over=False)
         s.reg[name] = (s.cx, s.cy, t.w, t.h)
-        s.cx += t.w + 1
+        s.cx = up(s.cx + t.w + 8)
         s.rowh = max(s.rowh, t.h)
         return s.reg[name]
 
@@ -281,7 +283,7 @@ class Atlas(Tex):
         return (x, y, w, h)
 
     def used(s):
-        return s.cy + s.rowh + 1
+        return s.cy + s.rowh + 4
 
 
 # ---------------------------------------------------------------- модель

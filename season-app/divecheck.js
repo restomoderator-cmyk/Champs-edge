@@ -6,12 +6,12 @@
 //   волна 1 «Голова от первого лица» (часть w1): ворота сжимаются и растут, свободный лёд, звук головы и пауза, внутренний критик и человечек с блокнотом, голос со скамейки,
 //   «Стоп, дышим» внутри нырка (те же времена и тот же итог, что у тёмного экрана), полупрозрачные плашки, настройки (сила эффектов, только на полном фокусе, вибрация), английский.
 // Запуск: node divecheck.js [папка для снимков]     DIR=папка со сборкой (season-next.html), по умолчанию эта
-//   ONLY=phone,small,desk,det,perf,misc,head,w1   часть проверок (head: состояния головы в нырке, этап 2а; w1: волна 1)     SHOTS=1 снять серии кадров (вход, прицел, бросок, гол, возврат)     MATCHES=3,7,12 матчи для обхода
+//   ONLY=phone,small,desk,det,perf,misc,head,w1,w2a   часть проверок (head: состояния головы в нырке, этап 2а; w1: волна 1; w2a: модели из Blender)     SHOTS=1 снять серии кадров (вход, прицел, бросок, гол, возврат)     MATCHES=3,7,12 матчи для обхода
 // Сборка: SEASON_GEO=0 SEASON_OUT=<папка> python3 build_next.py; DIR=<папка> node divecheck.js
 // Итог: строка «НЫРОК: ВСЁ В ПОРЯДКЕ» или список того, что не прошло; код выхода 1 при ошибках.
 const { chromium } = require('/opt/node-tools/node_modules/playwright'); const fs = require('fs');
 const D = process.env.DIR || __dirname, OUT = process.argv[2] || '/tmp/season-divecheck', PAGE = 'file://' + D + '/season-next.html';
-const ONLY = (process.env.ONLY || 'phone,small,desk,misc,head,w1,det,perf').split(','), SHOTS = process.env.SHOTS === '1', MATCHES = (process.env.MATCHES || '3,7,12').split(',').map(Number);
+const ONLY = (process.env.ONLY || 'phone,small,desk,misc,head,w1,w2a,det,perf').split(','), SHOTS = process.env.SHOTS === '1', MATCHES = (process.env.MATCHES || '3,7,12').split(',').map(Number);
 fs.mkdirSync(OUT, { recursive: true });
 let fail = 0, n = 0; const notes = [];
 function ck(name, ok, d) { n++; if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + name + (d && (!ok || process.env.V) ? ' :: ' + (typeof d === 'string' ? d : JSON.stringify(d)) : '')); }
@@ -220,7 +220,7 @@ async function detRun(br, dive, frames, mid, opt) {
       if (k % 20 === 0) snap.push([k, +g.px.toFixed(3), +g.py.toFixed(3), +g.heat.toFixed(4), g.puck.s, +g.gx.toFixed(3), g.you, g.riv, g.seg, +(g.t || 0).toFixed(3), +(g.cwS || 0).toFixed(5), window.__rndN]); };
     window.__step(frames, each);
     const L = window.__mvp.log();
-    return { dives, calmIn, calms, crit, snap, rnd: window.__rndN, final: !!document.querySelector('.final'), score: (document.querySelector('.final') || {}).textContent || '', derr: window.__dive ? window.__dive.err() : '',
+    return { dives, calmIn, calms, crit, snap, rnd: window.__rndN, final: !!document.querySelector('.final'), score: (document.querySelector('.final') || {}).textContent || '', derr: window.__dive ? window.__dive.err() : '', bl: window.__dive && window.__dive.bl ? window.__dive.bl() : null,
       log: L.map(r => r.e + ':' + JSON.stringify(Object.keys(r).filter(k => k !== 'ts' && !/^\d\d:\d\d:\d\d$/.test(String(r[k]))).sort().map(k => r[k]))) };
   }, [frames, !!opt.long]);
   res.errs = T.errs; await T.close(); return res;
@@ -233,11 +233,11 @@ async function det(br) {
   const shots = a.log.filter(l => /^shot:/.test(l)).length, goals = a.log.filter(l => /^goal:/.test(l)).length;
   ck(tag + 'матч ' + mid + ' доигран до итога, в нём есть броски и голы', a.final && shots >= 5 && goals >= 1, { final: a.final, shots, goals });
   ck(tag + 'проверка честная: два прогона без нырка совпадают', cmp(a, b) === '', cmp(a, b));
-  ck(tag + 'с нырком были нырки, ошибок нет', c.dives >= 5 && !c.derr && !c.errs.length, { dives: c.dives, err: c.derr, errs: c.errs });
+  ck(tag + 'с нырком были нырки, ошибок нет', c.dives >= 5 && !c.derr && !c.errs.length && !!c.bl && !!c.bl.model && !c.bl.err, { bl: c.bl, dives: c.dives, err: c.derr, errs: c.errs });
   ck(tag + 'с нырком и без: тот же счёт, тот же журнал, то же состояние, столько же случайных чисел', cmp(a, c) === '', cmp(a, c));
   // второй ввод: звук включён, сила эффектов «сильно», «Стоп, дышим» ещё не пройден (первые разы красной головы), правый палец держит подолгу
-  if (process.env.DET2 !== '0') { const st = { calmN: 0, sound: true }, f2 = +process.env.DETF2 || 9000, d2 = await detRun(br, false, f2, mid, { state: st, long: true }), e2 = await detRun(br, true, f2, mid, { state: Object.assign({ dvFx: 2 }, st), long: true });
-    ck(tag + 'второй ввод (звук включён, долгие удержания): в матче был «Стоп, дышим», с нырком были нырки, ошибок нет', d2.calms >= 1 && e2.calms === d2.calms && e2.dives >= 5 && !e2.derr && !e2.errs.length && !d2.errs.length, { calms: [d2.calms, e2.calms], dives: e2.dives, err: e2.derr, errs: e2.errs.concat(d2.errs) });
+  if (process.env.DET2 !== '0') { const st = { calmN: 0, sound: true }, f2 = +process.env.DETF2 || 9000, d2 = await detRun(br, false, f2, mid, { state: st, long: true }), e2 = await detRun(br, true, f2, mid, { state: Object.assign({ dvFx: 2, dvHands: 1 }, st), long: true });
+    ck(tag + 'второй ввод (звук включён, долгие удержания): в матче был «Стоп, дышим», с нырком были нырки, ошибок нет', d2.calms >= 1 && e2.calms === d2.calms && e2.dives >= 5 && !!e2.bl && !!e2.bl.model && e2.bl.hands === 1 && !e2.derr && !e2.errs.length && !d2.errs.length, { bl: e2.bl, calms: [d2.calms, e2.calms], dives: e2.dives, err: e2.derr, errs: e2.errs.concat(d2.errs) });
     ck(tag + 'второй ввод, с нырком (сила «сильно») и без: тот же счёт, тот же журнал, то же состояние, столько же случайных чисел', cmp(d2, e2) === '', cmp(d2, e2));
     note('второй ввод: ' + f2 + ' кадров, «Стоп, дышим» ' + d2.calms + ' раз, из них внутри нырка ' + e2.calmIn + ', нырков ' + e2.dives + ', критик лез ' + (e2.crit ? e2.crit[0] : 0) + ' раз, отправлен на трибуну ' + (e2.crit ? e2.crit[1] : 0) + ' раз (в последнем матче прогона), случайных чисел ' + d2.rnd); }
   note('тот же ввод: матч ' + mid + ', ' + frames + ' кадров, итог «' + a.score.trim().slice(0, 12) + '», бросков ' + shots + ', голов ' + goals + ', событий в журнале ' + a.log.length + ', нырков ' + c.dives + ', критик лез ' + (c.crit ? c.crit[0] : 0) + ' раз, отправлен ' + (c.crit ? c.crit[1] : 0) + ' раз, случайных чисел ' + a.rnd);
@@ -445,10 +445,72 @@ async function wave1(br) {
     const all = Object.keys(seen); ck(tag + 'все десять мыслей критика показываются, длинного тире в них нет', all.length === 10 && !all.some(t => /\u2014/.test(t)), all); note('критик: ' + all.join(' | ')); await T.close(); }
 }
 
+// ---------- волна 2А «Арены из Blender»: семь арен, зрители, критик, ворота, руки А и Б, запасные пути ----------
+const ARENAS = ['shkola', 'ded', 'medved', 'stal', 'zvezda', 'gosti_a', 'gosti_b'], KIT_G = { j: '#3e8948', d: '#265c42', t: '#ffffff' };
+async function w2Open(br, key, state, extra) {
+  const T = await w1Open(br, key, state, extra), p = T.p; let id = 20;
+  T.place = async (a, o, n) => { o = Object.assign({ heat: 0, breath: 0, vx: 0, vy: 0, noise: 0, cw: 0 }, a ? { pl2Ar: a } : {}, o || {}); id++; await T.hold(3, o); await T.ev('pointerdown', 240, 380, id); await T.ev('pointermove', 240, 405, id); await T.ev('pointermove', 240 + (T.dx || 0), 412, id);
+    // картинки моделей раскодируются браузером в настоящем времени, поэтому кадры идут с паузами
+    for (let i = 0; i < 60; i++) { await T.hold(4, o); if (i > 10 && await p.evaluate(a => { const d = window.__dive, b = d.bl ? d.bl() : { model: a }; return d.stat().s >= 1 && (!a || b.model === a || !!b.err); }, a)) break; await T.wait(25); } await T.hold(n || 20, o); T.last = o; };
+  T.off = async () => { await p.evaluate(() => { const g = window.__mvp.g(); if (g) g.puck = { s: 'in', t: 0.5 }; }); await T.ev('pointerup', 240, 412, id); for (let i = 0; i < 30 && (await p.evaluate(() => window.__dive.stat().s)) > 0; i++) await T.hold(10, {}); await T.again({ heat: 0 }); };
+  T.shoot = async () => { await T.ev('pointerup', 240 + (T.dx || 0), 412, id); };
+  T.bl = () => p.evaluate(() => Object.assign({ derr: window.__dive.err(), s: window.__dive.stat().s, ok: window.__dive.stat().ok, tris: window.__dive.stat().tris }, window.__dive.bl ? window.__dive.bl() : {}));
+  // точки готового кадра слоя: доля чисто чёрных, число разных цветов на трибунах, светлый ли лёд внизу
+  T.pic = o => p.evaluate(o => new Promise(res => { window.__step(1, () => { const g = window.__mvp.g(); for (const k in o) g[k] = o[k]; }); const c = document.querySelector('.dive-gl'), q = document.createElement('canvas'); q.width = c.width; q.height = c.height; const x = q.getContext('2d'); x.drawImage(c, 0, 0); const w = q.width, h = q.height, d = x.getImageData(0, 0, w, h).data; let blk = 0, set = new Set(), ice = 0, n = 0; for (let i = 0; i < w * h; i++) { const r = d[i * 4], G = d[i * 4 + 1], b = d[i * 4 + 2], y = Math.floor(i / w) / h; if (r + G + b < 6) blk++; if (y > 0.05 && y < 0.45) set.add((r >> 4) * 256 + (G >> 4) * 16 + (b >> 4)); if (y > 0.55 && y < 0.75) { n++; if (r + G + b > 540) ice++; } } res({ black: blk / (w * h), colors: set.size, ice: ice / n }); }), o || T.last);
+  T.shotV = n => p.locator('#rink').evaluate(e => { e.parentNode.setAttribute('data-shot', 1); }).then(() => p.locator('[data-shot]').first().screenshot({ path: OUT + '/volna2a-' + key + '-' + n + '.png' }));
+  return T;
+}
+async function wave2a(br) {
+  const tag = 'волна 2А: ', BR = process.env.BEFORE === '1';   // BEFORE=1: только снять те же кадры на прежней сборке (для листа «было и стало»)
+  for (const key of (process.env.W2VIEWS || 'phone,small,desk').split(',')) {
+    const vt = VIEWS[key].name + ', ', T = await w2Open(br, key, {}), p = T.p; await T.match(4);
+    let c0 = null, c1 = null;
+    if (!BR) await p.evaluate(() => { const gl = window.__dive.peek().gl, c = window.__glc = { tex: 0, buf: 0 }; if (!gl) return; [['Texture', 'tex'], ['Buffer', 'buf']].forEach(q => { const cr = gl['create' + q[0]].bind(gl), de = gl['delete' + q[0]].bind(gl); gl['create' + q[0]] = function () { c[q[1]]++; return cr(); }; gl['delete' + q[0]] = function (o) { if (o) c[q[1]]--; return de(o); }; }); });
+    for (const a of ARENAS) {
+      const kit = a.indexOf('gosti') === 0 ? { kit: await p.evaluate(k => Object.assign({}, window.__mvp.g().kit, { rv: k }), KIT_G) } : {};
+      await T.place(a, Object.assign({ px: 176, py: 470 }, kit)); const b = await T.bl(), q = await T.pic(); await T.shotV('arena-' + a);
+      if (!BR) { ck(tag + vt + 'арена ' + a + ': стоит своя модель, ошибок нет', b.model === a && !b.err && !b.derr && b.s >= 1, b);
+        ck(tag + vt + 'арена ' + a + ': нет чёрных дыр, трибуны и зал нарисованы, лёд светлый', q.black < 0.01 && q.colors > 24 && q.ice > 0.8, q);
+        ck(tag + vt + 'арена ' + a + ': фигурки первого ряда только на маленьких и полупустых', ['shkola', 'ded', 'medved'].indexOf(a) >= 0 ? b.fans > 0 : b.fans === 0, b.fans);
+        await T.pic(Object.assign({}, T.last, { cw: 1 })); await T.hold(40, Object.assign({}, T.last, { cw: 1 })); const u = await T.bl(); await T.hold(60, Object.assign({}, T.last, { cw: -1 })); const d = await T.bl();
+        ck(tag + vt + 'арена ' + a + ': зрители сидят, радуются и огорчаются вместе с полосками вида сверху, гости наоборот', b.mood.join() === '0,0' && u.mood.join() === '1,2' && d.mood.join() === '2,1', [b.mood, u.mood, d.mood]); }
+      await T.off();
+      const other = { px: 290, py: 420 }; await T.place(a, Object.assign(other, kit)); await T.shotV('bort-' + a); if (!BR) { const q2 = await T.pic(); ck(tag + vt + 'арена ' + a + ', герой у самого борта: нет чёрных дыр', q2.black < 0.02 && !(await T.bl()).derr, q2); } await T.off();
+      if (!BR && a === 'gosti_b') c0 = await p.evaluate(() => Object.assign({ spr: window.__dive.stat().spr }, window.__glc)); }
+    if (!BR) { for (const a of ARENAS) { await T.place(a, { px: 176, py: 470 }); await T.off(); } c1 = await p.evaluate(() => Object.assign({ spr: window.__dive.stat().spr }, window.__glc));
+      ck(tag + vt + 'семь арен по второму кругу: модели прошлых матчей освобождены, память видеокарты не растёт', Math.abs((c1.tex - c1.spr) - (c0.tex - c0.spr)) <= 0 && c1.buf === c0.buf, [c0, c1]); }
+    // гол и сейв
+    // первый гол матча закрывает экран празднованием; смотрим тот, что виден из нырка: сетка дёргается, трибуны встают
+    let gl0 = null, sv0 = false; T.dx = -6; for (let k = 0; k < 12 && !(gl0 && sv0); k++) { await T.place('ded', { px: 160, py: 330 }); await T.shoot(); let res = ''; for (let i = 0; i < 60 && !res; i++) { await T.hold(1, {}); res = await p.evaluate(() => { const g = window.__mvp.g(); return g.net > 0 ? 'гол' : g.puck.s !== 'fly' ? 'мимо' : ''; }); }
+      await T.hold(5, {}); const st = await p.evaluate(() => ({ s: window.__dive.stat().s, ph: window.__dive.stat().phase, net: window.__mvp.g().net, la: !!window.__mvp.g().la, mood: window.__dive.bl ? window.__dive.bl().mood : [] })); if (res === 'гол' && !gl0 && st.s >= 1 && !st.la) { gl0 = st; await T.shotV('gol-ded'); await T.hold(18, {}); await T.shotV('gol-ded-1'); gl0.m2 = (await T.bl()).mood; } if (res === 'мимо' && !sv0 && st.s >= 1) { sv0 = true; await T.shotV('sejv-ded'); }
+      for (let i = 0; i < 60 && await p.evaluate(() => { const g = window.__mvp.g(); return !!g.la || !!g.cele || window.__dive.stat().s > 0; }); i++) { await T.ev('pointerdown', 160, 220, 9); await T.ev('pointerup', 160, 220, 9); await T.hold(15, {}); } await T.again({ heat: 0 }); }
+    if (!BR) ck(tag + vt + 'гол из нырка: сетка дёргается, камера ещё внизу, свои трибуны радуются; сейв тоже в кадре', gl0 && gl0.net > 0 && gl0.m2[0] === 1 && sv0, [gl0, sv0]);
+    let e = await T.bl(); if (!BR) ck(tag + vt + 'бросок вблизи: ошибок нет', !e.derr && !e.err, e); await T.close();
+    // критик: лезет, получает листки, пишет
+    { const T = await w2Open(br, key, {}), p = T.p; await T.match(4); await T.place('stal', { px: 200, py: 330, heat: 0.85, core: true }, 120); await T.shotV('kritik-lezet'); if (!BR) { const cr = await T.hd(); await T.hold(14, { heat: 0.85, breath: 0.95, core: true, px: 200, py: 330 }); await T.shotV('kritik-listki'); await T.hold(40, { heat: 0.85, breath: 0.95, core: true, px: 200, py: 330 }); await T.shotV('kritik-pishet'); const cz = await T.hd(); ck(tag + vt + 'критик: был в голове, после выдоха листки улетели к нему на трибуну, он в кадре', cr.C.on && !cz.C.on && cz.crit.off >= 1 && !!cz.C.man && !cz.err, [cr.C, cz.C, cz.crit]); } await T.close(); }
+    // руки Б
+    if (!BR) { const T = await w2Open(br, key, { dvHands: 1 }), p = T.p; await T.match(4); await T.place('stal', { px: 176, py: 470 }); await T.shotV('ruki-b'); let b = await T.bl(); ck(tag + vt + 'руки Б: модель в кадре, ошибок нет', b.hands === 1 && !b.err && !b.derr, b);
+      const shake = async h => { await T.hold(60, { heat: h, breath: 0, px: 176, py: 470, core: true }); return p.evaluate(h => { const c = document.querySelector('.dive-gl'), q = document.createElement('canvas'); q.width = c.width; q.height = Math.round(c.height * 0.25); const x = q.getContext('2d'); let last = null, sum = 0; for (let i = 0; i < 12; i++) { window.__step(1, () => { const g = window.__mvp.g(); g.heat = h; g.clock = 99; g.defs = []; g.px = 176; g.py = 470; g.vx = g.vy = 0; g.mg = Object.assign({}, g.mg, { speed: 0 }); }); x.drawImage(c, 0, -(c.height - q.height)); const d = x.getImageData(0, 0, q.width, q.height).data; if (last) for (let k = 0; k < d.length; k += 16) sum += Math.abs(d[k] - last[k]) > 24 ? 1 : 0; last = d; } return sum; }, h); };
+      const s0 = await shake(0), s1 = await shake(0.9); await T.shotV('ruki-b-kipit'); ck(tag + vt + 'руки Б: при кипящей голове дрожат сильнее, чем при холодной', s1 > s0 * 1.3 + 50, [s0, s1]); await T.hold(5, { heat: 0 }); await T.shoot(); await T.hold(5, {}); await T.shotV('ruki-b-brosok'); b = await T.bl(); ck(tag + vt + 'руки Б: бросок без ошибок', !b.derr && !b.err, b); await T.close(); }
+    // герой-защитник: площадка длиннее на 200
+    { const T = await w2Open(br, key, { role: 'D' }), p = T.p; await T.match(4); const wh = await p.evaluate(() => window.__mvp.g().u4D || 0); await T.place('', { px: 176, py: 560 }); await T.shotV('zashchitnik'); if (!BR) { const b = await T.bl(), q = await T.pic(); ck(tag + vt + 'герой-защитник (длинная площадка): модель растянута по площадке, дыр нет', wh === 200 && !!b.model && b.arx[1] > 1.15 && q.black < 0.01 && !b.derr, [wh, b, q]); } await T.close(); }
+  }
+  if (BR) return;
+  // настройка рук
+  for (const lang of ['ru', 'en']) { const T = await open(br, { view: VIEWS.phone, state: { lang }, locale: lang === 'en' ? 'en-US' : 'ru-RU' }), p = T.p; await p.evaluate(() => { const e = document.createElement('button'); e.setAttribute('data-act', 'settings'); e.style.display = 'none'; document.getElementById('app').appendChild(e); e.click(); }); await T.wait(300);
+    const tx = async () => (await (await p.$('[data-act="tgl"][data-k="dvhands"]')).textContent()), a = await tx(); await p.click('[data-act="tgl"][data-k="dvhands"]'); await T.wait(150); const b = await tx(), sv = await p.evaluate(() => JSON.parse(localStorage.getItem('ce-season-mvp-3')).dvHands); if (lang === 'ru') await (await p.$('[data-act="tgl"][data-k="dvhands"]')).scrollIntoViewIfNeeded(); await T.shot('volna2a-nastrojki-' + lang); await p.click('[data-act="tgl"][data-k="dvhands"]'); await T.wait(150); const c = await tx();
+    ck(tag + (lang === 'en' ? 'английский, ' : '') + 'настройки: руки А по умолчанию, переключаются на Б и обратно, выбор запоминается', (lang === 'en' ? /HANDS: A/.test(a) && /HANDS: B/.test(b) && !/[А-Яа-я]/.test(a + b) : /РУКИ: А/.test(a) && /РУКИ: Б/.test(b)) && sv === 1 && c === a && !T.errs.length && !T.leaks.length, [a, b, c, sv, T.leaks]); await T.close(); }
+  // запасные пути: не собрался шейдер моделей; не загрузилась текстура модели; не раскодировались картинки
+  const bad = { 'шейдер моделей не собрался': () => { const a = WebGLRenderingContext.prototype.shaderSource, b = WebGLRenderingContext.prototype.getShaderParameter; WebGLRenderingContext.prototype.shaderSource = function (s, t) { if (/uCut/.test(t)) s.__bad = 1; return a.call(this, s, t); }; WebGLRenderingContext.prototype.getShaderParameter = function (s, q) { return s.__bad && q === this.COMPILE_STATUS ? false : b.call(this, s, q); }; },
+    'модель арены не собралась': () => { const a = WebGLRenderingContext.prototype.texImage2D; WebGLRenderingContext.prototype.texImage2D = function () { if (arguments[1] > 0) throw new Error('проверка: текстура не влезла'); return a.apply(this, arguments); }; },
+    'картинки моделей не раскодировались': () => { const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, get: d.get, set: function (v) { const st = String(new Error().stack); d.set.call(this, /blPix/.test(st) ? 'data:image/png;base64,AAAA' : v); } }); } };
+  for (const k in bad) { const T = await w2Open(br, 'phone', { dvHands: 1 }, bad[k]), p = T.p; await T.match(4); await T.place('', { px: 176, py: 470 }); const b = await T.bl(), q = await T.pic(); await T.shotV('zapas-' + Object.keys(bad).indexOf(k)); T.dx = 0; await T.shoot(); await T.hold(60, {});
+    ck(tag + k + ': нырок молча идёт с прежней сценой, бросок засчитан, ошибок нет', b.ok && b.s >= 1 && !b.model && !b.derr && q.ice > 0.8 && await p.evaluate(() => window.__mvp.log().some(q => q.e === 'shot')) && !T.errs.length && !T.cons.length, [b, q, T.errs, T.cons]); await T.close(); }
+}
 // ---------- время кадра ----------
 async function perf(br) {
   const tag = 'скорость: ';
-  for (const key of ['phone', 'desk']) {
+  for (const key of ['phone', 'small', 'desk']) {
     const T = await open(br, { view: VIEWS[key] }); await T.start(3); await T.freeze();
     const meas = (ms, fin) => T.G(([ms, fin]) => new Promise(res => { window.__dive.dbg.finish = !!fin; window.__dive.reset(); const d0 = HTMLCanvasElement.prototype.getContext; let n = 0, w = 0, sum = 0, t0 = performance.now(), last = t0, js = 0; const L = window.__mvp;
       const f = t => { const now = performance.now(); const gp = now - last; last = now; n++; sum += gp; if (gp > w) w = gp; if (now - t0 < ms) requestAnimationFrame(f); else { const s = window.__dive.stat(); window.__dive.dbg.finish = false; res({ fps: 1000 * n / sum, avg: sum / n, worst: w, layer: s.ms, layerWorst: s.worst, layerFrames: s.frames, tris: s.tris }); } }; requestAnimationFrame(f); }), [ms, fin]);
@@ -477,6 +539,7 @@ async function perf(br) {
     if (ONLY.indexOf('perf') >= 0) await perf(br);
     if (ONLY.indexOf('head') >= 0) await heads(br);
     if (ONLY.indexOf('w1') >= 0) await wave1(br);
+    if (ONLY.indexOf('w2a') >= 0) await wave2a(br);
     if (SHOTS) await shots(br);
   } catch (e) { fail++; console.log('FAIL проверка оборвалась :: ' + (e && e.stack || e)); }
   await br.close();
