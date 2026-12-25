@@ -2,14 +2,16 @@
 // Что проверяет: слой лежит точно на холсте матча; вход, удержание, бросок, полёт шайбы и возврат; быстрый щелчок без нырка; два пальца; кнопки игры под слоем;
 //   срыв прицела (отбор, сирена, пауза); гол и празднование; итог матча и повторный вход; поворот экрана и масштаб страницы; 25 нырков подряд без роста памяти видеокарты;
 //   сброс рисунка видеокартой и возврат; игра без WebGL и со сломанным шейдером; выключатель в настройках; английская версия;
-//   один и тот же записанный ввод с нырком и без даёт тот же матч (счёт, журнал, состояние, число случайных чисел); время кадра.
+//   один и тот же записанный ввод с нырком и без даёт тот же матч (счёт, журнал, состояние, число случайных чисел); время кадра;
+//   волна 1 «Голова от первого лица» (часть w1): ворота сжимаются и растут, свободный лёд, звук головы и пауза, внутренний критик и человечек с блокнотом, голос со скамейки,
+//   «Стоп, дышим» внутри нырка (те же времена и тот же итог, что у тёмного экрана), полупрозрачные плашки, настройки (сила эффектов, только на полном фокусе, вибрация), английский.
 // Запуск: node divecheck.js [папка для снимков]     DIR=папка со сборкой (season-next.html), по умолчанию эта
-//   ONLY=phone,small,desk,det,perf,misc,head   часть проверок (head: состояния головы в нырке, этап 2а)     SHOTS=1 снять серии кадров (вход, прицел, бросок, гол, возврат)     MATCHES=3,7,12 матчи для обхода
+//   ONLY=phone,small,desk,det,perf,misc,head,w1   часть проверок (head: состояния головы в нырке, этап 2а; w1: волна 1)     SHOTS=1 снять серии кадров (вход, прицел, бросок, гол, возврат)     MATCHES=3,7,12 матчи для обхода
 // Сборка: SEASON_GEO=0 SEASON_OUT=<папка> python3 build_next.py; DIR=<папка> node divecheck.js
 // Итог: строка «НЫРОК: ВСЁ В ПОРЯДКЕ» или список того, что не прошло; код выхода 1 при ошибках.
 const { chromium } = require('/opt/node-tools/node_modules/playwright'); const fs = require('fs');
 const D = process.env.DIR || __dirname, OUT = process.argv[2] || '/tmp/season-divecheck', PAGE = 'file://' + D + '/season-next.html';
-const ONLY = (process.env.ONLY || 'phone,small,desk,misc,head,det,perf').split(','), SHOTS = process.env.SHOTS === '1', MATCHES = (process.env.MATCHES || '3,7,12').split(',').map(Number);
+const ONLY = (process.env.ONLY || 'phone,small,desk,misc,head,w1,det,perf').split(','), SHOTS = process.env.SHOTS === '1', MATCHES = (process.env.MATCHES || '3,7,12').split(',').map(Number);
 fs.mkdirSync(OUT, { recursive: true });
 let fail = 0, n = 0; const notes = [];
 function ck(name, ok, d) { n++; if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + name + (d && (!ok || process.env.V) ? ' :: ' + (typeof d === 'string' ? d : JSON.stringify(d)) : '')); }
@@ -199,28 +201,28 @@ const VCLOCK = () => {
   window.__step = function (n, each) { for (let k = 0; k < n; k++) { vt += 1000 / 60; const due = tm.filter(function (e) { return e[0] <= vt; }); tm = tm.filter(function (e) { return e[0] > vt; }); due.forEach(function (e) { try { e[1].apply(null, e[2]); } catch (x) {} });
     if (each) each(k); const c = q; q = []; c.forEach(function (e) { e[1](vt); }); } };
 };
-async function detRun(br, dive, frames, mid) {
-  const T = await open(br, { view: { w: 390, h: 844, dpr: 1, touch: true }, init: VCLOCK, state: { dive: dive, nofight: false } }), p = T.p;
+async function detRun(br, dive, frames, mid, opt) {
+  opt = opt || {}; const T = await open(br, { view: { w: 390, h: 844, dpr: 1, touch: true }, init: VCLOCK, state: Object.assign({ dive: dive, nofight: false }, opt.state || {}) }), p = T.p;
   await p.evaluate(() => window.__step(30)); if (await p.$('.hs[data-act="matches"]')) await p.click('.hs[data-act="matches"]'); await p.evaluate(() => window.__step(10));
   await p.click(`.node[data-act="match"][data-m="${mid}"]`); await p.evaluate(() => window.__step(10));
   for (let i = 0; i < 30 && !(await p.evaluate(() => !!window.__mvp.g() && !!document.getElementById('rink'))); i++) { const b = await p.$('[data-act="go"], [data-act="decided"], [data-skip5], [data-act="after"]'); if (b) await b.click().catch(() => {}); await p.evaluate(() => window.__step(10)); }
-  const res = await p.evaluate(([frames]) => {
-    const cv = () => document.getElementById('rink'), snap = []; let dives = 0, was = false;
+  const res = await p.evaluate(([frames, long]) => {
+    const cv = () => document.getElementById('rink'), snap = []; let dives = 0, was = false, calmIn = 0, wasC = false, calms = 0, wasG = false, crit = null; const CY = long ? 280 : 200;
     const ev = (type, id, x, y) => { const c = cv(); if (!c) return; const r = c.getBoundingClientRect(); c.dispatchEvent(new PointerEvent(type, { pointerId: id, clientX: r.left + x / 320 * r.width, clientY: r.top + y / 470 * r.height, bubbles: true, cancelable: true, pointerType: 'touch' })); };
     // запись ввода, одна и та же в обоих прогонах: цикл 200 кадров. Левый палец водит героя, правый целится разное время и в разные стороны, раз в цикл быстрый щелчок, касание по центру закрывает карточки
-    const each = k => { const c = k % 200, n = Math.floor(k / 200), g = window.__mvp.g(); if (!g || !cv()) return;
+    const each = k => { const c = k % CY, n = Math.floor(k / CY), g = window.__mvp.g(); if (!g || !cv()) return;
       if (c === 2) ev('pointerdown', 11, 80, 420); if (c > 2 && c < 150 && c % 4 === 0) ev('pointermove', 11, 80 + 26 * Math.sin(n * 1.3 + c / 40), 420 - 22 * Math.cos(n * 0.7 + c / 55)); if (c === 150) ev('pointerup', 11, 80, 420);
-      const hold = 30 + (n * 37) % 90, off = ((n * 53) % 90) - 45;
+      const hold = long ? 40 + (n * 61) % 200 : 30 + (n * 37) % 90, off = ((n * 53) % 90) - 45;   /* long: правый палец держит до четырёх секунд, чтобы «Стоп, дышим» можно было довести до конца */
       if (c === 20) ev('pointerdown', 12, 240, 380); if (c > 20 && c < 20 + hold && c % 3 === 0) ev('pointermove', 12, 240 + off * Math.min(1, (c - 20) / 20), 395); if (c === 20 + hold) ev('pointerup', 12, 240 + off, 395);
       if (c === 160) ev('pointerdown', 13, 160, 220); if (c === 163) ev('pointerup', 13, 160, 220);
       if (c === 175) ev('pointerdown', 14, 250, 300); if (c === 180) ev('pointerup', 14, 250, 300);
-      const d = window.__dive && window.__dive.stat().s > 0.5; if (d && !was) dives++; was = !!d;
+      const d = window.__dive && window.__dive.stat().s > 0.5; if (d && !was) dives++; was = !!d; const ci = !!(window.__dive && window.__dive.calmIn()); if (ci && !wasC) calmIn++; wasC = ci; const cg = !!(g.calm && g.calm.mode !== 'back'); if (cg && !wasG) calms++; wasG = cg; if (g.crit) crit = [g.crit.n, g.crit.off];
       if (k % 20 === 0) snap.push([k, +g.px.toFixed(3), +g.py.toFixed(3), +g.heat.toFixed(4), g.puck.s, +g.gx.toFixed(3), g.you, g.riv, g.seg, +(g.t || 0).toFixed(3), +(g.cwS || 0).toFixed(5), window.__rndN]); };
     window.__step(frames, each);
     const L = window.__mvp.log();
-    return { dives, snap, rnd: window.__rndN, final: !!document.querySelector('.final'), score: (document.querySelector('.final') || {}).textContent || '', derr: window.__dive ? window.__dive.err() : '',
+    return { dives, calmIn, calms, crit, snap, rnd: window.__rndN, final: !!document.querySelector('.final'), score: (document.querySelector('.final') || {}).textContent || '', derr: window.__dive ? window.__dive.err() : '',
       log: L.map(r => r.e + ':' + JSON.stringify(Object.keys(r).filter(k => k !== 'ts' && !/^\d\d:\d\d:\d\d$/.test(String(r[k]))).sort().map(k => r[k]))) };
-  }, [frames]);
+  }, [frames, !!opt.long]);
   res.errs = T.errs; await T.close(); return res;
 }
 async function det(br) {
@@ -233,7 +235,12 @@ async function det(br) {
   ck(tag + 'проверка честная: два прогона без нырка совпадают', cmp(a, b) === '', cmp(a, b));
   ck(tag + 'с нырком были нырки, ошибок нет', c.dives >= 5 && !c.derr && !c.errs.length, { dives: c.dives, err: c.derr, errs: c.errs });
   ck(tag + 'с нырком и без: тот же счёт, тот же журнал, то же состояние, столько же случайных чисел', cmp(a, c) === '', cmp(a, c));
-  note('тот же ввод: матч ' + mid + ', ' + frames + ' кадров, итог «' + a.score.trim().slice(0, 12) + '», бросков ' + shots + ', голов ' + goals + ', событий в журнале ' + a.log.length + ', нырков ' + c.dives + ', случайных чисел ' + a.rnd);
+  // второй ввод: звук включён, сила эффектов «сильно», «Стоп, дышим» ещё не пройден (первые разы красной головы), правый палец держит подолгу
+  if (process.env.DET2 !== '0') { const st = { calmN: 0, sound: true }, f2 = +process.env.DETF2 || 9000, d2 = await detRun(br, false, f2, mid, { state: st, long: true }), e2 = await detRun(br, true, f2, mid, { state: Object.assign({ dvFx: 2 }, st), long: true });
+    ck(tag + 'второй ввод (звук включён, долгие удержания): в матче был «Стоп, дышим», с нырком были нырки, ошибок нет', d2.calms >= 1 && e2.calms === d2.calms && e2.dives >= 5 && !e2.derr && !e2.errs.length && !d2.errs.length, { calms: [d2.calms, e2.calms], dives: e2.dives, err: e2.derr, errs: e2.errs.concat(d2.errs) });
+    ck(tag + 'второй ввод, с нырком (сила «сильно») и без: тот же счёт, тот же журнал, то же состояние, столько же случайных чисел', cmp(d2, e2) === '', cmp(d2, e2));
+    note('второй ввод: ' + f2 + ' кадров, «Стоп, дышим» ' + d2.calms + ' раз, из них внутри нырка ' + e2.calmIn + ', нырков ' + e2.dives + ', критик лез ' + (e2.crit ? e2.crit[0] : 0) + ' раз, отправлен на трибуну ' + (e2.crit ? e2.crit[1] : 0) + ' раз (в последнем матче прогона), случайных чисел ' + d2.rnd); }
+  note('тот же ввод: матч ' + mid + ', ' + frames + ' кадров, итог «' + a.score.trim().slice(0, 12) + '», бросков ' + shots + ', голов ' + goals + ', событий в журнале ' + a.log.length + ', нырков ' + c.dives + ', критик лез ' + (c.crit ? c.crit[0] : 0) + ' раз, отправлен ' + (c.crit ? c.crit[1] : 0) + ' раз, случайных чисел ' + a.rnd);
 }
 
 // ---------- серии кадров: вход, прицел, бросок, полёт, гол, возврат (часы виртуальные, каждый кадр снимается точно) ----------
@@ -294,6 +301,150 @@ async function heads(br) {
   }
 }
 
+
+// ---------- волна 1 «Голова от первого лица»: ворота, лёд, звук, критик, голос со скамейки, «Стоп, дышим» в нырке, плашки, настройки ----------
+// Часы виртуальные (каждый кадр по команде), поэтому числа повторяются от запуска к запуску. Вибрация телефона подменена записью вызовов.
+const VIBREC = () => { window.__vib = []; try { Object.defineProperty(Navigator.prototype, 'vibrate', { configurable: true, value: function (p) { window.__vib.push([].concat(p)); return true; } }); } catch (e) {} };
+async function w1Open(br, key, state, extra) {
+  const v = Object.assign({}, VIEWS[key], { dpr: key === 'desk' ? 1 : 2 }), T = await open(br, { view: v, init: extra ? new Function('(' + VCLOCK.toString() + ')(); (' + VIBREC.toString() + ')(); (' + extra.toString() + ')();') : new Function('(' + VCLOCK.toString() + ')(); (' + VIBREC.toString() + ')();'), state: Object.assign({ lang: process.env.SHOTLANG || 'ru' }, state || {}), locale: state && state.lang === 'en' ? 'en-US' : 'ru-RU' }), p = T.p;
+  T.st = n => p.evaluate(k => window.__step(k), n);
+  T.ev = (type, x, y, id) => p.evaluate(([type, x, y, id]) => { const c = document.getElementById('rink'), r = c.getBoundingClientRect(), ex = (c.width - 320) / 2; c.dispatchEvent(new PointerEvent(type, { pointerId: id || 12, clientX: r.left + c.clientLeft + (x + ex) / (320 + 2 * ex) * c.clientWidth, clientY: r.top + c.clientTop + y / 470 * c.clientHeight, bubbles: true, cancelable: true, pointerType: 'touch' })); }, [type, x, y, id]);
+  // шаги с удержанием состояния: шкала головы и прочее ставятся перед каждым кадром (сама игра их меняет)
+  T.hold = (n, o) => p.evaluate(([n, o]) => window.__step(n, () => { const g = window.__mvp.g(); if (!g) return; g.clock = 99; g.defs = []; g.ch = null; g.gx = 112; g.press = 0; g.rate = 0; if (g.t > 4) g.t = 4; g.mg = Object.assign({}, g.mg, { speed: 0, mirror: false }); for (const k in o) g[k] = o[k]; }), [n, o || {}]);
+  T.match = async id => { await T.st(30); if (await p.$('.hs[data-act="matches"]')) await p.click('.hs[data-act="matches"]'); await T.st(10); await p.click(`.node[data-act="match"][data-m="${id}"]`); await T.st(10);
+    for (let i = 0; i < 30 && !(await p.evaluate(() => !!window.__mvp.g() && !!document.getElementById('rink'))); i++) { const b = await p.$('[data-act="go"], [data-act="decided"], [data-skip5], [data-act="after"]'); if (b) await b.click().catch(() => {}); await T.st(10); }
+    for (let i = 0; i < 60 && !(await p.evaluate(() => { const g = window.__mvp.g(); return g.puck.s === 'ready' && g.pause <= 0; })); i++) { await T.ev('pointerdown', 160, 220, 9); await T.ev('pointerup', 160, 220, 9); await T.st(20); } };
+  T.again = async o => { for (let i = 0; i < 60 && !(await p.evaluate(() => { const g = window.__mvp.g(); return g.puck.s === 'ready' && g.pause <= 0 && !g.cn && !g.calm; })); i++) { await T.ev('pointerdown', 160, 220, 9); await T.ev('pointerup', 160, 220, 9); await T.hold(20, o || { heat: 0 }); } };
+  T.hd = () => p.evaluate(() => { const g = window.__mvp.g(), d = window.__dive; return Object.assign({ th: d.peek().cam ? d.peek().cam.th : 0, s: d.stat().s, phase: d.stat().phase, err: d.err(), heat: g.heat, breath: g.breath, crit: g.crit || null, calm: g.calm ? { hold: g.calm.hold, out: g.calm.out, n: g.calm.n, t: g.calm.t } : null, calmIn: d.calmIn() }, d.head(), { C: d.crit(), D: d.ded(), S: d.snd() }); });
+  // точка слоя надписей: насколько она закрашена (0 прозрачно, 255 сплошь) и её цвет
+  T.px = (x, y) => p.evaluate(([x, y]) => { const c = document.querySelector('.dive-hud'); if (!c) return null; const d = c.getContext('2d').getImageData(Math.round(x < 0 ? c.width + x : x), Math.round(y), 1, 1).data; return [d[0], d[1], d[2], d[3]]; }, [x, y]);
+  T.shotN = n => T.shot('volna1-' + key + '-' + n);
+  return T;
+}
+async function wave1(br) {
+  const tag = 'волна 1: ';
+  for (const key of (process.env.W1VIEWS || 'phone,small,desk').split(',')) {
+    const vt = VIEWS[key].name + ', ', first = key === 'phone';
+    // ----- ворота, лёд, красное по краям, критик, голос со скамейки
+    let T = await w1Open(br, key, { sound: true }), p = T.p; await T.match(+process.env.HEADM || 3);
+    await T.hold(3, { heat: 0 }); await T.ev('pointerdown', 240, 380); await T.ev('pointermove', 262, 402); await T.hold(50, { heat: 0, breath: 0 });
+    let h = await T.hd(); ck(tag + vt + 'холодная голова: свободные углы ворот светятся, вратарь обычного размера', h.s >= 1 && h.gl > 0.3 && h.gk < 1.01 && h.sq < 0.03 && h.ch > 0.4 && !h.err, h); await T.shotN('01-holodnaya-ugly-i-led');
+    ck(tag + vt + 'холодная голова: свободный лёд впереди подсвечен', h.ice >= 4, h.ice);
+    ck(tag + vt + 'холодная голова: сердца, гула и критика нет', h.S.beats === 0 && h.S.hum < 0.001 && h.C.vis === 0 && !(h.crit && h.crit.n), [h.S, h.crit]);
+    // плавность: голова нагревается, вратарь растёт без скачков
+    const steps = await p.evaluate(() => { const out = []; let last = window.__dive.head().gk, lastSq = window.__dive.head().sq; window.__step(70, () => { const g = window.__mvp.g(); g.clock = 99; g.defs = []; g.ch = null; g.gx = 112; g.press = 0; g.rate = 0; g.heat = 0.85; g.breath = 0; g.core = true; const q = window.__dive.head(); out.push(Math.abs(q.gk - last), Math.abs(q.sq - lastSq)); last = q.gk; lastSq = q.sq; }); return Math.max.apply(null, out); });
+    h = await T.hd(); ck(tag + vt + 'кипит: вратарь кажется крупнее, свободные углы темнее, подсветки льда и углов нет', h.gk > 1.08 && h.sq > 0.25 && h.gl < 0.03 && h.ice === 0 && !h.err, h);
+    ck(tag + vt + 'ворота меняются плавно, без скачков (самый большой шаг за кадр меньше 0,06)', steps < 0.06, steps); await T.shotN('02-kipit-vorota-szhalis');
+    // красное остаётся по краям кадра: трибуны в середине своего цвета
+    const rw = await p.evaluate(() => document.querySelector('.dive-hud').width), pc = await T.px(3, 3), pm = await T.px(rw / 2, 96), pe = await T.px(3, 235);
+    ck(tag + vt + 'красное по краям кадра и в углах, трибуны в середине своего цвета', pc && pc[3] > 110 && pc[0] > pc[2] * 3 && pm[3] < 12 && pe[3] > 25, { corner: pc, mid: pm, edge: pe });
+    // критик
+    ck(tag + vt + 'кипит: по краям всплывают мысли критика, счёт матча запомнил', h.C.on && h.C.vis >= 1 && h.crit && h.crit.n === 1 && h.crit.off === 0, [h.C, h.crit]);
+    ck(tag + vt + 'мысли критика целиком в кадре', h.C.box.every(q => q[0] >= 0 && q[0] + q[2] <= rw && q[1] > 60 && q[1] + q[3] < 340), h.C.box);
+    ck(tag + vt + 'человечек с блокнотом на трибуне виден в кадре', h.C.man && h.C.man[0] > 10 && h.C.man[0] < rw - 10 && h.C.man[1] > 20 && h.C.man[1] < 300, h.C.man);
+    ck(tag + vt + 'кипит: стучит сердце, трибуны давят, телефон вибрирует в такт', h.S.beats >= 1 && h.S.hum > 0.01 && h.S.low > 0.02 && h.S.vib >= 1 && (await p.evaluate(() => window.__vib.some(q => q.join() === '14,120,9'))) && await p.evaluate(() => window.__dive.master()), h.S);
+    // голос со скамейки: после двух с половиной секунд кипения, и не чаще раза в 20 секунд
+    await T.hold(110, { heat: 0.85, breath: 0, core: true, bark: null }); h = await T.hd(); ck(tag + vt + 'голова кипит долго: голос со скамейки облачком', h.D.n === 1 && h.D.t > 0 && /Выдохни|Breathe/.test(h.D.txt), h.D); await T.shotN('03-kritik-i-golos-so-skamejki');
+    await T.hold(420, { heat: 0.85, breath: 0, core: true, bark: null }); h = await T.hd(); ck(tag + vt + 'голос со скамейки не повторяется раньше чем через 20 секунд', h.D.n === 1 && h.D.t === 0, h.D);
+    if (first) { await T.hold(800, { heat: 0.85, breath: 0, core: true, bark: null }); await p.waitForTimeout(700); h = await T.hd(); ck(tag + vt + 'через 20 секунд тренер говорит снова, вторая реплика Деда с записанным голосом', h.D.n === 2 && /остуди/.test(h.D.txt) && h.D.voice === 1, h.D); await T.hold(170, { heat: 0.85, breath: 0, core: true, bark: null }); }
+    // выдох отправляет критика на трибуну
+    h = await T.hd(); const n0 = h.crit.n, off0 = h.crit.off; ck(tag + vt + 'критик лезет всё время, пока голова кипит (один заход)', h.C.on && n0 === 1, [h.C, h.crit]);
+    await T.hold(14, { heat: 0.85, breath: 0.95, core: true }); h = await T.hd(); ck(tag + vt + 'выдох: мысли критика летят к человечку с блокнотом, звук глохнет', h.C.fly >= 1 && !h.C.on && h.crit.off === off0 + 1 && h.S.lp < 3000 && h.S.br > 0.005, [h.C, h.crit, h.S]); await T.shotN('04-vydoh-kritik-uletaet');
+    await T.hold(40, { heat: 0.85, breath: 0.95, core: true }); h = await T.hd(); ck(tag + vt + 'после отправки человечек записывает', h.C.fly === 0 && h.C.wr > 0 && h.C.vis === 0, h.C); await T.shotN('05-chelovechek-zapisyvaet');
+    // выдох кончился, голова всё ещё кипит: критик возвращается (второй заход), «Характер» отправляет его снова
+    await T.hold(150, { heat: 0.85, breath: 0, core: true }); h = await T.hd(); ck(tag + vt + 'голова всё ещё кипит: критик вернулся, это второй заход', h.C.on && h.crit.n === n0 + 1 && h.S.lp > 15000, [h.C, h.crit, h.S.lp]);
+    const cb = await p.evaluate(() => (document.getElementById('rink').width - 320) / 2); await T.ev('pointerdown', 262 + cb, 418, 15); await T.ev('pointerup', 262 + cb, 418, 15); await T.hold(4, {}); h = await T.hd();
+    ck(tag + vt + '«Характер»: критик отправлен на трибуну второй раз', h.flash > 0 && h.crit.off === off0 + 2 && !h.C.on, [h.crit, h.C]); await T.hold(8, {}); await T.shotN('06-harakter-kritik-uletaet');
+    // пауза: звук головы затихает
+    await T.hold(60, { heat: 0.85, breath: 0, core: true }); const sA = (await T.hd()).S; await p.waitForTimeout(900); const sB = (await T.hd()).S;
+    ck(tag + vt + 'кадры остановились (пауза): гул, нажим трибун и дыхание затихают сами', sB.humG < 0.004 && sB.lowG < 0.004 && sB.brG < 0.004 && sB.beats === sA.beats, { sA, sB });
+    // штанга: телефон вибрирует
+    await T.ev('pointerup', 262, 402); await T.hold(120, { heat: 0 }); await T.again(); await p.evaluate(() => { window.__vib.length = 0; });
+    await T.ev('pointerdown', 240, 380); await T.ev('pointermove', 262, 402); await T.hold(30, { heat: 0, breath: 0 }); await T.ev('pointerup', 262, 402);
+    await p.evaluate(() => window.__step(80, () => { const g = window.__mvp.g(); if (g && g.puck && g.puck.s === 'fly') { g.puck.x = 104; g.puck.vx = 0; } }));
+    ck(tag + vt + 'удар в штангу: телефон вибрирует', await p.evaluate(() => window.__mvp.log().slice(-6).some(q => q.e === 'miss' && q.kind === 'post') && window.__vib.some(q => q.join() === '24,40,18')), await p.evaluate(() => [window.__vib, window.__mvp.log().slice(-4)]));
+    ck(tag + vt + 'ошибок страницы и консоли нет', !T.errs.length && !T.cons.length && !(await p.evaluate(() => window.__dive.err())), T.errs.concat(T.cons).slice(0, 4)); await T.close();
+
+    // ----- «Стоп, дышим» внутри нырка: те же времена и тот же итог, что у тёмного экрана
+    const calmRun = async (dive, shots) => { const T = await w1Open(br, key, { calmN: 0, dive: dive, sound: false }), p = T.p; await T.match(+process.env.HEADM || 3);
+      await T.hold(3, { heat: 0 }); await T.ev('pointerdown', 240, 380); await T.ev('pointermove', 262, 402); await T.hold(40, { heat: 0, breath: 0 });
+      const res = { dive };
+      // голова стала красной во время прицела: с этого кадра считаем
+      res.frames = await p.evaluate(() => { let n = 0, on = -1, hold = -1, out = -1, end = -1; const c = document.getElementById('rink'), r = c.getBoundingClientRect(), pe = t => c.dispatchEvent(new PointerEvent(t, { pointerId: 12, clientX: r.left + r.width * 0.75, clientY: r.top + r.height * 0.85, bubbles: true, cancelable: true, pointerType: 'touch' }));
+        window.__w1 = { deepAtStart: window.__dive.on() && window.__dive.deep() }; window.__mvp.g().heat = 0.7;
+        window.__step(30, () => { const g = window.__mvp.g(); n++; if (g.calm && on < 0) { on = n; window.__w1.inDive = window.__dive.calmIn(); window.__w1.heat0 = g.heat; } }); return { on }; });
+      if (shots) { await T.st(60); await T.shotN('07-stop-dyshim-v-nyrke-nachalo'); } else await T.st(60);
+      res.a = await T.hd(); res.w = await p.evaluate(() => window.__w1);
+      res.dark = await p.evaluate(() => { const c = document.getElementById('rink'), d = c.getContext('2d').getImageData(8, 300, 1, 1).data; return d[0] + d[1] + d[2]; });
+      res.hudA = dive ? await T.px(8, 300) : null;
+      await T.ev('pointerup', 262, 402); await T.st(5); await T.ev('pointerdown', 200, 380, 21); await T.st(90); res.b = await T.hd(); if (shots) await T.shotN('08-stop-dyshim-v-nyrke-vydoh');
+      // до конца выдоха и до конца «Голова остыла»: сколько кадров от нажатия до конца
+      res.t = await p.evaluate(() => { let n = 90, out = -1, end = -1; window.__step(400, () => { const g = window.__mvp.g(); n++; if (g.calm && g.calm.out > 0 && out < 0) out = n; if (!g.calm && end < 0) { end = n; window.__w1.heat1 = g.heat; window.__w1.crit = g.crit ? Object.assign({}, g.crit) : null; } if (out > 0 && n === out + 40) window.__w1.mid = { C: window.__dive.crit(), ph: window.__dive.stat().phase, s: window.__dive.stat().s }; }); return { out, end }; });
+      if (shots) { /* кадр «Голова остыла» снимается отдельным проходом ниже */ }
+      res.w = await p.evaluate(() => window.__w1); res.calmN = await p.evaluate(() => window.__mvp.s().calmN); res.log = await p.evaluate(() => window.__mvp.log().filter(q => /^calm_/.test(q.e)).map(q => q.e + ':' + (q.m || '') + ':' + (q.ok == null ? '' : q.ok)));
+      await T.ev('pointerup', 200, 380, 21); res.end = await T.hd(); await T.st(120); res.after = await T.hd();
+      // после выдоха нырок снова работает
+      if (dive) { await T.again({ heat: 0.2 }); await T.ev('pointerdown', 240, 380); await T.ev('pointermove', 262, 402); await T.hold(40, { heat: 0.2, breath: 0 }); res.re = await T.hd(); await T.ev('pointerup', 262, 402); }
+      res.errs = T.errs.concat(T.cons); res.derr = await p.evaluate(() => window.__dive.err()); await T.close(); return res; };
+    const cd = await calmRun(true, true), ct = await calmRun(false, false);
+    ck(tag + vt + '«Стоп, дышим» застал в нырке: выдох идёт внутри нырка, камера остаётся в голове, тёмного экрана нет', cd.w.deepAtStart && cd.w.inDive && cd.a.phase === 'calm' && cd.a.s >= 1 && cd.a.calmIn && cd.hudA && cd.hudA[3] < 200, { w: cd.w, phase: cd.a.phase, s: cd.a.s, hudA: cd.hudA });
+    ck(tag + vt + 'без нырка тёмный экран остался', !ct.w.inDive && ct.dark < 60 && ct.a.calm, { w: ct.w, dark: ct.dark });
+    ck(tag + vt + 'в нырке на выдохе: пар и кольцо у метки растут вместе с выдохом, критик был', cd.b.breath > 0.3 && cd.b.calm && cd.b.calm.hold > 0.3 && cd.b.crit && cd.b.crit.n >= 1, { breath: cd.b.breath, calm: cd.b.calm, crit: cd.b.crit });
+    ck(tag + vt + 'выдох закончен: критик улетел на трибуну, человечек записывает', cd.w.mid && cd.w.mid.ph === 'calm' && (cd.w.mid.C.wr > 0 || cd.w.mid.C.fly > 0) && cd.w.crit && cd.w.crit.off >= 1, [cd.w.mid, cd.w.crit]);
+    ck(tag + vt + 'те же времена, что у тёмного экрана (кадр начала, конца выдоха и конца «Голова остыла»)', cd.frames.on === ct.frames.on && cd.t.out === ct.t.out && cd.t.end === ct.t.end && cd.t.out > 150 && cd.t.end > cd.t.out + 140, { dive: [cd.frames, cd.t], top: [ct.frames, ct.t] });
+    ck(tag + vt + 'тот же итог для головы и тот же журнал, что у тёмного экрана', cd.w.heat1 === ct.w.heat1 && cd.w.heat1 <= 0.3 && cd.calmN === 1 && ct.calmN === 1 && cd.log.join() === ct.log.join() && /calm_off:red:1/.test(cd.log.join()), { dive: [cd.w.heat1, cd.calmN, cd.log], top: [ct.w.heat1, ct.calmN, ct.log] });
+    ck(tag + vt + 'после выдоха камера возвращается наверх, новый прицел снова ныряет', cd.after.s === 0 && !cd.after.phase && cd.re && cd.re.s >= 1 && cd.re.phase === 'aim', [cd.after.s, cd.after.phase, cd.re && cd.re.phase]);
+    ck(tag + vt + '«Стоп, дышим»: ошибок нет', !cd.errs.length && !ct.errs.length && !cd.derr, cd.errs.concat(ct.errs).slice(0, 4));
+    // кадры «Голова остыла» и тёмного экрана
+    T = await w1Open(br, key, { calmN: 0 }); p = T.p; await T.match(+process.env.HEADM || 3); await T.hold(3, { heat: 0 }); await T.ev('pointerdown', 240, 380); await T.ev('pointermove', 262, 402); await T.hold(40, { heat: 0, breath: 0 }); await p.evaluate(() => { window.__mvp.g().heat = 0.7; }); await T.st(90); await T.ev('pointerup', 262, 402); await T.ev('pointerdown', 200, 380, 21); await T.st(215); await T.shotN('09-stop-dyshim-v-nyrke-golova-ostyla'); await T.st(190); await T.ev('pointerup', 200, 380, 21); await T.close();
+    if (first) { T = await w1Open(br, key, { calmN: 0 }); p = T.p; await T.match(+process.env.HEADM || 3); await T.hold(3, { heat: 0 }); await p.evaluate(() => { window.__mvp.g().heat = 0.7; }); await T.st(100); await T.shotN('10-stop-dyshim-vne-nyrka-tyomnyj-ekran'); await T.close(); }
+
+    // ----- плашки у нижнего края в нырке полупрозрачные
+    T = await w1Open(br, key, {}); p = T.p; await T.match(+process.env.HEADM || 3); await T.hold(3, { heat: 0.2, core: false }); await T.ev('pointerdown', 240, 380); await T.ev('pointermove', 262, 402); await T.hold(40, { heat: 0.2, breath: 0, core: false, strip: null });
+    const stripY = await p.evaluate(() => { const g = window.__mvp.g(); return g.strip ? 366 : 441; }), sp = await T.px(14, stripY + 20), dk = await p.evaluate(() => { const c = document.querySelector('.dive-hud'), x = c.getContext('2d'), ex = (c.width - 320) / 2, d = x.getImageData(Math.round(320 - 118 - 6 - 84 + ex + 3), 396 + 38, 1, 1).data; return [d[0], d[1], d[2], d[3]]; });
+    ck(tag + vt + 'строка «заряд характера» в нырке полупрозрачная', sp && sp[3] > 40 && sp[3] < 170, sp);
+    ck(tag + vt + 'кнопка «ФИНТ» в нырке полупрозрачная, пока её рано жать', dk && (dk[3] === 0 || dk[3] < 170), dk); await T.shotN('11-plashki-poluprozrachnye');
+    await T.close();
+  }
+  // ----- настройки: сила эффектов, нырок только на полном фокусе, вибрация
+  for (const lang of ['ru', 'en']) {
+    const T = await open(br, { view: VIEWS.phone, state: { lang }, locale: lang === 'en' ? 'en-US' : 'ru-RU', init: VIBREC }), p = T.p, vt = lang === 'en' ? 'английский, ' : '';
+    await p.evaluate(() => { const e = document.createElement('button'); e.setAttribute('data-act', 'settings'); e.style.display = 'none'; document.getElementById('app').appendChild(e); e.click(); }); await T.wait(300);
+    const tx = async k => { const b = await p.$('[data-act="tgl"][data-k="' + k + '"]'); return b ? (await b.textContent()) : ''; }, cyr = t => /[А-Яа-яЁё]/.test(t), seq = [];
+    for (let i = 0; i < 4; i++) { seq.push(await tx('dvfx')); await p.click('[data-act="tgl"][data-k="dvfx"]'); await T.wait(120); }
+    ck(tag + vt + 'настройки: сила эффектов идёт по кругу средне, сильно, слабо, средне и запоминается', (lang === 'en' ? /MEDIUM/.test(seq[0]) && /HIGH/.test(seq[1]) && /LOW/.test(seq[2]) && /MEDIUM/.test(seq[3]) && !seq.some(cyr) : /СРЕДНЕ/.test(seq[0]) && /СИЛЬНО/.test(seq[1]) && /СЛАБО/.test(seq[2]) && /СРЕДНЕ/.test(seq[3])) && await p.evaluate(() => window.__mvp.s().dvFx === 2 && JSON.parse(localStorage.getItem('ce-season-mvp-3')).dvFx === 2), seq);
+    await p.click('[data-act="tgl"][data-k="dvfx"]'); await p.click('[data-act="tgl"][data-k="dvfx"]'); await T.wait(120);   // вернули «средне»
+    const f0 = await tx('dvfull'); await p.click('[data-act="tgl"][data-k="dvfull"]'); await T.wait(120); const f1 = await tx('dvfull');
+    ck(tag + vt + 'настройки: «нырок только на полном фокусе» выключен по умолчанию, включается и запоминается', (lang === 'en' ? /FULL FOCUS: OFF/.test(f0) && /FULL FOCUS: ON/.test(f1) && !cyr(f0 + f1) : /ФОКУСЕ: ВЫКЛЮЧЕНО/.test(f0) && /ФОКУСЕ: ВКЛЮЧЕНО/.test(f1)) && await p.evaluate(() => window.__mvp.s().dvFull === true), [f0, f1]);
+    const v0 = await tx('vib'); await p.click('[data-act="tgl"][data-k="vib"]'); await T.wait(120); const v1 = await tx('vib');
+    ck(tag + vt + 'настройки: вибрация включена по умолчанию, выключается и запоминается', (lang === 'en' ? /VIBRATION: ON/.test(v0) && /VIBRATION: OFF/.test(v1) && !cyr(v0 + v1) : /ВИБРАЦИЯ: ВКЛЮЧЕНА/.test(v0) && /ВИБРАЦИЯ: ВЫКЛЮЧЕНА/.test(v1)) && await p.evaluate(() => window.__mvp.s().vib === false), [v0, v1]);
+    if (lang === 'ru') await T.shot('volna1-nastrojki'); ck(tag + vt + 'настройки: ошибок нет', !T.errs.length && !T.cons.length && !T.leaks.length, T.errs.concat(T.cons, T.leaks).slice(0, 4)); await T.close();
+  }
+  // без вибрации в телефоне строки «Вибрация» в настройках нет, игра молчит
+  { const T = await open(br, { view: VIEWS.phone, init: () => { try { delete Navigator.prototype.vibrate; } catch (e) {} } }); await T.p.evaluate(() => { const e = document.createElement('button'); e.setAttribute('data-act', 'settings'); e.style.display = 'none'; document.getElementById('app').appendChild(e); e.click(); }); await T.wait(300);
+    const has = await T.p.evaluate(() => typeof navigator.vibrate); ck(tag + 'телефон без вибрации: строки в настройках нет, ошибок нет', has === 'function' || (!(await T.p.$('[data-act="tgl"][data-k="vib"]')) && !T.errs.length), has); await T.close(); }
+  // сила эффектов и «только на полном фокусе» в матче; вибрация выключена
+  { const run = async st => { const T = await w1Open(br, 'phone', Object.assign({ sound: true }, st)), p = T.p; await T.match(3); await T.hold(3, { heat: 0 }); await T.ev('pointerdown', 240, 380); await T.ev('pointermove', 262, 402); await T.hold(12, { heat: 0.85, breath: 0, wasFull: false }); const early = await T.hd(); await T.hold(70, { heat: 0.85, breath: 0, wasFull: !!st.full }); const h = await T.hd(), vib = await p.evaluate(() => window.__vib.length); if (st.shot) await T.shot(st.shot); const e = T.errs.concat(T.cons); await T.close(); return { early, h, vib, e }; };
+    const lo = await run({ dvFx: 0, shot: 'volna1-sila-slabo' }), mid = await run({}), hi = await run({ dvFx: 2, shot: 'volna1-sila-silno' }), nv = await run({ vib: false }), ff = await run({ dvFull: true }), ff2 = await run({ dvFull: true, full: true });
+    ck(tag + 'сила эффектов: слабо, средне, сильно дают разную силу (поле зрения, вратарь)', lo.h.fx < mid.h.fx && mid.h.fx < hi.h.fx && lo.h.gk < mid.h.gk && mid.h.gk < hi.h.gk && lo.h.th > mid.h.th && mid.h.th > hi.h.th && !lo.e.length && !hi.e.length, [lo.h.fx, lo.h.gk, lo.h.th, mid.h.gk, mid.h.th, hi.h.fx, hi.h.gk, hi.h.th]);
+    ck(tag + 'вибрация выключена в настройках: телефон не вибрирует', nv.vib === 0 && mid.vib > 0, [nv.vib, mid.vib]);
+    ck(tag + '«нырок только на полном фокусе»: до полного фокуса вид сверху, на полном фокусе камера в голове', ff.h.s === 0 && !ff.h.phase && ff2.early.s === 0 && ff2.h.s >= 1 && ff2.h.phase === 'aim' && mid.early.s > 0, [ff.h.s, ff.h.phase, ff2.early.s, ff2.h.s, mid.early.s]); }
+  // звук выключен: ни сердца, ни гула
+  { const T = await w1Open(br, 'phone', { sound: false }); await T.match(3); await T.hold(3, { heat: 0 }); await T.ev('pointerdown', 240, 380); await T.ev('pointermove', 262, 402); await T.hold(80, { heat: 0.85, breath: 0 }); const h = await T.hd(), vib = await T.p.evaluate(() => window.__vib.length);
+    ck(tag + 'звук игры выключен: сердце не стучит, гула нет, вибрации нет, критик на месте', h.S.beats === 0 && h.S.humG === 0 && vib === 0 && h.C.on && !T.errs.length, [h.S, vib]); await T.close(); }
+  // английская версия: критик, голос со скамейки, «Стоп, дышим» в нырке
+  { const T = await w1Open(br, 'phone', { lang: 'en', calmN: 3 }), p = T.p; await T.match(3); await T.hold(3, { heat: 0 }); await T.ev('pointerdown', 240, 380); await T.ev('pointermove', 262, 402); const seen = {}; let dtx = '';
+    for (let i = 0; i < 40; i++) { await T.hold(40, { heat: 0.85, breath: 0, core: true, bark: null }); const h = await T.hd(); h.C.texts.forEach(t => { seen[t] = 1; }); if (h.D.t > 0) dtx = h.D.who + ': ' + h.D.txt; if (i === 5) await T.shotN('12-en-kritik'); }
+    const all = Object.keys(seen); ck(tag + 'английский: мысли критика переведены (видели ' + all.length + ' из 10), русских букв нет', all.length >= 8 && !all.some(t => /[А-Яа-яЁё]/.test(t)) && !T.leaks.length, all.concat(T.leaks));
+    ck(tag + 'английский: голос со скамейки переведён', /GRAMPS: /.test(dtx) && !/[А-Яа-яЁё]/.test(dtx) && (await T.hd()).D.voice === 0, dtx); note('английский, критик: ' + all.join(' | ')); await T.close();
+    const T2 = await w1Open(br, 'phone', { lang: 'en', calmN: 0 }); await T2.match(3); await T2.hold(3, { heat: 0 }); await T2.ev('pointerdown', 240, 380); await T2.ev('pointermove', 262, 402); await T2.hold(40, { heat: 0, breath: 0 }); await T2.p.evaluate(() => { window.__mvp.g().heat = 0.7; }); await T2.st(90); await T2.shotN('13-en-stop-dyshim'); await T2.ev('pointerup', 262, 402); await T2.ev('pointerdown', 200, 380, 21); await T2.st(215); await T2.shotN('14-en-golova-ostyla'); await T2.st(200);
+    ck(tag + 'английский: «Стоп, дышим» в нырке без русских букв и ошибок', !T2.leaks.length && !T2.errs.length && !T2.cons.length, T2.leaks.concat(T2.errs, T2.cons).slice(0, 5)); await T2.close(); }
+  // русские тексты: все десять мыслей критика показываются, длинного тире нет
+  { const T = await w1Open(br, 'phone', {}); await T.match(3); await T.hold(3, { heat: 0 }); await T.ev('pointerdown', 240, 380); await T.ev('pointermove', 262, 402); const seen = {};
+    for (let i = 0; i < 60; i++) { await T.hold(30, { heat: 0.85, breath: 0, core: true, bark: null }); (await T.hd()).C.texts.forEach(t => { seen[t] = 1; }); }
+    const all = Object.keys(seen); ck(tag + 'все десять мыслей критика показываются, длинного тире в них нет', all.length === 10 && !all.some(t => /\u2014/.test(t)), all); note('критик: ' + all.join(' | ')); await T.close(); }
+}
+
 // ---------- время кадра ----------
 async function perf(br) {
   const tag = 'скорость: ';
@@ -306,22 +457,26 @@ async function perf(br) {
     const ft = async () => { const q = await T.G(() => { const q = window.__ft; const r = { ms: q.n ? q.ms / q.n : 0, w: q.w, n: q.n }; q.n = 0; q.ms = 0; q.w = 0; return r; }); return q; };
     await T.wait(400); await ft(); const top = await meas(1500, false), ftTop = await ft();
     await T.aim(10); await T.deep(); await T.G(() => { const g = window.__mvp.g(); g.clock = 99; }); await ft(); const dv = await meas(1500, false), ftDv = await ft(); await T.G(() => { const g = window.__mvp.g(); g.clock = 99; }); const dvF = await meas(1500, true), ftF = await ft();
+    // кипящая голова: красные края, критик, сердце, тёмные углы ворот (волна 1)
+    await T.G(() => { window.__hotI = setInterval(() => { const g = window.__mvp.g(); if (g) { g.heat = 0.85; g.clock = 99; g.breath = 0; g.wasFull = false; g.over = 0; } }, 12); }); await T.wait(900); await ft(); const dvH = await meas(1500, false), ftH = await ft(), crH = await T.G(() => { clearInterval(window.__hotI); return window.__dive.crit ? window.__dive.crit().on : null; });
     await T.allUp(); const s = await T.stat();
-    note('скорость, ' + VIEWS[key].name + ': вид сверху ' + top.fps.toFixed(0) + ' к/с, кадр игры ' + ftTop.ms.toFixed(2) + ' мс (худший ' + ftTop.w.toFixed(1) + '); в нырке ' + dv.fps.toFixed(0) + ' к/с, кадр игры ' + ftDv.ms.toFixed(2) + ' мс (худший ' + ftDv.w.toFixed(1) + '), из них слой ' + dv.layer.toFixed(2) + ' мс; с ожиданием видеокарты кадр ' + ftF.ms.toFixed(2) + ' мс (худший ' + ftF.w.toFixed(1) + '), слой ' + dvF.layer.toFixed(2) + ' мс (худший ' + dvF.layerWorst.toFixed(1) + '); треугольников ' + dvF.tris + '; подготовка сцены в начале матча ' + s.warmMs.toFixed(1) + ' мс');
+    note('скорость, ' + VIEWS[key].name + ': вид сверху ' + top.fps.toFixed(0) + ' к/с, кадр игры ' + ftTop.ms.toFixed(2) + ' мс (худший ' + ftTop.w.toFixed(1) + '); в нырке ' + dv.fps.toFixed(0) + ' к/с, кадр игры ' + ftDv.ms.toFixed(2) + ' мс (худший ' + ftDv.w.toFixed(1) + '), из них слой ' + dv.layer.toFixed(2) + ' мс; с ожиданием видеокарты кадр ' + ftF.ms.toFixed(2) + ' мс (худший ' + ftF.w.toFixed(1) + '), слой ' + dvF.layer.toFixed(2) + ' мс (худший ' + dvF.layerWorst.toFixed(1) + '); с кипящей головой кадр ' + ftH.ms.toFixed(2) + ' мс (худший ' + ftH.w.toFixed(1) + '), слой ' + dvH.layer.toFixed(2) + ' мс; треугольников ' + dvF.tris + '; подготовка сцены в начале матча ' + s.warmMs.toFixed(1) + ' мс');
     ck(tag + VIEWS[key].name + ': в нырке кадр игры в среднем короче 8 мс, скорость не ниже 50 к/с', ftDv.ms < 8 && dv.fps >= 50, { ftDv, dv });
+    ck(tag + VIEWS[key].name + ': с кипящей головой (красные края, критик) кадр игры в среднем короче 8 мс, скорость не ниже 50 к/с', ftH.ms < 8 && dvH.fps >= 50 && crH !== false, { ftH, dvH, crH });
     ck(tag + VIEWS[key].name + ': подготовка сцены в начале матча короче 60 мс, худший кадр слоя короче 25 мс', s.warmMs < 60 && dvF.layerWorst < 25, { warm: s.warmMs, worst: dvF.layerWorst });
     await T.close();
   }
 }
 
 (async () => {
-  const br = await chromium.launch({ args: ['--enable-precise-memory-info'] });
+  const br = await chromium.launch({ args: ['--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required'] });
   try {
     for (const key of ['phone', 'small', 'desk']) if (ONLY.indexOf(key) >= 0) await viewRun(br, key);
     if (ONLY.indexOf('misc') >= 0) await misc(br);
     if (ONLY.indexOf('det') >= 0) await det(br);
     if (ONLY.indexOf('perf') >= 0) await perf(br);
     if (ONLY.indexOf('head') >= 0) await heads(br);
+    if (ONLY.indexOf('w1') >= 0) await wave1(br);
     if (SHOTS) await shots(br);
   } catch (e) { fail++; console.log('FAIL проверка оборвалась :: ' + (e && e.stack || e)); }
   await br.close();

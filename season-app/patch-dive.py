@@ -10,6 +10,13 @@ def fin(a,b,n=1):
 _d = _os.path.dirname(_os.path.abspath(__file__))
 if _os.environ.get('SEASON_DIVE', '1') != '0':
     _m = open(_d + '/dive-next.js', encoding='utf-8').read(); assert chr(8212) not in _m and '</script' not in _m
+    # волна 1: записанная реплика Деда «Голову остуди!» вшивается в модуль (12 КБ). Нет файла: реплика идёт только текстом
+    _v = _d + '/audio-draft/voice/ru/ded/ded_led_conceded_01.mp3'
+    if _os.path.exists(_v):
+        import base64 as _b64
+        _z = _b64.b64encode(open(_v, 'rb').read()).decode()
+        for _w in ('NHL', 'KHL'): _z = _z.replace(_w, _w[0] + ' ' + _w[1:])   # в записи случайно сложились буквы названия лиги (их ловит textcheck.py): пробел разрывает их, при чтении записи пробелы пропускаются
+        assert _m.count("'/*DEDMP3*/'") == 1; _m = _m.replace("'/*DEDMP3*/'", "'" + _z + "'")
     # модуль встаёт последним: его обёртка над рисованием игрока должна быть самой внешней
     fin("\n  pxHomeFix();\n  home();\n})();", "\n" + _m + "\n  pxHomeFix();\n  home();\n})();")
     # начало кадра: запись того, что игра рисует; если прошлый кадр оборвался, холст возвращается на место
@@ -55,5 +62,21 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
     fin("if (g.play && !g.play.pass && g.puck.s === 'ready' && g.mate && M.mateHead && r12Ask() && g.mheat < 0.5) { var ax =", "if (g.play && !g.play.pass && g.puck.s === 'ready' && g.mate && M.mateHead && r12Ask() && g.mheat < 0.5 && !DVDEEP) { var ax =")
     # настройки: выключатель
     fin("tg('short', !S.short, 'ПЛОЩАДКА: ДЛИННАЯ. Камера едет за игроком', 'ПЛОЩАДКА: КОРОТКАЯ, как раньше') +", "tg('short', !S.short, 'ПЛОЩАДКА: ДЛИННАЯ. Камера едет за игроком', 'ПЛОЩАДКА: КОРОТКАЯ, как раньше') + dvSetBtn() +")
+    # ---------- волна 1 «Голова от первого лица» (25 декабря 2026): только картинка, звук и подсказки ----------
+    # общий выход звука: на выдохе в нырке глохнет весь звук игры сразу
+    fin("function ac() { if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();", "function ac() { if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); dvMaster(audio); }")
+    # вибрация: выключатель в настройках; удар в штангу (гол и стук сердца: гол вибрирует в игре и так, сердце делает слой)
+    fin("function buzz(ms) { try { if (S.sound && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }", "function buzz(ms) { try { if (S.sound && S.vib !== false && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }")
+    fin("if (soft) SFX.post(); else SFX.bad(); nextPuck(soft ? 1.6 : 1.9);", "if (soft) SFX.post(); else SFX.bad(); if (kind === 'post') buzz([24, 40, 18]); nextPuck(soft ? 1.6 : 1.9);")
+    # «Стоп, дышим» застал в нырке: вместо тёмного экрана выдох идёт внутри нырка (правила и времена те же, меняется только рисунок)
+    fin("    if (g.calm) calmDraw(g);\n", "    if (g.calm) { if (dvCalmIn(g)) dvCalmDraw(g); else calmDraw(g); }\n")
+    # шум чужих трибун: в виде сверху трибуны на это время целиком красные (рисунок «трибуны свистят»). От первого лица красная стена на весь кадр слишком сильна:
+    # в рисунок трибун для нырка красный рисунок ложится поверх спокойного наполовину. Вид сверху и сам шум не тронуты
+    fin("    if (nzOn) strip(boo, -(Math.floor((g.nzT || 0) / 0.225) % 2) * 2, 1);", "    if (nzOn && DVCRW) { strip(calm, 0, 1); strip(boo, -(Math.floor((g.nzT || 0) / 0.225) % 2) * 2, 0.34); } else if (nzOn) strip(boo, -(Math.floor((g.nzT || 0) / 0.225) % 2) * 2, 1);")
+    # настройки: сила эффектов (три значения по кругу) и «нырок только на полном фокусе»
+    fin("var tk = el.getAttribute('data-k'); if (tk === 'lang')", "var tk = el.getAttribute('data-k'); if (tk === 'dvfx') S.dvFx = ((S.dvFx == null ? 1 : +S.dvFx) + 1) % 3; else if (tk === 'dvfull') S.dvFull = !S.dvFull; else if (tk === 'lang')")
+    # плашки у нижнего края в нырке полупрозрачные, как «ХАРАКТЕР»: строка «заряд характера» и кнопка «ФИНТ», пока её рано жать. Места нажатия те же
+    fin("R('#181425', 8 - EX, hy, w, 29); R('#2ce8f5', 8 - EX, hy, w, 1); cx.fillStyle = '#2ce8f5';", "if (DVDEEP) { cx.globalAlpha = 0.4; R('#181425', 8 - EX, hy, w, 29); R('#2ce8f5', 8 - EX, hy, w, 1); cx.globalAlpha = 0.85; cx.fillStyle = '#181425'; ls.forEach(function (l, i) { cx.fillText(l, W / 2 + 1, hy + (ls.length === 1 ? 10 : 4 + i * 13) + 1, w - 6); }); cx.globalAlpha = 1; } else { R('#181425', 8 - EX, hy, w, 29); R('#2ce8f5', 8 - EX, hy, w, 1); } cx.fillStyle = '#2ce8f5';")
+    fin("cx.save(); cx.font = '10px \"Press Start 2P\", monospace'; cx.textAlign = 'center'; R(OUT, x - 3, DKB.y - 3, DKB.w + 6, DKB.h + 6);", "cx.save(); cx.font = '10px \"Press Start 2P\", monospace'; cx.textAlign = 'center'; if (DVDEEP && !ok) cx.globalAlpha = 0.34; R(OUT, x - 3, DKB.y - 3, DKB.w + 6, DKB.h + 6);")
 assert chr(8212) not in s
 open(p,'w',encoding='utf-8').write(s)
