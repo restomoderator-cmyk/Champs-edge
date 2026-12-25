@@ -9,7 +9,7 @@ def fin(a,b,n=1):
     assert s.count(a)==n,(s.count(a),a[:90]); s=s.replace(a,b)
 _d = _os.path.dirname(_os.path.abspath(__file__))
 if _os.environ.get('SEASON_DIVE', '1') != '0':
-    _m = open(_d + '/dive-next.js', encoding='utf-8').read(); assert chr(8212) not in _m and '</script' not in _m
+    _m = open(_d + '/dive-next.js', encoding='utf-8').read() + open(_d + '/dive3-next.js', encoding='utf-8').read(); assert chr(8212) not in _m and '</script' not in _m   # часть 3 (волна 3): скамейка, вспышки памяти, экраны после матча
     # волна 1: записанная реплика Деда «Голову остуди!» вшивается в модуль (12 КБ). Нет файла: реплика идёт только текстом
     _v = _d + '/audio-draft/voice/ru/ded/ded_led_conceded_01.mp3'
     if _os.path.exists(_v):
@@ -116,5 +116,11 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
     fin("cx.save(); cx.translate(0, U3DY); cx.font = '14px \"Press Start 2P\", monospace'; if (cx.measureText(g.msg).width > W - 8 + 2 * EX) cx.font = '10px \"Press Start 2P\", monospace'; if (typeof u3MsgPlate === 'function') u3MsgPlate(g);",
         "cx.save(); cx.translate(0, DVDEEP ? dvMsgDy(g) : U3DY); cx.font = '14px \"Press Start 2P\", monospace'; if (cx.measureText(g.msg).width > W - 8 + 2 * EX) cx.font = '10px \"Press Start 2P\", monospace'; if (DVDEEP) dvMsgPlate(g); else if (typeof u3MsgPlate === 'function') u3MsgPlate(g);")
     fin("var sw = Math.min(W - 8 + 2 * EX, w + 14); R('#181425', W / 2 - sw / 2, 172, sw, 8 + lh * ls.length);", "var sw = Math.min(W - 8 + 2 * EX, w + 14); R(DVDEEP ? 'rgba(24,20,37,.7)' : '#181425', W / 2 - sw / 2, 172, sw, 8 + lh * ls.length);")
+    # ---------- волна 3 «Вне броска» (25 декабря 2026): только картинка и необязательные экраны после матча ----------
+    # скамейка между периодами: карточку «СКАМЕЙКА» в нырке рисует связка (вид с лавки, тренер, та же строка); пауза, её длительность и всё остальное прежние
+    fin("    uiCutTop(g); if (g.pause > 0 && g.pauseText) uiCard(g);\n", "    uiCutTop(g); if (g.pause > 0 && g.pauseText) { if (dvBenchIn(g)) dvBenchDraw(g); else uiCard(g); }\n")
+    # экран итога: необязательные кнопки «Что было в голове» и «Повтор гола от первого лица» (очков и наград не дают)
+    fin("      resMore(uiPlanQuiet(g, r, m) + fxResult(g, r, m) +", "      dvResult(g, r, m) + resMore(uiPlanQuiet(g, r, m) + fxResult(g, r, m) +")
+    fin("    if (p3Act(a) || giftAct(a, el) ||", "    if (dvAct(a, el) || p3Act(a) || giftAct(a, el) ||")
 assert chr(8212) not in s
 open(p,'w',encoding='utf-8').write(s)

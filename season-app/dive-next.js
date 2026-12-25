@@ -237,6 +237,8 @@
     var fxK = 1, tt = 0, sqS = 0, glS = 0, gkS = 1, chS = 0, sqHold = 0, ICE = null, iceKey = '', iceN = 0, markP = null, calmK = 0,
       CR = { on: false, cool: 0, next: 0, ph: [], fly: [], wr: 0, last: -1, sd: 4711, man: null, top: null, side: 0 }, DD = { hot: 0, at: 0, t: 0, txt: '', who: '', i: -1, n: 0, voice: 0 },
       HB = { next: 0 }, SND = { beats: 0, lp: 20000, hum: 0, low: 0, br: 0, vib: 0 }, BRN = null, muffOn = false, DEDB = null, dedBusy = false;
+    /* волна 3 «Вне броска»: скамейка между периодами от первого лица (bench), повтор гола из записи (rep), вспышка памяти (mem). Только картинка: из состояния матча слой только читает */
+    var REP = null, BN = null, bnOut = false, MEMS = { a: 0, n: 0, was: null, box: null };
     function crnd() { CR.sd = (CR.sd * 1103515245 + 12345) & 0x7fffffff; return CR.sd / 0x80000000; }   // свой счётчик случайных чисел: случайные числа матча нырок не трогает
     function proj(x, y, z) { var m = VP, w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w <= 0.01) return null; return [(0.5 + 0.5 * (m[0] * x + m[4] * y + m[8] * z + m[12]) / w) * RW, (0.5 - 0.5 * (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) * RH, w]; }
     var NB = null, NBA = null;
@@ -303,7 +305,7 @@
     /* звук головы. Кипит: низкий стук сердца, трибуны давят. Выдох: всё глохнет, слышно дыхание. Холодная: ничего лишнего. Всё задаётся каждый кадр и само стихает, когда кадры перестали идти (пауза) */
     function headSnd(hot, k2, now) { var deep = phase === 'aim' || phase === 'calm', v = hot * k2 * Math.min(1.3, fxK) * (1 - 0.6 * bS), on = DIVE.opt.sound() && !!DIVE.opt.ac;
       var tv = phase === 'tun' ? sm(TUN.t / TUND) * (TUN.wait ? 0 : 1) : 0; crowdHum(Math.max(0.055 * v, 0.02 * tv), Math.max(0.11 * v, 0.07 * tv)); muffle(on && deep ? bS * k2 : 0); breathSnd(deep ? 0.05 * bS * k2 * (0.6 + 0.4 * Math.sin(tt * 2.2)) : 0);
-      var hv = deep ? cl((hS - 0.45) / 0.4, 0, 1) * k2 : 0; if (hv > 0.03 && now >= HB.next) { HB.next = now + 60000 / (76 + 50 * hv); if (on) beat(hv * (1 - 0.6 * bS) * Math.min(1.3, fxK)); if (hS >= 0.75 && bS < 0.5 && DIVE.opt.vib) { DIVE.opt.vib([14, 120, 9]); SND.vib++; } } }
+      var hv = deep ? cl((hS - 0.45) / 0.4, 0, 1) * k2 : 0; if (hv > 0.03 && now >= HB.next) { HB.next = now + 60000 / (76 + 50 * hv); if (on) beat(hv * (1 - 0.6 * bS) * Math.min(1.3, fxK)); if (hS >= 0.75 && bS < 0.5 && DIVE.opt.vib && !REP) { DIVE.opt.vib([14, 120, 9]); SND.vib++; } } }
     /* «ищи свободный лёд»: при холодной голове лёд впереди, где нет соперников, слегка светится. Сетка точек на льду, у каждой своя плавная яркость; между точками цвет перетекает, линий и стрелок нет */
     function iceGlow(view, sh, s, cold, k2, rdt, A) {
       var nx = 9, x0 = 16, dx = (view.W - 32) / (nx - 1), y0 = view.GOAL_Y + 40, dy = 36, ny = Math.max(2, Math.ceil((view.WH - 20 - y0) / dy) + 1), key = nx + '|' + ny + '|' + view.key, i, j, q, any = false;
@@ -335,7 +337,7 @@
         var free = (calm ? CSLOTC : CSLOT).filter(function (y) { return !(DD.t > 0 && CR.side === (view.lefty ? 1 : 0) && y > 240) && !CR.ph.some(function (q) { return q.side === CR.side && q.y === y; }); });
         if (free.length) { for (k = 0; k < 6; k++) { i = Math.floor(crnd() * W2.length) % W2.length; if (i !== CR.last && !CR.ph.some(function (q) { return q.i === i; })) break; }
           hx.font = F8; var ls = wrap2(W2[i], 128), w = 0; ls.forEach(function (l) { w = Math.max(w, Math.ceil(hx.measureText(l).width)); }); w += 13;
-          CR.ph.push({ i: i, lines: ls, x: CR.side ? RW - 4 - w : 4, y: free[Math.floor(crnd() * free.length) % free.length], w: w, h: ls.length * 11 + 6, t: 0, life: 2.3 + crnd() * 0.7, side: CR.side }); CR.last = i; } } }
+          CR.ph.push({ i: i, lines: ls, x: CR.side ? RW - 4 - w : 4, y: free[Math.floor(crnd() * free.length) % free.length], w: w, h: ls.length * 11 + 6, t: 0, life: 2.3 + crnd() * 0.7, side: CR.side }); CR.last = i; (st.w || (st.w = {}))[i] = (st.w[i] || 0) + 1; } } }
       for (i = CR.ph.length - 1; i >= 0; i--) { p = CR.ph[i]; p.t += rdt; if (p.t >= p.life) CR.ph.splice(i, 1); }
       for (i = CR.fly.length - 1; i >= 0; i--) { p = CR.fly[i]; p.t += rdt; if (p.t >= p.d) { CR.fly.splice(i, 1); CR.wr = 2.6; } }
     }
@@ -356,12 +358,20 @@
       hx.globalAlpha = ga * cl(k * 1.5, 0, 1); B(OUT, x - 1, y - 1, w + 2, h + 2); B('#ffffff', x, y, w, h); var td = view.lefty ? 1 : -1; B(OUT, tl + 6, y + h, 10, 4); B('#ffffff', tl + 7, y + h - 1, 8, 4); B(OUT, tl + 7 + td * 2, y + h + 4, 7, 4); B('#ffffff', tl + 8 + td * 2, y + h + 3, 5, 4); B(OUT, tl + 8 + td * 4, y + h + 8, 4, 3); B('#ffffff', tl + 9 + td * 4, y + h + 7, 2, 3);   // хвостик уходит вниз за кадр: голос из-за спины
       hx.fillStyle = '#e43b44'; hx.fillText(DD.who, x + 7, y + 5); hx.fillStyle = OUT; for (i = 0; i < ls.length; i++) hx.fillText(ls[i], x + 7, y + 17 + i * 11); hx.globalAlpha = ga; }
 
+    /* вспышка памяти: на долю секунды у верхнего края кадра (над воротами, где крыша арены) мелькает кадр из сюжета, уже нарисованный в игре. Тёплая при холодной голове, тревожная при горячей.
+       Место выбирается мимо метки прицела: если метка высоко, кадр уходит в верхний угол подальше от неё. Что и когда показать, решает связка (не чаще раза в 24 секунды) */
+    function memDraw(m, B, OUT) { if (!m || !(m.k > 0.01) || !m.c) { MEMS.a = 0; MEMS.box = null; return; } if (MEMS.was !== m.id) { MEMS.was = m.id; MEMS.n++; }
+      var w = 126, h = 84, x = Math.round(RW / 2 - w / 2), y = 27, ga = hx.globalAlpha, a = cl(m.k, 0, 1), mp = markP; if (mp && mp[1] < y + h + mp[2] + 26) x = mp[0] + lastEX < RW / 2 ? RW - w - 8 : 8;   // метка прицела высоко: кадр встаёт в дальний от неё верхний угол
+      var jx = m.warm ? 0 : Math.round(Math.sin(tt * 53) * 1.5), jy = m.warm ? Math.round((1 - a) * -4) : Math.round(Math.sin(tt * 41) * 1); x += jx; y += jy; MEMS.a = a; MEMS.box = [x, y, w, h];
+      hx.globalAlpha = ga * a * 0.9; B(m.warm ? '#fff3c4' : '#3e0d16', x - 3, y - 3, w + 6, h + 6); B(OUT, x - 1, y - 1, w + 2, h + 2); hx.globalAlpha = ga * a * (m.warm ? 0.94 : 0.92); try { hx.drawImage(m.c, x, y, w, h); } catch (e) {}
+      hx.globalAlpha = ga * a * (m.warm ? 0.14 : 0.16); B(m.warm ? '#feae34' : '#e43b44', x, y, w, h); if (!m.warm) { hx.globalAlpha = ga * a * 0.5; for (var i = 0; i < 4; i++) B('#181425', x, y + ((Math.floor(tt * 30) * 7 + i * 23) % h), w, 1); }
+      hx.globalAlpha = ga; }
     DIVE.frame = function (view) {
       var g = view.g, now = performance.now(), rdt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0; lastT = now;
       if (!g || DIVE.lost) { hide(); return null; }
       if (!glc) { try { if (!init()) return null; } catch (e) { DIVE.ok = false; DIVE.why = String(e && e.message || e); return null; } }
       if (!DIVE.ok) { hide(); return null; }
-      var p = g.puck, want = !!view.want || !!view.early;
+      var p = g.puck, want = !!view.want || !!view.early, bn = view.bench || null; REP = view.rep || null;
       // --- когда камера внизу: пока идёт прицеливание; после броска, пока шайба летит и ещё чуть-чуть; иначе наверх
       // волна 2Б: ещё приём паса под бросок в касание (early), взгляд на партнёра после своего паса (glance), «Стоп, дышим» из вида сверху (calm), выход на лёд в начале матча (tun), финт от первого лица (deke, проба за выключателем)
       var hard = !!view.hard;
@@ -369,7 +379,9 @@
       var A0 = view.A || (view.early ? { a: 0, sp: 0.03, xc: view.etx, x1: view.etx - 6, x2: view.etx + 6, col: '99,199,77', mxc: null, gk: view.egk } : null);
       if (phase === 'tun') { if (!TUN.wait) TUN.t += rdt; lastS = view.s; if (hard || (view.tapN || 0) !== TUN.tap0 || want || cIn || dk || TUN.t >= TUND) { phase = 'out'; TUN.wait = 0; if (!want && !cIn && !dk && sCur > 0.2) whoosh(false); } }
       else if (view.tun && !hard && !want && !cIn && !dk && !phase && sCur <= 0) { phase = 'tun'; TUN.t = 0; TUN.n++; TUN.wait = 1; TUN.tap0 = view.tapN || 0; sCur = 1; lastS = view.s; lastA = null; heroYaw = 0; }
-      if (want) { if (!wasWant) { DIVE.st.dives++; if (sCur < 0.5) whoosh(true); hintN++; } phase = 'aim'; lastA = A0; lastS = view.s; }
+      if (bn) { if (phase !== 'bench') { if (sCur < 0.5) whoosh(true); lastA = null; } phase = 'bench'; BN = bn; bnOut = true; }   // скамейка: камера садится на лавку у левого борта, пока игра показывает карточку «Скамейка»
+      else if (phase === 'bench') { phase = 'out'; if (sCur > 0.2) whoosh(false); }
+      else if (want) { if (!wasWant) { if (!REP) { DIVE.st.dives++; if (sCur < 0.5) whoosh(true); } hintN++; } phase = 'aim'; lastA = A0; lastS = view.s; }
       else if (cIn && !hard) { if (phase !== 'calm' && phase !== 'aim') { DIVE.st.dives++; if (sCur < 0.5) whoosh(true); lastA = null; lastS = view.s; } phase = 'calm'; }   // «Стоп, дышим»: выдох проходит от первого лица, застал он в нырке или в виде сверху (решает связка: настройка и вид выдоха)
       else if (dk && !hard) { if (phase !== 'deke') { DIVE.st.dives++; if (sCur < 0.5) whoosh(true); lastA = null; dkLf = 0; } phase = 'deke'; lastS = view.s; }
       else if (phase === 'deke') { if (p.s === 'fly' && !hard) { phase = 'fly'; swingT = 9; flyFrom = null; you0 = g.you; } else { phase = 'out'; whoosh(false); } }
@@ -377,12 +389,12 @@
       else if (phase === 'aim') { if (p.s === 'fly' && sCur > 0.45 && !hard) { phase = 'fly'; swingT = 0; flyFrom = lastS; you0 = g.you; } else if (pass && sCur > 0.45 && !hard) { phase = 'glance'; glT = 0; glTo = pass.to; } else { phase = 'out'; if (sCur > 0.2) whoosh(false); } }
       if (phase === 'glance') { glT += rdt; if (pass) glTo = pass.to; if (hard) { phase = 'out'; whoosh(false); } else if (p.s === 'fly') { phase = 'fly'; swingT = 9; flyFrom = null; you0 = g.you; } else if ((!pass && glT > 0.4) || glT > 1) { phase = 'out'; whoosh(false); } }   // пас ушёл партнёру: взгляд провожает шайбу; партнёр бросил сразу: камера досматривает его бросок
       else if (phase === 'fly') { swingT += rdt; if (hard) { phase = 'out'; whoosh(false); } else if (p.s !== 'fly') { phase = 'hold'; holdT = g.you > you0 || (g.net || 0) > netWas + 0.2 ? 0.6 : 0.42; } }
-      else if (phase === 'hold') { swingT += rdt; holdT -= rdt; if (view.cnHold > 0 || (WK.on && WK.t < 1.0)) holdT = Math.max(holdT, 0.05); if (holdT <= 0 || hard) { phase = 'out'; whoosh(false); } }
-      wasWant = want;
-      var tgt = phase === 'aim' || phase === 'fly' || phase === 'hold' || phase === 'calm' || phase === 'glance' || phase === 'deke' || phase === 'tun' ? 1 : 0;
-      sCur = cl(sCur + (tgt ? rdt / 0.34 : -rdt / 0.36), 0, 1); if (DIVE.opt.hold != null) { sCur = DIVE.opt.hold; tgt = 1; }
+      else if (phase === 'hold') { swingT += rdt; holdT -= rdt; if (view.cnHold > 0 || (WK.on && WK.t < 1.0) || REP) holdT = Math.max(holdT, 0.05); if (holdT <= 0 || hard) { phase = 'out'; whoosh(false); } }
+      wasWant = want; if (phase !== 'bench' && phase !== 'out') bnOut = false;
+      var tgt = phase === 'aim' || phase === 'fly' || phase === 'hold' || phase === 'calm' || phase === 'glance' || phase === 'deke' || phase === 'tun' || (phase === 'bench' && !bn.up) ? 1 : 0;
+      sCur = cl(sCur + (tgt ? rdt / 0.34 : -rdt / 0.36), 0, 1); if (DIVE.opt.hold != null) { sCur = DIVE.opt.hold; tgt = 1; } if (REP) { sCur = 1; tgt = 1; }   /* повтор гола идёт сразу из головы, без спуска камеры */
       blCritic(); if (view.hands) blHands(); var mdl = blArena(view), wKey = view.key + '|' + (mdl || '');   // листы арены раскодируются доли секунды: прогрев их ждёт. Если нырок начался раньше, он идёт в прежней сцене, модель встанет, когда камера вернётся наверх
-      var warm = false; if (sCur <= 0 && !tgt) { phase = ''; hide(); if (!view.warm || mdl == null || warmKey === wKey) return null; warm = true; }   // прогрев: лёд, трибуны и шейдеры готовятся в первом кадре матча, пока камера наверху, чтобы первый нырок не дёргался
+      var warm = false; if (sCur <= 0 && !tgt) { phase = ''; bnOut = false; hide(); if (!view.warm || mdl == null || warmKey === wKey) return null; warm = true; }   // прогрев: лёд, трибуны и шейдеры готовятся в первом кадре матча, пока камера наверху, чтобы первый нырок не дёргался
       if (!warm) { if (!shown) layN = 0; shown = true; } var t0 = performance.now(); place(view); if (!DIVE.ok) return null;
       if (phase === 'tun' && TUN.wait) { if (mdl == null && TUN.wait++ < 90) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, RW, RH); gl.clearColor(0.043, 0.039, 0.078, 1); gl.clear(gl.COLOR_BUFFER_BIT); glc.style.visibility = hud.style.visibility = 'visible'; glc.style.opacity = '1'; hud.style.opacity = '1'; hx.setTransform(1, 0, 0, 1, 0, 0); hx.clearRect(0, 0, RW, RH); hx.fillStyle = '#0b0a14'; hx.fillRect(0, 0, RW, RH); return hx; } TUN.wait = 0; }   // пока листы арены раскодируются, кадр тёмный: это начало тоннеля
       if (phase === 'tun' && stKey !== wKey) { build(view, mdl || '', wKey); DIVE.st.warmMs = performance.now() - t0; } if (stKey !== wKey && (warm || stKey.indexOf(view.key + '|') !== 0)) build(view, mdl || '', wKey); setKit(view.kit); warmKey = wKey;
@@ -396,7 +408,7 @@
       if (phase === 'aim' && view.early && view.pks && view.pks.length) look(view.pks[0], 0.55 * cl((view.et || 0) / 0.28, 0, 1) * cl((Math.hypot(view.pks[0][0] - s[0], view.pks[0][1] - s[1]) - 18) / 50, 0, 1), 0.7);   // приём под бросок в касание: взгляд встречает шайбу и возвращается к воротам
       else if (phase === 'glance' && glTo) look(glTo, 0.8 * cl(glT / 0.08, 0, 1), 0.8);   // свой пас: взгляд на партнёра
       else if (phase === 'deke') yawT = Math.atan2(160 - s[0], s[1] - (GY - 8));   // финт: взгляд держит ворота
-      heroYaw += Math.atan2(Math.sin(yawT - heroYaw), Math.cos(yawT - heroYaw)) * Math.min(1, rdt * (phase === 'glance' ? 9 : 12)); if (sCur < 0.05 || (phase === 'tun' && TUN.t <= 0)) heroYaw = yawT;
+      heroYaw += Math.atan2(Math.sin(yawT - heroYaw), Math.cos(yawT - heroYaw)) * Math.min(1, rdt * (phase === 'glance' ? 9 : 12)); if (sCur < 0.05 || (phase === 'tun' && TUN.t <= 0) || (REP && REP.first)) heroYaw = yawT; if (bnOut && BN) heroYaw = BN.yaw;
       var fwd = [Math.sin(heroYaw), -Math.cos(heroYaw)], rgt = [Math.cos(heroYaw), Math.sin(heroYaw)], pk0 = [s[0], s[1] + (view.pdy || 0)], hB = !!(view.hands && HB2 && HB2.t), bo = hB ? -2 * HS : -(BLADE[0] - 5) * HS, bf = hB ? 56 * HS : (-BLADE[1] + 2) * HS;   /* где лежит шайба перед глазами: у каждого варианта рук крюк в своём месте */
       // состояние головы: сглаженная шкала головы и выдох. hot растёт плавно от 0,2 до 1; в матчах без шкалы головы эффектов нет
       fxK = view.fx || 1; tt += rdt; var calm = phase === 'calm' ? cIn : null; if (calm) calmK += rdt;   /* на «Стоп, дышим» матч стоит и его часы тоже: дрожь и пульс идут по своим часам */
@@ -406,12 +418,12 @@
       var aimNow = phase === 'aim' && !!view.A && !!view.PRon && !view.blind, ch0 = aimNow ? chanceOf(A, view) : 0, sqT = aimNow ? cl(hot * (0.3 + 0.7 * (1 - ch0)) * fxK, 0, 1.2) : phase === 'fly' ? sqHold : calm ? sqHold * (1 - bS) : 0; if (aimNow) sqHold = sqT;
       sqS += (sqT - sqS) * Math.min(1, rdt * 5); glS += ((aimNow ? cold * ch0 : 0) - glS) * Math.min(1, rdt * 5); gkS = 1 + 0.3 * sqS; chS = ch0;
       if (coreWas === true && g.core === false && heatWas - (g.heat || 0) > 0.15 && sCur > 0.5) flashT = 0.6; coreWas = g.core; heatWas = g.heat || 0; if (flashT > 0) flashT -= rdt;   // «Характер» нажат: вспышка
-      var ex = cl(pk0[0] - rgt[0] * bo - fwd[0] * bf, 14 - EX, W - 14 + EX), ey = cl(pk0[1] - rgt[1] * bo - fwd[1] * bf, -20, view.WH - 14), ez = EYE * HS * (1 - 0.03 * bS), blade = [ex + rgt[0] * bo + fwd[0] * bf, ey + rgt[1] * bo + fwd[1] * bf]; if (phase === 'tun') ey = cl(ey + 96 * (1 - sm(TUN.t / TUND)), -20, view.WH - 14);   /* выход на лёд: камера въезжает из тоннеля к своему месту */
+      var ex = cl(pk0[0] - rgt[0] * bo - fwd[0] * bf, 14 - EX, W - 14 + EX), ey = cl(pk0[1] - rgt[1] * bo - fwd[1] * bf, -20, view.WH - 14), ez = EYE * HS * (1 - 0.03 * bS), blade = [ex + rgt[0] * bo + fwd[0] * bf, ey + rgt[1] * bo + fwd[1] * bf]; if (phase === 'tun') ey = cl(ey + 96 * (1 - sm(TUN.t / TUND)), -20, view.WH - 14); if (bnOut && BN) { ex = BN.x; ey = BN.y; ez = BN.z; }   /* выход на лёд: камера въезжает из тоннеля к своему месту */
       /* дальний бросок: ворота плавно приближаются, само приближение не больше чем в полтора раза. Горячая голова и выдох сужают взгляд сверх этого, как в волне 1: иначе издали эти состояния было бы не отличить. Ближе 240 точек приближения нет, с 500 оно полное */
       var dzm = Math.hypot(s[0] - 160, s[1] - GY), zT = phase === 'aim' || phase === 'fly' || phase === 'hold' || phase === 'calm' ? 1 + 0.5 * sm((dzm - 240) / 260) : 1; if (sCur < 0.05) zmS = 1; zmS += (zT - zmS) * Math.min(1, rdt * 2.4);
       var th0 = (H / 2) / ZT, th1 = Math.tan((75 - 13 * hot * Math.min(1.3, fxK) - 4 * bS) * PI / 360) / zmS;
       var tnK = phase === 'tun' ? 1 - sm(TUN.t / TUND) : 0; if (tnK > 0) ez += Math.sin(TUN.t * 12.5) * 1.5 * tnK;
-      var cam = camOf(lerp(W / 2, ex, e), lerp(view.cam + H / 2, ey, e), ZT * Math.pow(ez / ZT, e), heroYaw * k2, lerp(PI / 2, PITCH + 0.2 * tnK, k2), lerp(th0, th1, e)); if (g.shake > 0 && k2 > 0.5) { var shT = (g.T || 0) * 60; cam.x += Math.sin(shT * 1.7) * 1.4; cam.z += Math.sin(shT * 2.3 + 1) * 1.1; }
+      var cam = camOf(lerp(W / 2, ex, e), lerp(view.cam + H / 2, ey, e), ZT * Math.pow(ez / ZT, e), heroYaw * k2, lerp(PI / 2, bnOut && BN ? BN.pitch : PITCH + 0.2 * tnK, k2), lerp(th0, th1, e)); if (g.shake > 0 && k2 > 0.5) { var shT = (g.T || 0) * 60; cam.x += Math.sin(shT * 1.7) * 1.4; cam.z += Math.sin(shT * 2.3 + 1) * 1.1; }
       camNow = cam; NEAR = cl(cam.z * (stModel ? 0.16 : 0.4), 4, 300); VP = mul(persp(cam.th, RW / RH, NEAR, FAR), viewM(cam)); netP = proj(160, GY - 2, NETH * 0.5); var VPH = hot > 0.005 || bS > 0.005 || zmS > 1.004 ? mul(persp(lerp(th0, Math.tan(75 * PI / 360), e), RW / RH, NEAR, FAR), viewM(cam)) : null;   /* руки с клюшкой и шайба на крюке рисуются со своим постоянным углом зрения: когда поле зрения сужается (горячая голова, выдох), они остаются на месте, а не уезжают за край */ lastEX = EX; headSnd(hot, k2, now); var ax = function (x) { return 160 + (x - 160) * ARX[0]; }, ay = function (y) { return -28 + (y + 28) * ARX[1]; }, MP = CP ? [ax(CP[0]), CP[1], CP[2]] : [MAN.x, MAN.y, MAN.z]; CR.man = proj(MP[0], MP[1], MP[2] + MAN.h * 0.4); CR.top = proj(MP[0], MP[1], MP[2] + MAN.h + 1); critStep(view, g, hot, k2, rdt, calm); dedStep(view, k2, rdt, now, calm);
       // --- список рисования
       var cmds = [], i, sh = DYN, op = DYN2, zf = 0.3; DIVE.st.tris = 0;
@@ -473,7 +485,7 @@
       var flying = p.s === 'fly'; if (flying && g.trail) g.trail.forEach(function (q, k) { sh.quad([[q[0] - 2, q[1], 1.2], [q[0] + 2, q[1], 1.2], [q[0] + 2, q[1] + 4 + k, 1.2], [q[0] - 2, q[1] + 4 + k, 1.2]], p.top ? [.17, .91, .96, .8] : [.55, .61, .71, .7]); });
       sh.up(); cmds.push({ k: 'tex', b: sh, t: null, blend: true }); cmds = cmds.concat(blendCmds);
       // шайба: на крюке, пока у героя; в полёте чуть приподнята
-      var showPk = p.s === 'ready' || flying, ux = px, uy = py; if (flying) { ux = p.x; uy = p.y; if (flyFrom && phase === 'fly') { var dfl = Math.hypot(p.x - flyFrom[0], p.y - flyFrom[1]), kb = cl(1 - dfl / 90, 0, 1) * k2; ux = lerp(p.x, blade[0] + fwd[0] * dfl, kb); uy = lerp(p.y, blade[1] + fwd[1] * dfl, kb); } }
+      var showPk = (p.s === 'ready' || flying) && !bnOut, ux = px, uy = py; if (flying) { ux = p.x; uy = p.y; if (flyFrom && phase === 'fly') { var dfl = Math.hypot(p.x - flyFrom[0], p.y - flyFrom[1]), kb = cl(1 - dfl / 90, 0, 1) * k2; ux = lerp(p.x, blade[0] + fwd[0] * dfl, kb); uy = lerp(p.y, blade[1] + fwd[1] * dfl, kb); } }
       pkZ = flying ? Math.min(11, pkZ + rdt * 60) : Math.max(0, pkZ - rdt * 40);
       var puck3 = function (ux, uy, pz) { var pr = 3.6, top = view.gold ? [.996, .906, .38, 1] : [lerp(.23, .2, k2), lerp(.27, .22, k2), lerp(.4, .34, k2), 1], side = view.gold ? [.996, .682, .204, 1] : [.094, .078, .145, 1], k; for (k = 0; k < 8; k++) { var c0 = k / 8 * 2 * PI, c1b = (k + 1) / 8 * 2 * PI, A0 = [ux + Math.cos(c0) * pr, uy + Math.sin(c0) * pr], A1 = [ux + Math.cos(c1b) * pr, uy + Math.sin(c1b) * pr]; op.tri([ux, uy, pz + 1.3], [A0[0], A0[1], pz + 1.3], [A1[0], A1[1], pz + 1.3], top); op.quad([[A0[0], A0[1], pz + 1.3], [A1[0], A1[1], pz + 1.3], [A1[0], A1[1], pz - 1.3], [A0[0], A0[1], pz - 1.3]], side); } };
       var dkS = phase === 'deke' && dk ? dk : null; if (dkS) dkLf += ((dkS.lift ? 1 : 0) - dkLf) * Math.min(1, rdt * 7); else dkLf = 0;   // финт от первого лица: шайба поднята на крюк, потом уходит под перекладину
@@ -483,7 +495,7 @@
       if (GF && k2 > 0.3) seg(null, function () { var gt = GF.t; puck3(GF.x, GY - 2 - 11 * Math.min(1, gt / 0.07) + 3 * sm((gt - 0.07) / 0.2), GF.top ? lerp(30, 1.5, sm(gt / 0.42)) : lerp(7, 1.5, sm(gt / 0.3))); });   // гол: шайба в сетке
       op.up();
       // свои руки с клюшкой: выезжают снизу, когда камера уже в голове; на броске клюшка идёт вперёд
-      if (e > 0.8 && (p.s === 'ready' || phase === 'fly' || phase === 'hold')) { var hk = sm((e - 0.8) / 0.2), sw = phase === 'fly' || phase === 'hold' ? cl(swingT / 0.12, 0, 1) * cl(1.6 - swingT / 0.5, 0, 1) : 0, hy = heroYaw + 0.1 * sw + Math.sin(T * 29) * 0.014 * shk, M = new Float32Array(16), cyw = Math.cos(hy) * HS, syw = Math.sin(hy) * HS;
+      if (e > 0.8 && !bnOut && (p.s === 'ready' || phase === 'fly' || phase === 'hold')) { var hk = sm((e - 0.8) / 0.2), sw = phase === 'fly' || phase === 'hold' ? cl(swingT / 0.12, 0, 1) * cl(1.6 - swingT / 0.5, 0, 1) : 0, hy = heroYaw + 0.1 * sw + Math.sin(T * 29) * 0.014 * shk, M = new Float32Array(16), cyw = Math.cos(hy) * HS, syw = Math.sin(hy) * HS;
         M[0] = cyw; M[1] = syw; M[4] = -syw; M[5] = cyw; M[10] = HS; M[12] = cam.x + fwd[0] * 6 * sw; M[13] = cam.y + fwd[1] * 6 * sw; M[14] = -(1 - hk) * 30 + (cam.z - EYE * HS) + 2 * sw + 7 * dkLf; M[15] = 1; if (shk > 0.001) { M[12] += rgt[0] * (Math.sin(T * 37) + Math.sin(T * 53 + 1)) * 0.55 * shk; M[13] += rgt[1] * (Math.sin(T * 37) + Math.sin(T * 53 + 1)) * 0.55 * shk; M[14] += (Math.sin(T * 43 + 2) + Math.sin(T * 61)) * 0.4 * shk; } var h2 = view.hands ? blHands() : null; HANDS = h2 ? 1 : 0;
         if (!h2) cmds.push({ k: 'fig', mesh: MESH.hands, M: M, idB: 0, VP: VPH });
         else { var ht = swingT, shot = phase === 'fly' || phase === 'hold', pa = 'carry', pb = shot ? 'shot' : 'tense', mx = shot ? sm(ht / 0.1) * (1 - sm((ht - 0.42) / 0.25)) : cl(shk * 1.1, 0, 1), kj = hex((view.kit && view.kit.j) || '#17a7b8'), kt = hex((view.kit && view.kit.t) || '#ffffff');   // бросок: клюшка уходит вперёд и возвращается; кипит: сжал клюшку
@@ -504,7 +516,8 @@
         if (bS > 0.04 && (phase === 'aim' || phase === 'calm')) { var sa = Math.min(0.6, 0.42 * bS * (0.75 + 0.25 * Math.sin(T * 3.1)) * Math.min(1.25, fxK)); [[0, RH], [RW, RH], [RW * 0.5, RH * 1.08]].forEach(function (q, i) { vg = hx.createRadialGradient(q[0], q[1], 0, q[0], q[1], RW * (i === 2 ? 0.5 : 0.62)); vg.addColorStop(0, 'rgba(235,244,255,' + sa.toFixed(3) + ')'); vg.addColorStop(1, 'rgba(235,244,255,0)'); hx.fillStyle = vg; hx.fillRect(0, 0, RW, RH); }); }   // выдох: пар по краям снизу
         if (flashT > 0) { var fk = flashT / 0.6; hx.fillStyle = 'rgba(255,255,255,' + (0.55 * fk * fk).toFixed(3) + ')'; hx.fillRect(0, 0, RW, RH); hx.lineWidth = 6 + 26 * fk; hx.strokeStyle = 'rgba(228,59,68,' + (0.7 * fk).toFixed(3) + ')'; hx.beginPath(); hx.arc(hcx, hcy, RH * 0.72 * fk + 4, 0, 6.3); hx.stroke(); hx.lineWidth = 3; hx.strokeStyle = 'rgba(44,232,245,' + (0.9 * fk).toFixed(3) + ')'; hx.beginPath(); hx.arc(hcx, hcy, RH * 0.72 * (1 - fk) + 10, 0, 6.3); hx.stroke(); }   // характер: вспышка, красное уходит к центру
         markP = null; if ((aimOn && view.PRon || calm) && A.mxc != null && !view.blind) { var mp = proj(A.mxc, GY - 2, NETH * 0.5), brv = calm ? (calm.done ? 1 : cl(calm.hold, 0, 1)) : (g.breath || 0); if (mp) { var mr = cl(12 * F / mp[2], 6, 26), mj = shk * 6, mx = Math.round(mp[0] + (Math.sin(T * 31) + 0.5 * Math.sin(T * 47 + 2)) * mj), my = Math.round(mp[1] + (Math.sin(T * 27 + 1) + 0.5 * Math.sin(T * 41)) * mj * 0.7); hx.lineCap = 'butt'; markP = [mp[0] - EX, mp[1], mr];
-          if (brv > 0.03 || calm) { var br = mr * (1.15 + 2.6 * (1 - Math.min(1, brv))); hx.lineWidth = A.top ? 5 : 4; hx.strokeStyle = '#181425'; hx.beginPath(); hx.arc(mx, my, br, 0, 6.3); hx.stroke(); hx.lineWidth = A.top ? 3 : 2; hx.strokeStyle = A.top ? '#2ce8f5' : '#ffffff'; hx.beginPath(); hx.arc(mx, my, br, 0, 6.3); hx.stroke(); }   // кольцо выдоха сжимается вокруг метки в воротах
+          if (view.les === 1 && !calm) { var lr = mr * 4.2, lk = cl(brv, 0, 1); hx.lineWidth = 7; hx.strokeStyle = 'rgba(24,20,37,.85)'; hx.beginPath(); hx.arc(mx, my, lr, 0, 6.3); hx.stroke(); hx.lineWidth = 3; hx.strokeStyle = '#3a4466'; hx.beginPath(); hx.arc(mx, my, lr, 0, 6.3); hx.stroke(); hx.strokeStyle = lk >= 1 ? '#63c74d' : '#2ce8f5'; hx.beginPath(); hx.arc(mx, my, lr, -PI / 2, -PI / 2 + 6.283 * lk); hx.stroke(); }   // урок «Замри перед броском» (первый матч): полный круг это одна секунда фокуса, как в «Стоп, дышим»
+          if (brv > 0.03 || calm || view.les === 1) { var br = mr * (1.15 + 2.6 * (1 - Math.min(1, brv))); hx.lineWidth = A.top ? 5 : 4; hx.strokeStyle = '#181425'; hx.beginPath(); hx.arc(mx, my, br, 0, 6.3); hx.stroke(); hx.lineWidth = A.top ? 3 : 2; hx.strokeStyle = A.top ? '#2ce8f5' : '#ffffff'; hx.beginPath(); hx.arc(mx, my, br, 0, 6.3); hx.stroke(); }   // кольцо выдоха сжимается вокруг метки в воротах
           if (A.blocked) { hx.strokeStyle = OUT; hx.lineWidth = Math.max(5, mr * 0.75); hx.beginPath(); hx.moveTo(mx - mr * .85, my - mr * .85); hx.lineTo(mx + mr * .85, my + mr * .85); hx.moveTo(mx + mr * .85, my - mr * .85); hx.lineTo(mx - mr * .85, my + mr * .85); hx.stroke(); hx.strokeStyle = '#e43b44'; hx.lineWidth = Math.max(3, mr * 0.42); hx.stroke(); }
           else { hx.fillStyle = OUT; hx.beginPath(); hx.arc(mx, my, mr, 0, 6.3); hx.fill(); hx.fillStyle = '#ffffff'; hx.beginPath(); hx.arc(mx, my, mr * .75, 0, 6.3); hx.fill(); hx.fillStyle = A.top ? '#2ce8f5' : '#63c74d'; hx.beginPath(); hx.arc(mx, my, mr * .34, 0, 6.3); hx.fill(); } } }
         if (view.labels && view.labels.length) { var mt = view.mate, mq = mt ? proj(mt[0], mt[1] + 27, 66) : null, lx = 0, ly = 0, sd = 0, meY = (view.hudY || RH - 26) - 20;
@@ -527,8 +540,8 @@
           B(OUT, wx - 2, wy - 2, 84, 76); B('#3a4466', wx, wy, 80, 58); try { hx.drawImage(wim, wx, wy, 80, 58); } catch (x) {} B('#262b44', wx, wy + 58, 80, 14); hx.font = F8; hx.textAlign = 'center'; hx.textBaseline = 'top'; hx.fillStyle = '#fee761'; hx.fillText(view.wk[2], wx + 40, wy + 61); hx.textAlign = 'left'; }
         if (GF && GF.buzz && GF.t < 1.3) { var sa = 0.42 * Math.abs(Math.sin(GF.t * 7)) * cl((1.3 - GF.t) / 0.3, 0, 1); [[0, 0], [RW, 0]].forEach(function (q) { var sg = hx.createRadialGradient(q[0], q[1], 0, q[0], q[1], RW * 0.7); sg.addColorStop(0, 'rgba(228,59,68,' + sa.toFixed(3) + ')'); sg.addColorStop(1, 'rgba(228,59,68,0)'); hx.fillStyle = sg; hx.fillRect(0, 0, RW, RH * 0.6); }); }   // гол с сиреной: красный свет сирены в верхних углах
         if (view.goalT && view.cnHold > 0) { hx.font = '14px "Press Start 2P", monospace'; hx.textAlign = 'center'; hx.textBaseline = 'top'; var gty = Math.round(cl((DIVE.goalBot() || 150) + 12, 150, 250)); hx.fillStyle = OUT; hx.fillText(view.goalT[0], Math.round(RW / 2) + 2, gty + 2); hx.fillStyle = view.goalT[1] || '#fff'; hx.fillText(view.goalT[0], Math.round(RW / 2), gty); hx.textAlign = 'left'; }
-        critDraw(B, OUT, hot); dedDraw(B, OUT, view);
-        if (p.s === 'ready' && !view.blind) { var hh = g.heat || 0, hc = hh >= 0.66 ? '#e43b44' : hh >= 0.33 ? '#feae34' : '#63c74d', bx = Math.round(RW / 2 - 33), by = view.hudY || RH - 26, pulse = hh >= 0.66 && Math.floor(T * 6) % 2;
+        critDraw(B, OUT, hot); dedDraw(B, OUT, view); memDraw(view.mem, B, OUT);
+        if (p.s === 'ready' && !view.blind && !bnOut) { var hh = g.heat || 0, hc = hh >= 0.66 ? '#e43b44' : hh >= 0.33 ? '#feae34' : '#63c74d', bx = Math.round(RW / 2 - 33), by = view.hudY || RH - 26, pulse = hh >= 0.66 && Math.floor(T * 6) % 2;
           var ga0 = hx.globalAlpha, soft = hh < 0.66 && g.clock >= 2.5 ? 0.5 : 1;
           hx.globalAlpha = ga0 * soft; B(OUT, bx - 2, by - 2, 70, 12); B('#262b44', bx, by, 66, 8); hx.globalAlpha = ga0; B(pulse ? '#ffffff' : hc, bx, by, Math.max(4, Math.round(66 * hh)), 8); hx.globalAlpha = ga0 * soft; B(OUT, bx + 21, by, 1, 8); B(OUT, bx + 44, by, 1, 8);
           B(OUT, bx - 2, by + 11, 70, 7); hx.globalAlpha = ga0; B(g.clock < 2.5 ? '#e43b44' : '#c0cbdc', bx - 1, by + 12, Math.max(0, Math.min(68, Math.round(68 * g.clock / view.CLOCK))), 5); }
@@ -545,6 +558,8 @@
     DIVE.stat = function () { var s = DIVE.st; return { ok: DIVE.ok, why: DIVE.why, frames: s.n, ms: s.n ? s.ms / s.n : 0, worst: s.worst, dives: s.dives, bakeMs: s.bakeMs, warmMs: s.warmMs || 0, lost: s.lost || 0, tris: s.tris, s: sCur, k: sm((sCur - 0.3) / 0.7), phase: phase, spr: SPR ? SPR.size : 0, peeks: s.peeks || 0 }; };
     DIVE.reset = function () { DIVE.st.n = 0; DIVE.st.ms = 0; DIVE.st.worst = 0; };
     DIVE.w2b = function () { return { zoom: zmS, gf: GF ? GF.t : -1, gfx: GF ? GF.x : 0, wink: WK.on ? WK.t : -1, winks: WK.n, tun: phase === 'tun' ? TUN.t : -1, tuns: TUN.n, wait: TUN.wait, yaw: heroYaw, gkLn: gkLn, th: camNow ? camNow.th : 0, cam: camNow ? [camNow.x, camNow.y, camNow.z] : null, peek: PKK, lift: dkLf, gk: gkQ, gb: DIVE.goalBot(), one: lastOne, buzz: !!(GF && GF.buzz), cover: lastCov }; };
+    DIVE.w3 = function () { return { bench: phase === 'bench', bnOut: bnOut, rep: !!REP, mem: MEMS.a, memN: MEMS.n, memBox: MEMS.box, mark: markP, said: null }; };
+    DIVE.pic = function (k, fr) { try { if (!BL || !BL[k]) return null; var p = blPix(k); if (!p) return null; var d = BL[k], cw = d.cellW || p.w, ch = Math.min(p.h, d.cellH || p.h), c = mkc(cw, ch), q = c.getContext('2d'), im = q.createImageData(cw, ch), x, y, j; fr = fr || 0; for (y = 0; y < ch; y++) for (x = 0; x < cw; x++) { var s = (y * p.w + fr * cw + x) * 4, t = (y * cw + x) * 4; for (j = 0; j < 4; j++) im.data[t + j] = p.d[s + j]; } q.putImageData(im, 0, 0); return c; } catch (e) { return null; } };   // кадр карточки из листа модели (критик с блокнотом): для разбора после матча
     DIVE.goalBot = function () { if (!VP || sCur < 0.3) return null; var q = proj(160, 84 + 2, 0); return q ? q[1] : null; };   // где на экране низ ворот: под него встаёт крупная надпись события
     /* свой пас в виде сверху: без нырка. Готовый кадр игры (со всеми надписями) на мгновение чуть наезжает и поворачивается к партнёру: «взгляд». Холст игры не трогается, нажатия идут как шли */
     var PKB = null, PKK = 0;
@@ -558,7 +573,7 @@
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, RW, RH); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.clearColor(0.094, 0.078, 0.145, 1); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(P.tex.p); gl.uniformMatrix4fv(U.uVP, false, m); gl.uniformMatrix4fv(U.uM, false, ID4); gl.uniform1f(U.uPass, 0); gl.uniform1f(U.uBlend, 1); gl.uniform3f(U.uTint, 1, 1, 1); gl.uniform2f(U.uLF, 1, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, TX.peek); gl.uniform1i(U.uTex, 0); bindBatch(PKB); gl.drawArrays(gl.TRIANGLES, 0, 6);
       glc.style.visibility = 'visible'; glc.style.opacity = '1'; hud.style.visibility = 'hidden'; if (PKK <= 0) DIVE.st.peeks = (DIVE.st.peeks || 0) + 1; PKK = k; return true; };
-    DIVE.stop = function () { sCur = 0; phase = ''; wasWant = false; lastT = 0; hS = 0; bS = 0; flashT = 0; coreWas = null; sqS = 0; glS = 0; gkS = 1; sqHold = 0; zmS = 1; GF = null; WK.on = false; TUN.wait = 0; PKK = 0; dkLf = 0; netWas = 0; if (ICE) ICE.fill(0); CR.on = false; CR.ph = []; CR.fly = []; CR.wr = 0; CR.cool = 0; DD.t = 0; DD.hot = 0; markP = null; hide(); };   // матч ушёл с экрана
+    DIVE.stop = function () { REP = null; bnOut = false; MEMS.a = 0; sCur = 0; phase = ''; wasWant = false; lastT = 0; hS = 0; bS = 0; flashT = 0; coreWas = null; sqS = 0; glS = 0; gkS = 1; sqHold = 0; zmS = 1; GF = null; WK.on = false; TUN.wait = 0; PKK = 0; dkLf = 0; netWas = 0; if (ICE) ICE.fill(0); CR.on = false; CR.ph = []; CR.fly = []; CR.wr = 0; CR.cool = 0; DD.t = 0; DD.hot = 0; markP = null; hide(); };   // матч ушёл с экрана
     DIVE.probe = function () { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) { return false; } };
     DIVE.peek = function () { return { gl: gl, glc: glc, hud: hud, cam: camNow, RW: RW, RH: RH, VP: VP }; };
     DIVE.k = function () { return sm((sCur - 0.3) / 0.7); };
@@ -647,6 +662,8 @@
     if (S.dive !== false && DVBL && DVBL.hands) h += '<button class="opt" type="button" data-act="tgl" data-k="dvhands"><b>' + (+S.dvHands === 1 ? 'РУКИ: Б. Угловатые краги, клюшка в левом хвате' : 'РУКИ: А. Гладкие руки с обводкой') + '</b></button>';   // проба на выбор владельца (волна 2А)
     if (S.dive !== false) h += '<button class="opt" type="button" data-act="tgl" data-k="dvcalm"><b>' + (S.dvCalm !== false ? 'СТОП, ДЫШИМ В НЫРКЕ: ВКЛЮЧЕНО. Выдох идёт от первого лица' : 'СТОП, ДЫШИМ В НЫРКЕ: ВЫКЛЮЧЕНО. Выдох идёт на тёмном экране') + '</b></button>' +
       '<button class="opt" type="button" data-act="tgl" data-k="dvintro"><b>' + (S.dvIntro !== false ? 'ВЫХОД НА ЛЁД: ВКЛЮЧЁН. Матч начинается с выхода из тоннеля, касание пропускает' : 'ВЫХОД НА ЛЁД: ВЫКЛЮЧЕН. Матч начинается сразу') + '</b></button>' +
+      '<button class="opt" type="button" data-act="tgl" data-k="dvBench"><b>' + (S.dvBench !== false ? 'СКАМЕЙКА ОТ ПЕРВОГО ЛИЦА: ВКЛЮЧЕНА. Между периодами ты сидишь на лавке рядом с тренером' : 'СКАМЕЙКА ОТ ПЕРВОГО ЛИЦА: ВЫКЛЮЧЕНА. Между периодами обычная карточка') + '</b></button>' +
+      '<button class="opt" type="button" data-act="tgl" data-k="dvMem"><b>' + (S.dvMem !== false ? 'ВСПЫШКИ ПАМЯТИ: ВКЛЮЧЕНЫ. В трудный момент на миг всплывает кадр из прошлого' : 'ВСПЫШКИ ПАМЯТИ: ВЫКЛЮЧЕНЫ. Кадры из прошлого в нырке не всплывают') + '</b></button>' +
       '<button class="opt" type="button" data-act="tgl" data-k="dvdeke"><b>' + (S.dvDeke === true ? 'ФИНТ ОТ ПЕРВОГО ЛИЦА, ПРОБА: ВКЛЮЧЁН. Лакросс показан из головы игрока' : 'ФИНТ ОТ ПЕРВОГО ЛИЦА, ПРОБА: ВЫКЛЮЧЕН. Финт показан сверху, как раньше') + '</b></button>';
     return h + dvVibBtn(); }
   function dvVibBtn() { var can = false; try { can = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'; } catch (e) {} if (!can) return '';
@@ -659,7 +676,7 @@
   var dvSeed = 7;
   function dvRnd() { dvSeed = (dvSeed * 1103515245 + 12345) & 0x7fffffff; return dvSeed / 0x80000000; }
   function dvPure(fn) { var r0 = Math.random, cw0 = G.cwS; Math.random = dvRnd; try { fn(); } finally { Math.random = r0; G.cwS = cw0; } }
-  function dvGround(c2, y0) { var cx0 = cx; cx = c2; try { dvPure(function () { cx.setTransform(1, 0, 0, 1, EX, -y0); cx.textBaseline = 'top'; cx.imageSmoothingEnabled = false; R('#181425', -EX, y0, W + 2 * EX, c2.canvas.height); artRink(G); if (typeof spIce === 'function') spIce(G); bench(G); if (G.u4D && typeof u4OwnNet === 'function') u4OwnNet(G); cx.fillStyle = '#dfe9f5'; cx.fillRect(104, 40, 112, 38); }); } finally { cx = cx0; } }
+  function dvGround(c2, y0) { var cx0 = cx; cx = c2; try { dvPure(function () { cx.setTransform(1, 0, 0, 1, EX, -y0); cx.textBaseline = 'top'; cx.imageSmoothingEnabled = false; R('#181425', -EX, y0, W + 2 * EX, c2.canvas.height); artRink(G); if (typeof spIce === 'function') spIce(G); bench(G); if (G.u4D && typeof u4OwnNet === 'function') u4OwnNet(G); cx.fillStyle = '#dfe9f5'; cx.fillRect(104, 40, 112, 38); }); } finally { cx = cx0; } DVW3.gc = c2.canvas; }
   var DVCRW = false;   // идёт рисование трибун для нырка: шум чужих трибун красит их слабее, чем в виде сверху
   function dvCrowd(c2) { var cx0 = cx; cx = c2; DVCRW = true; try { dvPure(function () { cx.setTransform(1, 0, 0, 1, EX, 62); cx.textBaseline = 'top'; cx.imageSmoothingEnabled = false; cx.globalAlpha = 1; crowd(G); }); } finally { cx = cx0; DVCRW = false; } }
   // лёд и игроки нарисованы, дальше игра рисует надписи и кнопки: здесь решается, ныряет ли камера, и надписи уходят на слой поверх 3D
@@ -675,6 +692,7 @@
   function dvSplit(g, cam) {
     var rec = DVREC, A = DVA, pkr = DVPK, p = g.puck; DVREC = null; DVPK = [];
     if (!rec) { DVDEEP = false; return; }
+    dvW3Stat(g);   // волна 3: счёт выдохов и бросков для экрана после матча (матч эти числа не читает)
     var cp = DVDEEP ? DVCAMP : null, st0 = stick();
     /* рябь дальних трибун (волна 2Б): игра ставит кадр героя в целые точки, и шайба на крюке шла рывками по одной точке. Камера стояла на этой шайбе и дёргалась на полточки туда-обратно, дальние ряды мигали.
        Камере отдаётся та же точка с дробной частью места героя: движение ровное. Расчёт игры и вид сверху те же */
@@ -687,7 +705,7 @@
     var cnH = !base && dvCnHold(g);
     // финт от первого лица (проба, по умолчанию выключена): только лакросс, самый частый финт
     var dq = g.dkI, dkv = null; if (dq && S.dvDeke === true && dq.k === 'lac' && !base && !g.cn) { var dsh = Math.max(0, (dq.t - dq.mv) / (dq.D - dq.mv)); dkv = { lift: dq.t / dq.mv > 0.6, shot: dsh >= 0.3 && !dq.sv ? Math.min(1, (dsh - 0.3) / 0.5) : -1, tx: dq.mir ? NET_R - 9 : NET_L + 9, ty: GOAL_Y - 4 }; }
-    var hard = base || (!!g.dkI && !dkv) || (!!g.cn && !cnH), ok = !hard && !g.cele;
+    var hard = base || (!!g.dkI && !dkv) || (!!g.cn && !cnH), ok = !hard && !g.cele, bnc = art ? dvBenchCam(g) : null;   /* волна 3: скамейка между периодами от первого лица */
     var want = ok && !!A && A.armed && !!PR && PR.id !== -1 && g.puck.s === 'ready' && (!S.dvFull || !!g.wasFull), hc = null, hudY = H - 26, i;   /* настройка «нырок только на полном фокусе»: до полного фокуса прицел идёт в виде сверху */
     if (A && PR) A.gk = g.empty ? null : [g.gx + GW / 2, saveHalf(A.top, stick()[1], false)];   // где вратарь достаёт шайбу: те же числа, по которым игра ставит крестик на метке
     /* «Стоп, дышим» (волна 2Б): на любой выдох по красной голове и по двум поражениям камера уходит в голову героя, из нырка или из вида сверху. Выдох после возврата на вкладку остаётся на тёмном экране.
@@ -712,12 +730,13 @@
     // шкалы головы и времени на бросок встают над плашками, которые игра рисует у нижнего края
     if (g.strip) hudY = 342; else if (SID(M.id) >= 2 && S.values && S.values.length && !g.core && !M.noHints) hudY = 372;
     if (DVDBG.rec) DVLASTREC = rec.map(function (r) { return [r[0], (r[11] && r[11][0]) || '', r[12] || '', Math.round(r[2]), Math.round(r[3])]; });
-    try { DV3.opt.finish = DVDBG.finish; hc = DV3.frame({ cv: cv, g: g, EX: EX, W: W, H: H, WH: WH(), cam: cam, s: sv0, A: A && PR ? A : null, want: want, ok: ok, hard: hard, rec: rec, PRon: !!PR, GOAL_Y: GOAL_Y, NET_L: NET_L, NET_R: NET_R, CLOCK: CLOCK, pdy: typeof artPuckDy === 'function' ? artPuckDy() : 0, kit: g.kit && g.kit.me, blind: !!M.blind, key: M.id + '|' + EX + '|' + WH() + '|' + dvArena(g) + (g.kit && g.kit.rv ? g.kit.rv.j : ''), ground: dvGround, crowd: dvCrowd, net: img('rink_long.png'), warm: art, parts: g.parts, zoneA: zoneA, GW: GW, gold: typeof giftGoldIce === 'function' && giftGoldIce(), hudY: hudY, ghostT: tr('БУДЕТ ТУТ'), labels: DVL, mate: g.mate && !g.so && !(g.night && g.night.solo) && !g.la ? [g.mate.x, g.mate.y] : null,
+    try { DV3.opt.finish = DVDBG.finish; var vw = { cv: cv, g: g, EX: EX, W: W, H: H, WH: WH(), cam: cam, s: sv0, A: A && PR ? A : null, want: want, ok: ok, hard: hard, rec: rec, PRon: !!PR, GOAL_Y: GOAL_Y, NET_L: NET_L, NET_R: NET_R, CLOCK: CLOCK, pdy: typeof artPuckDy === 'function' ? artPuckDy() : 0, kit: g.kit && g.kit.me, blind: !!M.blind, key: M.id + '|' + EX + '|' + WH() + '|' + dvArena(g) + (g.kit && g.kit.rv ? g.kit.rv.j : ''), ground: dvGround, crowd: dvCrowd, net: img('rink_long.png'), warm: art, parts: g.parts, zoneA: zoneA, GW: GW, gold: typeof giftGoldIce === 'function' && giftGoldIce(), hudY: hudY, ghostT: tr('БУДЕТ ТУТ'), labels: bnc ? [] : DVL, mate: g.mate && !g.so && !(g.night && g.night.solo) && !g.la ? [g.mate.x, g.mate.y] : null,
       arena: dvArena(g), rv: g.kit && g.kit.rv, noisy: !!M.noise, hands: +S.dvHands === 1, fx: dvFxK(), lefty: !!S.lefty, defs: g.defs, ch: g.ch, calm: cIn, critT: dvWords(), ded: dvDed(g),
       early: early, etx: etx, et: inc, egk: g.empty ? null : [g.gx + GW / 2, saveHalf(false, st0[1], false)], pks: pks, pass: ps && ps.ph === 'to' && g.mate ? { to: [g.mate.x + 20, g.mate.y + 20] } : null, oneK: oneK, oneT: tr('В КАСАНИЕ!'), tun: tun, tapN: DVTAPN, cover: cover, gkT: dvGkT(g),
-      cnHold: cnH ? DVCNH - g.cn.t : 0, goalT: cnH && g.uiMsg ? [g.uiMsg[0], g.uiMsg[1]] : null, sv: (g.kc && g.kc.save) || 0, riv: g.riv || 0, wk: dvWink(g), bz: g.buzz || 0, dk: dkv }); }
+      cnHold: cnH ? DVCNH - g.cn.t : 0, goalT: cnH && g.uiMsg ? [g.uiMsg[0], g.uiMsg[1]] : null, sv: (g.kc && g.kc.save) || 0, riv: g.riv || 0, wk: dvWink(g), bz: g.buzz || 0, dk: dkv, bench: bnc, mem: dvMemNow(g, want), les: g.lesson < 9 ? g.lesson : -1 };
+      dvW3Rec(vw, g, base); hc = DV3.frame(vw); }
     catch (e) { hc = null; DVERR = String(e && e.stack || e); try { DV3.stop(); } catch (x) {} }
-    DVDEEP = !!hc && DV3.stat().s > 0.3; if (DV3.stat().phase === 'tun') DVTUNG = g; var cq = hc ? DV3.peek().cam : null; DVCAMP = cq ? [cq.x, cq.y] : null;
+    DVDEEP = !!hc && DV3.stat().s > 0.3; if (DV3.stat().phase === 'tun') DVTUNG = g; DVW3.bn = hc && bnc && DV3.stat().phase === 'bench' ? bnc : null; if (!bnc) DVW3.bnT = 0; dvW3Deep(g); var cq = hc ? DV3.peek().cam : null; DVCAMP = cq ? [cq.x, cq.y] : null;
     if (DVDEEP) U3Q = U3Q.filter(function (q) { return q[2]; });   // подписи, привязанные к местам на льду в виде сверху (над игроками), от первого лица не рисуются
     if (hc) { DVBASE = cx; hc.setTransform(1, 0, 0, 1, EX, 0); hc.textBaseline = 'top'; hc.textAlign = cx.textAlign; hc.font = cx.font; hc.globalAlpha = 1; hc.lineWidth = 1; cx = hc; }
   }
