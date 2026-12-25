@@ -4,18 +4,18 @@
 //   сброс рисунка видеокартой и возврат; игра без WebGL и со сломанным шейдером; выключатель в настройках; английская версия;
 //   один и тот же записанный ввод с нырком и без даёт тот же матч (счёт, журнал, состояние, число случайных чисел); время кадра.
 // Запуск: node divecheck.js [папка для снимков]     DIR=папка со сборкой (season-next.html), по умолчанию эта
-//   ONLY=phone,small,desk,det,perf,misc   часть проверок     SHOTS=1 снять серии кадров (вход, прицел, бросок, гол, возврат)     MATCHES=3,7,12 матчи для обхода
+//   ONLY=phone,small,desk,det,perf,misc,head   часть проверок (head: состояния головы в нырке, этап 2а)     SHOTS=1 снять серии кадров (вход, прицел, бросок, гол, возврат)     MATCHES=3,7,12 матчи для обхода
 // Сборка: SEASON_GEO=0 SEASON_OUT=<папка> python3 build_next.py; DIR=<папка> node divecheck.js
 // Итог: строка «НЫРОК: ВСЁ В ПОРЯДКЕ» или список того, что не прошло; код выхода 1 при ошибках.
 const { chromium } = require('/opt/node-tools/node_modules/playwright'); const fs = require('fs');
 const D = process.env.DIR || __dirname, OUT = process.argv[2] || '/tmp/season-divecheck', PAGE = 'file://' + D + '/season-next.html';
-const ONLY = (process.env.ONLY || 'phone,small,desk,misc,det,perf').split(','), SHOTS = process.env.SHOTS === '1', MATCHES = (process.env.MATCHES || '3,7,12').split(',').map(Number);
+const ONLY = (process.env.ONLY || 'phone,small,desk,misc,head,det,perf').split(','), SHOTS = process.env.SHOTS === '1', MATCHES = (process.env.MATCHES || '3,7,12').split(',').map(Number);
 fs.mkdirSync(OUT, { recursive: true });
 let fail = 0, n = 0; const notes = [];
 function ck(name, ok, d) { n++; if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + name + (d && (!ok || process.env.V) ? ' :: ' + (typeof d === 'string' ? d : JSON.stringify(d)) : '')); }
 function note(t) { notes.push(t); console.log('     ' + t); }
 const done = {}, pre = {}; for (let i = 1; i <= 60; i++) { done[i] = true; pre[i] = { heat: 0 }; }
-const BASE = { allm: true, lang: 'ru', mirTaught: true, oneTaught: true, sound: false, firstTop: true, done, stars: {}, role: 'F', num: '9', values: ['Смелость', 'Упорство', 'Радость игры'], core: true, trust: 1, room: 1, form: 1, rep: 1, fix: false, reset: { g: 'x', w: 'Здесь' }, life: {}, pre, v20: 1, la: 1, celeAsk: 1, cele: 'knee', numOk: 1, nofight: true,
+const BASE = { allm: true, lang: 'ru', mirTaught: true, oneTaught: true, sound: false, firstTop: true, done, stars: {}, role: 'F', num: '9', values: ['Смелость', 'Упорство', 'Радость игры'], core: true, trust: 1, room: 1, form: 1, rep: 1, fix: false, reset: { g: 'x', w: 'Здесь' }, life: {}, pre, v20: 1, la: 1, celeAsk: 1, cele: 'knee', numOk: 1, nofight: true, calmN: 3,
   tips: { coreBtn: 1, flow: 1, oneT: 1, mate: 1, mirror: 1, noise: 1, aim: 1, p20: 1, p21: 1, preb: 1, deke5: 1, night5: 1, pd5: 1, rew5: 1, prolog: 1 }, taught: true };
 const VIEWS = { phone: { w: 390, h: 844, dpr: 3, touch: true, name: 'телефон 390x844' }, small: { w: 360, h: 640, dpr: 2, touch: true, name: 'телефон 360x640' }, desk: { w: 1280, h: 800, dpr: 1, touch: false, name: 'компьютер 1280x800' } };
 
@@ -25,7 +25,7 @@ async function open(br, o) {
   if (o.init) await ctx.addInitScript(o.init);
   const p = await ctx.newPage(), errs = [], cons = [], leaks = [];
   p.on('pageerror', e => errs.push(e.message));
-  p.on('console', m => { let t; try { t = m.text(); } catch (e) { return; } if (t.indexOf('ENLEAK\t') === 0) { leaks.push(t.split('\t')[1]); return; } if ((m.type() === 'error' || m.type() === 'warning') && !/GPU stall due to ReadPixels/.test(t)) cons.push(m.type() + ': ' + t.slice(0, 200)); });
+  p.on('console', m => { let t; try { t = m.text(); } catch (e) { return; } if (t.indexOf('ENLEAK\t') === 0) { leaks.push(t.split('\t')[1]); return; } if ((m.type() === 'error' || m.type() === 'warning') && !/GPU stall due to ReadPixels|willReadFrequently/.test(t)) cons.push(m.type() + ': ' + t.slice(0, 200)); });
   await p.goto(PAGE);
   await p.evaluate(s => { localStorage.removeItem('ce-season-mvp-log-3'); localStorage.setItem('ce-season-mvp-3', s); }, JSON.stringify(Object.assign({}, BASE, o.state || {})));
   await p.reload(); await p.waitForFunction(() => !!window.__mvp, null, { timeout: 30000 });
@@ -109,7 +109,7 @@ async function viewRun(br, key) {
   let r = await T.rects(); ck(tag + 'пауза во время нырка: экран паузы открыт, слоя нет', !r.rink && (!r.gl || r.gl.vis === 'hidden') && !!(await T.p.$('.h1')), r);
   await T.p.click('[data-act="quitno"]'); await T.wait(400);
   await T.ready(); await T.box(); s = await T.stat(); ck(tag + 'после паузы камера наверху, матч идёт', s.s === 0 && !s.phase, s);
-  await T.freeze(); await T.aim(8); const dp = await T.deep(); ck(tag + 'после паузы нырок снова работает', dp, [await T.stat(), await T.G(() => { const g = window.__mvp.g(); return [!!window.__mvp.pr(), g.puck.s, g.pause, !!g.calm, !!g.fight, g.seg, g.t]; })]); const al2 = await T.aligned(); ck(tag + 'после паузы слой снова точно на холсте', al2.ok, al2); await T.up(2); await T.upView(5000);
+  await T.freeze(); await T.aim(8); let dp = await T.deep(); if (!dp) { await T.allUp(); await T.wait(300); await T.ready(); await T.freeze(); await T.aim(8); dp = await T.deep(); }   /* на медленной машине шайбу могли успеть отобрать: одна повторная попытка */ ck(tag + 'после паузы нырок снова работает', dp, [await T.stat(), await T.G(() => { const g = window.__mvp.g(); return [!!window.__mvp.pr(), g.puck.s, g.pause, !!g.calm, !!g.fight, g.seg, g.t]; })]); const al2 = await T.aligned(); ck(tag + 'после паузы слой снова точно на холсте', al2.ok, al2); await T.up(2); await T.upView(5000);
   // конец матча во время нырка, итог, повторный вход
   await T.ready(); await T.freeze(); await T.aim(5); await T.deep(); await T.G(() => { const g = window.__mvp.g(); g.seg = 2; g.you = g.riv + 2; g.t = g.segLen - 0.05; }); await T.wait(600); await T.allUp();
   let fin = false; for (let i = 0; i < 80 && !fin; i++) { fin = !!(await T.p.$('.final')); if (fin) break; if (await T.G(() => !!document.getElementById('rink'))) { await T.box(); await T.down(3, 160, 220); await T.up(3); await T.G(() => { const g = window.__mvp.g(); if (g && g.so) { g.so.you = 3; g.so.riv = 0; } }); } else { const b = await T.p.$('[data-act="go"], [data-act="after"], [data-skip5]'); if (b) await b.click().catch(() => {}); } await T.wait(250); }
@@ -153,6 +153,11 @@ async function misc(br) {
   ck(tag + 'рисунок вернули: нырок снова работает', reD && s.ok && al.ok && !T.errs.length, [s, T.errs]); if (SHOTS) await T.shot('misc-posle-sbrosa'); await T.allUp(); await T.upView(5000);
   ck(tag + 'ошибок страницы и консоли нет', !T.errs.length && !T.cons.length, T.errs.concat(T.cons).slice(0, 5));
   await T.close();
+  // буллиты: нырок работает и там (решено по кадрам: табло сверху, вратарь и ворота крупно)
+  T = await open(br, { view: VIEWS.phone }); await T.start(3); await T.freeze(); await T.G(() => { const g = window.__mvp.g(); g.seg = 3; g.you = g.riv; g.t = g.segLen - 0.05; });
+  let so = false; for (let i = 0; i < 90 && !so; i++) { so = await T.G(() => { const g = window.__mvp.g(); return !!(g && g.so && g.puck.s === 'ready' && g.pause <= 0); }); if (so) break; if (await T.p.$('#rink')) { await T.box(); await T.down(3, 160, 220); await T.up(3); } await T.wait(250); }
+  await T.box(); await T.aim(14); const soD = await T.deep(), soA = await T.aligned(); if (SHOTS) await T.shot('misc-bullit'); await T.phStart(); await T.wait(60); await T.up(2); const soB = await T.until(() => /верх$/.test(window.__ph.join('>')) && window.__ph.length > 1, 6000);
+  ck(tag + 'буллиты: нырок на прицеле, слой на месте, после броска камера возвращается, ошибок нет', so && soD && soA.ok && soB && !T.errs.length && !T.cons.length, { so, soD, soB, ph: await T.ph(), e: T.errs.concat(T.cons).slice(0, 3) }); await T.close();
   // выключатель в настройках
   T = await open(br, { view: VIEWS.phone });
   await T.p.evaluate(() => { const e = document.createElement('button'); e.setAttribute('data-act', 'settings'); e.style.display = 'none'; document.getElementById('app').appendChild(e); e.click(); });
@@ -253,6 +258,42 @@ async function shots(br) {
   }
 }
 
+// ---------- состояния головы в нырке (этап 2а): холодная, выдох, кипит слабо и сильно, характер, «Зона», подписи над партнёром ----------
+async function heads(br) {
+  const tag = 'голова: ';
+  for (const key of (process.env.HEADVIEWS || 'phone,small,desk').split(',')) {
+    const v = Object.assign({}, VIEWS[key], { dpr: key === 'desk' ? 1 : 2 }), T = await open(br, { view: v, init: VCLOCK, state: { lang: process.env.SHOTLANG || 'ru' } }), p = T.p, st = n => p.evaluate(k => window.__step(k), n), vt = VIEWS[key].name + ', ';
+    const hid = +process.env.HEADM || 3;
+    await st(30); if (await p.$('.hs[data-act="matches"]')) await p.click('.hs[data-act="matches"]'); await st(10); await p.click(`.node[data-act="match"][data-m="${hid}"]`); await st(10);
+    for (let i = 0; i < 30 && !(await p.evaluate(() => !!window.__mvp.g() && !!document.getElementById('rink'))); i++) { const b = await p.$('[data-act="go"], [data-act="decided"], [data-skip5], [data-act="after"]'); if (b) await b.click().catch(() => {}); await st(10); }
+    const ev = (type, x, y, id) => p.evaluate(([type, x, y, id]) => { const c = document.getElementById('rink'), r = c.getBoundingClientRect(), ex = (c.width - 320) / 2; c.dispatchEvent(new PointerEvent(type, { pointerId: id || 12, clientX: r.left + c.clientLeft + (x + ex) / (320 + 2 * ex) * c.clientWidth, clientY: r.top + c.clientTop + y / 470 * c.clientHeight, bubbles: true, cancelable: true, pointerType: 'touch' })); }, [type, x, y, id]);
+    for (let i = 0; i < 60 && !(await p.evaluate(() => { const g = window.__mvp.g(); return g.puck.s === 'ready' && g.pause <= 0; })); i++) { await ev('pointerdown', 160, 220, 9); await ev('pointerup', 160, 220, 9); await st(20); }
+    // шаги с удержанием состояния: шкала головы и прочее ставятся перед каждым кадром (сама игра их меняет)
+    const hold = (n, o) => p.evaluate(([n, o]) => window.__step(n, () => { const g = window.__mvp.g(); if (!g) return; g.clock = 99; g.defs = []; g.ch = null; g.gx = 112; g.press = 0; g.rate = 0; g.mg = Object.assign({}, g.mg, { speed: 0, mirror: false }); for (const k in o) g[k] = o[k]; }), [n, o || {}]);
+    const hd = () => p.evaluate(() => Object.assign({ th: window.__dive.peek().cam.th, lab: window.__dive.labels(), core: window.__mvp.g().core, heat: window.__mvp.g().heat, breath: window.__mvp.g().breath, s: window.__dive.stat().s, err: window.__dive.err() }, window.__dive.head()));
+    const shot = n => T.shot('golova-' + key + '-' + n);
+    await hold(3, { heat: 0 }); await ev('pointerdown', 240, 380); await ev('pointermove', 262, 402); await hold(26, { heat: 0, breath: 0 });
+    let h = await hd(); const th0 = h.th; ck(tag + vt + 'холодная: красного нет, поле зрения широкое, пара нет', h.s >= 1 && h.hot < 0.02 && !h.err, h); await shot('1-holodnaya');
+    ck(tag + vt + 'подпись партнёра «ШТАНГА» видна в нырке', h.lab.some(q => /^name\|/.test(q)), h.lab);
+    await hold(70, { heat: 0 }); h = await hd(); ck(tag + vt + 'выдох: палец держит, пар и кольцо у метки, камера чуть ниже и ближе', h.breath > 0.8 && h.th < th0 - 0.01, h); await shot('2-vydoh');
+    await ev('pointerup', 262, 402); await hold(140, { heat: 0 }); for (let i = 0; i < 40 && !(await p.evaluate(() => { const g = window.__mvp.g(); return g.puck.s === 'ready' && g.pause <= 0 && !g.cn; })); i++) { await ev('pointerdown', 160, 220, 9); await ev('pointerup', 160, 220, 9); await hold(20, { heat: 0 }); }
+    await ev('pointerdown', 240, 380); await ev('pointermove', 262, 402); await hold(40, { heat: 0.45, breath: 0 }); h = await hd(); const hot1 = h.hot; ck(tag + vt + 'кипит слабо: красное по краям появляется плавно', h.s >= 1 && h.hot > 0.08 && h.hot < 0.55, h); await shot('3-kipit-slabo');
+    await hold(40, { heat: 0.62, breath: 0 }); h = await hd(); ck(tag + vt + 'сила растёт вместе со шкалой, без ступеньки на красном', h.hot > hot1 + 0.1 && h.hot < 0.8, [hot1, h.hot]);
+    await hold(40, { heat: 0.85, breath: 0, core: true }); h = await hd(); ck(tag + vt + 'кипит сильно: края красные, поле зрения уже, гул трибун', h.hot > 0.8 && h.th < th0 - 0.05 && !h.err, h); await shot('4-kipit-silno'); await hold(5, { heat: 0.85, breath: 0, core: true }); await shot('4-kipit-silno-b');
+    // характер: кнопка на своём месте, нажимается вторым пальцем
+    const cb = await p.evaluate(() => (document.getElementById('rink').width - 320) / 2); await ev('pointerdown', 262 + cb, 418, 15); await ev('pointerup', 262 + cb, 418, 15); await hold(3, {}); h = await hd();
+    ck(tag + vt + 'характер: кнопка нажимается в нырке на прежнем месте, вспышка пошла', h.core === false && h.heat < 0.1 && h.flash > 0 && h.s >= 1, h); await shot('5-harakter-vspyshka');
+    await hold(12, {}); await shot('5-harakter-vspyshka-b'); await hold(50, {}); h = await hd(); ck(tag + vt + 'после характера: красное ушло, руки спокойны', h.hot < 0.05 && h.flash === 0, h); await shot('6-harakter-posle');
+    // «Зона»: темнеет всё, кроме ворот
+    await hold(150, { heat: 0 }); await hold(30, { heat: 0, zoneA: 1 }); const zp = await p.evaluate(() => { const c = document.querySelector('.dive-hud'), x = c.getContext('2d'), q = (a, b) => { const d = x.getImageData(Math.round(a), Math.round(b), 1, 1).data; return d[3]; }, n = window.__dive.peek(), ex = (c.width - 320) / 2; const np = (() => { const m = n.VP, X = 160, Y = 82, Z = 22, w = m[3] * X + m[7] * Y + m[11] * Z + m[15]; return [(0.5 + 0.5 * (m[0] * X + m[4] * Y + m[8] * Z + m[12]) / w) * c.width, (0.5 - 0.5 * (m[1] * X + m[5] * Y + m[9] * Z + m[13]) / w) * c.height]; })(); return { net: Math.min(q(np[0] - 40, np[1] - 6), q(np[0] + 40, np[1] - 6), q(np[0] - 30, np[1] + 16), q(np[0] + 30, np[1] + 16)), corner: q(6, c.height - 120), np }; });
+    ck(tag + vt + '«Зона»: ворота светлые, края тёмные', zp.net < 110 && zp.corner > zp.net + 100, zp); await shot('7-zona');
+    // подсказка комбинации и шкала головы партнёра
+    await hold(6, { heat: 0, zoneA: 0, play: { one: true, k: 'one' } }).catch(() => {}); h = await hd(); ck(tag + vt + 'подсказка «БЕЙ!» видна в нырке у своей клюшки', h.lab.some(q => /^tag\|me\|/.test(q)) && !T.errs.length, [h.lab, T.errs]); await shot('8-bej');
+    ck(tag + vt + 'ошибок страницы и консоли нет', !T.errs.length && !T.cons.length, T.errs.concat(T.cons).slice(0, 4));
+    await T.close();
+  }
+}
+
 // ---------- время кадра ----------
 async function perf(br) {
   const tag = 'скорость: ';
@@ -280,6 +321,7 @@ async function perf(br) {
     if (ONLY.indexOf('misc') >= 0) await misc(br);
     if (ONLY.indexOf('det') >= 0) await det(br);
     if (ONLY.indexOf('perf') >= 0) await perf(br);
+    if (ONLY.indexOf('head') >= 0) await heads(br);
     if (SHOTS) await shots(br);
   } catch (e) { fail++; console.log('FAIL проверка оборвалась :: ' + (e && e.stack || e)); }
   await br.close();

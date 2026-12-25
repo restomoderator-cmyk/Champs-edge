@@ -13,7 +13,7 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
     # модуль встаёт последним: его обёртка над рисованием игрока должна быть самой внешней
     fin("\n  pxHomeFix();\n  home();\n})();", "\n" + _m + "\n  pxHomeFix();\n  home();\n})();")
     # начало кадра: запись того, что игра рисует; если прошлый кадр оборвался, холст возвращается на место
-    fin("    recFrame(G); u3Begin(G);\n", "    if (DVBASE) { cx = DVBASE; DVBASE = null; } DVREC = dvOn() ? [] : null; DVA = null;\n    recFrame(G); u3Begin(G);\n")
+    fin("    recFrame(G); u3Begin(G);\n", "    if (DVBASE) { cx = DVBASE; DVBASE = null; } DVREC = dvOn() ? [] : null; DVA = null; DVL = [];\n    recFrame(G); u3Begin(G);\n")
     # прицел: те же числа, что игра только что посчитала для вида сверху
     fin("var x1 = s[0] + Math.tan(A.a - sp + jit) * dy, x2 = s[0] + Math.tan(A.a + sp + jit) * dy, xc = s[0] + Math.tan(A.a) * dy;",
         "var x1 = s[0] + Math.tan(A.a - sp + jit) * dy, x2 = s[0] + Math.tan(A.a + sp + jit) * dy, xc = s[0] + Math.tan(A.a) * dy; DVA = { a: A.a, sp: sp, top: top, x1: x1, x2: x2, xc: xc, armed: A.armed, lb: null, blocked: false, mxc: null };")
@@ -36,7 +36,16 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
     fin("  function u3Later(fn) { if (SIM) return; U3Q.push([cx.getTransform ? cx.getTransform() : null, fn]); }", "  function u3Later(fn, scr) { if (SIM) return; U3Q.push([cx.getTransform ? cx.getTransform() : null, fn, scr]); }")
     fin("else u3Line(tr(t), U3TOP, 'rgba(24,20,37,.92)', '#fee761'); }); }", "else u3Line(tr(t), U3TOP, 'rgba(24,20,37,.92)', '#fee761'); }, 1); }")
     # затемнения вокруг героя (зона, горячая голова, матч в темноте) и кольцо тишины: от первого лица центр у клюшки, а не там, где герой стоял в виде сверху
-    fin("    var cy = g.py - (g.cam || 0) + 10, cxp = g.px + 12, vg;", "    var cy = g.py - (g.cam || 0) + 10, cxp = g.px + 12, vg; if (DVDEEP) { cxp = W / 2; cy = Math.round(H * 0.66); }")
+    fin("    var cy = g.py - (g.cam || 0) + 10, cxp = g.px + 12, vg;", "    var cy = g.py - (g.cam || 0) + 10, cxp = g.px + 12, vg, dvz = DVDEEP ? dvNet() : null; if (DVDEEP) { cxp = W / 2; cy = Math.round(H * 0.66); }")
+    # «Зона»: всё, кроме ворот, темнеет. Красную рамку горячей головы в нырке рисует сам слой, плавно по шкале головы
+    fin("vg = cx.createRadialGradient(cxp, cy, 45, cxp, cy, 210); vg.addColorStop(0, 'rgba(8,12,34,0)');", "vg = dvz ? cx.createRadialGradient(dvz[0], dvz[1], 34, dvz[0], dvz[1], 180) : cx.createRadialGradient(cxp, cy, 45, cxp, cy, 210); vg.addColorStop(0, 'rgba(8,12,34,0)');")
+    fin("    if (g.heat >= 0.66 && !M.blind && g.pause <= 0 && !g.so) {\n      var hk = (g.heat - 0.66) / 0.34,", "    if (g.heat >= 0.66 && !M.blind && g.pause <= 0 && !g.so && !DVDEEP) {\n      var hk = (g.heat - 0.66) / 0.34,")
+    # плашка «Характер готов» в нырке прозрачнее, чтобы не закрывать руки с клюшкой; когда её пора жать, она яркая, место нажатия то же
+    fin("cx.globalAlpha = (cbOn ? 1 : 0.6) *", "cx.globalAlpha = (cbOn ? 1 : DVDEEP ? 0.28 : 0.6) *")
+    # подписи комбинаций, имя и шкала головы партнёра: в нырке слой ставит их над партнёром и у своей клюшки
+    fin("    function tagAt(x, y, t, c) { cx.font", "    function tagAt(x, y, t, c) { if (DVREC) DVL.push(['tag', Math.abs(x - g.px) < 1 ? 'me' : 'mate', tr(t), c]); cx.font")
+    fin("cx.fillText(mtn, g.mate.x, g.mate.y + 30); cx.textAlign = 'left'; }", "cx.fillText(mtn, g.mate.x, g.mate.y + 30); cx.textAlign = 'left'; if (DVREC) DVL.push(['name', mtn]); }")
+    fin("      if (M.mateHead) { R(OUT, g.mate.x - 18,", "      if (M.mateHead) { if (DVREC) DVL.push(['mh', g.mheat || 0]); R(OUT, g.mate.x - 18,")
     fin("cx.arc(g.px, g.py - (g.cam || 0), 20 + hk * 300, 0, 6.3); cx.stroke(); }", "cx.arc(DVDEEP ? W / 2 : g.px, DVDEEP ? Math.round(H * 0.8) : g.py - (g.cam || 0), 20 + hk * 300, 0, 6.3); cx.stroke(); }")
     # линии и рамки вида сверху, которым от первого лица нет места: путь комбинации, тень «а если бы», рамка над партнёром
     fin("if (pl && pl.rt && !pl.pass) { var P = pl.rt.pts; cx.save();", "if (pl && pl.rt && !pl.pass) { var P = pl.rt.pts; cx.save(); if (DVDEEP) cx.globalAlpha = 0;")
