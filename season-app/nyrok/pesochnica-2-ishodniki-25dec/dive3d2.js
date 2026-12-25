@@ -1,0 +1,263 @@
+/* ---------- Песочница 2 «Нырок при прицеливании» (24.12.2026). 3D-слой поверх сюжетного матча «Сезона».
+   Как только начинается прицеливание (правый палец держит дольше 0,2 с или сдвинулся), камера уходит из вида сверху в голову героя.
+   Правила, время и управление матча не тронуты: слой только рисует. Сверху матч рисует сама игра.
+   Сцена: лёд это рисунок игры (rink_long), борта и трибуны это рисунки игры, игроки, вратарь и ворота это те же кадры игры,
+   которые «встают» со льда, как в книжке-раскладушке, пока камера опускается. Свои руки с клюшкой: набор из задачи «Вид от первого лица».
+   Вход: DIVE2.frame(view) один раз за кадр, в том месте рисования, где игра закончила лёд и начинает надписи. Возвращает холст для надписей или null. ---------- */
+(function (root) {
+  'use strict';
+  var DIVE = { ok: false, why: '', st: { n: 0, ms: 0, worst: 0, dives: 0, bakeMs: 0, tris: 0 }, opt: { sound: function () { return true; }, finish: false, hold: null, keep: false } };
+  var PI = Math.PI;
+  function cl(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function sm(t) { t = cl(t, 0, 1); return t * t * (3 - 2 * t); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function hex(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+
+  /* ================= руки с клюшкой: трубы и эллипсоиды (перенос из первой песочницы) ================= */
+  var NM = 0, RPL = [];
+  var ramp = function () { var c = [].slice.call(arguments), r = { i: NM++, c: c }; RPL.push(r); return r; };
+  var RP = { kit: ramp('#0b5f6b', '#17a7b8', '#2ce8f5'), white: ramp('#c0cbdc', '#ffffff'), navy: ramp('#181425', '#262b44', '#3a4466'), ink2: ramp('#181425', '#1f1b30'), steel: ramp('#8b9bb4', '#dfe9f5'), wood: ramp('#8a4836', '#b86f50') };
+  var REC = null, CID = 0, Bs = null;
+  var nrm = function (a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, crs = function (a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; };
+  var wp = function (p) { return [Bs.o[0] + Bs.R[0] * p[0] + Bs.F[0] * p[1], Bs.o[1] + Bs.R[1] * p[0] + Bs.F[1] * p[1], p[2]]; }, wn = function (n) { return [Bs.R[0] * n[0] + Bs.F[0] * n[1], Bs.R[1] * n[0] + Bs.F[1] * n[1], n[2]]; };
+  function vert(p, n) { var q = wp(p), m = wn(n); return [q[0], q[1], q[2], m[0], m[1], m[2]]; }
+  function face(a, b, c, t) { if (!t) return; var r = REC, m = t.i, k, v; for (k = 0; k < 3; k++) { v = k === 0 ? a : k === 1 ? b : c; r.push(v[0], v[1], v[2], v[3], v[4], v[5], m, CID); } }
+  var setId = function (v) { CID = v; };
+  var gridTri = function (V, n, m, t) { for (var i = 0; i < n; i++) for (var j = 0; j < m; j++) { var a = V[i][j], b = V[i][(j + 1) % m], c = V[i + 1][(j + 1) % m], d = V[i + 1][j]; var T = typeof t === 'function' ? t(i, j) : t; if (!T) continue; face(a, c, b, T); face(a, d, c, T); } };
+  var pw = function (v, e) { return Math.sign(v) * Math.pow(Math.abs(v), e); };
+  function tube(P, mats, o) {
+    o = o || {}; var m = o.m || 12, e = o.e || 1, V = [], i;
+    for (i = 0; i < P.length; i++) { (function (i) { var a = P[Math.max(0, i - 1)][0], b = P[Math.min(P.length - 1, i + 1)][0]; var z = o.up ? [0, 0, 1] : nrm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]); var ref = o.ref || [0, 1, 0]; var x = nrm(crs(ref, z)), y = crs(z, x); var c = P[i][0], w = P[i][1], d = P[i][2];
+      var k = i < P.length - 1 ? (P[i][1] - P[i + 1][1]) / (Math.hypot(P[i + 1][0][0] - c[0], P[i + 1][0][1] - c[1], P[i + 1][0][2] - c[2]) || 1) : 0, row = [];
+      for (var j = 0; j < m; j++) { var t = j / m * 2 * PI, cs = pw(Math.cos(t), e), sn = pw(Math.sin(t), e), ct = Math.cos(t), st = Math.sin(t); var n = nrm([x[0] * ct + y[0] * st + z[0] * k * .8, x[1] * ct + y[1] * st + z[1] * k * .8, x[2] * ct + y[2] * st + z[2] * k * .8]); row.push(vert([c[0] + x[0] * cs * w + y[0] * sn * (d || w), c[1] + x[1] * cs * w + y[1] * sn * (d || w), c[2] + x[2] * cs * w + y[2] * sn * (d || w)], n)); }
+      V.push(row); })(i); }
+    gridTri(V, P.length - 1, m, function (i) { return Array.isArray(mats) ? mats[i] : mats; });
+    [[0, -1], [P.length - 1, 1]].forEach(function (q) { var i = q[0], s = q[1], a = P[i ? i - 1 : 1][0], z = nrm([P[i][0][0] - a[0], P[i][0][1] - a[1], P[i][0][2] - a[2]]); var c = vert(P[i][0], z); var M = Array.isArray(mats) ? mats[Math.min(i, mats.length - 1)] : mats; for (var j = 0; j < m; j++) { var p = V[i][j], q2 = V[i][(j + 1) % m]; if (s > 0) face(c, q2, p, M); else face(c, p, q2, M); } });
+  }
+  function ell(c, r, mat, o) {
+    o = o || {}; var n = o.n || 9, m = o.m || 14, e = o.e || 1, A = o.ax || [[1, 0, 0], [0, 1, 0], [0, 0, 1]], V = [], G = [], i, j;
+    for (i = 0; i <= n; i++) { var p = -PI / 2 + i / n * PI, row = [], g = []; for (j = 0; j < m; j++) { var t = j / m * 2 * PI; var l = [pw(Math.cos(p), e) * pw(Math.cos(t), e), pw(Math.cos(p), e) * pw(Math.sin(t), e), pw(Math.sin(p), e)]; var ln = [Math.cos(p) * Math.cos(t) / r[0], Math.cos(p) * Math.sin(t) / r[1], Math.sin(p) / r[2]]; g.push(l);
+      var Pp = [0, 1, 2].map(function (q) { return c[q] + A[0][q] * l[0] * r[0] + A[1][q] * l[1] * r[1] + A[2][q] * l[2] * r[2]; }); row.push(vert(Pp, nrm([0, 1, 2].map(function (q) { return A[0][q] * ln[0] + A[1][q] * ln[1] + A[2][q] * ln[2]; })))); } V.push(row); G.push(g); }
+    gridTri(V, n, m, typeof mat === 'function' ? function (i, j) { var a = G[i][j], b = G[i + 1][(j + 1) % m]; return mat((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); } : mat);
+  }
+  var mix = function (a, b, k) { return a.map(function (v, i) { return v + (b[i] - v) * k; }); }, add = function (a, b) { return a.map(function (v, i) { return v + b[i]; }); };
+  /* свои руки с клюшкой: герой в начале координат, смотрит к −y, глаза на высоте EYE, наклон взгляда PITCH; крюк лежит у шайбы */
+  var EYE = 43, PITCH = 0.16, BLADE = [2, -56, 2], HS = 1.15;
+  function hands() {
+    Bs = { o: [0, 0], R: [1, 0], F: [0, 1] }; var sp = Math.sin(PITCH), cp = Math.cos(PITCH), C = { r: [1, 0, 0], u: [0, -sp, cp], f: [0, -cp, -sp] }, pos = [0, 0, EYE];
+    var v = function (r, u, f) { return [0, 1, 2].map(function (i) { return pos[i] + C.r[i] * r + C.u[i] * u + C.f[i] * f; }); }, lo = v(5, -25, 46), up = v(-5, -27, 34), bl = BLADE, id = function (n) { setId(200 + n); }, A = [C.r, C.f.map(function (q) { return -q; }), C.u];
+    id(1); var top = add(up, up.map(function (q, i) { return (q - lo[i]) * .4; })); tube([[top, 1], [mix(top, up, .45), 1]], RP.white, { m: 7 }); tube([[mix(top, up, .45), 1], [lo, 1]], RP.wood, { m: 7 }); tube([[lo, 1], [bl, 1]], RP.wood, { m: 7 }); id(2); ell(add(bl, [-5, 0, 1.5]), [7, 1.2, 2.6], function (u) { return u > -.2 && u < .25 ? RP.steel : RP.ink2; }, { e: .6, ax: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], n: 6, m: 12 });
+    [[lo, v(13, -40, 30)], [up, v(-11, -42, 22)]].forEach(function (pe, i) { var p = pe[0], e = pe[1]; id(3 + i * 10); var q = function (k) { return mix(p, e, k); }, rf = C.u; tube([[q(.0), 3.1, 2.8], [q(.17), 4.1, 3.7], [q(.24), 4.5, 4.1], [q(.25), 4.1, 3.8], [q(.31), 4.1, 3.8], [q(.32), 4.1, 3.8], [q(1), 5.4, 5]], [RP.navy, RP.navy, RP.white, RP.white, RP.white, RP.kit], { ref: rf, m: 14 });
+      id(4 + i * 10); ell(add(p, C.u.map(function (n, k) { return n * .4 + C.f[k] * .2; })), [3.9, 3.3, 3.1], RP.navy, { e: .65, ax: A }); for (var j = 0; j < 4; j++) { id(5 + i * 10 + j); ell(p.map(function (n, k) { return n + C.r[k] * (j * 1.75 - 2.6) + C.u[k] * 1.7 + C.f[k] * 2.2; }), [1.05, 1.9, 1.7], RP.navy, { e: .8, ax: A, n: 6, m: 8 }); } id(9 + i * 10); ell(p.map(function (n, k) { return n + C.r[k] * (i ? 3.4 : -3.4) + C.u[k] * .6 - C.f[k] * .6; }), [1.2, 1.9, 1.5], RP.navy, { ax: A, n: 6, m: 8 }); });
+    setId(0);
+  }
+  function bake(fn) { REC = []; fn(); var a = new Float32Array(REC); REC = null; return a; }
+
+  /* ================= матрицы и камера ================= */
+  function persp(th, asp, n, f) { var m = new Float32Array(16); m[0] = 1 / (th * asp); m[5] = 1 / th; m[10] = -(f + n) / (f - n); m[11] = -1; m[14] = -2 * f * n / (f - n); return m; }   // th: тангенс половины угла по вертикали
+  function mul(a, b) { var o = new Float32Array(16), i, j, k; for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) { var s = 0; for (k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+  /* yaw 0 смотрит к воротам соперника (−y), pitch вниз плюс */
+  function camOf(x, y, z, yaw, pitch, th) { var sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch); return { x: x, y: y, z: z, yaw: yaw, pitch: pitch, th: th, f: [sy * cp, -cy * cp, -sp], r: [cy, sy, 0], u: [sy * sp, -cy * sp, cp] }; }
+  function viewM(c) { var r = c.r, u = c.u, f = c.f, m = new Float32Array(16); m[0] = r[0]; m[1] = u[0]; m[2] = -f[0]; m[4] = r[1]; m[5] = u[1]; m[6] = -f[1]; m[8] = r[2]; m[9] = u[2]; m[10] = -f[2];
+    m[12] = -(r[0] * c.x + r[1] * c.y + r[2] * c.z); m[13] = -(u[0] * c.x + u[1] * c.y + u[2] * c.z); m[14] = f[0] * c.x + f[1] * c.y + f[2] * c.z; m[15] = 1; return m; }
+  var ID4 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+
+  /* ================= WebGL 1 без расширений ================= */
+  var gl = null, glc = null, hud = null, hx = null, curCv = null, P = {}, TX = {}, MESH = {}, ST = [], DYN = null, DYN2 = null, FB = null, QB = null, RW = 0, RH = 0, NEAR = 4, FAR = 6000, SKY = [0.055, 0.047, 0.094], PALW = 0, PALH = 1, palKey = '';
+  var HP = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+  var PACK = 'float v=clamp(log(vW/uLF.x)*uLF.y,0.,1.)*255.;gl_FragColor=vec4(floor(v)/255.,fract(v),0.,1.);';
+  var VS_FIG = 'attribute vec3 aPos;attribute vec3 aNrm;attribute vec2 aMI;uniform mat4 uVP,uM;varying float vL;varying vec2 vMI;varying float vW;const vec3 LW=vec3(-0.352,0.453,0.819);\nvoid main(){vec4 w=uM*vec4(aPos,1.);vec3 n=normalize(mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*aNrm);vL=.5+.5*dot(n,LW);vMI=aMI;gl_Position=uVP*w;vW=gl_Position.w;}';
+  var FS_FIG = HP + 'varying float vL;varying vec2 vMI;varying float vW;uniform sampler2D uPal;uniform vec2 uPalSz,uLF;uniform float uRow,uIdB,uPass;\nvoid main(){' +
+    'if(uPass>.5){' + PACK + 'return;}float t=clamp(vL*vL*1.05,0.,1.);float s=t<.34?0.:(t<.9?1.:2.);vec3 c=texture2D(uPal,vec2((floor(vMI.x+.5)*3.+s+.5)/uPalSz.x,(uRow+.5)/uPalSz.y)).rgb;gl_FragColor=vec4(c,(uIdB+floor(vMI.y+.5))/255.);}';
+  var VS_TEX = 'attribute vec3 aPos;attribute vec2 aUV;attribute vec4 aCol;uniform mat4 uVP,uM;varying vec2 vUV;varying vec4 vC;varying float vW;void main(){vUV=aUV;vC=aCol;gl_Position=uVP*(uM*vec4(aPos,1.));vW=gl_Position.w;}';
+  var FS_TEX = HP + 'varying vec2 vUV;varying vec4 vC;varying float vW;uniform sampler2D uTex;uniform float uBlend,uPass;uniform vec2 uLF;void main(){vec4 c=texture2D(uTex,vUV)*vC;if(uBlend>.5){gl_FragColor=c;return;}if(c.a<.5)discard;if(uPass>.5){' + PACK + '}else gl_FragColor=vec4(c.rgb,0.);}';
+  var VS_POST = 'attribute vec2 aP;void main(){gl_Position=vec4(aP,0.,1.);}';
+  var FS_POST = HP + 'uniform sampler2D uC,uD;uniform vec2 uPx;uniform float uThr;\nfloat dep(vec2 uv){vec4 d=texture2D(uD,uv);return d.r+d.g/255.;}\n' +
+    'float edge(vec2 q,float a,float z){float b=floor(texture2D(uC,q).a*255.+.5);if(b>.5&&abs(b-a)>.5&&dep(q)<z-(a>.5?uThr:0.))return 1.;return 0.;}\n' +
+    'void main(){vec2 uv=gl_FragCoord.xy*uPx;vec4 c=texture2D(uC,uv);float a=floor(c.a*255.+.5);float z=dep(uv);float e=edge(uv+vec2(uPx.x,0.),a,z)+edge(uv-vec2(uPx.x,0.),a,z)+edge(uv+vec2(0.,uPx.y),a,z)+edge(uv-vec2(0.,uPx.y),a,z);\n' +
+    'vec3 col=e>.5?vec3(.094,.078,.145):c.rgb;gl_FragColor=vec4(col,1.);}';
+  function prog(vs, fs, attrs) { var p = gl.createProgram(); [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (q) { var s = gl.createShader(q[0]); gl.shaderSource(s, q[1]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('шейдер: ' + gl.getShaderInfoLog(s)); gl.attachShader(p, s); });
+    (attrs || []).forEach(function (a, i) { gl.bindAttribLocation(p, i, a); }); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('программа: ' + gl.getProgramInfoLog(p)); var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS), i; for (i = 0; i < n; i++) { var inf = gl.getActiveUniform(p, i); u[inf.name] = gl.getUniformLocation(p, inf.name); } return { p: p, u: u }; }
+  function tex(src, w, h, data) { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); if (data || !src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data || null); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
+  function retex(t, src) { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); }
+  function figMesh(arr) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return { b: b, n: arr.length / 8 }; }
+  function bindFig(m) { gl.bindBuffer(gl.ARRAY_BUFFER, m.b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 32, 12); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 32, 24); }
+  /* пачка плоских кусков: позиция, uv, цвет */
+  function Batch(dyn) { this.a = []; this.b = gl.createBuffer(); this.n = 0; this.dyn = dyn; }
+  Batch.prototype.tri = function (p, q, r, c, uvp, uvq, uvr) { var a = this.a; c = c || [1, 1, 1, 1]; var al = c[3] == null ? 1 : c[3]; a.push(p[0], p[1], p[2], uvp ? uvp[0] : 0, uvp ? uvp[1] : 0, c[0], c[1], c[2], al, q[0], q[1], q[2], uvq ? uvq[0] : 0, uvq ? uvq[1] : 0, c[0], c[1], c[2], al, r[0], r[1], r[2], uvr ? uvr[0] : 0, uvr ? uvr[1] : 0, c[0], c[1], c[2], al); };
+  Batch.prototype.quad = function (V, c, uv) { uv = uv || [[0, 0], [1, 0], [1, 1], [0, 1]]; this.tri(V[0], V[1], V[2], c, uv[0], uv[1], uv[2]); this.tri(V[0], V[2], V[3], c, uv[0], uv[2], uv[3]); };
+  Batch.prototype.cnt = function () { return this.a.length / 9; };
+  Batch.prototype.up = function () { gl.bindBuffer(gl.ARRAY_BUFFER, this.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.a), this.dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); this.n = this.a.length / 9; this.a = []; return this; };
+  function bindBatch(b) { gl.bindBuffer(gl.ARRAY_BUFFER, b.b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 36, 12); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 36, 20); }
+  function mkc(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+  function init() {
+    glc = mkc(8, 8); glc.className = 'dive-gl'; hud = mkc(8, 8); hud.className = 'dive-hud';
+    [glc, hud].forEach(function (c, i) { c.style.position = 'absolute'; c.style.pointerEvents = 'none'; c.style.zIndex = String(2 + i); c.style.opacity = '0'; c.style.visibility = 'hidden'; c.style.imageRendering = 'pixelated'; c.style.border = '0'; c.style.background = 'transparent'; });
+    var at = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!DIVE.opt.keep }; gl = glc.getContext('webgl', at) || glc.getContext('experimental-webgl', at);
+    if (!gl) { DIVE.why = 'нет WebGL'; return false; }
+    glc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); DIVE.ok = false; DIVE.lost = true; DIVE.why = 'видеокарта сбросила рисунок'; glc.style.visibility = hud.style.visibility = 'hidden'; });
+    hx = hud.getContext('2d');
+    P.fig = prog(VS_FIG, FS_FIG, ['aPos', 'aNrm', 'aMI']); P.tex = prog(VS_TEX, FS_TEX, ['aPos', 'aUV', 'aCol']); P.post = prog(VS_POST, FS_POST, ['aP']);
+    gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.enableVertexAttribArray(2);
+    QB = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, QB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    PALW = NM * 3; TX.pal = tex(null, PALW, PALH, new Uint8Array(PALW * PALH * 4)); TX.white = tex(null, 1, 1, new Uint8Array([255, 255, 255, 255]));
+    // борт вблизи: белая стенка, жёлтая полоса у льда, красная кромка сверху (как полосы торцевого борта в игре)
+    var c = mkc(8, 16), q = c.getContext('2d'); q.fillStyle = '#ffffff'; q.fillRect(0, 0, 8, 16); q.fillStyle = '#c0cbdc'; q.fillRect(0, 0, 8, 2); q.fillStyle = '#e43b44'; q.fillRect(0, 2, 8, 1); q.fillStyle = '#fee761'; q.fillRect(0, 12, 8, 4); q.fillStyle = '#c0cbdc'; q.fillRect(0, 11, 8, 1); TX.board = tex(c);
+    var t0 = performance.now(); MESH.hands = figMesh(bake(hands)); DIVE.st.bakeMs = performance.now() - t0;
+    DYN = new Batch(true); DYN2 = new Batch(true); DIVE.ok = true; return true;
+  }
+  function setKit(k) { var j = (k && k.j) || '#17a7b8', d = (k && k.d) || '#0b5f6b', key = j + d; if (key === palKey) return; palKey = key; var hi = hex(j).map(function (v) { return Math.min(1, v * 1.25 + 0.08); }), pal = new Uint8Array(PALW * 4);
+    RPL.forEach(function (r) { var c = r === RP.kit ? [d, j, null] : r.c; for (var s = 0; s < 3; s++) { var h = r === RP.kit && s === 2 ? hi : hex(c[Math.min(s, c.length - 1)] || c[c.length - 1]), o = (r.i * 3 + s) * 4; pal[o] = h[0] * 255; pal[o + 1] = h[1] * 255; pal[o + 2] = h[2] * 255; pal[o + 3] = 255; } });
+    gl.bindTexture(gl.TEXTURE_2D, TX.pal); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, PALW, PALH, 0, gl.RGBA, gl.UNSIGNED_BYTE, pal); }
+  function mkFb(w, h) { var f = gl.createFramebuffer(), t = tex(null, w, h, null), r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { DIVE.ok = false; DIVE.why = 'буфер кадра не собрался'; } gl.bindFramebuffer(gl.FRAMEBUFFER, null); return { f: f, t: t, r: r }; }
+  /* слой лежит точно поверх холста игры: тот же размер в точках и на экране */
+  var layN = 0, shown = false;
+  function place(view) {
+    var cv = view.cv, w = cv.width, h = cv.height, moved = false;
+    if (cv !== curCv || glc.parentNode !== cv.parentNode) { curCv = cv; cv.parentNode.appendChild(glc); cv.parentNode.appendChild(hud); moved = true; layN = 0; }
+    if (RW !== w || RH !== h) { RW = w; RH = h; glc.width = w; glc.height = h; hud.width = w; hud.height = h; if (FB) FB.forEach(function (o) { gl.deleteFramebuffer(o.f); gl.deleteTexture(o.t); gl.deleteRenderbuffer(o.r); }); FB = [mkFb(w, h), mkFb(w, h)]; moved = true; }
+    if (moved || layN-- <= 0) { layN = 20; var L = cv.offsetLeft + cv.clientLeft, T = cv.offsetTop + cv.clientTop, cw = cv.clientWidth, ch = cv.clientHeight; [glc, hud].forEach(function (c) { var s = c.style; if (s.left !== L + 'px') s.left = L + 'px'; if (s.top !== T + 'px') s.top = T + 'px'; if (s.width !== cw + 'px') s.width = cw + 'px'; if (s.height !== ch + 'px') s.height = ch + 'px'; }); }
+  }
+  /* неподвижная сцена: лёд (рисунок игры), борта, дальние ряды трибун. Пересобирается на новый матч или новую ширину */
+  var stKey = '', GY0 = -30, WALL = 20, NETH = 44, NETF = 82, CRH = 105, CRF = -32;
+  function build(view) {
+    var EX = view.EX, W = view.W, WHh = view.WH, x0 = -EX, x1 = W + EX, b, i; ST.forEach(function (s) { gl.deleteBuffer(s.b.b); }); ST = [];
+    ['ground', 'net'].forEach(function (k) { if (TX[k]) { gl.deleteTexture(TX[k]); TX[k] = null; } });
+    var gc = mkc(W + 2 * EX, WHh - GY0 + 2); view.ground(gc.getContext('2d'), GY0); TX.ground = tex(gc);
+    b = new Batch(); b.quad([[x0, GY0, 0], [x1, GY0, 0], [x1, GY0 + gc.height, 0], [x0, GY0 + gc.height, 0]]); ST.push({ b: b.up(), t: 'ground' });
+    // ворота: рисунок игры, вырезанный из льда
+    if (view.net) { var nc = mkc(112, 34); nc.getContext('2d').drawImage(view.net, 104, 44, 112, 34, 0, 0, 112, 34); TX.net = tex(nc); }
+    // борта: внутренние стенки вдоль льда и за воротами
+    var wx0 = 8 - EX, wx1 = W - 8 + EX, yb = WHh - 8, yt = -28; b = new Batch(); var seg = function (ax, ay, bx, by, sh) { var L = Math.hypot(bx - ax, by - ay); b.quad([[ax, ay, WALL], [bx, by, WALL], [bx, by, 0], [ax, ay, 0]], [sh, sh, sh, 1], [[0, 0], [L / 8, 0], [L / 8, 1], [0, 1]]); };
+    seg(wx0, yb, wx0, yt, .9); seg(wx0, yt, wx1, yt, 1); seg(wx1, yt, wx1, yb, .9); ST.push({ b: b.up(), t: 'board' });
+    // тёмный пол вокруг и трибуны по бокам: два ряда «ступенькой», тот же рисунок трибун
+    b = new Batch(); b.quad([[x0 - 900, -700, -1], [x1 + 900, -700, -1], [x1 + 900, WHh + 300, -1], [x0 - 900, WHh + 300, -1]], [SKY[0], SKY[1], SKY[2], 1]); ST.push({ b: b.up(), t: null });
+    b = new Batch(); var cw = W + 2 * EX;
+    for (i = 0; i < 2; i++) { var off = 6 + i * 46, z0 = WALL + 4 + i * 78, z1 = z0 + CRH, sh2 = i ? .72 : .86, y, n = 0;
+      for (y = yt - 60; y < 560; y += cw * 1.5) { var ya = y, yb2 = Math.min(560, y + cw * 1.5), u1 = (yb2 - ya) / (cw * 1.5);
+        b.quad([[wx0 - off - 30, yb2, z1], [wx0 - off - 30, ya, z1], [wx0 - off, ya, z0], [wx0 - off, yb2, z0]], [sh2, sh2, sh2, 1], [[0, 0], [u1, 0], [u1, 1], [0, 1]]);
+        b.quad([[wx1 + off + 30, ya, z1], [wx1 + off + 30, yb2, z1], [wx1 + off, yb2, z0], [wx1 + off, ya, z0]], [sh2, sh2, sh2, 1], [[0, 0], [u1, 0], [u1, 1], [0, 1]]); n++; } }
+    // дальние ряды за воротами, выше и дальше первого
+    for (i = 1; i < 3; i++) { var yy = CRF - i * 46, zz = WALL + 4 + i * 78, wd = 40 * i, sh3 = 1 - i * .14; b.quad([[x0 - wd, yy - 30, zz + CRH], [x1 + wd, yy - 30, zz + CRH], [x1 + wd, yy, zz], [x0 - wd, yy, zz]], [sh3, sh3, sh3, 1]); }
+    ST.push({ b: b.up(), t: 'crowd' });
+    stKey = view.key;
+  }
+
+  /* ================= кадр ================= */
+  var sCur = 0, lastT = 0, camNow = null, VP = null, ZT = 900, heroYaw = 0, AC = null, pkZ = 0, phase = '', holdT = 0, wasWant = false, crowdC = null, crowdN = 0, SPR = typeof Map !== 'undefined' ? new Map() : null, lastA = null, lastS = null, swingT = 0, hintN = 0, flyFrom = null, you0 = 0;
+  function proj(x, y, z) { var m = VP, w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w <= 0.01) return null; return [(0.5 + 0.5 * (m[0] * x + m[4] * y + m[8] * z + m[12]) / w) * RW, (0.5 - 0.5 * (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) * RH, w]; }
+  function whoosh(up) { if (!DIVE.opt.sound()) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var d = 0.34, n = Math.floor(AC.sampleRate * d), bf = AC.createBuffer(1, n, AC.sampleRate), ch = bf.getChannelData(0), i; for (i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1; var src = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime; src.buffer = bf; fl.type = 'bandpass'; fl.Q.value = 1.4;
+    fl.frequency.setValueAtTime(up ? 180 : 900, t); fl.frequency.exponentialRampToValueAtTime(up ? 900 : 160, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 0.07); g.gain.exponentialRampToValueAtTime(0.0005, t + d); src.connect(fl); fl.connect(g); g.connect(AC.destination); src.start(t); } catch (e) {} }
+  function sprTex(f) { var o = SPR.get(f); if (!o) { if (SPR.size > 400) { SPR.forEach(function (v) { gl.deleteTexture(v); }); SPR.clear(); } o = tex(f); SPR.set(f, o); } return o; }
+  /* «раскладушка»: кусок лежит на льду там же, где его рисует игра сверху, и встаёт вертикально от нижнего края, пока камера опускается.
+     bill: встаёт лицом к камере (игроки); иначе стоит поперёк площадки (ворота, трибуны). hk: во сколько раз выше становится стоя */
+  function popup(b, x, y, w, h, k, zf, bill, cam, col, hk, fy, fz, uv) {
+    var fx = x + w / 2, r = bill ? [cam.r[0], cam.r[1]] : [1, 0], H2 = h * (hk || 1), yb = fy == null ? y + h : fy, z0 = fz || 0, hw = w / 2;
+    var F = [[x, y, zf], [x + w, y, zf], [x + w, y + h, zf], [x, y + h, zf]], U = [[fx - r[0] * hw, yb - r[1] * hw, z0 + H2], [fx + r[0] * hw, yb + r[1] * hw, z0 + H2], [fx + r[0] * hw, yb + r[1] * hw, z0], [fx - r[0] * hw, yb - r[1] * hw, z0]];
+    b.quad(F.map(function (p, i) { return [lerp(p[0], U[i][0], k), lerp(p[1], U[i][1], k), lerp(p[2], U[i][2], k)]; }), col, uv);
+  }
+  function runCmds(cmds, pass, lf) {
+    var cur = '', i, c, U;
+    for (i = 0; i < cmds.length; i++) { c = cmds[i]; if (pass && c.blend) continue;
+      if (c.k !== cur) { cur = c.k; U = P[cur].u; gl.useProgram(P[cur].p); gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform1f(U.uPass, pass); gl.uniform2f(U.uLF, lf[0], lf[1]); gl.activeTexture(gl.TEXTURE0); if (cur === 'fig') { gl.bindTexture(gl.TEXTURE_2D, TX.pal); gl.uniform1i(U.uPal, 0); gl.uniform2f(U.uPalSz, PALW, PALH); } else gl.uniform1i(U.uTex, 0); }
+      if (c.k === 'tex') { var cnt = c.n == null ? c.b.n : c.n; if (!cnt) continue; if (c.blend) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); } gl.uniform1f(U.uBlend, c.blend ? 1 : 0); gl.bindTexture(gl.TEXTURE_2D, c.t || TX.white); gl.uniformMatrix4fv(U.uM, false, ID4); bindBatch(c.b); gl.drawArrays(gl.TRIANGLES, c.o || 0, cnt); if (c.blend) { gl.disable(gl.BLEND); gl.depthMask(true); } if (!pass) DIVE.st.tris += cnt / 3; }
+      else { gl.uniformMatrix4fv(U.uM, false, c.M); gl.uniform1f(U.uRow, 0); gl.uniform1f(U.uIdB, c.idB); bindFig(c.mesh); gl.drawArrays(gl.TRIANGLES, 0, c.mesh.n); if (!pass) DIVE.st.tris += c.mesh.n / 3; } }
+  }
+  function rgb(s, a) { var q = String(s).split(','); return [(+q[0] || 0) / 255, (+q[1] || 0) / 255, (+q[2] || 0) / 255, a]; }
+  function hide() { shown = false; if (glc && glc.style.visibility !== 'hidden') { glc.style.visibility = hud.style.visibility = 'hidden'; glc.style.opacity = hud.style.opacity = '0'; } }
+
+  DIVE.frame = function (view) {
+    var g = view.g, now = performance.now(), rdt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0; lastT = now;
+    if (!g || DIVE.lost) { hide(); return null; }
+    if (!glc) { try { if (!init()) return null; } catch (e) { DIVE.ok = false; DIVE.why = String(e && e.message || e); return null; } }
+    if (!DIVE.ok) { hide(); return null; }
+    var p = g.puck, want = !!view.want;
+    // --- когда камера внизу: пока идёт прицеливание; после броска, пока шайба летит и ещё чуть-чуть; иначе наверх
+    var hard = !!view.hard;
+    if (want) { if (!wasWant) { DIVE.st.dives++; whoosh(true); hintN++; } phase = 'aim'; lastA = view.A; lastS = view.s; }
+    else if (phase === 'aim') { if (p.s === 'fly' && sCur > 0.45 && !hard) { phase = 'fly'; swingT = 0; flyFrom = lastS; you0 = g.you; } else { phase = 'out'; if (sCur > 0.2) whoosh(false); } }
+    if (phase === 'fly') { swingT += rdt; if (hard) { phase = 'out'; whoosh(false); } else if (p.s !== 'fly') { phase = 'hold'; holdT = g.you > you0 ? 0.6 : 0.42; } }
+    else if (phase === 'hold') { swingT += rdt; holdT -= rdt; if (holdT <= 0 || hard) { phase = 'out'; whoosh(false); } }
+    wasWant = want;
+    var tgt = phase === 'aim' || phase === 'fly' || phase === 'hold' ? 1 : 0;
+    sCur = cl(sCur + (tgt ? rdt / 0.34 : -rdt / 0.36), 0, 1); if (DIVE.opt.hold != null) { sCur = DIVE.opt.hold; tgt = 1; }
+    if (sCur <= 0 && !tgt) { phase = ''; hide(); return null; }
+    if (!shown) layN = 0; shown = true; var t0 = performance.now(); place(view); if (!DIVE.ok) return null; if (stKey !== view.key) build(view); setKit(view.kit);
+    // трибуны за воротами живые: перерисовываются игрой в запасной холст раз в несколько кадров
+    var EX = view.EX, W = view.W, H = view.H, cw = W + 2 * EX; if (!crowdC || crowdC.width !== cw) { crowdC = mkc(cw, 70); if (TX.crowd) gl.deleteTexture(TX.crowd); TX.crowd = null; crowdN = 0; }
+    if (crowdN-- <= 0) { crowdN = 3; view.crowd(crowdC.getContext('2d')); if (TX.crowd) retex(TX.crowd, crowdC); else TX.crowd = tex(crowdC); }
+    var A = view.A || lastA || { a: 0, sp: 0.03, xc: 160, x1: 150, x2: 170, col: '99,199,77', mxc: 160 }, s = phase === 'aim' ? view.s : (lastS || view.s), GY = view.GOAL_Y, e = sm(sCur), k2 = sm((sCur - 0.3) / 0.7);
+    // --- камера: сверху как у игры; внизу в голове героя, за клюшкой, взгляд между центром ворот и меткой
+    var tx = lerp(160, cl(A.xc == null ? 160 : A.xc, view.NET_L - 16, view.NET_R + 16), 0.5), yawT = Math.atan2(tx - s[0], s[1] - GY); if ((phase === 'fly') && p.s === 'fly') { var yp = Math.atan2(p.x - s[0], s[1] - p.y); yawT = yawT * 0.4 + yp * 0.6; }
+    heroYaw += Math.atan2(Math.sin(yawT - heroYaw), Math.cos(yawT - heroYaw)) * Math.min(1, rdt * 12); if (sCur < 0.05) heroYaw = yawT;
+    var fwd = [Math.sin(heroYaw), -Math.cos(heroYaw)], rgt = [Math.cos(heroYaw), Math.sin(heroYaw)], pk0 = [s[0], s[1] + (view.pdy || 0)], bo = (BLADE[0] - 5) * HS, bf = (-BLADE[1] + 2) * HS;
+    var ex = cl(pk0[0] - rgt[0] * bo - fwd[0] * bf, 14 - EX, W - 14 + EX), ey = cl(pk0[1] - rgt[1] * bo - fwd[1] * bf, -20, view.WH - 14), ez = EYE * HS, blade = [ex + rgt[0] * bo + fwd[0] * bf, ey + rgt[1] * bo + fwd[1] * bf];
+    var th0 = (H / 2) / ZT, th1 = Math.tan(75 * PI / 360);
+    var cam = camOf(lerp(W / 2, ex, e), lerp(view.cam + H / 2, ey, e), ZT * Math.pow(ez / ZT, e), heroYaw * k2, lerp(PI / 2, PITCH, k2), lerp(th0, th1, e)); camNow = cam; NEAR = cl(cam.z * 0.4, 4, 300); VP = mul(persp(cam.th, RW / RH, NEAR, FAR), viewM(cam));
+    // --- список рисования
+    var cmds = [], i, sh = DYN, op = DYN2, zf = 0.3; DIVE.st.tris = 0;
+    ST.forEach(function (q) { cmds.push({ k: 'tex', b: q.b, t: q.t ? TX[q.t] : null }); });
+    var seg = function (t, f) { var o = op.cnt(); f(); cmds.push({ k: 'tex', b: op, t: t, o: o, n: op.cnt() - o }); };
+    // первый ряд трибун за воротами и торцевой борт перед ним
+    seg(TX.crowd, function () { popup(op, -EX, -98, cw, 70, k2, 0.1, false, cam, null, CRH / 70, CRF, WALL + 2); });
+    // ворота
+    var nk = g.net > 0 ? Math.round(Math.sin(g.net * 40) * 2) : 0; if (TX.net) seg(TX.net, function () { popup(op, 104 + nk, 44, 112, 34, k2, 0.2, false, cam, null, NETH / 34, NETF, 0); });
+    // вратарь и игроки: те же кадры, что игра нарисовала в этом кадре сверху
+    var rec = view.rec || [], gkP = null;
+    for (i = 0; i < rec.length; i++) { (function (r) { var kind = r[0], f = r[1]; if (!f || !(f.width || f.naturalWidth)) return; if (kind === 'gk') { if (!r[6]) return; gkP = r; }
+      if (kind === 'me') { if (k2 > 0.55) return; }
+      else if (kind === 'sk' && k2 > 0.4) { var fd = (r[2] + r[4] / 2 - ex) * fwd[0] + (r[3] + r[5] - ey) * fwd[1]; if (fd < bf * 0.92) return; }   // кто стоит вплотную за клюшкой или сбоку у самого лица, того от первого лица не видно
+      zf += 0.04; var uv = null, fw = f.naturalWidth || f.width, fh = f.naturalHeight || f.height; if (r[7] != null) uv = [[r[7] / fw, r[8] / fh], [(r[7] + r[9]) / fw, r[8] / fh], [(r[7] + r[9]) / fw, (r[8] + r[10]) / fh], [r[7] / fw, (r[8] + r[10]) / fh]];
+      seg(sprTex(f), function () { popup(op, r[2], r[3], r[4], r[5], k2, zf, true, cam, null, 1, null, 0, uv); }); })(rec[i]); }
+    // прицел на льду: тот же клин и те же цвета, что у игры; кольцо выдоха вокруг шайбы; красная линия, если на пути защитник
+    var px = lerp(pk0[0], blade[0], k2), py = lerp(pk0[1], blade[1], k2), aimOn = phase === 'aim' && view.A, T = g.T || 0;
+    if (aimOn) { var c1 = rgb(A.col, (A.top ? 0.55 : 0.28) * (0.6 + 0.4 * (1 - k2 * 0.3))), c2 = rgb(A.col, 0.95), q0 = [px, py, .35], qa = [A.x1, GY + 2, .35], qb = [A.x2, GY + 2, .35];
+      sh.tri(q0, qa, qb, c1); var ln = function (a, b, w, c) { var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * w / 2, ny = dx / L * w / 2; sh.quad([[a[0] + nx, a[1] + ny, .4], [b[0] + nx, b[1] + ny, .4], [b[0] - nx, b[1] - ny, .4], [a[0] - nx, a[1] - ny, .4]], c); };
+      ln(q0, qa, 2, c2); ln(q0, qb, 2, c2);
+      if (A.lb) { ln(q0, [A.lb[0], A.lb[1]], 7, [.094, .078, .145, 1]); ln(q0, [A.lb[0], A.lb[1]], 4, [.894, .231, .267, 1]); }
+      if (g.breath > 0.03) { var rr = 28 - 21 * Math.min(1, g.breath), rw = A.top ? 5 : 3, rc = A.top ? [.17, .91, .96, 1] : [1, 1, 1, 1], kk; for (kk = 0; kk < 20; kk++) { var a0 = kk / 20 * 2 * PI, a1 = (kk + 1) / 20 * 2 * PI; sh.quad([[px + Math.cos(a0) * (rr + rw / 2), py + Math.sin(a0) * (rr + rw / 2), .45], [px + Math.cos(a1) * (rr + rw / 2), py + Math.sin(a1) * (rr + rw / 2), .45], [px + Math.cos(a1) * (rr - rw / 2), py + Math.sin(a1) * (rr - rw / 2), .45], [px + Math.cos(a0) * (rr - rw / 2), py + Math.sin(a0) * (rr - rw / 2), .45]], rc); } } }
+    // след шайбы в полёте
+    var flying = p.s === 'fly'; if (flying && g.trail) g.trail.forEach(function (q, k) { sh.quad([[q[0] - 2, q[1], 1.2], [q[0] + 2, q[1], 1.2], [q[0] + 2, q[1] + 4 + k, 1.2], [q[0] - 2, q[1] + 4 + k, 1.2]], p.top ? [.17, .91, .96, .8] : [.55, .61, .71, .7]); });
+    sh.up(); cmds.push({ k: 'tex', b: sh, t: null, blend: true });
+    // шайба: на крюке, пока у героя; в полёте чуть приподнята
+    var showPk = p.s === 'ready' || flying, ux = px, uy = py; if (flying) { ux = p.x; uy = p.y; if (flyFrom && phase === 'fly') { var dfl = Math.hypot(p.x - flyFrom[0], p.y - flyFrom[1]), kb = cl(1 - dfl / 90, 0, 1) * k2; ux = lerp(p.x, blade[0] + fwd[0] * dfl, kb); uy = lerp(p.y, blade[1] + fwd[1] * dfl, kb); } }
+    pkZ = flying ? Math.min(11, pkZ + rdt * 60) : Math.max(0, pkZ - rdt * 40);
+    if (showPk) seg(null, function () { var pr = 3.6, pz = 1.5 + pkZ * k2, top = [lerp(.23, .2, k2), lerp(.27, .22, k2), lerp(.4, .34, k2), 1], side = [.094, .078, .145, 1], k; for (k = 0; k < 8; k++) { var c0 = k / 8 * 2 * PI, c1b = (k + 1) / 8 * 2 * PI, A0 = [ux + Math.cos(c0) * pr, uy + Math.sin(c0) * pr], A1 = [ux + Math.cos(c1b) * pr, uy + Math.sin(c1b) * pr]; op.tri([ux, uy, pz + 1.3], [A0[0], A0[1], pz + 1.3], [A1[0], A1[1], pz + 1.3], top); op.quad([[A0[0], A0[1], pz + 1.3], [A1[0], A1[1], pz + 1.3], [A1[0], A1[1], pz - 1.3], [A0[0], A0[1], pz - 1.3]], side); } });
+    op.up();
+    // свои руки с клюшкой: выезжают снизу, когда камера уже в голове; на броске клюшка идёт вперёд
+    if (e > 0.8 && (p.s === 'ready' || phase === 'fly' || phase === 'hold')) { var hk = sm((e - 0.8) / 0.2), sw = phase === 'fly' || phase === 'hold' ? cl(swingT / 0.12, 0, 1) * cl(1.6 - swingT / 0.5, 0, 1) : 0, hy = heroYaw + 0.1 * sw, M = new Float32Array(16), cyw = Math.cos(hy) * HS, syw = Math.sin(hy) * HS;
+      M[0] = cyw; M[1] = syw; M[4] = -syw; M[5] = cyw; M[10] = HS; M[12] = cam.x + fwd[0] * 6 * sw; M[13] = cam.y + fwd[1] * 6 * sw; M[14] = -(1 - hk) * 30 + (cam.z - EYE * HS) + 2 * sw; M[15] = 1; cmds.push({ k: 'fig', mesh: MESH.hands, M: M, idB: 0 }); }
+    // --- два прохода в буферы (цвет с номером части, глубина), потом контур рук и вывод
+    var lf = [NEAR, 1 / Math.log(FAR / NEAR)], pass;
+    for (pass = 0; pass < 2; pass++) { gl.bindFramebuffer(gl.FRAMEBUFFER, FB[pass].f); gl.viewport(0, 0, RW, RH); if (pass) gl.clearColor(1, 1, 0, 1); else gl.clearColor(SKY[0], SKY[1], SKY[2], 0); gl.clearDepth(1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); runCmds(cmds, pass, lf); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, RW, RH); gl.disable(gl.DEPTH_TEST); var U = P.post.u; gl.useProgram(P.post.p); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, FB[1].t); gl.uniform1i(U.uD, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, FB[0].t); gl.uniform1i(U.uC, 0); gl.uniform2f(U.uPx, 1 / RW, 1 / RH); gl.uniform1f(U.uThr, Math.log(1.012) * lf[1]);
+    gl.bindBuffer(gl.ARRAY_BUFFER, QB); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (DIVE.opt.finish) gl.finish();
+    var al = DIVE.opt.hold != null ? '1' : cl(sCur / 0.14, 0, 1).toFixed(2); glc.style.visibility = hud.style.visibility = 'visible'; glc.style.opacity = al; hud.style.opacity = '1';
+    // --- надписи поверх: метка в воротах, полоски головы и времени на бросок, полоска вратаря
+    hx.setTransform(1, 0, 0, 1, 0, 0); hx.clearRect(0, 0, RW, RH); hx.imageSmoothingEnabled = false; var F = (RH / 2) / cam.th;
+    var B = function (c, x, y, w, h) { hx.fillStyle = c; hx.fillRect(Math.round(x), Math.round(y), w, h); }, OUT = '#181425';
+    if (k2 > 0.5) { hx.globalAlpha = sm((k2 - 0.5) / 0.4);
+      if (aimOn && view.PRon && A.mxc != null && !view.blind) { var mp = proj(A.mxc, GY - 2, NETH * 0.5); if (mp) { var mr = cl(12 * F / mp[2], 6, 26), mx = Math.round(mp[0]), my = Math.round(mp[1]); hx.lineCap = 'butt';
+        if (A.blocked) { hx.strokeStyle = OUT; hx.lineWidth = Math.max(5, mr * 0.75); hx.beginPath(); hx.moveTo(mx - mr * .85, my - mr * .85); hx.lineTo(mx + mr * .85, my + mr * .85); hx.moveTo(mx + mr * .85, my - mr * .85); hx.lineTo(mx - mr * .85, my + mr * .85); hx.stroke(); hx.strokeStyle = '#e43b44'; hx.lineWidth = Math.max(3, mr * 0.42); hx.stroke(); }
+        else { hx.fillStyle = OUT; hx.beginPath(); hx.arc(mx, my, mr, 0, 6.3); hx.fill(); hx.fillStyle = '#ffffff'; hx.beginPath(); hx.arc(mx, my, mr * .75, 0, 6.3); hx.fill(); hx.fillStyle = A.top ? '#2ce8f5' : '#63c74d'; hx.beginPath(); hx.arc(mx, my, mr * .34, 0, 6.3); hx.fill(); } } }
+      if (aimOn && A.lb) { var lp = proj(A.lb[0], A.lb[1], 22); if (lp) { var lr = cl(11 * F / lp[2], 6, 22), lx = Math.round(lp[0]), ly = Math.round(lp[1]); B(OUT, lx - lr - 1, ly - lr * .45 - 1, lr * 2 + 2, lr * .9 + 2); B(OUT, lx - lr * .45 - 1, ly - lr - 1, lr * .9 + 2, lr * 2 + 2); B('#e43b44', lx - lr, ly - lr * .36, lr * 2, lr * .72); B('#e43b44', lx - lr * .36, ly - lr, lr * .72, lr * 2); } }
+      if (gkP && !g.empty) { var gh = g.gheat || 0, gp = proj(gkP[2] + gkP[4] / 2, gkP[3] + gkP[5] + 2, 0); if (gp) { var gw = cl(34 * F / gp[2], 14, 60) | 0, gx0 = Math.round(gp[0] - gw / 2), gy0 = Math.round(gp[1]) + 2; B(OUT, gx0 - 1, gy0 - 1, gw + 2, 6); B(gh >= 0.66 ? '#e43b44' : gh >= 0.33 ? '#feae34' : '#63c74d', gx0, gy0, Math.max(2, Math.round(gw * Math.max(0.08, gh))), 4); } }
+      if (p.s === 'ready' && !view.blind) { var hh = g.heat || 0, hc = hh >= 0.66 ? '#e43b44' : hh >= 0.33 ? '#feae34' : '#63c74d', bx = 10, by = RH - 30, pulse = hh >= 0.66 && Math.floor(T * 6) % 2;
+        B(OUT, bx - 2, by - 2, 70, 12); B('#262b44', bx, by, 66, 8); B(pulse ? '#ffffff' : hc, bx, by, Math.max(4, Math.round(66 * hh)), 8); B(OUT, bx + 21, by, 1, 8); B(OUT, bx + 44, by, 1, 8);
+        B(OUT, bx - 2, by + 11, 70, 7); B(g.clock < 2.5 ? '#e43b44' : '#c0cbdc', bx - 1, by + 12, Math.max(0, Math.min(68, Math.round(68 * g.clock / view.CLOCK))), 5); }
+      hx.globalAlpha = 1; }
+    var ms = performance.now() - t0; DIVE.st.n++; DIVE.st.ms += ms; if (ms > DIVE.st.worst) DIVE.st.worst = ms;
+    return hx;
+  };
+  DIVE.stat = function () { var s = DIVE.st; return { ok: DIVE.ok, why: DIVE.why, frames: s.n, ms: s.n ? s.ms / s.n : 0, worst: s.worst, dives: s.dives, bakeMs: s.bakeMs, tris: s.tris, s: sCur, phase: phase }; };
+  DIVE.reset = function () { DIVE.st.n = 0; DIVE.st.ms = 0; DIVE.st.worst = 0; };
+  DIVE.stop = function () { sCur = 0; phase = ''; wasWant = false; lastT = 0; hide(); };   // матч ушёл с экрана
+  DIVE.wake = function () { if (!DIVE.opt.sound()) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} };   // звук браузер разрешает только из нажатия
+  DIVE.probe = function () { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) { return false; } };
+  DIVE.peek = function () { return { gl: gl, glc: glc, hud: hud, cam: camNow, RW: RW, RH: RH, VP: VP }; };
+  root.DIVE2 = DIVE;
+})(typeof window !== 'undefined' ? window : this);
