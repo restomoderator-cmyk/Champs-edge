@@ -657,5 +657,11 @@
 "Остудите голову.": "Cool your head.",
 "Дышите. Потом бросайте.": "Breathe. Then shoot.",
 "Не спешите. Выдох.": "No rush. Breathe out.",
-"Держите палец. Дышите.": "Hold your finger. Breathe."
+"Держите палец. Дышите.": "Hold your finger. Breathe.",
+"СТОП, ДЫШИМ В НЫРКЕ: ВКЛЮЧЕНО. Выдох идёт от первого лица": "STOP AND BREATHE IN THE DIVE: ON. The exhale plays in first person",
+"СТОП, ДЫШИМ В НЫРКЕ: ВЫКЛЮЧЕНО. Выдох идёт на тёмном экране": "STOP AND BREATHE IN THE DIVE: OFF. The exhale plays on the dark screen",
+"ВЫХОД НА ЛЁД: ВКЛЮЧЁН. Матч начинается с выхода из тоннеля, касание пропускает": "WALK-OUT: ON. The game opens with a walk out of the tunnel, a tap skips it",
+"ВЫХОД НА ЛЁД: ВЫКЛЮЧЕН. Матч начинается сразу": "WALK-OUT: OFF. The game starts right away",
+"ФИНТ ОТ ПЕРВОГО ЛИЦА, ПРОБА: ВКЛЮЧЁН. Лакросс показан из головы игрока": "FIRST-PERSON DEKE, TRIAL: ON. The lacrosse move is shown from the player's head",
+"ФИНТ ОТ ПЕРВОГО ЛИЦА, ПРОБА: ВЫКЛЮЧЕН. Финт показан сверху, как раньше": "FIRST-PERSON DEKE, TRIAL: OFF. The deke is shown from above, as before"
 }

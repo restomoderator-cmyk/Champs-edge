@@ -54,7 +54,7 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
     # лёд и игроки нарисованы, дальше надписи и кнопки: здесь решается, ныряет ли камера
     fin("    if (cam) cx.translate(0, cam);\n    if (zmK) { cx.translate(zmX, zmY); cx.scale(1 / zmS, 1 / zmS); cx.translate(-zmX, -zmY); }\n",
         "    if (cam) cx.translate(0, cam);\n    if (zmK) { cx.translate(zmX, zmY); cx.scale(1 / zmS, 1 / zmS); cx.translate(-zmX, -zmY); }\n    dvSplit(g, cam);\n")
-    fin("    u3Flush(g); u3So(g); uiDrawEnd(g);\n", "    u3Flush(g); u3So(g); uiDrawEnd(g);\n    if (DVBASE) { cx = DVBASE; DVBASE = null; }\n")
+    fin("    u3Flush(g); u3So(g); uiDrawEnd(g);\n", "    u3Flush(g); u3So(g); uiDrawEnd(g);\n    if (DVBASE) { cx = DVBASE; DVBASE = null; } dvPeek(g);\n")
     fin("cv = document.getElementById('rink'); cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false;", "cv = document.getElementById('rink'); cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false; dvHook(cx);")
     # подписи над героем сверху не нужны, пока камера в его голове
     fin("  function u3Head(g, t, y, col) {\n    if (u3Card(g) || g.cn || g.dk) return;", "  function u3Head(g, t, y, col) {\n    if (DVDEEP || u3Card(g) || g.cn || g.dk) return;")
@@ -96,9 +96,25 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
     # в рисунок трибун для нырка красный рисунок ложится поверх спокойного наполовину. Вид сверху и сам шум не тронуты
     fin("    if (nzOn) strip(boo, -(Math.floor((g.nzT || 0) / 0.225) % 2) * 2, 1);", "    if (nzOn && DVCRW) { strip(calm, 0, 1); strip(boo, -(Math.floor((g.nzT || 0) / 0.225) % 2) * 2, 0.34); } else if (nzOn) strip(boo, -(Math.floor((g.nzT || 0) / 0.225) % 2) * 2, 1);")
     # настройки: сила эффектов (три значения по кругу) и «нырок только на полном фокусе»
-    fin("var tk = el.getAttribute('data-k'); if (tk === 'lang')", "var tk = el.getAttribute('data-k'); if (tk === 'dvhands') S.dvHands = +S.dvHands === 1 ? 0 : 1; else if (tk === 'dvfx') S.dvFx = ((S.dvFx == null ? 1 : +S.dvFx) + 1) % 3; else if (tk === 'dvfull') S.dvFull = !S.dvFull; else if (tk === 'lang')")
+    fin("var tk = el.getAttribute('data-k'); if (tk === 'lang')", "var tk = el.getAttribute('data-k'); if (tk === 'dvhands') S.dvHands = +S.dvHands === 1 ? 0 : 1; else if (tk === 'dvfx') S.dvFx = ((S.dvFx == null ? 1 : +S.dvFx) + 1) % 3; else if (tk === 'dvfull') S.dvFull = !S.dvFull; else if (tk === 'dvcalm') S.dvCalm = S.dvCalm === false; else if (tk === 'dvintro') S.dvIntro = S.dvIntro === false; else if (tk === 'dvdeke') S.dvDeke = S.dvDeke !== true; else if (tk === 'lang')")
     # плашки у нижнего края в нырке полупрозрачные, как «ХАРАКТЕР»: строка «заряд характера» и кнопка «ФИНТ», пока её рано жать. Места нажатия те же
     fin("R('#181425', 8 - EX, hy, w, 29); R('#2ce8f5', 8 - EX, hy, w, 1); cx.fillStyle = '#2ce8f5';", "if (DVDEEP) { cx.globalAlpha = 0.4; R('#181425', 8 - EX, hy, w, 29); R('#2ce8f5', 8 - EX, hy, w, 1); cx.globalAlpha = 0.85; cx.fillStyle = '#181425'; ls.forEach(function (l, i) { cx.fillText(l, W / 2 + 1, hy + (ls.length === 1 ? 10 : 4 + i * 13) + 1, w - 6); }); cx.globalAlpha = 1; } else { R('#181425', 8 - EX, hy, w, 29); R('#2ce8f5', 8 - EX, hy, w, 1); } cx.fillStyle = '#2ce8f5';")
     fin("cx.save(); cx.font = '10px \"Press Start 2P\", monospace'; cx.textAlign = 'center'; R(OUT, x - 3, DKB.y - 3, DKB.w + 6, DKB.h + 6);", "cx.save(); cx.font = '10px \"Press Start 2P\", monospace'; cx.textAlign = 'center'; if (DVDEEP && !ok) cx.globalAlpha = 0.34; R(OUT, x - 3, DKB.y - 3, DKB.w + 6, DKB.h + 6);")
+    # ---------- волна 2Б «Моменты» (25 декабря 2026): только картинка ----------
+    # игроки в нырке повёрнуты к камере: слой узнаёт, какую ленту и какой кадр игра только что поставила
+    fin("function p8Put(n, k, kit, px, fy) { var st = p8Strip(n, kit), q = P8[n]; if (!st || !q) return false; k = Math.max(0, Math.min(q[0] - 1, k));",
+        "function p8Put(n, k, kit, px, fy) { var st = p8Strip(n, kit), q = P8[n]; if (!st || !q) return false; k = Math.max(0, Math.min(q[0] - 1, k)); DVP8 = DVREC ? [n, k, kit] : null;")
+    # шайба в пасе (свой пас, пас на приём, отскок): слой ставит её на те же места
+    fin("function puckAt(x, y) { var pi = img('puck.png');", "function puckAt(x, y) { if (DVREC) DVPK.push([x, y]); var pi = img('puck.png');")
+    # гол от первого лица: вставка празднования (её рисуют два места) первые 0,75 с не рисуется, если камера была в голове героя; потом празднование идёт целиком за оставшееся время. Часы вставки и пропуск касанием не тронуты
+    fin("cx.save(); cx.globalAlpha = 1; cx.fillStyle = 'rgba(14,12,24,.96)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.translate(0, 64); celPaint(cx, g.cn.k, g.cn.t, g.cn.D, CELN[g.cn.k] || ''); cx.restore();",
+        "if (!dvCnHold(g)) { cx.save(); cx.globalAlpha = 1; cx.fillStyle = 'rgba(14,12,24,.96)'; cx.fillRect(-EX, 0, W + 2 * EX, H); cx.translate(0, 64); celPaint(cx, g.cn.k, dvCnT(g), g.cn.D, CELN[g.cn.k] || ''); cx.restore(); }", 2)
+    # белая вспышка гола с сиреной: игра на время вставки стоит, вспышка не гаснет. Под вставкой её не видно, а при показе гола из головы она висела бы все 0,75 с: там она гаснет по часам вставки
+    fin("if (g.flash > 0) { cx.fillStyle = 'rgba(255,255,255,' + (g.flash * (g.night ? 0.4 : 1.4)).toFixed(2) + ')';",
+        "if (g.flash > 0) { cx.fillStyle = 'rgba(255,255,255,' + (g.flash * dvFlashK(g) * (g.night ? 0.4 : 1.4)).toFixed(2) + ')';")
+    # крупная надпись события от первого лица закрывала ворота: в нырке она встаёт под ворота, подложки полупрозрачные. Вид сверху не тронут
+    fin("cx.save(); cx.translate(0, U3DY); cx.font = '14px \"Press Start 2P\", monospace'; if (cx.measureText(g.msg).width > W - 8 + 2 * EX) cx.font = '10px \"Press Start 2P\", monospace'; if (typeof u3MsgPlate === 'function') u3MsgPlate(g);",
+        "cx.save(); cx.translate(0, DVDEEP ? dvMsgDy(g) : U3DY); cx.font = '14px \"Press Start 2P\", monospace'; if (cx.measureText(g.msg).width > W - 8 + 2 * EX) cx.font = '10px \"Press Start 2P\", monospace'; if (DVDEEP) dvMsgPlate(g); else if (typeof u3MsgPlate === 'function') u3MsgPlate(g);")
+    fin("var sw = Math.min(W - 8 + 2 * EX, w + 14); R('#181425', W / 2 - sw / 2, 172, sw, 8 + lh * ls.length);", "var sw = Math.min(W - 8 + 2 * EX, w + 14); R(DVDEEP ? 'rgba(24,20,37,.7)' : '#181425', W / 2 - sw / 2, 172, sw, 8 + lh * ls.length);")
 assert chr(8212) not in s
 open(p,'w',encoding='utf-8').write(s)
