@@ -870,5 +870,20 @@
 "ЗАЩИТНИК ЗАКРЫЛ БРОСОК ПАРТНЁРА": "A D-MAN BLOCKED YOUR TEAMMATE'S SHOT",
 "ЛИНИЯ БЫЛА ЧИСТОЙ: ЗАЩИТНИК УСПЕЛ ПОДЪЕХАТЬ": "THE LANE WAS CLEAR: A D-MAN GOT THERE IN TIME",
 "ГОЛОВА ГОРЯЧАЯ: ШАЙБА УШЛА С ЛИНИИ В ЗАЩИТНИКА": "HOT HEAD: THE PUCK STRAYED OFF LINE INTO A D-MAN",
-"ШАЙБА УШЛА К КРАЮ ПРИЦЕЛА И ЗАДЕЛА ЗАЩИТНИКА": "THE PUCK WENT TO THE EDGE OF YOUR AIM AND CLIPPED A D-MAN"
+"ШАЙБА УШЛА К КРАЮ ПРИЦЕЛА И ЗАДЕЛА ЗАЩИТНИКА": "THE PUCK WENT TO THE EDGE OF YOUR AIM AND CLIPPED A D-MAN",
+"◀ НАЗАД": "◀ BACK",
+"НОВЫЕ ПРАВИЛА": "NEW RULES",
+"НОВЫЕ ПРАВИЛА: {}": "NEW RULES: {0}",
+"ЭТО СЮЖЕТ: ИГРАЕТ КОМАНДА": "STORY MOMENT: YOUR TEAM PLAYS",
+"ТЫ СНОВА В ИГРЕ ЧЕРЕЗ {} С: В ОВЕРТАЙМЕ": "YOU PLAY AGAIN IN {0} S: IN OVERTIME",
+"ИГРА ИДЁТ: МОЖНО БИТЬ В КАСАНИЕ": "PLAY IS ON: ONE-TIMER WORKS",
+"ИГРА ИДЁТ: ОТКРОЙСЯ ПОД ПАС": "PLAY IS ON: GET OPEN",
+"Код хранит прогресс на ту минуту, когда ты его скопировал.": "The code saves your progress as of the minute you copied it.",
+"Сыграл новые матчи: скопируй код заново.": "Played more games? Copy the code again.",
+"Чтобы партнёр не ездил по старой, нажми «Убрать комбинацию».": "To stop your teammate from skating the old one, tap \"Delete play.\"",
+"Уведи защитника к себе и жми «Пас»: партнёр бросит сам.": "Pull the D-man onto you and hit \"Pass\": your teammate shoots.",
+"Защитник рядом с ним: он вернёт шайбу тебе.": "If the D-man is on him, he passes it back to you.",
+"Смотри на вратаря.": "Watch the goalie.",
+"Он ближе к тебе: партнёр забьёт.": "Goalie closer to you: your teammate scores.",
+"Он сместился к партнёру: бей сам.": "Goalie shifted to your teammate: shoot it yourself."
 }

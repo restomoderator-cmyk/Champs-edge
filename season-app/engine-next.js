@@ -486,9 +486,9 @@
   }
   // с шайбой нельзя: въезжать в зону вратаря и вплотную сближаться с защитником
   function danger() { var g = G; if (g.dkI) return ''; var st = stick(); if (!g.empty && !g.rebShot && st[1] < 137 && st[1] > 96 && st[0] > 102 && st[0] < 218) return 'poke'; if (!(g.grace > 0)) for (var i = 0; i < g.defs.length; i++) if (Math.hypot(g.px - (g.defs[i].x + 25), g.py - (g.defs[i].y + 15)) < skv('bal', [30, 28, 26, 24])) return 'def'; return ''; }
-  // Блок (27 декабря 2026). Рамка по телу защитника: 28 на 48 точек вокруг фигурки, без клюшки и пустых углов рисунка. Защитник позади точки броска (дальше от ворот, чем шайба в момент броска: y0) не блокирует.
+  // Блок (27 декабря 2026). Рамка по телу защитника: 36 на 48 точек по середине фигурки (тело плюс половина шайбы с каждой стороны, решение владельца), без клюшки. Защитник позади точки броска (дальше от ворот, чем шайба в момент броска: y0) не блокирует.
   // bodyHit: 0 никто, 1 защитник, 2 опекун. laneBlocked считает тот же путь, что и полёт: та же точка, та же скорость (fs), защитники едут и стоят у борта так же, как в update
-  function bodyAt(x, y, bx, by, y0) { return x > bx - 14 && x < bx + 14 && y > by - 24 && y < by + 24 && !(y0 != null && by >= y0); }
+  function bodyAt(x, y, bx, by, y0) { return x > bx - 18 && x < bx + 18 && y > by - 24 && y < by + 24 && !(y0 != null && by >= y0); }
   function bodyHit(x, y, y0) { var g = G, c = g.ch; for (var i = 0; i < g.defs.length; i++) if (bodyAt(x, y, g.defs[i].x + 25, g.defs[i].y + 16, y0)) return 1; return c && bodyAt(x, y, c.x, c.y, y0) ? 2 : 0; }
   function laneBlocked(s, a, top, fs) { var g = G, v = FLY * (top ? T.topV : fs || 1), c = g.ch, h = 0.004, i, dh = (typeof SID === 'function' ? SID(M.id) : M.id) >= 5 ? T.defHold : 0, ds = g.defs.map(function (d) { return { x: d.x, y: d.y, v: d.v, h: d.hold > 0 ? d.hold : 0 }; });
     for (var t = 0; t < 2; t += h) { var x = s[0] + Math.sin(a) * v * t, y = s[1] - Math.cos(a) * v * t; if (y <= GOAL_Y) return null;
