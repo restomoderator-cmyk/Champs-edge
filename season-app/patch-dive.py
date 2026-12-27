@@ -56,7 +56,7 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
     fin("var x1 = s[0] + Math.tan(A.a - sp + jit) * dy, x2 = s[0] + Math.tan(A.a + sp + jit) * dy, xc = s[0] + Math.tan(A.a) * dy;",
         "var x1 = s[0] + Math.tan(A.a - sp + jit) * dy, x2 = s[0] + Math.tan(A.a + sp + jit) * dy, xc = s[0] + Math.tan(A.a) * dy; DVA = { a: A.a, sp: sp, top: top, x1: x1, x2: x2, xc: xc, armed: A.armed, lb: null, blocked: false, mxc: null };")
     fin("g.heat >= 0.33 ? '254,174,52' : '99,199,77', al = PR ? 1 : 0.35;", "g.heat >= 0.33 ? '254,174,52' : '99,199,77', al = PR ? 1 : 0.35; DVA.col = col;")
-    fin("var lb = laneBlocked(s, A.a, top); if (lb) {", "var lb = laneBlocked(s, A.a, top); DVA.lb = lb; if (lb) {")
+    fin("var lb = laneBlocked(s, A.a, top, laneFs(A)); if (lb) {", "var lb = laneBlocked(s, A.a, top, laneFs(A)); DVA.lb = lb; if (lb) {")
     fin("var mxc = Math.max(NET_L - 12, Math.min(NET_R + 12, xc)), myc = GOAL_Y - 14;", "var mxc = Math.max(NET_L - 12, Math.min(NET_R + 12, xc)), myc = GOAL_Y - 14; DVA.blocked = blocked; DVA.mxc = mxc;")
     # вратарь: тот же кадр, что нарисован сверху
     fin("if (gi) { cx.drawImage(gi, Math.round(gxx - 9), 51, 62, 52);", "if (gi) { if (DVREC) DVREC.push(['gk', gi, Math.round(gxx - 9) + glx, 51 + gout + gly, 62, 52, g.empty ? 0 : 1]); cx.drawImage(gi, Math.round(gxx - 9), 51, 62, 52);")

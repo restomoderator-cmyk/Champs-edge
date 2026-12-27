@@ -69,7 +69,8 @@
   // ===== матч в 8 сторон: все на льду смотрят туда, куда едут (ленты ice_<кто>_<движение>_<сторона>, 64 на 64) =====
   // Сторона берётся по скорости (смена, когда угол ушёл от середины нынешней стороны больше чем на 30 градусов, и не при скорости ниже 24 точек в секунду).
   // Все 8 сторон ставятся одинаково: точка опоры кадра (match8.json, opora) встаёт в точку игрока (px, py + 27). Хват левый во всех сторонах, зеркала нет.
-  // Шайба у героя лежит на крюке кадра: на время рисования stick() отдаёт точку крюка, поэтому прицел и линия паса идут от шайбы. Расчёт (бросок, помеха, вратарь) считает игра от своей точки, как раньше.
+  // Шайба у героя лежит на крюке кадра. С 27 декабря 2026 stick() всегда отдаёт точку крюка: и рисунку, и расчёту (бросок, помеха на линии, пас, вратарь). Линия прицела на экране равна настоящему пути шайбы.
+  // Кадр и сторона героя считаются только из состояния игры (p8Hero), рисование их не меняет: тот же ввод с нырком и без даёт тот же результат, боты без рисования играют в ту же геометрию.
   var P8 = PL2.m8 || {}, P8A = PL2.alias || {}, P8D = ['e', 'ne', 'n', 'nw', 'w', 'sw', 's', 'se'], P8S = PL2.snow || {}, P8H = null, P8DRAW = 0, P8LAST = null, P8FLY = null, P8GK = {};
   function p8N(n) { return P8A[n] || n; }
   function p8Has(n) { return !!P8[n] && !!AS[p8N(n) + '.png']; }
@@ -94,22 +95,32 @@
     if (st.pass != null && p8Has(n = 'ice_' + set + '_pass_' + D)) return [n, Math.min(3, Math.floor(st.pass / 0.09))];
     if (st.stop >= 0 && st.stop < 5 && p8Has(n = 'ice_' + set + '_stop_' + D)) return [n, st.stop, 1];
     n = 'ice_' + set + '_skate_' + D; if (!p8Has(n)) return null; return [n, st.on ? Math.floor(st.T * 1000 / 70 + (st.off || 0) * 7) % 16 : 0, 0, st.on ? 0 : 1]; }
-  // герой: сторона и кадр считаются до рисования кадра игры (от них зависит, где шайба)
+  // герой: сторона и кадр по состоянию игры. Сторона по движению считается в шаге игры (strideOf), при прицеле герой поворачивается к метке
+  function p8Data(set) { var q = P8['ice_' + set + '_skate_n']; return !!q && !!q[2] && p8Has('ice_' + set + '_skate_n'); }
+  function p8PuckDy(g) { return g && g.daily && g.daily.ded ? 0 : 4; }
+  function p8Hero(g) { if (!g || !g.an || !g.an.me) return null; var set = g.daily && g.daily.ded && p8Data('k') ? 'k' : 'hero'; if (!p8Data(set)) return null;
+    var ha = g.an.me, T = g.T || 0, p = g.puck, px = g.px, jy = g.jump > 0 ? Math.round(Math.sin(g.jump / 0.5 * Math.PI) * 10) : 0, fy = g.py + 27 - jy, aimOn = (p && p.s === 'ready' && PR && g.pause <= 0) || g.swing > 0;
+    if (ha.p8d == null) ha.p8d = 2; if (aimOn) p8Turn(ha, Math.atan2(-(GOAL_Y - g.py), (g.aimX == null ? 160 : g.aimX) - g.px)); var d = ha.p8d;
+    var st = { T: T, on: !!ha.on, stop: ha.stopT > 0 ? Math.floor((0.45 - ha.stopT) / 0.09) : -1 }; if (g.swing > 0) st.shot = 1 - g.swing / 0.26; else if (g.jump > 0) st.joy = 1; else if (!aimOn && T - PLPASS < 0.36 && T >= PLPASS) st.pass = T - PLPASS; if (aimOn && !(g.swing > 0)) { st.on = false; st.stop = -1; }
+    var r = p8Pick(set, d, st); if (!r) return null; var hk = p8Hook(r[0], r[1], px, g.py + 27) || p8Hook('ice_' + set + '_skate_' + P8D[d], 0, px, g.py + 27); if (!hk) return null;
+    return { r: r, d: d, set: set, px: px, fy: fy, hk: hk }; }
   function p8Pre(g) { P8H = null; if (!g || !pl2On() || !g.an || g.la || g.dkI || (g.cele && g.celA > 0)) return; var him = img(S.role === 'D' ? 'hero_d.png' : 'hero_f.png') || spr.me; if (!him || !him.art || !him.set || him !== spr.me) return;
-    var set = p8Set(g, him, true), ha = g.an.me, T = g.T || 0, p = g.puck, pose = artPose(g, him); if (!p8Has('ice_' + set + '_skate_n') || (pose && pose === him.five)) return;
-    var jy = g.jump > 0 ? Math.round(Math.sin(g.jump / 0.5 * Math.PI) * 10) : 0, px = g.px, fy = g.py + 27 - jy, aimOn = (p && p.s === 'ready' && PR && g.pause <= 0) || g.swing > 0, d;
-    if (aimOn) { p8Dir(ha, g.px, g.py, T, 2); p8Turn(ha, Math.atan2(-(GOAL_Y - g.py), (g.aimX == null ? 160 : g.aimX) - g.px)); d = ha.p8d; } else d = p8Dir(ha, g.px, g.py, T, 2);
-    var st = { T: T, on: !!ha.on, stop: ha.stopT > 0 ? Math.floor((0.45 - ha.stopT) / 0.09) : -1 }; if (g.swing > 0) st.shot = 1 - g.swing / 0.26; else if (pose && pose === him.up) st.joy = 1; else if (T - PLPASS < 0.36 && T >= PLPASS) st.pass = T - PLPASS; if (aimOn && !(g.swing > 0)) { st.on = false; st.stop = -1; }
-    var r = p8Pick(set, d, st); if (!r) return; var hk = p && p.s === 'ready' && !(g.swing > 0) ? p8Hook(r[0], r[1], px, fy) : null;
-    P8H = { n: r[0], k: r[1], snow: r[2], bob: r[3] && (T % 1.3 < 0.32) ? 1 : 0, d: d, kit: him.kit, px: px, fy: fy, hook: hk, set: set };
-    if (hk) { var s0 = p8Stick0(); P8LAST = { T: T, dx: hk[0] - s0[0], dy: hk[1] - (s0[1] + artPuckDy()) }; }
+    var q = p8Hero(g), T = g.T || 0, p = g.puck, pose = artPose(g, him); if (!q || (pose && pose === him.five)) return;
+    var r = q.r, hk = p && p.s === 'ready' && !(g.swing > 0) ? q.hk : null;
+    P8H = { n: r[0], k: r[1], snow: r[2], bob: r[3] && (T % 1.3 < 0.32) ? 1 : 0, d: q.d, kit: him.kit, px: q.px, fy: q.fy, hook: hk, set: q.set };
+    if (hk) { var s0 = stick(); P8LAST = { T: T, dx: hk[0] - s0[0], dy: hk[1] - (s0[1] + artPuckDy()) }; }
     if (p && p.s === 'fly') { if (!P8FLY && P8LAST && T - P8LAST.T < 0.25 && T >= P8LAST.T) P8FLY = { T: T, dx: P8LAST.dx, dy: P8LAST.dy }; P8LAST = null; } else P8FLY = null; }
   function p8HeroDraw() { var h = P8H; if (!h || !p8Put(h.n, h.k, h.kit, h.px, h.fy + (h.bob || 0))) return false; if (h.snow) p8Snow(h.d, h.k, h.px, h.fy); return true; }
   // первые 0,12 с полёта шайба уходит с крюка кадра на путь, который считает игра
   function p8Fly(g, ax) { var f = P8FLY; if (!f || !g) return 0; var k = 1 - ((g.T || 0) - f.T) / 0.12; return k > 0 ? Math.round((ax ? f.dy : f.dx) * k) : 0; }
-  var p8Stick0 = stick; stick = function () { if (P8DRAW && P8H && P8H.hook) return [P8H.hook[0], P8H.hook[1] - artPuckDy()]; return p8Stick0(); };
-  // помеха на линии броска считается от настоящей точки броска, а не от шайбы на крюке
-  if (typeof laneBlocked === 'function') { var p8Lane0 = laneBlocked; laneBlocked = function (s, a, top) { if (P8DRAW && P8H && P8H.hook) { var s0 = p8Stick0(), tx = s[0] + Math.tan(a) * (s[1] - GOAL_Y); return p8Lane0(s0, Math.max(-1.25, Math.min(1.25, Math.atan2(tx - s0[0], s0[1] - GOAL_Y))), top); } return p8Lane0(s, a, top); }; }
+  var p8Stick0 = stick; stick = function () { var q = p8Hero(G); return q ? [q.hk[0], q.hk[1] - p8PuckDy(G)] : p8Stick0(); };
+  // партнёр: его шайба тоже на крюке (ленты партнёра нарисованы по тем же позам, что у героя, точки крюка берутся из лент героя). С шайбой в пасе герою он стоит правым боком (сторона e), в выходах 2 в 1 и 2 в 0 смотрит на ворота (сторона n)
+  function p8MateDir(g) { return g.puck && g.puck.s === 'in' ? 0 : 2; }
+  if (typeof mateStick === 'function') { var p8Mate0 = mateStick; mateStick = function () { var g = G, ha = g && g.an && g.an.mate; if (!ha || !g.mate || !p8Data('hero')) return p8Mate0();
+    var d = p8MateDir(g), r = p8Pick('hero', d, { T: g.T || 0, on: !!ha.on, off: 0.6, stop: ha.stopT > 0 ? Math.floor((0.45 - ha.stopT) / 0.09) : -1 }), hk = (r && p8Hook(r[0], r[1], g.mate.x, g.mate.y + 27)) || p8Hook('ice_hero_skate_' + P8D[d], 0, g.mate.x, g.mate.y + 27);
+    return hk || p8Mate0(); }; }
+  // сторона героя по движению: считается в шаге игры, там же, где шаг катания
+  if (typeof strideOf === 'function') { var p8Stride0 = strideOf; strideOf = function (o, x, y, dt, push, force) { p8Stride0(o, x, y, dt, push, force); if (G && G.an && o === G.an.me) p8Dir(o, x, y, G.T || 0, 2); }; }
   var p8Draw0 = draw; draw = function () { P8DRAW = 1; try { p8Pre(G); } catch (e) { P8H = null; } try { return p8Draw0.apply(this, arguments); } finally { P8DRAW = 0; } };
   var p8Shot0 = plShot; plShot = function (g, him, x, y) { if (P8H && P8H.n && him === spr.me && p8HeroDraw()) return true; return p8Shot0(g, him, x, y); };
   // мальчик пути Деда: свои ленты в свой рост (вместо взрослого кадра, сжатого до 0,8)
@@ -120,7 +131,7 @@
     if (me) { if (P8H && p8HeroDraw()) return; return p8Sk0(im, x, y, ph, on, off, who); }
     var set = p8Set(g, im, false), T = g.T || 0, px = x + 25, fy = y + 54, mate = who === (g.an && g.an.mate); if (!p8Has('ice_' + set + '_skate_n')) return p8Sk0(im, x, y, ph, on, off, who);
     var d = p8Dir(who, px, fy, T, mate ? 2 : 6), st = { T: T, on: !!on, off: off, stop: -1 };
-    if (mate && g.puck && g.puck.s === 'in') d = 0;   // партнёр с шайбой: пас уходит с правого крюка
+    if (mate && g.puck && (g.puck.s === 'in' || (g.play && g.play.pass))) d = p8MateDir(g);   // партнёр с шайбой: пас герою уходит с правого крюка, в выходе он смотрит на ворота (та же сторона, что в mateStick)
     if (who.v != null && who.hold != null) { if (who.hold > 0) { if (!(who.plH > 0) || who.hold > who.plH + 0.01) who.plH0 = who.hold; who.plH = who.hold; st.stop = Math.floor(((who.plH0 || who.hold) - who.hold) / 0.09); st.on = false; } else who.plH = 0; }
     else if (who.stopT > 0) st.stop = Math.floor((0.45 - who.stopT) / 0.09);
     var r = p8Pick(set, d, st); if (!r || !p8Put(r[0], r[1], im.kit, px, fy + (r[3] && ((T + (off || 0)) % 1.3 < 0.32) ? 1 : 0))) return p8Sk0(im, x, y, ph, on, off, who);
@@ -132,7 +143,9 @@
     if (!c) { im = img(n + '.png'); if (!im) return null; try { c = document.createElement('canvas'); c.width = 62; c.height = 52; c.getContext('2d').drawImage(im, k * 64 + 1, 9, 62, 52, 0, 0, 62, 52); P8GK[key] = c; } catch (e) { return null; } }
     return c; }
   var p8Gk0 = plGoalie; plGoalie = function (g, gh) { return p8Gk0(g, gh) || p8Goalie(g, gh); };
-  if (typeof window !== 'undefined' && window.__pl) { window.__pl.p8 = function () { return P8H; }; window.__pl.p8fly = function () { return P8FLY; }; }
+  if (typeof window !== 'undefined' && window.__pl) { window.__pl.p8 = function () { return P8H; }; window.__pl.p8fly = function () { return P8FLY; };
+    /* для blokcheck.js: точка шайбы, угол прицела и помеха на линии так, как их считает игра */
+    window.__pl.blok = function () { var g = G; if (!g || !g.puck) return null; var s = stick(), a = Math.max(-1.25, Math.min(1.25, Math.atan2((g.aimX == null ? 160 : g.aimX) - s[0], s[1] - GOAL_Y))), lb = typeof laneBlocked === 'function' ? laneBlocked(s, a, isTop() && inZone(), laneFs({ armed: g.aimX != null })) : null; return { s: s, a: a, lb: lb, hook: P8H && P8H.hook ? [P8H.hook[0], P8H.hook[1] - artPuckDy()] : null, mate: g.mate ? mateStick() : null }; }; }
 
   // ===== двор: фигурки 3 на 3 в 8 сторон, каток за гаражами, «Двор на рекорд» =====
   var PL2R3 = null, PL2RK = null;

@@ -866,5 +866,9 @@
 "КРИТИК ЛЕЗЕТ В ГОЛОВУ.": "THE CRITIC GETS IN YOUR HEAD.",
 "МЫСЛИ УЛЕТЕЛИ. ОТПУСТИ ПАЛЕЦ.": "THOUGHTS GONE. LET GO.",
 "ОН ПИШЕТ. ТЫ СМОТРИШЬ НА ШАЙБУ.": "HE WRITES. YOU WATCH THE PUCK.",
-"НА ТРИБУНУ:": "TO THE STANDS:"
+"НА ТРИБУНУ:": "TO THE STANDS:",
+"ЗАЩИТНИК ЗАКРЫЛ БРОСОК ПАРТНЁРА": "A D-MAN BLOCKED YOUR TEAMMATE'S SHOT",
+"ЛИНИЯ БЫЛА ЧИСТОЙ: ЗАЩИТНИК УСПЕЛ ПОДЪЕХАТЬ": "THE LANE WAS CLEAR: A D-MAN GOT THERE IN TIME",
+"ГОЛОВА ГОРЯЧАЯ: ШАЙБА УШЛА С ЛИНИИ В ЗАЩИТНИКА": "HOT HEAD: THE PUCK STRAYED OFF LINE INTO A D-MAN",
+"ШАЙБА УШЛА К КРАЮ ПРИЦЕЛА И ЗАДЕЛА ЗАЩИТНИКА": "THE PUCK WENT TO THE EDGE OF YOUR AIM AND CLIPPED A D-MAN"
 }
