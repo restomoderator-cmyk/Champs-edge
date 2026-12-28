@@ -42,7 +42,23 @@ def main():
     env.pop('ONLY_P2', None); env.pop('SEASON_EN', None); env.pop('SEASON_GIFT_TEST', None)
     subprocess.check_call([sys.executable, os.path.join(app, 'build_next.py')], env=env, cwd=app)
     page = open(os.path.join(out, 'season-next.html'), encoding='utf-8').read()
+    # тестерам всё открыто сразу (решение владельца 27.12.2026): клюшки и краги нырка без условий; двор открыт флагом YD_ALL
+    g0 = 'function dv6Open1(it) { return !it.need || dv6Have(it.need[0]) >= it.need[1]; }'
+    gear = g0 in page
+    page = page.replace(g0, 'function dv6Open1(it) { return true; }')
+    extra = []
+    if files:
+        # текстуры моделей нырка (Blender) вшиты в таблицу DVBL как data:, выносим в img/bl-NN.png: код нырка берёт их через im.src
+        import base64
+        def _out(m):
+            name = 'img/bl-%02d.png' % len(extra); extra.append(name)
+            open(os.path.join(out, name), 'wb').write(base64.b64decode(m.group(1).replace(' ', '')))
+            return '"' + name + '"'
+        page = re.sub(r'"data:image/png;base64,([A-Za-z0-9+/= ]+)"', _out, page)
+        print('текстуры нырка отдельными файлами:', len(extra))
     bad = []
+    if not gear: bad.append('не нашёл условие открытия клюшек и краг')
+    if 'var YD_ALL = true;' not in page: bad.append('двор не открыт (YD_ALL)')
     if 'var VER5 = %s,' % ver not in page: bad.append('нет VER5 = %s в сборке' % ver)
     if 'function dedOpen() { return false; }' not in page: bad.append('путь Деда не закрыт (нет ONLY_P3)')
     if 'var TP2 = true,' not in page: bad.append('наборы пути 2 для тестеров выключены')
@@ -58,6 +74,7 @@ def main():
         else:
             paths = set(json.loads(m.group(1)).values()) | {a['f'] for a in json.loads(m.group(2))}
             paths |= set(re.findall(r'url\("(fonts/[^"]+)"\)', page))
+            paths |= set(extra)
             miss = [q for q in paths if not os.path.exists(os.path.join(out, q))]
             if miss: bad.append('нет файлов: ' + ', '.join(miss[:5]))
             if len(paths) > 255: bad.append('файлов больше 255: %d' % len(paths))
