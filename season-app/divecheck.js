@@ -12,12 +12,14 @@
 //   волна 5 (часть w5): вещи (клюшки и краги), вывески на бортах, «Холодная голова», пауза 3 на 3 под пальцем, руки Б и кнопка «Характер», верх кадра на Школе и катке Деда.
 //     W5P=pause,gear,ads,ex,row,hb,law   части волны 5; W5VIEWS=phone,small,desk; W5F=кадров в прогонах «тот же ввод» с вещами (по умолчанию 6000)
 //   итоговая проверка (часть w6): кодировка файла, карта сезона с записанными победами, телефон боком на всех новых экранах, закон «тот же ввод» с вещами и режимом мастера вместе (буллиты, пути 2 и 3, ночной каток, 3 на 3: режим Б, старое управление, левша), урок первого матча с режимом мастера, полночь в «Буллите дня». Её части W6=enc,map,rot,yard,les,mid,law
-//   ONLY=phone,small,desk,det,perf,misc,head,w1,w2a,w2b,w3,w4a,w4b,w5,w6   часть проверок (head: состояния головы в нырке, этап 2а; w1: волна 1; w2a: модели из Blender; w2b: волна 2Б; w3: волна 3, её части W3=bench,mem,les,res,vid,path,set; w4a: волна 4А, её части W4=tail,mem,night,r3,law)     SHOTS=1 снять серии кадров (вход, прицел, бросок, гол, возврат)     MATCHES=3,7,12 матчи для обхода
+//   тест 29 декабря (часть t29, идёт и вместе с частью head): красная кромка опасности (сторона, яркость, далёкий защитник, прицел и шкалы не закрыты, числа отбора те же, что в правилах игры),
+//     метки партнёра не встают на надпись события, модель арены при листах, которые дошли поздно (посреди нырка и после 4 секунд ожидания). Её части T29=rim,lab,arena; BEFORE=1 только снять кадры на прежней сборке
+//   ONLY=phone,small,desk,det,perf,misc,head,w1,w2a,w2b,w3,w4a,w4b,w5,w6,t29   часть проверок (head: состояния головы в нырке, этап 2а; w1: волна 1; w2a: модели из Blender; w2b: волна 2Б; w3: волна 3, её части W3=bench,mem,les,res,vid,path,set; w4a: волна 4А, её части W4=tail,mem,night,r3,law)     SHOTS=1 снять серии кадров (вход, прицел, бросок, гол, возврат)     MATCHES=3,7,12 матчи для обхода
 // Сборка: SEASON_GEO=0 SEASON_OUT=<папка> python3 build_next.py; DIR=<папка> node divecheck.js
 // Итог: строка «НЫРОК: ВСЁ В ПОРЯДКЕ» или список того, что не прошло; код выхода 1 при ошибках.
 const { chromium } = require('/opt/node-tools/node_modules/playwright'); const fs = require('fs');
 const D = process.env.DIR || __dirname, OUT = process.argv[2] || '/tmp/season-divecheck', PAGE = 'file://' + D + '/season-next.html';
-const ONLY = (process.env.ONLY || 'phone,small,desk,misc,head,w1,w2a,w2b,w3,w4a,w4b,w5,w6,det,perf').split(','), SHOTS = process.env.SHOTS === '1', MATCHES = (process.env.MATCHES || '3,7,12').split(',').map(Number);
+const ONLY = (process.env.ONLY || 'phone,small,desk,misc,head,w1,w2a,w2b,w3,w4a,w4b,w5,w6,t29,det,perf').split(','), SHOTS = process.env.SHOTS === '1', MATCHES = (process.env.MATCHES || '3,7,12').split(',').map(Number);
 fs.mkdirSync(OUT, { recursive: true });
 let fail = 0, n = 0; const notes = [];
 function ck(name, ok, d) { n++; if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + name + (d && (!ok || process.env.V) ? ' :: ' + (typeof d === 'string' ? d : JSON.stringify(d)) : '')); }
@@ -816,6 +818,90 @@ async function wave2b(br) {
   // ===== конец волны 2Б
 }
 // открыть игру для проверок волны 3 и 4А: виртуальные часы, бросок «как у игрока», конец матча
+// ---------- тест 29 декабря: красная кромка опасности, метки и надпись события, модель арены при поздних листах ----------
+// листы моделей можно придержать: так в проверке получается то же, что у тестеров, когда листы идут по сети дольше кадра
+const IMGHOLD = () => { const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); window.__imgQ = []; window.__imgHold = false;
+  Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, enumerable: true, get: function () { return d.get.call(this); }, set: function (v) { const im = this; if (window.__imgHold) window.__imgQ.push(() => d.set.call(im, v)); else d.set.call(im, v); } });
+  window.__imgGo = () => { window.__imgHold = false; const q = window.__imgQ; window.__imgQ = []; q.forEach(f => f()); return q.length; }; };
+async function test29(br) {
+  const tag = 'тест 29 декабря: ', BR = process.env.BEFORE === '1', PARTS = (process.env.T29 || 'rim,lab,arena').split(','), has = k => PARTS.indexOf(k) >= 0;
+  const shot = (T, n) => T.shot('t29-' + (BR ? 'bylo' : 'stalo') + '-' + n);
+  if (has('rim') || has('lab')) {
+    const T = await w2Open(br, 'phone', {}), p = T.p; await T.match(4);
+    const R = () => p.evaluate(() => { const d = window.__dive, g = window.__mvp.g(), c = document.querySelector('.dive-hud'), w3 = d.w3(), k = d.peek(); return { rim: d.rim ? d.rim() : null, lab: d.lab ? d.lab() : null, mark: w3.mark, RW: c.width, RH: c.height, ex: (c.width - 320) / 2, s: d.stat().s, phase: d.stat().phase, puck: g.puck.s, err: d.err(), px: g.px, py: g.py, labels: d.labels(), msgDy: d.w2b().msgDy }; });
+    const P0 = { px: 176, py: 470, grace: 0, ch: null };
+    // защитник: середина фигурки стоит в (px + dx, py + dy); преследователь там же
+    const def = (dx, dy) => ({ defs: [{ x: P0.px + dx - 25, y: P0.py + dy - 15, v: 0, hold: 99 }] }), chs = (dx, dy) => ({ ch: { x: P0.px + dx, y: P0.py + dy, v: 0 } });
+    const run = async (o, name) => { await T.place(null, Object.assign({}, P0, o), 40); const r = await R(); if (name) await shot(T, name); return r; };
+    if (has('rim')) {
+      const far = await run(def(-100, 0), 'daleko'); const pxFar = BR ? null : [await T.px(1, 200), await T.px(-2, 200), await T.px(160, far.RH - 2)]; await T.off();
+      const lf = await run(def(-40, 0), 'sleva'); const pxL = BR ? null : [await T.px(1, 200), await T.px(-2, 200), await T.px(lf.rim.w + 4, 200)], mkL = BR || !lf.mark ? null : await T.px(lf.mark[0] + lf.ex, lf.mark[1]); await T.off();
+      const rt = await run(def(40, 0), 'sprava'); const pxR = BR ? null : [await T.px(1, 200), await T.px(-2, 200)]; await T.off();
+      const bk = await run(def(0, 40), 'szadi'); const pxB = BR ? null : [await T.px(160, bk.RH - 2), await T.px(1, 200), await T.px(Math.round(bk.RW / 2 - 32), 447), await T.px(Math.round(bk.RW / 2 - 30), 458)]; await T.off();
+      const fr = await run(def(6, -40)); await T.off();
+      const mid = await run(def(-55, 0)); await T.off();
+      const cl = await run(def(-31, 0)); await T.off();
+      const ch = await run(chs(-30, 0)); await T.off();
+      const chFar = await run(chs(-52, 0)); await T.off();
+      const gr = await run(Object.assign(def(-40, 0), { grace: 1 })); await T.off();
+      const hot = await run(Object.assign(def(-40, 0), { heat: 0.95 }), 'sleva-goryachaya'); await T.off();
+      if (!BR) {
+        const red = q => !!q && q[3] > 90 && q[0] > 200 && q[1] < 160, none = q => !!q && q[3] === 0, v = r => [r.rim.l, r.rim.r, r.rim.b].map(x => +x.toFixed(2));
+        ck(tag + 'кромка: все кадры сняты в нырке, шайба у героя, ошибок нет', [far, lf, rt, bk, fr, mid, cl, ch, chFar, gr, hot].every(r => r.s >= 1 && r.phase === 'aim' && r.puck === 'ready' && !r.err), [far, lf, rt, bk].map(r => [r.s, r.phase, r.puck, r.err]));
+        ck(tag + 'кромка: защитник далеко (100 точек слева): кромки нет', far.rim.l === 0 && far.rim.r === 0 && far.rim.b === 0 && far.rim.n === 0 && pxFar.every(none), { v: v(far), pxFar });
+        ck(tag + 'кромка: защитник в 40 точках слева: краснеет левый край, правый и нижний чистые', lf.rim.l > 0.6 && lf.rim.r === 0 && lf.rim.b === 0 && red(pxL[0]) && none(pxL[1]) && none(pxL[2]), { v: v(lf), pxL });
+        ck(tag + 'кромка: защитник в 40 точках справа: краснеет правый край, левый и нижний чистые', rt.rim.r > 0.6 && rt.rim.l === 0 && rt.rim.b === 0 && none(pxR[0]) && red(pxR[1]), { v: v(rt), pxR });
+        ck(tag + 'кромка: защитник прямо сзади: краснеет нижний край, боковые чистые', bk.rim.b > 0.6 && bk.rim.l === 0 && bk.rim.r === 0 && red(pxB[0]) && none(pxB[1]), { v: v(bk), pxB });
+        ck(tag + 'кромка: защитник вплотную спереди: краснеет нижний край', fr.rim.b > 0.6 && fr.rim.l === 0 && fr.rim.r === 0, v(fr));
+        ck(tag + 'кромка: чем ближе защитник, тем ярче (55, 40 и 31 точка)', mid.rim.l > 0.02 && mid.rim.l < lf.rim.l - 0.2 && lf.rim.l < cl.rim.l - 0.1 && cl.rim.l > 0.9, [mid.rim.l, lf.rim.l, cl.rim.l]);
+        ck(tag + 'кромка: преследователь: своё расстояние отбора (30 точек слева: ярко, 52: кромки нет)', ch.rim.l > 0.6 && chFar.rim.l === 0 && chFar.rim.n === 0, [v(ch), v(chFar)]);
+        ck(tag + 'кромка: пока игра сама не отбирает (защита после приёма шайбы), кромки нет', gr.rim.l === 0 && gr.rim.n === 0, v(gr));
+        ck(tag + 'кромка: при кипящей голове край с защитником заметно краснее противоположного', hot.rim.l > 0.6 && red(await (async () => { await T.place(null, Object.assign({}, P0, def(-40, 0), { heat: 0.95 }), 40); const a = await T.px(1, 200), b = await T.px(-2, 200); await T.off(); return a[3] > b[3] + 40 ? a : null; })()), v(hot));
+        ck(tag + 'кромка: прицел не закрыт (метка в воротах того же цвета, стоит вне полосы кромки)', !!lf.mark && !!mkL && mkL[3] === 255 && mkL[1] > 150 && mkL[0] < 150 && lf.mark[0] + lf.ex - lf.mark[2] > lf.rim.w && lf.mark[0] + lf.ex + lf.mark[2] < lf.RW - lf.rim.w, { mark: lf.mark, mkL });
+        ck(tag + 'кромка: шкалы головы и времени не закрыты нижней кромкой (полоска головы зелёная, полоска времени светлая, обе сплошные)', !!pxB[2] && pxB[2].join() === '99,199,77,255' && !!pxB[3] && pxB[3].join() === '192,203,220,255', pxB);
+        ck(tag + 'кромка: начинается с двух расстояний отбора, полная яркость на 1,15', lf.rim.far >= 1.5 && lf.rim.far <= 2 && lf.rim.near > 1 && lf.rim.near < lf.rim.far, [lf.rim.far, lf.rim.near]);
+        const src = await p.evaluate(() => { const t = [].map.call(document.scripts, s => s.textContent).join('\n'), n = a => t.split(a).length - 1; return [n("skv('bal', [30, 28, 26, 24])"), n("skv('bal', [24, 22, 20, 18])"), n('g.defs[i].x + 25), g.py - (g.defs[i].y + 15)'), n('o.push([d.x + 25, d.y + 15, rd])')]; });
+        ck(tag + 'кромка: расстояния отбора те же числа, что в правилах игры (защитник 30, 28, 26, 24; преследователь 24, 22, 20, 18; середина фигурки)', src[0] === 2 && src[1] === 2 && src[2] === 1 && src[3] === 1, src);
+        // правила не тронуты: с защитником на 31 точке шайба у героя, на 29 игра отбирает, как и раньше
+        const keep = cl.puck === 'ready'; await T.place(null, Object.assign({}, P0, def(-29, 0)), 6); const lost = await p.evaluate(() => window.__mvp.g().puck.s); await T.ev('pointerup', 240, 412, 99); await T.again({ heat: 0 });
+        ck(tag + 'кромка: правила отбора прежние (31 точка: шайба у героя; 29 точек: игра отбирает)', keep && lost !== 'ready', [keep, lost]);
+      }
+    }
+    if (has('lab')) {
+      // партнёр за правым краем кадра, на экране событие с второй строкой: метка партнёра и подложка события
+      const ev = { msg: 'СОПЕРНИК ЗАБИЛ', msgT: 2, msgC: '#e43b44', sub: 'ГОЛОВА НАГРЕЛАСЬ: ПРИЦЕЛ ШИРЕ', subK: '', mate: { x: 300, y: 470 } }, ev1 = Object.assign({}, ev, { sub: '' }), cut = (b, m) => !!m && b[1] < m[1] && b[1] + b[3] > m[0];
+      const a = await run({ mate: { x: 300, y: 470 } }); await T.off();
+      const b = await run(ev, 'metka-sobytie'); await T.off();
+      const c = await run(ev1, 'metka-sobytie-odna-stroka'); await T.off();
+      const d = await run(Object.assign({}, ev, { mate: { x: 250, y: 300 } })); await T.off();
+      if (!BR) {
+        ck(tag + 'метки: у партнёра за краем кадра есть метка, без события она стоит на своём месте', a.labels.length > 0 && a.lab && a.lab.box.length > 0 && !a.lab.msg && a.lab.moved === 0 && a.lab.hid === 0, { labels: a.labels, lab: a.lab });
+        ck(tag + 'метки: событие со второй строкой: метка партнёра сдвинута и не пересекает надпись', !!b.lab && !!b.lab.msg && (b.lab.moved !== 0 || b.lab.hid > 0) && b.lab.box.every(q => !cut(q, b.lab.msg)), b.lab);
+        ck(tag + 'метки: событие в одну строку: метка партнёра не пересекает надпись', !!c.lab && !!c.lab.msg && c.lab.box.every(q => !cut(q, c.lab.msg)), c.lab);
+        ck(tag + 'метки: партнёр в кадре: его метки тоже не пересекают надпись', !!d.lab && !!d.lab.msg && d.lab.box.every(q => !cut(q, d.lab.msg)), d.lab);
+        ck(tag + 'метки: место надписи события посчитано там, где игра её рисует (подложка с 145 плюс сдвиг)', !!b.lab.msg && Math.abs(b.lab.msg[0] - (145 + b.msgDy)) <= 2 && b.lab.msg[1] - b.lab.msg[0] >= 78, [b.lab.msg, b.msgDy]);
+        ck(tag + 'метки: сдвинутая метка осталась в кадре', b.lab.box.every(q => q[1] >= 60 && q[1] + q[3] <= b.RH - 80 && q[0] >= 0 && q[0] + q[2] <= b.RW), b.lab.box);
+      }
+    }
+    if (!BR) { ck(tag + 'кромка и метки: ошибок страницы нет', T.errs.length === 0 && T.cons.length === 0, T.errs.concat(T.cons)); }
+    await T.close();
+  }
+  if (has('arena') && !BR) {
+    // 1. листы модели дошли посреди нырка: нырок идёт в прежней сцене, модель встаёт, когда камера вернулась наверх
+    let T = await w2Open(br, 'phone', {}, IMGHOLD), p = T.p; const bl = () => p.evaluate(() => { const b = window.__dive.bl(), g = window.__mvp.g(); return { model: b.model, late: b.late, bad: b.bad, err: b.err, derr: window.__dive.err(), ar: String(g.pl2Ar || '').replace(/_k\d+$/, ''), s: window.__dive.stat().s }; });
+    const go = async () => { const n = await p.evaluate(() => window.__imgGo()); for (let i = 0; i < 12; i++) { await T.wait(40); await T.hold(2, T.last || {}); } return n; };
+    await p.evaluate(() => { window.__imgHold = true; }); await T.match(4); await T.place(null, { px: 176, py: 470 }, 20); const a0 = await bl(); const held = await go(); const a1 = await bl(); await T.off(); await T.hold(30, {}); const a2 = await bl(); await T.place(null, { px: 176, py: 470 }, 20); const a3 = await bl(); await T.off();
+    ck(tag + 'арена: листы модели ещё в пути: нырок идёт в прежней сцене, ошибок нет', !!a0.ar && a0.model === '' && a0.s >= 1 && !a0.err && !a0.derr && held >= 3, [a0, held]);
+    ck(tag + 'арена: листы дошли посреди нырка: до конца нырка сцена прежняя (без рывка)', a1.model === '' && a1.s >= 1, a1);
+    ck(tag + 'арена: камера вернулась наверх: встала модель арены, следующий нырок идёт в ней', a2.model === a2.ar && a3.model === a3.ar && a3.s >= 1 && !a3.err && !a3.derr && a3.bad.length === 0, [a2, a3]);
+    ck(tag + 'арена, листы посреди нырка: ошибок страницы нет', T.errs.length === 0 && T.cons.length === 0, T.errs.concat(T.cons)); await T.close();
+    // 2. листы шли дольше 4 секунд: раньше модель арены пропадала до перезагрузки страницы
+    T = await w2Open(br, 'phone', {}, IMGHOLD); p = T.p; await p.evaluate(() => { window.__imgHold = true; }); await T.match(4); await T.hold(330, {}); const b0 = await bl(); await T.place(null, { px: 176, py: 470 }, 20); const b1 = await bl(); await T.off(); await go(); await T.hold(30, {}); const b2 = await bl(); await T.place(null, { px: 176, py: 470 }, 20); const b3 = await bl(); await T.off();
+    ck(tag + 'арена: листы не дошли за 4 секунды: нырок идёт в прежней сцене, на модели креста нет', b0.late.indexOf(b0.ar) >= 0 && b0.bad.length === 0 && b1.model === '' && b1.s >= 1 && !b1.derr, [b0, b1]);
+    ck(tag + 'арена: листы дошли позже: модель встала без перезагрузки страницы', b2.model === b2.ar && b3.model === b3.ar && b3.s >= 1 && !b3.err && !b3.derr, [b2, b3]);
+    ck(tag + 'арена, листы после 4 секунд: ошибок страницы нет', T.errs.length === 0 && T.cons.length === 0, T.errs.concat(T.cons)); await T.close();
+  }
+}
 async function w3Open(br, key, state, extra) { const T = await w2Open(br, key, Object.assign({ dvBench: true, dvMem: true }, state || {}), extra), p = T.p; T.ext = [];
     p.on('request', r => { if (!/^(file|data|blob|about):/.test(r.url())) T.ext.push(r.url().slice(0, 80)); });
     T.w3 = () => p.evaluate(() => Object.assign({ err: window.__dive.err(), phase: window.__dive.stat().phase, s: window.__dive.stat().s }, window.__dive.w3()));
@@ -1620,6 +1706,7 @@ async function perf(br) {
     if (ONLY.indexOf('det') >= 0) await det(br);
     if (ONLY.indexOf('perf') >= 0) await perf(br);
     if (ONLY.indexOf('head') >= 0) await heads(br);
+    if (ONLY.indexOf('t29') >= 0 || ONLY.indexOf('head') >= 0) await test29(br);
     if (ONLY.indexOf('w1') >= 0) await wave1(br);
     if (ONLY.indexOf('w2a') >= 0) await wave2a(br);
     if (ONLY.indexOf('w2b') >= 0) await wave2b(br);
