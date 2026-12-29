@@ -79,7 +79,10 @@
     if (g.rew) { var i = Math.floor((g.t - g.rew.t0) / 0.1), q = g.rew.trk[Math.max(0, Math.min(g.rew.trk.length - 1, i))];
       if (q) { cx.globalAlpha = 0.34; skater(img(S.role === 'D' ? 'hero_d.png' : 'hero_f.png') || spr.me, q[0] - 13, q[1] - (g.cam || 0) - 17, g.T * 6, true, 0); cx.globalAlpha = 1; cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(228,59,68,.85)'; cx.fillText(tr('ТЫ ГОРЯЧИЙ'), q[0] + 12, q[1] - (g.cam || 0) - 28); }
       cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'center'; R('rgba(24,20,37,.82)', 8, 8, W - 16, 16); cx.fillStyle = '#fee761'; cx.fillText(tr('А ЕСЛИ БЫ · ОСТАЛОСЬ ') + Math.max(0, Math.ceil(g.rew.end - g.t)) + tr(' С'), W / 2, 12); }
-    if (g.mir && !g.so && !U3Z.ov && !u3BarkOn(g)) { cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'left'; R('rgba(24,20,37,.82)', 10 - EX, U3SAY + 4, 118, 22); cx.fillStyle = '#c0cbdc'; cx.fillText(tr('ИХ ГОЛОВА'), 14 - EX, U3SAY + 7); R('#3a4466', 14 - EX, U3SAY + 17, 110, 6); R(g.mir.heat >= 0.66 ? '#e43b44' : g.mir.heat >= 0.33 ? '#feae34' : '#63c74d', 14 - EX, U3SAY + 17, Math.round(110 * g.mir.heat), 6); } /* O2: шкала соперника стоит в зоне реплики и уступает ей место */
+    if (g.mir && !g.so && !U3Z.ov && !u3BarkOn(g)) { var my0 = U3SAY + 4; /* тест 29 декабря: пока видна трибуна, плашка стоит под ней, на льду у борта: баннеры, растяжки и флаги остаются открытыми */
+      if (WH() > H && g.cam != null && !(typeof DVBASE !== 'undefined' && DVBASE)) my0 = Math.max(my0, -24 - u3Cam(g)); /* низ трибуны: y = -28 на льду; от первого лица место прежнее */ if (U3Z.hint && my0 + 22 > U3HY && my0 < U3HY + 22) my0 = U3HY + 26;
+      var my = u3Y(10 - EX, my0, 118, 22, 1);
+      if (my >= 0 && my - my0 < 60) { cx.font = '8px "Press Start 2P", monospace'; cx.textAlign = 'left'; R('rgba(24,20,37,.82)', 10 - EX, my, 118, 22); cx.fillStyle = '#c0cbdc'; cx.fillText(tr('ИХ ГОЛОВА'), 14 - EX, my + 3); R('#3a4466', 14 - EX, my + 13, 110, 6); R(g.mir.heat >= 0.66 ? '#e43b44' : g.mir.heat >= 0.33 ? '#feae34' : '#63c74d', 14 - EX, my + 13, Math.round(110 * g.mir.heat), 6); } } /* O2: шкала соперника уступает место реплике */
   }
   // фильм сезона: шесть карточек из твоих же матчей
   function filmCards() {

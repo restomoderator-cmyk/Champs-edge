@@ -50,7 +50,7 @@
   // какая поза у героя сейчас: пятюня у скамейки, руки вверх после гола, низкая стойка под бросок
   function artPose(g, im) {
     if (!g || g.done) return null;
-    if (g.cele && im.five && g.px < 140 - EX && g.py > 440 && g.py < 700) return im.five;
+    if (g.cele && im.five && g.px < 90 - EX && g.py > 440 && g.py < 700) return im.five;
     if (g.jump > 0 && im.up) return im.up;
     if (PR && PR.id !== -1 && g.puck && g.puck.s === 'ready' && g.pause <= 0 && im.squat && !g.dkI) return im.squat;
     return null;

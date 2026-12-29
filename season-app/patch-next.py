@@ -483,6 +483,19 @@ rep("  function runMatch(id) {", """  /* ---------- правки экранов:
   }
   // длинная карточка перед матчем новых путей ждёт касания (но не дольше, чем нужно на чтение с запасом)
   function uiCardHold() { if (SIM || !G || !M || !(M.id > 20) || G.daily || !G.pauseText || !(G.pause > 0)) return; var n = String(G.pauseText[1] || '').length; if (n > 110) { G.pauseHold = true; G.pauseAge = 0; G.uiHoldMax = Math.max(8, Math.min(30, n * 0.09)); } }
+  // название соперника в шапке стоит вплотную за своей цифрой: одна строка, если тесно, то буквы мельче (до 80%), если и так тесно, две строки. Перенос ставится явно: сам браузер растягивал блок и прижимал цифру к времени (тест 29 декабря)
+  function brdFit() {
+    try { var em = app.querySelector('.board em'), sp = em && em.parentNode, b = sp && sp.querySelector('b'); if (!sp || !sp.clientWidth) return;
+      var t = tr(em.textContent.replace(/ +/g, ' ').trim()), w = t.split(' '), cs = getComputedStyle(b), room = sp.clientWidth - (b.offsetWidth ? b.offsetWidth + parseFloat(cs.marginLeft) + parseFloat(cs.marginRight) : 0) - 1, i, k, best = null;
+      var set = function (a, z) { em.textContent = a; if (z) { em.appendChild(document.createElement('br')); em.appendChild(document.createTextNode(z)); } }, put = function (f) { em.style.setProperty('--bf', f); }, wid = function () { return em.getBoundingClientRect().width; };
+      set(t); put(1); k = room / wid(); if (k >= 1) return; if (k >= 0.8) { put(Math.floor(k * 100) / 100); return; }
+      for (i = 1; i < w.length; i++) { var a = w.slice(0, i).join(' ') + ' ', z = w.slice(i).join(' '), m = Math.max(a.length - 1, z.length); if (!best || m < best[2]) best = [a, z, m]; }
+      if (best) { set(best[0], best[1]); put(0.8); k = 0.8 * room / wid(); if (k >= 0.8) return; }
+      put(Math.max(0.5, Math.floor(k * 100) / 100)); } catch (e) {}
+  }
+  var BRDO = null;
+  function brdWatch() { if (SIM) return; brdFit(); try { var b = app.querySelector('.board b#sRiv'); if (BRDO) BRDO.disconnect(); if (b && typeof ResizeObserver === 'function') { BRDO = new ResizeObserver(brdFit); BRDO.observe(b); } } catch (e) {} setTimeout(brdFit, 60); /* после перевода надписи */ }
+  if (typeof window !== 'undefined' && window.addEventListener) { window.addEventListener('resize', brdFit); if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) document.fonts.ready.then(brdFit); }
   // тренировка новых путей (флаг record): без табло соперника и давления
   function uiMatchDom() {
     if (SIM || !uiTrain()) return;
@@ -530,7 +543,7 @@ rep("dtx = tr('ДЕД') + ': «'", "dtx = tr(uiWordWho()) + ': «'")
 rep("var qn = performance.now(); if (!(G.quitT && qn - G.quitT < 2500)) { G.quitT = qn; say('ВЫЙТИ ИЗ МАТЧА?', '#fee761', 2.2, 'НАЖМИ «НАЗАД» ЕЩЁ РАЗ'); return; } ", "G.quitT = performance.now(); ")
 # табло: длинное имя соперника не ломает строку; тренировка без соперника
 rep("<span><b id=\"sRiv\">0</b>' + M.team.toUpperCase() + '</span></div>'", "<span><b id=\"sRiv\">0</b><em>' + M.team.toUpperCase() + '</em></span></div>'")
-rep("fit(); bind(); if (G) marks();", "uiMatchDom(); fit(); bind(); if (G) marks();")
+rep("fit(); bind(); if (G) marks();", "uiMatchDom(); brdWatch(); fit(); bind(); if (G) marks();")
 rep("'ПЕРИОД ' + (g.seg + 1) + ' / 3'", "(uiTrain() ? 'ПОДХОД ' : 'ПЕРИОД ') + (g.seg + 1) + ' / 3'")
 rep("nextPuck(T.goalT); if (WH() > H && !g.so && g.seg !== 3 && g.lesson >= 9 && SY() > 600) {", "nextPuck(T.goalT); if (WH() > H && !g.so && g.seg !== 3 && g.lesson >= 9 && SY() > 600 && !uiTrain() && !alone()) {")
 rep("if (first && SID(m.id) >= 4) worldAfter(m, r, n, g);", "if (first && SID(m.id) >= 4 && !uiTrain(m)) worldAfter(m, r, n, g);")
@@ -578,8 +591,8 @@ html, body { margin: 0; padding: 0; }
 .board > span { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
 .board > span:last-child { justify-content: flex-end; }
 .board > span.t { display: block; }
-.board em { font-style: normal; font-family: var(--body); font-size: calc(19px * var(--k)); line-height: .95; letter-spacing: .03em; min-width: 0; white-space: normal; text-align: right; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.board b { position: relative; display: inline-block; min-width: 1ch; }
+.board em { flex: none; font-style: normal; font-family: var(--body); font-size: calc(19px * var(--k) * var(--bf, 1)); line-height: .95; letter-spacing: .03em; white-space: nowrap; text-align: left; }
+.board b { position: relative; display: inline-block; min-width: 1ch; flex: none; }
 .board b[style*="hidden"]::after { content: '?'; visibility: visible; position: absolute; left: 0; right: 0; top: 0; text-align: center; color: var(--dim); }
 .board--tr #sRiv { display: none; }
 .board--tr ~ .pace--riv, .board--tr ~ .pacecap span:last-child { visibility: hidden; }

@@ -36,15 +36,18 @@
     cx.restore(); return true; }
   if (typeof window !== 'undefined') window.__r13 = { card: r13PreCard, lines: r13CardLines, calm: r13Calm };
   /* ---------- звук (круг 13) ----------
-     Беззвучный режим айфона глушит звук страницы, пока страница не считается проигрывателем. Новые версии системы: одна настройка (audioSession).
-     Старые: тихая пустая запись в обычном проигрывателе страницы, пока звук в игре включён.
+     Беззвучный режим айфона глушит звук страницы, пока страница не считается проигрывателем. Два способа, оба включены сразу (тест 29 декабря: одной настройки внутри Telegram не хватило):
+     1) настройка audioSession: при загрузке, потом по каждому касанию, раньше чем создаётся звуковой движок, и при возврате на страницу;
+     2) тихая запись (6 секунд по кругу) в обычном проигрывателе страницы, пока звук в игре включён.
      После блокировки экрана, звонка или сворачивания звуковой движок засыпает («приостановлен» или «прерван»): будим его при возврате и по первому касанию, музыку запускаем заново. */
   var R13SIL = null, R13WAKE = false, R13IOS = false;
-  function r13SilSrc() { var n = 2000, b = 'RIFF' + r13U32(36 + n) + 'WAVEfmt ' + r13U32(16) + '\x01\x00\x01\x00' + r13U32(8000) + r13U32(8000) + '\x01\x00\x08\x00' + 'data' + r13U32(n), i; for (i = 0; i < n; i++) b += '\x80'; return 'data:audio/wav;base64,' + btoa(b); }
+  function r13SilSrc() { var n = 48000, b = 'RIFF' + r13U32(36 + n) + 'WAVEfmt ' + r13U32(16) + '\x01\x00\x01\x00' + r13U32(8000) + r13U32(8000) + '\x01\x00\x08\x00' + 'data' + r13U32(n), i; for (i = 0; i < n; i++) b += '\x80'; return 'data:audio/wav;base64,' + btoa(b); }
   function r13U32(v) { return String.fromCharCode(v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >> 24) & 255); }
   function r13Sil(on) { if (!R13IOS) return; try { if (!on) { if (R13SIL && !R13SIL.paused) R13SIL.pause(); return; } if (!R13SIL) { R13SIL = document.createElement('audio'); R13SIL.setAttribute('playsinline', ''); R13SIL.setAttribute('x-webkit-airplay', 'deny'); R13SIL.loop = true; R13SIL.preload = 'auto'; R13SIL.src = r13SilSrc(); } if (R13SIL.paused) { var pr = R13SIL.play(); if (pr && pr.catch) pr.catch(function () {}); } } catch (e) {} }
-  function r13SndWake(touch) { try { if (!S.sound) { r13Sil(false); return; } if (touch) r13Sil(true); if (!audio) return; if (audio.state !== 'running') { var pr = audio.resume(); if (touch && R13WAKE) { R13WAKE = false; musicStop(); } if (pr && pr.catch) pr.catch(function () {}); } else if (touch && R13WAKE) { R13WAKE = false; musicStop(); /* музыка начнётся заново со следующего такта проверки */ } } catch (e) {} }
-  (function () { if (typeof document === 'undefined' || typeof navigator === 'undefined') return; try { var ua = navigator.userAgent || ''; R13IOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); if (navigator.audioSession) { navigator.audioSession.type = 'playback'; R13IOS = false; } } catch (e) {}
+  function r13Cat() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }
+  function r13SndWake(touch) { try { if (S.sound) r13Cat(); if (!S.sound) { r13Sil(false); return; } if (touch) r13Sil(true); if (!audio) return; if (audio.state !== 'running') { var pr = audio.resume(); if (touch && R13WAKE) { R13WAKE = false; musicStop(); } if (pr && pr.catch) pr.catch(function () {}); } else if (touch && R13WAKE) { R13WAKE = false; musicStop(); /* музыка начнётся заново со следующего такта проверки */ } } catch (e) {} }
+  (function () { if (typeof document === 'undefined' || typeof navigator === 'undefined') return; try { var ua = navigator.userAgent || ''; R13IOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); r13Cat(); } catch (e) {}
+    ['touchstart', 'pointerdown'].forEach(function (n) { document.addEventListener(n, function () { if (S.sound) r13Cat(); }, true); }); // самое начало касания: движок звука создаётся позже
     document.addEventListener('visibilitychange', function () { if (document.hidden) { R13WAKE = true; r13Sil(false); } else r13SndWake(false); });
     window.addEventListener('pageshow', function () { r13SndWake(false); }); window.addEventListener('focus', function () { r13SndWake(false); });
     ['touchend', 'pointerup', 'click'].forEach(function (n) { document.addEventListener(n, function () { r13SndWake(true); }, true); });

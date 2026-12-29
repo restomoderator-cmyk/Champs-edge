@@ -1,0 +1,10 @@
+// Проверки правок 29 декабря. DIR=<папка со сборкой season-next.html>, OUT=<папка снимков, должна существовать>. Баланс и игру не меняют.
+const H=require('../nyrok/volna4a/h.js');
+const K={shkola:['#17a7b8','#0b5f6b','#ffffff'],ded:['#17a7b8','#0b5f6b','#ffffff'],medved:['#7a4bc4','#45287a','#fee761'],stal:['#f77622','#a8431a','#17a7b8'],zvezda:['#e43b44','#9e2835','#ffffff']};
+const RK=[['#3b55b8','#1b2a6b','#feae34'],['#e43b44','#9e2835','#ffffff'],['#3e8948','#265c42','#ffffff'],['#262b44','#181425','#f77622'],['#b55088','#68386c','#fee761'],['#8b9bb4','#5a6988','#e43b44'],['#feae34','#b86f50','#181425'],['#fee761','#c28a28','#124e89']];
+(async()=>{const br=await H.chromium.launch();for(const n of process.env.ARS.split(',')){const T=await H.open(br,{view:{w:390,h:844,dpr:1,touch:true},state:{}});await T.start(7);await T.ready();const h=!n.startsWith('gosti'),k=h?0:+n.split('_k')[1];
+ const o=a=>({j:a[0],d:a[1],t:a[2]});
+ await T.G(([n,me,rv])=>{const g=window.__mvp.g();g.pl2Ar=n;Object.assign(g.kit,{rv:rv});if(me)g.kit.me=me;window.__hold=setInterval(()=>{const g=window.__mvp.g();if(!g||window.__free)return;g.py=150;g.px=200;g.vx=g.vy=0;g.press=0;g.heat=0;g.bark=null;g.dedT=0;g.clock=9;g.msgT=0;g.defs.forEach(d=>{d.x=250;d.y=300;});g.tip=null;if(window.__cw!=null)g.cw=window.__cw;if(g.pause>0&&!g.done){g.pauseHold=false;g.pause=.01;}},10);},[n,h?o(K[n]):null,o(h?RK[2]:RK[k])]);
+ await T.wait(900);await T.shot('a-'+n+'-calm');await T.G(()=>{window.__cw=1;});await T.wait(900);await T.shot('a-'+n+'-cheer');await T.G(()=>{window.__cw=0;window.__mvp.g().noise=5;});await T.wait(300);await T.shot('a-'+n+'-boo');let deep='';
+ if(process.env.DIVE){await T.G(()=>{window.__cw=null;const g=window.__mvp.g();g.noise=0;g.cw=0;window.__free=1;});await T.ready();await T.G(()=>{const g=window.__mvp.g();g.px=150;g.py=330;});await T.freeze();await T.aim(18);deep=await T.deep();await T.wait(600);await T.G(()=>{const g=window.__mvp.g();g.cw=0;});await T.wait(300);await T.shot('a-'+n+'-dive');}
+ console.log(n,deep,T.errs,T.cons.slice(0,2));await T.close();}await br.close();})();
