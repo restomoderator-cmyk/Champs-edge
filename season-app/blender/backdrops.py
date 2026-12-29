@@ -4,7 +4,8 @@
   tunnel   тоннель и выход на лёд (настоящий свет Cycles, потом сведение к палитре игры)
   bench    вид со скамейки от первого лица
   final    большой стадион для финала, общий план сверху
-  strip    полоса трибун 320 x 64 для вида сверху (как ar_*_crowd_*.png)
+  strip    полоса трибун 320 x 64 для вида сверху (как ar_*_crowd_*.png), образец
+  polosy   полосы трибун вида сверху для всех арен игры: пишет assets/ar_<арена>_crowd_calm|cheer|boo|empty.png (функция top_strips)
   zamboni  машина для заливки льда, спрайт
   cup      кубок, спрайт
   icon     значок приложения 64 x 64 (ворота и шайба)
@@ -102,6 +103,114 @@ def cup_cmesh():
     return cm
 
 
+STRIP_W, STRIP_H, STRIP_U = 320, 64, 1.5      # полоса в точках; единиц площадки на точку (точка зрителя = точка экрана)
+STRIP_Y0, STRIP_AISLES = 72.0, {'shkola': [210], 'ded': [210]}     # откуда берётся кусок боковой трибуны и где в нём проходы
+STRIP_PITCH = 0.36          # наклон камеры: ряды видны один над другим, как сверху
+NOISE_TINT = (1.02, 0.84, 0.84)      # чужая арена гудит: такой же красный оттенок у зрителей от первого лица (dive-next.js, nz)
+
+
+def strip_names():
+    return [n for n in arena.PRESETS if not n.startswith('gosti')] + [g + k for g in ('gosti_a', 'gosti_b') for k in [''] + ['_k%d' % i for i in range(8)]]
+
+
+def strip_preset(name):
+    base, k = (name.split('_k') + [None])[:2]
+    p = dict(arena.PRESETS[base])
+    if k is not None:
+        p = arena.with_rival(p, int(k))
+    # проходы с шагом 160 единиц: кусок длиной 480 стыкуется сам с собой
+    p['aisles'] = dict(E=STRIP_AISLES.get(base, [STRIP_Y0 + 80 + 160 * i for i in range(3)]))
+    return p
+
+
+def strip_rows(part, gap):
+    """Ряды полосы: у прохода не остаётся половинки зрителя (место = 12 единиц), соседние куски ряда не повторяют друг друга."""
+    seat = 12.0
+    out, rows = [], {}
+    for (P, uv, nr, sh, tri) in part['quads']:
+        y0, y1 = min(-v[1] for v in P), max(-v[1] for v in P)      # в модели y с обратным знаком
+        if y1 < STRIP_Y0 or y0 > STRIP_Y0 + STRIP_W * STRIP_U:
+            continue
+        a = y0 - 5 + gap if y0 > STRIP_Y0 else STRIP_Y0 - seat * 4
+        b = y1 + 5 - gap if y1 < STRIP_Y0 + STRIP_W * STRIP_U else STRIP_Y0 + STRIP_W * STRIP_U + seat * 4
+        rows.setdefault(round(float(P[0][0]), 1), []).append(1)
+        sh0 = (len(rows) * 7 + len(rows[round(float(P[0][0]), 1)]) * 5) % 16
+        X, z0, z1 = P[0][0], min(v[2] for v in P), max(v[2] for v in P)
+        v0, v1 = min(q[1] for q in uv), max(q[1] for q in uv)
+        ua, ub = sh0 * 32.0, sh0 * 32.0 + (b - a) / seat * 32.0      # 512 точек = 16 мест
+        out.append(([(X, -a, z1), (X, -b, z1), (X, -b, z0), (X, -a, z0)], [(ua, v0), (ub, v0), (ub, v1), (ua, v1)], nr, sh, tri))
+    part['quads'] = out
+
+
+def strip_wall(part, x):
+    """Стена школьного катка за рядами: окно в каждой третьей секции. Три секции приводятся к 160 единицам, чтобы полоса стыковалась сама с собой."""
+    wall = [n for n, q in enumerate(part['quads']) if all(abs(v[0] - x) < 0.5 for v in q[0])]
+    ys = [-v[1] for n in wall for v in part['quads'][n][0]]
+    k = 480.0 / ((max(ys) - min(ys)) / (len(wall) / 2) * 9)
+    for n in wall:
+        P, rest = part['quads'][n][0], part['quads'][n][1:]
+        part['quads'][n] = ([(v[0], -(STRIP_Y0 - 160 + (-v[1] - min(ys)) * k), v[2]) for v in P],) + tuple(rest)
+
+
+def top_strips(work=None, names=None, out=None):
+    """Полосы трибун для вида сверху из тех же моделей, что стоят в сцене от первого лица: правая трибуна арены, камера без перспективы.
+    calm: сидят, cheer: радуются, boo: чужая арена гудит (от первого лица это те же поднятые руки с красным оттенком).
+    empty: та же трибуна без людей; по ней игра отделяет людей от скамеек, чтобы прыгали только люди (prCrowd в pravki-next.js)."""
+    work = work or lib.WORK
+    out = out or lib.ASSETS
+    L = STRIP_W * STRIP_U
+    done = []
+    for name, empty in [(n, e) for n in (names or strip_names()) for e in (False, True)]:
+        p = strip_preset(name)
+        if empty:
+            p.update(fill=0.0, away_fill=0.0)
+        a = scene.arena_assets(name + '_strip', work, p, treads_all=True)
+        m = a['mesh']
+        front = arena.RX1 + arena.BT + p['d0'] - 0.5        # всё, что перед трибуной (борт, стекло, штрафные), не рисуется
+        z1 = 12.0 if p['style'] == 'school' else 16.0
+        for part in m.parts.values():
+            keep = []
+            for q in part['quads']:
+                P = q[0]
+                if max(v[0] for v in P) < front or min(v[0] for v in P) < 160:
+                    continue
+                if min(v[2] for v in P) > p['roof'] - 14:    # крыша и балки
+                    continue
+                keep.append(q)
+            part['quads'] = keep
+        if p['style'] == 'school':
+            strip_wall(m.parts['shell'], m.meta['hall'][2])
+        for part in ('crowd_home', 'crowd_away'):
+            strip_rows(m.parts[part], 6.0 if len(p['aisles']['E']) == 1 else 8.0)
+        c, s = math.cos(STRIP_PITCH), math.sin(STRIP_PITCH)
+        for mood, nm in (((0, 'empty'),) if empty else ((0, 'calm'), (1, 'cheer'), (1, 'boo'))):
+            bl.reset()
+            scene.put_arena(a, mood=(mood, mood), frame=2 if nm == 'boo' else 1, with_ice=False, with_goal=False, skip=['glass', 'cutout', 'lights', 'cube_screen', 'floor'])
+            # низ кадра: передняя кромка первого ряда. По высоте точка зрителя тоже равна точке экрана (сжатие от наклона возвращается)
+            H = STRIP_H * STRIP_U * c
+            up0 = (z1 - 1.5) * c + (front + 0.5) * s           # высота кромки в плоскости кадра
+            dist = 900.0
+            mid = up0 + H / 2
+            # точка на оси камеры: x = front, z подобрана так, чтобы середина кадра была на mid
+            zc = (mid - front * s) / c
+            cam = bl.camera((front - dist * c, STRIP_Y0 + L / 2, zc + dist * s), math.pi / 2, STRIP_PITCH, ortho=L, clip=(1, 3000))
+            sc = cam.users_scene[0]
+            sc.render.pixel_aspect_x, sc.render.pixel_aspect_y = 1.0 / c, 1.0
+            cam.data.sensor_fit = 'HORIZONTAL'
+            cam.data.ortho_scale = L
+            tmp = os.path.join(work, 'strip.png')
+            bl.render(tmp, STRIP_W, STRIP_H)
+            sc.render.pixel_aspect_x = 1.0
+            im = bl.read_render(tmp).copy()
+            if nm == 'boo':
+                im[:, :, :3] = np.clip(im[:, :, :3] * np.array(NOISE_TINT) + 0.5, 0, 255).astype(np.uint8)
+            im[:, :, 3] = 255
+            path = os.path.join(out, 'ar_%s_crowd_%s.png' % (name, nm))
+            lib.png_write(path, im)
+            done.append(path)
+    return done
+
+
 def run(work=None, only=None):
     work = work or lib.WORK
     out = os.path.join(lib.OUT, 'fony')
@@ -134,6 +243,8 @@ def run(work=None, only=None):
             cam = bl.camera((160, 300, 60), 0, -0.12, ortho=320, clip=(1, 3000))
             p = bl.render(os.path.join(out, 'polosa-tribun-%s.png' % nm), 320, 64)
             res['strip_' + nm] = quantize(p, despeckle=False)
+    if only and 'polosy' in only:      # только по имени: пишет прямо в assets игры
+        res['polosy'] = len(top_strips(work))
     if want('tunnel'):      # тоннель: тёмный коридор, в конце светлый лёд и трибуны. Свет настоящий, от льда и ламп
         t = arena_big('zvezda', gate_s=True, tiers=[dict(rows=7, rise=12, tread=14, segs='NaEWd'), dict(rows=8, rise=14, tread=13, segs='NaEWd')])
         bl.reset(); scene.put_arena(t, mood=(0, 0))

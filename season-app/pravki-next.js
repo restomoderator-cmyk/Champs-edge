@@ -20,12 +20,18 @@
     if (o.arms === 'ear') return prStrip(c, 'ice_hero_cele_ear', 2 + Math.floor(t * 8) % 8, kit, x, fy, z, !!o.flip);
     return plFig(c, x, fy - 22.5, { legs: 'glide', arms: 'stick', flip: o.flip, z: 1.5, jersey: kit.j, dark: kit.d, trim: kit.t }); }
   // (1.5) трибуны: скамейки стоят, двигаются только люди. Картинка делится на два слоя один раз
+  // Слои свои у каждой арены (29 декабря: запоминались только по настроению, и после первого матча все арены сверху показывали трибуны первой).
+  // У полос из Blender есть рисунок пустой трибуны ar_<арена>_crowd_empty.png: что от него отличается, то люди
   var PRCR = {};
-  function prCrowd(n, im) { if (PRCR[n]) return PRCR[n]; try {
+  function prCrowd(n, im) { var ar = typeof PL2MAP !== 'undefined' && PL2MAP ? String(PL2MAP['crowd_calm.png'] || '').replace('_calm.png', '') : '', en = ar ? ar + '_empty.png' : ''; if (ar && !AS[en]) return null; n = ar + '|' + n; if (PRCR[n]) return PRCR[n]; if (ar) return prCrowdAr(n, im, img(en)); try {
       var w = im.naturalWidth, h = im.naturalHeight, a = document.createElement('canvas'), b = document.createElement('canvas'); a.width = b.width = w; a.height = b.height = h; var p = a.getContext('2d'), q = b.getContext('2d'); p.drawImage(im, 0, 0); var id = p.getImageData(0, 0, w, h), d = id.data, x, y, i, v;
       q.fillStyle = '#181425'; q.fillRect(0, 0, w, h);
       for (y = 0; y < h; y++) { var row = 0; for (x = 0; x < w; x++) { i = (y * w + x) * 4; v = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]; if (v === 0x181425) d[i + 3] = 0; else if (v === 0x00ffff || v === 0x1d979f || v === 0x3fbabb || v === 0x374f81 || v === 0x5f83a4) { row = '#' + (0x1000000 + v).toString(16).slice(1); d[i + 3] = 0; } } if (row) { q.fillStyle = row; q.fillRect(0, y, w, 1); } }
       p.putImageData(id, 0, 0); PRCR[n] = { p: a, b: b }; return PRCR[n]; } catch (e) { return null; } }
+  function prCrowdAr(n, im, em) { if (!em || !em.naturalWidth) return null; try {
+      var w = im.naturalWidth, h = im.naturalHeight, K = /boo$/.test(n) ? [1.02, 0.84, 0.84] : [1, 1, 1], cv2 = [0, 1].map(function () { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }), q = cv2.map(function (c) { return c.getContext('2d'); }), i, j, df; q[0].drawImage(im, 0, 0); q[1].drawImage(em, 0, 0);
+      var a = q[0].getImageData(0, 0, w, h), b = q[1].getImageData(0, 0, w, h); for (i = 0; i < w * h * 4; i += 4) { df = 0; for (j = 0; j < 3; j++) { b.data[i + j] = Math.min(255, b.data[i + j] * K[j]); df = Math.max(df, Math.abs(b.data[i + j] - a.data[i + j])); } if (df < 3) a.data[i + 3] = 0; }
+      q[0].putImageData(a, 0, 0); q[1].putImageData(b, 0, 0); return (PRCR[n] = { p: cv2[0], b: cv2[1] }); } catch (e) { return null; } }
   // (1.12, 2.6) шайба после гола лежит в сетке, первую секунду; вставка празднования ждёт 0,6 с, чтобы шайбу было видно. Часы вставки и матча те же, меняется только то, что нарисовано
   function prIce(g) {
     if (SIM || DVDEEP) return; var n = g.prN; if (n && g.T - n.t < 1.3 && g.puck.s !== 'fly') puckAt(n.x, 57); }
