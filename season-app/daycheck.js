@@ -27,7 +27,7 @@ const SAVE = () => { const d = {}, st = {}; for (let i = 1; i <= 20; i++) { d[i]
   const match = async (p, you, riv, how, stop) => { const res = how === 'resume'; await act(p, how === 'fun' ? 'dnfun' : 'dailygo', 'mt'); await p.waitForTimeout(300); if (stop) await stop();
     for (let i = 0; i < 500; i++) { if (await p.evaluate(() => !window.__mvp.g())) return true;
       await p.evaluate(([y, r, i, res]) => { const g = window.__mvp.g(); if (!g) return; if (g.inner && !(g.inner.out > 0)) g.inner.t = 60; if (g.pause > 0) { g.pauseHold = false; g.pause = Math.min(g.pause, 0.2); } g.fightDone = true; if (g.lesson < 9) g.lesson = 9; if (g.segLen && g.t < g.segLen - 1.2 && g.puck && g.puck.s !== 'fly') g.t = g.segLen - 1.2; if (i < 3 && !res) { g.you = 0; g.riv = 1; } else { g.you = y; g.riv = r; } g.narrow = 14; g.shots = 15; }, [you, riv, i, res]);
-      await p.waitForTimeout(120); const bt = await p.$('[data-act="soon"], [data-act="segnext"], [data-act="benchgo"]'); if (bt) await bt.click().catch(() => {}); }
+      await p.waitForTimeout(120); const bt = await p.$('[data-act="soon"], [data-act="segnext"], [data-act="benchgo"], [data-act="choose"], [data-act="decided"]'); if (bt) await bt.click().catch(() => {}); }
     return false; };
 
   // ===== 1. день целиком =====
