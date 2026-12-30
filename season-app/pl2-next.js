@@ -112,7 +112,7 @@
     if (p && p.s === 'fly') { if (!P8FLY && P8LAST && T - P8LAST.T < 0.25 && T >= P8LAST.T) P8FLY = { T: T, dx: P8LAST.dx, dy: P8LAST.dy }; P8LAST = null; } else P8FLY = null; }
   function p8HeroDraw() { var h = P8H; if (!h || !p8Put(h.n, h.k, h.kit, h.px, h.fy + (h.bob || 0))) return false; if (h.snow) p8Snow(h.d, h.k, h.px, h.fy); return true; }
   // первые 0,12 с полёта шайба уходит с крюка кадра на путь, который считает игра
-  function p8Fly(g, ax) { var f = P8FLY; if (!f || !g) return 0; var k = 1 - ((g.T || 0) - f.T) / 0.12; return k > 0 ? Math.round((ax ? f.dy : f.dx) * k) : 0; }
+  function p8Fly(g, ax) { var f = P8FLY; if (g && g.puck && g.puck.vx0) return ax ? 0 : g.puck.vx0; /* конец финта: шайба дорисовывается там же, куда летела */ if (!f || !g) return 0; var k = 1 - ((g.T || 0) - f.T) / 0.12; return k > 0 ? Math.round((ax ? f.dy : f.dx) * k) : 0; }
   var p8Stick0 = stick; stick = function () { var q = p8Hero(G); return q ? [q.hk[0], q.hk[1] - p8PuckDy(G)] : p8Stick0(); };
   // партнёр: его шайба тоже на крюке (ленты партнёра нарисованы по тем же позам, что у героя, точки крюка берутся из лент героя). С шайбой в пасе герою он стоит правым боком (сторона e), в выходах 2 в 1 и 2 в 0 смотрит на ворота (сторона n)
   function p8MateDir(g) { return g.puck && g.puck.s === 'in' ? 0 : 2; }

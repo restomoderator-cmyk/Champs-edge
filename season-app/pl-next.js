@@ -222,12 +222,12 @@
       else { var F = !!q.mir, Tl = [q.sv ? (q.mir ? NET_R - 20 : NET_L + 20) : (q.mir ? NET_R - 9 : NET_L + 9), q.sv ? 68 : 52];
         if (sh < 0.3) r = q.plUp ? { n: plDkLac(F), k: 6, m: 'hook' } : { n: plDkLac(F), k: 2 + Math.min(4, Math.floor(sh / 0.3 * 5)), m: 'hook' };
         else { a = dkE((sh - 0.3) / 0.5); r = plDkLacShot(F, a, Tl, false); } } }
-    else if (q.k === 'fake') { var Tf = [NET_L + 8, GOAL_Y + 12];
+    else if (q.k === 'fake') { var Tf = [NET_L + 8 + DKIN, GOAL_Y + 12];
       if (u < 0.3) r = plDkSk(false, T);
       else if (u < 0.6) r = plDkPump((u - 0.3) / 0.3);
       else if (u < 0.84) { a = (u - 0.6) / 0.24; r = a < 0.5 ? { n: 'ice_hero_spinorama', k: 1 + Math.min(3, Math.floor(a / 0.5 * 4)), m: 'hook' } : plDkWind((a - 0.5) / 0.5); }
       else r = plDkRel((u - 0.84) / 0.16, Tf, 0); }
-    else { var sd = q.side || 1, Ts = [NET_L + 8, GOAL_Y + 12];
+    else { var sd = q.side || 1, Ts = [NET_L + 8 + DKIN, GOAL_Y + 12];
       if (u < 0.26) r = plDkSk(sd < 0, T);
       else if (u < 0.72) r = { n: 'ice_hero_spinorama', k: plDkSeq(sd < 0 ? PLDK_SPINB : PLDK_SPIN, (u - 0.26) / 0.46), m: 'hook' };
       else { a = (u - 0.72) / 0.28; r = a < 0.4 ? plDkWind(a / 0.4) : plDkRel((a - 0.4) / 0.6, Ts, 0); } }
