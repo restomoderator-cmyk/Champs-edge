@@ -1,0 +1,483 @@
+# -*- coding: utf-8 -*-
+"""Живая арена (31 декабря 2026): «Звезда Столицы» для нырка камеры в двух наборах.
+
+  v    гладкие текстуры, свет от 36 ламп запечён в Blender (Cycles) в цвет вершин, отдельная карта света для льда
+  pix  пиксельные текстуры варианта Б пробы качества, свет ступеньками, как у остальных арен
+
+Модель у наборов одна и та же (детали пробы качества плюс верх кадра: кабина комментаторов, растяжки, флаги под крышей).
+Пишет в blender/out: arena_zvezda_v.js, arena_zvezda_pix.js, goal_zv.js, goal_zv_pix.js. Модель игры arena_zvezda.js не трогает.
+Запуск: python3 model.py   (pip install bpy pillow; около минуты на 4 ядрах). Повторный запуск набора pix даёт те же байты; набор v считает свет заново (шум Cycles)."""
+import base64, io, json, math, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+BLDIR = os.path.dirname(HERE)
+os.environ.setdefault('BL_WORK', os.path.join(HERE, '_work'))
+os.environ.setdefault('BL_OUT', os.path.join(HERE, '_out'))          # проба качества пишет свои побочные файлы сюда, не в blender/out
+sys.path.insert(0, os.path.join(BLDIR, 'proba-kachestva')); sys.path.insert(0, BLDIR)
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+from common import *            # lib, bl, scene, arena, crowd, NAME, WORK
+import crowd, pix, details, smooth, gladkie
+import bpy
+
+GAME_OUT = os.environ.get('ZV_OUT') or os.path.join(BLDIR, 'out')
+SAMPLES = int(os.environ.get('ZV_SAMPLES', '96'))
+LMAX = 2.0                      # свет вершины хранится в 7 битах как доля от LMAX
+ICE_LM = (160, 410)             # карта света льда: точка на 2 единицы площадки
+
+
+# ---------------------------------------------------------------- верх кадра: новые детали (общие для обоих наборов)
+def verh_textures(p):
+    """Гладкие рисунки новых деталей. Без надписей и настоящих знаков: только цвета клуба, звезда и полосы."""
+    C = gladkie.C
+    c1, c2, c3 = [lib.hexc(c) for c in p['club']]
+    W, INK, Y = '#ffffff', '#181425', '#fee761'
+    out = {}
+    for k, (a, b) in enumerate(((c1, c3), (c3, c1))):                 # растяжка: длинное полотно под фермой
+        t = C(64, 16, 4, a)
+        t.box(0, 0, 64, 1.4, Y); t.box(0, 14.8, 64, 1.2, gladkie.mix(a, INK, 0.35))
+        t.star(32, 8, 5.2, b)
+        for sx in (-1, 1):
+            for i in range(3):
+                x = 32 + sx * (12 + i * 6)
+                t.poly([(x, 4), (x + sx * 3, 8), (x, 12), (x + sx * 2, 12), (x + sx * 5, 8), (x + sx * 2, 4)], b)
+        t.box(2, 3.4, 5, 9.2, b, r=0.6); t.box(57, 3.4, 5, 9.2, b, r=0.6); t.box(3, 4.4, 3, 7.2, a, r=0.4); t.box(58, 4.4, 3, 7.2, a, r=0.4)
+        arr = np.array(t.im).astype(float); xs = np.linspace(0, 1, arr.shape[1])[None, :]
+        fold = 0.9 + 0.1 * np.cos(xs * math.pi * 9) + 0.04 * np.cos(xs * math.pi * 23 + 1)
+        arr[:, :, :3] = np.clip(arr[:, :, :3] * fold[:, :, None], 0, 255); t.im = Image.fromarray(arr.astype(np.uint8), 'RGBA')
+        out['stretch%d' % k] = t
+    fl = [(c1, c3, 'star'), (c3, c1, 'half'), (c2, Y, 'diag'), ('#262b44', c3, 'star')]
+    for k, (a, b, kind) in enumerate(fl):                               # флаги под крышей
+        t = C(16, 12, 6, a)
+        if kind == 'star':
+            t.star(8, 6, 3.6, b)
+        elif kind == 'half':
+            t.box(0, 6, 16, 6, b); t.star(8, 6, 3.0, c2)
+        else:
+            t.poly([(0, 12), (5, 12), (16, 0), (11, 0)], b)
+        arr = np.array(t.im).astype(float); xs = np.linspace(0, 1, arr.shape[1])[None, :]
+        arr[:, :, :3] = np.clip(arr[:, :, :3] * (0.9 + 0.1 * np.cos(xs * math.pi * 4))[:, :, None], 0, 255); t.im = Image.fromarray(arr.astype(np.uint8), 'RGBA')
+        out['flag%d' % k] = t
+    t = C(64, 16, 6, '#14121f')                                         # кабина комментаторов: тёплое окно, три силуэта в наушниках, микрофоны, красная лампа эфира
+    t.grad(0, 0, 64, 2, gladkie.mix(c1, W, 0.2), c1); t.box(0, 14, 64, 2, '#0b0a14')
+    t.box(2.4, 3.4, 59.2, 9.6, '#3a4466', r=0.8); t.grad(3, 4, 58, 8.4, '#ffe9a0', '#d98a3a', r=0.5)
+    for hx in (14, 30, 46):
+        t.oval(hx - 1.6, 5.4, 3.2, 3.2, '#2a1c1c'); t.box(hx - 2.6, 8.2, 5.2, 4.2, '#2a1c1c', r=1.4)
+        t.box(hx - 2.2, 6.4, 0.7, 1.6, '#0b0a14'); t.box(hx + 1.5, 6.4, 0.7, 1.6, '#0b0a14'); t.line(hx + 2, 8, hx + 4.5, 9.6, '#0b0a14', 0.35); t.oval(hx + 4.1, 9.1, 1, 1, '#0b0a14')
+    for x in (21.8, 37.8):
+        t.box(x, 4, 0.5, 8.4, '#3a4466')
+    t.oval(58.6, 1.8 + 2.6, 1.6, 1.6, '#ff5560')
+    out['cabin'] = t
+    return {k: v.im.resize((v.im.size[0] // gladkie.SS, v.im.size[1] // gladkie.SS), Image.LANCZOS) for k, v in out.items()}
+
+
+VERH_PIX = {'stretch0': (128, 32), 'stretch1': (128, 32), 'flag0': (32, 24), 'flag1': (32, 24), 'flag2': (32, 24), 'flag3': (32, 24), 'cabin': (128, 32)}
+
+
+def pix_of(im, size):
+    """Пиксельный вид гладкого рисунка: уменьшение и немного цветов, прозрачность «да или нет»."""
+    q = im.resize(size, Image.BOX)
+    a = np.array(q)
+    rgbq = np.array(Image.fromarray(a[:, :, :3], 'RGB').quantize(12, method=Image.MEDIANCUT, dither=Image.NONE).convert('RGB'))
+    a[:, :, :3] = rgbq; a[:, :, 3] = np.where(a[:, :, 3] > 127, 255, 0)
+    t = Tex(size[0], size[1]); t.a[:, :, :] = a
+    return t
+
+
+def verh(m, A, p):
+    """Новые детали под крышей. Места выбраны по кадру от первого лица: дальняя стена над верхним ярусом и фермы."""
+    R = A.r
+    ZR = float(p['roof'])
+    x0, y0, x1, y1 = m.meta['hall']
+    cx = (arena.RX0 + arena.RX1) / 2
+    m.part('extra', 'atlas', 'opaque'); m.part('extra_cut', 'atlas', 'cutout'); m.part('extra_emit', 'atlas', 'emit')
+    wy = y0 + 1.5
+    # вывески посреди дальней стены уступают место табло
+    zs = ZR - 62
+    keep = []
+    for q in m.parts['extra_emit']['quads']:
+        xs = [v[0] for v in q[0]]; ys = [-v[1] for v in q[0]]; zz = [v[2] for v in q[0]]
+        if max(ys) < y0 + 4 and min(zz) >= zs - 1 and max(zz) <= zs + 27 and abs(sum(xs) / 4 - cx) < 110:
+            continue
+        keep.append(q)
+    m.parts['extra_emit']['quads'] = keep
+    # табло на дальней стене: рама; экран рисует игра (счёт и время матча)
+    m.box('extra', cx - 56, cx + 56, wy, wy + 4, ZR - 66, ZR - 8, R('cubebody'), faces='xXYZz', sh=0.9)
+    m.wall('extra_emit', (cx - 52, wy + 4.2), (cx + 52, wy + 4.2), ZR - 63, ZR - 11, R('screen'), (0, 1))
+    m.anchors['wallboard'] = [cx, round(wy + 4.5, 1), ZR - 37, 52.0, 52.0]
+    # кабины комментаторов и прессы: навесные, по сторонам от табло
+    for sx, u in ((-1, 0), (1, 1)):
+        xa, xb = cx + sx * 70, cx + sx * 178
+        xa, xb = min(xa, xb), max(xa, xb)
+        m.box('extra', xa, xb, wy, wy + 13, ZR - 58, ZR - 30, R('cubebody'), faces='xXZz', sh=0.8)
+        rc = R('cabin'); uv = (rc[0], rc[1], rc[2], rc[3]) if sx < 0 else [(rc[0] + rc[2], rc[1]), (rc[0], rc[1]), (rc[0], rc[1] + rc[3]), (rc[0] + rc[2], rc[1] + rc[3])]
+        m.wall('extra_emit', (xa, wy + 13.2), (xb, wy + 13.2), ZR - 58, ZR - 30, uv, (0, 1))
+    # растяжки под фермами: два ряда, лицом к игроку
+    ny = m.meta['trusses']
+    q = 0
+    for j in range(ny):
+        yy = y0 + (j + 0.5) * (y1 - y0) / ny
+        if not (-150 < yy < 620):
+            continue
+        for sx in (-1, 1):
+            xa = cx + sx * 150
+            m.wall('extra_cut', (xa - 46, yy - 15), (xa + 46, yy - 15), ZR - 48, ZR - 25, R('stretch%d' % (q % 2)), (0, 1), flat=0.9); q += 1
+    # флаги под крышей: гирлянда поперёк зала у дальнего торца
+    yy = y0 + 86
+    n = 10
+    for i in range(n):
+        xa = cx - 200 + i * 400 / (n - 1)
+        if abs(xa - cx) < 64:
+            continue                                              # над воротами висят вымпелы, флаги их не закрывают
+        m.wall('extra_cut', (xa - 13, yy), (xa + 13, yy), ZR - 54, ZR - 34, R('flag%d' % (i % 4)), (0, 1), flat=0.92)
+        m.beam('extra', (xa - 13, yy, ZR - 34), (xa - 13, yy, ZR - 20), 0.4, R('post'), flat=0.6)
+    return m
+
+
+def seats(m, n_home=84, n_away=22):
+    """Места на трибунах для вспышек телефонов, флагов и шарфов: случайные точки на рядах зрителей (свои числа, со счётчиком)."""
+    rnd = lib.Rnd(3107)
+    res = {}
+    for part, n in (('crowd_home', n_home), ('crowd_away', n_away)):
+        qs = m.parts[part]['quads']
+        ar = [np.linalg.norm(np.cross(q[0][1] - q[0][0], q[0][3] - q[0][0])) for q in qs]
+        tot = sum(ar)
+        pts = []
+        for _ in range(n):
+            r = rnd.u() * tot
+            for q, a in zip(qs, ar):
+                r -= a
+                if r <= 0:
+                    break
+            P = q[0]; u, v = rnd.u(), 0.15 + 0.7 * rnd.u()
+            pt = P[0] + (P[1] - P[0]) * u + (P[3] - P[0]) * v
+            nn = np.array(q[2]); nn = nn / (np.linalg.norm(nn) or 1)
+            pt = pt + nn * 1.5
+            pts.append([round(float(pt[0]), 1), round(float(-pt[1]), 1), round(float(pt[2]), 1)])
+        res[part] = pts
+    return res
+
+
+# ---------------------------------------------------------------- сборка модели
+def build_model():
+    p = dict(arena.PRESETS[NAME])
+    pix.paint.orig = orig = arena.paint_atlas
+    arena.paint_atlas = pix.paint
+    try:
+        m, A, cp = arena.build(NAME)
+    finally:
+        arena.paint_atlas = orig
+    details.add(m, A, p)
+    vt = verh_textures(p)
+    for k in sorted(vt):
+        A.add(k, pix_of(vt[k], VERH_PIX[k]))
+    verh(m, A, p)
+    hh = 64
+    while hh < A.used():
+        hh *= 2
+    work = os.path.join(WORK, 'zv'); os.makedirs(work, exist_ok=True)
+    atlas = os.path.join(work, 'atlas_zvezda_pix.png')
+    A.crop(0, 0, A.w, hh).save(atlas)
+    m.tex_sizes['atlas'] = (A.w, hh)
+    reg = {k: tuple(v) for k, v in A.reg.items()}
+    cpath = os.path.join(work, 'crowd_%s.png' % NAME)
+    m.meta['crowd'] = crowd.make(cpath, cp['club'], cp['away'], cp['seat'], cp['fill'], cp['seed'], cp['bench'], cp['away_fill'])
+    m.meta['reg'] = [list(q) for q in A.reg.values()]
+    st = seats(m)
+    m.anchors['seats'] = st['crowd_home']; m.anchors['seatsA'] = st['crowd_away']
+    g, GT = arena.build_goal()
+    return dict(mesh=m, atlas=atlas, crowd=cpath, goal=g, goal_tex=pix.goal_texture(os.path.join(work, 'goal_pix.png')), ice=scene.ice_texture(os.path.join(work, 'ice.png')),
+                name=NAME, reg=reg, atlas_h=hh, preset=p, vt=vt, work=work)
+
+
+# ---------------------------------------------------------------- свет: запекание в Blender
+def bake_light(a):
+    """Сцена варианта В (материалы и 36 ламп из smooth.py), свет запекается в углы граней. Возвращает {(часть, номер грани): [[r,g,b] x 4]} и карту света льда."""
+    m, reg = a['mesh'], a['reg']
+    sc = smooth.put(a, False)
+    sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = False
+    sc.render.bake.margin = 0
+    # тот же порядок, что в smooth.put: по частям, грани раскладываются по кусочкам листа
+    where = {}
+    cnt = {}
+    for pname in m.order:
+        for qi, q in enumerate(m.parts[pname]['quads']):
+            if pname.startswith('crowd'):
+                key = '%s_%s' % (m.name, pname)
+            else:
+                rn = smooth.region_of(reg, q[1]) or 'unknown'
+                if rn == 'glow':
+                    continue
+                key = 'v_' + rn
+            where[(pname, qi)] = (key, cnt.get(key, 0)); cnt[key] = cnt.get(key, 0) + 1
+    light = {}
+    cols = {}
+    for ob in list(sc.objects):
+        if ob.type != 'MESH' or ob.name not in cnt:
+            continue
+        me = ob.data
+        assert len(me.polygons) == cnt[ob.name], (ob.name, len(me.polygons), cnt[ob.name])
+        ca = me.color_attributes.new('bake', 'FLOAT_COLOR', 'CORNER'); me.color_attributes.active_color = ca
+        bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
+        bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='VERTEX_COLORS')
+        c = np.zeros(len(ca.data) * 4, np.float32); ca.data.foreach_get('color', c)
+        ls = np.zeros(len(me.polygons), np.int32); me.polygons.foreach_get('loop_start', ls)
+        cols[ob.name] = (c.reshape(-1, 4)[:, :3], ls)
+    for (pname, qi), (key, k) in where.items():
+        c, ls = cols[key]
+        q = m.parts[pname]['quads'][qi]
+        n = 3 if q[4] else 4
+        order = [2, 1, 0] if q[4] else [3, 2, 1, 0]
+        L = np.zeros((4, 3))
+        for j, src in enumerate(order):
+            L[src] = c[ls[k] + j]
+        if n == 3:
+            L[3] = L[2]
+        light[(pname, qi)] = L
+    # лёд: свет и тени от бортов, стекла, ворот и ферм запекаются в картинку
+    ice = sc.objects['v_ice']
+    nt = ice.data.materials[0].node_tree
+    img = bpy.data.images.new('ice_lm', ICE_LM[0], ICE_LM[1], alpha=False, float_buffer=True)
+    nd = nt.nodes.new('ShaderNodeTexImage'); nd.image = img; nt.nodes.active = nd
+    bpy.ops.object.select_all(action='DESELECT'); ice.select_set(True); bpy.context.view_layer.objects.active = ice
+    sc.cycles.samples = SAMPLES * 6
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='IMAGE_TEXTURES')
+    px = np.array(img.pixels[:], np.float32).reshape(ICE_LM[1], ICE_LM[0], 4)[::-1, :, :3]     # строки сверху вниз: y площадки растёт вниз по картинке
+    return light, px
+
+
+def tone(L, ref):
+    """Свет сцены -> множитель цвета текстуры. Опорная яркость (борт под лампами) даёт 1; тёмное поднято, чтобы верх кадра не проваливался в чёрное."""
+    x = np.maximum(L, 0) / ref
+    return np.clip(np.power(x, 0.62), 0, LMAX)
+
+
+# ---------------------------------------------------------------- гладкий лист текстур
+V_SCALE = {'board0': 2, 'board1': 2, 'board2': 2, 'board3': 2, 'suite': 2, 'fascia': 2, 'ring': 2, 'standfront': 2, 'truss': 2, 'rail': 2, 'stair': 1, 'portal': 1.5,
+           'sign0': 2, 'sign1': 2, 'sign2': 2, 'sign3': 2, 'banner0': 2, 'banner1': 2, 'banner2': 2, 'screen': 1, 'lamp': 2, 'pnet': 2,
+           'stretch0': 2, 'stretch1': 2, 'flag0': 2, 'flag1': 2, 'flag2': 2, 'flag3': 2, 'cabin': 2}
+V_FLAT = {'boardout': '#aeb7c6', 'post': '#c3cad6', 'speaker': '#15151f', 'cubebody': '#1d2135', 'tread': '#3a425a', 'riser': '#2e3549', 'floor': '#272c3f', 'wall': '#2b3352', 'roof': '#161826', 'lampside': '#fff6e0'}
+PAD = 8
+
+
+def v_glass(w, h):
+    """Стекло: почти прозрачное, светлая кромка сверху, мягкий косой блик."""
+    a = np.zeros((h, w, 4), np.float32)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    a[:, :, :3] = (228, 238, 250)
+    al = 10 + 30 * np.exp(-((xx - yy * 0.55 - w * 0.42) / (w * 0.09)) ** 2) + 16 * np.exp(-((xx - yy * 0.55 - w * 0.62) / (w * 0.035)) ** 2)
+    al += 150 * np.exp(-(yy / 1.6) ** 2) + 26 * np.exp(-((h - 1 - yy) / 2.5) ** 2)
+    al += np.where(xx < 2.5, 190, 0) * 1.0
+    a[:, :, 3] = np.clip(al, 0, 255)
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
+def v_atlas(a):
+    """Гладкий лист: рисунки варианта В пробы, новые детали, остальное увеличено из пиксельного листа. Возвращает картинку и {кусочек: прямоугольник}."""
+    p, reg = a['preset'], a['reg']
+    vt = gladkie.make(os.path.join(a['work'], 'v'), p)
+    pixA = Image.open(a['atlas']).convert('RGBA')
+    c1 = lib.hexc(p['club'][0])
+    tiles = {}
+    for name, (x, y, w, h) in reg.items():
+        k = V_SCALE.get(name, 1)
+        size = (int(round(w * k)), int(round(h * k)))
+        if name == 'glow':
+            im = Image.new('RGBA', (8, 8), (0, 0, 0, 0))
+        elif name in ('glass', 'glass_end'):
+            im = v_glass(w, h)
+        elif name in a['vt']:
+            im = a['vt'][name].resize(size, Image.LANCZOS)
+        elif name in vt:
+            im = Image.open(vt[name]).convert('RGBA').resize(size, Image.LANCZOS)
+        elif name == 'cap':
+            im = Image.new('RGBA', (8, 8), gladkie.rgb(c1))
+        elif name in V_FLAT:
+            im = Image.new('RGBA', (8, 8), gladkie.rgb(V_FLAT[name]))
+        else:
+            src = pixA.crop((x, y, x + w, y + h))
+            im = src.resize((w * 2, h * 2), Image.BICUBIC).filter(ImageFilter.GaussianBlur(0.7)).resize((w, h), Image.LANCZOS) if min(w, h) > 8 else src
+        tiles[name] = im
+    # раскладка полками, зазор PAD с каждой стороны закрашен краем кусочка: гладкая фильтрация и уменьшенные копии не подмешивают соседа
+    W = 1024
+    order = sorted(tiles, key=lambda n: (-tiles[n].size[1], n))
+    pos, cxp, cyp, rowh = {}, PAD, PAD, 0
+    for n in order:
+        w, h = tiles[n].size
+        if cxp + w + PAD > W:
+            cxp, cyp, rowh = PAD, cyp + rowh + 2 * PAD, 0
+        pos[n] = (cxp, cyp, w, h); cxp += w + 2 * PAD; rowh = max(rowh, h)
+    H = 64
+    while H < cyp + rowh + PAD:
+        H *= 2
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    for n, (x, y, w, h) in pos.items():
+        t = np.array(tiles[n])
+        e = np.pad(t, ((PAD, PAD), (PAD, PAD), (0, 0)), mode='edge')
+        out.paste(Image.fromarray(e, 'RGBA'), (x - PAD, y - PAD))
+    return out, pos
+
+
+def remap(m, reg, pos, size_old, size_new):
+    """UV граней из пиксельного листа в гладкий: тот же кусочек, та же доля внутри него."""
+    uvn = {}
+    for pname in m.order:
+        if m.parts[pname]['tex'] != 'atlas':
+            continue
+        for qi, q in enumerate(m.parts[pname]['quads']):
+            rn = smooth.region_of(reg, q[1])
+            assert rn, (pname, qi, q[1])
+            x, y, w, h = reg[rn]; X, Y, Wd, Hd = pos[rn]
+            uvn[(pname, qi)] = (rn, [((u - x) / w * Wd + X, (v - y) / h * Hd + Y) for (u, v) in q[1]])
+    return uvn
+
+
+# ---------------------------------------------------------------- выгрузка в формат игры
+def arrays(m, tex_sizes, uvn=None, light=None, drop=None):
+    """Как lib.Mesh.arrays, но свет свой у каждого угла грани. light: {(часть, грань): 4 x 3}; тогда в байты нормали кладётся цвет света (0..127 = 0..LMAX)."""
+    pos, nrm, uvs, shd, idx, parts = [], [], [], [], [], []
+    seen = {}
+    for name in m.order:
+        p = m.parts[name]
+        tw, th = tex_sizes[p['tex']]
+        i0 = len(idx)
+        for qi, (P, uv, n, sh, tri) in enumerate(p['quads']):
+            if uvn is not None and p['tex'] == 'atlas':
+                rn, uv = uvn[(name, qi)]
+                if drop and rn in drop:
+                    continue
+            ids = []
+            for k in range(4):
+                if light is not None:
+                    L = light.get((name, qi))
+                    c = tuple(int(round(v)) for v in np.clip(L[k] / LMAX * 127, 0, 127)) if L is not None else (64, 64, 64)
+                    nv, s = c, 1.0
+                else:
+                    nv, s = (round(n[0], 2), round(-n[1], 2), round(n[2], 2)), sh
+                key = (round(P[k][0], 3), round(P[k][1], 3), round(P[k][2], 3), round(uv[k][0], 3), round(uv[k][1], 3), round(s, 3), nv, p['tex'])
+                j = seen.get(key)
+                if j is None:
+                    j = seen[key] = len(pos)
+                    pos.append((P[k][0], -P[k][1], P[k][2])); nrm.append(nv); uvs.append((uv[k][0] / tw, uv[k][1] / th)); shd.append(s)
+                ids.append(j)
+            idx += [ids[0], ids[1], ids[2]]
+            if not tri:
+                idx += [ids[0], ids[2], ids[3]]
+        parts.append(dict(n=name, tex=p['tex'], mode=p['mode'], i0=i0, ic=len(idx) - i0))
+    return np.array(pos, np.float64).reshape(-1, 3), np.array(nrm, np.float64).reshape(-1, 3), np.array(uvs, np.float64).reshape(-1, 2), np.array(shd, np.float64), np.array(idx, np.int64), parts
+
+
+def pack(pos, nrm, uvs, shd, scale, raw_nrm):
+    buf = np.zeros(len(pos), dtype=[('p', '<i2', 3), ('n', 'i1', 3), ('s', 'u1'), ('t', '<i2', 2)])
+    q = np.round(pos / scale); assert np.abs(q).max() < 32767
+    buf['p'] = q.astype(np.int16)
+    buf['n'] = nrm.astype(np.int8) if raw_nrm else np.clip(np.round(nrm * 127), -127, 127).astype(np.int8)
+    buf['s'] = np.clip(np.round(shd * 255), 0, 255).astype(np.uint8)
+    t = np.round(uvs * lib.UVK); assert np.abs(t).max() < 32767
+    buf['t'] = t.astype(np.int16)
+    return buf.tobytes()
+
+
+def data_url(im, kind='png', quality=88):
+    b = io.BytesIO()
+    if kind == 'png':
+        im.save(b, 'PNG', optimize=True)
+    else:
+        (im if im.mode == 'L' else im.convert('RGB')).save(b, 'JPEG', quality=quality, optimize=True)
+    return 'data:image/%s;base64,' % ('png' if kind == 'png' else 'jpeg') + base64.b64encode(b.getvalue()).decode(), len(b.getvalue())
+
+
+def write(key, m, arr, tex, extra_meta, raw_nrm, scale=0.125):
+    pos, nrm, uvs, shd, idx, parts = arr
+    assert len(pos) < 65536
+    meta = dict(m.meta); meta.update(extra_meta)
+    d = dict(v=1, name=m.name, scale=scale, uvScale=1 / lib.UVK, stride=lib.STRIDE, nv=int(len(pos)), ni=int(len(idx)), tris=int(len(idx) // 3),
+             layout='pos:i16x3@0 nrm:i8x3@6 shade:u8@9 uv:i16x2@10' if not raw_nrm else 'pos:i16x3@0 light:i8x3@6 (0..127 = 0..%g) shade:u8@9 uv:i16x2@10' % LMAX,
+             bbox=[lib.r2(pos.min(0)), lib.r2(pos.max(0))], parts=parts, anchors=m.anchors, meta=meta,
+             vb=base64.b64encode(pack(pos, nrm, uvs, shd, scale, raw_nrm)).decode(), ib=base64.b64encode(idx.astype('<u2').tobytes()).decode(), tex=tex)
+    path = os.path.join(GAME_OUT, key + '.js')
+    js = '(window.BL3D=window.BL3D||{})[' + json.dumps(key) + ']=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';\n'
+    open(path, 'w', encoding='utf-8').write(js)
+    return dict(key=key, tris=d['tris'], verts=d['nv'], js=len(js.encode('utf-8')))
+
+
+def goal_v(path):
+    """Ворота набора v: тот же раскрой листа 64 x 64, вчетверо крупнее: крашеная труба с бликом, сетка шнуром, тень в глубине."""
+    k = 4
+    im = Image.new('RGBA', (256, 256), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    def grad(x, y, w, h, c0, c1):
+        a, b = np.array(gladkie.rgb(c0), float), np.array(gladkie.rgb(c1), float)
+        t = np.linspace(0, 1, h)[:, None, None]
+        im.paste(Image.fromarray(np.broadcast_to(a + (b - a) * t, (h, w, 4)).astype(np.uint8), 'RGBA'), (x, y))
+    grad(0, 0, 32, 32, '#f0666d', '#b3252f'); d.rectangle([13, 0, 17, 31], fill=gladkie.rgb('#ff9aa0'))
+    grad(32, 0, 32, 32, '#ffffff', '#cfd6e2'); d.rectangle([64, 0, 95, 31], fill=gladkie.rgb('#2a2a2e'))
+    for (x0, bg, ln) in ((0, (238, 243, 250), (176, 205, 235)), (128, (205, 213, 226), (150, 176, 208))):
+        t = Image.new('RGBA', (128 * 2, 128 * 2), bg + (255,)); dd = ImageDraw.Draw(t)
+        for i in range(-256, 513, 20):
+            dd.line([i, 0, i + 256, 256], fill=ln + (255,), width=3); dd.line([i, 256, i + 256, 0], fill=tuple(int(v * 0.92) for v in ln) + (255,), width=3)
+        t = t.resize((128, 128), Image.LANCZOS)
+        sh = np.linspace(1.0, 0.8, 128)[:, None, None]
+        arr = np.array(t).astype(float); arr[:, :, :3] *= sh
+        im.paste(Image.fromarray(arr.astype(np.uint8), 'RGBA'), (x0, 64))
+    im.save(path)
+    return path
+
+
+def ice_map(ice):
+    """Карта света льда: 1 (в картинке 170) это ровно освещённый лёд; пятна под лампами светлее, у бортов, под воротами и под фермами темнее. Перепады усилены: под 36 лампами свет почти ровный."""
+    lum = ice.mean(2)
+    g = np.exp(-(np.arange(-5, 6) / 1.7) ** 2 / 2); g /= g.sum()
+    for ax in (0, 1):
+        lum = np.apply_along_axis(lambda v: np.convolve(np.pad(v, 5, mode='edge'), g, mode='valid'), ax, lum)       # шум расчёта сглажен, цвет не хранится: карта серая
+    mid = float(np.percentile(lum[20:-20, 12:-12], 50))
+    rel = lum / mid
+    k = np.clip(1 + (rel - 1) * ICE_CONTRAST, 0.58, 1.5)
+    im = Image.fromarray(np.clip(k * 170, 0, 255).astype(np.uint8), 'L').filter(ImageFilter.GaussianBlur(0.8))
+    return im
+
+
+ICE_CONTRAST = 2.6
+
+
+def run():
+    os.makedirs(GAME_OUT, exist_ok=True)
+    a = build_model()
+    m = a['mesh']
+    res = []
+    crowd_meta = m.meta['crowd']
+    # ---- набор pix
+    pixim = Image.open(a['atlas'])
+    url, n = data_url(pixim)
+    res.append(dict(write('arena_zvezda_pix', m, arrays(m, m.tex_sizes), {'atlas': url}, dict(look='pix'), False), atlas=n))
+    # ---- набор v
+    light, ice = bake_light(a)
+    ref = float(np.median([v.mean() for (pn, qi), v in light.items() if smooth.region_of(a['reg'], m.parts[pn]['quads'][qi][1]) in ('board0', 'board1', 'board2', 'board3')]))
+    lt = {k: tone(v, ref) for k, v in light.items()}
+    vim, pos = v_atlas(a)
+    vim.save(os.path.join(a['work'], 'atlas_zvezda_v.png'))
+    q = vim.quantize(256, method=Image.FASTOCTREE, dither=Image.NONE)
+    url_q, nq = data_url(q)
+    url_f, nf = data_url(vim)
+    uvn = remap(m, a['reg'], pos, m.tex_sizes['atlas'], vim.size)
+    np.save(os.path.join(a['work'], 'ice_raw.npy'), ice)
+    icim = ice_map(ice)
+    icim.save(os.path.join(a['work'], 'ice_lm.png'))
+    url_i, ni = data_url(icim, 'jpg', 90)
+    sizes = dict(m.tex_sizes); sizes['atlas'] = vim.size
+    full = os.environ.get('ZV_FULLPNG') == '1'
+    meta = dict(look='v', lmax=LMAX, reg=[list(v) for v in pos.values()], lm=url_i, lmRect=[0, -28, 320, 820], lref=round(ref, 3))
+    res.append(dict(write('arena_zvezda_v', m, arrays(m, sizes, uvn, lt, drop=('glow',)), {'atlas': url_f if full else url_q}, meta, True), atlas=nf if full else nq, atlas_full=nf, atlas_q=nq, ice_lm=ni))
+    # ---- ворота двух наборов: только текстуры (модель ворот общая у всех арен)
+    for key, path in (('goal_zv', goal_v(os.path.join(a['work'], 'goal_v.png'))), ('goal_zv_pix', a['goal_tex'])):
+        im = Image.open(path)
+        u, n = data_url(im if key.endswith('pix') else im.quantize(64, method=Image.FASTOCTREE, dither=Image.NONE))
+        d = dict(v=1, name=key, cell=32, tex={'main': u})
+        js = '(window.BL3D=window.BL3D||{})[' + json.dumps(key) + ']=' + json.dumps(d, separators=(',', ':')) + ';\n'
+        open(os.path.join(GAME_OUT, key + '.js'), 'w').write(js); res.append(dict(key=key, js=len(js)))
+    json.dump(res, open(os.path.join(a['work'], 'zamery.json'), 'w'), indent=1)
+    for r in res:
+        print(r)
+    return a, res
+
+
+if __name__ == '__main__':
+    run()

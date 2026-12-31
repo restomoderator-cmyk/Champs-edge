@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Песочница арены: одна страница без сети для опытов с ареной «Звезда Столицы» и спрайтами игроков.
+
+Рисует ТЕМ ЖЕ кодом, что нырок игры: берёт слой DV3 из season-app/dive-next.js как есть (не копию)
+и при сборке вставляет в него «живую арену» (season-app/dive7-next.js) по меткам из списка HOOKS.
+Игру сборка не трогает: dive-next.js и patch-dive.py остаются прежними.
+Перенос в матч потом: те же вставки HOOKS делает patch-dive.py, а dive7-next.js подключается как есть.
+
+Запуск:  python3 tools/pesochnica/sborka.py            (из season-app; итог в tools/pesochnica/out/)
+         SEASON_OUT=<папка> python3 tools/pesochnica/sborka.py
+"""
+import base64, json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+APP = os.path.dirname(os.path.dirname(HERE))
+OUT = os.environ.get('SEASON_OUT') or os.path.join(HERE, 'out')
+
+# вставки живой арены в слой нырка: (что найти, на что заменить). Каждая метка обязана встретиться ровно один раз
+HOOKS = [
+    ("if (!yd && BL['fans_' + b]) L.push('fans_' + b);",
+     "if (!yd && BL['fans_' + b]) L.push('fans_' + b); if (!yd) lvNeed(b, L);"),
+    ("function blFree() { if (!MD) return;",
+     "function blFree() { if (!MD) return; lvFree(MD);"),
+    ("MD = o; o.atlas = mipTex(da, pa.w, pa.h, id);",
+     "MD = o; o.atlas = mipTex(da, pa.w, pa.h, id); lvAtlas(o, da, pa, A);"),
+    ("ARX = [(152 + view.EX) / 152, (view.WH - 8 + 28) / 820]; CP = A.anchors.critic; }",
+     "ARX = [(152 + view.EX) / 152, (view.WH - 8 + 28) / 820]; CP = A.anchors.critic; lvInit(o, A, b, view); }"),
+    ("TX.ground = tex(gc);",
+     "TX.ground = lvGround(gc, view) || tex(gc);"),
+    ("if (pass && (c.blend || c.k === 'mod' && !c.id)) continue;",
+     "if (pass && (c.blend || MODK[c.k] && !c.id)) continue;"),
+    ("if (c.k !== cur) { if (c.k === 'mod') {",
+     "if (c.k !== cur) { if (MODK[c.k]) {"),
+    ("else if (cur === 'mod') { gl.disableVertexAttribArray(3); gl.disableVertexAttribArray(4); } cur = c.k;",
+     "else if (MODK[cur]) { gl.disableVertexAttribArray(3); gl.disableVertexAttribArray(4); } cur = c.k;"),
+    ("if (c.k === 'tex') { var cnt = c.n == null ? c.b.n : c.n; if (!cnt) continue; if (c.blend) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); }",
+     "if (c.k === 'tex' || c.k === 'ice' || c.k === 'shd') { var cnt = c.n == null ? c.b.n : c.n; if (!cnt) continue; if (c.pre) c.pre(U, c); if (c.blend) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, c.add ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); }"),
+    ("gl.uniformMatrix4fv(U.uM, false, ID4); bindBatch(c.b);",
+     "gl.uniformMatrix4fv(U.uM, false, c.M2 || ID4); bindBatch(c.b);"),
+    ("else if (c.k === 'mod') { vb1 = c.vb || c.m.vb;",
+     "else if (MODK[c.k]) { if (c.pre) c.pre(U, c); vb1 = c.vb || c.m.vb;"),
+    ("      if (cur === 'mod') { gl.disableVertexAttribArray(3); gl.disableVertexAttribArray(4); }",
+     "      if (MODK[cur]) { gl.disableVertexAttribArray(3); gl.disableVertexAttribArray(4); }"),
+    ("var lf = [NEAR, 1 / Math.log(FAR / NEAR)], pass;",
+     "var lf = [NEAR, 1 / Math.log(FAR / NEAR)], pass; lvFrame(view, g, cmds, cam, k2, rdt, lf, sh, [ex, ey, fwd, bf]);"),
+    ("bn = view.bench || null; REP = view.rep || null;",
+     "bn = view.bench || null; REP = view.rep || null; lvTick(view, g, rdt);"),
+    # свободная камера песочницы (в игре не нужна): место, поворот, наклон и угол зрения задаёт страница
+    ("lerp(th0, th1, e)); if (g.shake > 0 && k2 > 0.5) {",
+     "lerp(th0, th1, e)); if (DIVE.opt.camFree) { var cF = DIVE.opt.camFree; cam = camOf(cF.x, cF.y, cF.z, cF.yaw, cF.pitch, Math.tan(cF.fov * PI / 360)); } if (g.shake > 0 && k2 > 0.5) {"),
+]
+PLACE = "    DIVE.frame = function (view) {"
+
+
+def zhivaya(layer, live):
+    """Слой нырка с живой ареной: текст dive7-next.js встаёт внутрь DV3, вставки HOOKS связывают его с кадром."""
+    for a, b in HOOKS:
+        assert layer.count(a) == 1, 'метка не найдена или не одна: ' + a[:70]
+        layer = layer.replace(a, b)
+    assert layer.count(PLACE) == 1
+    return layer.replace(PLACE, live.rstrip('\n') + '\n' + PLACE)
+
+
+def layer_src():
+    t = open(os.path.join(APP, 'dive-next.js'), encoding='utf-8').read()
+    a = t.index('  var DVBL = /*DVBL*/null;'); b = t.index('    return DIVE;\n  })();') + len('    return DIVE;\n  })();')
+    return t[a:b]
+
+
+def bl(k):
+    f = os.path.join(APP, 'blender', 'out', k + '.js')
+    t = open(f, encoding='utf-8').read()
+    return json.loads(t[t.index(']=') + 2:].rstrip().rstrip(';'))
+
+
+def pick(d, ks): return {k: d[k] for k in ks if k in d}
+def tex(d): return {'main': list(d['tex'].values())[0]}
+
+
+def models():
+    B = {}
+    M0 = ('hall', 'roof', 'trusses', 'lamps', 'reg', 'club', 'away', 'north')
+    # «как сейчас в игре»: те же поля, что берёт patch-dive.py
+    A = bl('arena_zvezda'); q = pick(A, ('scale', 'uvScale', 'parts', 'vb', 'ib')); q['tex'] = tex(A); q['anchors'] = pick(A['anchors'], ('critic',))
+    q['meta'] = pick(A['meta'], M0); q['meta']['big'] = A['meta']['size'] == 'большая'; B['arena_zvezda'] = q
+    C = bl('crowd_zvezda'); B['crowd_zvezda'] = dict(pick(C, ('w', 'h', 'cols', 'cellW', 'cellH', 'moodH')), tex=tex(C))
+    # живая арена: вид В (гладкий, свет запечён) и вид Б (пиксельный)
+    for key, src in (('zvv', 'arena_zvezda_v'), ('zvpix', 'arena_zvezda_pix')):
+        A = bl(src); q = pick(A, ('scale', 'uvScale', 'parts', 'vb', 'ib')); q['tex'] = tex(A)
+        q['anchors'] = pick(A['anchors'], ('critic', 'lights', 'cube', 'wallboard', 'seats', 'seatsA', 'goal'))
+        q['meta'] = pick(A['meta'], M0 + ('look', 'lmax', 'lm', 'lmRect')); q['meta']['big'] = A['meta']['size'] == 'большая'
+        B['arena_' + key] = q
+    for k, ks in (('goal', ('scale', 'uvScale', 'parts', 'vb', 'ib')), ('hands', ('scale', 'uvScale', 'parts', 'vb', 'ib', 'poses'))):
+        x = bl(k); B[k] = dict(pick(x, ks), tex=tex(x))
+    for k in ('goal_zv', 'goal_zv_pix'):
+        B[k] = {'tex': tex(bl(k))}
+    return B
+
+
+def durl(path, mime):
+    return 'data:%s;base64,%s' % (mime, base64.b64encode(open(path, 'rb').read()).decode())
+
+
+def assets():
+    A = {}
+    names = ['rink_long', 'goalie_cool_stand_s', 'goalie_cool_move_s']
+    for who, dirs in (('b', 'n ne nw r s se sw w'), ('d', 'n ne nw r s se sw'), ('k', 'e n ne nw s se sw w')):
+        names += ['ice_%s_skate_%s' % (who, d) for d in dirs.split()]
+    for n in names:
+        A[n] = durl(os.path.join(APP, 'assets', n + '.png'), 'image/png')
+    return A
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    layer = zhivaya(layer_src(), open(os.path.join(APP, 'dive7-next.js'), encoding='utf-8').read())
+    B = json.dumps(models(), ensure_ascii=False, separators=(',', ':'))
+    assert '</script' not in B and layer.count('/*DVBL*/null') == 1
+    layer = layer.replace('/*DVBL*/null', B)
+    fonts = ''.join("@font-face{font-family:'Press Start 2P';font-style:normal;font-weight:400;src:url(%s) format('woff2');unicode-range:%s}\n" % (durl(os.path.join(APP, '..', 'fonts', f), 'font/woff2'), ur)
+                    for f, ur in (('press-start-2p-cyrillic-400-normal.woff2', 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116'), ('press-start-2p-latin-400-normal.woff2', 'U+0000-00FF,U+2000-206F')))
+    html = open(os.path.join(HERE, 'stranica.html'), encoding='utf-8').read()
+    js = open(os.path.join(HERE, 'pesochnica.js'), encoding='utf-8').read()
+    for mark, val in (('/*FONTS*/', fonts), ('/*ASSETS*/null', json.dumps(assets(), separators=(',', ':'))), ('/*LAYER*/', layer), ('/*APP*/', js)):
+        assert html.count(mark) == 1, mark
+        html = html.replace(mark, val)
+    p = os.path.join(OUT, 'pesochnica-areny.html')
+    open(p, 'w', encoding='utf-8').write(html)
+    print('песочница арены: %s, %d КБ (слой %d КБ, из них модели %d КБ)' % (p, len(html.encode('utf-8')) // 1024, len(layer.encode('utf-8')) // 1024, len(B.encode('utf-8')) // 1024))
+
+
+if __name__ == '__main__':
+    main()
