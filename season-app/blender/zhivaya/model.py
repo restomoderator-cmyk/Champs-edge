@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Живая арена (31 декабря 2026): «Звезда Столицы» для нырка камеры в двух наборах.
+"""Живая арена (31 декабря 2026): любая из семи арен игры для нырка камеры в двух наборах. Рецепт сделан на «Звезде Столицы», остальные шесть строятся по нему
+из своих пресетов arena.PRESETS; чем они отличаются в деталях, записано в vse_areny.py.
 
   v    гладкие текстуры, свет от 36 ламп запечён в Blender (Cycles) в цвет вершин, отдельная карта света для льда
   pix  пиксельные текстуры варианта Б пробы качества, свет ступеньками, как у остальных арен
 
 Модель у наборов одна и та же (детали пробы качества плюс верх кадра: кабина комментаторов, растяжки, флаги под крышей).
-Пишет в blender/out: arena_zvezda_v.js, arena_zvezda_pix.js, goal_zv.js, goal_zv_pix.js. Модель игры arena_zvezda.js не трогает.
-Запуск: python3 model.py   (pip install bpy pillow; около минуты на 4 ядрах). Повторный запуск набора pix даёт те же байты; набор v считает свет заново (шум Cycles)."""
-import base64, io, json, math, os, sys
+Пишет в blender/out: arena_<имя>_v.js и arena_<имя>_pix.js; для zvezda ещё goal_zv.js и goal_zv_pix.js (ворота общие). Модели игры arena_<имя>.js не трогает.
+Запуск: python3 model.py [shkola ded medved stal zvezda gosti_a gosti_b]   (без имён: zvezda; pip install bpy pillow; 1-2 минуты на арену на 4 ядрах). Повторный запуск набора pix даёт те же байты; набор v считает свет заново (шум Cycles)."""
+import base64, io, json, math, os, pickle, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLDIR = os.path.dirname(HERE)
 os.environ.setdefault('BL_WORK', os.path.join(HERE, '_work'))
@@ -16,7 +17,7 @@ sys.path.insert(0, os.path.join(BLDIR, 'proba-kachestva')); sys.path.insert(0, B
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from common import *            # lib, bl, scene, arena, crowd, NAME, WORK
-import crowd, pix, details, smooth, gladkie
+import common, crowd, pix, details, smooth, gladkie, vse_areny
 import bpy
 
 GAME_OUT = os.environ.get('ZV_OUT') or os.path.join(BLDIR, 'out')
@@ -86,6 +87,7 @@ def pix_of(im, size):
 def verh(m, A, p):
     """Новые детали под крышей. Места выбраны по кадру от первого лица: дальняя стена над верхним ярусом и фермы."""
     R = A.r
+    zh = p.get('zh', {})
     ZR = float(p['roof'])
     x0, y0, x1, y1 = m.meta['hall']
     cx = (arena.RX0 + arena.RX1) / 2
@@ -100,17 +102,33 @@ def verh(m, A, p):
             continue
         keep.append(q)
     m.parts['extra_emit']['quads'] = keep
+    if zh.get('chisto'):                                              # средние вымпелы закрывали бы живое табло на дальней стене
+        reg = {k: A.reg[k] for k in ('banner0', 'banner1', 'banner2')}
+        m.parts['cutout']['quads'] = [q for q in m.parts['cutout']['quads'] if not (smooth.region_of(reg, q[1]) and -q[0][0][1] < 400 and abs(sum(v[0] for v in q[0]) / 4 - cx) < 40)]
+    if not p.get('cube'):
+        return verh_small(m, A, p)
     # табло на дальней стене: рама; экран рисует игра (счёт и время матча)
     m.box('extra', cx - 56, cx + 56, wy, wy + 4, ZR - 66, ZR - 8, R('cubebody'), faces='xXYZz', sh=0.9)
     m.wall('extra_emit', (cx - 52, wy + 4.2), (cx + 52, wy + 4.2), ZR - 63, ZR - 11, R('screen'), (0, 1))
     m.anchors['wallboard'] = [cx, round(wy + 4.5, 1), ZR - 37, 52.0, 52.0]
+    if zh.get('poyas'):
+        poyas_board(m, A, p)
     # кабины комментаторов и прессы: навесные, по сторонам от табло
-    for sx, u in ((-1, 0), (1, 1)):
+    for sx, u in ((-1, 0), (1, 1)) if zh.get('cabins', True) and not zh.get('poyas') else ():
         xa, xb = cx + sx * 70, cx + sx * 178
         xa, xb = min(xa, xb), max(xa, xb)
         m.box('extra', xa, xb, wy, wy + 13, ZR - 58, ZR - 30, R('cubebody'), faces='xXZz', sh=0.8)
         rc = R('cabin'); uv = (rc[0], rc[1], rc[2], rc[3]) if sx < 0 else [(rc[0] + rc[2], rc[1]), (rc[0], rc[1]), (rc[0], rc[1] + rc[3]), (rc[0] + rc[2], rc[1] + rc[3])]
         m.wall('extra_emit', (xa, wy + 13.2), (xb, wy + 13.2), ZR - 58, ZR - 30, uv, (0, 1))
+    stretches(m, A, p)
+    if zh.get('flags', True):
+        garland_flags(m, A, p)
+    return m
+
+
+def stretches(m, A, p, far=False):
+    R, ZR, cx = A.r, float(p['roof']), (arena.RX0 + arena.RX1) / 2
+    x0, y0, x1, y1 = m.meta['hall']
     # растяжки под фермами: два ряда, лицом к игроку
     ny = m.meta['trusses']
     q = 0
@@ -121,6 +139,13 @@ def verh(m, A, p):
         for sx in (-1, 1):
             xa = cx + sx * 150
             m.wall('extra_cut', (xa - 46, yy - 15), (xa + 46, yy - 15), ZR - 48, ZR - 25, R('stretch%d' % (q % 2)), (0, 1), flat=0.9); q += 1
+        if far:
+            break
+
+
+def garland_flags(m, A, p):
+    R, ZR, cx = A.r, float(p['roof']), (arena.RX0 + arena.RX1) / 2
+    x0, y0, x1, y1 = m.meta['hall']
     # флаги под крышей: гирлянда поперёк зала у дальнего торца
     yy = y0 + 86
     n = 10
@@ -130,7 +155,49 @@ def verh(m, A, p):
             continue                                              # над воротами висят вымпелы, флаги их не закрывают
         m.wall('extra_cut', (xa - 13, yy), (xa + 13, yy), ZR - 54, ZR - 34, R('flag%d' % (i % 4)), (0, 1), flat=0.92)
         m.beam('extra', (xa - 13, yy, ZR - 34), (xa - 13, yy, ZR - 20), 0.4, R('post'), flat=0.6)
+
+
+def verh_small(m, A, p):
+    """Арены без куба: живой экран встаёт на прежнее настенное табло, по сторонам две небольшие вывески. Кабин и ряда флагов нет."""
+    R, zh, ZR = A.r, p.get('zh', {}), float(p['roof'])
+    cb = m.anchors.pop('cube')
+    m.anchors['wallboard'] = [cb[0], round(cb[1] + 0.3, 1), cb[2], cb[3], cb[4]]
+    wy = m.meta['hall'][1] + 1.5
+    if zh.get('mini'):
+        off, hw, lo, hi = zh['mini']
+        for k, sx in enumerate((-1, 1)):
+            x = cb[0] + sx * off
+            m.box('extra', x - hw - 2, x + hw + 2, wy, wy + 3, ZR - lo - 2, ZR - hi + 2, R('cubebody'), faces='xXYZz', sh=0.9)
+            m.wall('extra_emit', (x - hw, wy + 3.2), (x + hw, wy + 3.2), ZR - lo, ZR - hi, R('sign%d' % (1 if k == 0 else 0)), (0, 1))
+    if zh.get('bok'):                                                 # по две вывески на длинных стенах, в простенках между окнами
+        x0, y0, x1, y1 = m.meta['hall']
+        for x, s in ((x0 + 1.5, 1), (x1 - 1.5, -1)):
+            for k, yy in enumerate(zh['bok']):
+                m.wall('extra_emit', (x, yy - 30), (x, yy + 30), ZR - 46, ZR - 26, R('sign%d' % (1 if k % 2 == 0 else 0)), (s, 0))
+    if zh.get('stretch'):
+        stretches(m, A, p, zh['stretch'] == 'far')
     return m
+
+
+def poyas_board(m, A, p):
+    """Дальняя стена закрыта третьим ярусом: табло и кабины комментаторов стоят на поясе под ним, как экран на балконе."""
+    R, cx = A.r, (arena.RX0 + arena.RX1) / 2
+    for part in ('extra', 'extra_emit'):                              # рама и экран, поставленные на стену, убираются
+        n = 5 if part == 'extra' else 1
+        m.parts[part]['quads'] = m.parts[part]['quads'][:-n]
+    d, z = p['d0'], 16.0
+    for t in p['tiers'][:-1]:
+        d += t['rows'] * t['tread'] + 2; z += t['rows'] * t['rise'] + 42
+    d -= 2; z -= 42
+    wy = arena.RY0 - arena.BT - d
+    m.box('extra', cx - 43, cx + 43, wy, wy + 4, z - 1, z + 43, R('cubebody'), faces='xXYZz', sh=0.9)
+    m.wall('extra_emit', (cx - 40, wy + 4.2), (cx + 40, wy + 4.2), z + 1, z + 41, R('screen'), (0, 1))
+    m.anchors['wallboard'] = [cx, round(wy + 4.5, 1), z + 21, 40.0, 40.0]
+    for sx in (-1, 1):
+        xa, xb = sorted((cx + sx * 52, cx + sx * 142))
+        m.box('extra', xa, xb, wy, wy + 4, z + 6, z + 32, R('cubebody'), faces='xXZz', sh=0.8)
+        rc = R('cabin'); uv = (rc[0], rc[1], rc[2], rc[3]) if sx < 0 else [(rc[0] + rc[2], rc[1]), (rc[0], rc[1]), (rc[0], rc[1] + rc[3]), (rc[0] + rc[2], rc[1] + rc[3])]
+        m.wall('extra_emit', (xa, wy + 4.2), (xb, wy + 4.2), z + 6, z + 32, uv, (0, 1))
 
 
 def seats(m, n_home=84, n_away=22):
@@ -142,6 +209,8 @@ def seats(m, n_home=84, n_away=22):
         ar = [np.linalg.norm(np.cross(q[0][1] - q[0][0], q[0][3] - q[0][0])) for q in qs]
         tot = sum(ar)
         pts = []
+        if not qs:                                                    # сектора гостей на этой арене нет
+            n = 0
         for _ in range(n):
             r = rnd.u() * tot
             for q, a in zip(qs, ar):
@@ -158,14 +227,19 @@ def seats(m, n_home=84, n_away=22):
 
 
 # ---------------------------------------------------------------- сборка модели
-def build_model():
-    p = dict(arena.PRESETS[NAME])
+def build_model(NAME='zvezda'):
+    star = NAME == 'zvezda'
+    common.NAME = NAME; common.fan_cards.c = None
+    pix.EMBLEM = gladkie.EMBLEM = 'star' if star else 'square'
+    p = vse_areny.dress(NAME, arena.PRESETS[NAME])
     pix.paint.orig = orig = arena.paint_atlas
     arena.paint_atlas = pix.paint
     try:
-        m, A, cp = arena.build(NAME)
+        m, A, cp = arena.build(NAME, p)
     finally:
         arena.paint_atlas = orig
+    if not star:
+        vse_areny.split(m, A.reg)
     details.add(m, A, p)
     vt = verh_textures(p)
     for k in sorted(vt):
@@ -174,19 +248,48 @@ def build_model():
     hh = 64
     while hh < A.used():
         hh *= 2
-    work = os.path.join(WORK, 'zv'); os.makedirs(work, exist_ok=True)
-    atlas = os.path.join(work, 'atlas_zvezda_pix.png')
+    work = os.path.join(WORK, 'zv' if star else NAME); os.makedirs(work, exist_ok=True)
+    atlas = os.path.join(work, 'atlas_%s_pix.png' % NAME)
     A.crop(0, 0, A.w, hh).save(atlas)
     m.tex_sizes['atlas'] = (A.w, hh)
     reg = {k: tuple(v) for k, v in A.reg.items()}
     cpath = os.path.join(work, 'crowd_%s.png' % NAME)
     m.meta['crowd'] = crowd.make(cpath, cp['club'], cp['away'], cp['seat'], cp['fill'], cp['seed'], cp['bench'], cp['away_fill'])
     m.meta['reg'] = [list(q) for q in A.reg.values()]
-    st = seats(m)
+    st = seats(m, p['zh'].get('nh', 84))
+    if not star:
+        m.meta['sq'] = 1                                              # знак клуба на табло: квадрат, а не звезда
+    if p['style'] == 'school':
+        m.meta['shl'] = [1.34, 1.3, 1.26]                             # пиксельный набор: стены и крыша светлее, как слой делает для Школы и катка Деда
     m.anchors['seats'] = st['crowd_home']; m.anchors['seatsA'] = st['crowd_away']
     g, GT = arena.build_goal()
-    return dict(mesh=m, atlas=atlas, crowd=cpath, goal=g, goal_tex=pix.goal_texture(os.path.join(work, 'goal_pix.png')), ice=scene.ice_texture(os.path.join(work, 'ice.png')),
+    ext, flat, mats = vse_areny.textures(NAME, p, os.path.join(work, 'v'))
+    return dict(ext=ext, flat=flat, mats=mats, lampcol='#fff3e2' if NAME not in ('shkola', 'medved') else '#ffe3bd', mesh=m, atlas=atlas, crowd=cpath, goal=g, goal_tex=pix.goal_texture(os.path.join(work, 'goal_pix.png')), ice=scene.ice_texture(os.path.join(work, 'ice.png')),
                 name=NAME, reg=reg, atlas_h=hh, preset=p, vt=vt, work=work)
+
+
+def recolor_parts(a):
+    """Чужая арена: листы, разложенные на основу и доли цветов клуба. Возвращает {'pix': (основа, доли), 'v': (основа, доли)}."""
+    P4, V4 = [], []
+    vq = {k: pix_of(im, VERH_PIX[k]).a for k, im in a['vt'].items()}                     # разбивка на немногие цвета берётся у готового листа, чтобы доли её повторили
+    for n, club in enumerate(vse_areny.BASIS):
+        p = dict(a['preset'], club=club)
+        A = pix.paint(p); vt = verh_textures(p)
+        for k in sorted(vt):
+            q = np.asarray(vt[k].resize(VERH_PIX[k], Image.BOX)).astype(float); ref = vq[k]
+            code = (ref[:, :, 0].astype(int) << 16) | (ref[:, :, 1].astype(int) << 8) | ref[:, :, 2]; t = Tex(*VERH_PIX[k])
+            for c in np.unique(code):
+                s = (code == c) & (ref[:, :, 3] > 0)
+                if s.any():
+                    t.a[s, :3] = np.round(q[s][:, :3].mean(0))
+            t.a[:, :, 3] = ref[:, :, 3]
+            A.add(k, t)
+        assert {k: tuple(v) for k, v in A.reg.items()} == a['reg']
+        path = os.path.join(a['work'], 'osnova%d.png' % n); A.crop(0, 0, A.w, a['atlas_h']).save(path)
+        P4.append(Image.open(path).convert('RGBA'))
+        im, pos = v_atlas(dict(a, preset=p, vt=vt, atlas=path, work=os.path.join(a['work'], 'osnova%d' % n)))
+        V4.append(im)
+    return {'pix': vse_areny.weights(P4), 'v': vse_areny.weights(V4)}
 
 
 # ---------------------------------------------------------------- свет: запекание в Blender
@@ -254,9 +357,13 @@ def tone(L, ref):
 # ---------------------------------------------------------------- гладкий лист текстур
 V_SCALE = {'board0': 2, 'board1': 2, 'board2': 2, 'board3': 2, 'suite': 2, 'fascia': 2, 'ring': 2, 'standfront': 2, 'truss': 2, 'rail': 2, 'stair': 1, 'portal': 1.5,
            'sign0': 2, 'sign1': 2, 'sign2': 2, 'sign3': 2, 'banner0': 2, 'banner1': 2, 'banner2': 2, 'screen': 1, 'lamp': 2, 'pnet': 2,
-           'stretch0': 2, 'stretch1': 2, 'flag0': 2, 'flag1': 2, 'flag2': 2, 'flag3': 2, 'cabin': 2}
+           'wall': 2, 'window': 2, 'garland': 1.5, 'stretch0': 2, 'stretch1': 2, 'flag0': 2, 'flag1': 2, 'flag2': 2, 'flag3': 2, 'cabin': 2}
 V_FLAT = {'boardout': '#aeb7c6', 'post': '#c3cad6', 'speaker': '#15151f', 'cubebody': '#1d2135', 'tread': '#3a425a', 'riser': '#2e3549', 'floor': '#272c3f', 'wall': '#2b3352', 'roof': '#161826', 'lampside': '#fff6e0'}
 PAD = 8
+
+
+def c1hex(p):
+    return lib.hexc(p['club'][0])
 
 
 def v_glass(w, h):
@@ -275,8 +382,9 @@ def v_atlas(a):
     """Гладкий лист: рисунки варианта В пробы, новые детали, остальное увеличено из пиксельного листа. Возвращает картинку и {кусочек: прямоугольник}."""
     p, reg = a['preset'], a['reg']
     vt = gladkie.make(os.path.join(a['work'], 'v'), p)
+    vt.update(a['ext'])
+    flat = dict(V_FLAT, cap=c1hex(p)); flat.update(a['flat'])
     pixA = Image.open(a['atlas']).convert('RGBA')
-    c1 = lib.hexc(p['club'][0])
     tiles = {}
     for name, (x, y, w, h) in reg.items():
         k = V_SCALE.get(name, 1)
@@ -289,10 +397,8 @@ def v_atlas(a):
             im = a['vt'][name].resize(size, Image.LANCZOS)
         elif name in vt:
             im = Image.open(vt[name]).convert('RGBA').resize(size, Image.LANCZOS)
-        elif name == 'cap':
-            im = Image.new('RGBA', (8, 8), gladkie.rgb(c1))
-        elif name in V_FLAT:
-            im = Image.new('RGBA', (8, 8), gladkie.rgb(V_FLAT[name]))
+        elif name in flat:
+            im = Image.new('RGBA', (8, 8), gladkie.rgb(flat[name]))
         else:
             src = pixA.crop((x, y, x + w, y + h))
             im = src.resize((w * 2, h * 2), Image.BICUBIC).filter(ImageFilter.GaussianBlur(0.7)).resize((w, h), Image.LANCZOS) if min(w, h) > 8 else src
@@ -422,7 +528,7 @@ def goal_v(path):
     return path
 
 
-def ice_map(ice):
+def ice_map(ice, big=True):
     """Карта света льда: 1 (в картинке 170) это ровно освещённый лёд; пятна под лампами светлее, у бортов, под воротами и под фермами темнее. Перепады усилены: под 36 лампами свет почти ровный."""
     lum = ice.mean(2)
     g = np.exp(-(np.arange(-5, 6) / 1.7) ** 2 / 2); g /= g.sum()
@@ -430,44 +536,62 @@ def ice_map(ice):
         lum = np.apply_along_axis(lambda v: np.convolve(np.pad(v, 5, mode='edge'), g, mode='valid'), ax, lum)       # шум расчёта сглажен, цвет не хранится: карта серая
     mid = float(np.percentile(lum[20:-20, 12:-12], 50))
     rel = lum / mid
-    k = np.clip(1 + (rel - 1) * ICE_CONTRAST, 0.58, 1.5)
+    c = ICE_CONTRAST if big else min(ICE_CONTRAST, ICE_TOP / max(0.01, float(np.percentile(rel[20:-20, 12:-12], 95)) - 1))     # на низких катках свет неровный сам по себе: светлые пятна не должны выбелить лёд
+    k = np.clip(1 + (rel - 1) * c, 0.58, 1.5)
     im = Image.fromarray(np.clip(k * 170, 0, 255).astype(np.uint8), 'L').filter(ImageFilter.GaussianBlur(0.8))
     return im
 
 
 ICE_CONTRAST = 2.6
+ICE_TOP = 0.17                  # насколько светлее среднего бывает лёд под лампами на остальных аренах
 
 
-def run():
+def run(NAME='zvezda'):
     os.makedirs(GAME_OUT, exist_ok=True)
-    a = build_model()
+    a = build_model(NAME)
+    guest = NAME.startswith('gosti_')
+    rc = recolor_parts(a) if guest else None
     m = a['mesh']
     res = []
     crowd_meta = m.meta['crowd']
     # ---- набор pix
     pixim = Image.open(a['atlas'])
+    pm = dict(look='pix')
+    if guest:
+        pixim = rc['pix'][0]; pm['wm'] = data_url(rc['pix'][1])[0]
     url, n = data_url(pixim)
-    res.append(dict(write('arena_zvezda_pix', m, arrays(m, m.tex_sizes), {'atlas': url}, dict(look='pix'), False), atlas=n))
+    res.append(dict(write('arena_%s_pix' % NAME, m, arrays(m, m.tex_sizes), {'atlas': url}, pm, False), atlas=n))
     # ---- набор v
-    light, ice = bake_light(a)
+    cache = os.path.join(a['work'], 'svet.pkl')                      # ZV_SVET=1: взять свет прошлого расчёта (правки цветов и поправок без нового запекания)
+    if os.environ.get('ZV_SVET') == '1' and os.path.exists(cache):
+        light, ice = pickle.load(open(cache, 'rb'))
+    else:
+        light, ice = bake_light(a); pickle.dump((light, ice), open(cache, 'wb'))
     ref = float(np.median([v.mean() for (pn, qi), v in light.items() if smooth.region_of(a['reg'], m.parts[pn]['quads'][qi][1]) in ('board0', 'board1', 'board2', 'board3')]))
     lt = {k: tone(v, ref) for k, v in light.items()}
+    if NAME != 'zvezda':
+        lt = vse_areny.lift(NAME, lt, lambda k: 'crowd' if k[0].startswith('crowd') else smooth.region_of(a['reg'], m.parts[k[0]]['quads'][k[1]][1]))
     vim, pos = v_atlas(a)
-    vim.save(os.path.join(a['work'], 'atlas_zvezda_v.png'))
+    vim.save(os.path.join(a['work'], 'atlas_%s_v.png' % NAME))
+    wm = None
+    if guest:
+        vim = rc['v'][0]; wm = data_url(rc['v'][1].quantize(256, method=Image.MEDIANCUT, dither=Image.NONE))[0]
     q = vim.quantize(256, method=Image.FASTOCTREE, dither=Image.NONE)
     url_q, nq = data_url(q)
     url_f, nf = data_url(vim)
     uvn = remap(m, a['reg'], pos, m.tex_sizes['atlas'], vim.size)
     np.save(os.path.join(a['work'], 'ice_raw.npy'), ice)
-    icim = ice_map(ice)
+    icim = ice_map(ice, NAME == 'zvezda')
     icim.save(os.path.join(a['work'], 'ice_lm.png'))
     url_i, ni = data_url(icim, 'jpg', 90)
     sizes = dict(m.tex_sizes); sizes['atlas'] = vim.size
     full = os.environ.get('ZV_FULLPNG') == '1'
     meta = dict(look='v', lmax=LMAX, reg=[list(v) for v in pos.values()], lm=url_i, lmRect=[0, -28, 320, 820], lref=round(ref, 3))
-    res.append(dict(write('arena_zvezda_v', m, arrays(m, sizes, uvn, lt, drop=('glow',)), {'atlas': url_f if full else url_q}, meta, True), atlas=nf if full else nq, atlas_full=nf, atlas_q=nq, ice_lm=ni))
+    if wm:
+        meta['wm'] = wm
+    res.append(dict(write('arena_%s_v' % NAME, m, arrays(m, sizes, uvn, lt, drop=('glow',)), {'atlas': url_f if full else url_q}, meta, True), atlas=nf if full else nq, atlas_full=nf, atlas_q=nq, ice_lm=ni))
     # ---- ворота двух наборов: только текстуры (модель ворот общая у всех арен)
-    for key, path in (('goal_zv', goal_v(os.path.join(a['work'], 'goal_v.png'))), ('goal_zv_pix', a['goal_tex'])):
+    for key, path in (('goal_zv', goal_v(os.path.join(a['work'], 'goal_v.png'))), ('goal_zv_pix', a['goal_tex'])) if NAME == 'zvezda' else ():
         im = Image.open(path)
         u, n = data_url(im if key.endswith('pix') else im.quantize(64, method=Image.FASTOCTREE, dither=Image.NONE))
         d = dict(v=1, name=key, cell=32, tex={'main': u})
@@ -480,4 +604,5 @@ def run():
 
 
 if __name__ == '__main__':
-    run()
+    for nm in sys.argv[1:] or ['zvezda']:
+        run(nm)

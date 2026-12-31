@@ -180,6 +180,7 @@ def put(a, heroes):
         'riser': lambda: mat('v_riser', '#2e3549', 0.9), 'floor': lambda: mat('v_floor', '#272c3f', 0.85, bump=0.1), 'wall': lambda: mat('v_wall', '#232a44', 0.8, bump=0.08, bump_scale=0.05),
         'roof': lambda: mat('v_roof', '#12131f', 0.95), 'glow': None,
     }
+    table.update(a.get('mats') or {})                            # материалы другой арены (стены, крыша, окна, гирлянда)
     groups = {}
     for pname in m.order:
         if pname.startswith('crowd'):
@@ -222,7 +223,7 @@ def put(a, heroes):
     add_group('v_goal_net', g.parts['net']['quads'], (0, 16, 64, 32), T('goalnet', rough=0.85, alpha=True, repeat=True, tile=1.6, spec=0.1))
     # свет: по лампе на каждый прожектор под крышей
     for (lx, ly, lz) in m.anchors['lights']:
-        ob = bl.light_area((lx, ly, lz - 1.5), (22, 9), LAMP_W, '#fff3e2')
+        ob = bl.light_area((lx, ly, lz - 1.5), (22, 9), LAMP_W, a.get('lampcol', '#fff3e2'))
         ob.data.spread = math.radians(150)
         ob.visible_glossy = False; ob.visible_camera = False     # в отражении льда видны сами лампы, а не квадрат источника
     bl.world('#1a2440', 0.06)

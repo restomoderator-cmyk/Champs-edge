@@ -4,6 +4,7 @@ import math, os
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 
+EMBLEM = 'star'     # знак клуба, как в pix.py: 'star' или 'square'
 SS = 2      # рисуем вдвое крупнее и уменьшаем: края выходят гладкими
 
 
@@ -44,6 +45,11 @@ class C:
     def poly(s, pts, c):
         k = s.k; s.d.polygon([(x * k, y * k) for x, y in pts], fill=s._c(c))
     def star(s, cx, cy, r, c):
+        if EMBLEM == 'square':
+            q = r * 0.8; k = s.k
+            hole = s.im.getpixel((int(cx * k), int(cy * k)))
+            s.box(cx - q, cy - q, 2 * q, 2 * q, c, r=q * 0.25); s.box(cx - q / 2, cy - q / 2, q, q, hole, r=q * 0.12)
+            return
         pts = []
         for i in range(10):
             a = -math.pi / 2 + i * math.pi / 5
@@ -169,7 +175,7 @@ def make(work, p):
                 t.box(4 + i * 3, 4, 2, 8, b, r=0.6)
         t.box(17, 4, 27, 2.4, b, r=1); t.box(17, 8, 20, 1.4, c, r=0.6); t.box(17, 11, 24, 0.9, b, r=0.4)
         out['sign%d' % k] = t.save(P('sign%d' % k))
-    tc = '#aab6c8'
+    tc = p.get('v_truss', '#aab6c8')
     t = C(64, 12, 8)                                             # ферма: решётка с прозрачными окнами
     for x0 in range(0, 64, 16):
         t.line(x0, 1, x0 + 16, 11, mix(tc, INK, 0.25), 0.9); t.line(x0 + 16, 1, x0, 11, tc, 0.9); t.box(x0 - 0.6, 0, 1.2, 12, mix(tc, INK, 0.15))
@@ -201,7 +207,7 @@ def make(work, p):
     t = C(16, 8, 16, '#1c2033')                                  # лампа: матрица диодов
     for y in range(3):
         for x in range(7):
-            t.oval(1 + x * 2.1, 0.9 + y * 2.2, 1.5, 1.5, '#ffffff')
+            t.oval(1 + x * 2.1, 0.9 + y * 2.2, 1.5, 1.5, p.get('v_lamp', '#ffffff'))
     out['lamp'] = t.save(P('lamp'))
     return out
 

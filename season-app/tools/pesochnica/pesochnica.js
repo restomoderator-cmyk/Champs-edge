@@ -5,10 +5,18 @@
   var $ = function (id) { return document.getElementById(id); };
   var W = 320, WH = 800, GOAL_Y = 84, NET_L = 110, NET_R = 210, GW = 44, SEGLEN = 35, HERO = [176, 560];
   var Q = { look: 'v', lang: 'ru', res: 2, you: 0, riv: 0, seg: 0, t: 0, T: 0, cw: 0, cwT: 0, net: 0, faceT: 0, move: true, cam: 'game', free: null, spr: null, sprN: 16, sprFps: 10, sprK: 1, gx: 138, ms: [], fr: 0, bad: 0 };
+  Q.ar = 'zvezda'; Q.pal = 0; Q.warm = false;
   var ML = MALOY(MDATA), MM = ML.M; Q.who = 'm'; Q.ptr = 'skate'; Q.rest = false; Q.follow = false; Q.old = true;
   var IM = {}, FEET = new Map(), GKC = {};
   var CAMS = { top: { x: 160, y: 556, z: 425, yaw: 0, pitch: 62, fov: 75, gd: 226 }, side: { x: 160, y: 480, z: 50, yaw: 0, pitch: 9, fov: 75, gd: 155 }, board: { x: 22, y: 430, z: 46, yaw: 38, pitch: 7, fov: 75 }, goal: { x: 160, y: 118, z: 54, yaw: 180, pitch: 8, fov: 75 }, stand: { x: -70, y: 560, z: 150, yaw: 42, pitch: 24, fov: 75 }, proba: { x: 176, y: 560, z: 49.5, yaw: 0, pitch: 9.17, fov: 75 } };
   var KIT = { j: '#e43b44', d: '#9e2835', t: '#ffffff' }, RV = { j: '#3b55b8', d: '#26336e', t: '#ffffff' };
+  /* арены: в памяти одна. Модель лежит в странице куском текста, разбирается при выборе, прежняя убирается */
+  var AR = {}; ARENAS.list.forEach(function (a) { AR[a.id] = a; }); AR.zvezda.kit = KIT; AR.zvezda.rv = RV;
+  function mkey() { return Q.ar + { v: '_v', pix: '_pix', now: '' }[Q.look]; }
+  function part(id) { return JSON.parse($('M_' + id).textContent); }
+  function take(key) { DV3.lvDrop(key); if (!DVBL['arena_' + key]) { DVBL['arena_' + key] = part('arena_' + key); DVBL['crowd_' + key] = part('crowd_' + Q.ar); if (AR[Q.ar].fans) DVBL['fans_' + key] = part('fans_' + Q.ar); } }
+  /* точка «С трибуны» по размеру зала: на низких катках ниже и ближе; где слева трибуны нет, смотрим с правой */
+  function camOf(k) { var c = CAMS[k], a = AR[Q.ar], z; if (k !== 'stand') return c; z = Math.min(150, Math.round(a.roof * 0.63)); return { x: a.west ? Math.max(-70, a.hall[0] + 24) : Math.min(390, a.hall[2] - 24), y: 560, z: z, yaw: a.west ? 42 : 318, pitch: Math.round(24 * z / 150), fov: 75 }; }
   // игроки: кто, по какой дорожке катается. Первый (ближний круг) уступает место своему спрайту
   var SK = [
     { who: 'b', path: function (T) { var a = T * 0.55; return [160 + Math.cos(a) * 84, 330 + Math.sin(a) * 96]; } },
@@ -29,7 +37,7 @@
     var im = IM.rink_long, hh = Math.min(im.naturalHeight - 4, WH - 10); c2.drawImage(im, 8, 2, 304, hh, 8, 2, 304, hh); c2.fillRect(104, 40, 112, 38); }
 
   function view() {
-    var cv = $('base'), rec = [], T = Q.T, face = Q.faceT > 0;
+    var cv = $('base'), aa = AR[Q.ar], rec = [], T = Q.T, face = Q.faceT > 0;
     rec.push(['gk', gkImg(), Math.round(Q.gx - 9), 42, 62, 61, 1]);
     var cards = null, cardSh = null; if (Q.who === 'm') { cards = []; cardSh = []; maloy(cards, cardSh); }
     if (Q.who !== 'm' || Q.rest) SK.forEach(function (s, i) { var p = s.path(T), p2 = s.path(T + 0.05), im, n, fw, fh, k, sc = 1, fps = 10;
@@ -39,9 +47,9 @@
     /* состояние матча одно на всю работу страницы, как в игре: слой следит за ним от кадра к кадру (счёт вырос: гол) */
     var g = Object.assign(Q.g || (Q.g = {}), { puck: { s: Q.free || face ? 'in' : 'ready', t: 2, x: HERO[0], y: HERO[1] }, you: Q.you, riv: Q.riv, heat: 0, breath: 0, wasFull: false, T: T, shake: 0, clock: 9, empty: false, net: Q.net, gheat: 0, cw: Q.cw, pause: 0, gx: Q.gx, gdir: 1, gfreeze: 0, trail: null,
       t: Math.min(Q.t, SEGLEN), segLen: SEGLEN, seg: Q.seg, noise: 0, jump: 0, core: false, faceoff: face });
-    return { cv: cv, g: g, EX: 0, W: W, H: 692, WH: WH, cam: 0, s: HERO, A: null, want: false, ok: true, hard: false, rec: rec, PRon: false, GOAL_Y: GOAL_Y, NET_L: NET_L, NET_R: NET_R, CLOCK: 9, pdy: 0, kit: KIT, blind: false,
-      key: 'pes|' + Q.look, ground: ground, crowd: function () {}, net: IM.rink_long, warm: true, yard: false, yardLen: 0, yardY: -28, quiet: true, noCrit: true, dark: null, parts: null, zoneA: 0, GW: GW, gold: false, hudY: 372, ghostT: '', labels: [], mate: null,
-      arena: { v: 'zvv', pix: 'zvpix', now: 'zvezda' }[Q.look], rv: RV, noisy: false, hands: true, fx: 1, lefty: false, defs: null, ch: null, calm: null, critT: null, ded: null, early: false, etx: 160, et: -1, egk: null, pks: [], pass: null, oneK: 0, oneT: '', tun: false, tapN: 0, cover: null, gkT: '',
+    return { cv: cv, g: g, EX: 0, W: W, H: 692, WH: WH, cam: 0, s: HERO, A: null, want: false, ok: true, hard: false, rec: rec, PRon: false, GOAL_Y: GOAL_Y, NET_L: NET_L, NET_R: NET_R, CLOCK: 9, pdy: 0, kit: aa.kit, blind: false,
+      key: 'pes|' + mkey() + (aa.guest ? '|' + Q.pal : ''), ground: ground, crowd: function () {}, net: IM.rink_long, warm: true, yard: false, yardLen: 0, yardY: -28, quiet: true, noCrit: true, dark: null, parts: null, zoneA: 0, GW: GW, gold: false, hudY: 372, ghostT: '', labels: [], mate: null,
+      arena: mkey(), rv: aa.guest ? ARENAS.pal[Q.pal] : aa.rv, noisy: false, hands: true, fx: 1, lefty: false, defs: null, ch: null, calm: null, critT: null, ded: null, early: false, etx: 160, et: -1, egk: null, pks: [], pass: null, oneK: 0, oneT: '', tun: false, tapN: 0, cover: null, gkT: '',
       cnHold: 0, goalT: null, sv: 0, riv: Q.riv, wk: null, bz: 0, dk: null, bench: null, mem: null, les: -1, pro: true, gear: null, ads: null,
       /* карточки с опорой, их тени и следы коньков (kartochki.js) */ cards: cards, cardSh: cardSh, marks: Q.who === 'm' && MM.trace ? marks() : null, /* добавки живой арены: кто гость и слово «ГОЛ» на языке игры */ away: false, sbGoal: Q.lang === 'en' ? 'GOAL' : 'ГОЛ' };
   }
@@ -68,8 +76,8 @@
     if (Q.cwT > 0) { Q.cwT -= dt; if (Q.cwT <= 0) Q.cw = 0; } if (Q.net > 0) Q.net = Math.max(0, Q.net - dt); if (Q.faceT > 0) Q.faceT -= dt;
     if (Q.move) Q.gx = 138 + Math.sin(Q.T * 0.7) * 24;
     // листы модели раскодируются доли секунды: пока сцена не собрана, камера не опускается (так слой собирает сцену с моделью, как на прогреве матча)
-    var want = { v: 'zvv', pix: 'zvpix', now: 'zvezda' }[Q.look]; if (Q.lookWas !== Q.look) { Q.lookWas = Q.look; Q.waitN = 0; try { DV3.stop(); } catch (e) {} }
-    var ready = DV3.bl().model === want || ++Q.waitN > 400; DV3.opt.hold = ready ? 1 : null; DV3.opt.finish = true; DV3.opt.camFree = Q.free ? { x: Q.free.x, y: Q.free.y, z: Q.free.z, yaw: Q.free.yaw * Math.PI / 180, pitch: Q.free.pitch * Math.PI / 180, fov: Q.free.fov } : null;
+    var want = mkey(), wk = want + '|' + Q.pal; if (Q.lookWas !== wk) { Q.lookWas = wk; Q.waitN = 0; take(want); Q.warm = false; try { DV3.stop(); } catch (e) {} }
+    var ready = (DV3.bl().model === want && Q.warm) || ++Q.waitN > 400; if (!ready && Q.waitN > 1 && DV3.bl().model === want) Q.warm = true; DV3.opt.hold = ready ? 1 : null; DV3.opt.finish = true; DV3.opt.camFree = Q.free ? { x: Q.free.x, y: Q.free.y, z: Q.free.z, yaw: Q.free.yaw * Math.PI / 180, pitch: Q.free.pitch * Math.PI / 180, fov: Q.free.fov } : null;
     var t0 = performance.now(), hc = null, err = '';
     try { hc = DV3.frame(view()); } catch (e) { err = String(e && e.stack || e); }
     var ms = performance.now() - t0; Q.fr++;
@@ -82,7 +90,7 @@
   function status() {
     var st = DV3.stat(), lv = DV3.lv(), a = avg(), names = { v: 'В, гладкая', pix: 'Б, пиксельная', now: 'как сейчас в игре' };
     $('ms').textContent = Math.round(Q.fps || 0) + ' к/с  ' + a.toFixed(1) + ' мс';
-    var L = ['Кадров в секунду: ' + Math.round(Q.fps || 0) + ' (больше 60 экран не показывает)', 'Подготовка кадра: ' + a.toFixed(2) + ' мс (среднее за 60 кадров)', 'Треугольников в кадре: ' + Math.round(st.tris) + (lv.st.rtris ? ', из них на отражение ' + Math.round(lv.st.rtris) : ''), 'Вид: ' + names[Q.look] + (Q.look !== 'now' && !lv.on ? ' (готовится)' : '')];
+    var L = ['Кадров в секунду: ' + Math.round(Q.fps || 0) + ' (больше 60 экран не показывает)', 'Подготовка кадра: ' + a.toFixed(2) + ' мс (среднее за 60 кадров)', 'Треугольников в кадре: ' + Math.round(st.tris) + (lv.st.rtris ? ', из них на отражение ' + Math.round(lv.st.rtris) : ''), 'Арена: ' + AR[Q.ar].name + ', вид ' + names[Q.look] + (Q.look !== 'now' && !lv.on ? ' (готовится)' : '')];
     if (Q.look !== 'now') { L.push('Отражение: ' + (lv.autoLite ? 'выключилось само: кадры шли медленно' : lv.lite ? 'выключено (упрощённый путь)' : lv.rfBad ? 'устройство не дало буфер, выключено' : $('c_refl').checked ? 'есть' : 'выключено')); L.push('Теней по форме: ' + lv.st.shad + ', ореолов: ' + lv.st.halo + ', флагов: ' + lv.st.flags + ', износ льда: ' + Math.round(lv.wear * 100) + '%'); if (!lv.ok) L.push('Живая арена отключилась, рисуется прежним способом: ' + lv.why.slice(0, 200)); }
     else L.push('В этом виде отражения, теней по форме, ореолов и табло нет: так арена выглядит в игре сейчас.');
     $('st').textContent = L.join('\n'); if ($('c_wearauto').checked) { $('s_wear').value = Math.round(lv.wear * 100); $('o_wear').textContent = Math.round(lv.wear * 100) + '%'; }
@@ -95,8 +103,10 @@
   function period() { Q.seg = (Q.seg + 1) % 3; Q.t = 0; }
   function setRes() { var cv = $('base'), r = [[320, 692], [390, 844], [780, 1688]][Q.res - 1]; cv.width = r[0]; cv.height = r[1]; Q.ms = []; }
   function outs() { $('o_mk').textContent = $('s_mk').value + '%'; $('o_yaw').textContent = $('s_yaw').value + '°'; $('o_pitch').textContent = $('s_pitch').value + '°'; $('o_z').textContent = $('s_z').value; $('o_scale').textContent = $('s_scale').value + '%'; if (!$('c_wearauto').checked) $('o_wear').textContent = $('s_wear').value + '%'; }
-  function setCam(k) { Q.cam = k; camSel(); if (k === 'game') { Q.free = null; $('s_yaw').value = 0; $('s_pitch').value = 9; $('s_z').value = 49; } else { var c = CAMS[k]; Q.free = { x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, fov: c.fov, gd: c.gd }; Q.follow = k === 'side' || (k === 'top' && MM.mode === 'free' && Q.who === 'm'); $('c_follow').checked = Q.follow; $('s_yaw').value = Math.round(c.yaw > 180 ? c.yaw - 360 : c.yaw); $('s_pitch').value = Math.round(c.pitch); $('s_z').value = Math.round(c.z); } outs(); }
+  function setCam(k) { Q.cam = k; camSel(); if (k === 'game') { Q.free = null; $('s_yaw').value = 0; $('s_pitch').value = 9; $('s_z').value = 49; } else { var c = camOf(k); Q.free = { x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, fov: c.fov, gd: c.gd }; Q.follow = k === 'side' || (k === 'top' && MM.mode === 'free' && Q.who === 'm'); $('c_follow').checked = Q.follow; $('s_yaw').value = Math.round(c.yaw > 180 ? c.yaw - 360 : c.yaw); $('s_pitch').value = Math.round(c.pitch); $('s_z').value = Math.round(c.z); } outs(); }
   function camSel() { [].forEach.call(document.querySelectorAll('#cams button'), function (b) { b.classList.toggle('sel', b.getAttribute('data-cam') === Q.cam); }); }
+  function arSel(id) { if (id) { Q.ar = id; Q.ms = []; if (Q.cam === 'stand') setCam('stand'); } var g = AR[Q.ar].guest; [].forEach.call(document.querySelectorAll('#arenas button'), function (b) { b.classList.toggle('sel', b.getAttribute('data-a') === Q.ar); });
+    $('pals').style.display = g ? '' : 'none'; [].forEach.call(document.querySelectorAll('#pals button'), function (b, i) { b.classList.toggle('sel', i === Q.pal); }); $('b_goal').textContent = g ? 'Гол хозяев' : 'Гол своих'; $('b_miss').textContent = g ? 'Гол гостей' : 'Гол соперника'; }
   function routeSel(m) { ML.setMode(m); if (m === 'free' && Q.cam === 'top') { Q.follow = true; $('c_follow').checked = true; } else if (Q.cam === 'top') setCam('top'); [].forEach.call(document.querySelectorAll('#routes button'), function (b) { b.classList.toggle('sel', b.getAttribute('data-r') === m); }); }
   function pauseSel() { $('b_mpause').classList.toggle('sel', MM.pause); $('b_mpause').textContent = MM.pause ? 'Дальше' : 'Пауза'; }
   function mopts() { Q.old = $('c_mold').checked; MM.trans = $('c_mtrans').checked; MM.puck = $('c_mpuck').checked; MM.trace = $('c_mtrace').checked; if (!MM.trace) MM.marks = []; Q.rest = $('c_mrest').checked; Q.follow = $('c_follow').checked; if (Q.follow && !Q.free) setCam('side'); MM.scale = +$('s_mk').value / 100; outs(); }
@@ -107,6 +117,8 @@
   function sprSet() { Q.sprN = Math.max(1, Math.min(64, Math.round(+$('n_fr').value || 1))); Q.sprFps = Math.max(1, Math.min(30, +$('n_fps').value || 10)); Q.sprK = +$('s_scale').value / 100; outs(); if (Q.spr) $('sprinfo').textContent = 'лента ' + Q.spr.naturalWidth + ' x ' + Q.spr.naturalHeight + ', кадр ' + Math.floor(Q.spr.naturalWidth / Q.sprN) + ' x ' + Q.spr.naturalHeight; }
 
   function bind() {
+    ARENAS.list.forEach(function (a) { var b = document.createElement('button'); b.textContent = a.name; b.setAttribute('data-a', a.id); b.onclick = function () { arSel(a.id); }; $('arenas').appendChild(b); });
+    ARENAS.pal.forEach(function (p, i) { var b = document.createElement('button'); b.textContent = p.name; b.style.borderLeft = '12px solid ' + p.j; b.onclick = function () { Q.pal = i; Q.ms = []; arSel(); }; $('pals').appendChild(b); });
     $('b_goal').onclick = goal; $('b_miss').onclick = miss; $('b_face').onclick = function () { Q.faceT = 2.6; }; $('b_wave').onclick = function () { DV3.lvWave(); }; $('b_per').onclick = function () { $('c_wearauto').checked = true; opts(); period(); }; $('b_zero').onclick = function () { Q.you = Q.riv = 0; };
     [].forEach.call(document.querySelectorAll('input[name=look]'), function (r) { r.onchange = function () { if (r.checked) { Q.look = r.value; Q.ms = []; } }; });
     [].forEach.call(document.querySelectorAll('input[name=lang]'), function (r) { r.onchange = function () { if (r.checked) Q.lang = r.value; }; });
@@ -135,8 +147,8 @@
     stg.style.touchAction = 'none';
   }
 
-  window.__sb = { ML: ML, routeSel: routeSel, Q: Q, step: step, goal: goal, miss: miss, period: period, setCam: setCam, status: status, avg: avg };
+  window.DV3 = DV3; window.__sb = { arSel: arSel, AR: AR, mkey: mkey, ML: ML, routeSel: routeSel, Q: Q, step: step, goal: goal, miss: miss, period: period, setCam: setCam, status: status, avg: avg };
   DV3.opt.sound = function () { return false; };
-  bind(); setRes(); outs(); opts(); routeSel('cw'); setCam('top'); mopts();
-  load(function () { try { DVBL.crowd_zvv = DVBL.crowd_zvezda; DVBL.crowd_zvpix = DVBL.crowd_zvezda; } catch (e) {} if (document.fonts && document.fonts.load) document.fonts.load('16px "Press Start 2P"', 'ГОЛ GOAL 0:0'); requestAnimationFrame(loop); });
+  bind(); arSel(); setRes(); outs(); opts(); routeSel('cw'); setCam('top'); mopts();
+  load(function () { if (document.fonts && document.fonts.load) document.fonts.load('16px "Press Start 2P"', 'ГОЛ GOAL 0:0'); requestAnimationFrame(loop); });
 })();

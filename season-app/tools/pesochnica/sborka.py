@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Песочница арены: одна страница без сети для опытов с ареной «Звезда Столицы» и спрайтами игроков.
+"""Песочница арены: одна страница без сети для опытов с семью аренами игры и спрайтами игроков.
 
 Рисует ТЕМ ЖЕ кодом, что нырок игры: берёт слой DV3 из season-app/dive-next.js как есть (не копию)
 и при сборке вставляет в него «живую арену» (season-app/dive7-next.js) по меткам из списка HOOKS.
@@ -22,6 +22,8 @@ HOOKS = [
      "if (!yd && BL['fans_' + b]) L.push('fans_' + b); if (!yd) lvNeed(b, L);"),
     ("function blFree() { if (!MD) return;",
      "function blFree() { if (!MD) return; lvFree(MD);"),
+    ("if (guest && rv) { recol(da, pa.w, m.club, tri(rv), 0, pa.h);",
+     "if (guest && rv) { if (!lvRecol(da, b, m, rv)) recol(da, pa.w, m.club, tri(rv), 0, pa.h);"),
     ("MD = o; o.atlas = mipTex(da, pa.w, pa.h, id);",
      "MD = o; o.atlas = mipTex(da, pa.w, pa.h, id); lvAtlas(o, da, pa, A);"),
     ("ARX = [(152 + view.EX) / 152, (view.WH - 8 + 28) / 820]; CP = A.anchors.critic; }",
@@ -80,23 +82,51 @@ def tex(d): return {'main': list(d['tex'].values())[0]}
 
 
 def models():
-    B = {}
+    """Модели: общие (ворота, руки) встают в слой сразу; арены лежат в странице отдельными кусками текста, страница разбирает только ту, что на экране.
+    Возвращает (общие, {имя: кусок}, список арен для кнопок)."""
+    B, T, L = {}, {}, []
     M0 = ('hall', 'roof', 'trusses', 'lamps', 'reg', 'club', 'away', 'north')
-    # «как сейчас в игре»: те же поля, что берёт patch-dive.py
-    A = bl('arena_zvezda'); q = pick(A, ('scale', 'uvScale', 'parts', 'vb', 'ib')); q['tex'] = tex(A); q['anchors'] = pick(A['anchors'], ('critic',))
-    q['meta'] = pick(A['meta'], M0); q['meta']['big'] = A['meta']['size'] == 'большая'; B['arena_zvezda'] = q
-    C = bl('crowd_zvezda'); B['crowd_zvezda'] = dict(pick(C, ('w', 'h', 'cols', 'cellW', 'cellH', 'moodH')), tex=tex(C))
-    # живая арена: вид В (гладкий, свет запечён) и вид Б (пиксельный)
-    for key, src in (('zvv', 'arena_zvezda_v'), ('zvpix', 'arena_zvezda_pix')):
-        A = bl(src); q = pick(A, ('scale', 'uvScale', 'parts', 'vb', 'ib')); q['tex'] = tex(A)
-        q['anchors'] = pick(A['anchors'], ('critic', 'lights', 'cube', 'wallboard', 'seats', 'seatsA', 'goal'))
-        q['meta'] = pick(A['meta'], M0 + ('look', 'lmax', 'lm', 'lmRect')); q['meta']['big'] = A['meta']['size'] == 'большая'
-        B['arena_' + key] = q
+    sys.path.insert(0, os.path.join(APP, 'blender'))
+    import arena
+    col = lambda c: {'j': c[0], 'd': c[1], 't': c[2]}
+    for a in ('shkola', 'ded', 'medved', 'stal', 'zvezda', 'gosti_a', 'gosti_b'):
+        P = arena.PRESETS[a]
+        # «как сейчас в игре»: те же поля, что берёт patch-dive.py; карточки зрителей первого ряда только там, где их ставит игра
+        F = bl('fans_' + a) if a in FANS else None
+        A = bl('arena_' + a); fans = A['anchors'].get('fans') or []; q = pick(A, ('scale', 'uvScale', 'parts', 'vb', 'ib')); q['tex'] = tex(A); q['anchors'] = pick(A['anchors'], ('critic',) + (('fans',) if F else ()))
+        q['meta'] = pick(A['meta'], M0); q['meta']['big'] = A['meta']['size'] == 'большая'; T['arena_' + a] = q
+        C = bl('crowd_' + a); T['crowd_' + a] = dict(pick(C, ('w', 'h', 'cols', 'cellW', 'cellH', 'moodH')), tex=tex(C))
+        if F: T['fans_' + a] = dict(pick(F, ('w', 'h', 'cellW', 'cellH', 'people')), tex=tex(F))
+        # живая арена: вид В (гладкий, свет запечён) и вид Б (пиксельный)
+        for lk in ('v', 'pix'):
+            A = bl('arena_%s_%s' % (a, lk)); q = pick(A, ('scale', 'uvScale', 'parts', 'vb', 'ib')); q['tex'] = tex(A)
+            q['anchors'] = pick(A['anchors'], ('critic', 'lights', 'cube', 'wallboard', 'seats', 'seatsA', 'goal'))
+            if F: q['anchors']['fans'] = fan_places(a, fans)
+            q['meta'] = pick(A['meta'], M0 + ('look', 'lmax', 'lm', 'lmRect', 'wm', 'sq', 'shl')); q['meta']['big'] = A['meta']['size'] == 'большая'
+            T['arena_%s_%s' % (a, lk)] = q
+        guest = a.startswith('gosti_')
+        L.append(dict(id=a, name=P['title'], guest=guest, fans=bool(F), hall=A['meta']['hall'], roof=A['meta']['roof'], west='W' in ''.join(t['segs'] for t in P['tiers']), kit=col(P['away'] if guest else P['club']), rv=col(P['club'] if guest else P['away'])))
     for k, ks in (('goal', ('scale', 'uvScale', 'parts', 'vb', 'ib')), ('hands', ('scale', 'uvScale', 'parts', 'vb', 'ib', 'poses'))):
         x = bl(k); B[k] = dict(pick(x, ks), tex=tex(x))
     for k in ('goal_zv', 'goal_zv_pix'):
         B[k] = {'tex': tex(bl(k))}
-    return B
+    pal = [dict(name=n, **col(arena.RK[k])) for n, k in (('Синий', 0), ('Красный', 1), ('Зелёный', 2), ('Розовый', 4))]     # наборы соперника, какие есть в игре
+    return B, T, {'list': L, 'pal': pal}
+
+
+FANS = ('shkola', 'ded', 'medved')
+
+
+def fan_places(a, fans):
+    """Места карточек первого ряда, как их расставляет слой игры (blBuild): в «Малой Медведице» каждый третий, на Школе и катке Деда ряд гуще."""
+    if a == 'medved':
+        return [q for i, q in enumerate(fans) if i % 3 == 1]
+    out = []
+    for q in fans:
+        out.append(q)
+        if any(z[0] == q[0] and q[1] + 1 < z[1] < q[1] + 60 for z in fans):
+            out += [[q[0], q[1] + 18, q[2]], [q[0], q[1] + 36, q[2]]]
+    return out
 
 
 def durl(path, mime):
@@ -149,19 +179,24 @@ def maloy_data():
 def main():
     os.makedirs(OUT, exist_ok=True)
     layer = zhivaya(layer_src(), open(os.path.join(APP, 'dive7-next.js'), encoding='utf-8').read())
-    B = json.dumps(models(), ensure_ascii=False, separators=(',', ':'))
+    J = lambda d: json.dumps(d, ensure_ascii=False, separators=(',', ':'))
+    B, T, L = models(); B = J(B)
+    chunks = '\n'.join('<script type="application/json" id="M_%s">%s</script>' % (k, J(v)) for k, v in T.items())
+    assert chunks.count('</script') == len(T)
     assert '</script' not in B and layer.count('/*DVBL*/null') == 1
     layer = layer.replace('/*DVBL*/null', B)
     fonts = ''.join("@font-face{font-family:'Press Start 2P';font-style:normal;font-weight:400;src:url(%s) format('woff2');unicode-range:%s}\n" % (durl(os.path.join(APP, '..', 'fonts', f), 'font/woff2'), ur)
                     for f, ur in (('press-start-2p-cyrillic-400-normal.woff2', 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116'), ('press-start-2p-latin-400-normal.woff2', 'U+0000-00FF,U+2000-206F')))
     html = open(os.path.join(HERE, 'stranica.html'), encoding='utf-8').read()
     js = open(os.path.join(HERE, 'pesochnica.js'), encoding='utf-8').read()
-    for mark, val in (('/*FONTS*/', fonts), ('/*ASSETS*/null', json.dumps(assets(), separators=(',', ':'))), ('/*MDATA*/null', json.dumps(maloy_data(), separators=(',', ':'))), ('/*MALOY*/', open(os.path.join(HERE, 'maloy.js'), encoding='utf-8').read()), ('/*LAYER*/', layer), ('/*APP*/', js)):
+    for mark, val in (('/*FONTS*/', fonts), ('<!--ARENY-->', chunks), ('/*ARENAS*/null', J(L)), ('/*ASSETS*/null', json.dumps(assets(), separators=(',', ':'))), ('/*MDATA*/null', json.dumps(maloy_data(), separators=(',', ':'))), ('/*MALOY*/', open(os.path.join(HERE, 'maloy.js'), encoding='utf-8').read()), ('/*LAYER*/', layer), ('/*APP*/', js)):
         assert html.count(mark) == 1, mark
         html = html.replace(mark, val)
     p = os.path.join(OUT, 'pesochnica-areny.html')
     open(p, 'w', encoding='utf-8').write(html)
-    print('песочница арены: %s, %d КБ (слой %d КБ, из них модели %d КБ)' % (p, len(html.encode('utf-8')) // 1024, len(layer.encode('utf-8')) // 1024, len(B.encode('utf-8')) // 1024))
+    print('песочница арены: %s, %d КБ (слой %d КБ, семь арен %d КБ)' % (p, len(html.encode('utf-8')) // 1024, len(layer.encode('utf-8')) // 1024, len(chunks.encode('utf-8')) // 1024))
+    for a in L['list']:
+        print('  %-8s' % a['id'], ', '.join('%s %d КБ' % (n, len(J(T['arena_' + a['id'] + s]).encode('utf-8')) // 1024) for n, s in (('В', '_v'), ('Б', '_pix'), ('как сейчас', ''))))
 
 
 if __name__ == '__main__':

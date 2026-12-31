@@ -47,8 +47,12 @@ input[type=number] { width: 72px; min-height: 36px; background: #181425; color: 
 <body>
 <div id="stagewrap"><div id="stage"><canvas id="base" width="390" height="844"></canvas><div id="ms"></div><div id="joy"><i></i></div><div class="tag" id="tnew">новый v5.2</div><div class="tag" id="told">старый</div><div id="mst"></div><button id="b_exit">Закрыть</button><div id="msg"></div></div></div>
 <div id="panel">
-  <h1>Песочница арены «Звезда Столицы»</h1>
+  <h1>Песочница арены</h1>
   <div class="note">Страница для опытов. Работает без сети. В игру ничего не отправляет и не меняет.</div>
+
+  <h2>Арена</h2>
+  <div class="row" id="arenas"></div>
+  <div class="row" id="pals" style="display:none"><span class="note">Цвет хозяев чужой арены:</span></div>
 
   <h2>Кто на льду</h2>
   <div class="row"><span class="seg">
@@ -159,8 +163,10 @@ input[type=number] { width: 72px; min-height: 36px; background: #181425; color: 
   <h2>Замеры</h2>
   <div id="st"></div>
 </div>
+<!--ARENY-->
 <script>
 var SBA = /*ASSETS*/null;
+var ARENAS = /*ARENAS*/null;
 /*LAYER*/
 var MDATA = /*MDATA*/null;
 /*MALOY*/

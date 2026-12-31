@@ -9,6 +9,7 @@ from arena import RX0, RX1, RY0, RY1, BT, BH, SEG, SIDES, NORMALS, BENCH, seg_pt
 
 def add(m, A, p):
     R = A.r
+    zh = p.get('zh', {})         # какие детали ставить на этой арене; пусто: полный набор «Звезды Столицы»
     c0, d0 = p['c0'], p['d0']
     dark = p.get('dark', 1.0) * p.get('bright', 1.0)
     gs, ge = p['glass']
@@ -34,7 +35,7 @@ def add(m, A, p):
         m.beam('extra', (RX0, y, BH + ge + p.get('pnet', 0)), (RX1, y, BH + ge + p.get('pnet', 0)), 0.8, R('post'), sh=dark)
 
     # ---- ярусы: где какой ряд
-    tiers, d, z = [], d0, 16.0
+    tiers, d, z = [], d0, 16.0 if p['style'] != 'school' else 12.0
     for ti, t in enumerate(p['tiers']):
         if ti > 0:
             d += 2; z += 42
@@ -80,7 +81,7 @@ def add(m, A, p):
 
     # ---- порталы входов в нижнем ярусе
     t = tiers[0]
-    for sname, c in (('E', 218), ('E', 546), ('W', 218), ('N', 160)):
+    for sname, c in zh.get('portals', (('E', 218), ('E', 546), ('W', 218), ('N', 160))):
         k = SIDES.index(sname)
         r0, r1 = 2, min(6, t['rows'] - 1)
         da, db = t['d'] + r0 * t['tread'], t['d'] + r1 * t['tread']
@@ -105,7 +106,7 @@ def add(m, A, p):
             m.wall('extra_cut', (xa, yy - 14), (xb, yy - 14), ZR - 18, ZR, R('truss'), (0, 1), flat=0.62)
             m.quad('extra_cut', [(xa, yy - 14, ZR - 18), (xb, yy - 14, ZR - 18), (xb, yy, ZR - 18), (xa, yy, ZR - 18)], R('truss'), (0, 0, -1), flat=0.7)
     nl = max(3, int(round((y1 - y0) / 96)))
-    for xc in (cx - 118, cx + 118):
+    for xc in (cx - 118, cx + 118) if zh.get('mostik', True) else ():
         for i in range(nl):
             ya, yb = y0 + i * (y1 - y0) / nl, y0 + (i + 1) * (y1 - y0) / nl
             u = R('truss'); uv = [(u[0], u[1] + u[3]), (u[0], u[1]), (u[0] + u[2], u[1]), (u[0] + u[2], u[1] + u[3])]
@@ -114,7 +115,7 @@ def add(m, A, p):
                 m.wall('extra_cut', (xc + sx, ya), (xc + sx, yb), ZR - 26, ZR - 14, R('truss'), (-sx, 0), flat=0.66)
 
     # ---- лишние лампы между прежними (без светового пятна)
-    for j in range(ny):
+    for j in range(ny if zh.get('lamps2', True) else 0):
         yy = y0 + (j + 0.5) * (y1 - y0) / ny
         for i in range(5):
             lx = RX0 + i * (RX1 - RX0) / 4
@@ -138,6 +139,7 @@ def add(m, A, p):
     zs = ZR - 62
     walls = [((x0 + 1.5, y0 + 150), (x0 + 1.5, y1 - 150), (1, 0)), ((x1 - 1.5, y0 + 150), (x1 - 1.5, y1 - 150), (-1, 0)), ((x0 + 180, y0 + 1.5), (x1 - 180, y0 + 1.5), (0, 1))]
     q = 0
+    walls = [w for w, k in zip(walls, 'WEN') if k in zh.get('signs', 'WEN')]
     for a, b, face in walls:
         L = math.hypot(b[0] - a[0], b[1] - a[1]); n = max(2, int(round(L / 110)))
         for j in range(n):
@@ -148,7 +150,7 @@ def add(m, A, p):
             m.wall('extra_emit', lerp2(a, b, j / n2), lerp2(a, b, (j + 1) / n2), zs - 12, zs - 6, R('fascia'), face)
 
     # ---- флаги над боковыми трибунами
-    for sx in (RX0 - 70, RX1 + 70):
+    for sx in (RX0 - 70, RX1 + 70) if zh.get('bokflagi', True) else ():
         for i, yy in enumerate(range(120, 700, 96)):
             m.wall('extra_cut', (sx - 11, yy), (sx + 11, yy), ZR - 72, ZR - 26, R('banner%d' % ((i + (sx > cx)) % 3)), (0, 1), flat=0.82)
     return m

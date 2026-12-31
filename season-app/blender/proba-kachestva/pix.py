@@ -20,8 +20,17 @@ class HD(Atlas):
 W_, S_, Y_, R_, INK = '#ffffff', '#c0cbdc', '#fee761', '#e43b44', '#181425'
 
 
+EMBLEM = 'star'          # знак клуба: 'star' у «Звезды Столицы»; 'square' у остальных: квадрат с окошком, как на вымпелах и экране нынешних моделей (arena.py)
+
+
 def star(t, cx, cy, r, c):
     """Пятиконечная звезда точками (эмблема «Звезды Столицы»)."""
+    if EMBLEM == 'square':
+        q = max(2, int(round(r * 0.8))); h = q // 2; x, y = int(round(cx)), int(round(cy))
+        hole = t.a[min(t.h - 1, max(0, y)), min(t.w - 1, max(0, x))].copy()
+        t.rect(x - q, y - q, 2 * q, 2 * q, c)
+        t.a[max(0, y - h):y + h, max(0, x - h):x + h] = hole
+        return
     pts = []
     for i in range(10):
         a = -math.pi / 2 + i * math.pi / 5
@@ -142,6 +151,8 @@ def paint(p):
 
     def wall(t):
         wl = p['wall']
+        if p['style'] == 'school':                          # кирпич остаётся кирпичом
+            return t
         t.rect(0, 0, 1, 64, shadec(wl, 0.7)); t.rect(32, 0, 1, 64, shadec(wl, 0.8))
         for y in (20, 52):
             for x in range(6, 28, 4):
@@ -206,7 +217,7 @@ def paint(p):
             t.px(rnd.i(t.w), rnd.i(t.h), rnd.pick(cols))
         return t
 
-    conc = '#5a6988'
+    conc = '#5a6988' if p['style'] != 'school' else '#733e39'
     custom = {'board0': lambda t: board(0), 'board1': lambda t: board(1), 'board2': lambda t: board(2), 'board3': lambda t: board(3),
               'glass': lambda t: glass(48), 'glass_end': lambda t: glass(72), 'pnet': lambda t: pnet(), 'standfront': standfront,
               'suite': lambda t: suite(), 'fascia': lambda t: fascia(), 'wall': wall, 'truss': lambda t: truss(), 'lamp': lambda t: lamp(),
