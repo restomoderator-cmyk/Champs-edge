@@ -5,8 +5,9 @@
   var $ = function (id) { return document.getElementById(id); };
   var W = 320, WH = 800, GOAL_Y = 84, NET_L = 110, NET_R = 210, GW = 44, SEGLEN = 35, HERO = [176, 560];
   var Q = { look: 'v', lang: 'ru', res: 2, you: 0, riv: 0, seg: 0, t: 0, T: 0, cw: 0, cwT: 0, net: 0, faceT: 0, move: true, cam: 'game', free: null, spr: null, sprN: 16, sprFps: 10, sprK: 1, gx: 138, ms: [], fr: 0, bad: 0 };
+  var ML = MALOY(MDATA), MM = ML.M; Q.who = 'm'; Q.ptr = 'skate'; Q.rest = false; Q.follow = false; Q.old = true;
   var IM = {}, FEET = new Map(), GKC = {};
-  var CAMS = { board: { x: 22, y: 430, z: 46, yaw: 38, pitch: 7, fov: 75 }, goal: { x: 160, y: 118, z: 54, yaw: 180, pitch: 8, fov: 75 }, stand: { x: -70, y: 560, z: 150, yaw: 42, pitch: 24, fov: 75 }, proba: { x: 176, y: 560, z: 49.5, yaw: 0, pitch: 9.17, fov: 75 } };
+  var CAMS = { top: { x: 160, y: 556, z: 425, yaw: 0, pitch: 62, fov: 75, gd: 226 }, side: { x: 160, y: 480, z: 50, yaw: 0, pitch: 9, fov: 75, gd: 155 }, board: { x: 22, y: 430, z: 46, yaw: 38, pitch: 7, fov: 75 }, goal: { x: 160, y: 118, z: 54, yaw: 180, pitch: 8, fov: 75 }, stand: { x: -70, y: 560, z: 150, yaw: 42, pitch: 24, fov: 75 }, proba: { x: 176, y: 560, z: 49.5, yaw: 0, pitch: 9.17, fov: 75 } };
   var KIT = { j: '#e43b44', d: '#9e2835', t: '#ffffff' }, RV = { j: '#3b55b8', d: '#26336e', t: '#ffffff' };
   // игроки: кто, по какой дорожке катается. Первый (ближний круг) уступает место своему спрайту
   var SK = [
@@ -30,7 +31,8 @@
   function view() {
     var cv = $('base'), rec = [], T = Q.T, face = Q.faceT > 0;
     rec.push(['gk', gkImg(), Math.round(Q.gx - 9), 42, 62, 61, 1]);
-    SK.forEach(function (s, i) { var p = s.path(T), p2 = s.path(T + 0.05), im, n, fw, fh, k, sc = 1, fps = 10;
+    var cards = null, cardSh = null; if (Q.who === 'm') { cards = []; cardSh = []; maloy(cards, cardSh); }
+    if (Q.who !== 'm' || Q.rest) SK.forEach(function (s, i) { var p = s.path(T), p2 = s.path(T + 0.05), im, n, fw, fh, k, sc = 1, fps = 10;
       if (i === 0 && Q.spr) { im = Q.spr; n = Math.max(1, Q.sprN); fps = Q.sprFps; sc = Q.sprK; } else { im = IM['ice_' + s.who + '_skate_' + dirOf(p2[0] - p[0], p2[1] - p[1], s.who)]; n = 16; }
       var iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; fw = Math.max(1, Math.floor(iw / n)); fh = Math.min(ih, feet(im)); k = Math.floor(T * fps) % n;
       rec.push(['sk', im, p[0] - fw * sc / 2, p[1] - fh * sc, fw * sc, fh * sc, 1, k * fw, 0, fw, fh]); });
@@ -41,12 +43,28 @@
       key: 'pes|' + Q.look, ground: ground, crowd: function () {}, net: IM.rink_long, warm: true, yard: false, yardLen: 0, yardY: -28, quiet: true, noCrit: true, dark: null, parts: null, zoneA: 0, GW: GW, gold: false, hudY: 372, ghostT: '', labels: [], mate: null,
       arena: { v: 'zvv', pix: 'zvpix', now: 'zvezda' }[Q.look], rv: RV, noisy: false, hands: true, fx: 1, lefty: false, defs: null, ch: null, calm: null, critT: null, ded: null, early: false, etx: 160, et: -1, egk: null, pks: [], pass: null, oneK: 0, oneT: '', tun: false, tapN: 0, cover: null, gkT: '',
       cnHold: 0, goalT: null, sv: 0, riv: Q.riv, wk: null, bz: 0, dk: null, bench: null, mem: null, les: -1, pro: true, gear: null, ads: null,
-      /* добавки живой арены: кто гость и слово «ГОЛ» на языке игры */ away: false, sbGoal: Q.lang === 'en' ? 'GOAL' : 'ГОЛ' };
+      /* карточки с опорой, их тени и следы коньков (kartochki.js) */ cards: cards, cardSh: cardSh, marks: Q.who === 'm' && MM.trace ? marks() : null, /* добавки живой арены: кто гость и слово «ГОЛ» на языке игры */ away: false, sbGoal: Q.lang === 'en' ? 'GOAL' : 'ГОЛ' };
   }
+
+  /* Малой: новый по центру маршрута, старый сбоку; при показе двоих оба раздвинуты поровну */
+  function sideV() { var y = MM.yaw || 0, k = Q.old ? 27 * MM.scale : 0; return [Math.cos(y) * k, Math.sin(y) * k]; }
+  function maloy(cards, sh) { var d = ML.draw(), im = IM[d.sheet], c = d.c, s = MM.scale, o = sideV(), x = d.x + o[0], y = d.y + o[1]; Q.at = [x, y];
+    var add = function (im, sx, sy, sw, shh, ax, ay, x, y) { cards.push({ im: im, sx: sx, sy: sy, sw: sw, sh: shh, ax: ax, ay: ay, x: x, y: y, s: s, dx: 0, dy: 0 }); var r = ['sk', im, x - ax * s, y - (ay + 1) * s, 2 * ax * s, (ay + 1) * s, 1, sx, sy, 2 * ax, ay + 1]; if (ax * 2 !== sw) { r[2] = x - sw * s / 2; r[4] = sw * s; r[9] = sw; } r.far = 1; sh.push(r); };
+    if (Q.old) { var od = IM[d.old.sheet]; add(od, d.old.k * 64, 0, 64, 64, d.old.ax, 61, d.x - o[0], d.y - o[1]); }
+    add(im, c[0], c[1], c[2], c[3], c[4], c[5], x, y); if (MM.puck) cards.push({ im: IM.mpuck, sx: 0, sy: 0, sw: 10, sh: 6, ax: 0, ay: 0, x: x, y: y, s: s, dx: d.puck[0], dy: d.puck[1], puck: 1 }); }
+  /* следы хранятся вместе со сдвигом того времени, когда лёг след; старые бледнеют, предварительная разметка чуть бледнее */
+  function marks() { return MM.marks.map(function (m) { var age = (MM.tick - m.t) / ML.HZ; return { a: m.a, b: m.b, w: 1.1 * MM.scale, k: (m.pre ? 0.5 : 0.75) * Math.max(0, 1 - age / 7) }; }); }
+  MM.spot = function (q, dx, dy) { var o = sideV(); return DV3.pkSpot({ x: q.x + o[0], y: q.y + o[1], s: q.s }, dx, dy); };
+  function mstep(dt) { if (Q.who !== 'm') return; MM.yaw = Q.free ? Q.free.yaw * Math.PI / 180 : DV3.pkCam ? DV3.pkCam.yaw : 0; MM.inp = joyVec(); MM.pad = Q.old ? 30 * MM.scale : 0; ML.advance(dt);
+    if (Q.free && Q.follow) { var d = ML.draw(), a = Q.free.yaw * Math.PI / 180, gd = Q.free.gd || 160; Q.free.x = Q.cam === 'top' ? 160 : d.x - Math.sin(a) * gd; Q.free.y = d.y + Math.cos(a) * gd; } }
+  var KEY = {}, JOY = null;
+  function joyVec() { var x = 0, y = 0; if (MM.mode !== 'free') return null; if (JOY) { x = JOY[0]; y = JOY[1]; } else { x = (KEY.r ? 1 : 0) - (KEY.l ? 1 : 0); y = (KEY.d ? 1 : 0) - (KEY.u ? 1 : 0); } var L = Math.hypot(x, y); return L < 0.22 ? null : [Math.atan2(y, x), Math.min(1, L)]; }
+  function mtext() { var s = ML.state(), P = function (n) { return (n < 10 ? ' ' : '') + n; }; return 'сторона ' + s.dir + (s.body !== s.dir ? ', ноги ещё ' + s.body : '') + ' · фаза ' + P(s.phase) + ' из 16\n' + (s.pair === '-' ? 'без перехода' : 'переход ' + s.pair + ', строка ' + P(s.step) + ' из ' + s.rows + (s.back ? ', обратно' : '')); }
+  function tags() { var st = $('stage'), o = (DV3.pkOut || []).filter(function (q) { return !q.puck; }), two = Q.who === 'm' && Q.old && o.length === 2; [['told', o[0]], ['tnew', o[1]]].forEach(function (q) { var e = $(q[0]); if (!two || !q[1]) { e.style.display = 'none'; return; } e.style.display = 'block'; var k = st.clientWidth / q[1].w; e.style.transform = 'translate(' + Math.round(q[1].x * k) + 'px,' + Math.round(q[1].y * k + q[1].px * k * 5) + 'px) translate(-50%,0)'; }); }
 
   function fail(t) { var m = $('msg'); m.textContent = t; m.style.display = 'flex'; }
   function step(dt) {
-    Q.T += Q.move ? dt : 0; Q.t += dt; if (Q.t >= SEGLEN + 2) period();
+    mstep(dt); Q.T += Q.move ? dt : 0; Q.t += dt; if (Q.t >= SEGLEN + 2) period();
     if (Q.cwT > 0) { Q.cwT -= dt; if (Q.cwT <= 0) Q.cw = 0; } if (Q.net > 0) Q.net = Math.max(0, Q.net - dt); if (Q.faceT > 0) Q.faceT -= dt;
     if (Q.move) Q.gx = 138 + Math.sin(Q.T * 0.7) * 24;
     // листы модели раскодируются доли секунды: пока сцена не собрана, камера не опускается (так слой собирает сцену с моделью, как на прогреве матча)
@@ -57,6 +75,7 @@
     var ms = performance.now() - t0; Q.fr++;
     if (err) { Q.err = err; if (++Q.bad > 3) fail('Песочница остановилась из-за ошибки рисования. Обновите страницу. Если повторится, пришлите снимок этого экрана.\n\n' + err.slice(0, 300)); return; }
     if (!hc) { if (!ready && DV3.ok !== false) return; if (DV3.ok === false && (DV3.why || Q.fr > 30)) fail('Этот браузер не дал включить объёмную графику (WebGL). Попробуйте другой браузер или включите аппаратное ускорение в настройках.'); else if (DV3.lost) fail('Браузер отключил графику (так бывает, когда страница долго висит в фоне). Обновите страницу.'); return; }
+    if (Q.who === 'm') { $('mst').textContent = mtext(); } tags();
     Q.ms.push(ms); if (Q.ms.length > 60) Q.ms.shift();
   }
   function avg() { var a = Q.ms; return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; }
@@ -75,9 +94,13 @@
   function miss() { Q.riv++; Q.cw = -1; Q.cwT = 3.4; }
   function period() { Q.seg = (Q.seg + 1) % 3; Q.t = 0; }
   function setRes() { var cv = $('base'), r = [[320, 692], [390, 844], [780, 1688]][Q.res - 1]; cv.width = r[0]; cv.height = r[1]; Q.ms = []; }
-  function outs() { $('o_yaw').textContent = $('s_yaw').value + '°'; $('o_pitch').textContent = $('s_pitch').value + '°'; $('o_z').textContent = $('s_z').value; $('o_scale').textContent = $('s_scale').value + '%'; if (!$('c_wearauto').checked) $('o_wear').textContent = $('s_wear').value + '%'; }
-  function setCam(k) { Q.cam = k; if (k === 'game') { Q.free = null; $('s_yaw').value = 0; $('s_pitch').value = 9; $('s_z').value = 49; } else { var c = CAMS[k]; Q.free = { x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, fov: c.fov }; $('s_yaw').value = Math.round(c.yaw > 180 ? c.yaw - 360 : c.yaw); $('s_pitch').value = Math.round(c.pitch); $('s_z').value = Math.round(c.z); } outs(); }
-  function slide() { if (!Q.free) Q.free = { x: HERO[0], y: HERO[1], z: 49.5, yaw: 0, pitch: 9.17, fov: 75 }; Q.cam = 'free'; Q.free.yaw = +$('s_yaw').value; Q.free.pitch = +$('s_pitch').value; Q.free.z = +$('s_z').value; outs(); }
+  function outs() { $('o_mk').textContent = $('s_mk').value + '%'; $('o_yaw').textContent = $('s_yaw').value + '°'; $('o_pitch').textContent = $('s_pitch').value + '°'; $('o_z').textContent = $('s_z').value; $('o_scale').textContent = $('s_scale').value + '%'; if (!$('c_wearauto').checked) $('o_wear').textContent = $('s_wear').value + '%'; }
+  function setCam(k) { Q.cam = k; camSel(); if (k === 'game') { Q.free = null; $('s_yaw').value = 0; $('s_pitch').value = 9; $('s_z').value = 49; } else { var c = CAMS[k]; Q.free = { x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, fov: c.fov, gd: c.gd }; Q.follow = k === 'side' || (k === 'top' && MM.mode === 'free' && Q.who === 'm'); $('c_follow').checked = Q.follow; $('s_yaw').value = Math.round(c.yaw > 180 ? c.yaw - 360 : c.yaw); $('s_pitch').value = Math.round(c.pitch); $('s_z').value = Math.round(c.z); } outs(); }
+  function camSel() { [].forEach.call(document.querySelectorAll('#cams button'), function (b) { b.classList.toggle('sel', b.getAttribute('data-cam') === Q.cam); }); }
+  function routeSel(m) { ML.setMode(m); if (m === 'free' && Q.cam === 'top') { Q.follow = true; $('c_follow').checked = true; } else if (Q.cam === 'top') setCam('top'); [].forEach.call(document.querySelectorAll('#routes button'), function (b) { b.classList.toggle('sel', b.getAttribute('data-r') === m); }); }
+  function pauseSel() { $('b_mpause').classList.toggle('sel', MM.pause); $('b_mpause').textContent = MM.pause ? 'Дальше' : 'Пауза'; }
+  function mopts() { Q.old = $('c_mold').checked; MM.trans = $('c_mtrans').checked; MM.puck = $('c_mpuck').checked; MM.trace = $('c_mtrace').checked; if (!MM.trace) MM.marks = []; Q.rest = $('c_mrest').checked; Q.follow = $('c_follow').checked; if (Q.follow && !Q.free) setCam('side'); MM.scale = +$('s_mk').value / 100; outs(); }
+  function slide() { if (!Q.free) Q.free = { x: HERO[0], y: HERO[1], z: 49.5, yaw: 0, pitch: 9.17, fov: 75 }; Q.cam = 'free'; camSel(); Q.free.yaw = +$('s_yaw').value; Q.free.pitch = +$('s_pitch').value; Q.free.z = +$('s_z').value; outs(); }
   function opts() { var o = DV3.opt.lv; o.refl = $('c_refl').checked; o.shad = $('c_shad').checked; o.halo = $('c_halo').checked; o.bake = $('c_bake').checked; o.crowd = $('c_crowd').checked; o.lite = $('c_lite').checked; o.auto = $('c_auto').checked; o.wear = $('c_wearauto').checked ? null : +$('s_wear').value / 100; Q.move = $('c_move').checked; Q.ms = []; outs(); }
   function sprite(file) { if (!file) return; var rd = new FileReader(); rd.onload = function () { var im = new Image(); im.onload = function () { var n = Math.max(1, +$('n_fr').value || 1), w = im.naturalWidth, h = im.naturalHeight; if (w / n < 1) { n = 1; $('n_fr').value = 1; } Q.spr = im; sprSet(); $('sprinfo').textContent = 'лента ' + w + ' x ' + h + ', кадр ' + Math.floor(w / n) + ' x ' + h; };
       im.onerror = function () { $('sprinfo').textContent = 'файл не открылся: нужен рисунок PNG'; }; im.src = rd.result; }; rd.onerror = function () { $('sprinfo').textContent = 'файл не прочитался'; }; rd.readAsDataURL(file); }
@@ -93,16 +116,27 @@
     ['c_refl', 'c_shad', 'c_halo', 'c_bake', 'c_crowd', 'c_move', 'c_lite', 'c_auto', 'c_wearauto'].forEach(function (id) { $(id).onchange = opts; });
     $('s_wear').oninput = function () { $('c_wearauto').checked = false; opts(); };
     $('f_spr').onchange = function (e) { sprite(e.target.files && e.target.files[0]); }; $('n_fr').oninput = sprSet; $('n_fps').oninput = sprSet; $('s_scale').oninput = sprSet; $('b_sprdef').onclick = function () { Q.spr = null; $('f_spr').value = ''; $('sprinfo').textContent = ''; };
-    $('b_full').onclick = function () { document.body.classList.add('full'); }; $('stage').onclick = function () { document.body.classList.remove('full'); };
+    $('b_full').onclick = function () { document.body.classList.add('full'); }; $('b_exit').onclick = function (e) { e.stopPropagation(); document.body.classList.remove('full'); };
+    [].forEach.call(document.querySelectorAll('input[name=who]'), function (r) { r.onchange = function () { if (r.checked) { Q.who = r.value; document.body.classList.toggle('m0', Q.who !== 'm'); $('mst').style.display = Q.who === 'm' ? '' : 'none'; setCam(Q.who === 'm' ? 'top' : 'game'); } }; });
+    [].forEach.call(document.querySelectorAll('#routes button'), function (b) { b.onclick = function () { routeSel(b.getAttribute('data-r')); }; });
+    [].forEach.call(document.querySelectorAll('input[name=spd]'), function (r) { r.onchange = function () { if (r.checked) MM.spd = +r.value; }; });
+    [].forEach.call(document.querySelectorAll('input[name=ptr]'), function (r) { r.onchange = function () { if (r.checked) Q.ptr = r.value; }; });
+    $('b_mpause').onclick = function () { MM.pause = !MM.pause; pauseSel(); }; $('b_mstep').onclick = function () { ML.stepOne(); pauseSel(); };
+    ['c_mold', 'c_mtrans', 'c_mpuck', 'c_mtrace', 'c_mrest', 'c_follow'].forEach(function (id) { $(id).onchange = mopts; }); $('s_mk').oninput = mopts;
+    var KM = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd' }, keyf = function (on) { return function (e) { var k = KM[e.code], t = e.target && e.target.type; if (!k || Q.who !== 'm' || MM.mode !== 'free' || t === 'range' || t === 'number' || t === 'radio') return; KEY[k] = on; e.preventDefault(); }; }; window.addEventListener('keydown', keyf(true)); window.addEventListener('keyup', keyf(false)); window.addEventListener('blur', function () { KEY = {}; });
+    // «Веду сам»: круг появляется там, где палец лёг на картинку, направление по сдвигу от этого места
+    var jid = null, j0 = null, joyEl = $('joy'), rel = function (e) { var b = $('stage').getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }, jend = function (e) { if (jid == null || (e && e.pointerId !== jid)) return; jid = null; JOY = null; joyEl.style.display = 'none'; };
+    $('stage').addEventListener('pointerdown', function (e) { if (Q.who !== 'm' || Q.ptr !== 'skate' || jid != null || e.target.id === 'b_exit') return; if (MM.mode !== 'free') routeSel('free'); jid = e.pointerId; j0 = rel(e); JOY = [0, 0]; joyEl.style.left = j0[0] + 'px'; joyEl.style.top = j0[1] + 'px'; joyEl.style.display = 'block'; joyEl.firstChild.style.transform = ''; });
+    window.addEventListener('pointermove', function (e) { if (jid == null || e.pointerId !== jid) return; var p = rel(e), x = (p[0] - j0[0]) / 44, y = (p[1] - j0[1]) / 44, L = Math.hypot(x, y); if (L > 1) { x /= L; y /= L; } JOY = [x, y]; joyEl.firstChild.style.transform = 'translate(' + x * 30 + 'px,' + y * 30 + 'px)'; }); window.addEventListener('pointerup', jend); window.addEventListener('pointercancel', jend);
     // поворот камеры пальцем или мышью по картинке
-    var drag = null, stg = $('stage'); stg.addEventListener('pointerdown', function (e) { drag = [e.clientX, e.clientY, +$('s_yaw').value, +$('s_pitch').value, false]; });
+    var drag = null, stg = $('stage'); stg.addEventListener('pointerdown', function (e) { if (Q.who === 'm' && Q.ptr === 'skate') return; drag = [e.clientX, e.clientY, +$('s_yaw').value, +$('s_pitch').value, false]; });
     window.addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (!drag[4] && Math.abs(dx) + Math.abs(dy) < 8) return; drag[4] = true; var y = drag[2] - dx * 0.35; y = ((y + 180) % 360 + 360) % 360 - 180; $('s_yaw').value = Math.round(y); $('s_pitch').value = Math.max(-30, Math.min(80, Math.round(drag[3] + dy * 0.2))); slide(); });
     window.addEventListener('pointerup', function () { drag = null; }); window.addEventListener('pointercancel', function () { drag = null; });
     stg.style.touchAction = 'none';
   }
 
-  window.__sb = { Q: Q, step: step, goal: goal, miss: miss, period: period, setCam: setCam, status: status, avg: avg };
+  window.__sb = { ML: ML, routeSel: routeSel, Q: Q, step: step, goal: goal, miss: miss, period: period, setCam: setCam, status: status, avg: avg };
   DV3.opt.sound = function () { return false; };
-  bind(); setRes(); outs(); opts();
+  bind(); setRes(); outs(); opts(); routeSel('cw'); setCam('top'); mopts();
   load(function () { try { DVBL.crowd_zvv = DVBL.crowd_zvezda; DVBL.crowd_zvpix = DVBL.crowd_zvezda; } catch (e) {} if (document.fonts && document.fonts.load) document.fonts.load('16px "Press Start 2P"', 'ГОЛ GOAL 0:0'); requestAnimationFrame(loop); });
 })();

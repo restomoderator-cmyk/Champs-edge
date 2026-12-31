@@ -10,7 +10,7 @@
 Запуск:  python3 tools/pesochnica/sborka.py            (из season-app; итог в tools/pesochnica/out/)
          SEASON_OUT=<папка> python3 tools/pesochnica/sborka.py
 """
-import base64, json, os, sys
+import base64, io, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(os.path.dirname(HERE))
@@ -43,7 +43,7 @@ HOOKS = [
     ("      if (cur === 'mod') { gl.disableVertexAttribArray(3); gl.disableVertexAttribArray(4); }",
      "      if (MODK[cur]) { gl.disableVertexAttribArray(3); gl.disableVertexAttribArray(4); }"),
     ("var lf = [NEAR, 1 / Math.log(FAR / NEAR)], pass;",
-     "var lf = [NEAR, 1 / Math.log(FAR / NEAR)], pass; lvFrame(view, g, cmds, cam, k2, rdt, lf, sh, [ex, ey, fwd, bf]);"),
+     "var lf = [NEAR, 1 / Math.log(FAR / NEAR)], pass; pkCards(view, cmds, cam, sh); lvFrame(view, g, cmds, cam, k2, rdt, lf, sh, [ex, ey, fwd, bf]); pkAfter(cmds);"),
     ("bn = view.bench || null; REP = view.rep || null;",
      "bn = view.bench || null; REP = view.rep || null; lvTick(view, g, rdt);"),
     # свободная камера песочницы (в игре не нужна): место, поворот, наклон и угол зрения задаёт страница
@@ -59,7 +59,8 @@ def zhivaya(layer, live):
         assert layer.count(a) == 1, 'метка не найдена или не одна: ' + a[:70]
         layer = layer.replace(a, b)
     assert layer.count(PLACE) == 1
-    return layer.replace(PLACE, live.rstrip('\n') + '\n' + PLACE)
+    cards = open(os.path.join(HERE, 'kartochki.js'), encoding='utf-8').read()   # карточки с опорой и следы: только песочница
+    return layer.replace(PLACE, live.rstrip('\n') + '\n' + cards.rstrip('\n') + '\n' + PLACE)
 
 
 def layer_src():
@@ -109,7 +110,40 @@ def assets():
         names += ['ice_%s_skate_%s' % (who, d) for d in dirs.split()]
     for n in names:
         A[n] = durl(os.path.join(APP, 'assets', n + '.png'), 'image/png')
+    A.update(maloy_png())
     return A
+
+
+MALOY = os.path.join(APP, 'art', 'maloy-katanie-v52')
+
+
+def webp(path):
+    """Та же картинка без потерь, но легче: рисунки пакета в PNG весят 1,4 МБ, в WebP без потерь 0,25 МБ. Точки сверяются здесь же, иначе сборка останавливается."""
+    from PIL import Image
+    im = Image.open(path).convert('RGBA'); b = io.BytesIO(); im.save(b, 'WEBP', lossless=True, quality=100, method=6, exact=True)
+    assert Image.open(io.BytesIO(b.getvalue())).convert('RGBA').tobytes() == im.tobytes(), path
+    return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
+
+
+def maloy_png():
+    """Малой v5.2: ленты (mb_), переходы (mt_), тестовая шайба; для сравнения старые ленты героя из игры."""
+    A = {'mpuck': durl(os.path.join(MALOY, 'puck-test.png'), 'image/png')}
+    for d in 'n ne e se s sw w nw'.split():
+        A['mb_' + d] = webp(os.path.join(MALOY, 'out', 'ice_hero_skate_%s.png' % d))
+        A['ice_hero_skate_' + d] = durl(os.path.join(APP, 'assets', 'ice_hero_skate_%s.png' % d), 'image/png')
+    for f in sorted(os.listdir(os.path.join(MALOY, 'bridges'))):
+        if f.endswith('.png'): A['mt_' + f[:-4]] = webp(os.path.join(MALOY, 'bridges', f))
+    return A
+
+
+def maloy_data():
+    """Ритм, переходы и шайба как в order.json; коньки: [x, y, предварительно] для L и R, null когда нога в воздухе. Опоры старых лент из match8.json."""
+    o = json.load(open(os.path.join(MALOY, 'bridges', 'order.json'), encoding='utf-8'))
+    c = json.load(open(os.path.join(MALOY, 'contacts', 'blade_contacts_v1.json'), encoding='utf-8')); feet = {}
+    for f in c['frames']:
+        feet.setdefault(f['dir'], [None] * 16)[f['phase'] - 1] = [f[k]['contact_xy'] + [1 if f['preliminary'] else 0] if f[k]['on_ice'] and not f[k]['lift_off'] else None for k in 'LR']
+    m = json.load(open(os.path.join(APP, 'art', 'pixellab-match-8storon-19dec', 'assets', 'match8.json'), encoding='utf-8'))
+    return {'order': o, 'feet': feet, 'oldAx': {d: m['ice_hero_skate_%s.png' % d]['opora'][0] for d in 'n ne e se s sw w nw'.split()}}
 
 
 def main():
@@ -122,7 +156,7 @@ def main():
                     for f, ur in (('press-start-2p-cyrillic-400-normal.woff2', 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116'), ('press-start-2p-latin-400-normal.woff2', 'U+0000-00FF,U+2000-206F')))
     html = open(os.path.join(HERE, 'stranica.html'), encoding='utf-8').read()
     js = open(os.path.join(HERE, 'pesochnica.js'), encoding='utf-8').read()
-    for mark, val in (('/*FONTS*/', fonts), ('/*ASSETS*/null', json.dumps(assets(), separators=(',', ':'))), ('/*LAYER*/', layer), ('/*APP*/', js)):
+    for mark, val in (('/*FONTS*/', fonts), ('/*ASSETS*/null', json.dumps(assets(), separators=(',', ':'))), ('/*MDATA*/null', json.dumps(maloy_data(), separators=(',', ':'))), ('/*MALOY*/', open(os.path.join(HERE, 'maloy.js'), encoding='utf-8').read()), ('/*LAYER*/', layer), ('/*APP*/', js)):
         assert html.count(mark) == 1, mark
         html = html.replace(mark, val)
     p = os.path.join(OUT, 'pesochnica-areny.html')
