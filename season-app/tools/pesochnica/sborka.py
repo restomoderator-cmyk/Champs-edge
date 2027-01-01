@@ -72,7 +72,9 @@ def layer_src():
 
 
 def bl(k):
-    f = os.path.join(APP, 'blender', 'out', k + '.js')
+    f = os.path.join(os.environ.get('PES_MODELS') or os.path.join(APP, 'blender', 'out'), k + '.js')
+    if not os.path.exists(f):
+        f = os.path.join(APP, 'blender', 'out', k + '.js')
     t = open(f, encoding='utf-8').read()
     return json.loads(t[t.index(']=') + 2:].rstrip().rstrip(';'))
 
@@ -102,7 +104,7 @@ def models():
             A = bl('arena_%s_%s' % (a, lk)); q = pick(A, ('scale', 'uvScale', 'parts', 'vb', 'ib')); q['tex'] = tex(A)
             q['anchors'] = pick(A['anchors'], ('critic', 'lights', 'cube', 'wallboard', 'seats', 'seatsA', 'goal'))
             if F: q['anchors']['fans'] = fan_places(a, fans)
-            q['meta'] = pick(A['meta'], M0 + ('look', 'lmax', 'lm', 'lmRect', 'wm', 'sq', 'shl')); q['meta']['big'] = A['meta']['size'] == 'большая'
+            q['meta'] = pick(A['meta'], M0 + ('look', 'lmax', 'lm', 'lmRect', 'lq', 'wm', 'sq', 'shl')); q['meta']['big'] = A['meta']['size'] == 'большая'
             T['arena_%s_%s' % (a, lk)] = q
         guest = a.startswith('gosti_')
         L.append(dict(id=a, name=P['title'], guest=guest, fans=bool(F), hall=A['meta']['hall'], roof=A['meta']['roof'], west='W' in ''.join(t['segs'] for t in P['tiers']), kit=col(P['away'] if guest else P['club']), rv=col(P['club'] if guest else P['away'])))

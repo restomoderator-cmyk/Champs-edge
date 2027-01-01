@@ -17,12 +17,12 @@ sys.path.insert(0, os.path.join(BLDIR, 'proba-kachestva')); sys.path.insert(0, B
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from common import *            # lib, bl, scene, arena, crowd, NAME, WORK
-import common, crowd, pix, details, smooth, gladkie, vse_areny
+import common, crowd, pix, details, smooth, gladkie, vse_areny, svet
 import bpy
 
 GAME_OUT = os.environ.get('ZV_OUT') or os.path.join(BLDIR, 'out')
-SAMPLES = int(os.environ.get('ZV_SAMPLES', '96'))
-LMAX = 2.0                      # свет вершины хранится в 7 битах как доля от LMAX
+SAMPLES = int(os.environ.get('ZV_SAMPLES', '192'))
+LMAX = 2.0                      # свет в карте хранится как корень из доли от LMAX (тёмное без ступенек)
 ICE_LM = (160, 410)             # карта света льда: точка на 2 единицы площадки
 
 
@@ -244,7 +244,10 @@ def build_model(NAME='zvezda'):
     vt = verh_textures(p)
     for k in sorted(vt):
         A.add(k, pix_of(vt[k], VERH_PIX[k]))
+    for k, (im, size) in sorted(vse_areny.extra_textures(NAME, p).items()):     # детали отдельных арен (шведская стенка школьного катка)
+        A.add(k, pix_of(im, size)); vt[k] = im
     verh(m, A, p)
+    vse_areny.extra_geo(m, A, p)
     hh = 64
     while hh < A.used():
         hh *= 2
@@ -264,7 +267,12 @@ def build_model(NAME='zvezda'):
     m.anchors['seats'] = st['crowd_home']; m.anchors['seatsA'] = st['crowd_away']
     g, GT = arena.build_goal()
     ext, flat, mats = vse_areny.textures(NAME, p, os.path.join(work, 'v'))
-    return dict(ext=ext, flat=flat, mats=mats, lampcol='#fff3e2' if NAME not in ('shkola', 'medved') else '#ffe3bd', mesh=m, atlas=atlas, crowd=cpath, goal=g, goal_tex=pix.goal_texture(os.path.join(work, 'goal_pix.png')), ice=scene.ice_texture(os.path.join(work, 'ice.png')),
+    if p['zh'].get('doski'):                                          # каток Деда: дощатые борта, стены и гирлянда лампочек и в пиксельном листе
+        for k in ('board0', 'board1', 'board2', 'board3', 'wall', 'window', 'garland'):
+            x, y, w, h = A.reg[k]
+            A.a[y:y + h, x:x + w] = pix_of(Image.open(ext[k]).convert('RGBA'), (w, h)).a
+        A.crop(0, 0, A.w, hh).save(atlas)
+    return dict(ext=ext, flat=flat, mats=mats, lampcol={'shkola': '#eef4ff', 'medved': '#ffe3bd', 'ded': '#ffd9a6'}.get(NAME, '#fff3e2'), mesh=m, atlas=atlas, crowd=cpath, goal=g, goal_tex=pix.goal_texture(os.path.join(work, 'goal_pix.png')), ice=scene.ice_texture(os.path.join(work, 'ice.png')),
                 name=NAME, reg=reg, atlas_h=hh, preset=p, vt=vt, work=work)
 
 
@@ -294,70 +302,77 @@ def recolor_parts(a):
 
 # ---------------------------------------------------------------- свет: запекание в Blender
 def bake_light(a):
-    """Сцена варианта В (материалы и 36 ламп из smooth.py), свет запекается в углы граней. Возвращает {(часть, номер грани): [[r,g,b] x 4]} и карту света льда."""
+    """Сцена варианта В (материалы и 36 ламп из smooth.py). Свет запекается в карту освещения (svet.py), у льда карта своя.
+    Возвращает (карта H x W x 3, {(часть, грань): (x, y, w, h)}, карта света льда)."""
     m, reg = a['mesh'], a['reg']
-    sc = smooth.put(a, False)
-    sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = False
-    sc.render.bake.margin = 0
-    # тот же порядок, что в smooth.put: по частям, грани раскладываются по кусочкам листа
-    where = {}
-    cnt = {}
-    for pname in m.order:
-        for qi, q in enumerate(m.parts[pname]['quads']):
-            if pname.startswith('crowd'):
-                key = '%s_%s' % (m.name, pname)
-            else:
-                rn = smooth.region_of(reg, q[1]) or 'unknown'
-                if rn == 'glow':
-                    continue
-                key = 'v_' + rn
-            where[(pname, qi)] = (key, cnt.get(key, 0)); cnt[key] = cnt.get(key, 0) + 1
-    light = {}
-    cols = {}
-    for ob in list(sc.objects):
-        if ob.type != 'MESH' or ob.name not in cnt:
-            continue
-        me = ob.data
-        assert len(me.polygons) == cnt[ob.name], (ob.name, len(me.polygons), cnt[ob.name])
-        ca = me.color_attributes.new('bake', 'FLOAT_COLOR', 'CORNER'); me.color_attributes.active_color = ca
-        bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
-        bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='VERTEX_COLORS')
-        c = np.zeros(len(ca.data) * 4, np.float32); ca.data.foreach_get('color', c)
-        ls = np.zeros(len(me.polygons), np.int32); me.polygons.foreach_get('loop_start', ls)
-        cols[ob.name] = (c.reshape(-1, 4)[:, :3], ls)
-    for (pname, qi), (key, k) in where.items():
-        c, ls = cols[key]
-        q = m.parts[pname]['quads'][qi]
-        n = 3 if q[4] else 4
-        order = [2, 1, 0] if q[4] else [3, 2, 1, 0]
-        L = np.zeros((4, 3))
-        for j, src in enumerate(order):
-            L[src] = c[ls[k] + j]
-        if n == 3:
-            L[3] = L[2]
-        light[(pname, qi)] = L
+    px, rects, H, scale = svet.bake(a, SAMPLES)
+    print('карта света: %d x %d, островков %d, грубее в %.2f раза' % (svet.W, H, len(rects), scale))
+    sc = bpy.context.scene
     # лёд: свет и тени от бортов, стекла, ворот и ферм запекаются в картинку
     ice = sc.objects['v_ice']
     nt = ice.data.materials[0].node_tree
     img = bpy.data.images.new('ice_lm', ICE_LM[0], ICE_LM[1], alpha=False, float_buffer=True)
     nd = nt.nodes.new('ShaderNodeTexImage'); nd.image = img; nt.nodes.active = nd
     bpy.ops.object.select_all(action='DESELECT'); ice.select_set(True); bpy.context.view_layer.objects.active = ice
-    sc.cycles.samples = SAMPLES * 6
+    sc.cycles.samples = SAMPLES * 4
     bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='IMAGE_TEXTURES')
-    px = np.array(img.pixels[:], np.float32).reshape(ICE_LM[1], ICE_LM[0], 4)[::-1, :, :3]     # строки сверху вниз: y площадки растёт вниз по картинке
-    return light, px
+    return px, rects, np.array(img.pixels[:], np.float32).reshape(ICE_LM[1], ICE_LM[0], 4)[::-1, :, :3]
+
+
+TONE_G = float(os.environ.get('ZV_GAMMA', '0.62'))
 
 
 def tone(L, ref):
     """Свет сцены -> множитель цвета текстуры. Опорная яркость (борт под лампами) даёт 1; тёмное поднято, чтобы верх кадра не проваливался в чёрное."""
     x = np.maximum(L, 0) / ref
-    return np.clip(np.power(x, 0.62), 0, LMAX)
+    return np.clip(np.power(x, TONE_G), 0, LMAX)
+
+
+def soft(t):
+    """Шум расчёта внутри островка: одиночные яркие точки срезаются по соседям (середина из девяти), потом мягкое сглаживание 3 x 3 (край повторяется, за островок не выходит)."""
+    e = np.pad(t, ((1, 1), (1, 1), (0, 0)), mode='edge'); h, w = t.shape[:2]
+    med = np.median(np.stack([e[j:j + h, i:i + w] for j in range(3) for i in range(3)]), 0)
+    t = np.where(t > med * 1.25 + 1e-4, med, t)
+    for ax in (0, 1):
+        e = np.concatenate([t.take([0], ax), t, t.take([-1], ax)], ax)
+        n = t.shape[ax]
+        t = e.take(range(0, n), ax) * 0.25 + e.take(range(1, n + 1), ax) * 0.5 + e.take(range(2, n + 2), ax) * 0.25
+    return t
+
+
+def lightmap(a, px, rects):
+    """Карта света для игры: по островкам сглажена, переведена в множитель цвета, поправлена для низких катков. Возвращает (картинка RGB, опорная яркость)."""
+    m, reg, NAME = a['mesh'], a['reg'], a['name']
+    rn = lambda k: svet.region(m, reg, k[0], m.parts[k[0]]['quads'][k[1]])
+    ref = float(np.median([px[y:y + h, x:x + w].mean() for k, (x, y, w, h) in rects.items() if rn(k) in ('board0', 'board1', 'board2', 'board3')]))
+    lt = {}
+    for k, (x, y, w, h) in rects.items():
+        t = soft(px[y:y + h, x:x + w].astype(np.float64))
+        lt[k] = tone(np.pad(t, ((1, 1), (1, 1), (0, 0)), mode='edge'), ref)
+    lt = vse_areny.lift(NAME, lt, rn)
+    for k in lt:                                                      # ткань у самых ламп не выбеливается (иначе белые полотна дают во льду блик, как лампы)
+        if rn(k).startswith(('banner', 'stretch', 'flag')):
+            lt[k] = np.minimum(lt[k], 0.9)
+    out = np.zeros(px.shape, np.float64)
+    for k, (x, y, w, h) in rects.items():
+        out[y - 1:y + h + 1, x - 1:x + w + 1] = lt[k][:min(h + 2, out.shape[0] - y + 1), :min(w + 2, out.shape[1] - x + 1)]
+    im = Image.fromarray(np.uint8(np.round(np.sqrt(np.clip(out / LMAX, 0, 1)) * 255)), 'RGB')
+    return im, ref
+
+
+def pack_lm(r):
+    """Место островка в трёх байтах по 7 бит (байты нормали): x 10 бит, y 11 бит. Игра собирает их обратно и прибавляет полточки."""
+    if not r:
+        return (0, 0, 0)
+    x, y = int(r[0] - 0.5), int(r[1] - 0.5)
+    assert 0 <= x < 1024 and 0 <= y < 2048
+    return (x & 127, (x >> 7) | ((y & 15) << 3), y >> 4)
 
 
 # ---------------------------------------------------------------- гладкий лист текстур
 V_SCALE = {'board0': 2, 'board1': 2, 'board2': 2, 'board3': 2, 'suite': 2, 'fascia': 2, 'ring': 2, 'standfront': 2, 'truss': 2, 'rail': 2, 'stair': 1, 'portal': 1.5,
            'sign0': 2, 'sign1': 2, 'sign2': 2, 'sign3': 2, 'banner0': 2, 'banner1': 2, 'banner2': 2, 'screen': 1, 'lamp': 2, 'pnet': 2,
-           'wall': 2, 'window': 2, 'garland': 1.5, 'stretch0': 2, 'stretch1': 2, 'flag0': 2, 'flag1': 2, 'flag2': 2, 'flag3': 2, 'cabin': 2}
+           'wall': 2, 'window': 2, 'garland': 1.5, 'stretch0': 2, 'stretch1': 2, 'flag0': 2, 'flag1': 2, 'flag2': 2, 'flag3': 2, 'cabin': 2, 'shved': 2}
 V_FLAT = {'boardout': '#aeb7c6', 'post': '#c3cad6', 'speaker': '#15151f', 'cubebody': '#1d2135', 'tread': '#3a425a', 'riser': '#2e3549', 'floor': '#272c3f', 'wall': '#2b3352', 'roof': '#161826', 'lampside': '#fff6e0'}
 PAD = 8
 
@@ -439,7 +454,7 @@ def remap(m, reg, pos, size_old, size_new):
 
 # ---------------------------------------------------------------- выгрузка в формат игры
 def arrays(m, tex_sizes, uvn=None, light=None, drop=None):
-    """Как lib.Mesh.arrays, но свет свой у каждого угла грани. light: {(часть, грань): 4 x 3}; тогда в байты нормали кладётся цвет света (0..127 = 0..LMAX)."""
+    """Как lib.Mesh.arrays, но у грани своё место на карте света. light: {(часть, грань): (x, y, w, h)}; тогда в байты нормали кладётся место угла на карте (pack_lm)."""
     pos, nrm, uvs, shd, idx, parts = [], [], [], [], [], []
     seen = {}
     for name in m.order:
@@ -454,9 +469,8 @@ def arrays(m, tex_sizes, uvn=None, light=None, drop=None):
             ids = []
             for k in range(4):
                 if light is not None:
-                    L = light.get((name, qi))
-                    c = tuple(int(round(v)) for v in np.clip(L[k] / LMAX * 127, 0, 127)) if L is not None else (64, 64, 64)
-                    nv, s = c, 1.0
+                    r = light.get((name, qi))
+                    nv, s = pack_lm(svet.corners(r)[k] if r else None), 1.0
                 else:
                     nv, s = (round(n[0], 2), round(-n[1], 2), round(n[2], 2)), sh
                 key = (round(P[k][0], 3), round(P[k][1], 3), round(P[k][2], 3), round(uv[k][0], 3), round(uv[k][1], 3), round(s, 3), nv, p['tex'])
@@ -497,7 +511,7 @@ def write(key, m, arr, tex, extra_meta, raw_nrm, scale=0.125):
     assert len(pos) < 65536
     meta = dict(m.meta); meta.update(extra_meta)
     d = dict(v=1, name=m.name, scale=scale, uvScale=1 / lib.UVK, stride=lib.STRIDE, nv=int(len(pos)), ni=int(len(idx)), tris=int(len(idx) // 3),
-             layout='pos:i16x3@0 nrm:i8x3@6 shade:u8@9 uv:i16x2@10' if not raw_nrm else 'pos:i16x3@0 light:i8x3@6 (0..127 = 0..%g) shade:u8@9 uv:i16x2@10' % LMAX,
+             layout='pos:i16x3@0 nrm:i8x3@6 shade:u8@9 uv:i16x2@10' if not raw_nrm else 'pos:i16x3@0 lm:i8x3@6 (x = b0 + (b1 & 7) * 128, y = (b1 >> 3) + b2 * 16, центр точки карты света) shade:u8@9 uv:i16x2@10',
              bbox=[lib.r2(pos.min(0)), lib.r2(pos.max(0))], parts=parts, anchors=m.anchors, meta=meta,
              vb=base64.b64encode(pack(pos, nrm, uvs, shd, scale, raw_nrm)).decode(), ib=base64.b64encode(idx.astype('<u2').tobytes()).decode(), tex=tex)
     path = os.path.join(GAME_OUT, key + '.js')
@@ -537,12 +551,14 @@ def ice_map(ice, big=True):
     mid = float(np.percentile(lum[20:-20, 12:-12], 50))
     rel = lum / mid
     c = ICE_CONTRAST if big else min(ICE_CONTRAST, ICE_TOP / max(0.01, float(np.percentile(rel[20:-20, 12:-12], 95)) - 1))     # на низких катках свет неровный сам по себе: светлые пятна не должны выбелить лёд
-    k = np.clip(1 + (rel - 1) * c, 0.58, 1.5)
+    k = np.clip(1 + (rel - 1) * c, 0.62, ICE_MAX)
     im = Image.fromarray(np.clip(k * 170, 0, 255).astype(np.uint8), 'L').filter(ImageFilter.GaussianBlur(0.8))
     return im
 
 
-ICE_CONTRAST = 2.6
+LQ_Q = 82                       # качество JPEG карты света
+ICE_CONTRAST = 1.5              # пятна под лампами и тени у бортов чуть усилены; сильнее нельзя: с камеры сверху пятна выбеливали лёд
+ICE_MAX = 1.1
 ICE_TOP = 0.17                  # насколько светлее среднего бывает лёд под лампами на остальных аренах
 
 
@@ -562,15 +578,14 @@ def run(NAME='zvezda'):
     url, n = data_url(pixim)
     res.append(dict(write('arena_%s_pix' % NAME, m, arrays(m, m.tex_sizes), {'atlas': url}, pm, False), atlas=n))
     # ---- набор v
-    cache = os.path.join(a['work'], 'svet.pkl')                      # ZV_SVET=1: взять свет прошлого расчёта (правки цветов и поправок без нового запекания)
+    cache = os.path.join(a['work'], 'svet2.pkl')                     # ZV_SVET=1: взять свет прошлого расчёта (правки цветов и поправок без нового запекания)
     if os.environ.get('ZV_SVET') == '1' and os.path.exists(cache):
-        light, ice = pickle.load(open(cache, 'rb'))
+        px, rects, ice = pickle.load(open(cache, 'rb'))
     else:
-        light, ice = bake_light(a); pickle.dump((light, ice), open(cache, 'wb'))
-    ref = float(np.median([v.mean() for (pn, qi), v in light.items() if smooth.region_of(a['reg'], m.parts[pn]['quads'][qi][1]) in ('board0', 'board1', 'board2', 'board3')]))
-    lt = {k: tone(v, ref) for k, v in light.items()}
-    if NAME != 'zvezda':
-        lt = vse_areny.lift(NAME, lt, lambda k: 'crowd' if k[0].startswith('crowd') else smooth.region_of(a['reg'], m.parts[k[0]]['quads'][k[1]][1]))
+        px, rects, ice = bake_light(a); pickle.dump((px, rects, ice), open(cache, 'wb'))
+    lqim, ref = lightmap(a, px, rects)
+    lqim.save(os.path.join(a['work'], 'lq_%s.png' % NAME))
+    url_l, nl = data_url(lqim, 'jpg', LQ_Q)
     vim, pos = v_atlas(a)
     vim.save(os.path.join(a['work'], 'atlas_%s_v.png' % NAME))
     wm = None
@@ -586,10 +601,10 @@ def run(NAME='zvezda'):
     url_i, ni = data_url(icim, 'jpg', 90)
     sizes = dict(m.tex_sizes); sizes['atlas'] = vim.size
     full = os.environ.get('ZV_FULLPNG') == '1'
-    meta = dict(look='v', lmax=LMAX, reg=[list(v) for v in pos.values()], lm=url_i, lmRect=[0, -28, 320, 820], lref=round(ref, 3))
+    meta = dict(look='v', lmax=LMAX, reg=[list(v) for v in pos.values()], lm=url_i, lmRect=[0, -28, 320, 820], lref=round(ref, 3), lq=url_l, lqS=list(lqim.size))
     if wm:
         meta['wm'] = wm
-    res.append(dict(write('arena_%s_v' % NAME, m, arrays(m, sizes, uvn, lt, drop=('glow',)), {'atlas': url_f if full else url_q}, meta, True), atlas=nf if full else nq, atlas_full=nf, atlas_q=nq, ice_lm=ni))
+    res.append(dict(write('arena_%s_v' % NAME, m, arrays(m, sizes, uvn, {k: (r[0], r[1], r[2], r[3]) for k, r in rects.items()}, drop=('glow',)), {'atlas': url_f if full else url_q}, meta, True), atlas=nf if full else nq, atlas_full=nf, atlas_q=nq, ice_lm=ni, lq=nl))
     # ---- ворота двух наборов: только текстуры (модель ворот общая у всех арен)
     for key, path in (('goal_zv', goal_v(os.path.join(a['work'], 'goal_v.png'))), ('goal_zv_pix', a['goal_tex'])) if NAME == 'zvezda' else ():
         im = Image.open(path)
