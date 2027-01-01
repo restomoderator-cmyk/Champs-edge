@@ -3,9 +3,9 @@
 """Песочница арены: одна страница без сети для опытов с семью аренами игры и спрайтами игроков.
 
 Рисует ТЕМ ЖЕ кодом, что нырок игры: берёт слой DV3 из season-app/dive-next.js как есть (не копию)
-и при сборке вставляет в него «живую арену» (season-app/dive7-next.js) по меткам из списка HOOKS.
-Игру сборка не трогает: dive-next.js и patch-dive.py остаются прежними.
-Перенос в матч потом: те же вставки HOOKS делает patch-dive.py, а dive7-next.js подключается как есть.
+и при сборке вставляет в него «живую арену» (season-app/dive7-next.js) по меткам из списка HOOKS (файл vstavki.py).
+Игру сборка песочницы не трогает.
+В матч вид В ставит patch-dive.py: тот же список HOOKS и тот же dive7-next.js.
 
 Запуск:  python3 tools/pesochnica/sborka.py            (из season-app; итог в tools/pesochnica/out/)
          SEASON_OUT=<папка> python3 tools/pesochnica/sborka.py
@@ -16,53 +16,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(os.path.dirname(HERE))
 OUT = os.environ.get('SEASON_OUT') or os.path.join(HERE, 'out')
 
-# вставки живой арены в слой нырка: (что найти, на что заменить). Каждая метка обязана встретиться ровно один раз
-HOOKS = [
-    ("if (!yd && BL['fans_' + b]) L.push('fans_' + b);",
-     "if (!yd && BL['fans_' + b]) L.push('fans_' + b); if (!yd) lvNeed(b, L);"),
-    ("function blFree() { if (!MD) return;",
-     "function blFree() { if (!MD) return; lvFree(MD);"),
-    ("if (guest && rv) { recol(da, pa.w, m.club, tri(rv), 0, pa.h);",
-     "if (guest && rv) { if (!lvRecol(da, b, m, rv)) recol(da, pa.w, m.club, tri(rv), 0, pa.h);"),
-    ("MD = o; o.atlas = mipTex(da, pa.w, pa.h, id);",
-     "MD = o; o.atlas = mipTex(da, pa.w, pa.h, id); lvAtlas(o, da, pa, A);"),
-    ("ARX = [(152 + view.EX) / 152, (view.WH - 8 + 28) / 820]; CP = A.anchors.critic; }",
-     "ARX = [(152 + view.EX) / 152, (view.WH - 8 + 28) / 820]; CP = A.anchors.critic; lvInit(o, A, b, view); }"),
-    ("TX.ground = tex(gc);",
-     "TX.ground = lvGround(gc, view) || tex(gc);"),
-    ("if (pass && (c.blend || c.k === 'mod' && !c.id)) continue;",
-     "if (pass && (c.blend || MODK[c.k] && !c.id)) continue;"),
-    ("if (c.k !== cur) { if (c.k === 'mod') {",
-     "if (c.k !== cur) { if (MODK[c.k]) {"),
-    ("else if (cur === 'mod') { gl.disableVertexAttribArray(3); gl.disableVertexAttribArray(4); } cur = c.k;",
-     "else if (MODK[cur]) { gl.disableVertexAttribArray(3); gl.disableVertexAttribArray(4); } cur = c.k;"),
-    ("if (c.k === 'tex') { var cnt = c.n == null ? c.b.n : c.n; if (!cnt) continue; if (c.blend) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); }",
-     "if (c.k === 'tex' || c.k === 'ice' || c.k === 'shd') { var cnt = c.n == null ? c.b.n : c.n; if (!cnt) continue; if (c.pre) c.pre(U, c); if (c.blend) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, c.add ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); }"),
-    ("gl.uniformMatrix4fv(U.uM, false, ID4); bindBatch(c.b);",
-     "gl.uniformMatrix4fv(U.uM, false, c.M2 || ID4); bindBatch(c.b);"),
-    ("else if (c.k === 'mod') { vb1 = c.vb || c.m.vb;",
-     "else if (MODK[c.k]) { if (c.pre) c.pre(U, c); vb1 = c.vb || c.m.vb;"),
-    ("      if (cur === 'mod') { gl.disableVertexAttribArray(3); gl.disableVertexAttribArray(4); }",
-     "      if (MODK[cur]) { gl.disableVertexAttribArray(3); gl.disableVertexAttribArray(4); }"),
-    ("var lf = [NEAR, 1 / Math.log(FAR / NEAR)], pass;",
-     "var lf = [NEAR, 1 / Math.log(FAR / NEAR)], pass; pkCards(view, cmds, cam, sh); lvFrame(view, g, cmds, cam, k2, rdt, lf, sh, [ex, ey, fwd, bf]); pkAfter(cmds);"),
-    ("bn = view.bench || null; REP = view.rep || null;",
-     "bn = view.bench || null; REP = view.rep || null; lvTick(view, g, rdt);"),
-    # свободная камера песочницы (в игре не нужна): место, поворот, наклон и угол зрения задаёт страница
-    ("lerp(th0, th1, e)); if (g.shake > 0 && k2 > 0.5) {",
-     "lerp(th0, th1, e)); if (DIVE.opt.camFree) { var cF = DIVE.opt.camFree; cam = camOf(cF.x, cF.y, cF.z, cF.yaw, cF.pitch, Math.tan(cF.fov * PI / 360)); } if (g.shake > 0 && k2 > 0.5) {"),
-]
-PLACE = "    DIVE.frame = function (view) {"
+sys.path.insert(0, HERE)
+from vstavki import HOOKS, PESOCHNICA, modul, vstavki   # вставки живой арены: общий список с игрой
 
 
 def zhivaya(layer, live):
-    """Слой нырка с живой ареной: текст dive7-next.js встаёт внутрь DV3, вставки HOOKS связывают его с кадром."""
-    for a, b in HOOKS:
-        assert layer.count(a) == 1, 'метка не найдена или не одна: ' + a[:70]
-        layer = layer.replace(a, b)
-    assert layer.count(PLACE) == 1
-    cards = open(os.path.join(HERE, 'kartochki.js'), encoding='utf-8').read()   # карточки с опорой и следы: только песочница
-    return layer.replace(PLACE, live.rstrip('\n') + '\n' + cards.rstrip('\n') + '\n' + PLACE)
+    """Слой нырка с живой ареной: текст dive7-next.js встаёт внутрь DV3, вставки связывают его с кадром. Карточки с опорой и следы: только песочница."""
+    cards = open(os.path.join(HERE, 'kartochki.js'), encoding='utf-8').read()
+    return modul(vstavki(layer, HOOKS + PESOCHNICA), live.rstrip('\n') + '\n' + cards)
 
 
 def layer_src():

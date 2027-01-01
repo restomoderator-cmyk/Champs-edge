@@ -9,7 +9,15 @@ def fin(a,b,n=1):
     assert s.count(a)==n,(s.count(a),a[:90]); s=s.replace(a,b)
 _d = _os.path.dirname(_os.path.abspath(__file__))
 if _os.environ.get('SEASON_DIVE', '1') != '0':
-    _m = open(_d + '/dive-next.js', encoding='utf-8').read() + open(_d + '/dive3-next.js', encoding='utf-8').read() + open(_d + '/dive4-next.js', encoding='utf-8').read() + open(_d + '/dive5-next.js', encoding='utf-8').read() + open(_d + '/dive6-next.js', encoding='utf-8').read(); assert chr(8212) not in _m and '</script' not in _m   # часть 3 (волна 3): скамейка, вспышки памяти, экраны после матча; часть 4 (волна 4А): ночной каток и «3 на 3» от первого лица; часть 5 (волна 4Б): «Буллит дня», «Играй за Штангу», режим мастера
+    # вид В семи арен (1 января 2027): живая арена dive7-next.js по общему с песочницей списку вставок tools/pesochnica/vstavki.py. SEASON_LV=0 (по умолчанию, пока владелец не решит): не подключается, сборка прежняя байт в байт; v: гладкий вид В; pix: пиксельный вид Б
+    _lv = _os.environ.get('SEASON_LV', '0') or '0'; assert _lv in ('0', 'v', 'pix'), 'SEASON_LV: 0, v или pix'
+    _all = ('shkola', 'ded', 'medved', 'stal', 'zvezda', 'gosti_a', 'gosti_b'); _lva = [x for x in _os.environ.get('SEASON_LV_ARENY', ','.join(_all)).replace(' ', '').split(',') if x]; assert not set(_lva) - set(_all), 'SEASON_LV_ARENY: ' + ','.join(_all)
+    if _os.environ.get('SEASON_BL', '1') == '0' or not _lva: _lv = '0'   # без моделей из Blender живой арене не на чем стоять
+    _m1, _m3 = open(_d + '/dive-next.js', encoding='utf-8').read(), open(_d + '/dive3-next.js', encoding='utf-8').read()
+    if _lv != '0':
+        import sys as _sys; _sys.dont_write_bytecode = True; _sys.path.insert(0, _d + '/tools/pesochnica'); import vstavki as _vs
+        _m1 = _vs.modul(_vs.vstavki(_m1, _vs.HOOKS + _vs.IGRA), open(_d + '/dive7-next.js', encoding='utf-8').read()); _m3 = _vs.vstavki(_m3, _vs.IGRA3)
+    _m = _m1 + _m3 + open(_d + '/dive4-next.js', encoding='utf-8').read() + open(_d + '/dive5-next.js', encoding='utf-8').read() + open(_d + '/dive6-next.js', encoding='utf-8').read(); assert chr(8212) not in _m and '</script' not in _m   # часть 3 (волна 3): скамейка, вспышки памяти, экраны после матча; часть 4 (волна 4А): ночной каток и «3 на 3» от первого лица; часть 5 (волна 4Б): «Буллит дня», «Играй за Штангу», режим мастера
     # волна 4А: лёд ночного катка для слоя рисуется теми же строками, что у игры в виде сверху (разметка кодом). Строки берутся из игры как есть, игра не меняется
     _i0 = s.index("      R('#dfe9f5', 8 - EX, -28, W - 16 + 2 * EX, WH() + 20); for (var my = 300;"); _i1 = s.index("\n      }\n      if (typeof spIce === 'function') spIce(g); bench(g);", _i0)
     _j0 = s.index("    R('#dfe9f5', 8 - EX, 8, W - 16 + 2 * EX, (WH() > H ? 300 : H) - 16);"); _j1 = s.index("\n", _j0)
@@ -35,10 +43,16 @@ if _os.environ.get('SEASON_DIVE', '1') != '0':
         _q = _pick(_A, ('scale', 'uvScale', 'parts', 'vb', 'ib')); _q['tex'] = _tex(_A); _q['anchors'] = _pick(_A['anchors'], ('critic',) + (('fans',) if _F else ()))
         _q['meta'] = _pick(_A['meta'], ('hall', 'roof', 'trusses', 'lamps', 'reg', 'club', 'away', 'north')); _q['meta']['big'] = _A['meta']['size'] == 'большая'
         _B['arena_' + _a] = _q; _B['crowd_' + _a] = dict(_pick(_C, ('w', 'h', 'cols', 'cellW', 'cellH', 'moodH')), tex=_tex(_C))
+        # вид В: вторая модель той же арены. Нынешняя остаётся запасной: к ней слой возвращается на слабом устройстве (lvPick)
+        _V = _bl('arena_%s_%s' % (_a, _lv)) if _lv != '0' and _a in _lva else None
+        if _V:
+            _w = _pick(_V, ('scale', 'uvScale', 'parts', 'vb', 'ib')); _w['tex'] = _tex(_V); _w['anchors'] = _pick(_V['anchors'], ('critic', 'lights', 'cube', 'wallboard', 'seats', 'seatsA')); _w['anchors'].update(_pick(_q['anchors'], ('fans',)))
+            _w['meta'] = _pick(_V['meta'], ('hall', 'roof', 'trusses', 'lamps', 'reg', 'club', 'away', 'north', 'look', 'lmax', 'lm', 'lmRect', 'lq', 'wm', 'sq', 'shl')); _w['meta']['big'] = _q['meta']['big']; _B['arena_' + _a + '_v'] = _w
         if _F: _B['fans_' + _a] = dict(_pick(_F, ('w', 'h', 'cellW', 'cellH', 'people')), tex=_tex(_F))
     for _k, _ks in (('goal', ('scale', 'uvScale', 'parts', 'vb', 'ib')), ('hands', ('scale', 'uvScale', 'parts', 'vb', 'ib', 'poses')), ('critic', ('w', 'h', 'cellW', 'cellH'))):
         _x = _bl(_k)
         if _x: _B[_k] = dict(_pick(_x, _ks), tex=_tex(_x))
+    if _lv != '0': _k = 'goal_zv' + ('_pix' if _lv == 'pix' else ''); _B[_k] = {'tex': _tex(_bl(_k))}   # ворота вида В
     for _k in ('yard', 'yard_night'):   # волна 4А: двор в сумерках («3 на 3») и ночной каток. Часть ice модели не нужна: лёд рисует игра
         _x = _bl(_k)
         if _x: _B[_k] = dict(_pick(_x, ('scale', 'uvScale', 'parts', 'vb', 'ib', 'anchors')), tex=_tex(_x), meta=_pick(_x['meta'], ('rect', 'sky')))
