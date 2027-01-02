@@ -1,0 +1,10826 @@
+{
+ "version": 1,
+ "schema": "blade_contacts_v1",
+ "revision": "1.4.0",
+ "task_id": "M-20270102T072607Z-skate53-art",
+ "engineering_id": "M-20270102T072607Z-skate53-eng",
+ "sprite_version": "ArtCE-04-v5.4-8dir",
+ "status": "art_reviewed_pending_engineering",
+ "anchor_xy": [
+  44,
+  68
+ ],
+ "cell_size": [
+  88,
+  84
+ ],
+ "strip_size": [
+  1408,
+  84
+ ],
+ "coordinates": "integer pixel indices, top-left [0,0], x right y down; L/R anatomical; phase 1-based",
+ "tick_hz": 32,
+ "phase_ticks": [
+  1,
+  1,
+  2,
+  2,
+  3,
+  3,
+  2,
+  2,
+  2,
+  1,
+  1,
+  2,
+  3,
+  3,
+  2,
+  2
+ ],
+ "phase_durations_ms": [
+  31.25,
+  31.25,
+  62.5,
+  62.5,
+  93.75,
+  93.75,
+  62.5,
+  62.5,
+  62.5,
+  31.25,
+  31.25,
+  62.5,
+  93.75,
+  93.75,
+  62.5,
+  62.5
+ ],
+ "cycle_ms": 1000,
+ "push_basis": [
+  "player_right",
+  "player_forward"
+ ],
+ "push_model": "Estimated blade force into ice during loaded outward push only. Not propulsion. Unit vector, not speed.",
+ "sources": {
+  "atlas": "Final out/*.png pixels. Full contacts use center of bearing edge; end-on uses lowest projected blade pixel.",
+  "path": "src/path.csv",
+  "pose": "src/poses.json",
+  "adjacent": "Same leg in adjacent cyclic phases, depth inferred from facing",
+  "qc": "M-20261231T122634Z-8dir-qc + v5.1 pixel inspection",
+  "rebuild": "Mirrored limb projected into final atlas. Check orientation in scene.",
+  "review53": "blade layer before stick, cyclic neighbours, actual silhouette; hidden projection estimated"
+ },
+ "strips": {
+  "N": {
+   "file": "ice_hero_skate_n.png",
+   "sha256": "a02c01b698b13a9c24e630b8a6e05c412a46ba18c3ad78e8f748816ea2fb197a"
+  },
+  "NE": {
+   "file": "ice_hero_skate_ne.png",
+   "sha256": "52b63b70b204685ab952b0aa37ce9b09b7e4d74525e8afc9f49923f2c7f3cf39"
+  },
+  "E": {
+   "file": "ice_hero_skate_e.png",
+   "sha256": "bac69bbcac8d0e63fe3d2bad652c3fa9489d8694939f2ea50db9430a96914f3e"
+  },
+  "SE": {
+   "file": "ice_hero_skate_se.png",
+   "sha256": "bd04223b0f59f5179ba276cf25ee59e0155a4e0a12461b4a8178fef45142ff79"
+  },
+  "S": {
+   "file": "ice_hero_skate_s.png",
+   "sha256": "3fde44ed06cecc7053a3fcea298a9c3a68eef04837dd3a4aad7c583e0d97d54b"
+  },
+  "SW": {
+   "file": "ice_hero_skate_sw.png",
+   "sha256": "929e97089b024eac001bb70c79931042fe5697e96521e7ce1412899f4a893b64"
+  },
+  "W": {
+   "file": "ice_hero_skate_w.png",
+   "sha256": "cfedf0765c7f58f649c65610d26ecb989819f050610121a96c44f36444587695"
+  },
+  "NW": {
+   "file": "ice_hero_skate_nw.png",
+   "sha256": "9b6a186c200cb3115ea72c8297653dd38e3f1215e59e86a9ebb70253fb04a9ed"
+  }
+ },
+ "frames": [
+  {
+   "dir": "N",
+   "phase": 1,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     37,
+     68
+    ],
+    "toe": [
+     36,
+     63
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     49,
+     68
+    ],
+    "toe": [
+     50,
+     63
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     51,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "N",
+   "phase": 2,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     37,
+     68
+    ],
+    "toe": [
+     36,
+     63
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     54,
+     68
+    ],
+    "toe": [
+     55,
+     63
+    ],
+    "contact_xy": [
+     54,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     54,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "N",
+   "phase": 3,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     37,
+     68
+    ],
+    "toe": [
+     36,
+     63
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     56,
+     63
+    ],
+    "toe": [
+     58,
+     68
+    ],
+    "contact_xy": [
+     58,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     58,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "N",
+   "phase": 4,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     37,
+     68
+    ],
+    "toe": [
+     36,
+     63
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     61,
+     64
+    ],
+    "toe": [
+     62,
+     68
+    ],
+    "contact_xy": [
+     62,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     61,
+     62
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "N",
+   "phase": 5,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     37,
+     68
+    ],
+    "toe": [
+     36,
+     63
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     66,
+     65
+    ],
+    "toe": [
+     62,
+     61
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     62,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "N",
+   "phase": 6,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     37,
+     68
+    ],
+    "toe": [
+     36,
+     63
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     64,
+     64
+    ],
+    "toe": [
+     60,
+     60
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     59,
+     59
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "N",
+   "phase": 7,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     37,
+     68
+    ],
+    "toe": [
+     36,
+     63
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     57,
+     65
+    ],
+    "toe": [
+     55,
+     60
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     55,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "N",
+   "phase": 8,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     37,
+     68
+    ],
+    "toe": [
+     36,
+     63
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     50,
+     68
+    ],
+    "toe": [
+     50,
+     63
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "unloaded_recovery"
+    ],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     51,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "N",
+   "phase": 9,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     37,
+     68
+    ],
+    "toe": [
+     37,
+     63
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     37,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     49,
+     68
+    ],
+    "toe": [
+     50,
+     63
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "N",
+   "phase": 10,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     33,
+     68
+    ],
+    "toe": [
+     32,
+     63
+    ],
+    "contact_xy": [
+     33,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     34,
+     63
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     49,
+     68
+    ],
+    "toe": [
+     50,
+     63
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "N",
+   "phase": 11,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     31,
+     63
+    ],
+    "toe": [
+     29,
+     68
+    ],
+    "contact_xy": [
+     29,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     30,
+     63
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     49,
+     68
+    ],
+    "toe": [
+     50,
+     63
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "N",
+   "phase": 12,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     26,
+     64
+    ],
+    "toe": [
+     25,
+     68
+    ],
+    "contact_xy": [
+     25,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     27,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     50,
+     68
+    ],
+    "toe": [
+     50,
+     63
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "N",
+   "phase": 13,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     21,
+     65
+    ],
+    "toe": [
+     25,
+     61
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     26,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     50,
+     68
+    ],
+    "toe": [
+     50,
+     63
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "N",
+   "phase": 14,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     23,
+     64
+    ],
+    "toe": [
+     27,
+     60
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     29,
+     59
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     49,
+     68
+    ],
+    "toe": [
+     50,
+     63
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "N",
+   "phase": 15,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     30,
+     65
+    ],
+    "toe": [
+     32,
+     60
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     33,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     49,
+     68
+    ],
+    "toe": [
+     50,
+     63
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "N",
+   "phase": 16,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     37,
+     68
+    ],
+    "toe": [
+     37,
+     63
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "unloaded_recovery"
+    ],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     37,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     49,
+     68
+    ],
+    "toe": [
+     50,
+     63
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NE",
+   "phase": 1,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     35,
+     68
+    ],
+    "toe": [
+     41,
+     67
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     37,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     44,
+     68
+    ],
+    "toe": [
+     50,
+     67
+    ],
+    "contact_xy": [
+     47,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     47,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NE",
+   "phase": 2,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     35,
+     68
+    ],
+    "toe": [
+     41,
+     67
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     46,
+     68
+    ],
+    "toe": [
+     52,
+     67
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     49,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NE",
+   "phase": 3,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     35,
+     68
+    ],
+    "toe": [
+     41,
+     67
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     48,
+     67
+    ],
+    "toe": [
+     54,
+     68
+    ],
+    "contact_xy": [
+     54,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     51,
+     62
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NE",
+   "phase": 4,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     35,
+     68
+    ],
+    "toe": [
+     42,
+     67
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     52,
+     66
+    ],
+    "toe": [
+     54,
+     68
+    ],
+    "contact_xy": [
+     54,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     53,
+     62
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NE",
+   "phase": 5,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     35,
+     68
+    ],
+    "toe": [
+     42,
+     67
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     53,
+     66
+    ],
+    "toe": [
+     59,
+     63
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     53,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NE",
+   "phase": 6,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     35,
+     68
+    ],
+    "toe": [
+     41,
+     67
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     52,
+     65
+    ],
+    "toe": [
+     57,
+     62
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     52,
+     59
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NE",
+   "phase": 7,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     35,
+     68
+    ],
+    "toe": [
+     42,
+     67
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     37,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     50,
+     65
+    ],
+    "toe": [
+     56,
+     63
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     50,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NE",
+   "phase": 8,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     34,
+     68
+    ],
+    "toe": [
+     41,
+     67
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     36,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     48,
+     65
+    ],
+    "toe": [
+     53,
+     63
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     48,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NE",
+   "phase": 9,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     34,
+     68
+    ],
+    "toe": [
+     41,
+     67
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     35,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     45,
+     68
+    ],
+    "toe": [
+     51,
+     67
+    ],
+    "contact_xy": [
+     48,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     49,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NE",
+   "phase": 10,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     32,
+     68
+    ],
+    "toe": [
+     38,
+     67
+    ],
+    "contact_xy": [
+     35,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     31,
+     63
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     47,
+     68
+    ],
+    "toe": [
+     53,
+     67
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     49,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NE",
+   "phase": 11,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     27,
+     66
+    ],
+    "toe": [
+     33,
+     67
+    ],
+    "contact_xy": [
+     33,
+     67
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "blade_y59"
+    ],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     27,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     47,
+     68
+    ],
+    "toe": [
+     53,
+     67
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NE",
+   "phase": 12,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     24,
+     60
+    ],
+    "toe": [
+     26,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "early_air"
+    ],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     24,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     47,
+     68
+    ],
+    "toe": [
+     53,
+     67
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NE",
+   "phase": 13,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     24,
+     58
+    ],
+    "toe": [
+     26,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     24,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     46,
+     68
+    ],
+    "toe": [
+     53,
+     67
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     49,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NE",
+   "phase": 14,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     28,
+     58
+    ],
+    "toe": [
+     29,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     27,
+     59
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     46,
+     68
+    ],
+    "toe": [
+     52,
+     67
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     49,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NE",
+   "phase": 15,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     34,
+     62
+    ],
+    "toe": [
+     39,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     32,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     46,
+     68
+    ],
+    "toe": [
+     52,
+     67
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     49,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NE",
+   "phase": 16,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     36,
+     62
+    ],
+    "toe": [
+     41,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     35,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     45,
+     68
+    ],
+    "toe": [
+     51,
+     67
+    ],
+    "contact_xy": [
+     48,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     48,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "E",
+   "phase": 1,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     38,
+     68
+    ],
+    "toe": [
+     46,
+     68
+    ],
+    "contact_xy": [
+     42,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     41,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     28,
+     68
+    ],
+    "toe": [
+     36,
+     68
+    ],
+    "contact_xy": [
+     33,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     33,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "E",
+   "phase": 2,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     41,
+     68
+    ],
+    "toe": [
+     49,
+     68
+    ],
+    "contact_xy": [
+     45,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     44,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     26,
+     68
+    ],
+    "toe": [
+     34,
+     68
+    ],
+    "contact_xy": [
+     30,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     30,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "E",
+   "phase": 3,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     43,
+     68
+    ],
+    "toe": [
+     51,
+     68
+    ],
+    "contact_xy": [
+     47,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     46,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     22,
+     66
+    ],
+    "toe": [
+     30,
+     68
+    ],
+    "contact_xy": [
+     30,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": false,
+    "estimated_points": [],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     26,
+     62
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "E",
+   "phase": 4,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     43,
+     68
+    ],
+    "toe": [
+     51,
+     68
+    ],
+    "contact_xy": [
+     47,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     46,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     18,
+     64
+    ],
+    "toe": [
+     26,
+     68
+    ],
+    "contact_xy": [
+     26,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": false,
+    "estimated_points": [],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     22,
+     61
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "E",
+   "phase": 5,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     42,
+     68
+    ],
+    "toe": [
+     50,
+     68
+    ],
+    "contact_xy": [
+     46,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     45,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     18,
+     61
+    ],
+    "toe": [
+     26,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "path",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     22,
+     59
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "E",
+   "phase": 6,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     40,
+     68
+    ],
+    "toe": [
+     48,
+     68
+    ],
+    "contact_xy": [
+     44,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     43,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     23,
+     61
+    ],
+    "toe": [
+     31,
+     65
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "path",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     27,
+     58
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "E",
+   "phase": 7,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     38,
+     68
+    ],
+    "toe": [
+     46,
+     68
+    ],
+    "contact_xy": [
+     41,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "path",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "overlap"
+    ],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     41,
+     63
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     28,
+     62
+    ],
+    "toe": [
+     36,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "path",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "overlap"
+    ],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     32,
+     58
+    ],
+    "preliminary_v52": true
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "E",
+   "phase": 8,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     34,
+     68
+    ],
+    "toe": [
+     42,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "path",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "overlap"
+    ],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     32,
+     64
+    ],
+    "toe": [
+     40,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "path",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "overlap"
+    ],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     36,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "E",
+   "phase": 9,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     28,
+     68
+    ],
+    "toe": [
+     36,
+     68
+    ],
+    "contact_xy": [
+     33,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     33,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     38,
+     68
+    ],
+    "toe": [
+     46,
+     68
+    ],
+    "contact_xy": [
+     42,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     41,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "E",
+   "phase": 10,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     26,
+     68
+    ],
+    "toe": [
+     34,
+     68
+    ],
+    "contact_xy": [
+     30,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     30,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     41,
+     68
+    ],
+    "toe": [
+     49,
+     68
+    ],
+    "contact_xy": [
+     45,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     44,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "E",
+   "phase": 11,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     22,
+     66
+    ],
+    "toe": [
+     30,
+     68
+    ],
+    "contact_xy": [
+     30,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": false,
+    "estimated_points": [],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     26,
+     62
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     43,
+     68
+    ],
+    "toe": [
+     51,
+     68
+    ],
+    "contact_xy": [
+     47,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     46,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "E",
+   "phase": 12,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     18,
+     64
+    ],
+    "toe": [
+     26,
+     68
+    ],
+    "contact_xy": [
+     26,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": false,
+    "estimated_points": [],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     22,
+     61
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     43,
+     68
+    ],
+    "toe": [
+     51,
+     68
+    ],
+    "contact_xy": [
+     47,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     46,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "E",
+   "phase": 13,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     18,
+     61
+    ],
+    "toe": [
+     26,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "path",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     22,
+     59
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     42,
+     68
+    ],
+    "toe": [
+     50,
+     68
+    ],
+    "contact_xy": [
+     46,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     45,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "E",
+   "phase": 14,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     23,
+     61
+    ],
+    "toe": [
+     31,
+     65
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "path",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     27,
+     58
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     40,
+     68
+    ],
+    "toe": [
+     48,
+     68
+    ],
+    "contact_xy": [
+     44,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     43,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "E",
+   "phase": 15,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     28,
+     62
+    ],
+    "toe": [
+     36,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "path",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "overlap"
+    ],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     32,
+     58
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     38,
+     68
+    ],
+    "toe": [
+     46,
+     68
+    ],
+    "contact_xy": [
+     41,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "path",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "overlap"
+    ],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     41,
+     63
+    ],
+    "preliminary_v52": true
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "E",
+   "phase": 16,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     32,
+     64
+    ],
+    "toe": [
+     40,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": true,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [
+     "heel",
+     "toe"
+    ],
+    "source": [
+     "atlas",
+     "path",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": true,
+    "flags": [
+     "occlusion",
+     "overlap"
+    ],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     36,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     34,
+     68
+    ],
+    "toe": [
+     42,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "path",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "overlap"
+    ],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": true
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "SE",
+   "phase": 1,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     45,
+     67
+    ],
+    "toe": [
+     52,
+     68
+    ],
+    "contact_xy": [
+     48,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     49,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     31,
+     67
+    ],
+    "toe": [
+     37,
+     68
+    ],
+    "contact_xy": [
+     33,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     35,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SE",
+   "phase": 2,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     46,
+     67
+    ],
+    "toe": [
+     53,
+     68
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     49,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     26,
+     67
+    ],
+    "toe": [
+     32,
+     68
+    ],
+    "contact_xy": [
+     29,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     31,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SE",
+   "phase": 3,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     46,
+     67
+    ],
+    "toe": [
+     53,
+     68
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     22,
+     64
+    ],
+    "toe": [
+     25,
+     68
+    ],
+    "contact_xy": [
+     25,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     27,
+     62
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SE",
+   "phase": 4,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     46,
+     67
+    ],
+    "toe": [
+     52,
+     68
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     20,
+     64
+    ],
+    "toe": [
+     22,
+     67
+    ],
+    "contact_xy": [
+     22,
+     67
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "blade_y59"
+    ],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     24,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "SE",
+   "phase": 5,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     45,
+     67
+    ],
+    "toe": [
+     52,
+     68
+    ],
+    "contact_xy": [
+     48,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     49,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     18,
+     63
+    ],
+    "toe": [
+     20,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     24,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SE",
+   "phase": 6,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     44,
+     67
+    ],
+    "toe": [
+     51,
+     68
+    ],
+    "contact_xy": [
+     47,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     49,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     21,
+     62
+    ],
+    "toe": [
+     24,
+     65
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     27,
+     59
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SE",
+   "phase": 7,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     44,
+     67
+    ],
+    "toe": [
+     51,
+     68
+    ],
+    "contact_xy": [
+     47,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     49,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     26,
+     63
+    ],
+    "toe": [
+     29,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     32,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SE",
+   "phase": 8,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     43,
+     67
+    ],
+    "toe": [
+     50,
+     68
+    ],
+    "contact_xy": [
+     46,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     48,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     31,
+     64
+    ],
+    "toe": [
+     35,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     35,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SE",
+   "phase": 9,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     39,
+     67
+    ],
+    "toe": [
+     47,
+     68
+    ],
+    "contact_xy": [
+     46,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     47,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     30,
+     67
+    ],
+    "toe": [
+     36,
+     68
+    ],
+    "contact_xy": [
+     33,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     37,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SE",
+   "phase": 10,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     49,
+     68
+    ],
+    "toe": [
+     55,
+     67
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     49,
+     63
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     34,
+     67
+    ],
+    "toe": [
+     40,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "SE",
+   "phase": 11,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     56,
+     64
+    ],
+    "toe": [
+     53,
+     68
+    ],
+    "contact_xy": [
+     53,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     51,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     35,
+     67
+    ],
+    "toe": [
+     40,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "SE",
+   "phase": 12,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     58,
+     64
+    ],
+    "toe": [
+     56,
+     67
+    ],
+    "contact_xy": [
+     56,
+     67
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "blade_y59"
+    ],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     53,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     35,
+     67
+    ],
+    "toe": [
+     40,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "SE",
+   "phase": 13,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     58,
+     63
+    ],
+    "toe": [
+     56,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     53,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     35,
+     67
+    ],
+    "toe": [
+     40,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "SE",
+   "phase": 14,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     57,
+     62
+    ],
+    "toe": [
+     54,
+     65
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     52,
+     59
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     35,
+     67
+    ],
+    "toe": [
+     40,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "SE",
+   "phase": 15,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     55,
+     63
+    ],
+    "toe": [
+     52,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     50,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     34,
+     67
+    ],
+    "toe": [
+     39,
+     68
+    ],
+    "contact_xy": [
+     36,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     37,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "SE",
+   "phase": 16,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     53,
+     64
+    ],
+    "toe": [
+     49,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     48,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     32,
+     67
+    ],
+    "toe": [
+     39,
+     68
+    ],
+    "contact_xy": [
+     35,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     36,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "S",
+   "phase": 1,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     48,
+     63
+    ],
+    "toe": [
+     48,
+     68
+    ],
+    "contact_xy": [
+     48,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     36,
+     63
+    ],
+    "toe": [
+     37,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     37,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "S",
+   "phase": 2,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     49,
+     63
+    ],
+    "toe": [
+     50,
+     68
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     33,
+     63
+    ],
+    "toe": [
+     33,
+     68
+    ],
+    "contact_xy": [
+     33,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     34,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "S",
+   "phase": 3,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     49,
+     63
+    ],
+    "toe": [
+     50,
+     68
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     31,
+     63
+    ],
+    "toe": [
+     29,
+     68
+    ],
+    "contact_xy": [
+     29,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     30,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "S",
+   "phase": 4,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     49,
+     63
+    ],
+    "toe": [
+     50,
+     68
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     22,
+     63
+    ],
+    "toe": [
+     25,
+     68
+    ],
+    "contact_xy": [
+     25,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     27,
+     62
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "S",
+   "phase": 5,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     49,
+     63
+    ],
+    "toe": [
+     50,
+     68
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     22,
+     60
+    ],
+    "toe": [
+     24,
+     65
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     26,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "S",
+   "phase": 6,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     49,
+     63
+    ],
+    "toe": [
+     50,
+     68
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     25,
+     59
+    ],
+    "toe": [
+     26,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     29,
+     59
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "S",
+   "phase": 7,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     49,
+     63
+    ],
+    "toe": [
+     50,
+     68
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     30,
+     59
+    ],
+    "toe": [
+     32,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     33,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "S",
+   "phase": 8,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     48,
+     63
+    ],
+    "toe": [
+     49,
+     68
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     37,
+     63
+    ],
+    "toe": [
+     37,
+     68
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "unloaded_recovery"
+    ],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     37,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "S",
+   "phase": 9,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     49,
+     63
+    ],
+    "toe": [
+     49,
+     68
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     51,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     37,
+     63
+    ],
+    "toe": [
+     37,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "S",
+   "phase": 10,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     50,
+     63
+    ],
+    "toe": [
+     50,
+     68
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     54,
+     63
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     37,
+     63
+    ],
+    "toe": [
+     37,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "S",
+   "phase": 11,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     50,
+     63
+    ],
+    "toe": [
+     52,
+     68
+    ],
+    "contact_xy": [
+     52,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     58,
+     63
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     37,
+     63
+    ],
+    "toe": [
+     37,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "S",
+   "phase": 12,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     56,
+     63
+    ],
+    "toe": [
+     53,
+     68
+    ],
+    "contact_xy": [
+     53,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     61,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     36,
+     63
+    ],
+    "toe": [
+     37,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "S",
+   "phase": 13,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     56,
+     60
+    ],
+    "toe": [
+     54,
+     65
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     62,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     36,
+     63
+    ],
+    "toe": [
+     37,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "S",
+   "phase": 14,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     55,
+     59
+    ],
+    "toe": [
+     54,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     59,
+     59
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     37,
+     63
+    ],
+    "toe": [
+     37,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "S",
+   "phase": 15,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     53,
+     59
+    ],
+    "toe": [
+     51,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     55,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     37,
+     63
+    ],
+    "toe": [
+     37,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "S",
+   "phase": 16,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     49,
+     63
+    ],
+    "toe": [
+     49,
+     68
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "unloaded_recovery"
+    ],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     51,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     37,
+     63
+    ],
+    "toe": [
+     37,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "SW",
+   "phase": 1,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     53,
+     67
+    ],
+    "toe": [
+     46,
+     68
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     51,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     43,
+     67
+    ],
+    "toe": [
+     35,
+     68
+    ],
+    "contact_xy": [
+     39,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     41,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SW",
+   "phase": 2,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     53,
+     67
+    ],
+    "toe": [
+     46,
+     68
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     42,
+     67
+    ],
+    "toe": [
+     34,
+     68
+    ],
+    "contact_xy": [
+     36,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     39,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SW",
+   "phase": 3,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     52,
+     67
+    ],
+    "toe": [
+     45,
+     68
+    ],
+    "contact_xy": [
+     48,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     38,
+     66
+    ],
+    "toe": [
+     32,
+     68
+    ],
+    "contact_xy": [
+     32,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     37,
+     62
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SW",
+   "phase": 4,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     52,
+     67
+    ],
+    "toe": [
+     45,
+     68
+    ],
+    "contact_xy": [
+     48,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     28,
+     65
+    ],
+    "toe": [
+     33,
+     68
+    ],
+    "contact_xy": [
+     33,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     35,
+     62
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SW",
+   "phase": 5,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     52,
+     67
+    ],
+    "toe": [
+     45,
+     68
+    ],
+    "contact_xy": [
+     48,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     27,
+     61
+    ],
+    "toe": [
+     32,
+     65
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     35,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SW",
+   "phase": 6,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     52,
+     67
+    ],
+    "toe": [
+     45,
+     68
+    ],
+    "contact_xy": [
+     48,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     30,
+     60
+    ],
+    "toe": [
+     35,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     36,
+     59
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SW",
+   "phase": 7,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     53,
+     67
+    ],
+    "toe": [
+     46,
+     68
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     51,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     40,
+     63
+    ],
+    "toe": [
+     34,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     38,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SW",
+   "phase": 8,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     53,
+     67
+    ],
+    "toe": [
+     46,
+     68
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     52,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     42,
+     64
+    ],
+    "toe": [
+     36,
+     65
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     40,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SW",
+   "phase": 9,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     53,
+     67
+    ],
+    "toe": [
+     46,
+     68
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     53,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     43,
+     67
+    ],
+    "toe": [
+     35,
+     68
+    ],
+    "contact_xy": [
+     39,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     39,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "SW",
+   "phase": 10,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     53,
+     68
+    ],
+    "toe": [
+     45,
+     67
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     57,
+     63
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     42,
+     67
+    ],
+    "toe": [
+     34,
+     68
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     39,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "SW",
+   "phase": 11,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     48,
+     66
+    ],
+    "toe": [
+     54,
+     68
+    ],
+    "contact_xy": [
+     54,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     61,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     40,
+     67
+    ],
+    "toe": [
+     33,
+     68
+    ],
+    "contact_xy": [
+     36,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "SW",
+   "phase": 12,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     57,
+     65
+    ],
+    "toe": [
+     52,
+     68
+    ],
+    "contact_xy": [
+     52,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     64,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     41,
+     67
+    ],
+    "toe": [
+     33,
+     68
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "SW",
+   "phase": 13,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     58,
+     61
+    ],
+    "toe": [
+     53,
+     65
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     64,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     42,
+     67
+    ],
+    "toe": [
+     34,
+     68
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     39,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "SW",
+   "phase": 14,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     55,
+     60
+    ],
+    "toe": [
+     50,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     61,
+     59
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     42,
+     67
+    ],
+    "toe": [
+     34,
+     68
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     39,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "SW",
+   "phase": 15,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     46,
+     63
+    ],
+    "toe": [
+     52,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     56,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     42,
+     67
+    ],
+    "toe": [
+     34,
+     68
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     39,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "SW",
+   "phase": 16,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     45,
+     64
+    ],
+    "toe": [
+     51,
+     65
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     53,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     42,
+     67
+    ],
+    "toe": [
+     35,
+     68
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     40,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "W",
+   "phase": 1,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     47,
+     68
+    ],
+    "toe": [
+     36,
+     68
+    ],
+    "contact_xy": [
+     41,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     47,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     62,
+     68
+    ],
+    "toe": [
+     51,
+     68
+    ],
+    "contact_xy": [
+     53,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     55,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "W",
+   "phase": 2,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     47,
+     68
+    ],
+    "toe": [
+     36,
+     68
+    ],
+    "contact_xy": [
+     41,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     44,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     62,
+     68
+    ],
+    "toe": [
+     51,
+     68
+    ],
+    "contact_xy": [
+     56,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     58,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "W",
+   "phase": 3,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     44,
+     68
+    ],
+    "toe": [
+     33,
+     68
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     42,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     66,
+     68
+    ],
+    "toe": [
+     55,
+     68
+    ],
+    "contact_xy": [
+     55,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": false,
+    "estimated_points": [],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     62,
+     62
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "W",
+   "phase": 4,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     44,
+     68
+    ],
+    "toe": [
+     33,
+     68
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     42,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     65,
+     62
+    ],
+    "toe": [
+     59,
+     68
+    ],
+    "contact_xy": [
+     59,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": false,
+    "estimated_points": [],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     66,
+     61
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "W",
+   "phase": 5,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     45,
+     68
+    ],
+    "toe": [
+     34,
+     68
+    ],
+    "contact_xy": [
+     39,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     43,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     70,
+     60
+    ],
+    "toe": [
+     64,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     66,
+     59
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "W",
+   "phase": 6,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     47,
+     68
+    ],
+    "toe": [
+     36,
+     68
+    ],
+    "contact_xy": [
+     41,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     45,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     66,
+     59
+    ],
+    "toe": [
+     60,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     61,
+     58
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "W",
+   "phase": 7,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     50,
+     68
+    ],
+    "toe": [
+     39,
+     68
+    ],
+    "contact_xy": [
+     44,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     47,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     59,
+     63
+    ],
+    "toe": [
+     50,
+     63
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": true,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [
+     "heel",
+     "toe"
+    ],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": true,
+    "flags": [
+     "occlusion"
+    ],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     56,
+     58
+    ],
+    "preliminary_v52": true
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "W",
+   "phase": 8,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     53,
+     68
+    ],
+    "toe": [
+     42,
+     68
+    ],
+    "contact_xy": [
+     48,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     54,
+     64
+    ],
+    "toe": [
+     47,
+     65
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": true,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [
+     "heel",
+     "toe"
+    ],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "review53"
+    ],
+    "preliminary": true,
+    "flags": [
+     "occlusion"
+    ],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     52,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "W",
+   "phase": 9,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     58,
+     68
+    ],
+    "toe": [
+     49,
+     68
+    ],
+    "contact_xy": [
+     52,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "merged"
+    ],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     55,
+     63
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     48,
+     68
+    ],
+    "toe": [
+     38,
+     68
+    ],
+    "contact_xy": [
+     43,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "merged"
+    ],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     47,
+     63
+    ],
+    "preliminary_v52": true
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "W",
+   "phase": 10,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     62,
+     68
+    ],
+    "toe": [
+     51,
+     68
+    ],
+    "contact_xy": [
+     56,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     58,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     47,
+     68
+    ],
+    "toe": [
+     36,
+     68
+    ],
+    "contact_xy": [
+     41,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     44,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "W",
+   "phase": 11,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     66,
+     68
+    ],
+    "toe": [
+     55,
+     68
+    ],
+    "contact_xy": [
+     55,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": false,
+    "estimated_points": [],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     62,
+     62
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     44,
+     68
+    ],
+    "toe": [
+     33,
+     68
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     42,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "W",
+   "phase": 12,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     64,
+     62
+    ],
+    "toe": [
+     59,
+     68
+    ],
+    "contact_xy": [
+     59,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": false,
+    "estimated_points": [],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     66,
+     61
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     44,
+     68
+    ],
+    "toe": [
+     33,
+     68
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     42,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "W",
+   "phase": 13,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     70,
+     60
+    ],
+    "toe": [
+     64,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     66,
+     59
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     46,
+     68
+    ],
+    "toe": [
+     35,
+     68
+    ],
+    "contact_xy": [
+     40,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     43,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "W",
+   "phase": 14,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     66,
+     59
+    ],
+    "toe": [
+     60,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     61,
+     58
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     47,
+     68
+    ],
+    "toe": [
+     36,
+     68
+    ],
+    "contact_xy": [
+     41,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     45,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "W",
+   "phase": 15,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     59,
+     63
+    ],
+    "toe": [
+     50,
+     63
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": true,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [
+     "heel",
+     "toe"
+    ],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": true,
+    "flags": [
+     "occlusion"
+    ],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     56,
+     58
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     50,
+     68
+    ],
+    "toe": [
+     39,
+     68
+    ],
+    "contact_xy": [
+     45,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     47,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "W",
+   "phase": 16,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     54,
+     64
+    ],
+    "toe": [
+     47,
+     65
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": true,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [
+     "heel",
+     "toe"
+    ],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "review53"
+    ],
+    "preliminary": true,
+    "flags": [
+     "occlusion"
+    ],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     52,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     53,
+     68
+    ],
+    "toe": [
+     42,
+     68
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NW",
+   "phase": 1,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     42,
+     68
+    ],
+    "toe": [
+     36,
+     67
+    ],
+    "contact_xy": [
+     39,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     39,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     56,
+     68
+    ],
+    "toe": [
+     50,
+     67
+    ],
+    "contact_xy": [
+     53,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     53,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NW",
+   "phase": 2,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     41,
+     68
+    ],
+    "toe": [
+     35,
+     67
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     39,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     60,
+     68
+    ],
+    "toe": [
+     54,
+     67
+    ],
+    "contact_xy": [
+     57,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     57,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NW",
+   "phase": 3,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     40,
+     68
+    ],
+    "toe": [
+     34,
+     67
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     65,
+     66
+    ],
+    "toe": [
+     59,
+     67
+    ],
+    "contact_xy": [
+     59,
+     67
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "blade_y59"
+    ],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     61,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NW",
+   "phase": 4,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     40,
+     68
+    ],
+    "toe": [
+     34,
+     67
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     38,
+     63
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     68,
+     60
+    ],
+    "toe": [
+     66,
+     66
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [
+     "early_air"
+    ],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     64,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NW",
+   "phase": 5,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     41,
+     68
+    ],
+    "toe": [
+     35,
+     67
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     39,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     68,
+     58
+    ],
+    "toe": [
+     66,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     64,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NW",
+   "phase": 6,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     41,
+     68
+    ],
+    "toe": [
+     35,
+     67
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     39,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     64,
+     58
+    ],
+    "toe": [
+     63,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     61,
+     59
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NW",
+   "phase": 7,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     41,
+     68
+    ],
+    "toe": [
+     35,
+     67
+    ],
+    "contact_xy": [
+     38,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     39,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     58,
+     62
+    ],
+    "toe": [
+     53,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     56,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NW",
+   "phase": 8,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     42,
+     68
+    ],
+    "toe": [
+     36,
+     67
+    ],
+    "contact_xy": [
+     39,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     40,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     56,
+     62
+    ],
+    "toe": [
+     51,
+     64
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     53,
+     60
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NW",
+   "phase": 9,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     46,
+     68
+    ],
+    "toe": [
+     40,
+     67
+    ],
+    "contact_xy": [
+     41,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     41,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "R": {
+    "heel": [
+     57,
+     68
+    ],
+    "toe": [
+     51,
+     67
+    ],
+    "contact_xy": [
+     53,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     51,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": false
+  },
+  {
+   "dir": "NW",
+   "phase": 10,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     42,
+     68
+    ],
+    "toe": [
+     36,
+     67
+    ],
+    "contact_xy": [
+     37,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     39,
+     63
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     52,
+     68
+    ],
+    "toe": [
+     46,
+     67
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NW",
+   "phase": 11,
+   "duration_ticks": 1,
+   "duration_ms": 31.25,
+   "L": {
+    "heel": [
+     39,
+     67
+    ],
+    "toe": [
+     33,
+     68
+    ],
+    "contact_xy": [
+     33,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     37,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     52,
+     68
+    ],
+    "toe": [
+     46,
+     67
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NW",
+   "phase": 12,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     36,
+     66
+    ],
+    "toe": [
+     34,
+     68
+    ],
+    "contact_xy": [
+     34,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "toe",
+    "push_xy": [
+     -0.8,
+     -0.6
+    ],
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe",
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "toe",
+    "scheme_ankle_xy": [
+     35,
+     62
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     52,
+     68
+    ],
+    "toe": [
+     46,
+     67
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NW",
+   "phase": 13,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     35,
+     66
+    ],
+    "toe": [
+     29,
+     63
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": true,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     35,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     52,
+     68
+    ],
+    "toe": [
+     46,
+     67
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NW",
+   "phase": 14,
+   "duration_ticks": 3,
+   "duration_ms": 93.75,
+   "L": {
+    "heel": [
+     36,
+     65
+    ],
+    "toe": [
+     31,
+     62
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     36,
+     59
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     52,
+     68
+    ],
+    "toe": [
+     46,
+     67
+    ],
+    "contact_xy": [
+     49,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     50,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NW",
+   "phase": 15,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     38,
+     65
+    ],
+    "toe": [
+     32,
+     63
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     38,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     53,
+     68
+    ],
+    "toe": [
+     47,
+     67
+    ],
+    "contact_xy": [
+     50,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     51,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  },
+  {
+   "dir": "NW",
+   "phase": 16,
+   "duration_ticks": 2,
+   "duration_ms": 62.5,
+   "L": {
+    "heel": [
+     40,
+     65
+    ],
+    "toe": [
+     35,
+     63
+    ],
+    "contact_xy": null,
+    "on_ice": false,
+    "contact_type": "air",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "heel",
+     "toe"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "pose",
+     "adjacent",
+     "rebuild",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "air",
+    "scheme_ankle_xy": [
+     40,
+     60
+    ],
+    "preliminary_v52": true
+   },
+   "R": {
+    "heel": [
+     54,
+     68
+    ],
+    "toe": [
+     48,
+     67
+    ],
+    "contact_xy": [
+     51,
+     68
+    ],
+    "on_ice": true,
+    "contact_type": "full",
+    "push_xy": null,
+    "lift_off": false,
+    "hidden": false,
+    "estimated": true,
+    "estimated_points": [
+     "contact_xy"
+    ],
+    "hidden_points": [],
+    "source": [
+     "atlas",
+     "qc",
+     "review53"
+    ],
+    "preliminary": false,
+    "flags": [],
+    "planned_contact": "full",
+    "scheme_ankle_xy": [
+     52,
+     63
+    ],
+    "preliminary_v52": false
+   },
+   "preliminary": true
+  }
+ ],
+ "parent_task": "M-20261231T122437Z-ice-blades",
+ "previous_task": "M-20261231T125043Z-art04-grip52"
+}

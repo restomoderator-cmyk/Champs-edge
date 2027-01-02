@@ -1,8 +1,11 @@
-/* Малой v5.2 в песочнице (31 декабря 2026). Только счёт, без рисования: маршрут или живое управление, ритм, переходы, шайба, следы коньков.
+/* Малой v5.2 и v5.4 в песочнице (31 декабря 2026, v5.4 добавлен 2 января 2027).
+   На каждую версию свой счёт: MALOY(данные версии). cell: ячейка основной ленты и опора в ней; pre: приставка имён листов.
+   Только счёт, без рисования: маршрут или живое управление, ритм, переходы, шайба, следы коньков.
    Время идёт тактами по 1/32 игровой секунды, поэтому результат не зависит от частоты кадров экрана.
-   Данные: art/maloy-katanie-v52 (order.json и blade_contacts_v1.json), правила из START.md и reference/README.md пакета. */
+   Данные: art/maloy-katanie-v52 и v54 (order.json и blade_contacts_v1.json), правила из START.md и reference/README.md пакета. */
 var MALOY = function (D) {
   'use strict';
+  var CE = D.cell || [64, 64, 32, 60], PRE = D.pre || 'm', UNDER = D.order.puck_layer === 'under_sprite', LMAX = 0;
   var HZ = D.order.hz, N8 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], PI = Math.PI;
   // такт цикла (0..31): номер фазы (1..16)
   var PH = []; D.order.phase_ticks.forEach(function (n, i) { while (n--) PH.push(i + 1); });
@@ -10,9 +13,9 @@ var MALOY = function (D) {
      прервать переход или повернуть назад можно в любой строке, и чужого кадра не будет */
   var RING = [], NODE = {}; N8.forEach(function (a, i) { var b = N8[(i + 1) % 8], fw = D.order.turns[a + '-' + b], key = fw ? a + '-' + b : b + '-' + a, L = D.order.turns[key], n = L.length; NODE[a] = RING.length; RING.push({ node: a });
     for (var j = 0; j < n; j++) { var st = fw ? j : n - 1 - j; RING.push({ pair: key, step: st + 1, rows: n, back: !fw, body: L[st].body, puck: L[st].puck_topleft, from: a, to: b }); } });
-  var RN = RING.length;
+  var RN = RING.length; Object.keys(D.order.turns).forEach(function (k) { LMAX = Math.max(LMAX, (D.order.turns[k].length - 1) / 2); });
   function between(a, b) { var i = N8.indexOf(a), j = N8.indexOf(b), d = (j - i + 8) % 8; return Math.min(d, 8 - d); }
-  function lead(a, b) { var L = D.order.turns[a + '-' + b] || D.order.turns[b + '-' + a]; return L ? (L.length - 1) / 2 : 4; }   // 9, 5 и 4 такта: середина перехода приходится на смену курса
+  function lead(a, b) { var L = D.order.turns[a + '-' + b] || D.order.turns[b + '-' + a]; return L ? (L.length - 1) / 2 : 4; }   // v5.2: 9, 5 и 4 такта, v5.4: от 7 до 10; середина перехода приходится на смену курса
   function sector(h) { return N8[(((Math.round(h / (PI / 4)) + 2) % 8) + 8) % 8]; }   // h: угол на экране, 0 вправо, растёт по часовой стрелке
   function wrap(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
 
@@ -26,9 +29,9 @@ var MALOY = function (D) {
   var M = { mode: 'cw', tick: 0, frac: 0, spd: 1, pause: false, trans: true, puck: true, trace: true, old: true, scale: 1, inp: null, u: NODE.E, tgt: 'E', dirn: 1, mul: 1, turnT: 0, p: [160, 330 - R], pp: [160, 330 - R], v: [0, 0], cyc: 0, h: 0, oldD: 'e', oldH: 0, marks: [], foot: { L: null, R: null }, still: false, log: null };
   function route(n) { var q = ROUTES[M.mode].at(n), a = M.mode === 'snap' ? M.yaw || 0 : 0; if (!a) return q; var dx = q[0] - 160, dy = q[1] - 330, c = Math.cos(a), s = Math.sin(a); return [160 + dx * c - dy * s, 330 + dx * s + dy * c, q[2] + a]; }
   function autoDir(n) { return sector(wrap(route(n + 0.01)[2] - (M.yaw || 0))); }
-  function autoWant(n) { var A = autoDir(n), L, B; for (L = 1; L <= 9; L++) { B = autoDir(n + L); if (B !== A) return lead(A, B) >= L ? B : A; } return A; }
+  function autoWant(n) { var A = autoDir(n), L, B; for (L = 1; L <= LMAX; L++) { B = autoDir(n + L); if (B !== A) return lead(A, B) >= L ? B : A; } return A; }
   function aim(w) { if (w === M.tgt) return; M.tgt = w; var t = NODE[w], f = (t - M.u + RN) % RN, b = RN - f, s = RING[M.u], near = s.node ? between(s.node, w) <= 1 : s.from === w || s.to === w; M.dirn = f === b ? M.dirn : f < b ? 1 : -1; if (near && !s.node) M.dirn = s.to === w ? 1 : -1;
-    M.mul = near ? 1 : Math.max(1, Math.ceil(Math.min(f, b) / 14)); }   // соседняя сторона: строка за такт, как велит пакет; дальний разворот вживую листается быстрее, до 4 строк за такт, чтобы не отставать от пальца
+    M.mul = near ? 1 : Math.max(1, Math.ceil(Math.min(f, b) / 14)); }   // соседняя сторона: строка за такт, как велит пакет; дальний разворот вживую листается быстрее, до 4 строк за такт (в v5.4 строк больше, до 6), чтобы не отставать от пальца
   function turn() { var t = NODE[M.tgt], i; if (!M.trans) { M.u = t; return; } for (i = 0; i < M.mul && M.u !== t; i++) M.u = (M.u + M.dirn + RN) % RN; }
   function setMode(m) { M.mode = m; M.tick = 0; M.frac = 0; M.cyc = 0; M.marks = []; M.foot = { L: null, R: null }; M.v = [0, 0]; M.still = false; if (m !== 'free') { var q = route(0); M.p = q.slice(0, 2); M.pp = M.p.slice(); M.tgt = autoDir(-1); M.u = NODE[M.tgt]; M.oldD = M.tgt.toLowerCase(); M.oldH = null; } else M.pp = M.p.slice(); }
   function clampP(p) { p[0] = Math.max(24 + (M.pad || 0), Math.min(296 - (M.pad || 0), p[0])); p[1] = Math.max(125, Math.min(770, p[1])); }
@@ -44,16 +47,16 @@ var MALOY = function (D) {
     feet(); if (M.log) M.log.push(state()); }
   function state() { var r = RING[M.u], ph = PH[M.cyc]; return { tick: M.tick, dir: r.node || (M.tgt), body: r.node || r.body, phase: ph, pair: r.pair || '-', step: r.step || 0, rows: r.rows || 0, back: r.pair ? (M.dirn > 0) === r.back : false, x: M.p[0], y: M.p[1] }; }
   /* следы: выбор записи по стороне ног и фазе, в переходе ноги берутся из body той же строки. След рвётся при отрыве, при смене стороны ног и при скачке точки; левая и правая нога никогда не соединяются */
-  function feet() { var r = RING[M.u], ph = PH[M.cyc], b = r.node || r.body, F = D.feet[b][ph - 1], q = { x: M.p[0], y: M.p[1], s: M.scale }; ['L', 'R'].forEach(function (k, i) { var f = F[i], was = M.foot[k]; if (!f || M.still) { M.foot[k] = null; return; } var pt = M.spot(q, f[0] + 0.5 - 32, f[1] + 0.5 - 60), pos = { p: pt, b: b, o: f };
+  function feet() { var r = RING[M.u], ph = PH[M.cyc], b = r.node || r.body, F = D.feet[b][ph - 1], q = { x: M.p[0], y: M.p[1], s: M.scale }; ['L', 'R'].forEach(function (k, i) { var f = F[i], was = M.foot[k]; if (!f || M.still) { M.foot[k] = null; return; } var pt = M.spot(q, f[0] + 0.5 - CE[2], f[1] + 0.5 - CE[3]), pos = { p: pt, b: b, o: f };
       if (M.trace && was && was.b === b && Math.hypot(was.p[0] - pt[0], was.p[1] - pt[1]) < 11 * M.scale) M.marks.push({ a: was.p, b: pt, t: M.tick, pre: f[2], ft: k }); M.foot[k] = pos; });
     while (M.marks.length && M.tick - M.marks[0].t > 7 * HZ) M.marks.shift(); while (M.marks.length > 700) M.marks.shift(); }
   M.spot = function (q, dx, dy) { return [q.x + dx * q.s, q.y + dy * q.s]; };
   function advance(dt) { if (M.pause) return 0; M.frac += dt * M.spd * HZ; var n = 0; while (M.frac >= 1 - 1e-9 && n < 64) { M.frac = Math.max(0, M.frac - 1); step1(); n++; } return n; }
   function stepOne() { M.pause = true; M.frac = 0; step1(); M.pp = M.p.slice(); }
   /* что рисовать: место между тактами сглажено, поза меняется строго по тактам */
-  function draw(side) { var k = M.pause && !M.frac ? 1 : M.frac, x = M.pp[0] + (M.p[0] - M.pp[0]) * k, y = M.pp[1] + (M.p[1] - M.pp[1]) * k, r = RING[M.u], ph = PH[M.cyc], out = { x: x, y: y, ph: ph };
-    if (r.node) { out.sheet = 'mb_' + r.node.toLowerCase(); out.c = [(ph - 1) * 64, 0, 64, 64, 32, 60]; var b = D.order.base[r.node][ph - 1]; out.puck = [b[0] - 32, b[1] - 60]; }
-    else { out.sheet = 'mt_' + r.pair; out.c = [(ph - 1) * 88, (r.step - 1) * 84, 88, 84, 44, 68]; out.puck = [r.puck[ph - 1][0] - 44, r.puck[ph - 1][1] - 68]; }
+  function draw(side) { var k = M.pause && !M.frac ? 1 : M.frac, x = M.pp[0] + (M.p[0] - M.pp[0]) * k, y = M.pp[1] + (M.p[1] - M.pp[1]) * k, r = RING[M.u], ph = PH[M.cyc], out = { x: x, y: y, ph: ph, under: UNDER };
+    if (r.node) { out.sheet = PRE + 'b_' + r.node.toLowerCase(); out.c = [(ph - 1) * CE[0], 0, CE[0], CE[1], CE[2], CE[3]]; var b = D.order.base[r.node][ph - 1]; out.puck = [b[0] - CE[2], b[1] - CE[3]]; }
+    else { out.sheet = PRE + 't_' + r.pair; out.c = [(ph - 1) * 88, (r.step - 1) * 84, 88, 84, 44, 68]; out.puck = [r.puck[ph - 1][0] - 44, r.puck[ph - 1][1] - 68]; }
     out.old = { sheet: 'ice_hero_skate_' + M.oldD, k: M.still ? 0 : Math.floor((M.tick + M.frac) / HZ * 1000 / 70) % 16, ax: D.oldAx[M.oldD] }; return out; }
   return { M: M, advance: advance, stepOne: stepOne, step1: step1, setMode: setMode, state: state, draw: draw, route: route, RING: RING, NODE: NODE, PH: PH, N8: N8, sector: sector, aim: aim, turn: turn, HZ: HZ };
 };

@@ -1,8 +1,9 @@
     /* ================= карточки песочницы: игрок с опорой в любой точке кадра и следы коньков =================
        Часть слоя нырка, встаёт внутрь DV3 при сборке песочницы (sborka.py). В игру не входит.
-       view.cards: { im, sx, sy, sw, sh, ax, ay, x, y, s, dx, dy, puck }: кусок листа im, опора (ax, ay) встаёт в точку льда (x, y), s масштаб, dx и dy сдвиг в точках рисунка.
+       view.cards: { im, sx, sy, sw, sh, ax, ay, x, y, s, dx, dy, puck, under }: кусок листа im, опора (ax, ay) встаёт в точку льда (x, y), s масштаб, dx и dy сдвиг в точках рисунка.
        Карточка стоит лицом к камере, каждая точка рисунка на экране одного размера. Чтобы точки ниже опоры не ушли под лёд, вся карточка сдвинута по лучам взгляда к камере
        и во столько же раз уменьшена: на экране это не меняет ничего. В отражение идёт отдельная карточка, стоящая прямо.
+       puck: карточка шайбы, чуть ближе к камере, чем игрок; с under чуть дальше, то есть под ним (так велит пакет v5.4).
        view.marks: { a: [x, y], b: [x, y], w, k }: отрезок следа на льду, k прозрачность. */
     var PK = { B: null, s: null };
     function pkSpot(cam, q, dx, dy) { // точка льда, которая видна под точкой рисунка (dx, dy) от опоры: куда лёг след, где лежит шайба
@@ -12,7 +13,7 @@
       DIVE.pkCam = cam; DIVE.pkOut = []; if (!view.cards) return; if (PK.s !== sh) { PK.s = sh; PK.B = new Batch(true); } var B = PK.B, mk = [], cd = [], put = function (L, t, o, f) { var a = B.cnt(); f(); var n = B.cnt() - a, c = { k: 'tex', b: B, t: t, o: a, n: n }, k; for (k in o) c[k] = o[k]; if (n) L.push(c); };
       put(mk, null, { blend: true, nr: 1 }, function () { (view.marks || []).forEach(function (m) { var dx = m.b[0] - m.a[0], dy = m.b[1] - m.a[1], L = Math.hypot(dx, dy); if (L < 0.01) return; var nx = -dy / L * m.w / 2, ny = dx / L * m.w / 2, z = 0.24; B.quad([[m.a[0] + nx, m.a[1] + ny, z], [m.b[0] + nx, m.b[1] + ny, z], [m.b[0] - nx, m.b[1] - ny, z], [m.a[0] - nx, m.a[1] - ny, z]], [0.3, 0.42, 0.62, m.k]); }); });
       view.cards.forEach(function (q) { var im = q.im, W = im.naturalWidth || im.width, H = im.naturalHeight || im.height; if (!W) return; var s = q.s, t = sprTex(im), uv = function (rows) { return [[q.sx / W, q.sy / H], [(q.sx + q.sw) / W, q.sy / H], [(q.sx + q.sw) / W, (q.sy + rows) / H], [q.sx / W, (q.sy + rows) / H]]; };
-        var x0 = q.dx - q.ax, x1 = x0 + q.sw, y0 = q.dy - q.ay, y1 = y0 + q.sh, low = Math.max(y1, 17), f = Math.min(1, (cam.z - 0.5) / (cam.z + low * s * cam.u[2])) * (q.puck ? 0.998 : 1), C = [cam.x, cam.y, cam.z];
+        var x0 = q.dx - q.ax, x1 = x0 + q.sw, y0 = q.dy - q.ay, y1 = y0 + q.sh, low = Math.max(y1, 17), f = Math.min(1, (cam.z - 0.5) / (cam.z + low * s * cam.u[2])) * (q.puck ? q.under ? 1.002 : 0.998 : 1), C = [cam.x, cam.y, cam.z];
         var at = function (dx, dy) { return [0, 1, 2].map(function (i) { var w = [q.x, q.y, 0][i] + cam.r[i] * dx * s - cam.u[i] * dy * s; return C[i] + (w - C[i]) * f; }); }, V = [at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)];
         put(cd, t, { nr: 1 }, function () { B.quad(V, null, uv(q.sh)); });
         // отражение: стоит прямо от опоры; шайба лежит на своём месте льда

@@ -108,6 +108,7 @@ def assets():
 
 
 MALOY = os.path.join(APP, 'art', 'maloy-katanie-v52')
+MALOY54 = os.path.join(APP, 'art', 'maloy-katanie-v54')
 
 
 def webp(path):
@@ -119,23 +120,27 @@ def webp(path):
 
 
 def maloy_png():
-    """Малой v5.2: ленты (mb_), переходы (mt_), тестовая шайба; для сравнения старые ленты героя из игры."""
+    """Малой v5.2: ленты (mb_), переходы (mt_); v5.4: то же с приставкой m4; тестовая шайба; для сравнения старые ленты героя из игры."""
     A = {'mpuck': durl(os.path.join(MALOY, 'puck-test.png'), 'image/png')}
+    assert open(os.path.join(MALOY, 'puck-test.png'), 'rb').read() == open(os.path.join(MALOY54, 'puck.png'), 'rb').read()   # шайба у двух пакетов одна
     for d in 'n ne e se s sw w nw'.split():
-        A['mb_' + d] = webp(os.path.join(MALOY, 'out', 'ice_hero_skate_%s.png' % d))
+        for pre, root in (('m', MALOY), ('m4', MALOY54)): A[pre + 'b_' + d] = webp(os.path.join(root, 'out', 'ice_hero_skate_%s.png' % d))
         A['ice_hero_skate_' + d] = durl(os.path.join(APP, 'assets', 'ice_hero_skate_%s.png' % d), 'image/png')
-    for f in sorted(os.listdir(os.path.join(MALOY, 'bridges'))):
-        if f.endswith('.png'): A['mt_' + f[:-4]] = webp(os.path.join(MALOY, 'bridges', f))
+    for pre, root in (('m', MALOY), ('m4', MALOY54)):
+        for f in sorted(os.listdir(os.path.join(root, 'bridges'))):
+            if f.endswith('.png'): A[pre + 't_' + f[:-4]] = webp(os.path.join(root, 'bridges', f))
     return A
 
 
-def maloy_data():
-    """Ритм, переходы и шайба как в order.json; коньки: [x, y, предварительно] для L и R, null когда нога в воздухе. Опоры старых лент из match8.json."""
-    o = json.load(open(os.path.join(MALOY, 'bridges', 'order.json'), encoding='utf-8'))
-    c = json.load(open(os.path.join(MALOY, 'contacts', 'blade_contacts_v1.json'), encoding='utf-8')); feet = {}
+def maloy_data(root, po_noge=False):
+    """Ритм, переходы и шайба как в order.json; коньки: [x, y, предварительно] для L и R, null когда нога в воздухе. po_noge: «предварительно» у каждой ноги своё (в v5.4 общий признак кадра остался от прошлой разметки). Опоры старых лент из match8.json."""
+    o = json.load(open(os.path.join(root, 'bridges', 'order.json'), encoding='utf-8'))
+    c = json.load(open(os.path.join(root, 'contacts', 'blade_contacts_v1.json'), encoding='utf-8')); feet = {}
     for f in c['frames']:
-        feet.setdefault(f['dir'], [None] * 16)[f['phase'] - 1] = [f[k]['contact_xy'] + [1 if f['preliminary'] else 0] if f[k]['on_ice'] and not f[k]['lift_off'] else None for k in 'LR']
+        feet.setdefault(f['dir'], [None] * 16)[f['phase'] - 1] = [f[k]['contact_xy'] + [1 if (f[k] if po_noge else f)['preliminary'] else 0] if f[k]['on_ice'] and not f[k]['lift_off'] else None for k in 'LR']
     m = json.load(open(os.path.join(APP, 'art', 'pixellab-match-8storon-19dec', 'assets', 'match8.json'), encoding='utf-8'))
+    for p in o['turns'].values():
+        for r in p: r.pop('anchor_xy', None); r.pop('step', None)
     return {'order': o, 'feet': feet, 'oldAx': {d: m['ice_hero_skate_%s.png' % d]['opora'][0] for d in 'n ne e se s sw w nw'.split()}}
 
 
@@ -152,7 +157,7 @@ def main():
                     for f, ur in (('press-start-2p-cyrillic-400-normal.woff2', 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116'), ('press-start-2p-latin-400-normal.woff2', 'U+0000-00FF,U+2000-206F')))
     html = open(os.path.join(HERE, 'stranica.html'), encoding='utf-8').read()
     js = open(os.path.join(HERE, 'pesochnica.js'), encoding='utf-8').read()
-    for mark, val in (('/*FONTS*/', fonts), ('<!--ARENY-->', chunks), ('/*ARENAS*/null', J(L)), ('/*ASSETS*/null', json.dumps(assets(), separators=(',', ':'))), ('/*MDATA*/null', json.dumps(maloy_data(), separators=(',', ':'))), ('/*MALOY*/', open(os.path.join(HERE, 'maloy.js'), encoding='utf-8').read()), ('/*LAYER*/', layer), ('/*APP*/', js)):
+    for mark, val in (('/*FONTS*/', fonts), ('<!--ARENY-->', chunks), ('/*ARENAS*/null', J(L)), ('/*ASSETS*/null', json.dumps(assets(), separators=(',', ':'))), ('/*MDATA*/null', json.dumps({'v52': maloy_data(MALOY), 'v54': dict(maloy_data(MALOY54, True), cell=[88, 84, 44, 68], pre='m4')}, separators=(',', ':'))), ('/*MALOY*/', open(os.path.join(HERE, 'maloy.js'), encoding='utf-8').read()), ('/*LAYER*/', layer), ('/*APP*/', js)):
         assert html.count(mark) == 1, mark
         html = html.replace(mark, val)
     p = os.path.join(OUT, 'pesochnica-areny.html')

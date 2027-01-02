@@ -17,7 +17,7 @@ body { display: flex; flex-direction: column; }
 #ms { position: absolute; left: 6px; top: 6px; z-index: 8; padding: 3px 6px; background: rgba(11,10,20,.72); color: #c0cbdc; font: 11px/1.2 ui-monospace, Menlo, Consolas, monospace; pointer-events: none; white-space: pre; }
 #panel { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 10px 12px 40px; max-width: 560px; width: 100%; margin: 0 auto; }
 #stage { touch-action: none; }
-#mst { position: absolute; left: 6px; right: 6px; bottom: 6px; z-index: 8; padding: 3px 6px; background: rgba(11,10,20,.72); color: #e8ecf4; font: 11px/1.3 ui-monospace, Menlo, Consolas, monospace; pointer-events: none; text-align: center; white-space: pre; }
+#mst { position: absolute; left: 6px; right: 6px; bottom: 6px; z-index: 8; padding: 3px 6px; background: rgba(11,10,20,.72); color: #e8ecf4; font: 10px/1.3 ui-monospace, Menlo, Consolas, monospace; pointer-events: none; text-align: center; white-space: pre; }
 #joy { position: absolute; z-index: 7; width: 88px; height: 88px; margin: -44px 0 0 -44px; border: 2px solid rgba(24,20,37,.55); border-radius: 50%; background: rgba(255,255,255,.12); pointer-events: none; display: none; }
 #joy i { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: rgba(24,20,37,.6); }
 .tag { position: absolute; left: 0; top: 0; z-index: 6; padding: 1px 4px; background: rgba(24,20,37,.72); color: #fff; font: 10px/1.2 system-ui, sans-serif; pointer-events: none; white-space: nowrap; display: none; }
@@ -45,7 +45,7 @@ input[type=number] { width: 72px; min-height: 36px; background: #181425; color: 
 </style>
 </head>
 <body>
-<div id="stagewrap"><div id="stage"><canvas id="base" width="390" height="844"></canvas><div id="ms"></div><div id="joy"><i></i></div><div class="tag" id="tnew">новый v5.2</div><div class="tag" id="told">старый</div><div id="mst"></div><button id="b_exit">Закрыть</button><div id="msg"></div></div></div>
+<div id="stagewrap"><div id="stage"><canvas id="base" width="390" height="844"></canvas><div id="ms"></div><div id="joy"><i></i></div><div class="tag" id="tnew"></div><div class="tag" id="told"></div><div id="mst"></div><button id="b_exit">Закрыть</button><div id="msg"></div></div></div>
 <div id="panel">
   <h1>Песочница арены</h1>
   <div class="note">Страница для опытов. Работает без сети. В игру ничего не отправляет и не меняет.</div>
@@ -56,10 +56,22 @@ input[type=number] { width: 72px; min-height: 36px; background: #181425; color: 
 
   <h2>Кто на льду</h2>
   <div class="row"><span class="seg">
-    <input type="radio" name="who" id="who_m" value="m" checked><label for="who_m">Малой v5.2</label>
+    <input type="radio" name="who" id="who_m" value="m" checked><label for="who_m">Малой</label>
     <input type="radio" name="who" id="who_0" value="0"><label for="who_0">Обычные игроки</label>
   </span></div>
   <div class="onlym">
+    <h2>Какой Малой</h2>
+    <div class="row" id="heroes">
+      <button data-h="old">Старый</button>
+      <button data-h="v52">v5.2</button>
+      <button data-h="v54">v5.4, новый</button>
+    </div>
+    <div class="row" id="sides"><span class="note">Рядом, по тому же пути:</span>
+      <button data-s="">никого</button>
+      <button data-s="old">старый</button>
+      <button data-s="v52">v5.2</button>
+      <button data-s="v54">v5.4</button>
+    </div>
     <h2>Малой: куда едет</h2>
     <div class="row" id="routes">
       <button data-r="free">Веду сам</button>
@@ -78,7 +90,6 @@ input[type=number] { width: 72px; min-height: 36px; background: #181425; color: 
     <button id="b_mpause">Пауза</button><button id="b_mstep">Пауза и шаг на 1 такт</button></div>
     <h2>Малой: что показать</h2>
     <div class="row">
-      <label class="chk"><input type="checkbox" id="c_mold" checked>показать старого рядом</label>
       <label class="chk"><input type="checkbox" id="c_mtrans" checked>переходы</label>
       <label class="chk"><input type="checkbox" id="c_mpuck" checked>шайба</label>
       <label class="chk"><input type="checkbox" id="c_mtrace" checked>следы коньков</label>
